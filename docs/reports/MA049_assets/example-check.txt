@@ -1,0 +1,131 @@
+ERRORS: the game refuses these, or cannot use them
+
+  Something points at a number that does not exist (1)
+  - Gun "PW Gat Gun 1" (number 33): PROJECTILE TYPE ID is 9999, but there is no shot with that number.
+    Good: the number of a shot, for example 32 for "Tower AC Drone".
+
+  Values the game cannot work with (1)
+  - Ship "Scout" (number 210): MASS is 0.
+    Good: above 0, for example 25.
+
+WARNINGS: the core works, but look at these
+
+  These numbers point at nothing, and the game carries on without them (1)
+  - Drone ".Reserved" (number 38): HULL TYPE ID is 231, but there is no ship with that number.
+    Good: the number of a ship, for example 245 for "Observer".
+
+  Values that load but look wrong (3)
+  - PILOT TYPE is 1:
+      Drone ".Rescue" (number 25)
+      Drone ".Recon" (number 29)
+      Drone ".SmallRip" (number 28)
+    Good: 0 miner, 2 wingman, 5 layer, 6 constructor or 9 carrier.
+
+  Nobody can ever buy or build these (100)
+  Good: a tech that a faction, station, part or research gives (TECH EFFECT, TECH SELF, STARTING TECH).
+  - Research "Super Cheat" (number 56): TECH REQUIRED asks for tech 191, and nothing in this core gives it.
+  - TECH REQUIRED asks for tech 27, and nothing in this core gives it:
+      Research "EW Stl Galvonic Blaster" (number 307)
+      Research "Station Shield Drone" (number 45)
+      Research "Recon Drone" (number 308)
+      Station "Outpost" (number 802)
+      Station "Refinery" (number 814)
+      Station "Teleport" (number 847)
+      Station "Shipyard (Dry)" (number 801)
+      Station "Shipyard" (number 803)
+      Station "Supremacy (Adv)" (number 807)
+      Station "Supremacy" (number 811)
+      Station "Expansion (Adv)" (number 808)
+      Station "Expansion" (number 812)
+      Station "Tactical (Adv)" (number 809)
+      Station "Tactical" (number 813)
+      Station "Garrison (Str)" (number 810)
+      Station "Garrison" (number 815)
+      Drone ".Miner" (number 56)
+      Drone ".TowerAC" (number 57)
+      Drone ".TowerSC" (number 58)
+      Drone ".Carrier" (number 55)
+      Drone ".Recon" (number 61)
+      Ship "Hvy Scout" (number 833)
+      Ship "Adv Scout" (number 885)
+      Ship "Scout" (number 810)
+      Ship "Adv Fighter" (number 888)
+      Ship "Enh Fighter" (number 814)
+      Ship "Adv Stl Fighter" (number 886)
+      Ship "Stealth Fighter" (number 811)
+      Ship "Hvy Interceptor" (number 881)
+      Ship "Interceptor" (number 812)
+      Ship "Lt Interceptor" (number 805)
+      Ship "Gunship" (number 890)
+      Ship "Fighter/Bomber" (number 832)
+      Ship "Stealth Bomber" (number 820)
+      Ship "Stealth Bomber [NG]" (number 834)
+      Ship "Hvy Bomber" (number 889)
+      Ship "Bomber" (number 804)
+      Ship "Hvy Troop Transport" (number 893)
+      Ship "Troop Transport" (number 895)
+      Ship "Attack Carrier [SR]" (number 827)
+      Ship "Dreadnought 1" (number 896)
+      Ship "Dreadnought 2" (number 897)
+      Ship "Dreadnought 3" (number 898)
+      Ship "Dreadnought 4" (number 899)
+      Ship "Enh Carrier [SR]" (number 826)
+      Ship "Lg Adv Constructor" (number 816)
+      Ship "Lg Enh Constructor" (number 817)
+      Ship "Adv Miner" (number 836)
+      Ship "Enh Miner" (number 837)
+      Ship "Sm Adv Constructor" (number 872)
+      Ship "Sm Enh Constructor" (number 871)
+      Ship "Lifepod" (number 844)
+      Launcher "Tower AC Drone" (number 219)
+      Launcher "Tower SC Drone" (number 221)
+      Launcher "Station Shield Drone" (number 124)
+  - TECH REQUIRED asks for tech 392, and nothing in this core gives it:
+      Research "Upgrade Light Class" (number 239)
+      Research "Upgrade Light Class" (number 240)
+      Research "Upgrade Light Class" (number 310)
+      Research "[T] Nova Bomb" (number 219)
+      Research "PE Plasma SkyRipper" (number 204)
+      Research "EW SkyRipper" (number 86)
+      Research "EW SkyRipper" (number 85)
+      Research "[R] AS Hvy Nanite Mount" (number 276)
+      Research "[P+R] Kinetic Torpedo" (number 257)
+      Research "Med Aslt Shield 3" (number 284)
+      Research "Med Aslt Shield 2" (number 283)
+      Research "Cash Box" (number 230)
+      Research "Observer" (number 292)
+      Research "VOID" (number 238)
+      Station "SpecMine" (number 57)
+      Drone ".Reserved" (number 38)
+      Ship "Lxy Patroller" (number 228)
+      Ship "Lxy Stl Fighter [MS]" (number 93)
+      Ship "Enh Carrier [SR]" (number 100)
+      Ship "Frigate" (number 194)
+      Ship "Lt Interceptor" (number 605)
+      Ship "Lt Interceptor" (number 705)
+      Gun "ER Hvy Nanite" (number 84)
+      Gun "EW Mini-LC 2" (number 211)
+      Gun "EW Mini-LC 1" (number 210)
+      Shield "Med Aslt Shd 3" (number 205)
+      Shield "Med Aslt Shd 2" (number 204)
+      Shield "Med Aslt Shd 1" (number 203)
+      Launcher "Kinetic Torpedo" (number 143)
+      Launcher "Tower AC Drone" (number 171)
+      Launcher "Nova Bomb Reactor [T]" (number 195)
+  - TECH REQUIRED asks for tech 0, and nothing in this core gives it:
+      Station "Platform" (number 500)
+      Drone "Wingman" (number 40)
+      Ship "Derelict Hull" (number 800)
+      Ship "Cargo Container" (number 801)
+  - Drone ".NovaBomb" (number 39): TECH REQUIRED asks for tech 275, and nothing in this core gives it.
+  - Ship "Observer" (number 245): TECH REQUIRED asks for techs 392, 395, and nothing in this core gives them.
+  - Ship "Fighter/Bomber" (number 163): TECH REQUIRED asks for tech 10, and nothing in this core gives it.
+  - Ship "Assault Ship [N]" (number 141): TECH REQUIRED asks for tech 273, and nothing in this core gives it.
+  - Ship "Fighter" (number 815): TECH REQUIRED asks for techs 27, 392, and nothing in this core gives them.
+  - Gun "PE MassDriver" (number 177): TECH REQUIRED asks for tech 140, and nothing in this core gives it.
+  - TECH REQUIRED asks for tech 394, and nothing in this core gives it:
+      Launcher "Cash Box 1" (number 109)
+      Launcher "Cash Box 2" (number 110)
+      Launcher "Cash Box 3" (number 112)
+
+MyCore: 2 errors, 104 warnings.

@@ -4,6 +4,20 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA049 — core checker (2026-12-23)
+
+One Fast sweep: **19,288 tests, 7 failed, 9 not executed, 1,186.8 s, FAIL** (P744 factor 1.661, limit 16.607 s; 33 cases over it), on a
+shared machine with a load average above 30. One slow case was MA049's own shipped-core test, since split into smaller parts.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail | Ledgered golden mismatch |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | empty collection | pass / pass / pass | Ledgered |
+| `WorldPopulationLiveTests.PeersLearnSameSideTeammateShip_AndWorldPopulation_FromRealServer` | side -2 instead of 0 | pass / pass / pass | Ledgered |
+| `P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes` | 3,056 B against zero | pass / pass / pass | Ledgered allocation flake |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | `Worse` instead of `Muted` | pass / pass / pass | Ledgered |
+| `P1065BotIdentityTests.Fixture_uses_the_brokers_canonical_identity_version_and_password_and_cleans_messages` | `TimeoutException`, 15 s | pass / pass / pass | **New entry**, probably a timeout under load |
+
 ## SZ1 — ship size (2026-12-23)
 
 One Fast sweep, 19,223 cases, on a machine shared with other sessions: 19,212 passed, 2 failed, 9 not executed; 30 over the time

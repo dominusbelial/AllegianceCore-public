@@ -30,6 +30,8 @@ object table — `Constants`, `GlobalAttributes`, `ShipsSFX`, `StationsSFX`,
 `BitsOfTechs.csv` / `BitsOfParts.csv` placed in that folder switches tech/part
 masks from raw hex/decimal to the named form (and back).
 
+To find mistakes in an edited folder, or to see what changed, use `tools/corecheck` (`docs/CORE_CHECKER.md`).
+
 ## Expansion cores (P1157)
 
 `Expand` adds the rows of a folder such as `expansions/crystal/` to a stock core and writes a new core.

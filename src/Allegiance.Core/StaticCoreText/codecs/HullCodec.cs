@@ -145,7 +145,12 @@ public sealed class HullCodec : ITypeCodec
             int maxWeapons = row.I(19);
             // Refuse malformed counts before allocating the variable payload.
             if (text.Runtime && (maxWeapons < 0 || maxWeapons > byte.MaxValue))
-                throw new InvalidDataException($"TypesOfShips.csv: hull {hullId}: weapon count {maxWeapons} is outside byte range.");
+            {
+                if (text.Problems is null)
+                    throw new InvalidDataException($"TypesOfShips.csv: hull {hullId}: weapon count {maxWeapons} is outside byte range.");
+                text.Problems.Add(new(CoreFiles.TypesOfShips.BaseName, 0, 19, row.S(0), $"MAX WEAPONS is {maxWeapons}", "0 to 8"));
+                maxWeapons = 0;
+            }
             var w = new PayloadBuilder(Base + HardpointStride * Math.Max(0, maxWeapons)) { Id = hullId };
 
             // ShipsSFX: native scans every row (no early break).

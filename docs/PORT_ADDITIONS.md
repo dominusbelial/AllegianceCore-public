@@ -316,3 +316,4 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Shock ring axes from the drawn pose | presentation | none (native ring behaviour; only the source of the axes is ours) | on | `src/Allegiance.ClientCore.Game/Rendering/EjectBlastCues.cs:88` | `SHOCK_RING_BB2.md` |
 | Rebuild collision on hull import | tooling | `mdl-to-glb import --rebuild-collision` | off: the exported collision record is kept | `tools/mdl-to-glb/Program.cs:65` | `CRYSTAL_PLAYTEST_HULL_P1181A.md` |
 | Remodel drawn at its classic model's scale | presentation | none (native has one model per ship) | on | `src/Allegiance.ClientCore.Game/Game1.TargetPreview.cs:413` | `SHIP_SIZE_SZ1.md` |
+| Core checker and core compare | tooling | `corecheck check` / `corecheck compare` | none (run by hand; the game does not use it) | `tools/corecheck/CoreChecker.cs:20` | `CORE_CHECKER_MA049.md` |

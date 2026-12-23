@@ -69,18 +69,13 @@ public static class StaticCoreRoundtrip
     // Export (.igc → text folder)
     // ------------------------------------------------------------------
 
-    /// <summary>Write the native text folder for a parsed static core.</summary>
+    /// <summary>Every record as native text lines (<c>Obj2Txt</c>), in native export order. Shared by
+    /// <see cref="Export"/> and <c>corecheck</c> (MA-049).</summary>
     /// <exception cref="NotSupportedException">A record type has no codec.</exception>
-    public static void Export(IgcFile file, string outDir)
+    public static List<(IgcRecord Record, string File, string Line)> Lines(IgcFile file, CoreTable table)
     {
         RegisterCodecs();
-        Directory.CreateDirectory(outDir);
-
-        var table = new CoreTable();
-        table.LoadTechBitsList(Path.Combine(outDir, "BitsOfTechs.csv"));
-        table.LoadPartsBitsList(Path.Combine(outDir, "BitsOfParts.csv"));
         var catalog = CoreCatalog.Build(file);
-
         var byType = new Dictionary<IgcObjectType, List<IgcRecord>>();
         foreach (var r in file.Records)
         {
@@ -91,21 +86,35 @@ public static class StaticCoreRoundtrip
             if (TypeCodecRegistry.Get(type) is null)
                 throw new NotSupportedException($"no core2txt codec for record type {type} ({(short)type})");
 
-        var lines = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
-        var body = file.Body.Span;
+        var lines = new List<(IgcRecord, string, string)>();
         foreach (var type in TypeCodecRegistry.ExportOrder)
         {
             if (!byType.TryGetValue(type, out var recs)) continue;
             var codec = TypeCodecRegistry.Get(type)!;
             foreach (var r in recs)
-            {
-                foreach (var (fileName, line) in codec.Write(body.Slice(r.PayloadOffset, r.Size), table, catalog))
-                {
-                    if (!lines.TryGetValue(fileName, out var target))
-                        lines[fileName] = target = new List<string>();
-                    target.Add(line);
-                }
-            }
+                foreach (var (name, line) in codec.Write(file.Body.Span.Slice(r.PayloadOffset, r.Size), table, catalog))
+                    lines.Add((r, name, line));
+        }
+        return lines;
+    }
+
+    /// <summary>Write the native text folder for a parsed static core.</summary>
+    /// <exception cref="NotSupportedException">A record type has no codec.</exception>
+    public static void Export(IgcFile file, string outDir)
+    {
+        RegisterCodecs();
+        Directory.CreateDirectory(outDir);
+
+        var table = new CoreTable();
+        table.LoadTechBitsList(Path.Combine(outDir, "BitsOfTechs.csv"));
+        table.LoadPartsBitsList(Path.Combine(outDir, "BitsOfParts.csv"));
+
+        var lines = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (_, fileName, line) in Lines(file, table))
+        {
+            if (!lines.TryGetValue(fileName, out var target))
+                lines[fileName] = target = new List<string>();
+            target.Add(line);
         }
 
         foreach (var spec in CoreFiles.All)
@@ -180,7 +189,7 @@ public static class StaticCoreRoundtrip
     }
 
     /// <summary>Import a text folder into the record body (no wrapper).</summary>
-    public static byte[] ImportBody(string textDir, out int? version, bool runtime = false)
+    public static byte[] ImportBody(string textDir, out int? version, bool runtime = false, CoreTextProblems? problems = null)
     {
         RegisterCodecs();
         // Optional round-trip residue preserves fields native text does not encode.
@@ -192,7 +201,7 @@ public static class StaticCoreRoundtrip
         table.LoadTechBitsList(Path.Combine(textDir, "BitsOfTechs.csv"));
         table.LoadPartsBitsList(Path.Combine(textDir, "BitsOfParts.csv"));
 
-        var text = TextCoreFiles.Load(textDir, CoreFiles.Names, runtime);
+        var text = TextCoreFiles.Load(textDir, CoreFiles.Names, runtime, problems);
         // Native Text2Core refuses a folder without Constants.csv
         // (FedSrv/FedSrv.CPP:10451-10457); say so instead of emitting zeros.
         if (!text.Has(CoreFiles.Constants.BaseName))

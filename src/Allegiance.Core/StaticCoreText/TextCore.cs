@@ -116,26 +116,42 @@ public sealed class TextCoreFiles
 
     private readonly Dictionary<string, TextFile> _files = new(StringComparer.OrdinalIgnoreCase);
 
-    private readonly Dictionary<string[], string> _locations = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string[], (string Path, string Name, int Line)> _locations = new(ReferenceEqualityComparer.Instance);
     private bool _runtime;
     internal bool Runtime => _runtime;
 
-    internal TextRow Row(string[] cells) => new(cells, _runtime ? _locations[cells] : null);
+    /// <summary>MA-049: null in the game, which refuses the core at the first problem.</summary>
+    internal CoreTextProblems? Problems { get; private init; }
 
-    public static TextCoreFiles Load(string dir, IEnumerable<string> names, bool runtime = false)
+    internal TextRow Row(string[] cells)
     {
-        var t = new TextCoreFiles { _runtime = runtime };
+        if (!_runtime) return new(cells);
+        // Only a collecting read keeps a line with the wrong number of columns. It has been reported
+        // already, so its shifted cells are not reported one by one as well.
+        if (Problems is not null && !_locations.ContainsKey(cells)) return new(cells);
+        var (path, name, line) = _locations[cells];
+        return new(cells, $"{path}:{line}", Problems, name, line);
+    }
+
+    public static TextCoreFiles Load(string dir, IEnumerable<string> names, bool runtime = false, CoreTextProblems? problems = null)
+    {
+        var t = new TextCoreFiles { _runtime = runtime, Problems = problems };
         foreach (string name in names)
         {
             string path = Path.Combine(dir, name + ".csv");
             if (!File.Exists(path))
             {
-                if (runtime) throw new InvalidDataException($"{path}: missing core text table.");
+                if (runtime && problems is null) throw new InvalidDataException($"{path}: missing core text table.");
+                problems?.Add(new(name, 0, -1, "", "the file is missing", "every table must be there, even with only its first line"));
                 continue;
             }
             var rows = new List<string[]>();
             var raw = CoreTable.ReadCsv(path);
-            if (runtime && raw.Count == 0) throw new InvalidDataException($"{path}: missing header.");
+            if (runtime && raw.Count == 0)
+            {
+                if (problems is null) throw new InvalidDataException($"{path}: missing header.");
+                problems.Add(new(name, 0, -1, "", "the file is empty", "the first line must hold the column titles"));
+            }
             for (int i = 1; i < raw.Count; i++) // native skips the header row
             {
                 var r = raw[i].ToArray();
@@ -145,18 +161,32 @@ public sealed class TextCoreFiles
                     // std::getline drops a final empty cell; allow that spelling.
                     int columns = CoreFiles.Get(name).Header.Split('\t').Length;
                     if (r.Length < columns - 1 || r.Length > columns)
-                        throw new InvalidDataException($"{path}:{i + 1}: expected {columns} tab-separated columns, got {r.Length}.");
-                    t._locations.Add(r, $"{path}:{i + 1}");
+                    {
+                        if (problems is null)
+                            throw new InvalidDataException($"{path}:{i + 1}: expected {columns} tab-separated columns, got {r.Length}.");
+                        problems.Add(new(name, i + 1, -1, r.Length > 0 ? r[0] : "",
+                            r.Length == 0 ? "the line is empty" : $"the line has {r.Length} columns", r.Length == 0
+                                ? "delete the line" : $"{columns} columns with one tab between them"));
+                        if (r.Length > 0) rows.Add(r);
+                        continue;
+                    }
+                    t._locations.Add(r, (path, name, i + 1));
                 }
                 rows.Add(r);
             }
             t._files[name] = new TextFile(name, rows);
         }
-        if (runtime)
+        if (runtime && (problems is null || t.Has(CoreFiles.Constants.BaseName)))
         {
             var constants = t.Rows(CoreFiles.Constants.BaseName);
-            if (constants.Count != CoreTable.CFcidMax + CoreTable.CDmgidMax * CoreTable.CDefidMax)
-                throw new InvalidDataException($"{dir}/Constants.csv: incomplete constants table.");
+            const int expected = CoreTable.CFcidMax + CoreTable.CDmgidMax * CoreTable.CDefidMax;
+            if (constants.Count != expected)
+            {
+                if (problems is null) throw new InvalidDataException($"{dir}/Constants.csv: incomplete constants table.");
+                problems.Add(new(CoreFiles.Constants.BaseName, 0, -1, "", $"the table has {constants.Count} lines",
+                    $"{expected} lines after the titles: {CoreTable.CFcidMax} game constants, then {CoreTable.CDmgidMax} x {CoreTable.CDefidMax} damage factors"));
+                return t; // every later position would be wrong too
+            }
             var slots = new HashSet<(bool Global, int Id, int Column)>();
             for (int i = 0; i < constants.Count; i++)
             {
@@ -165,7 +195,13 @@ public sealed class TextCoreFiles
                 int column = global ? 0 : (i - CoreTable.CFcidMax) % CoreTable.CDefidMax;
                 if (id < 0 || id >= (global ? CoreTable.CFcidMax : CoreTable.CDmgidMax)
                     || !slots.Add((global, id, column)))
-                    throw new InvalidDataException($"{dir}/Constants.csv:{i + 2}: invalid or duplicate constant id {id}.");
+                {
+                    if (problems is null)
+                        throw new InvalidDataException($"{dir}/Constants.csv:{i + 2}: invalid or duplicate constant id {id}.");
+                    problems.Add(new(CoreFiles.Constants.BaseName, i + 2, 0, id.ToString(CultureInfo.InvariantCulture),
+                        $"the number {id} is out of range or used twice",
+                        $"{(global ? i : (i - CoreTable.CFcidMax) / CoreTable.CDefidMax)} on this line"));
+                }
             }
         }
         return t;
@@ -193,9 +229,20 @@ public readonly struct TextRow
     private readonly string[] _cells;
 
     private readonly string? _location;
+    private readonly CoreTextProblems? _problems;
+    private readonly string _file = "";
+    private readonly int _line;
     public TextRow(string[] cells, string? location = null) { _cells = cells; _location = location; }
-    private InvalidDataException Invalid(int column, string kind) =>
-        new($"{_location}: column {column + 1}: invalid {kind} '{S(column)}'.");
+    internal TextRow(string[] cells, string location, CoreTextProblems? problems, string file, int line) : this(cells, location)
+    { _problems = problems; _file = file; _line = line; }
+
+    private void Invalid(int column, string kind, string good)
+    {
+        if (_problems is null)
+            throw new InvalidDataException($"{_location}: column {column + 1}: invalid {kind} '{S(column)}'.");
+        _problems.Add(new(_file, _line, column, S(0),
+            S(column).Length == 0 ? "the cell is empty" : $"'{S(column)}' is not a number the game can read", good));
+    }
 
     public int Count => _cells.Length;
 
@@ -208,7 +255,7 @@ public readonly struct TextRow
         {
             int n = CoreTable.NumericPrefixLength(S(i));
             if (n == 0 || !int.TryParse(S(i)[..n].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
-                throw Invalid(i, "integer");
+                Invalid(i, "integer", "a whole number, for example 100");
         }
         return CoreTable.ParseInt(S(i));
     }
@@ -218,7 +265,7 @@ public readonly struct TextRow
     internal float FloatToken(int i, string token)
     {
         if (_location is not null && (!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !float.IsFinite(value)))
-            throw Invalid(i, "finite number");
+            Invalid(i, "finite number", "a number with a point, for example 1.5");
         return CoreTable.ParseFloat(token);
     }
 

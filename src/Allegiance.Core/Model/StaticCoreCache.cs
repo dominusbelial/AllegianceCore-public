@@ -64,14 +64,16 @@ public sealed class StaticCoreCache
         }
     }
 
-    private static IgcFile ImportText(string path)
+    /// <summary>The game's text-core read. <paramref name="problems"/> (MA-049) is for <c>corecheck</c> only: the game
+    /// passes none and refuses the core at the first problem.</summary>
+    public static IgcFile ImportText(string path, CoreTextProblems? problems = null)
     {
         string folder = TextDirectory(path);
         if (!File.Exists(Path.Combine(folder, "Constants.csv")))
             throw new FileNotFoundException($"Static core binary '{path}' and text '{folder}/Constants.csv' not found.", path);
         try
         {
-            byte[] body = StaticCoreRoundtrip.ImportBody(folder, out _, runtime: true);
+            byte[] body = StaticCoreRoundtrip.ImportBody(folder, out _, runtime: true, problems);
             byte[] raw = new byte[8 + body.Length];
             BinaryPrimitives.WriteInt32LittleEndian(raw, TextVersion);
             BinaryPrimitives.WriteInt32LittleEndian(raw.AsSpan(4), body.Length);

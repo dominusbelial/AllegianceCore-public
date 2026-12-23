@@ -1,0 +1,4 @@
+Ship (1)
+  Ship "Scout" (number 210): SPEED: 160 -> 170
+
+1 change from PCore001.igc to MyCore.

@@ -5251,6 +5251,14 @@ list in **reverse**.
   byte-identical after `.igc → text → .igc`. Certified by
   `tests/Allegiance.Core.Tests/P870Core2TxtTests.cs` and
   `tests/Allegiance.Core.Tests/P870StaticCoreLoaderTests.cs`.
+- **`tools/corecheck` (MA-049/MA-050)** — `check` lists everything wrong with a core
+  in plain words, errors apart from warnings; `compare` lists what changed by item.
+  Rules with their native lines: `tools/corecheck/CoreChecker.cs`. It has no parser of its
+  own: values are named by the text codecs' write side (`tools/corecheck/CoreItems.cs`),
+  text cores are written back and compared cell by cell (`tools/corecheck/TextEcho.cs`), and
+  `src/Allegiance.Core/StaticCoreText/CoreTextProblems.cs` collects what the text reader
+  otherwise stops at (the game passes none and still throws). Guide: `docs/CORE_CHECKER.md`.
+  Tests: `tests/Allegiance.Core.Tests/MA049CoreCheckerTests.cs`.
 - **Expansion core (P1157/P1158)** — a stock static core plus our own rows, built
   locally and never committed. `expansions/crystal/expansion.json` reserves ids and
   tech bits and names stand-in art; `expansions/crystal/rows/` holds the rows
