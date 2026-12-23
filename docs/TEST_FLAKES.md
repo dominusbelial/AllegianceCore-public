@@ -139,6 +139,10 @@ P1168 and AS2 (conversion, remodelled asteroids), ninth sweep, 19,072 cases, 748
 The first and last passed 3/3 alone. FullSession failed 1 of 3, then 4 of 24, and 2 of 24 on an older build. **Cause, in the test:** it
 compared what two clients believed about one seat while one of the two messages was still on its way. It now waits for both.
 
+P1170 and BB2 (infection gauge, shock ring), tenth sweep, 19,211 cases, 726.8 s, tools build 0 failed: no failures; seven tests over the
+time limit. P1181a and P1171 (importer, collision mirror), eleventh sweep, 19,229 cases, 720.0 s, tools build 0 failed, one failure:
+`DeadLatchRespawnLiveTests.Remote_client_sees…`, passed 3/3 alone.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
