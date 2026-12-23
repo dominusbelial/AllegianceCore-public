@@ -4,6 +4,19 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA020 — live look switch (2026-12-23)
+
+One Fast sweep: 19,024 passed, 3 failed, 8 not executed, 24 cases over the limit, FAIL (infrastructure checks PASS; P744
+factor 1.590, limit 15.896 s). SDK 10.0.405, shared machine under load. No failure is in an MA020 test.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail; ledgered golden mismatch, same hashes |
+| `NpcPilotTypeGateLiveTests.Non_miner_idle_npc_stands_by_despite_minable_asteroid` | failed | pass 3/3; ledgered idle-NPC flake |
+
+All 24 slow cases passed. 23 are in classes with earlier entries here; new is
+`P1158CrystalFighterLiveTests.Buy_launch_fire_both_lances_dock_eject_and_restart(crystalSide: 0, research: False)`, 16.05 s.
+
 ## MA049 — core checker (2026-12-23)
 
 One Fast sweep: **19,288 tests, 7 failed, 9 not executed, 1,186.8 s, FAIL** (P744 factor 1.661, limit 16.607 s; 33 cases over it), on a

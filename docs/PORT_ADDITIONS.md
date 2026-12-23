@@ -27,6 +27,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Explosion ejecta | presentation | `visuals.explosions.ejecta` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:339` | `EXPLOSION_EJECTA_FX1.md`; `EXPLOSION_TUNING_FX2.md` |
 | Ship damage wear | presentation | `visuals.ships.damageWear` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:346` | `DAMAGE_WEAR_DW1.md` |
 | Remodelled ship look | presentation | `ALLEGIANCE_REMODEL_PACK_PATH` | unset (classic look only) | `src/Allegiance.Core/ExternalPaths.cs:48` | `TWO_ART_SOURCES_MA019.md` |
+| Ship look switch | presentation, input | `Alt+L` (`SwitchShipLook`); Ctrl+F6 row "Ship look"; exists only with a remodel pack | classic | `src/Allegiance.ClientCore.Game/Rendering/InputActionCatalog.cs:628` | `LIVE_LOOK_SWITCH_MA020.md` |
+| Saved ship look | presentation | `player.json:ShipLook` | absent (classic) | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:131` | `LIVE_LOOK_SWITCH_MA020.md` |
 | Station damage wear | presentation | `visuals.stations.damageWear` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:351` | `DAMAGE_WEAR_DW1.md` |
 | Remodelled asteroids | presentation | `visuals.asteroids.remodel` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:357` | `REMODELLED_ASTEROIDS_AS2.md` |
 | Cockpit interior | presentation | `visuals.cockpit-interior` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:364` | `COCKPIT_INTERIOR_MA027.md` |

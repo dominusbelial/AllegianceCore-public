@@ -412,7 +412,8 @@ and left off are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   nebulae, deep-field galaxies, distant and giant sky objects; NASA/ESA/Hubble/Webb imagery,
   credited). Clone it and set `ALLEGIANCE_SKY_PACK_PATH` (see Quick start).
 - **Remodel pack (optional, for testing)** — a second look for ships. Set `ALLEGIANCE_REMODEL_PACK_PATH` and press
-  **M** in the [Hull Inspector](docs/HULL_INSPECTOR.md) to swap a ship in place. Matches still use the classic look.
+  **Alt+L** in a match or the hangar to switch all ships; **M** in the [Hull Inspector](docs/HULL_INSPECTOR.md) swaps one.
+  Classic stays the default.
 - **[Full guide](docs/GUIDE.md)** — everything: art paths, Docker, the experimental
   Android head, client flags, testing, architecture, troubleshooting.
 - **[Browser hosting](docs/BROWSER_HOSTING.md)** and the

@@ -89,6 +89,27 @@ public sealed partial class HdMaterialRenderer
             && Request(material, key, QualityFor(projectedPixels), unlit, HdUploadPriority.Sector);
     }
 
+    /// <summary>MA-020 — the shared pack, for code that prepares a ship off the drawing thread.</summary>
+    internal HdPackSource SharedPack => _main;
+
+    /// <summary>MA-020 — whether a draw of this material would find its final kind of maps: they are resident, there
+    /// are none, or there is no room for them now. Otherwise they are requested. A pack that does not stream is
+    /// uploaded by the draw itself.</summary>
+    public bool MapsSettled(string model, string texture, HdPackSource? look)
+    {
+        if (!Streaming || Mode == HdDrawMode.Off) return true;
+        var source = SourceFor(model, texture, look);
+        bool unlit = Mode != HdDrawMode.Pbr;
+        string lookup = unlit ? "" : model;   // as ClassicColor and TryDraw ask
+        if (Find(lookup, texture, source) is not { } material) return source.Pack.TryGetResolved(lookup, texture, out _);
+        if (!Streams(material)) return true;
+        string key = material.Key + (unlit ? "|unlit" : "");
+        if (_resident.ContainsKey(key) || _failed.Contains(key)
+            || _deferredUntil.TryGetValue(key, out double until) && _seconds() < until) return true;
+        Request(material, key, QualityFor(WarmProjectedPixels), unlit, HdUploadPriority.Visible);
+        return false;
+    }
+
     private bool Request(HdPack.Material material, string key, int quality, bool unlit, HdUploadPriority priority)
     {
         if (_jobs.TryGetValue(key, out var job))
@@ -105,7 +126,7 @@ public sealed partial class HdMaterialRenderer
         return true;
     }
 
-    /// <summary>AS2 — other art that shares the queue and its budget per frame (remodelled rocks).</summary>
+    /// <summary>AS2 — other art that shares the queue and its budget per frame (remodelled rocks and, since MA-020, ships).</summary>
     internal void AddUpload(IHdUploadJob job) => _uploads.Add(job);
     internal void RemoveUpload(IHdUploadJob job) => _uploads.Remove(job);
 
@@ -155,8 +176,10 @@ public sealed partial class HdMaterialRenderer
 
     /// <summary>Upload the maps of a match's hulls and stations before they are first seen.
     /// <paramref name="textures"/> runs on the thread pool and names (model, texture) pairs.
-    /// Replaces an earlier pre-warm.</summary>
-    public void BeginPrewarm(Func<IReadOnlyList<(string Model, string Texture)>> textures)
+    /// Replaces an earlier pre-warm. <paramref name="lookTextures"/> (MA-020) come from the pack of the active
+    /// look, <paramref name="look"/>.</summary>
+    public void BeginPrewarm(Func<IReadOnlyList<(string Model, string Texture)>> textures,
+        IReadOnlyList<(string Model, string Texture)>? lookTextures = null, HdPackSource? look = null)
     {
         CancelPrewarm();
         if (!Streaming || Mode == HdDrawMode.Off || !CompressedAvailable()) return;
@@ -168,10 +191,11 @@ public sealed partial class HdMaterialRenderer
         _prewarmPlanning = Task.Run(() =>
         {
             var found = new Dictionary<string, HdPrewarm.Candidate>(StringComparer.OrdinalIgnoreCase);
-            foreach (var (model, texture) in textures())
+            foreach (var (model, texture, source) in (lookTextures ?? []).Select(t => (t.Model, t.Texture, SourceFor(t.Model, t.Texture, look)))
+                .Concat(textures().Select(t => (t.Model, t.Texture, _main))))
             {
                 if (Volatile.Read(ref _prewarmGeneration) != generation) break;
-                if (_main.Pack.Resolve(model, texture, _main.OpenNative) is not { Compressed: true } material || found.ContainsKey(material.Key)) continue;
+                if (source.Pack.Resolve(model, texture, source.OpenNative) is not { Compressed: true } material || found.ContainsKey(material.Key)) continue;
                 try
                 {
                     var headers = new StreamHeaders([], ReadHeaders(material, names));

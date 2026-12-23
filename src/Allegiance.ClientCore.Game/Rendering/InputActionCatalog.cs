@@ -613,5 +613,18 @@ public static class InputActionCatalog
     };
 
     /// <summary>The full rebindable action set.</summary>
-    public static IReadOnlyList<InputActionDef> Definitions => D;
+    public static IReadOnlyList<InputActionDef> Definitions { get; } =
+#if BROWSER
+        D;   // no second look in the browser
+#else
+        For(Assets.AssetSources.RemodelPackRoot is not null);
+#endif
+
+    /// <summary>MA-020 — the ship look key. A port addition: native has one look and no such command.</summary>
+    public const string SwitchShipLook = "SwitchShipLook";
+
+    /// <summary>The action set with or without a remodel pack. Without one the look key does not exist, so it is not
+    /// listed, cannot clash, and Alt+L still counts as L.</summary>
+    internal static IReadOnlyList<InputActionDef> For(bool remodelPack) => remodelPack
+        ? [.. D, new(SwitchShipLook, "CAMERA / VIEW", "Switch all ships: classic / remodelled look", A(Keys.L), null)] : D;
 }

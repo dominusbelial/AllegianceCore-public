@@ -11,7 +11,7 @@ using Allegiance.Tools.MdlToGlb;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-internal sealed class LookCheck : Game
+internal sealed partial class LookCheck : Game
 {
     private const int Size = 64;
     private const string Red = "FF0000", Green = "00FF00", Blue = "0000FF", Yellow = "FFFF00";

@@ -45,8 +45,10 @@ public sealed class NativeMaterialParts : IDisposable
             return assets.OpenRead(path);
         };
     }
-    private readonly VertexPositionNormalTexture[] _vertices;
-    private readonly uint[] _indices;
+    private VertexPositionNormalTexture[]? _vertices;
+    private uint[]? _indices;
+    /// <summary>MA-020 — reads the arrays again when they were released after the upload.</summary>
+    private readonly Func<(VertexPositionNormalTexture[] Vertices, uint[] Indices)>? _reread;
     private readonly NativeStationPart[] _parts;
     private VertexBuffer? _pbr, _legacyPbr, _legacyClassic;
     private VertexPositionNormalTexture[]? _legacyVertices;
@@ -66,6 +68,20 @@ public sealed class NativeMaterialParts : IDisposable
             return part;
         }).ToArray();
     }
+
+    /// <summary>MA-020 — parts whose vertex buffers are already on the GPU. The arrays are not kept;
+    /// <paramref name="reread"/> fetches them if a buffer that was not expected is needed after all.</summary>
+    internal NativeMaterialParts(NativeMaterialParts cpu, VertexBuffer? pbr, VertexBuffer? legacyPbr, VertexBuffer? legacyClassic,
+        Func<(VertexPositionNormalTexture[], uint[])> reread)
+    {
+        _parts = cpu._parts; _radius = cpu._radius;
+        _pbr = pbr; _legacyPbr = legacyPbr; _legacyClassic = legacyClassic;
+        _reread = reread;
+    }
+
+    /// <summary>MA-020 — the arrays while a buffer is built. Released again at once when they can be reread.</summary>
+    private (VertexPositionNormalTexture[] Vertices, uint[] Indices) Source()
+        => _vertices is not null ? (_vertices, _indices!) : _reread!();
 
     /// <summary>
     /// Draw the material's parts. <paramref name="mode"/> defaults to the shared
@@ -150,9 +166,9 @@ public sealed class NativeMaterialParts : IDisposable
         VertexBuffer LegacyClassic()
         {
             if (_legacyClassic is not null) return _legacyClassic;
-            _legacyVertices ??= ReverseTextureV(_vertices);
-            _legacyClassic = new VertexBuffer(gd, typeof(VertexPositionNormalTexture), _vertices.Length, BufferUsage.WriteOnly);
-            _legacyClassic.SetData(_legacyVertices);
+            var reversed = Reversed(Source().Vertices);
+            _legacyClassic = new VertexBuffer(gd, typeof(VertexPositionNormalTexture), reversed.Length, BufferUsage.WriteOnly);
+            _legacyClassic.SetData(reversed);
             return _legacyClassic;
         }
 
@@ -163,12 +179,16 @@ public sealed class NativeMaterialParts : IDisposable
             if (buffer is not null) return buffer;
             // Rebuild tangent handedness in the map's UV convention as well:
             // reflecting V reverses the bitangent, including normal-map green.
-            var data = PbrVertex.Build(reverseV ? _legacyVertices ??= ReverseTextureV(_vertices) : _vertices, _indices);
+            var (source, order) = Source();
+            var data = PbrVertex.Build(reverseV ? Reversed(source) : source, order);
             buffer = new VertexBuffer(gd, typeof(PbrVertex), data.Length, BufferUsage.WriteOnly);
             buffer.SetData(data);
             return buffer;
         }
     }
+
+    private VertexPositionNormalTexture[] Reversed(VertexPositionNormalTexture[] source)
+        => _vertices is null ? ReverseTextureV(source) : _legacyVertices ??= ReverseTextureV(source);
 
     /// <summary>Adapt legacy HD map rows at the material boundary. Source mesh
     /// positions, normals, UVs, indices and native/depth buffers stay intact.</summary>

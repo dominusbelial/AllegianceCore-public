@@ -124,6 +124,19 @@ public sealed class IntroPreferences
     [JsonPropertyName("visuals")]
     public Rendering.VisualOptions? Visuals { get; set; }
 
+    /// <summary>MA-020 — <c>"remodelled"</c> when the player switched ships to the remodelled look. Absent, or any
+    /// other value, is the classic look, and classic is not written: a profile that never switched stays as it is.
+    /// Kept while no remodel pack is installed.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ShipLook { get; set; }
+
+    [JsonIgnore]
+    public bool Remodelled
+    {
+        get => string.Equals(ShipLook, "remodelled", StringComparison.OrdinalIgnoreCase);
+        set => ShipLook = value ? "remodelled" : null;
+    }
+
     public const int MaxRecent = 8;
 
     public static string DirectoryPath => Path.Combine(
@@ -204,6 +217,10 @@ public sealed class IntroPreferences
             // Preferences are best-effort; a read-only home must not crash boot.
         }
     }
+
+    /// <summary>MA-020 — the first save of a session costs tens of milliseconds, because the JSON writer is built then.
+    /// This builds it, without touching the file, so that a save during flight does not cost a frame.</summary>
+    internal void PrepareSaving() => JsonSerializer.Serialize(this, JsonOptions);
 
     /// <summary>Record a just-joined server in <see cref="Recent"/> (newest first,
     /// de-duplicated, capped), and remember it as the last <see cref="Server"/>/<see cref="Port"/>.</summary>

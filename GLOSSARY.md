@@ -3707,14 +3707,24 @@ list in **reverse**.
   (`src/Allegiance.ClientCore.Game/Rendering/LookKey.cs`) in
   `src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs`, so both looks stay loaded; a
   ship with no usable remodel stays classic, with one log line. HD maps come from the look's own
-  pack (`src/Allegiance.ClientCore.Game/Rendering/HdPackSource.cs`). Only the Hull Inspector shows
-  remodelled ships so far; rocks are in the match (AS2, below). A presentation addition: native also takes art from several folders
+  pack (`src/Allegiance.ClientCore.Game/Rendering/HdPackSource.cs`). The Hull Inspector
+  shows both; matches switch with MA-020 (next entry); rocks: AS2, below. A presentation addition: native also takes art from several folders
   (`Mods/*` first), but fixes them at start and caches a model by name only
   (`WinTrek/WinTrek.cpp:2755-2784`, `engine/modeler.cpp:2590-2598`), so one look at a time. Native mods cannot move collision either
   (`_Utility/HitTest.cpp:671`, `_Utility/Utility.cpp:105-128`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA019ShipLookTests.cs`; GL check, captures and
   measurements: `tools/ma019-look-proof/Program.cs`; test pack:
   `tools/ma019-look-proof/make_pack.py`; report: `TWO_ART_SOURCES_MA019.md`.
+- **Live look switch (MA-020)** — `Alt+L` (`SwitchShipLook`, only with a remodel pack) or the last row of the graphics
+  menu draws every ship in the other look; saved as `ShipLook` in `player.json`, classic when absent. `Look` is what
+  the player asked for, the *shown look* what a ship type is drawn with now: it changes over only when model, textures
+  and first HD maps are on the GPU (`src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.Looks.cs`). Remodels
+  are read and prepared on the thread pool and uploaded in slices through the HD map queue
+  (`src/Allegiance.ClientCore.Game/Rendering/HdUploadScheduler.cs`); a match preloads the models of all its ships, but
+  the HD maps of the active look only (`src/Allegiance.ClientCore.Game/Game1.HdPrewarm.cs`). Game side:
+  `src/Allegiance.ClientCore.Game/Game1.ShipLook.cs`. Not native. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA020LiveLookTests.cs`; battle comparison, timing, test pack and
+  captures: `tools/ma019-look-proof/Program.cs`; report: `LIVE_LOOK_SWITCH_MA020.md`.
 - **Crystal Lance (P1164)** — the crystal race's laser; not native. Flag `visuals.crystalLance`, default off.
   A projectile type whose texture is named `laserstreak` (*Laser streak*,
   `src/Allegiance.Core/Visual/ProjectileVisual.cs`; no stock type uses it) is drawn as one red beam with a

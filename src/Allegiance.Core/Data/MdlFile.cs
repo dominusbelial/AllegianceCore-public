@@ -131,6 +131,20 @@ public sealed class MdlFile
     /// </summary>
     public required IReadOnlyList<MdlLodLevel> LodLevels { get; init; }
 
+    /// <summary>MA-020 — the same file without its vertex and index data: names, frames and detail thresholds stay, so
+    /// a client that has uploaded the meshes need not keep them in memory.</summary>
+    public MdlFile WithoutGeometry()
+    {
+        return new MdlFile
+        {
+            Namespaces = Namespaces, Imports = Imports, Exports = Exports, Frames = Frames, Lights = Lights,
+            UnsupportedGeometryNodes = UnsupportedGeometryNodes, Meshes = Empty(Meshes),
+            LodLevels = LodLevels.Select(l => new MdlLodLevel { PixelRadius = l.PixelRadius, Meshes = Empty(l.Meshes) }).ToArray(),
+        };
+        static MdlMesh[] Empty(IReadOnlyList<MdlMesh> meshes) => meshes
+            .Select(m => new MdlMesh { Positions = [], TexCoords = [], Normals = [], Indices = [], TextureStem = m.TextureStem }).ToArray();
+    }
+
     /// <summary>Parse a <c>.mdl</c> model file from disk.</summary>
     public static MdlFile Parse(string path) => Parse(File.ReadAllBytes(path));
 

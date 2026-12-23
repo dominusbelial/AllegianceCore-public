@@ -7,7 +7,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <summary>PW1 — which HD materials a match needs, and at what detail they fit.</summary>
 public static class HdPrewarm
 {
-    public readonly record struct Model(string Stem, string? Texture);
+    /// <param name="Ship">MA-020 — a hull, which can have a second look. Stations cannot.</param>
+    public readonly record struct Model(string Stem, string? Texture, bool Ship = false);
     /// <param name="BytesByQuality">Resident size per detail step, coarsest first.</param>
     public sealed record Candidate(HdPack.Material Material, IReadOnlyList<long> BytesByQuality);
     public readonly record struct Choice(HdPack.Material Material, int Step, long Bytes);
@@ -34,13 +35,13 @@ public static class HdPrewarm
             foreach (short id in stations)
                 Add(core.StationTypes[id].ModelName, core.StationTypes[id].TextureName);
             foreach (short id in hulls)
-                if (core.HullTypes.TryGetValue(id, out var hull)) Add(hull.ModelName, hull.TextureName);
+                if (core.HullTypes.TryGetValue(id, out var hull)) Add(hull.ModelName, hull.TextureName, ship: true);
         }
         return models.ToArray();
 
-        void Add(string? model, string? texture)
+        void Add(string? model, string? texture, bool ship = false)
         {
-            if (!string.IsNullOrWhiteSpace(model)) models.Add(new(model.Trim().ToLowerInvariant(), texture?.Trim()));
+            if (!string.IsNullOrWhiteSpace(model)) models.Add(new(model.Trim().ToLowerInvariant(), texture?.Trim(), ship));
         }
     }
 

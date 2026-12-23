@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.Core;
 using Allegiance.Core.Model;
@@ -10,17 +11,23 @@ public sealed partial class Game1
 {
     private uint _hdUploadFrame = uint.MaxValue;
     private long _hdPrewarmNextCheck;
-    private (StaticCore Core, long Mission, HdDrawMode Mode, string Civs)? _hdPrewarmFor;
+    private (StaticCore Core, long Mission, HdDrawMode Mode, string Civs, ShipLook Look)? _hdPrewarmFor;
+
+    /// <summary>MA-020 — set by tools/ma019-look-proof only: it switches looks inside a recorded battle.</summary>
+    private readonly bool _streamInReplay = Environment.GetEnvironmentVariable("ALLEGIANCE_PROOF_STREAM_IN_REPLAY") == "1";
 
     private void UpdateHdUploads()
     {
         if (_hdMaterials is null) return;
         // Recorded benchmarks and offscreen captures need the same picture on every run.
-        _hdMaterials.Streaming = _benchReplay is null && _captureSpec is null;
+        _hdMaterials.Streaming = (_benchReplay is null || _streamInReplay) && _captureSpec is null;
         if (_hdUploadFrame == _hudFrame) return;   // several updates may precede one draw
         _hdUploadFrame = _hudFrame;
         SyncRockRemodel();
         UpdateHdPrewarm();
+        _nativeShipRenderer.PumpLooks();   // MA-020
+        if (HasShipLooks && _hdMaterials.Streaming)
+            _hdMaterials.WarmShader(_nativeShipRenderer.HdSourceOf(ShipLook.Remodelled), _visuals.IsOn(VisualFlags.ShipDamageWearKey));
         bool flying = _state == ClientState.Flying && !_dockedActive;
         double budget = flying ? WarmupFlightFrameMs : WarmupIdleFrameMs;
         double spent = _warmFrame == _hudFrame ? _warmBudget?.SpentMs ?? 0 : 0;
@@ -33,6 +40,7 @@ public sealed partial class Game1
         {
             // Resident maps stay (a rematch reuses them); only pending work stops.
             if (_hdPrewarmFor is not null) { _hdPrewarmFor = null; _hdMaterials.CancelPrewarm(); }
+            _lookPreloadFor = null;
             return;
         }
         if (Environment.TickCount64 < _hdPrewarmNextCheck) return;
@@ -52,16 +60,20 @@ public sealed partial class Game1
         if (core is null || civs.Length == 0) return;
         // A team that changes its civilization, or a random one that is drawn, plans again;
         // maps already resident are kept.
-        var wanted = (core, mission, _hdMaterials.Mode, string.Join(", ", civs));
-        if (_hdPrewarmFor == wanted) return;
+        var wanted = (core, mission, _hdMaterials.Mode, string.Join(", ", civs), HasShipLooks ? _nativeShipRenderer.Look : ShipLook.Classic);
+        if (HasShipLooks && !PreloadShipLooks(core, mission, wanted.Item4, civs)) return;
+        if (_hdPrewarmFor == wanted && !LookPrewarmAgain()) return;
         _hdPrewarmFor = wanted;
         var assets = _assets;
+        // MA-020 — only the active look's maps are pre-warmed; a ship without a remodel uses its classic ones.
+        var remodelled = RemodelledShips();
         _hdMaterials.BeginPrewarm(() =>
         {
             var models = HdPrewarm.ModelsFor(core, civs);
-            var textures = HdPrewarm.TexturesFor(models, assets);
+            var textures = HdPrewarm.TexturesFor(remodelled.Count == 0 ? models : models.Where(m => !m.Ship || !remodelled.Contains(m.Stem)), assets);
             Console.WriteLine($"[hd] prewarm: civilizations {wanted.Item4}: {models.Count} hull and station models, {textures.Count} textures");
             return textures;
-        });
+        }, remodelled.SelectMany(s => _nativeShipRenderer.TexturesOf(s, ShipLook.Remodelled).Select(t => (s, t))).ToArray(),
+            _nativeShipRenderer.HdSourceOf(ShipLook.Remodelled));
     }
 }

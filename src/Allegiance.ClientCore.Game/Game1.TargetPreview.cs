@@ -175,6 +175,7 @@ public sealed partial class Game1
         if (kind == TargetPreviewKind.Asteroid) worldMat *= PreviewAsteroidRotation((short)targetId);
         var key = new TargetPreviewKey(kind, targetId, hullId, modelStem, textureHint, treasurePayload);
         _previewCache ??= new TargetPreviewCache<PreviewArt>(ResolvePreviewArtWithLog);
+        if (kind == TargetPreviewKind.Ship) RefreshPreviewLook(hullId);
         if (_previewCache.Step(key, targetSourceId, ownSourceId, sameCluster: sameCluster, visible: visible)
             is not { } art)
             return false;
@@ -240,11 +241,23 @@ public sealed partial class Game1
             default:
                 _targetModelPreviewRenderer.RenderShip(art.ShipGeo!, art.Texture,
                     worldMat, previewView, proj, art.NativeScale, lighting, restoreTo,
-                    art.ModelStem, art.TextureStem);
+                    art.ModelStem, art.TextureStem, art.Look);
                 break;
         }
         return true;
     }
+
+    /// <summary>MA-020 — the cached art is per look: forget it when a ship type changes over. Asks for the shown
+    /// look itself, because the target may be the only ship of its type.</summary>
+    private void RefreshPreviewLook(int hullId)
+    {
+        if (!_nativeShipRenderer.HasRemodel) return;
+        if (_hullById.TryGetValue((short)hullId, out var hull)) _nativeShipRenderer.ShownLook(hull.ModelName?.Trim() ?? "");
+        if (_previewLookRevision == _nativeShipRenderer.ShownRevision) return;
+        _previewLookRevision = _nativeShipRenderer.ShownRevision;
+        _previewCache!.Invalidate();
+    }
+    private int _previewLookRevision;
 
     /// <summary>HUD-21b — one target's resolved preview art (geometry, texture,
     /// radius-1 scale), cached by <see cref="TargetPreviewCache{TArt}"/>.</summary>
@@ -257,6 +270,7 @@ public sealed partial class Game1
         public string? ModelStem;
         public string? TextureStem;
         public float NativeScale = 1f;
+        public ShipLook Look;
         /// <summary>P805 (row 409) — the resolved treasure/aleph-surface visual
         /// (drawn through the native treasure renderer).</summary>
         public Rendering.TreasureVisual? Treasure;
@@ -273,15 +287,17 @@ public sealed partial class Game1
             case TargetPreviewKind.Ship:
             {
                 var nref = ResolveNativeShip((short)key.HullId);
-                var geo = nref?.ModelStem is null ? null : _nativeShipRenderer.MeshFor(nref.ModelStem);
+                var geo = nref?.ModelStem is null ? null : _nativeShipRenderer.MeshFor(nref.ModelStem, nref.Look);
                 if (geo is null) return null;
                 return new PreviewArt
                 {
                     ShipGeo = geo,
                     ModelStem = nref!.ModelStem,
                     TextureStem = nref.TextureStem,
-                    Texture = nref!.TextureStem is null ? null : _nativeShipRenderer.TextureFor(nref.TextureStem),
-                    NativeScale = TargetModelPreview.ScaleForMaxVertexRadius(geo.MaxVertexRadius),
+                    Texture = nref!.TextureStem is null ? null : _nativeShipRenderer.TextureFor(nref.TextureStem, nref.Look),
+                    // The classic size in both looks (MA-020), like every other position.
+                    NativeScale = TargetModelPreview.ScaleForMaxVertexRadius(_nativeShipRenderer.MeshFor(nref.ModelStem!)!.MaxVertexRadius),
+                    Look = nref.Look,
                 };
             }
             case TargetPreviewKind.Station:
@@ -402,17 +418,19 @@ public sealed partial class Game1
     /// </summary>
     /// <remarks>The scale is always the classic mesh's, so a remodel (MA-019) stays aligned with the
     /// hardpoints and the collision hull whatever its own extent is.</remarks>
-    private NativeShipRef? ResolveNativeShip(short hullId, ShipLook look = ShipLook.Classic)
+    /// <param name="wanted">MA-020 — null: the look this ship is shown in now.</param>
+    private NativeShipRef? ResolveNativeShip(short hullId, ShipLook? wanted = null)
     {
         if (_hullById is null || !_hullById.TryGetValue(hullId, out var hull)) return null;
         var modelStem = hull.ModelName?.Trim();
         if (string.IsNullOrEmpty(modelStem)) return null;
         var geo = _nativeShipRenderer.MeshFor(modelStem);
         if (geo is null) return null;                       // native art failed → Meshy fallback
+        var look = wanted ?? _nativeShipRenderer.ShownLook(modelStem);
         var texStem = _nativeShipRenderer.TextureStemFor(modelStem, hull.TextureName, look);
-        return new NativeShipRef(modelStem, texStem, geo.ScaleForLength(hull.Length));
+        return new NativeShipRef(modelStem, texStem, geo.ScaleForLength(hull.Length), look);
     }
-    private sealed record NativeShipRef(string? ModelStem, string? TextureStem, float NativeScale);
+    private sealed record NativeShipRef(string? ModelStem, string? TextureStem, float NativeScale, ShipLook Look);
     /// <summary>
     /// P564 — resolve a station's NATIVE art from its real type record: the
     /// <c>(ModelStem, TextureName)</c> pair from <c>DataStationTypeIGC</c>

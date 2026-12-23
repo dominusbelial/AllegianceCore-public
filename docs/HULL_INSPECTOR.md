@@ -66,7 +66,7 @@ Existing look flags still apply: `--ships native|meshy`, `--fx native|enhanced`,
 | `Y` | Side tint |
 
 The remodelled look needs `ALLEGIANCE_REMODEL_PACK_PATH` (see `local.env.example`). The `look:` line shows what is on
-screen, and says so when a ship has no remodel and stays classic. `K` does not save the remodelled look. In the HD
+screen, and says so when a ship has no remodel and stays classic. `K` does not save the remodelled look, and the look chosen for matches (Alt+L, MA-020) is separate. In the HD
 comparison (`H`), `M` still switches the material. With `ships.damageWear` on, `2` also shows damage wear on the remodel.
 
 ### VFX sandbox (freely combinable — real renderers, real assets)

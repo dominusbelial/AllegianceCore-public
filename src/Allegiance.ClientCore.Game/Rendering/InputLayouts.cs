@@ -259,10 +259,10 @@ public static class InputLayouts
     /// port chord for the commands native leaves unbound, the mouse map for the
     /// five native mouse commands, and the relocations above.
     /// </summary>
-    public static IReadOnlyDictionary<string, KeyBinding> Defaults(InputLayout layout)
+    public static IReadOnlyDictionary<string, KeyBinding> Defaults(InputLayout layout, IEnumerable<InputActionDef>? defs = null)
     {
         var map = new Dictionary<string, KeyBinding>(StringComparer.Ordinal);
-        foreach (var def in InputActionCatalog.Definitions)
+        foreach (var def in defs ?? InputActionCatalog.Definitions)
         {
             if (layout == InputLayout.Port)
             {

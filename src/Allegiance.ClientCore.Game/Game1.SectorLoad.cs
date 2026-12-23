@@ -528,9 +528,13 @@ public sealed partial class Game1
                 if (!_shipsNative) return 0;
                 int created = _nativeShipRenderer.Warm(asset.Stem, asset.Hint);
                 if (created < 0) return created;
-                string? tex = _nativeShipRenderer.TextureStemFor(asset.Stem, asset.Hint);
+                // MA-020 — asks for the remodel too. While it loads, no classic HD maps are fetched for
+                // it: only the active look's maps are preloaded.
+                var look = _nativeShipRenderer.ShownLook(asset.Stem);
+                if (look != _nativeShipRenderer.Look && (!_nativeShipRenderer.LookDecided(asset.Stem) || _nativeShipRenderer.HasUsableRemodel(asset.Stem))) return created;
+                string? tex = _nativeShipRenderer.TextureStemFor(asset.Stem, asset.Hint, look);
                 if (_hdMaterials is not null && tex is not null
-                    && _hdMaterials.Warm(asset.Stem, tex) > 0) created = 1;
+                    && _hdMaterials.Warm(asset.Stem, tex, source: _nativeShipRenderer.HdSourceOf(look)) > 0) created = 1;
                 return created;
             }
             case WarmAssetKind.Sky:

@@ -1199,7 +1199,7 @@ public sealed partial class Game1
             var worldRel = world * Matrix.CreateTranslation(-cameraEye);
             if (native)
             {
-                var nref = ResolveNativeShip(h.HullId);
+                var nref = ResolveNativeShip(h.HullId, ShipLook.Classic);
                 if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!, look) is { } geo)
                     _nativeShipRenderer.DrawDepth(geo, worldRel, view, proj, nref.NativeScale, depthEffect, LinearDepth.DefaultNear, LinearDepth.DefaultFar);
             }
@@ -1377,7 +1377,7 @@ public sealed partial class Game1
         _drawNozzleHalos.Clear();
         if (_inspectEngine && h is not null)
         {
-            var nref = ResolveNativeShip(h.HullId);
+            var nref = ResolveNativeShip(h.HullId, ShipLook.Classic);
             var side = Allegiance.Core.Model.SidePalette.ColorFor(0);
             NativeScene.AppendShipGlows(_drawNozzleGlows, _drawNozzleHalos, SimVec.Zero, SimOri.Identity, radius, 1f,
                 nref?.ModelStem is { } stem ? _nativeShipRenderer.FramesFor(stem) : null, nref?.NativeScale ?? 1f,
@@ -1528,7 +1528,7 @@ public sealed partial class Game1
     private void DrawInspectRibbons(InspectorHullCatalog.InspectorHull h, float radius,
         Matrix view, Matrix proj, Vector3 cameraEye)
     {
-        var nref = ResolveNativeShip(h.HullId);
+        var nref = ResolveNativeShip(h.HullId, ShipLook.Classic);
         var frames = nref?.ModelStem is { } stem ? _nativeShipRenderer.FramesFor(stem) : null;
         float nativeScale = nref?.NativeScale ?? 1f;
         var orientation = SimOri.Identity;

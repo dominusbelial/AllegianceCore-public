@@ -98,10 +98,10 @@ public sealed class TargetModelPreviewRenderer : IDisposable
 
     public void RenderShip(NativeShipRenderer.NativeShipGeometry geo, Texture2D? texture,
         in Matrix world, in Matrix view, in Matrix proj, float nativeScale, SectorLighting lighting,
-        RenderTarget2D? restoreTo, string? modelStem = null, string? textureStem = null)
+        RenderTarget2D? restoreTo, string? modelStem = null, string? textureStem = null, Assets.ShipLook look = Assets.ShipLook.Classic)
     {
         Begin();
-        _ship.Draw(geo, texture, world, view, proj, 1f, nativeScale, lighting, modelStem, textureStem);
+        _ship.Draw(geo, texture, world, view, proj, 1f, nativeScale, lighting, modelStem, textureStem, wanted: look);
         End(restoreTo);
     }
 

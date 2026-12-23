@@ -6,6 +6,18 @@
 //   ma019-look-proof inspect OUT_DIR WIDTHxHEIGHT HULL[,HULL] [pbr|classic|off]
 //       The real client in the Hull Inspector. Presses M and S and saves a picture of each step, then
 //       measures the first swap and 100 later ones.
+//   ma019-look-proof live
+//       MA-020: the live switch on a real GL context, with a made-up pack. Needs no artwork. Run by MA020LiveLookTests.
+//   ma019-look-proof pack OUT_DIR
+//       MA-020: a stand-in remodel pack (OUT_DIR/remodel) and HD pack (OUT_DIR/hd) made from the classic art, for a
+//       machine without remodel bakes. The result contains game art: never point OUT_DIR into the repository.
+//   ma019-look-proof battle RECORDING OUT_FILE FRAMES
+//       MA-020: plays a recorded battle and writes one line per frame with the world, drawn poses, target and hits.
+//       Switches the look every FRAMES frames; 0 never switches. The files of two runs must be equal.
+//   ma019-look-proof fleet OUT_DIR WIDTHxHEIGHT [pbr|classic|off] [classic-hud|modern-hud] [SHIPS] [far]
+//       MA-020: times the first and later switches with that many ships in view (36), with pictures.
+//   ma019-look-proof hangar OUT_DIR WIDTHxHEIGHT classic|modern
+//       MA-020: joins a real server, switches the look in the hangar and saves both pictures.
 //   ma019-look-proof memory CIV,CIV [HULL...]
 //       Memory and load time of each named ship, then of every ship those civilizations can own, in both looks.
 //
@@ -41,6 +53,11 @@ internal static class Program
         {
             switch (args)
             {
+                case ["live"]: using (var check = new LookCheck(work)) check.CheckLive(); break;
+                case ["pack", var output]: TestPack.Build(Path.GetFullPath(output)); break;
+                case ["battle", var replay, var output, var every]: new Battle(work).Parity(replay, output, int.Parse(every)); break;
+                case ["fleet", var output, var size, .. var rest]: new Battle(work).Fleet(Path.GetFullPath(output), size, rest); break;
+                case ["hangar", var output, var size, var hud]: new Battle(work).Hangar(Path.GetFullPath(output), size, hud); break;
                 case ["check"]: using (var check = new LookCheck(work)) check.Check(); break;
                 case ["inspect", var output, var size, var hull, .. var rest]: Inspect(Path.GetFullPath(output), size, hull, rest.FirstOrDefault() ?? "pbr", work); break;
                 case ["memory", var civs, .. var hulls]: using (var memory = new MemoryReport()) memory.Run(civs, hulls); break;
@@ -147,7 +164,7 @@ internal static class Program
         => Console.WriteLine($"MA019_TIME {what}: median {ms.Order().ElementAt(ms.Length / 2):F1} ms, worst {ms.Max():F1} ms (frame {Array.IndexOf(ms, ms.Max()) + 1})");
 
     /// <summary>The client's built content. Its HUD fonts are used as they are.</summary>
-    private static void CopyContent(string to)
+    internal static void CopyContent(string to)
     {
         string config = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
         string from = Path.GetFullPath(Path.Combine("src/Allegiance.ClientCore.MonoGame/bin", config, "net10.0/Content"));

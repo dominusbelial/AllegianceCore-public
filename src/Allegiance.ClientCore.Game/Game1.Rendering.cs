@@ -630,22 +630,22 @@ public sealed partial class Game1
                         // through to the Meshy content path below.
                         if (ShipsNativeFor(id)
                             && _nativeShipRefById.TryGetValue(id, out var nref) && nref is not null
-                            && _nativeShipRenderer.MeshFor(nref.ModelStem!) is { } ngeo0)
+                            && _nativeShipRenderer.MeshFor(nref.ModelStem!, nref.Look) is { } ngeo0)
                         {
-                            var ntex0 = nref.TextureStem is not null ? _nativeShipRenderer.TextureFor(nref.TextureStem) : null;
+                            var ntex0 = nref.TextureStem is not null ? _nativeShipRenderer.TextureFor(nref.TextureStem, nref.Look) : null;
                             // P628 native LOD: select the LODGeo level by projected
                             // pixel radius (geometry.cpp LODGeoImpl::Render), only
                             // when fully in the near tier (during the crossfade the
                             // base mesh is kept so the fade-out is seamless).
                             var drawGeo = ngeo0;
-                            if (!fullDetail && farAmt <= 0f && _nativeShipRenderer.LodLevelCount(nref.ModelStem!) > 0)
+                            if (!fullDetail && farAmt <= 0f && _nativeShipRenderer.LodLevelCount(nref.ModelStem!, nref.Look) > 0)
                             {
-                                int lev = Rendering.ShipLod.NativeLodLevelFor(px, _nativeShipRenderer.LodPixelRadii(nref.ModelStem!));
+                                int lev = Rendering.ShipLod.NativeLodLevelFor(px, _nativeShipRenderer.LodPixelRadii(nref.ModelStem!, nref.Look));
                                 if (lev > 0)
-                                    drawGeo = _nativeShipRenderer.LodLevel(nref.ModelStem!, lev - 1) ?? ngeo0;
+                                    drawGeo = _nativeShipRenderer.LodLevel(nref.ModelStem!, lev - 1, nref.Look) ?? ngeo0;
                             }
                             _nativeShipRenderer.Draw(drawGeo, ntex0, worldMat, view, proj, modelOp, nref.NativeScale, _sectorLighting, nref.ModelStem, nref.TextureStem,
-                                wear: ShipWear(id, modelOp));
+                                wear: ShipWear(id, modelOp), wanted: nref.Look);
                             _lodDrawCalls++;
                         }
                         else
@@ -694,9 +694,10 @@ public sealed partial class Game1
                         if (ShipsNativeFor(id)
                             && _nativeShipRefById.TryGetValue(id, out var fnref) && fnref is not null
                             && fnref.TextureStem is { } tstem
-                            && _nativeShipRenderer.TextureFor(tstem) is { } ftex)
+                            && _nativeShipRenderer.TextureFor(tstem, fnref.Look) is { } ftex)
                         {
-                            lookKey = tstem;
+                            // MA-020 — the same texture name is another picture in another look.
+                            lookKey = fnref.Look == Assets.ShipLook.Classic ? tstem : "remodelled/" + tstem;
                             RegisterLodTexture(lookKey, ftex);   // one draw call per hull type
                         }
                         var col = new Color(sr2, sg2, sb2, alpha);
@@ -2106,7 +2107,7 @@ public sealed partial class Game1
             // Meshy content-model depth geometry, mirroring the color pass exactly.
             if (ShipsNativeFor(id)
                 && _nativeShipRefById.TryGetValue(id, out var nref) && nref is not null
-                && _nativeShipRenderer.MeshFor(nref.ModelStem!) is { } ngeo)
+                && _nativeShipRenderer.MeshFor(nref.ModelStem!, nref.Look) is { } ngeo)
             {
                 _drawNativeShipDepth.Add((ngeo, worldMat, nref.NativeScale));
             }
@@ -3045,10 +3046,10 @@ public sealed partial class Game1
         if (ShipsNativeFor(hullId))
         {
             var nref = ResolveNativeShip(hullId);
-            if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!) is { } ngeo)
+            if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!, nref.Look) is { } ngeo)
             {
-                var ntex = nref.TextureStem is not null ? _nativeShipRenderer.TextureFor(nref.TextureStem) : null;
-                float nr = nref.NativeScale * ngeo.MaxVertexRadius;   // native rendered radius = 0.5·Length
+                var ntex = nref.TextureStem is not null ? _nativeShipRenderer.TextureFor(nref.TextureStem, nref.Look) : null;
+                float nr = nref.NativeScale * _nativeShipRenderer.MeshRadius(nref.ModelStem!);   // native rendered radius = 0.5·Length
                 if (nr > 0f)
                 {
                     var nworld = Rendering.DockedHullOrbit.World(_hullPreviewSpin);
@@ -3059,7 +3060,7 @@ public sealed partial class Game1
                         GraphicsDevice.Viewport.AspectRatio,
                         Rendering.DockedHullPreviewFraming.NativeZClipNear,
                         Rendering.DockedHullPreviewFraming.NativeZClipFar);
-                    _nativeShipRenderer.Draw(ngeo, ntex, nworld, nview, nproj, 1f, nref.NativeScale, null, nref.ModelStem, nref.TextureStem);
+                    _nativeShipRenderer.Draw(ngeo, ntex, nworld, nview, nproj, 1f, nref.NativeScale, null, nref.ModelStem, nref.TextureStem, wanted: nref.Look);
                     return new(hullId, nworld, nview, nproj);
                 }
             }

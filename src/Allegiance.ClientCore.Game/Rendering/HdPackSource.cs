@@ -22,14 +22,18 @@ public sealed class HdPackSource(HdPack pack, Func<string, Stream> openNative, F
     public bool ReverseMeshV(string texture)
     {
         if (_reverseMeshV.TryGetValue(texture, out bool reverse)) return reverse;
+        return _reverseMeshV[texture] = HasReversedRows(texture);
+    }
+
+    /// <summary>MA-020 — the file check behind <see cref="ReverseMeshV"/>, without its cache. Safe from any thread.</summary>
+    internal bool HasReversedRows(string texture)
+    {
         using var source = openNative(texture + ".mdl");
         Span<byte> magic = stackalloc byte[4];
         // Hash-validated custom/test packs can use a short non-MDL source.
         // Only a complete binary MDL signature proves legacy reversed rows.
-        reverse = source.ReadAtLeast(magic, magic.Length, throwOnEndOfStream: false) == magic.Length
+        return source.ReadAtLeast(magic, magic.Length, throwOnEndOfStream: false) == magic.Length
             && BinaryPrimitives.ReadUInt32LittleEndian(magic) == MdlTextureDecoder.MdlMagic;
-        _reverseMeshV[texture] = reverse;
-        return reverse;
     }
 
     /// <summary>HD-6 — the per-material tuning for <paramref name="material"/>: manifest "materialTuning"

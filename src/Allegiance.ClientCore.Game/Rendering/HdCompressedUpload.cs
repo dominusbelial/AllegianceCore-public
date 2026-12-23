@@ -101,6 +101,22 @@ public sealed class HdCompressedUpload
         finally { _bind(0x0DE1, previous); }
     }
 
+    /// <summary>MA-020 — a 4x4 texture of zeroes in the format of a real map, for the shader warm-up.</summary>
+    public Texture2D Blank(GraphicsDevice gd, int bc, bool colorSrgb)
+    {
+        _integer(0x8069, out int previous);
+        var texture = new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5);
+        var block = GCHandle.Alloc(new byte[16], GCHandleType.Pinned);
+        try
+        {
+            _bind(0x0DE1, (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle")));
+            for (int level = 0; level < 3; level++)
+                _upload(0x0DE1, level, Format(bc, colorSrgb), 4 >> level, 4 >> level, 0, bc == 4 ? 8 : 16, block.AddrOfPinnedObject());
+            return texture;
+        }
+        finally { block.Free(); _bind(0x0DE1, previous); }
+    }
+
     private static uint Format(int bc, bool colorSrgb) => bc switch
     {
         7 => colorSrgb ? 0x8E8Du : 0x8E8Cu, 5 => 0x8DBD, 4 => 0x8DBB, 3 => colorSrgb ? 0x8C4Fu : 0x83F3u,

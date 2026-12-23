@@ -156,6 +156,9 @@ public sealed partial class ActionMap
     public Func<string, bool>? ActionFilter { get; set; }
     private readonly IReadOnlyDictionary<string, InputActionDef> _defs;
     private readonly Dictionary<string, KeyBinding> _current;
+    /// <summary>MA-020 — the player's own ship look key from the file, while no remodel pack is installed. The action
+    /// does not exist then, but saving the map must not lose it.</summary>
+    private int[]? _parkedLookKey;
 
     /// <summary>P941/P949 — the selected default layout preset.</summary>
     public InputLayout Layout { get; private set; }
@@ -172,7 +175,7 @@ public sealed partial class ActionMap
     {
         _defs = defs.ToDictionary(d => d.Name, d => d);
         Layout = layout;
-        _defaults = InputLayouts.Defaults(layout).ToDictionary(kv => kv.Key, kv => kv.Value);
+        _defaults = InputLayouts.Defaults(layout, defs).ToDictionary(kv => kv.Key, kv => kv.Value);
         _current = defs.ToDictionary(d => d.Name, d => _defaults[d.Name]);
     }
 
@@ -186,7 +189,8 @@ public sealed partial class ActionMap
     public void SetLayout(InputLayout layout)
     {
         Layout = layout;
-        _defaults = InputLayouts.Defaults(layout).ToDictionary(kv => kv.Key, kv => kv.Value);
+        _parkedLookKey = null;
+        _defaults = InputLayouts.Defaults(layout, _defs.Values).ToDictionary(kv => kv.Key, kv => kv.Value);
         foreach (var name in _current.Keys.ToList())
             _current[name] = _defaults[name];
     }
@@ -315,6 +319,7 @@ public sealed partial class ActionMap
     /// "Classic Allegiance").</summary>
     public void ResetToDefaults()
     {
+        _parkedLookKey = null;
         foreach (var name in _current.Keys.ToList())
             _current[name] = _defaults[name];
     }
@@ -368,7 +373,9 @@ public sealed partial class ActionMap
         new PersistedMap(
             Layout == InputLayout.Native ? "native" : "port",
             _current.Where(kv => kv.Value != _defaults[kv.Key])
-                    .ToDictionary(kv => kv.Key, kv => new[] { (int)kv.Value.Key, (int)kv.Value.Modifiers })),
+                    .Select(kv => (kv.Key, Chord: new[] { (int)kv.Value.Key, (int)kv.Value.Modifiers }))
+                    .Concat(_parkedLookKey is { } parked ? [(InputActionCatalog.SwitchShipLook, parked)] : [])
+                    .ToDictionary(kv => kv.Key, kv => kv.Chord)),
 #if BROWSER
         PersistenceJson.Default.PersistedMap);
 #else
@@ -435,7 +442,11 @@ public sealed partial class ActionMap
             if (map == null) return;
             foreach (var (action, kv) in map)
             {
-                if (!_defs.ContainsKey(action)) continue;
+                if (!_defs.ContainsKey(action))
+                {
+                    if (action == InputActionCatalog.SwitchShipLook) _parkedLookKey = kv;
+                    continue;
+                }
                 if (kv == null || kv.Length < 2) continue;
                 var key = (Keys)kv[0];
                 var mods = (InputModifiers)kv[1];

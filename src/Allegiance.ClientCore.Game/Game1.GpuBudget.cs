@@ -120,15 +120,20 @@ public sealed partial class Game1
         // This port-only action has one rebindable chord and no aliases in
         // either preset. Avoid IsDown's temporary alternate-binding list.
         bool down = map.BindingOf("CycleHudSkin").Matches(keys);
-        bool blocked = !down || !focused || _chatActive || _qcMenuOpen || _graphicsSettingsVisible
+        bool blocked = !down || AppearanceKeyBlocked(map, keys, "CycleHudSkin", focused);
+        _hudSkins.ObserveCycle(down, blocked);
+    }
+
+    /// <summary>Whether a chord that changes the look of the game (HUD skin, ship look) belongs to something else
+    /// now: a text field, a menu, a dialog, a lesson's action filter or a more specific chord.</summary>
+    private bool AppearanceKeyBlocked(ActionMap map, KeyboardState keys, string action, bool focused)
+        => !focused || _chatActive || _qcMenuOpen || _graphicsSettingsVisible
             || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _helpVisible
             || _creditsVisible || _playerPingsVisible || _pilotProfile.Editing
             || _teamNameEditing || _civPickerOpen || _settingsForm is not null
             || _trainingQuitConfirm || _hangarQuitConfirm
             || _state is not (ClientState.Flying or ClientState.ReadyCheck)
-            || !map.IsDownMostSpecific(keys, "CycleHudSkin");
-        _hudSkins.ObserveCycle(down, blocked);
-    }
+            || !map.IsDownMostSpecific(keys, action);
 
     private void CommitHudSkinChange()
     {
@@ -186,7 +191,7 @@ public sealed partial class Game1
     private const int GraphicsRowPalette = 7;
     /// <summary>P1041 — the panel's live row count (the variant row appears only
     /// while Jet is the active skin with the gate on).</summary>
-    private int PanelRowCount => JetPaletteRowVisible() ? GraphicsRowCount + 1 : GraphicsRowCount;
+    private int PanelRowCount => GraphicsRowCount + (JetPaletteRowVisible() ? 1 : 0) + (HasShipLooks ? 1 : 0);
     /// <summary>P1041 — map a semantic row (the pre-P1041 index) to its panel row:
     /// the variant row inserted at 7 shifts every later row down by one.</summary>
     private int GraphicsRowFor(int semantic) =>
@@ -195,6 +200,8 @@ public sealed partial class Game1
     /// FlipY and MouseSensitivity); the P948 real-window proof selects them.</summary>
     private const int GraphicsRowInvertMouseY = 22;
     private const int GraphicsRowMouseSensitivity = 23;
+    /// <summary>MA-020 — the last row; it exists only with a remodel pack, so <see cref="GraphicsRowCount"/> stays.</summary>
+    private const int GraphicsRowShipLook = GraphicsRowCount;
     private Action<long, bool, double>? _receiveGpu;
     private long _budgetStart;
     private double _budgetDuration;
@@ -353,6 +360,10 @@ public sealed partial class Game1
                 case GraphicsRowMouseSensitivity:
                     StepMouseSensitivity(direction);
                     break;
+                case GraphicsRowShipLook:   // MA-020 — saved in player.json, not in the files below
+                    SwitchShipLook();
+                    changed = false;
+                    break;
                 // Native Graphics Options "Debris Low/Medium/High/Off" (idmToggleDebris 'D',
                 // WinTrek.cpp:4511,4633-4653): one cycle step per press, saved, applied live.
                 case 20:
@@ -451,6 +462,7 @@ public sealed partial class Game1
                 // and the sensitivity row native's Game Options carry.
                 $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
                 $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
+            if (HasShipLooks) rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
             // P1041 proof — log the exact row list once per open so the "options screen
             // unchanged with hud.jetSkin off" check compares TEXT, not a translucent
             // panel's live-scene bleed. Never printed outside the proof env.

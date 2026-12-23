@@ -50,9 +50,10 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <see cref="ShipLook"/>, and both may be loaded at once. Everything that says WHERE something is
 /// — scale (<see cref="MeshRadius"/>), hardpoint frames (<see cref="FramesFor"/>), engine openings
 /// (<see cref="NozzlesFor"/>) and shield shape (<see cref="ShieldEllipse"/>) — takes no look: it always
-/// comes from the classic model, so a swap cannot move it.</para>
+/// comes from the classic model, so a swap cannot move it. The live switch for all ships is in
+/// <c>NativeShipRenderer.Looks.cs</c> (MA-020).</para>
 /// </summary>
-public sealed class NativeShipRenderer : IDisposable
+public sealed partial class NativeShipRenderer : IDisposable
 {
     /// <summary>Native's <c>RY(π)</c> mesh flip (thinggeo.cpp:1501-1503;
     /// m_bFlip = options==0, shipIGC.cpp:1412). A proper rotation — no handedness
@@ -64,7 +65,7 @@ public sealed class NativeShipRenderer : IDisposable
     private readonly LookAssetSource? _remodel;
     private readonly HdPackSource? _remodelHd;
     private readonly HashSet<string> _noRemodel = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, bool> _remodelTextures = new(StringComparer.OrdinalIgnoreCase);
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _remodelTextures = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<LookKey, NativeShipGeometry> _models = new();
     private readonly Dictionary<LookKey, MdlFile> _parsed = new();
     private readonly Dictionary<string, IReadOnlyList<EngineNozzle>> _nozzles = new(StringComparer.OrdinalIgnoreCase);
@@ -134,44 +135,13 @@ public sealed class NativeShipRenderer : IDisposable
         if (_models.ContainsKey(new(wanted, modelStem))) return wanted;
         if (_noRemodel.Contains(modelStem)) return ShipLook.Classic;
         if (MeshFor(modelStem) is null) return ShipLook.Classic;   // a look cannot add a ship
-        string? problem = LoadRemodel(modelStem, _remodel);
-        if (problem is null) return wanted;
-        _noRemodel.Add(modelStem);
-        Console.WriteLine($"[look] no remodel for '{modelStem}' ({problem}); drawing the classic model");
-        return ShipLook.Classic;
-    }
-
-    /// <summary>Load a remodel whole, or not at all. Returns what is wrong with it, or null.</summary>
-    private string? LoadRemodel(string modelStem, LookAssetSource remodel)
-    {
-        if (!remodel.Provides(modelStem + ".mdl")) return "not in the pack";
-        long started = System.Diagnostics.Stopwatch.GetTimestamp();
-        try
-        {
-            var file = MdlFile.Parse(AssetSources.ReadAllBytes(remodel, modelStem + ".mdl"));
-            foreach (string texture in HdPrewarm.TextureStems(file, new(modelStem, null), stem => remodel.Exists(stem + ".mdl")))
-            {
-                // Without its own texture the mesh would wear the classic one, which does not fit it.
-                if (!RemodelHasTexture(texture) && _remodelHd?.Pack.Lists(modelStem, texture) == true)
-                    return $"it has HD maps for '{texture}' but no '{texture}.mdl'";
-                if (!remodel.Exists(texture + ".mdl")) return $"texture '{texture}' is missing";
-                if (TextureFor(texture, ShipLook.Remodelled) is null) return $"texture '{texture}' is damaged";
-            }
-            var geometry = NativeShipGeometry.Build(_gd, file.Meshes, file.LodLevels);
-            var key = new LookKey(ShipLook.Remodelled, modelStem);
-            _parsed[key] = file;
-            _models[key] = geometry;
-            Console.WriteLine($"[look] '{modelStem}' remodel loaded in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms ({geometry.TriangleCount} triangles)");
-            return null;
-        }
-        catch (Exception ex)
-        {
-            return ex.Message;
-        }
+        LoadLookNow(modelStem);
+        return _noRemodel.Contains(modelStem) ? ShipLook.Classic : wanted;
     }
 
     private bool RemodelHasTexture(string stem)
     {
+        // Also asked while a ship is prepared in the background (MA-020).
         if (!_remodelTextures.TryGetValue(stem, out bool has)) _remodelTextures[stem] = has = _remodel!.Provides(stem + ".mdl");
         return has;
     }
@@ -241,7 +211,7 @@ public sealed class NativeShipRenderer : IDisposable
         bool remodelled = look != ShipLook.Classic && _remodel is not null && RemodelHasTexture(textureStem);
         var key = new LookKey(remodelled ? look : ShipLook.Classic, textureStem);
         if (_textures.TryGetValue(key, out var t)) return t;
-        if (remodelled) return _textures[key] = LoadTexture(textureStem, _remodel!);   // LoadRemodel reports a failure
+        if (remodelled) return _textures[key] = LoadTexture(textureStem, _remodel!);   // normally loaded with its ship
         if (_missingTextureLogged.Contains(textureStem)) return null;
         try
         {
@@ -593,7 +563,15 @@ public sealed class NativeShipRenderer : IDisposable
             };
         }
 
-        private static void Merge(IReadOnlyList<MdlMesh> meshes,
+        /// <summary>MA-020 — a ship whose buffers were filled slice by slice. It keeps no copy in main memory.</summary>
+        internal static NativeShipGeometry Uploaded(VertexBuffer vertices, IndexBuffer indices, NativeMaterialParts materials,
+            float meshRadius, float maxVertexRadius) => new()
+        {
+            Materials = materials, Vertices = vertices, Indices = indices, TriangleCount = indices.IndexCount / 3,
+            MeshRadius = meshRadius, MaxVertexRadius = maxVertexRadius,
+        };
+
+        internal static void Merge(IReadOnlyList<MdlMesh> meshes,
             out VertexPositionNormalTexture[] verts, out uint[] indices)
         {
             int vertexTotal = 0, indexTotal = 0;
@@ -633,6 +611,7 @@ public sealed class NativeShipRenderer : IDisposable
 
     public void Dispose()
     {
+        CancelLooks();
         foreach (var g in _models.Values) g.Dispose();
         foreach (var list in _lodLevels.Values)
             foreach (var g in list) g?.Dispose();

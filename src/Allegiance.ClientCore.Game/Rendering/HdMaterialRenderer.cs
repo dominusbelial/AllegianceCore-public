@@ -155,11 +155,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         source = SourceFor(model, texture, source);
         var material = Find(model, texture, source);
         if (material is null) return false;
-        if (!_shaderAttempted)
-        {
-            _shaderAttempted = true;
-            _effect = _shaders.Load("Content/Shaders/NativePbr.ogl.mgfxo");
-        }
+        LoadShader();
         if (_effect is null) return false;
         var center = Vector3.Transform(Vector3.Zero, world * view);
         float scale = Math.Max(world.Right.Length(), Math.Max(world.Up.Length(), world.Backward.Length()));
@@ -214,8 +210,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         e.Parameters["TonemapThreshold"].SetValue(tuning.TonemapThreshold);
         e.Parameters["TonemapSlope"].SetValue(tuning.TonemapSlope);
         e.Parameters["EnvSheen"].SetValue(tuning.EnvSheen);
-        string[] parameters = ["BaseMap", "NormalMap", "MetalMap", "RoughMap", "EmissionMap"];
-        for (int i = 0; i < maps.Length; i++) e.Parameters[parameters[i]].SetValue(maps[i]);
+        for (int i = 0; i < maps.Length; i++) e.Parameters[MapParameters[i]].SetValue(maps[i]);
         var sampler = _gd.SamplerStates[0];
         e.CurrentTechnique.Passes[0].Apply();
         // Station/asteroid UVs wrap; hull/missile callers clamp. All maps must
@@ -225,6 +220,85 @@ public sealed partial class HdMaterialRenderer : IDisposable
         _gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, startIndex, triangles);
         return true;
     }
+
+    private void LoadShader()
+    {
+        if (_shaderAttempted) return;
+        _shaderAttempted = true;
+        _effect = _shaders.Load("Content/Shaders/NativePbr.ogl.mgfxo");
+    }
+
+    private (bool Hdr, bool Flashes, bool Worn)? _shaderWarmFor;
+
+    /// <summary>MA-020 — draw one tiny triangle with the HD lighting technique that <paramref name="look"/>'s ships will
+    /// use, into the kinds of target they are drawn to (the scene, and the target pane or the screen). The driver
+    /// compiles a shader at its first draw, and some compile again for other texture formats, targets or vertex
+    /// layouts; that was a pause of about 0.4 s in the first frame with an HD-lit ship. Does nothing once done for the
+    /// present settings. Call between frames, never while one is drawn.</summary>
+    /// <param name="worn">Damage wear is on, so worn hulls need their own technique too.</param>
+    public void WarmShader(HdPackSource? look, bool worn)
+    {
+        if (Mode != HdDrawMode.Pbr) return;
+        var wanted = (HdrOutput, Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low }, worn);
+        if (_shaderWarmFor == wanted) return;
+        _shaderWarmFor = wanted;
+        LoadShader();
+        if (_effect is not { } e) return;
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        var maps = new List<Texture2D>();
+        try
+        {
+            foreach (string name in HdPack.MapNames) maps.Add(BlankMap(look?.Pack.AnyCompressedMap(name) ?? _main.Pack.AnyCompressedMap(name), name));
+            using var vertices = new VertexBuffer(_gd, typeof(PbrVertex), 3, BufferUsage.WriteOnly);
+            using var indices = new IndexBuffer(_gd, IndexElementSize.ThirtyTwoBits, 3, BufferUsage.WriteOnly);
+            vertices.SetData(PbrVertex.Build([
+                new(new(-1, -1, 0), Vector3.UnitZ, Vector2.Zero), new(new(-1, 1, 0), Vector3.UnitZ, Vector2.UnitY),
+                new(new(1, -1, 0), Vector3.UnitZ, Vector2.UnitX)], [0, 1, 2]));
+            indices.SetData(new uint[] { 0, 1, 2 });
+            foreach (string name in new[] { "World", "WorldViewProj", "NormalMatrix" }) e.Parameters[name].SetValue(Matrix.Identity);
+            for (int i = 0; i < maps.Count; i++) e.Parameters[MapParameters[i]].SetValue(maps[i]);
+            string technique = (wanted.Item2 ? "EffectLitPbr" : "NativePbr") + (HdrOutput ? "Hdr" : "");
+            foreach (var format in HdrOutput ? new[] { SurfaceFormat.HalfVector4, SurfaceFormat.Color } : [SurfaceFormat.Color])
+            {
+                using var target = new RenderTarget2D(_gd, 4, 4, false, format, DepthFormat.Depth24);
+                _gd.SetRenderTarget(target);
+                _gd.BlendState = BlendState.Opaque;
+                _gd.DepthStencilState = DepthStencilState.Default;
+                _gd.RasterizerState = RasterizerState.CullNone;
+                foreach (string name in worn ? new[] { technique, technique + "Worn" } : [technique])
+                {
+                    if (e.Techniques[name] is not { } pass) continue;
+                    e.CurrentTechnique = pass;
+                    pass.Passes[0].Apply();
+                    for (int i = 0; i < maps.Count; i++) _gd.SamplerStates[i] = SamplerState.LinearClamp;
+                    _gd.SetVertexBuffer(vertices); _gd.Indices = indices;
+                    _gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, 1);
+                }
+                _gd.SetRenderTarget(null);
+            }
+            _gd.SetVertexBuffer(null); _gd.Indices = null;
+        }
+        finally
+        {
+            foreach (string name in MapParameters) e.Parameters[name].SetValue((Texture2D?)null);
+            for (int i = 0; i < maps.Count; i++) { _gd.Textures[i] = null; maps[i].Dispose(); }
+        }
+        Console.WriteLine($"[look] HD lighting shader warmed in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
+    }
+
+    private Texture2D BlankMap(string? example, string name)
+    {
+        try
+        {
+            if (example is not null && CompressedAvailable()) return _compressed!.Blank(_gd, HdDds.Read(example, name).Bc, colorSrgb: true);
+        }
+        catch (Exception problem) when (IsMapError(problem)) { }   // the first draw reports a damaged file
+        var plain = new Texture2D(_gd, 1, 1);
+        plain.SetData(new[] { Color.White });
+        return plain;
+    }
+
+    private static readonly string[] MapParameters = ["BaseMap", "NormalMap", "MetalMap", "RoughMap", "EmissionMap"];
 
     /// <summary>DW1 — the separately uploaded colour map of <see cref="ClassicColor"/> and
     /// <see cref="EmissiveTexture"/> goes to alpha-blended BasicEffect draws (stations, cloaked
