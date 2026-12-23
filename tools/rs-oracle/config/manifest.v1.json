@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 355,
+  "ledgerRows": 363,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -4039,6 +4039,94 @@
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1172",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "GameConfig.ZombieMode",
+      "kind": "property",
+      "path": "games[].zombieMode",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:233",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.Enabled",
+      "kind": "property",
+      "path": "games[].zombieMode.enabled",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:10",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.InfectingPartIds",
+      "kind": "property",
+      "path": "games[].zombieMode.infectingPartIds",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:13",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.FullAtHullShare",
+      "kind": "property",
+      "path": "games[].zombieMode.fullAtHullShare",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:16",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.HoldAtLevel",
+      "kind": "property",
+      "path": "games[].zombieMode.holdAtLevel",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:19",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.FadeDelaySeconds",
+      "kind": "property",
+      "path": "games[].zombieMode.fadeDelaySeconds",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:22",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.FadeSeconds",
+      "kind": "property",
+      "path": "games[].zombieMode.fadeSeconds",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:25",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ZombieModeConfig.ImmuneClasses",
+      "kind": "property",
+      "path": "games[].zombieMode.immuneClasses",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:28",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     }
