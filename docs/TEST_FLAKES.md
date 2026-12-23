@@ -310,6 +310,9 @@ P1156, and 2 of 20 on each of `9ddfb8043` and `bcf418e18`. It is an old race wit
 before. `StationCombatLiveTests.Shield_regenerates_over_real_ticks` (shot never landed, 19 s; it shoots a station, so HS1 was checked): 19 of
 19 pass alone on this commit and 19 of 19 on `9ddfb8043`, before HS1. `WarpTransitServerTests.ShipInsideWarp…`: 19 of 19 alone.
 
+**2026-12-23, twentieth sweep (MA028 on `dc62ce64a`, workstation):** 19,603 tests in 765.2 s, one failure, listed before and 3/3 alone:
+`P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes`.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
