@@ -111,7 +111,8 @@ message; both classes then passed 40 of 40 runs, five at a time.
 
 P1168 and AS2 (conversion, remodelled asteroids), ninth sweep, 19,072 cases, 748.1 s, tools build 0 failed, three failures:
 `P1017BuyFlowLiveTests.Money_change…`, `FullSessionIntegrationTests.FullSession_Join…` and `KillBonusLiveTests.Real_end_to_end…`.
-All passed 3/3 alone.
+The first and last passed 3/3 alone. FullSession failed 1 of 3, then 4 of 24, and 2 of 24 on an older build. **Cause, in the test:** it
+compared what two clients believed about one seat while one of the two messages was still on its way. It now waits for both.
 
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.

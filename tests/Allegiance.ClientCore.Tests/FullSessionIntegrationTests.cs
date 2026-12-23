@@ -226,6 +226,8 @@ public class FullSessionIntegrationTests
             "mutual teammate presence after join");
         Assert.False(subject.World.Ships[observerId].IsMine);
         Assert.False(observer.World.Ships[subjectId].IsMine);
+        // Each client hears of the seat in its own message; wait until both have.
+        PumpUntil(server, () => subject.World.Ships[observerId].SideId == observer.World.Ships[observerId].SideId, 4000);
         Assert.Equal(subject.World.Ships[observerId].SideId, observer.World.Ships[observerId].SideId);
         // A "reads" observer's logon name from its EXPORT — proof it saw the real teammate.
         Assert.Equal("fs_observer", subject.World.Ships[observerId].CharacterName);
