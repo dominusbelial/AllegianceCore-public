@@ -410,6 +410,7 @@ and left off are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - **[Browser hosting](docs/BROWSER_HOSTING.md)** and the
   **[public perpetual battle](docs/PUBLIC_PERPETUAL_BATTLE.md)** — serving the browser client
   and running the always-on public game.
+- **[Modern Allegiance: the plan](docs/plans/MODERN_ALLEGIANCE_PLAN.md)** — where the project goes next: phases, tasks and good first issues.
 - **[Contributing](CONTRIBUTING.md)** — build/test steps, the native-reference
   rule, coding conventions, PR checklist.
 - **[Security](SECURITY.md)** — reporting and the server's known non-hardened
