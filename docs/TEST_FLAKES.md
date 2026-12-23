@@ -31,6 +31,24 @@ One Fast sweep: **18,142 cases with results; 4 failed, 707.8 s, FAIL** (Fast inf
 | `Allegiance.ClientCore.Tests` host | crash: `InvalidOperationException: not connected` | the 119 cases without a result, in four processes: all passed once, no crash | Ledgered keep-alive crash |
 
 Two Fast executions exceeded the limit: P999 civ 5 (24.77 s) and the SideElimination failure above (17.80 s).
+## NG4 — engine glow per nozzle (2026-12-22)
+
+One Fast sweep: **18,288 cases with results; 18,274 passed / 7 failed / 7 not executed, 836.8 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 14.990 s, P744 factor 1.499). The `Allegiance.ClientCore.Tests` host
+crashed, so 12 more cases had no result. SDK 10.0.405, host under other load.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as SV1 | Ledgered golden mismatch |
+| `FO1FlareOcclusionAsyncTests.The_flare_is_visible_until_the_answer_arrives_then_hidden(gpuFrames: 4)` | `Assert.True` at line 70, 25 ms | class passes 13 of 13 | **New.** Load flake: the test uses the real clock, and a call over the probe's 20 ms watchdog (`WatchdogMs`) turns it off |
+| `P1097SectorTextureTests.Required_lookup_joins_the_inflight_read_before_using_platform_fallback` | `Assert.True`, 2 s | pass / pass / pass | Ledgered |
+| `P1066NativeSceneTests.Warm_shared_light_strobes_and_dust_preparation_allocate_zero_bytes` | 3,056 B against zero | pass / pass / pass | Ledgered allocation flake, same byte count |
+| `P1031TreasureVisibilityTests.Dropped_part_treasure_reaches_only_sides_that_can_see_it` | `Assert.Single`, empty | pass / pass / pass | Ledgered |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Expected 1 receipt, got 2 | pass / pass / pass | Ledgered mining-receipt flake |
+| `Allegiance.ClientCore.Tests` host | crash: `not connected` from `KeepAliveLoop` → `SendPing` | the classes with the missing cases (314 cases): pass / pass / pass, no crash | Ledgered keep-alive crash; session code unchanged by NG4 |
+
+Four Fast executions exceeded the limit: P999 civ 5 (35.02 s), P1000 civ 3 (29.92 s), P750 (19.60 s) and P777
+`Npc_exit_touch_rate_is_measured` (15.86 s).
 
 ## FX2 — explosion tuning (2026-12-22)
 

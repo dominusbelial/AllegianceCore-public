@@ -166,13 +166,15 @@ public sealed partial class Game1
 
     /// <summary>P365 — per-ship inputs that drive one frame of the engine-nozzle
     /// glow decal: the thrusting visible ship's real position/orientation, its
-    /// real rendered radius (0.5 × HullType.Length) and its current glow
-    /// <c>value</c> in [0,1] (native's UpdateGlow input).</summary>
+    /// real rendered radius (0.5 × HullType.Length), its current glow
+    /// <c>value</c> in [0,1] (native's UpdateGlow input) and its side colour (read only by
+    /// <c>visuals.engine.factionTint</c>).</summary>
     private readonly record struct EngineNozzleGlowEmitter(
         Allegiance.Core.Collision.Vector3 Position,
         Allegiance.Core.Sim.Orientation Orientation,
         float Radius,
-        float Value);
+        float Value,
+        Vector3 SideColor);
 
     /// <summary>P365 — gather one visible ship's nozzle-glow emitter for this frame
     /// (native RenderGlow's per-ship scope: every thrusting ship the client
@@ -185,7 +187,7 @@ public sealed partial class Game1
     /// VALUE stays wire-driven (<paramref name="stateM"/>/<paramref name="throttle"/>).</summary>
     private void UpdateNozzleGlow(short id, bool hasAfterburner, int stateM, float throttle,
         Allegiance.Core.Collision.Vector3 position, Allegiance.Core.Sim.Orientation orientation,
-        float radius, bool visible)
+        float radius, bool visible, (float R, float G, float B) side)
     {
         if (!visible || radius <= 0f)
         {
@@ -194,7 +196,7 @@ public sealed partial class Game1
         }
         float value = NativeScene.NozzleGlow(hasAfterburner, stateM, throttle);
         if (value > 0f)
-            _nozzleGlowEmitters[id] = new EngineNozzleGlowEmitter(position, orientation, radius, value);
+            _nozzleGlowEmitters[id] = new EngineNozzleGlowEmitter(position, orientation, radius, value, new Vector3(side.R, side.G, side.B));
         else
             _nozzleGlowEmitters.Remove(id);
     }
@@ -1075,12 +1077,12 @@ public sealed partial class Game1
                     var shown = VrRepeatPass ? _missileMotion.Shown(ms.MissileId, ms.Position)
                         : _missileMotion.Observe(ms.MissileId, ms.Position);
                     // P288 — per-type imported content model, else null (native demo).
-                    _drawMissiles.Add((ms.TypeId, shown, mo, PickMissileModel(ms.TypeId)));
+                    _drawMissiles.Add((ms.TypeId, shown, mo, PickMissileModel(ms.TypeId), ms.AgeSeconds));
                     _drawTrailMissiles.Add(new TrailMissile(
                         ms.MissileId, shown, ms.Forward, _trailNowSec));
                 }
                 if (!VrRepeatPass) _missileMotion.EndFrame();
-                foreach (var (mType, mPos, mOri, mModel) in _drawMissiles)
+                foreach (var (mType, mPos, mOri, mModel, _) in _drawMissiles)
                 {
                     var mXna = PoseConverter.ToXna(mPos);
                     if (OutsideRadialView(mXna, cameraEye)) continue;   // P979
@@ -1338,31 +1340,29 @@ public sealed partial class Game1
                 _drawEngineTrailViews.AddRange(_engineTrail.Enumerate());
                 _engineTrailRenderer.Draw(_drawEngineTrailViews, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
 
-                // P365 — the engine nozzle glow decal (native ThingGeoImpl::
-                // RenderGlow, thinggeo.cpp:1419-1443). A static camera-facing soft
-                // sprite at the aft nozzle of every currently-thrusting visible
-                // ship (the emitters gathered under the Gate above), each tinted
-                // and scaled by the REAL HSB thrust math (EngineNozzleGlow) from
-                // that ship's live value — so the glow shifts colour/size with
-                // thrust (dim small red at low thrust → bright large yellow-white
-                // at full thrust/afterburner), for the local hull AND every visible
-                // remote ship. Distinct from (and alongside) the P358 exhaust
-                // particle plume drawn just above.
+                // P365/NG4 — the engine glows (native ThingGeoImpl::RenderGlow,
+                // thinggeo.cpp:1419-1443): one decal at every "thrust" frame of each
+                // thrusting visible ship and each activated missile, sized and tinted by
+                // the native HSB thrust ramp (EngineNozzleGlow). Distinct from the P358
+                // exhaust plume drawn just above.
                 _drawNozzleGlows.Clear();
+                _drawNozzleHalos.Clear();
+                bool tintGlows = _visuals.IsOn(VisualFlags.EngineFactionTintKey);
                 foreach (var kv in _nozzleGlowEmitters)
                 {
                     var ng = kv.Value;
-                    // P566 — anchor the glow at the REAL native engine-nozzle frame
-                    // when this ship renders natively (the .mdl FrameData rocket/
-                    // thrust/smoke point), instead of the guessed aft-centre. The
-                    // shared NativeScene helper applies the native RY(π) flip +
-                    // scale + ship orientation exactly as this site used to.
-                    Allegiance.Core.Collision.Vector3? aft =
-                        ShipsNativeFor(kv.Key) && _nativeShipRefById.TryGetValue(kv.Key, out var ngRef) && ngRef is not null
-                            ? NativeAftWorldOffset(ngRef, ng.Orientation) : null;
-                    _drawNozzleGlows.Add(NativeScene.GlowView(ng.Position, ng.Orientation, ng.Radius, ng.Value, aft));
+                    var (frames, nativeScale) = NativeShipFramesFor(kv.Key);
+                    NativeScene.AppendShipGlows(_drawNozzleGlows, _drawNozzleHalos, ng.Position, ng.Orientation,
+                        ng.Radius, ng.Value, frames, nativeScale, tintGlows ? ng.SideColor : null);
                 }
-                _nozzleGlowRenderer.Draw(_drawNozzleGlows, cameraEye, view, proj);
+                foreach (var (mType, mPos, mOri, _, mAge) in _drawMissiles)
+                {
+                    if (OutsideRadialView(PoseConverter.ToXna(mPos), cameraEye)) continue;
+                    if (MissileModelSource.ResolveEngine(mType, _shopCatalog?.MissileTypes) is { } engine)
+                        NativeScene.AppendMissileGlows(_drawNozzleGlows, mPos, mOri,
+                            _nativeMissileRenderer.NozzlesFor(engine.Model), mAge, engine.ReadyTime);
+                }
+                _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj);
 
                 // P367 — the navigation strobe lights (native LightsGeo, efapp.cpp:
                 // 99-286). Append this frame's ship strobes (the station beacons
@@ -2940,19 +2940,10 @@ public sealed partial class Game1
         return false;
     }
 
-    /// <summary>P566 — the world-space aft-engine-nozzle anchor for a native ship,
-    /// from its real <c>.mdl</c> <c>FrameData</c> (rocket/thrust/smoke frame,
-    /// <see cref="NativeShipResolver.AftNozzleLocalOffset"/>) transformed through
-    /// the native RY(π) flip + uniform scale + the ship's orientation. Returns null
-    /// when the model has no such frame (or no native art) → the caller uses the
-    /// pre-P566 guessed aft-centre anchor. The transform is the shared
-    /// <see cref="NativeScene.AftWorldOffset"/>.</summary>
-    private Allegiance.Core.Collision.Vector3? NativeAftWorldOffset(NativeShipRef nref, Allegiance.Core.Sim.Orientation orient)
-        => NativeScene.AftWorldOffset(_nativeShipRenderer.FramesFor(nref.ModelStem!), nref.NativeScale, orient);
-
     /// <summary>P1154 — a ship's native <c>.mdl</c> hardpoint frames and uniform scale when
     /// it draws its native hull, or <c>(null, 1)</c> for a stand-in (Meshy/placeholder, or a
-    /// hull whose model is not resident). The trail pool then anchors at the authored
+    /// hull whose model is not resident). The engine glows sit at its <c>"thrust"</c> frames, and the
+    /// trail pool anchors at the authored
     /// <c>"trail"</c> frame (or, with <c>trail.perEngine</c>, at each distinct
     /// <c>"thrust"</c> frame) instead of the ship centre — see
     /// <see cref="ShipMotionTrailRibbons.SetShip"/>.</summary>

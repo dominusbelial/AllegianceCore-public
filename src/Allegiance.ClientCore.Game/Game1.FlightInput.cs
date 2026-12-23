@@ -2663,7 +2663,9 @@ public sealed partial class Game1
                     // afterburner bit, so the glow appears and colour-shifts as
                     // the ship thrusts.
                     UpdateNozzleGlow(me, ownAfterburner, mineUp.StateM, mineUp.Controls.Throttle, ownPos, ownOri,
-                        _myRenderRadius, _cameraMode != CameraMode.Cockpit);
+                        _myRenderRadius, _cameraMode != CameraMode.Cockpit,
+                        _session.World.TryGetSideColor(mine.SideId, out float glowR, out float glowG, out float glowB)
+                            ? (glowR, glowG, glowB) : (.5f, .5f, .5f));
                     // P367 — the local ship's navigation strobe lights: gathered
                     // only outside the cockpit (its hull isn't drawn there),
                     // matching the P358 trail / P365 glow gate. Unlike those
@@ -2882,9 +2884,9 @@ public sealed partial class Game1
                 (ShipRoleBits(art.Hull) & DataHullTypeIGC.HabmLifepod) != 0);
             UpdateEngineTrail(id, remoteAfterburner, (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                 pose.Position, up.Velocity, pose.Orientation, radius, updateDt, visible: true);
-            UpdateNozzleGlow(id, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true);
-            UpdateNavStrobes(id, pose.Position, pose.Orientation, radius, visible: true);
             var rgb = _shipSideRgbById.GetValueOrDefault(id, (0.5f, 0.5f, 0.5f));
+            UpdateNozzleGlow(id, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
+            UpdateNavStrobes(id, pose.Position, pose.Orientation, radius, visible: true);
             var (trailFrames, trailScale) = NativeShipFramesFor(id);
             NativeScene.AppendMotionTrail(_motionTrail, id, pose.Position, pose.Orientation, radius,
                 trailFrames, trailScale, _visuals.IsOn(VisualFlags.TrailPerEngineKey),

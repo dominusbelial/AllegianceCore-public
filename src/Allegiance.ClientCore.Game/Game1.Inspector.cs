@@ -1298,9 +1298,8 @@ public sealed partial class Game1
         {
             _shipThrustPower[InspectShipId] = 1f;
             _engineTrailEmitters[InspectShipId] = new EngineTrailEmitter(SimVec.Zero, SimVec.Zero, SimOri.Identity, radius);
-            _nozzleGlowEmitters[InspectShipId] = new EngineNozzleGlowEmitter(SimVec.Zero, SimOri.Identity, radius, 1f);
         }
-        else { _engineTrailEmitters.Remove(InspectShipId); _nozzleGlowEmitters.Remove(InspectShipId); }
+        else _engineTrailEmitters.Remove(InspectShipId);
 
         foreach (var kv in _engineTrailEmitters)
         {
@@ -1314,18 +1313,25 @@ public sealed partial class Game1
         _engineTrailRenderer.Draw(_drawEngineTrailViews, cameraEye, view, proj, _sectorLighting,
             ParticleNearFade.Chase, ParticleFarFade.Flight, default, _softContext);
 
-        // nozzle glow
+        // engine glows: full thrust at every "thrust" frame, as in flight. The inspector has no
+        // sides, so visuals.engine.factionTint shows native's side 0 colour.
         _drawNozzleGlows.Clear();
-        foreach (var kv in _nozzleGlowEmitters)
+        _drawNozzleHalos.Clear();
+        if (_inspectEngine && h is not null)
         {
-            var ng = kv.Value;
-            var (nr, ng_, nb, scale) = EngineNozzleGlow.Compute(ng.Value);
-            var backward = ng.Orientation.GetBackward();
-            var glowPos = ng.Position + (backward * (ng.Radius * EngineNozzleGlowRenderer.AftCenterFraction));
-            float half = scale * ng.Radius * EngineNozzleGlowRenderer.GlowSizeFactor;
-            _drawNozzleGlows.Add(new EngineGlowView(glowPos, half, new Vector3(nr, ng_, nb)));
+            var nref = ResolveNativeShip(h.HullId);
+            var side = Allegiance.Core.Model.SidePalette.ColorFor(0);
+            NativeScene.AppendShipGlows(_drawNozzleGlows, _drawNozzleHalos, SimVec.Zero, SimOri.Identity, radius, 1f,
+                nref?.ModelStem is { } stem ? _nativeShipRenderer.FramesFor(stem) : null, nref?.NativeScale ?? 1f,
+                _visuals.IsOn(VisualFlags.EngineFactionTintKey) ? new Vector3(side.R, side.G, side.B) : null);
         }
-        _nozzleGlowRenderer.Draw(_drawNozzleGlows, cameraEye, view, proj);
+        foreach (var m in _inspectMissileSim)
+        {
+            if (MissileModelSource.ResolveEngine(m.Type, _shopCatalog?.MissileTypes) is not { } engine) continue;
+            var mo = new Orientation(); mo.Set(-new SimVec(m.Fwd.X, m.Fwd.Y, m.Fwd.Z));
+            NativeScene.AppendMissileGlows(_drawNozzleGlows, new SimVec(m.Pos.X, m.Pos.Y, m.Pos.Z), mo,
+                _nativeMissileRenderer.NozzlesFor(engine.Model), m.Age, engine.ReadyTime);
+        }
 
         // P1154 — the motion-trail ribbon(s): native TrailGeo at the model's authored
         // "trail" frame, or one per distinct "thrust" frame with trail.perEngine. The
@@ -1437,6 +1443,8 @@ public sealed partial class Game1
         _drawTrailViews.AddRange(_trailParticles.Enumerate());
         _trailRenderer.Draw(_drawTrailViews, cameraEye, view, proj, _sectorLighting,
             ParticleNearFade.Chase, ParticleFarFade.Flight, default, _softContext);
+
+        _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj);
 
         // mines
         foreach (var (mnPos, mnRadius, mnSeed) in _inspectMineSim)

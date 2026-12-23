@@ -33,6 +33,8 @@ browser client's HUD and commander screens at parity with the desktop, and a .NE
   hull and shield. Weapon rows and target text no longer overlap.
 - The motion trail starts at the ship's original trail point. Optional per-engine trails:
   `--visuals trail.perEngine=on`.
+- Every engine nozzle glows, not just one per ship, and missiles glow once their motor lights.
+  Optional side-coloured halos: `--visuals engine.factionTint=on`.
 - Alephs look as in the original by default; the newer glimpse, transit swell and bomb pulse effects
   are optional visuals settings.
 - Bots no longer flood sectors with probes, and probe ambient sounds are limited to the nearest ones.

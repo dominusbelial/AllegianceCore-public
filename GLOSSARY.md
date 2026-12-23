@@ -1613,8 +1613,8 @@ list in **reverse**.
   `docs/reports/BROWSER_GALAXY_ATLAS_P1110.md`. No new game or wire rule.
 - **Browser engine effects (P1069, B2)** — `Rendering/NativeScene.cs` now also
   owns the GPU-free engine preparation both clients call: `ThrustPower` (P358
-  ramp), `NozzleGlow`/`GlowView` (P365 HSB tint + P566 authored aft nozzle),
-  `AftWorldOffset` and `AppendMotionTrail` (P363 ribbon anchor/right/colour).
+  ramp), `NozzleGlow`/`GlowView` (P365 HSB tint), the per-nozzle glows (NG4 below)
+  and `AppendMotionTrail` (P363 ribbon anchor/right/colour).
   `src/Allegiance.ClientCore.Game.Browser/BrowserSceneEffects.cs` gathers them for
   the drawn scanner-visible current-sector roster (stand-ins included) and owns
   the exhaust/ribbon pools; `Game1.Scene.cs` draws exhaust → glow → strobes →
@@ -1643,6 +1643,17 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1154TrailAnchorTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/P1154TrailBrowserTests.cs`.
   Visual only — no game or wire rule.
+- **Engine glow per nozzle (NG4)** — always on. Native `RenderGlow` draws one decal at every
+  frame whose name contains `"thrust"` (`effect/thinggeo.cpp:1419-1443`).
+  `src/Allegiance.ClientCore.Game/Rendering/NativeScene.cs` does the same for both clients:
+  `AppendShipGlows` (none without such a frame; aft centre for stand-ins) and
+  `AppendMissileGlows` (full power once the ready time has passed,
+  `Igc/missileigc.cpp:104,363,416`). The *side tint* `visuals.engine.factionTint` (default off,
+  no native equivalent) adds a halo in the side's colour:
+  `src/Allegiance.ClientCore.Game/Rendering/EngineFactionGlow.cs`. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/NG4EngineGlowTests.cs`,
+  `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4EngineGlowBrowserTests.cs`; captures and
+  timing: `tools/ng4-glow-proof/Program.cs`; report: `ENGINE_GLOW_NG4.md`.
 - **Browser Watch camera (P1067)** — `src/Allegiance.ClientCore.Game.Browser/DirectorWatch.cs`
   builds the browser `DirectorSnapshot` from the P1065 sector index
   (`ClientWorld.ShipsInSector`, `ShipEntity.CanDrawInSector`) and feeds the

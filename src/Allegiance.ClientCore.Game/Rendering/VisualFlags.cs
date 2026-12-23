@@ -153,6 +153,11 @@ public static class VisualFlags
     /// (cost cap). Visual only: a game rule never reads it.</summary>
     public const string TrailPerEngineKey = "trail.perEngine";
 
+    /// <summary>NG4 — engine glows with a halo in the ship's side colour behind a hot core. Native's glow
+    /// colour is a thrust ramp shared by every side (<c>effect/thinggeo.cpp:440-460</c>), which is what OFF
+    /// draws. Ships only; see <see cref="EngineFactionGlow"/>.</summary>
+    public const string EngineFactionTintKey = "engine.factionTint";
+
     /// <summary>FX1 — sparks, smoke and debris thrown out by explosions. Native has no
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
     /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
@@ -265,6 +270,13 @@ public static class VisualFlags
             "one trail ribbon per engine (native draws one)",
             VisualFlagKind.Toggle,
             Hotkey: 'N'),
+        // NG4 — native's glow colour depends on thrust only.
+        new VisualFlag(
+            EngineFactionTintKey,
+            "Faction engine glow",
+            "side-coloured halo around each engine glow",
+            VisualFlagKind.Toggle,
+            Hotkey: 'F'),
         // FX1 — native explosions throw nothing outward.
         new VisualFlag(
             ExplosionEjectaKey,

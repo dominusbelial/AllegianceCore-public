@@ -210,7 +210,7 @@ public sealed partial class Game1
             _sceneEngineViews.AddRange(_sceneEffects.Engines.Enumerate());
             _sceneEngineTrail.Draw(_sceneEngineViews, eye, view, projection, _sceneLighting);
         }
-        _sceneNozzleGlow?.Draw(_sceneEffects.Glows, eye, view, projection);
+        _sceneNozzleGlow?.Draw(_sceneEffects.Glows, _sceneEffects.GlowHalos, eye, view, projection);
         _sceneStrobes?.Draw(_sceneEffects.Strobes, eye, view, projection);
         if (_sceneRibbons is not null)
         {

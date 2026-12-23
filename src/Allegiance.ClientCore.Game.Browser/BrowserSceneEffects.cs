@@ -29,6 +29,8 @@ public sealed class BrowserSceneEffects
     public ShipMotionTrailRibbons Motion { get; } = new();
     public List<EngineTrailShip> EngineTrailShips { get; } = new(64);
     public List<EngineGlowView> Glows { get; } = new(64);
+    /// <summary>NG4 — side-coloured halos; empty unless <c>visuals.engine.factionTint</c> is on.</summary>
+    public List<EngineHaloView> GlowHalos { get; } = new();
     /// <summary>P1069 — the browser-only reduced-effect decision (P1066
     /// FullEffectLoad). Exhaust goes off first; glow and ribbons stay.</summary>
     public bool FullEffectLoad { get; set; } = true;
@@ -61,7 +63,7 @@ public sealed class BrowserSceneEffects
         BombCountdowns.Clear();
         Flash.Reset(); Particles.Reset(); Pulses.Reset(); _lastSector.Clear(); _lastPosition.Clear();
         Warps.Clear(); Glimpses.Clear(); Strobes.Clear(); Sparks.Clear(); _signals.Clear();
-        Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); _thrustPower.Clear();
+        Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); _thrustPower.Clear();
         _burst = null; _accumulator = 0; _emitterCount = 0; _frame = 0;
     }
 
@@ -81,7 +83,7 @@ public sealed class BrowserSceneEffects
             // in another view is not evidence that this ship just arrived here.
             Particles.Reset(); Pulses.Reset(); _lastPosition.Clear(); _lastSector.Clear();
             // P1069 — desktop FlightEffectPools.BeginView clears the same way.
-            Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); _thrustPower.Clear();
+            Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); _thrustPower.Clear();
             _accumulator = 0; _burst = null; warpRenderer?.ResetTransits();
         }
         if (_warpCount != world.Warps.Count || _clusterCount != world.Clusters.Count)
@@ -92,7 +94,7 @@ public sealed class BrowserSceneEffects
             _warpCount = world.Warps.Count; _clusterCount = world.Clusters.Count;
         }
         Strobes.Clear(); _emitterCount = 0;
-        EngineTrailShips.Clear(); Glows.Clear();
+        EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear();
         // P1069 — reduced effect load turns exhaust off FIRST (the pool is
         // cleared and nothing new is emitted); nozzle glow and ribbons stay.
         // desktop FlightEffectPools.Advance ages every pool each frame.
@@ -167,15 +169,15 @@ public sealed class BrowserSceneEffects
     /// (every frame, so a camera-culled ship still decays), the nozzle glow and
     /// the ribbon anchor. Native: AddThrustParticles thinggeo.cpp:758-917;
     /// RenderGlow thinggeo.cpp:1419-1443; TrailGeo efgeo.cpp:492-661.
-    /// A ship without a mesh (stand-in) supplies its hull half-length radius, so
-    /// the glow/exhaust sit at the radius-based aft anchor; <paramref name="aftWorldOffset"/>
-    /// is non-null only when the native hull mesh is loaded (P566). P1154 —
-    /// <paramref name="trailFrames"/>/<paramref name="nativeScale"/> are that same hull's
-    /// authored hardpoints, so the ribbon head sits at the model's <c>"trail"</c> frame (and
-    /// <c>trail.perEngine</c> draws one per <c>"thrust"</c> frame) in the browser too.</summary>
+    /// <paramref name="frames"/>/<paramref name="nativeScale"/> are the hull's authored hardpoints: a glow
+    /// at every <c>"thrust"</c> frame (NG4), the ribbon head at the <c>"trail"</c> frame, and one ribbon per
+    /// thrust frame with <c>trail.perEngine</c> (P1154). Null frames = a stand-in, or a mesh not resident
+    /// yet: glow and ribbon use the radius-based anchors. <paramref name="drawGlow"/> is false for the ship
+    /// whose cockpit the camera is in: its hull is not drawn, and some nozzles sit ahead of the
+    /// ship's centre, so their glows would show in the view.</summary>
     public void GatherEngines(ClientWorld world, ShipEntity ship, SimVec position, SimVec velocity, Orientation orientation,
-        DataHullTypeIGC? hull, float dtSec, SimVec? aftWorldOffset = null,
-        IReadOnlyList<MdlFrame>? trailFrames = null, float nativeScale = 1f)
+        DataHullTypeIGC? hull, float dtSec, IReadOnlyList<MdlFrame>? frames = null, float nativeScale = 1f,
+        bool drawGlow = true)
     {
         float radius = (hull?.Length ?? 2) * .5f;
         int stateM = ship.Latest?.StateM ?? 0;
@@ -190,17 +192,25 @@ public sealed class BrowserSceneEffects
         _thrustPower[ship.ShipId] = power;
         if (FullEffectLoad && power > 0f)
             EngineTrailShips.Add(new EngineTrailShip(ship.ShipId, position, velocity, orientation, radius, power));
-        float glow = NativeScene.NozzleGlow(mounted, stateM, throttle);
-        if (glow > 0f && radius > 0f)
-            Glows.Add(NativeScene.GlowView(position, orientation, radius, glow, aftWorldOffset));
         if (!world.TryGetSideColor(ship.SideId, out float r, out float g, out float b))
         {
             // No roster colour yet — native's absent-side gray (desktop fallback).
             r = 0.5f; g = 0.5f; b = 0.5f;
         }
+        if (drawGlow && radius > 0f)
+            NativeScene.AppendShipGlows(Glows, GlowHalos, position, orientation, radius,
+                NativeScene.NozzleGlow(mounted, stateM, throttle), frames, nativeScale,
+                Visuals.IsOn(VisualFlags.EngineFactionTintKey) ? new Vector3(r, g, b) : null);
         NativeScene.AppendMotionTrail(Motion, ship.ShipId, position, orientation, radius,
-            trailFrames, nativeScale, Visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);
+            frames, nativeScale, Visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);
     }
+
+    /// <summary>NG4 — the engine glow of one drawn missile, once its engine is lit
+    /// (<see cref="NativeScene.AppendMissileGlows"/>). <paramref name="orientation"/> is the one its mesh
+    /// is drawn with. Drawn with the ship glows.</summary>
+    public void GatherMissileGlows(ClientWorld world, MissileEntity missile, Orientation orientation,
+        IReadOnlyList<SimVec> nozzles, float readyTime)
+        => NativeScene.AppendMissileGlows(Glows, missile.Position, orientation, nozzles, world.MissileAgeSeconds(missile), readyTime);
 
     public void FinishParticles(float dt)
     {

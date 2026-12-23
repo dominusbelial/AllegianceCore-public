@@ -140,26 +140,6 @@ public sealed class P1069EngineSceneTests
     }
 
     [Fact]
-    public void Native_aft_frame_offset_uses_the_ry_pi_flip_and_scale_and_falls_back_without_a_frame()
-    {
-        var frames = new[]
-        {
-            new MdlFrame { Name = "hull", Position = [1f, 2f, 3f], Forward = [0f, 0f, 1f], Up = [0f, 1f, 0f] },
-            new MdlFrame { Name = "thrust", Position = [1f, 2f, 3f], Forward = [0f, 0f, 1f], Up = [0f, 1f, 0f] },
-        };
-        var orientation = new Orientation(); orientation.Set(new SimVec(0, 0, -1));
-        var offset = NativeScene.AftWorldOffset(frames, 2.5f, orientation);
-        Assert.NotNull(offset);
-        // RY(π) negates X and Z, then the uniform scale and the ship orientation.
-        var flipped = new Vector3(-1f, 2f, -3f) * 2.5f;
-        var expected = Vector3.Transform(flipped, PoseConverter.ToXnaRotation(orientation));
-        Assert.Equal(new SimVec(expected.X, expected.Y, expected.Z), offset!.Value);
-        var noThrust = new[] { frames[0] };
-        Assert.Null(NativeScene.AftWorldOffset(noThrust, 2.5f, orientation));
-        Assert.Null(NativeScene.AftWorldOffset(null, 2.5f, orientation));
-    }
-
-    [Fact]
     public void Ribbon_anchor_right_and_colour_match_the_native_set_anchor_inputs()
     {
         var world = World(sectorShips: 1);

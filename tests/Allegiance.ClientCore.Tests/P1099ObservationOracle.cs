@@ -78,7 +78,8 @@ internal sealed class P1099ObservationOracle
         var missiles = mission.Sectors.SelectMany(s => s.Models.OfType<Missile>()).Select(m => new MissileEntity
         {
             MissileId = m.Id, TypeId = m.MissileType.ExpendableTypeId, ClusterId = m.OwnerSector.Id,
-            LauncherId = m.Launcher?.Id ?? -1, Position = m.Position, Forward = m.Forward, LastUpdatedLocalMs = clock()
+            LauncherId = m.Launcher?.Id ?? -1, Position = m.Position, Forward = m.Forward, LastUpdatedLocalMs = clock(),
+            SampledAgeSeconds = m.LastUpdate - (m.TimeExpire - m.MissileType.Lifespan)
         }).ToArray();
         return new(mission.ResearchEpoch, seconds, mission.Stage, objects.ToArray(), projectiles, sides)
             { Missiles = missiles, RecentKills = new Dictionary<short, double>(_observerKills) };

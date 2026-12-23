@@ -31,6 +31,7 @@ The brief's "First Flight" name has no matching identifier in this tree. The off
 | Visual launch override | presentation | `--visuals key=on,...` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:163` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Profile visual group | presentation | `player.json:visuals` | absent; table defaults | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:117` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
 | Visual options page | presentation | `Visuals` options group | follows flags | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:174` | `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md` |
+| Side-tinted engine glow | presentation | `visuals.engine.factionTint` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:266` | `ENGINE_GLOW_NG4.md` |
 | Enhanced explosion/smoke renderer | presentation | `--fx native,enhanced` | enhanced | `src/Allegiance.ClientCore.Game/Game1.Session.cs:172` | `docs/reports/P546_ENHANCED_EXPLOSIONS_AND_SMOKE.md` |
 | Effects quality tier | presentation | `--fx` requested tier | platform default | `src/Allegiance.ClientCore.Game/Game1.Session.cs:179` | `docs/reports/P579_ADOPT_VOLUMETRIC_EXPLOSIONS.md` |
 | Volumetric renderer choice | presentation | `--fx displaced` | RaymarchA | `src/Allegiance.ClientCore.Game/Game1.Session.cs:187` | `docs/reports/P582_VOLUMETRIC_BLACK_WORLD_AND_DISPLACED_EROSION.md` |

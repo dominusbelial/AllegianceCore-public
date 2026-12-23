@@ -6,8 +6,7 @@ using XnaVec = Microsoft.Xna.Framework.Vector3;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
-/// <summary>One ship's engine-nozzle glow decal for a frame: its aft-centre world position
-/// (already offset to the nozzle), the quad's half-extent in world units, and the
+/// <summary>One nozzle's glow decal for a frame: its world position (already offset to the nozzle), the quad's half-extent in world units, and the
 /// linear RGB tint from <see cref="EngineNozzleGlow.Compute"/>.</summary>
 public readonly record struct EngineGlowView(SimVec Position, float HalfExtent, Vector3 Rgb);
 
@@ -42,6 +41,7 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
 
     private readonly NativeEffectTextures _native;
     private readonly ParticleBillboardBatcher _batcher;
+    private readonly List<ParticleBillboard> _items = new(256);
 
     public EngineNozzleGlowRenderer(GraphicsDevice gd, NativeEffectTextures native)
     {
@@ -50,22 +50,28 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
     }
 
     /// <summary>
-    /// Draw every glow as a camera-facing textured quad tinted by its HSB colour
-    /// (solid alpha — additive blend gives the soft edge; the f101 artwork
-    /// supplies the glow's shape). See <see cref="MissileTrailRenderer.Draw"/>
-    /// for the camera-relative / view conventions.
+    /// Draw every glow as a camera-facing textured quad tinted by its HSB colour, in one additive batch
+    /// (solid alpha; the f101 artwork supplies the glow's shape). See <see cref="MissileTrailRenderer.Draw"/>
+    /// for the camera-relative / view conventions. <paramref name="halos"/> are the side-coloured halos of
+    /// <see cref="EngineFactionGlow"/>, one alpha-blended batch behind the glows; empty while that option is off.
     /// </summary>
-    public void Draw(IReadOnlyList<EngineGlowView> glows, Vector3 cameraEye, Matrix view, Matrix projection)
+    public void Draw(List<EngineGlowView> glows, List<EngineHaloView> halos, XnaVec cameraEye, Matrix view, Matrix projection)
     {
-        if (glows.Count == 0) return;
-
-        var items = new List<ParticleBillboard>(glows.Count);
-        foreach (var g in glows)
+        var facing = ParticleBillboardBatcher.FacingBasis(view);
+        if (halos.Count > 0)
         {
-            var centre = new XnaVec(g.Position.X, g.Position.Y, g.Position.Z) - cameraEye;
-            items.Add(new ParticleBillboard(centre, g.HalfExtent, new Color(g.Rgb.X, g.Rgb.Y, g.Rgb.Z, 1f), 0f));
+            _items.Clear();
+            foreach (var h in halos)
+                _items.Add(new ParticleBillboard(new XnaVec(h.Position.X, h.Position.Y, h.Position.Z) - cameraEye,
+                    h.HalfExtent, new Color(h.Rgb.X, h.Rgb.Y, h.Rgb.Z, h.Opacity), 0f));
+            _batcher.Draw(_items, _native.SoftFallback, view, projection, BlendState.NonPremultiplied, facing);
         }
-        _batcher.Draw(items, _native.TextureFor(NativeEffectTextures.GlowStrobeStem) ?? _native.SoftFallback, view, projection);
+        if (glows.Count == 0) return;
+        _items.Clear();
+        foreach (var g in glows)
+            _items.Add(new ParticleBillboard(new XnaVec(g.Position.X, g.Position.Y, g.Position.Z) - cameraEye,
+                g.HalfExtent, new Color(g.Rgb.X, g.Rgb.Y, g.Rgb.Z, 1f), 0f));
+        _batcher.Draw(_items, _native.TextureFor(NativeEffectTextures.GlowStrobeStem) ?? _native.SoftFallback, view, projection, basis: facing);
     }
 
     public void Dispose() => _batcher.Dispose();

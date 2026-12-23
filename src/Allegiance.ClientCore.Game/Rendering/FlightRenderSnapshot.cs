@@ -28,7 +28,7 @@ internal sealed class FlightRenderSnapshot
         bool RadarVisible, int? RipSeconds);
 
     internal readonly record struct Missile(short MissileId, short TypeId, SimVec Position, SimVec Forward,
-        short LauncherSide, bool TargetsOwnSide);
+        short LauncherSide, bool TargetsOwnSide, double AgeSeconds);
     internal readonly record struct Probe(short SideId, short ProbetypeId, SimVec Position, float Fraction, double Time0ClientSeconds);
     internal readonly record struct Mine(short MineId, short SideId, short MinetypeId, SimVec Position, float Strength, double Time0ClientSeconds);
     internal readonly record struct Treasure(short TreasureId, TreasureCode Code, short PayloadId, SimVec Position);
@@ -167,7 +167,8 @@ internal sealed class FlightRenderSnapshot
                     _ => false
                 };
                 short launcher = m.LauncherId >= 0 && world.Ships.TryGetValue(m.LauncherId, out var ship) ? ship.SideId : (short)-1;
-                Missiles.Add(new(m.MissileId, m.TypeId, m.Position, m.Forward, launcher, targetsOwn));
+                Missiles.Add(new(m.MissileId, m.TypeId, m.Position, m.Forward, launcher, targetsOwn,
+                    world.MissileAgeSeconds(m)));
             }
         Probes.Clear();
         foreach (var (id, p) in (Dictionary<short, ProbeEntity>)world.Probes)

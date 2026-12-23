@@ -7,6 +7,7 @@ using Allegiance.Core.Model;
 using Allegiance.Core.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using SimVec = Allegiance.Core.Collision.Vector3;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
@@ -60,6 +61,7 @@ public sealed class NativeMissileRenderer : IDisposable
     private readonly Dictionary<string, MdlFile> _parsed = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Matrix> _noseAlign = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, IReadOnlyList<SimVec>> _nozzles = new(StringComparer.OrdinalIgnoreCase);
     private readonly AssetMissCache _missingLogged;
     private readonly HdMaterialRenderer _hd;
     private readonly bool _ownsHd;
@@ -121,6 +123,30 @@ public sealed class NativeMissileRenderer : IDisposable
             LogMissing(modelName, ex.Message);
             return null;
         }
+    }
+
+    /// <summary>NG4 — the model's "thrust" frames (native glow points, <c>effect/thinggeo.cpp:1426-1443</c>)
+    /// in the space the mesh is drawn in, i.e. after its nose alignment. Empty when it has none or is
+    /// unavailable.</summary>
+    public IReadOnlyList<SimVec> NozzlesFor(string modelName)
+    {
+        if (_nozzles.TryGetValue(modelName, out var nozzles)) return nozzles;
+        if (!TryParse(modelName, out var file)) return [];
+        return _nozzles[modelName] = Nozzles(file);
+    }
+
+    /// <summary>The pure part of <see cref="NozzlesFor"/>.</summary>
+    public static IReadOnlyList<SimVec> Nozzles(MdlFile file)
+    {
+        var align = NoseAlignFor(file);
+        var nozzles = new List<SimVec>();
+        foreach (var frame in file.Frames)
+        {
+            if (!NativeFrameAnchors.IsThrust(frame)) continue;
+            var point = Vector3.Transform(new Vector3(frame.Position[0], frame.Position[1], frame.Position[2]), align);
+            nozzles.Add(new SimVec(point.X, point.Y, point.Z));
+        }
+        return nozzles;
     }
 
     /// <summary>Parse + cache the <c>.mdl</c> for a model stem (case-insensitive

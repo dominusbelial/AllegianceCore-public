@@ -108,20 +108,4 @@ public sealed class P1069EngineExtractionTests
             Assert.Equal(1, strip.Sections);
         }
     }
-
-    [Fact]
-    public void Aft_nozzle_offset_reproduces_the_pre_extraction_native_transform()
-    {
-        var frames = new[]
-        {
-            new MdlFrame { Name = "rocket0", Position = [-0.1f, 0.25f, -2.9f], Forward = [0, 0, 1], Up = [0, 1, 0] },
-        };
-        var orientation = new Orientation(); orientation.Set(new SimVec(.6f, .2f, -.75f));
-        // Game1.Rendering.cs NativeAftWorldOffset before P1069.
-        var local = NativeShipResolver.AftNozzleLocalOffset(frames, 0f);
-        var flipped = new Vector3(-local.X, local.Y, -local.Z) * 3.5f;
-        var x = Vector3.Transform(flipped, PoseConverter.ToXnaRotation(orientation));
-        var expected = new SimVec(x.X, x.Y, x.Z);
-        Assert.Equal(expected, NativeScene.AftWorldOffset(frames, 3.5f, orientation));
-    }
 }

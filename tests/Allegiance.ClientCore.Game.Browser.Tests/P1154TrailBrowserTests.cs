@@ -80,11 +80,11 @@ public sealed class P1154TrailBrowserTests
 
         effects.BeginFrame(world, own, 1 / 60f, .1);
         effects.GatherEngines(world, own, position, SimVec.Zero, orientation, Hull, 1 / 60f,
-            aftWorldOffset: null, trailFrames: Utl202, nativeScale: scale);
+            frames: Utl202, nativeScale: scale);
         effects.BeginFrame(world, own, 0.6f, .7);            // crosses the native 0.5 s cadence
         position += new SimVec(0f, 0f, -6f);
         effects.GatherEngines(world, own, position, SimVec.Zero, orientation, Hull, 0.6f,
-            aftWorldOffset: null, trailFrames: Utl202, nativeScale: scale);
+            frames: Utl202, nativeScale: scale);
 
         var strips = effects.Motion.Enumerate().ToList();
         Assert.Equal(3, strips.Count);                      // one per distinct thrust frame
@@ -112,11 +112,11 @@ public sealed class P1154TrailBrowserTests
 
         effects.BeginFrame(world, own, 1 / 60f, .1);
         effects.GatherEngines(world, own, position, SimVec.Zero, orientation, Hull, 1 / 60f,
-            aftWorldOffset: null, trailFrames: Utl202, nativeScale: scale);
+            frames: Utl202, nativeScale: scale);
         effects.BeginFrame(world, own, 0.6f, .7);
         position += new SimVec(0f, 0f, -6f);
         effects.GatherEngines(world, own, position, SimVec.Zero, orientation, Hull, 0.6f,
-            aftWorldOffset: null, trailFrames: Utl202, nativeScale: scale);
+            frames: Utl202, nativeScale: scale);
 
         var strip = Assert.Single(effects.Motion.Enumerate());
         AssertNear(position + NativeFrameAnchors.WorldOffset(new SimVec(-1.650f, 1.011f, -7.913f), scale, orientation),
@@ -135,7 +135,7 @@ public sealed class P1154TrailBrowserTests
         {
             effects.BeginFrame(world, own, 1 / 60f, now);
             effects.GatherEngines(world, own, SimVec.Zero, SimVec.Zero, orientation, Hull, 1 / 60f,
-                aftWorldOffset: null, trailFrames: Utl202, nativeScale: 1f);
+                frames: Utl202, nativeScale: 1f);
         }
         for (int i = 0; i < 4; i++) Frame(.1 + i / 60d);
         Assert.Equal(3, effects.Motion.StripCount);

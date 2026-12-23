@@ -62,6 +62,13 @@ public static class MissileModelSource
         return DemoModelStem;
     }
 
+    /// <summary>NG4 — the native model and ready time of a missile type, or null when the type is unknown or
+    /// is a decal: native gives a decal no <c>ThingGeo</c>, so it has no engine glow
+    /// (<c>Igc/missileigc.cpp:49-68</c>, <c>WinTrek/trekigc.cpp:1609-1616</c>).</summary>
+    public static (string Model, float ReadyTime)? ResolveEngine(short typeId, IReadOnlyDictionary<short, DataMissileTypeIGC>? missileTypes)
+        => missileTypes is not null && missileTypes.TryGetValue(typeId, out var mt)
+            && mt.ModelName is { Length: > 0 } name && char.IsLetter(name[0]) ? (name.Trim(), mt.ReadyTime) : null;
+
     /// <summary>
     /// P593b — the explicit texture-name override for a missile type (native
     /// <c>Load(0, modelName, textureName, …)</c>, <c>missileigc.cpp:50</c>), or

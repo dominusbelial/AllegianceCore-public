@@ -348,6 +348,8 @@ public sealed partial class ClientWorld
                 _countdownClockServerMs += (now - last) * _timeScale;
             if (_countdownClockLocalMs is not null) _countdownClockLocalMs = now;
             _importClock.SetTimeScale(value, now);
+            _missileClockSeconds = MissileClockSeconds;
+            _missileClockLocalSeconds = NowSeconds();
             _timeScale = value;
         }
     }
@@ -4421,6 +4423,7 @@ public sealed partial class ClientWorld
                 Position = e.VecPosition,
                 Forward = e.VecForward.LengthSquared() > 1e-6f ? e.VecForward.Normalize() : new Vector3(0f, 0f, -1f),
                 LastUpdatedLocalMs = (long)(NowSeconds() * 1000),
+                FiredClockSeconds = MissileClockSeconds,
             };
             _lastMissileFiredByShip[m.LauncherId] = e.MissileId;
         }
@@ -4431,6 +4434,18 @@ public sealed partial class ClientWorld
     private readonly Dictionary<short, short> _lastMissileFiredByShip = new();
     public MissileEntity? LastMissileFiredBy(short shipId) =>
         _lastMissileFiredByShip.TryGetValue(shipId, out short id) && _missiles.TryGetValue(id, out var missile) && missile.LauncherId == shipId ? missile : null;
+
+    // NG4 — local seconds run at the server's time scale, so a paused or slowed game
+    // neither lights nor douses a missile's engine early.
+    private double _missileClockSeconds, _missileClockLocalSeconds;
+    private double MissileClockSeconds => _missileClockSeconds + (NowSeconds() - _missileClockLocalSeconds) * _timeScale;
+
+    /// <summary>NG4 — simulation seconds since the missile was fired. Its engine is lit once this
+    /// passes the type's ready time (native <c>m_timeActivate = now + readyTime</c>,
+    /// <c>Igc/missileigc.cpp:104</c>, tested at <c>:363</c>). Infinite for a missile first seen in
+    /// flight: ready times are a fraction of a second, so it is already burning.</summary>
+    public double MissileAgeSeconds(MissileEntity missile)
+        => missile.SampledAgeSeconds ?? MissileClockSeconds - missile.FiredClockSeconds;
 
     /// <summary>FM_S_MISSILE_UPDATE(205) — the P234 per-tick ongoing-position
     /// stream. Upsert every carried record by missile id (an id not seen via a

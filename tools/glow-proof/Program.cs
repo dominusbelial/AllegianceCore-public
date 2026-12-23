@@ -283,7 +283,7 @@ internal sealed class P365Harness : Game
         var view = Matrix.CreateLookAt(XnVec.Zero, target - eye, XnVec.Up);
         var proj = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(60), Width / (float)Height, 1f, 2000f);
 
-        _renderer.Draw(_glows, eye, view, proj);
+        _renderer.Draw(_glows, [], eye, view, proj);
         gd.SetRenderTarget(null);
 
         var pixels = new Color[Width * Height];

@@ -135,7 +135,8 @@ public sealed class P1099ObservationTests
         mission.Sides[0].Buckets.First(b => b.Price > 0 && !b.Completed).SetTimeAndMoney(500, 1);
         var retained = sequence.Check(mission, first.Id);
         Assert.Single(retained.Projectiles);
-        Assert.Single(retained.Missiles);
+        // NG4 — born at 3: the engine glow follows the simulation's own missile clock.
+        Assert.Equal(missile.LastUpdate - 3, Assert.Single(retained.Missiles).SampledAgeSeconds);
         Assert.Contains("funded", retained.Sides[0].Research);
         Assert.Single(retained.Objects.OfType<ExportShip>());
         var retainedBytes = retained.Objects.SelectMany(o => o.Encode()).ToArray();

@@ -57,6 +57,14 @@ public sealed class MissileEntity
     /// of the last update that touched this entity, for the stale pruner.</summary>
     public long LastUpdatedLocalMs;
 
+    /// <summary>NG4 — when the client saw it fired, on <see cref="ClientWorld.MissileAgeSeconds"/>'s
+    /// clock. Negative infinity for a missile first seen in flight.</summary>
+    public double FiredClockSeconds = double.NegativeInfinity;
+
+    /// <summary>NG4 — the simulation's own age of the missile, set by the embedded observer, which
+    /// rebuilds its missiles for every sample.</summary>
+    public double? SampledAgeSeconds;
+
     /// <summary>P638 — <c>FM_S_MISSILE_SPOOFED(110)</c> marked this missile's
     /// lock as broken: its target was retargeted onto the most recently
     /// deployed chaff decoy (native <c>pmissile->SetTarget(m_pchaffLastCreated)</c>,

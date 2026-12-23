@@ -137,7 +137,8 @@ internal sealed class SkirmishObservationSampler
                     case Missile m:
                         _missiles.Add(new() { MissileId = m.Id, TypeId = m.MissileType.ExpendableTypeId,
                             ClusterId = m.OwnerSector.Id, LauncherId = m.Launcher?.Id ?? -1,
-                            Position = m.Position, Forward = m.Forward, LastUpdatedLocalMs = LocalMilliseconds() });
+                            Position = m.Position, Forward = m.Forward, LastUpdatedLocalMs = LocalMilliseconds(),
+                            SampledAgeSeconds = m.LastUpdate - (m.TimeExpire - m.MissileType.Lifespan) });
                         break;
                 }
             }

@@ -259,27 +259,4 @@ public static class NativeShipResolver
         if (string.Equals(t, modelName, StringComparison.OrdinalIgnoreCase)) return null;
         return t;
     }
-
-    /// <summary>
-    /// P566 — the local-space aft-engine-nozzle anchor of a ship from its native
-    /// <c>FrameData</c>: the first frame whose name mentions <c>rocket</c> /
-    /// <c>thrust</c> / <c>smoke</c> (the frames native's own <c>AddThrustParticles</c>
-    /// keys on, thinggeo.cpp:786-794). Falls back to a guessed aft-centre
-    /// <c>(0, 0, fallbackRadius)</c> (the pre-P566 client guess) when no such frame
-    /// exists, so a missing frame degrades gracefully. The offset is in the model's
-    /// local frame; apply the native RY(π) flip + the ship orientation to get world.
-    /// </summary>
-    public static Vector3 AftNozzleLocalOffset(IReadOnlyList<MdlFrame> frames, float fallbackRadius)
-    {
-        foreach (var f in frames)
-        {
-            if (f.Name.IndexOf("rocket", StringComparison.OrdinalIgnoreCase) >= 0
-                || f.Name.IndexOf("thrust", StringComparison.OrdinalIgnoreCase) >= 0
-                || f.Name.IndexOf("smoke", StringComparison.OrdinalIgnoreCase) >= 0)
-            {
-                return new Vector3(f.Position[0], f.Position[1], f.Position[2]);
-            }
-        }
-        return new Vector3(0f, 0f, fallbackRadius);
-    }
 }

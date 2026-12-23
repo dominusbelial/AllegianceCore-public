@@ -112,8 +112,12 @@ public sealed partial class Game1
             _missileFacing.Set(-missile.Forward);
             var matrix = PoseConverter.ToXnaRotation(_missileFacing) * Matrix.CreateTranslation(V(missile.Position) - eye);
             if (_combatMissiles!.MeshFor(model) is not null)
+            {
                 _combatMissiles.Draw(matrix, view, projection, model,
                     _combatMissiles.TextureFor(model, MissileModelSource.ResolveTextureName(missile.TypeId, _shopCatalog?.MissileTypes)), _sceneLighting);
+                if (MissileModelSource.ResolveEngine(missile.TypeId, _shopCatalog?.MissileTypes) is { } engine)
+                    _sceneEffects.GatherMissileGlows(world, missile, _missileFacing, _combatMissiles.NozzlesFor(engine.Model), engine.ReadyTime);
+            }
             else _flightBolts!.Draw(Matrix.CreateScale(1, 1, 4) * matrix, new(.8f, .7f, .5f), view, projection);
             _combatMissileCount++;
         }

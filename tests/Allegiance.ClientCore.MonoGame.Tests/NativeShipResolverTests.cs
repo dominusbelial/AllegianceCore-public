@@ -214,33 +214,6 @@ public class NativeShipResolverTests
         Assert.Equal("wep07bbmp", NativeShipResolver.ResolveTextureStem(mdl, null, "wep07", Probe));
     }
 
-    // ---- Native nozzle frames (P566 item 2) -------------------------------
-
-    [Fact]
-    public void AftNozzleLocalOffset_uses_the_thrust_frame()
-    {
-        // Native AddThrustParticles keys on frames named rocket/thrust/smoke
-        // (thinggeo.cpp:786-794); the aft nozzle anchor should be that frame.
-        var frames = new[]
-        {
-            new MdlFrame { Name = "gun", Position = new float[] { 0f, 0f, 10f }, Forward = new float[] { 0f, 0f, -1f }, Up = new float[] { 0f, 1f, 0f } },
-            new MdlFrame { Name = "rocket", Position = new float[] { 0f, 1f, -12f }, Forward = new float[] { 0f, 0f, 1f }, Up = new float[] { 0f, 1f, 0f } },
-        };
-        var off = NativeShipResolver.AftNozzleLocalOffset(frames, 5f);
-        Assert.Equal(new Vector3(0f, 1f, -12f), off);
-    }
-
-    [Fact]
-    public void AftNozzleLocalOffset_falls_back_to_guessed_aft_centre()
-    {
-        // No rocket/thrust/smoke frame → the pre-P566 guessed aft-centre (0,0,+r).
-        var frames = new[]
-        {
-            new MdlFrame { Name = "cockpt", Position = new float[] { 0f, 0f, 8f }, Forward = new float[] { 0f, 0f, -1f }, Up = new float[] { 0f, 1f, 0f } },
-        };
-        Assert.Equal(new Vector3(0f, 0f, 6f), NativeShipResolver.AftNozzleLocalOffset(frames, 6f));
-    }
-
     // ---- Launch default (--ships native) -----------------------------------
 
     [Fact]

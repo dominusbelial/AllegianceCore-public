@@ -247,6 +247,7 @@ public sealed partial class Game1 : Game
     private Rendering.EngineNozzleGlowRenderer _nozzleGlowRenderer = null!;
     private readonly Dictionary<short, EngineNozzleGlowEmitter> _nozzleGlowEmitters = new();
     private readonly List<Rendering.EngineGlowView> _drawNozzleGlows = new();
+    private readonly List<Rendering.EngineHaloView> _drawNozzleHalos = new();
     // P367 — navigation strobe lights (native LightsGeo, efapp.cpp:99-286). A
     // small tinted decal at each visible ship's/structure's wingtips+stern (the
     // standard red-port/green-starboard/white-tail scheme), each driven by the
@@ -314,7 +315,7 @@ public sealed partial class Game1 : Game
     private readonly List<ConstructionPhase> _drawBuilds = new();
     private readonly StationFallbackWarnings _stationFallbackWarnings = new();
     private readonly List<(SimVec Pos, SimVec Dir, float Len, float Spin, ProjectileVisual Visual)> _drawBolts = new();
-    private readonly List<(short TypeId, SimVec Pos, Orientation Ori, XnaModel? Model)> _drawMissiles = new();
+    private readonly List<(short TypeId, SimVec Pos, Orientation Ori, XnaModel? Model, double AgeSeconds)> _drawMissiles = new();
     private readonly Rendering.MissileMotionSmoother _missileMotion = new();
     private readonly List<TrailMissile> _drawTrailMissiles = new();
     private readonly List<(Vector3 Pos, short SideId, short TypeId)> _drawProbes = new();

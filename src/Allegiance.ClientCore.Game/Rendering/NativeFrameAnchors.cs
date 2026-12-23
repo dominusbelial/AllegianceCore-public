@@ -27,6 +27,9 @@ public static class NativeFrameAnchors
     /// (<c>"lthrust"</c>, <c>"HP_MainEngine_thrust_0"</c>, …).</summary>
     public const string ThrustFrameName = "thrust";
 
+    /// <summary>True when native draws a nozzle glow at <paramref name="frame"/>.</summary>
+    public static bool IsThrust(MdlFrame frame) => frame.Name.Contains(ThrustFrameName, StringComparison.Ordinal);
+
     /// <summary>
     /// Native <c>ThingGeoImpl::TransformOffset</c> (thinggeo.cpp:1064-1076): the
     /// model-local point is RY(π)-flipped (X and Z negated — <c>m_bFlip</c>, the model
@@ -83,7 +86,7 @@ public static class NativeFrameAnchors
         for (int i = 0; i < frames.Count && count < destination.Length; i++)
         {
             MdlFrame frame = frames[i];
-            if (frame.Name.IndexOf(ThrustFrameName, StringComparison.Ordinal) < 0) continue;
+            if (!IsThrust(frame)) continue;
             var candidate = new Vector3(frame.Position[0], frame.Position[1], frame.Position[2]);
             bool duplicate = false;
             for (int j = 0; j < count; j++)

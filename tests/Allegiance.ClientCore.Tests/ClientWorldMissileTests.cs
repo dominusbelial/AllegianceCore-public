@@ -85,6 +85,35 @@ public class ClientWorldMissileTests
         Assert.Empty(world.Missiles);
     }
 
+    // ── age (NG4, the engine-glow clock) ──────────────────────────────────
+
+    [Fact]
+    public void MissileAge_RunsOnTheServersTimeScale_AndSurvivesUpdates()
+    {
+        double now = 1000;
+        var world = new ClientWorld { NowSeconds = () => now };
+        world.TimeScale = 1;
+        world.Apply(Creation(id: 905));
+        Assert.Equal(0, world.MissileAgeSeconds(world.Missiles[905]), 6);
+        now += 0.2;
+        world.TimeScale = 0;                                  // paused: the age stands still
+        now += 60;
+        Assert.Equal(0.2, world.MissileAgeSeconds(world.Missiles[905]), 6);
+        world.TimeScale = 0.5;
+        now += 1;
+        world.Apply(Update(id: 905));
+        Assert.Equal(0.7, world.MissileAgeSeconds(world.Missiles[905]), 6);
+    }
+
+    [Fact]
+    public void MissileAge_FirstSeenInFlight_IsPastAnyReadyTime_AndAnObserverSampleWins()
+    {
+        var world = new ClientWorld();
+        world.Apply(Update(id: 906));
+        Assert.Equal(double.PositiveInfinity, world.MissileAgeSeconds(world.Missiles[906]));
+        Assert.Equal(0.1, world.MissileAgeSeconds(new MissileEntity { SampledAgeSeconds = 0.1 }));
+    }
+
     // ── ongoing position (MISSILE_UPDATE 205) ─────────────────────────────
 
     [Fact]
