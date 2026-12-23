@@ -21,6 +21,10 @@ First Flight plus quick play, 18,808 cases, 5 failed, 781.9 s; the same plus cap
 | `P467E2eGunDamageDevLiveTests.Completing_dev_143_raises_gun_damage_in_combat` | second | pass 3/3 |
 | `P1031TreasureVisibilityTests.Dropped_part_treasure_reaches_only_sides_that_can_see_it` | second: collection was modified | failed 1 of 3. **Fixed:** the test read a list the publishing thread fills |
 
+MA013 (joystick screen), third sweep, 18,901 cases, 829.6 s, tools build 0 failed: `WarpTransitServerTests.ShipInsideWarp…` again,
+`AsteroidCombatLiveTests.Lethal_hit_kills_asteroid…` and, in quarantine, `SideEliminationLiveTests.Eliminating_side2_sends…`. All three
+classes passed 3/3 alone. `P1031` passed.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
