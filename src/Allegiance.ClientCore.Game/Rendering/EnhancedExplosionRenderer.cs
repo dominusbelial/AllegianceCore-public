@@ -176,13 +176,8 @@ public sealed class EnhancedExplosionRenderer : IDisposable
             }
 
             // 4) SHOCK WAVE — the original fx18 ring (additive).
-            if (sample.Shockwave is { } sw && _shockwave is not null)
-            {
-                var col = new Color((int)(preset.ShockR * sw.Bright * 255f),
-                                    (int)(preset.ShockG * sw.Bright * 255f),
-                                    (int)(preset.ShockB * sw.Bright * 255f), 255);
-                if (ShockRing.Quad(e, centre, sw.Scale, col, view) is { } ring) wave.Add(ring);
-            }
+            if (sample.Shockwave is { } sw && _shockwave is not null
+                && ShockRing.At(e, preset, sw, centre, view) is { } ring) wave.Add(ring);
         }
 
         // Pass A: additive layers (grouped per texture by the batcher's caller).

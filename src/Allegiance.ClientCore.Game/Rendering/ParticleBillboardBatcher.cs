@@ -73,6 +73,9 @@ public sealed class ParticleBillboardBatcher : IDisposable
     /// owned here so every enhanced-smoke pass uses the same one.</summary>
     public BlendState Premultiplied => _premul;
 
+    /// <summary>The additive blend state every native decal uses (SRCALPHA/ONE).</summary>
+    internal BlendState Additive => _additive;
+
     public GraphicsDevice GraphicsDevice => _effect.GraphicsDevice;
 
     /// <summary>

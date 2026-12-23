@@ -57,7 +57,7 @@ watching either game.
 | Probe explosion | `Allegiance/src/Igc/probeigc.cpp:242`, reached from `Allegiance/src/clintlib/appmsg.cpp:1761-1772` | Probes, shot or expired | **missing** | `src/Allegiance.ClientCore/State/ClientWorld.cs:3809` only removes the probe | - | no | Gap 1 |
 | Aleph-bomb explosion | `Allegiance/src/Igc/warpIGC.h:57-87`, `Allegiance/src/Igc/clusterIGC.cpp:407` | Alephs | **missing** | `src/Allegiance.Core/Model/Sector.cs:4819-4840` applies damage only | - | no | Gap 1 |
 | Blast-round explosion | `Allegiance/src/Igc/projectileIGC.cpp:131`, `:212` | Projectiles with blast power (9 of 36 types) | **missing** | `src/Allegiance.Core/Model/Sector.cs:2540-2549` and siblings apply damage only | - | no | Gap 1 |
-| Shock-wave ring | `Allegiance/src/effect/explosion.cpp:143-176` | Explosions with a wave | **ported** (BB2) | `R/ShockRing.cs` | N, E | yes | Lies in the object's plane, as native, since BB2; it faced the camera before. The volumetric tiers draw no ring |
+| Shock-wave ring | `Allegiance/src/effect/explosion.cpp:143-176` | Explosions with a wave | **ported** (BB2) | `R/ShockRing.cs` | all | yes | Lies in the object's plane, as native, since BB2; it faced the camera before. The volumetric tiers draw it since BB3 |
 | Explosion fill limit | `Allegiance/src/effect/explosion.cpp:231-236` | All explosions | **missing** | Not found | - | no | Native drops later explosions when they cover the screen twice over. A performance guard; no task proposed |
 | Red damage flash (HUD) | `Allegiance/src/WinTrek/trekigc.cpp:4283`, `Allegiance/src/WinTrek/WinTrek.cpp:8922-8960` | Own ship | **ported** | `G/Game1.Rendering.cs:2303-2305` | all | yes, `B/Game1.Flight.cs:878-880` | |
 

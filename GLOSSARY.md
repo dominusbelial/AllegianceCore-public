@@ -1687,8 +1687,10 @@ list in **reverse**.
   no object, so `src/Allegiance.ClientCore/State/ClientWorld.ShockRing.cs` finds it from the messages around the blast;
   `src/Allegiance.ClientCore.Game/Rendering/EjectBlastCues.cs` then puts in the orientation the ship was last drawn
   with. The *ring source* says which was used (point blast, last known, last drawn, unknown).
-  `src/Allegiance.ClientCore.Game/Rendering/ShockRing.cs` builds the quad for both renderers and the cockpit protection;
-  the volumetric tiers draw no ring. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/BB2ShockRingTests.cs`; captures and
+  `src/Allegiance.ClientCore.Game/Rendering/ShockRing.cs` builds the quad for every tier and the cockpit protection.
+  **Ring shares (BB3)** — `src/Allegiance.ClientCore.Game/Rendering/ShockRingRenderer.cs` draws it around the Volumetric
+  fireballs. With the ejecta look it is drawn as two shares that add up to one ring, one before and one after the fire
+  and smoke (`tools/bb3-volumetric-ring-proof/Program.cs`; report `VOLUMETRIC_RING_BB3.md`). Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/BB2ShockRingTests.cs`; captures and
   match count: `tools/bb2-shock-ring-proof/Program.cs`; report: `SHOCK_RING_BB2.md`.
 - **Browser Watch camera (P1067)** — `src/Allegiance.ClientCore.Game.Browser/DirectorWatch.cs`
   builds the browser `DirectorSnapshot` from the P1065 sector index

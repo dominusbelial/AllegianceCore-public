@@ -4,14 +4,11 @@ When a ship, station or mine blows up, the glowing ring used to face you from ev
 the thing that exploded. From above you see a full circle, at an angle an ellipse, and from the side a thin line or nothing.
 You can see it from both sides. The fireballs, sizes, colours, timing and sounds are the same as before.
 
-**Many desktop players will see no difference.** The default desktop effects setting, Volumetric, has never drawn a ring. The
-ring appears with `--fx native` and `--fx enhanced`, on desktops that fall back to Enhanced, on Android, and in the browser
-unless Volumetric is switched on there.
+**Update, BB3:** the default desktop effects setting, Volumetric, now draws the ring too (`VOLUMETRIC_RING_BB3.md`). When this
+report was written it did not, so the captures below show Native and Enhanced only.
 
 ## Decisions for you
-1. **Should the Volumetric effects draw the ring too?** Native always draws it. A code comment said Volumetric did as well,
-   but it does not; I corrected the comment. Adding it is a new effect there, so I left it out. I recommend a small follow-up,
-   because otherwise most desktop players never see this change.
+1. **Should the Volumetric effects draw the ring too?** Answered: yes, approved on 2026-12-23 and done in BB3.
 2. **Is the ring good enough without a change to the network message?** I recommend yes: in the bot matches every ship blast
    found its ship's orientation (see "Bot matches").
 
@@ -102,7 +99,7 @@ The 20 slow tests ran while the machine was shared. None of them is a new BB2 te
 ## Where it is
 - **Direction:** `ShockRingAxes.cs` and `ClientWorld.ShockRing.cs` in `src/Allegiance.ClientCore/State/`; the last drawn
   direction in `src/Allegiance.ClientCore.Game/Rendering/EjectBlastCues.cs`.
-- **Drawing:** `src/Allegiance.ClientCore.Game/Rendering/ShockRing.cs`, used by both renderers and the cockpit protection.
+- **Drawing:** `src/Allegiance.ClientCore.Game/Rendering/ShockRing.cs`, used by every effects tier and the cockpit protection.
 - **Tests:** `BB2ShockRingTests` (95 cases) and two browser cases in `P1079CombatTests`.
 - **Captures and match count:** `tools/bb2-shock-ring-proof`, run with `<out-dir> native|enhanced [w h]` or
   `match [seconds] [bots per side] [economy]`.

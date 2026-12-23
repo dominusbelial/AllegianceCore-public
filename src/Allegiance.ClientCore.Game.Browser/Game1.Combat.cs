@@ -250,7 +250,7 @@ public sealed partial class Game1
     }
     private void DisposeCombat()
     {
-        _browserVolumes?.Dispose(); _browserVolumes = null;
+        _browserVolumes?.Dispose(); _browserVolumes = null; _browserShockRings?.Dispose(); _browserShockRings = null;
         _combatMissiles?.Dispose(); _combatTrails?.Dispose(); _combatExplosions?.Dispose(); _combatExplosionArt?.Dispose();
         _combatHits?.Dispose(); _combatFlares?.Dispose(); _combatDebris?.Dispose(); _combatMines?.Dispose();
         _combatChaff?.Dispose(); _combatTreasures?.Dispose(); _combatGem?.Dispose();

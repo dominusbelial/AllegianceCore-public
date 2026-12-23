@@ -380,6 +380,7 @@ public sealed partial class Game1 : Game
     private Rendering.VolumetricRenderer? _volumetricRenderer;
     private Rendering.DisplacedSphereRenderer? _displacedRenderer;
     private bool _volumetricFallbackLogged;
+    private Rendering.ShockRingRenderer? _shockRings;   // BB3 — the Volumetric tier's shock rings
     private Rendering.ExplosionEjectaRenderer? _ejectaRenderer;   // FX1 — created on first use
 
     /// <summary>P573 — platform-family probe used to pick the effects-tier
@@ -2214,6 +2215,7 @@ public sealed partial class Game1 : Game
         _volumetricRenderer?.Dispose();   // P573
         _volumetricNearRenderer?.Dispose();   // FX2
         _displacedRenderer?.Dispose();    // P573
+        _shockRings?.Dispose();           // BB3
         _ejectaRenderer?.Dispose();
         _enhancedSmoke?.Dispose();
         _vfxAssets?.Dispose();

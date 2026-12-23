@@ -10,8 +10,9 @@ public sealed partial class Game1
     private const string BrowserVolumePack = "shader-volumetric";
     private bool _browserVolumeRequested, _browserVolumeFailed, _browserVolumeFallbackLogged;
     private VolumetricRenderer? _browserVolumes;
+    private ShockRingRenderer? _browserShockRings;   // BB3 — the native ring around them, as on the desktop
     private long _browserVolumeSubmissions;
-    private int _browserVolumeCount;
+    private int _browserVolumeCount, _browserRingCount;
     private string? _browserVolumeFailure;
 
     public void ConfigureBrowserVolumetric(bool enabled) => _browserVolumeRequested = enabled;
@@ -19,7 +20,7 @@ public sealed partial class Game1
         requested = _browserVolumeRequested, loaded = _browserVolumes is not null,
         usable = _browserVolumes?.IsUsable == true, technique = VolumetricTechnique.RaymarchA.ToString(),
         effectiveQuality = _browserVolumes is null ? "Native" : EffectsQuality.Volumetric.ToString(),
-        submissions = _browserVolumeSubmissions, volumes = _browserVolumeCount,
+        submissions = _browserVolumeSubmissions, volumes = _browserVolumeCount, rings = _browserRingCount,
         fullRes = _browserVolumes?.LastFullResVolumes ?? 0, halfRes = _browserVolumes?.LastHalfResVolumes ?? 0,
         quarterRes = _browserVolumes?.LastQuarterResVolumes ?? 0, pixelSteps = _browserVolumes?.LastPixelSteps ?? 0,
         budget = _browserVolumes?.LastBudget ?? 0, failure = _browserVolumeFailure,
@@ -60,7 +61,7 @@ public sealed partial class Game1
 
     private bool DrawBrowserVolumetric(short sector, long now, Vector3 eye, Matrix view, Matrix projection)
     {
-        _browserVolumeCount = 0;
+        _browserVolumeCount = _browserRingCount = 0;
         if (_browserVolumes is not { } renderer) return false;
         // Feed the same adaptive budget on quiet frames too, as desktop Update does.
         renderer.ObserveFrame(_flightElapsedSeconds * 1000);
@@ -72,6 +73,12 @@ public sealed partial class Game1
             renderer.Draw(_combatBlasts, sector, eye, view, projection, (float)_nowSeconds, SoftParticleContext.Off, now);
             _browserVolumeCount = renderer.LastVolumeCount;
             if (_browserVolumeCount > 0) _browserVolumeSubmissions += _browserVolumeCount;
+            // After the volumes: if they fail, the fallback below draws its own ring.
+            // Made here, not with the effect: the ring's art comes in another pack, which has arrived by now.
+            _browserShockRings ??= new ShockRingRenderer(GraphicsDevice, _combatExplosionArt!.Shockwave);
+            _browserShockRings.Gather(_combatBlasts, sector, now, eye, view);
+            _browserRingCount = _browserShockRings.Rings.Count;
+            _browserShockRings.Draw(view, projection);
             return true;
         }
         catch (Exception error)

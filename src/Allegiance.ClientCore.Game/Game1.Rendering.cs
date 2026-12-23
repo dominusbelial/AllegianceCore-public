@@ -1427,13 +1427,20 @@ public sealed partial class Game1
                 InjectVolumetricProof(_drawExplosions, ownSectorId, cameraEye, view, nowLocalMs);
                 // FX1 — runs without a live fireball too: the ejecta outlast it.
                 var ejecta = GatherExplosionEjecta(ownSectorId, cameraEye, view, nowLocalMs);
+                // BB3 — the native shock ring for the volumes below (the two older tiers draw their own).
+                bool raymarched = _volumetricTech == VolumetricTechnique.RaymarchA;
+                var rings = _effectsQuality == EffectsQuality.Volumetric ? _shockRings : null;
+                rings?.Gather(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view);
+                // The near-quality volumes and the smoke hide what is behind them without writing depth, so part of
+                // the ring goes first. Displaced spheres do write depth: there it follows them.
+                if (ejecta is not null && raymarched) rings?.DrawFar(view, proj);
                 if (ejecta is not null)
                     _ejectaRenderer!.DrawBehind(ejecta, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
                 if (_drawExplosions.Count > 0)
                 {
                     // P573 — the Volumetric tier replaces the fireball/smoke ball
-                    // with raymarched (A) or displaced-sphere (B) volumes. Neither
-                    // draws the native shock-wave ring; only the two tiers below do.
+                    // with raymarched (A) or displaced-sphere (B) volumes; the
+                    // native shock ring around them is drawn here (BB3).
                     if (_effectsQuality == EffectsQuality.Volumetric
                         && _volumetricTech == VolumetricTechnique.RaymarchA && RaymarchedVolumes(ejecta is not null) is { } vol)
                         vol.Draw(_drawExplosions, ownSectorId, cameraEye, view, proj,
@@ -1448,8 +1455,11 @@ public sealed partial class Game1
                     else
                         _explosionRenderer.Draw(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view, proj);
                 }
+                if (ejecta is null) rings?.Draw(view, proj);
+                else if (!raymarched) rings?.DrawFar(view, proj);
                 if (ejecta is not null)
                     _ejectaRenderer!.DrawInFront(ejecta, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
+                if (ejecta is not null) rings?.DrawNear(view, proj);
 
                 DrawCrystalLance(me, myPose, cameraEye, view, proj, gameTime, hdr);   // P1164
 

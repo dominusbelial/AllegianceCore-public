@@ -77,16 +77,15 @@ public static class ExplosionSampler
                 AngleFor(i)));
         }
 
-        ShockwaveState? shock = null;
-        if (preset.HasShockWave)
-        {
-            float t = elapsed;
-            float bright = 1f - t * t;
-            if (bright > 0f)
-                shock = new ShockwaveState(bright, t * preset.RadiusShockWave);
-        }
+        return new ExplosionSample(fireballs, ShockwaveAt(preset, elapsed));
+    }
 
-        return new ExplosionSample(fireballs, shock);
+    /// <summary>The shock wave alone, or null for a category without one and once its second is over
+    /// (<c>effect/explosion.cpp:149-175</c>).</summary>
+    public static ShockwaveState? ShockwaveAt(ExplosionPreset preset, float elapsed)
+    {
+        float t = Math.Max(0f, elapsed), bright = 1f - t * t;
+        return preset.HasShockWave && bright > 0f ? new ShockwaveState(bright, t * preset.RadiusShockWave) : null;
     }
 
     /// <summary>Deterministic per-sprite world offset within ±radius on each axis

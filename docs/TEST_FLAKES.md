@@ -4,6 +4,19 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## BB3 Volumetric shock ring (2026-12-23)
+
+One Fast sweep: **19,251 tests, 5 failed, 40 over the time limit, 1283.3 s, FAIL** (infrastructure checks passed; factor 1.727; heavily loaded machine).
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3 | Ledgered host software-GL signature |
+| `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | B never saw A's death | pass 3/3 | Ledgered |
+| `P1048IngressAndLatencyTests.Loopback_WS_and_TCP_round_trip_and_actual_framing_overhead_are_measured` | 5 vs 5.1953125 | pass 3/3 | Ledgered, same value |
+| `P1065BotIdentityTests.Fixture_uses_the_brokers_canonical_identity_version_and_password_and_cleans_messages` | "Proof identity broker did not answer" (15 s) | pass 3/3 | **New entry**; probably load, code not touched by BB3 |
+
+Two of the slow cases were `BB3VolumetricRingTests.The_game_draws_it` (25.4 and 19.9 s); all four cases moved to Live after the sweep.
+
 ## MA039 — record and rewatch (2026-12-23)
 
 One Fast sweep: **18,293 passed / 5 failed / 7 not executed, FAIL** (Fast infrastructure checks PASS; calibrated limit

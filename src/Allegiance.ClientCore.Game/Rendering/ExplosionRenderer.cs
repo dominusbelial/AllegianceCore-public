@@ -111,19 +111,10 @@ public sealed class ExplosionRenderer : IDisposable
                          Color.White, camRight, camUp);
             }
 
-            if (sample.Shockwave is { } sw && _assets.Shockwave is { } shockTex)
-            {
-                // Ring tint = the category colour scaled by the quadratic fade
-                // (native bright * color, effect/explosion.cpp:155-156).
-                var col = new Color(
-                    (int)(preset.ShockR * sw.Bright * 255f),
-                    (int)(preset.ShockG * sw.Bright * 255f),
-                    (int)(preset.ShockB * sw.Bright * 255f),
-                    255);
-                if (ShockRing.Quad(e, centre, sw.Scale, col, view) is { } ring)
-                    AddQuad(batches, new Quad(shockTex, centre - ring.AxisA - ring.AxisB, centre + ring.AxisA - ring.AxisB,
-                        centre + ring.AxisA + ring.AxisB, centre - ring.AxisA + ring.AxisB, col));
-            }
+            if (sample.Shockwave is { } sw && _assets.Shockwave is { } shockTex
+                && ShockRing.At(e, preset, sw, centre, view) is { } ring)
+                AddQuad(batches, new Quad(shockTex, centre - ring.AxisA - ring.AxisB, centre + ring.AxisA - ring.AxisB,
+                    centre + ring.AxisA + ring.AxisB, centre - ring.AxisA + ring.AxisB, ring.Col));
         }
 
         _effect.View = view;

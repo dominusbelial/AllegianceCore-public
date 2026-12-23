@@ -237,7 +237,7 @@ public partial class Game1
         // Fireballs start up to half a radius out (ExplosionSampler.OffsetFor) and are a radius large;
         // the volumetric tiers stay inside that.
         into.AddSprite(at, preset.RadiusExplosion * 1.6f);
-        // The ring grows to its full size in one second, in the exploding object's plane (BB2).
+        // The ring grows to its full size in one second, in the exploding object's plane, on every tier (BB2, BB3).
         if (age <= 1f && preset.HasShockWave && ShockRing.Quad(blast, at,
                 preset.RadiusShockWave * MathF.Min(1f, age + 0.05f), Color.White, view) is { } ring)
             into.AddQuad(at, ring.AxisA, ring.AxisB);

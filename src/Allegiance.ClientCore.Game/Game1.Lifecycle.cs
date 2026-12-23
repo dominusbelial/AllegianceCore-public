@@ -976,6 +976,8 @@ public sealed partial class Game1
             // (shader compile + half-res target allocation moved off the blast).
             _volumetricRenderer?.Preload(GraphicsDevice);
             _displacedRenderer?.Preload(GraphicsDevice);
+            if (_effectsQuality == EffectsQuality.Volumetric)
+                _shockRings = new Rendering.ShockRingRenderer(GraphicsDevice, _explosionAssets.Shockwave);   // BB3
         }
         else
         {
