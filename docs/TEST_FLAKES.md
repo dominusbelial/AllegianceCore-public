@@ -3251,7 +3251,8 @@ not promoted to a passing result. Repetitions are under
 One full training pass timed out in Modern Command View (`mission: 5`) at
 goal `4.3`: three probes existed, but the three layer ships were dead and the
 observer never advanced. The exact case then passed **1/0/0 ×3 alone**, with the renderer-id
-assertion enabled; host load during follow-ups was roughly 18–30. This is
+assertion enabled; host load during follow-ups was roughly 18–30.
+**Cause known and fixed: see P1173 below.** At the time this was
 recorded as a window flake under the lane's isolated-replay rule. No earlier
 matching signature or original-baseline reproduction was established, so it
 is not claimed as a confirmed pre-existing defect. No guard or timeout changed.
@@ -3268,8 +3269,8 @@ and `.scratch/p988/base-command-view-control.log`.
 The mission-5/lesson-4 fresh prefix also timed out at the same goal in a full
 training pass. Its exact isolated cases were **1/0/0, 1/0/0, 0/1/0** (3m13s,
 3m07s, 20m00s). The last replay again had three probes and dead layer ships.
-**This case remains OPEN**, not cleared by the passing full-course and
-lesson-5 replays. Three controls using original dispatch proof/assemblies,
+**This case was left OPEN then; P1173 closed it** (see below). It was not
+cleared by the passing full-course and lesson-5 replays. Three controls using original dispatch proof/assemblies,
 complete matching Content, identical lesson-4 arguments and the same software
 renderer all passed. The stall is therefore **not confirmed on the original
 baseline**. No probe/AI/lesson condition or timeout was altered by P988.
@@ -3299,7 +3300,14 @@ combat speed. Paired review runs (both trees in parallel, same host load):
 P988 tree 2/3, clean 6659cb91 base 3/3. The mechanism is in the proof driver's
 order timing against sim combat, not in any HUD/skin code. Candidate fix
 (separate task): issue the attack order only after goal 4.3 starts, as a
-player following the prompt would. The M2 reminder guard (`M2 9.2: native
+player following the prompt would.
+**P1173 (2026-12-23): fixed in the lesson, not in the driver**, because a real
+player who orders the attack during the voice line gets stuck too, and native
+has the same race. Step 4.3 now also passes when the scout is already dead
+(`TrainingMission.CreateOrderOrTargetDeadCondition`); the driver still orders
+early on purpose. A stall at `4.3` after this date is a new fault, not this one.
+`P1173DeadOrderTargetTests` reproduces the old stall in about a second.
+The M2 reminder guard (`M2 9.2: native
 prompts missing or out of order`) failed **0/3 on both trees** in the same
 paired runs; it is the existing P945/P974 family above, not P988.
 Separately, a narrow filter of the visuals/HUD/training-integration classes
@@ -13209,8 +13217,8 @@ unchanged. Evidence: `docs/reports/RS_H45_assets/fast.json` and
 - The additional artwork-backed training gate reported
   `P912TrainingWindowTests.Assigned_lesson_completes_in_its_own_fresh_window(mission: 5, lesson: 4)`
   failed after **20 m** at goal **4.3**, with three probes and dead layer ships.
-  This matches the previously recorded M5 prefix stall signature above; this
-  run adds no new causal proof. No fresh isolated replay fit the RS-H45 time cap.
+  This matches the previously recorded M5 prefix stall signature above (cause
+  found and fixed by P1173, noted there); this run added no new causal proof. No fresh isolated replay fit the RS-H45 time cap.
   The three-pass gate was interrupted before completion to reserve finalization
   time inside that cap; partial results are in
   `docs/reports/RS_H45_assets/training.json`. No proof driver, lesson, assertion
@@ -13549,3 +13557,18 @@ had one of the pair fall short (18/30 and 21/30 at the 480 s wall-clock cap) whi
 `[boot] bots.civStrategy = false (observation only)` and performs **no constructor order at all** (zero
 `[commander]` / `[build]` lines in every log), so an offline build-order rule cannot reach its arrival metric —
 host sim-throughput variance through the ledgered arrival-window family, not this change.
+
+## P1173 Fast sweep and training pass (2026-12-23)
+
+Fast sweep: 19,031 cases, 3 failed, 627.7 s, tools build 0 failed. Training pass: 474 passed, 1 failed, 3 skipped, 4 h 9 min.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | Fast: the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3, the known host rasterisation difference |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | Fast: filter not matched | pass 3/3 |
+| `P912TrainingWindowTests.Assigned_lesson_completes_in_its_own_fresh_window(mission: 4, lesson: 8)` | Training: the window process aborted at goal 8.7 after 7 min 43 s with `corrupted double-linked list` | pass 3/3, 470 / 474 / 468 s |
+
+The Mission 4 abort is native heap corruption, not a stall. It resembles the unexplained process death at goal 8.7 in the
+P918 review gate of 2026-11-03, which left no message. **Open:** cause unknown; the next one needs a core dump.
+Six more Fast cases passed over the 10 s limit (P814b, SC2 civ 25, P796 civ 35, P1000 civ 3, P999 civ 5,
+`PrivatePathGuardTests`); all passed 3/3 alone.

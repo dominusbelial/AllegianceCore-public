@@ -4732,6 +4732,10 @@ list in **reverse**.
   reminder plays its initially muted wrong-key voice (`mission2.cpp:746-748`, a
   native bug); the port keeps P941's correction and repeats the on-screen text
   instead, on the native timer. Report: `docs/reports/TRAINING_REMINDERS_P1050.md`.
+- **Order steps with a dead target (P1173)** — a lesson step that waits for an order about a ship uses
+  `CreateOrderOrTargetDeadCondition` in `src/Allegiance.ClientCore/Training/TrainingMission.cs`, so it also passes once
+  that ship is dead. Port addition: native waits for ever (`training/mission5.cpp:556`, `training/mission4.cpp:928,1004`).
+  Test: `tests/Allegiance.ClientCore.Tests/P1173DeadOrderTargetTests.cs`; report `MISSION5_STALL_P1173.md`.
 - **Lesson universes and window completion (P912)** — M2 bounds use a private
   constants copy through `src/Allegiance.Core/Model/Mission.cs`; M8 cargo/tech
   and native M5 drone placement live in

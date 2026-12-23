@@ -303,6 +303,17 @@ public abstract class TrainingMission
         return goal;
     }
 
+    /// <summary>
+    /// P1173 — port addition: <c>GetCommandCondition</c> that also passes once the order's target ship is
+    /// destroyed. Native waits for the order alone (<c>training/mission5.cpp:556</c>, <c>mission4.cpp:928,1004</c>),
+    /// but an order about a dead ship can be neither given nor accepted (<c>Igc/modelIGC.cpp:47-74</c>, <c>Igc/shipIGC.h:1604-1616</c>,
+    /// <c>WinTrek/WinTrek.cpp:10656</c>), so the lesson would wait for ever. Use it only for a target
+    /// that already exists when the step starts: a ship not yet created also counts as destroyed.
+    /// </summary>
+    protected Condition CreateOrderOrTargetDeadCondition(TargetRef ship, int command, int targetShipId)
+        => new OrCondition(new GetCommandCondition(Site, ship, command),
+            new GetShipIsDestroyedCondition2(Site, ObjectType.Ship, targetShipId));
+
     /// <summary><c>CreateTooLongCondition</c> (<c>trainingmission.cpp:927-932</c>): periodically repeat a
     /// prompt sound once the player dawdles.</summary>
     protected Condition CreateTooLongCondition(float delay, int soundId)

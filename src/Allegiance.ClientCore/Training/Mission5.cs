@@ -341,7 +341,8 @@ public class Mission5 : TrainingMission
 
         // tm_5_15r — "Order stealth fighter to attack enemy craft." (GetCommandCondition c_cidAttack on the scout).
         {
-            var goal = new Goal(new GetCommandCondition(Site, new TargetRef(ObjectType.Ship, ScoutId), CmdAttack));
+            // P1173: the scout can already be dead here, when the player ordered the attack during tm_5_15.
+            var goal = new Goal(CreateOrderOrTargetDeadCondition(new TargetRef(ObjectType.Ship, ScoutId), CmdAttack, EnemyScoutId));
             goal.AddStartAction(new MessageAction(Site, "Order stealth fighter to attack enemy craft."));
             goal.AddStartAction(new PlaySoundAction(Site, Tm5_15r));
             goal.AddConstraintCondition(CreateTooLongCondition(30.0f, Tm5_15r));

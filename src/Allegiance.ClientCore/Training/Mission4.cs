@@ -699,7 +699,8 @@ public sealed class Mission4 : TrainingMission
 
         // tm_4_33 — intercept the scout (mission4.cpp:925-936)
         {
-            var goal = new Goal(new GetCommandCondition(Site, Site.PlayerShip.Ref, CmdAttack));
+            // P1173: the player can shoot the scout before accepting the order.
+            var goal = new Goal(CreateOrderOrTargetDeadCondition(Site.PlayerShip.Ref, CmdAttack, EnemyScoutId));
             goal.AddStartAction(new SetCommandAction(Site, new TargetRef(ObjectType.Ship, BuilderId), CommandCurrent, null, CmdDoNothing));
             goal.AddStartAction(new SetCommandAction(Site, new TargetRef(ObjectType.Ship, BuilderId), CommandAccepted, null, CmdDoNothing));
             goal.AddStartAction(new SetCommandAction(Site, Site.PlayerShip.Ref, CommandQueued, new TargetRef(ObjectType.Ship, EnemyScoutId), CmdAttack));
@@ -766,8 +767,9 @@ public sealed class Mission4 : TrainingMission
             list.AddGoal(goal);
         }
 
-        // (Wait for command acceptance)
-        list.AddGoal(new Goal(new GetCommandCondition(Site, Site.PlayerShip.Ref, CmdGoto)));
+        // (Wait for command acceptance) — P1173: the constructor is gone by now, so an order that was not
+        // accepted during the build no longer can be.
+        list.AddGoal(new Goal(CreateOrderOrTargetDeadCondition(Site.PlayerShip.Ref, CmdGoto, BuilderId)));
 
         // wait a few seconds; disengage autopilot (mission4.cpp:1006-1011)
         {
