@@ -1546,7 +1546,10 @@ public sealed partial class Game1
                 {
                     DrawAlephGlimpses(view, proj, cameraEye, gdc);
                 }
+                // MA027 — over the finished scene, under every contact mark and the HUD.
+                DrawCockpitInterior(me, myPose, view, proj, cameraEye);
             }
+            else _cockpitInterior?.Reset();
 
             // 2D HUD overlay on top of the 3D scene (P211). P945 — replaced by
             // the hidden HUD model while the native hangar screen is up (the

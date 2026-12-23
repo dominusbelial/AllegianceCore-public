@@ -191,6 +191,13 @@ public static class VisualFlags
     /// <summary>DW1 — the same for stations.</summary>
     public const string StationDamageWearKey = "stations.damageWear";
 
+    /// <summary>MA027 — a plain cabin around the pilot in the cockpit view: canopy rails, a low console and side
+    /// frames. Native hides the own hull there and draws nothing instead
+    /// (<c>WinTrek/WinTrek.cpp:7297-7300</c>), which is what OFF draws. The cabin gives way to everything in the
+    /// scene and on the HUD, and a frame whose protection cannot be worked out has none: see
+    /// <see cref="CockpitFootprints"/> and <see cref="CockpitInteriorGate"/>. Not in VR or the browser.</summary>
+    public const string CockpitInteriorKey = "cockpit-interior";
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -332,6 +339,12 @@ public static class VisualFlags
             StationDamageWearKey,
             "Station damage wear",
             "damage wears remodelled stations (HD lighting only)",
+            VisualFlagKind.Toggle),
+        // MA027 — native draws no cabin.
+        new VisualFlag(
+            CockpitInteriorKey,
+            "Cockpit interior",
+            "a plain cabin that never covers what you need to see",
             VisualFlagKind.Toggle),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(

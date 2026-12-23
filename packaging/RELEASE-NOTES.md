@@ -39,6 +39,8 @@ browser client's HUD and commander screens at parity with the desktop, and a .NE
   `--visuals engine.glowFromThrust=on` brightens the engines while you thrust forward and darkens them
   while you thrust backward; `engine.glowFade=on` fades throttle changes; `engine.nozzleGlow=on` gives
   calmer, evenly lit nozzles.
+- Optional cabin in the cockpit view: `--visuals cockpit-interior=on`. It opens up wherever it would cover a
+  contact or part of the HUD.
 - The controls list now gives the right size for a throttle step: 10%, not 20%.
 - Optional **voice captions** (Options → Sound, off by default): the text of a pilot's voice line while it
   plays, when the chat does not already show it. The computer's own lines have no text yet.

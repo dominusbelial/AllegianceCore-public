@@ -35,6 +35,14 @@ public partial class HudRenderer
     /// <summary>Where each visible caption was drawn last (tests, proofs).</summary>
     public IEnumerable<Rectangle> CaptionBoxes => _captionBlocks.Where(b => !b.Box.IsEmpty).Select(b => b.Box);
 
+    /// <summary>MA027 — the cabin gives way to the captions where they were drawn last; one that is
+    /// up keeps its place.</summary>
+    internal void ProtectCaptions(CockpitFootprints into)
+    {
+        foreach (var block in _captionBlocks)
+            if (!block.Box.IsEmpty) into.AddBox(block.Box, 10f);
+    }
+
     /// <summary>The captions this HUD draws; null leaves every frame as it was.</summary>
     public VoiceCaptions? Captions { get => _captions; set { _captions = value; _captionBlocks.Clear(); } }
 

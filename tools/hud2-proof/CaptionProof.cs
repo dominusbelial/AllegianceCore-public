@@ -99,6 +99,16 @@ sealed partial class Proof
             if (boxes.Length > 2) Fail(scenario, "more than two captions");
             if (boxes.Length < 2 && run.Width >= 1280) Fail(scenario, $"only {boxes.Length} found room");
             if (boxes is [var a, var b2] && a.Intersects(b2)) Fail(scenario, "captions overlap");
+            // MA027: no cabin behind a caption, and none kept away without one.
+            var cabin = new CockpitFootprints();
+            cabin.Begin(run.Width, run.Height, Matrix.Identity,
+                Matrix.CreatePerspectiveFieldOfView(0.9f, (float)run.Width / run.Height, 1f, 10000f));
+            hud.ProtectCaptions(cabin);
+            if (!cabin.Valid || cabin.Count != boxes.Length) Fail(scenario, $"{cabin.Count} cabin holes for {boxes.Length} captions");
+            foreach (var box in boxes)
+                for (int y = box.Top; y <= box.Bottom; y += 4)
+                for (int x = box.Left; x <= box.Right; x += 4)
+                    if (cabin.CoverageAt(x, y) < 1f) { Fail(scenario, $"the cabin shows behind the caption at {x},{y}"); y = box.Bottom; break; }
             // The empty view is the commonest colour (a damage wash tints all of it).
             var empty = on.GroupBy(c => c.PackedValue).MaxBy(g => g.Count())!.Key;
             foreach (var box in boxes)

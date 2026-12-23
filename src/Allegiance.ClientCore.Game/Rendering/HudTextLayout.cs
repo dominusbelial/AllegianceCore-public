@@ -13,12 +13,18 @@ public sealed class HudTextLayout
     private readonly List<HudTextBox> _text = new();
     private int _width, _height;
     public IReadOnlyList<HudTextBox> TextBoxes => _text;
+    // MA027 — every zone and panel claimed since Reset, for the cockpit interior.
+    private readonly List<Rectangle> _zones = new();
+    internal List<HudTextBox> PlacedText => _text;
+    internal List<Rectangle> ClaimedZones => _zones;
+    internal (int Width, int Height) Size => (_width, _height);
 
     public void Reset(int width, int height)
     {
         _width = width;
         _height = height;
         _text.Clear();
+        _zones.Clear();
         _obstacles.Reset(width, height);
         TrackCaptionRoom = false;
         _labelsYieldTo.Clear();
@@ -84,10 +90,18 @@ public sealed class HudTextLayout
         return best;
     }
 
-    public void Reserve(Rectangle zone) => _obstacles.Add(zone, blocksInstruments: false);
+    public void Reserve(Rectangle zone)
+    {
+        _zones.Add(zone);
+        _obstacles.Add(zone, blocksInstruments: false);
+    }
     // Actual target glyphs and geometry also exclude the own-ship text, which
     // normally ignores its own approximate gauge reservation.
-    internal void ReserveInstrument(Rectangle zone) => _obstacles.Add(zone, blocksInstruments: true);
+    internal void ReserveInstrument(Rectangle zone)
+    {
+        _zones.Add(zone);
+        _obstacles.Add(zone, blocksInstruments: true);
+    }
 
     public Rectangle Place(string text, Vector2 measured, Vector2 desired, bool instrument = false, bool fixedAnchor = false)
         => PlaceMeasured(text, new((int)MathF.Round(desired.X), (int)MathF.Round(desired.Y),
@@ -145,6 +159,13 @@ public sealed class HudTextLayout
     // first, jumping to the bottom of each obstacle instead of skipping a whole
     // panel height (which can miss the only usable strip on a small window).
     internal Rectangle PlacePanel(Rectangle desired, List<Rectangle> parts)
+    {
+        var placed = FindPanel(desired, parts);
+        _zones.Add(placed);
+        return placed;
+    }
+
+    private Rectangle FindPanel(Rectangle desired, List<Rectangle> parts)
     {
         int right = Math.Max(4, _width - 4 - desired.Width);
         int bottom = Math.Max(4, _height - 4 - desired.Height);

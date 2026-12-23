@@ -3612,6 +3612,18 @@ list in **reverse**.
   `thinggeo.cpp:739`; `m_sizeSmoke` is thrust-only). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/SS1StationDamageSmokeTests.cs`; proof:
   `tools/ss1-station-smoke-proof/Program.cs`; report `STATION_DAMAGE_SMOKE_SS1.md`.
+- **Cockpit interior (MA027)** — flag `visuals.cockpit-interior`, default off, no native equivalent (native hides the own
+  hull in the internal view and draws nothing: `WinTrek/WinTrek.cpp:7297-7300`). A plain cabin drawn after the scene and
+  before the HUD by `src/Allegiance.ClientCore.Game/Game1.CockpitInterior.cs`; geometry
+  `src/Allegiance.ClientCore.Game/Rendering/CockpitInteriorMesh.cs`, drawing
+  `src/Allegiance.ClientCore.Game/Rendering/CockpitInteriorRenderer.cs` (desktop only). A *footprint* is the screen area of
+  one drawn object or HUD mark; its *core* has no cabin at all and its *ring* fades back in:
+  `src/Allegiance.ClientCore.Game/Rendering/CockpitFootprints.cs`. *HUD zones* are the places kept free at all times:
+  `src/Allegiance.ClientCore.Game/Rendering/CockpitHudZones.cs`. The *gate* names why a frame has a cabin or not:
+  `src/Allegiance.ClientCore.Game/Rendering/CockpitInteriorGate.cs`. **A new scene object or HUD element must be added to
+  `ProtectScene` or `ProtectHud`** unless it is already in one of the lists or in `HudTextLayout`. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA027CockpitInteriorTests.cs`; pixel comparison, captures and cost:
+  `tools/ma027-cockpit-proof/Program.cs`; report: `COCKPIT_INTERIOR_MA027.md`.
 - **Damage wear (DW1)** — remodelled hulls show their damage: panel seams, then worn edges, then
   *molten* cracks at the ninth smoke vent. Flags `visuals.ships.damageWear` and
   `visuals.stations.damageWear`, default off; a presentation addition, since native hulls never

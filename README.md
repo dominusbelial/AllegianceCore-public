@@ -82,6 +82,8 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   Volumetric explosions can also throw out sparks, smoke and burning debris
   (`explosions.ejecta`, default off), and remodelled hulls can show their damage
   (`ships.damageWear`, `stations.damageWear`, default off).
+  The cockpit view can have a plain cabin that opens up wherever it would cover a contact or
+  the HUD (`cockpit-interior`, default off).
 - Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.
