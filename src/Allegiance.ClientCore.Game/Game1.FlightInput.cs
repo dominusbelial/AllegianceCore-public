@@ -2500,6 +2500,7 @@ public sealed partial class Game1
         _turretCarrierId = -1;
         _teleportEmitterCount = 0;   // P781 — rebuilt every frame below (preallocated array)
         _damageEmitters.Clear();
+        _shipWear.BeginFrame();
         _stationDamageEmitters.Clear();   // SS1 — rebuilt per frame in PrepareSceneGeometry
         _engineTrailEmitters.Clear();
         _nozzleGlowEmitters.Clear();
@@ -2638,7 +2639,11 @@ public sealed partial class Game1
                     // internal/cockpit view and shows it in external views), the
                     // local ship only vents in non-cockpit camera modes.
                     if (_cameraMode != CameraMode.Cockpit)
-                        GatherDamageEmitter(me, mineUp.HullFraction, ownPos, mineUp.Velocity, ownOri, _myRenderRadius);
+                    {
+                        int vents = GatherDamageEmitter(me, mineUp.HullFraction, ownPos, mineUp.Velocity, ownOri, _myRenderRadius);
+                        // DW1 — not while docked: Latest still holds the hull before the repair.
+                        if (mine.StationId == -1) ObserveShipWear(me, mine.HullId, vents);
+                    }
                     // P358 — the local ship's engine trail: the afterburner power
                     // ramp updates every frame, but the trail is emitted only
                     // outside the cockpit (the hull/afterburner aren't drawn in
@@ -2864,7 +2869,7 @@ public sealed partial class Game1
             // trail, nozzle glow, nav strobes, motion trail) is fed the SAME
             // RENDER pose so nothing detaches from the drawn hull. Wire-driven
             // inputs (velocity, hull fraction, stateM, throttle) stay wire values.
-            GatherDamageEmitter(id, up.HullFraction, pose.Position, up.Velocity, pose.Orientation, radius);
+            ObserveShipWear(id, art.Hull, GatherDamageEmitter(id, up.HullFraction, pose.Position, up.Velocity, pose.Orientation, radius));
             bool remoteAfterburner = ShipEffectRules.HasAfterburner(false, false,
                 (ShipRoleBits(art.Hull) & DataHullTypeIGC.HabmLifepod) != 0);
             UpdateEngineTrail(id, remoteAfterburner, (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,

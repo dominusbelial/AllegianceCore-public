@@ -176,4 +176,24 @@ public sealed class HdPackTests : IDisposable
     }
 
     public void Dispose() => Directory.Delete(_root, true);
+
+    /// <summary>DW1 — only a schema 3 texture that says so carries damage masks in its alpha.</summary>
+    [Theory]
+    [InlineData(3, "true", true)]
+    [InlineData(3, "false", false)]
+    [InlineData(3, "\"true\"", false)]
+    [InlineData(3, null, false)]
+    [InlineData(2, "true", false)]
+    public void Damage_masks_are_read_from_the_texture_entry(int schema, string? value, bool expected)
+    {
+        string flag = value is null ? "" : $",\"damageAlpha\":{value}";
+        File.WriteAllText(Path.Combine(_root, "manifest.json"),
+            $"{{\"schema\":{schema},\"textures\":{{\"hullbmp\":{{\"native\":{{\"Texture\":\"hullbmp\",\"TextureSha256\":\"{Hash(NativeTexture)}\"}}{flag}}}}}}}");
+        string directory = Path.Combine(_root, "textures", "hullbmp");
+        Directory.CreateDirectory(directory);
+        foreach (string name in HdPack.MapNames) File.WriteAllBytes(Path.Combine(directory, name + (schema == 3 ? ".dds" : ".png")), [0]);
+        var material = new HdPack(_root, _logs.Add).Resolve("hull", "hullbmp", Open);
+        Assert.NotNull(material);
+        Assert.Equal(expected, material.DamageAlpha);
+    }
 }

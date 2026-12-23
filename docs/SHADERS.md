@@ -47,6 +47,11 @@ text, so `tools/fx2-near-shader/derive.py` rewrites the few differing expression
 `Volumetric.ogl.mgfxo`. `derive.py --check` confirms the committed file. Running
 `scripts/build-shaders.sh` where `mgfxc` is installed replaces it with a normal build.
 
+The worn techniques of `NativePbr.ogl.mgfxo` (DW1) were not compiled from `NativePbr.fx` either.
+`tools/dw1-worn-shader/derive.py` translates that section to GLSL and appends it; the stock techniques stay
+byte-identical, and `--check` confirms the file. The browser's `NativePbr.xnb` does not have the worn
+techniques yet, so the browser draws no damage wear.
+
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.
 

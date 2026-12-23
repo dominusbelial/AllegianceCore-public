@@ -253,3 +253,116 @@ technique EffectLitPbr { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); 
 technique NativePbrHdr { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); PixelShader=compile PS_SHADERMODEL PSHdr(); } }
 
 technique EffectLitPbrHdr { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); PixelShader=compile PS_SHADERMODEL PSFlashHdr(); } }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DW1 — the worn variants (visuals.ships.damageWear / visuals.stations.damageWear), used only
+// for a damaged hull whose material carries masks: BaseMap alpha = edge wear, EmissionMap
+// alpha = panel seams. The functions above are not touched, so an undamaged hull compiles
+// and draws exactly as before; WornPixel repeats their lighting for both domains.
+//
+// Where mgfxc is not installed, tools/dw1-worn-shader/derive.py translates this section to
+// GLSL. Keep it to plain float code with explicit vector constructors.
+//
+// WearLook (Rendering/HullWear.cs): x seams, y edge spread, z heavy wear, w molten glow.
+float4 WearLook;
+#define SEAM_DARKEN 0.6
+#define SEAM_ROUGH 0.12
+#define EDGE_FIRST 0.97
+#define EDGE_LAST 0.45
+#define EDGE_SOFT 0.12
+#define MOLTEN_START 0.8
+#define MOLTEN_FULL 0.95
+#define MOLTEN_HDR 4.0
+#define OWN_LIGHT 8.0
+float4 WornPixel(VOUT i, bool hdr, bool flashes)
+{
+    float3 n=normalize(i.Normal);
+    float3 t=normalize(i.Tangent.xyz-n*dot(n,i.Tangent.xyz));
+    float3 b=cross(n,t)*i.Tangent.w;
+    float3 map=tex2D(NormalSampler,i.UV).xyz*2.0-1.0;
+    if (CompressedMaps > 0.5) { map.z=sqrt(saturate(1.0-dot(map.xy,map.xy))); }
+    n=normalize(t*map.x+b*map.y+n*map.z);
+    float3 v=normalize(CameraPosition-i.WorldPosition);
+    float4 base=tex2D(BaseSampler,i.UV);
+    float4 emis=tex2D(EmissionSampler,i.UV);
+
+    // The wear is mixed in display space in both domains, so HDR and LDR hulls match.
+    float3 gammaIn=float3(1.0/2.2,1.0/2.2,1.0/2.2);
+    float3 paint=base.rgb;
+    if (hdr) { if (CompressedMaps > 0.5) { paint=LinearToSrgb3(base.rgb); } }
+    else { if (CompressedMaps > 0.5) { paint=pow(max(base.rgb,float3(0.0,0.0,0.0)),gammaIn); } }
+
+    // The hull's own lights keep their full colour: no wear and no glow on them.
+    float hull=1.0-saturate(max(emis.r,max(emis.g,emis.b))*OWN_LIGHT);
+    float seam=emis.a*WearLook.x*hull;
+    // Sharpest edges first. The threshold slides down the mask as the damage grows.
+    float start=lerp(EDGE_FIRST,EDGE_LAST,WearLook.y);
+    float edge=smoothstep(start,start+EDGE_SOFT,base.a)*saturate(WearLook.y*10.0);
+    edge=lerp(edge,max(edge,base.a),WearLook.z)*hull;
+    float3 gentle=paint*0.85+0.06;
+    float3 bare=paint*0.5+0.30;
+    paint=paint*(1.0-SEAM_DARKEN*seam);
+    paint=lerp(paint,lerp(gentle,bare,WearLook.z),edge);
+
+    float metalMap=tex2D(MetalSampler,i.UV).r;
+    float roughMap=tex2D(RoughSampler,i.UV).r;
+    float metal=metalMap;
+    if (metalMap >= MetallicDeadband) { metal=(metalMap-MetallicDeadband)*MetallicGain+MetallicDeadband; }
+    metal=clamp(metal,MetallicMin,MetallicMax);
+    float rough=clamp(roughMap*RoughnessScale+RoughnessBias,RoughnessMin,RoughnessMax);
+    rough=min(max(rough,1.0),rough+SEAM_ROUGH*seam+lerp(0.05,0.18,WearLook.z)*edge);
+    metal=min(max(metal,1.0),metal+lerp(0.03,0.15,WearLook.z)*edge);
+
+    float3 albedo=paint, ambient=Ambient, key=KeyColor, alt=AltColor;
+    if (hdr) { albedo=SrgbToLinear3(paint); ambient=SrgbToLinear3(Ambient); key=SrgbToLinear3(KeyColor); alt=SrgbToLinear3(AltColor); }
+    float3 color=albedo*ambient*lerp(1.0,AmbientMetalFloor,metal);
+    color+=albedo*key*saturate(dot(n,-KeyDirection));
+    color+=albedo*alt*saturate(dot(n,-AltDirection));
+    color+=Highlight(n,v,-KeyDirection,key,metal,rough);
+    color+=Highlight(n,v,-AltDirection,alt,metal,rough);
+    if (EnvSheen > 0.001) {
+        float facing=1.0-saturate(dot(n,v));
+        float hem=saturate(reflect(-v,n).y*0.5+0.5);
+        color+=facing*facing*facing*lerp(float3(0.05,0.06,0.08),alt*0.4,hem)*metal*EnvSheen;
+    }
+    if (flashes) {
+        for (int j=0; j<4; j++) {
+            float3 delta=FlashPositions[j].xyz-i.WorldPosition;
+            float distance2=dot(delta,delta);
+            float range=max(FlashPositions[j].w,0.001);
+            float fade=saturate(1.0-distance2/(range*range));
+            float3 ldir=delta/max(sqrt(distance2),0.001);
+            float3 fcol=FlashColors[j].rgb;
+            if (hdr) { fcol=SrgbToLinear3(fcol); }
+            fcol=fcol*fade*fade;
+            color+=albedo*fcol*saturate(dot(n,ldir));
+            color+=Highlight(n,v,ldir,fcol,metal,rough);
+        }
+    }
+
+    float3 light=emis.rgb;
+    if (hdr) { if (CompressedMaps > 0.5) { light=max(emis.rgb,float3(0.0,0.0,0.0)); } else { light=SrgbToLinear3(emis.rgb); } }
+    else { if (CompressedMaps > 0.5) { light=pow(max(emis.rgb,float3(0.0,0.0,0.0)),gammaIn); } }
+    color+=light;
+
+    // Molten cracks: dark red at the rim, yellow-orange in the deepest wear.
+    float heat=smoothstep(MOLTEN_START,MOLTEN_FULL,base.a)*hull;
+    float3 glow=lerp(float3(0.75,0.10,0.01),float3(1.0,0.58,0.12),heat)*heat*WearLook.w;
+    if (hdr) {
+        color+=SrgbToLinear3(glow)*MOLTEN_HDR;
+        return float4(LinearToSrgb3(color*Exposure)*Opacity,Opacity);
+    }
+    color+=glow;
+    return float4(clamp(ToneMap(color),0.0,1.0)*Opacity,Opacity);
+}
+float4 PSWorn(VOUT i):COLOR0 { return WornPixel(i,false,false); }
+float4 PSFlashWorn(VOUT i):COLOR0 { return WornPixel(i,false,true); }
+float4 PSHdrWorn(VOUT i):COLOR0 { return WornPixel(i,true,false); }
+float4 PSFlashHdrWorn(VOUT i):COLOR0 { return WornPixel(i,true,true); }
+technique NativePbrWorn { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); PixelShader=compile PS_SHADERMODEL PSWorn(); } }
+
+technique EffectLitPbrWorn { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); PixelShader=compile PS_SHADERMODEL PSFlashWorn(); } }
+
+technique NativePbrHdrWorn { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); PixelShader=compile PS_SHADERMODEL PSHdrWorn(); } }
+
+technique EffectLitPbrHdrWorn { pass Pass0 { VertexShader=compile VS_SHADERMODEL VS(); PixelShader=compile PS_SHADERMODEL PSFlashHdrWorn(); } }

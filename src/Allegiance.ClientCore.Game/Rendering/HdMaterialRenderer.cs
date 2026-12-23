@@ -158,7 +158,8 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// the caller executes its identical native BasicEffect fallback. The caller
     /// has already selected Pbr mode (this is only reached from that path).</summary>
     public bool TryDraw(string model, string? texture, Func<VertexBuffer> vertices, IndexBuffer indices,
-        int triangles, Matrix world, Matrix view, Matrix projection, float opacity, SectorLighting? lighting, int startIndex = 0, float modelRadius = 1)
+        int triangles, Matrix world, Matrix view, Matrix projection, float opacity, SectorLighting? lighting, int startIndex = 0, float modelRadius = 1,
+        HullWearLook wear = default)
     {
         var material = Find(model, texture);
         if (material is null) return false;
@@ -177,9 +178,15 @@ public sealed partial class HdMaterialRenderer : IDisposable
         bool flashes = Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low };
         // P984 — technique choice: the HDR variants share every uniform with the
         // native HD-6 ones and only change the lighting domain / output.
-        e.CurrentTechnique = e.Techniques[HdrOutput
+        string technique = HdrOutput
             ? (flashes ? "EffectLitPbrHdr" : "NativePbrHdr")
-            : (flashes ? "EffectLitPbr" : "NativePbr")];
+            : (flashes ? "EffectLitPbr" : "NativePbr");
+        // DW1 — an undamaged hull keeps the stock technique, so it cannot differ. The browser's
+        // compiled effect predates the worn ones and also stays on the stock technique.
+        var worn = ShowsWear(material, wear) ? e.Techniques[technique + "Worn"] : null;
+        e.CurrentTechnique = worn ?? e.Techniques[technique];
+        if (worn is not null)
+            e.Parameters["WearLook"].SetValue(new Vector4(wear.Seams, wear.Edges, wear.Heavy, wear.Molten));
         if (flashes)
         {
             e.Parameters["FlashPositions"].SetValue(Flashes!.Positions);
@@ -237,6 +244,16 @@ public sealed partial class HdMaterialRenderer : IDisposable
         _tuningCache[material.Model] = tuning;
         return tuning;
     }
+
+    /// <summary>DW1 — the separately uploaded colour map of <see cref="ClassicColor"/> and
+    /// <see cref="EmissiveTexture"/> goes to alpha-blended BasicEffect draws (stations, cloaked
+    /// hulls), so a damage mask in its alpha must not be sampled. The PBR set keeps the mask; its
+    /// shader never uses it as opacity.</summary>
+    public static bool ReadsOpaque(HdPack.Material material, bool unlit) => unlit && material.DamageAlpha;
+
+    /// <summary>DW1 — only a material that declares its masks can wear. Any other has alpha 1,
+    /// which would read as worn everywhere.</summary>
+    public static bool ShowsWear(HdPack.Material material, HullWearLook wear) => material.DamageAlpha && wear.Visible;
 
     private Texture2D[]? MapsFor(HdPack.Material material, float projectedPixels, bool unlit = false)
     {
@@ -299,7 +316,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
                 if (material.Compressed)
                 {
                     int i = maps.Count;
-                    maps.Add(_compressed!.Load(_gd, MapPath(name), headers[i], first[i], colorSrgb: !unlit));
+                    maps.Add(_compressed!.Load(_gd, MapPath(name), headers[i], first[i], colorSrgb: !unlit, opaque: ReadsOpaque(material, unlit)));
                     continue;
                 }
                 using var stream = File.OpenRead(material.MapPath(name));

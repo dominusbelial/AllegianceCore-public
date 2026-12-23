@@ -322,7 +322,7 @@ public sealed partial class HdMaterialRenderer
                     if (!owner.Reserve(this, bytes)) { owner._jobs.Remove(key); return HdUploadStep.Finished; }
                     _bytes = bytes;
                     int[] first = headers.First(Quality);
-                    _target = new(owner._compressed!, owner._gd, headers.Maps, first, colorSrgb: !unlit);
+                    _target = new(owner._compressed!, owner._gd, headers.Maps, first, colorSrgb: !unlit, opaque: ReadsOpaque(material, unlit));
                     _stream = new(headers.Paths, HdSlicePlan.Build(headers.Maps, first), _target);
                 }
                 if (!_stream.Step()) return HdUploadStep.Waiting;

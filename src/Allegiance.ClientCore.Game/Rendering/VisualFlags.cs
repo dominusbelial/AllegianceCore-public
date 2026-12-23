@@ -162,6 +162,14 @@ public static class VisualFlags
     public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality) =>
         quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
 
+    /// <summary>DW1 — damaged remodelled ships show panel seams, then edge wear, then molten cracks,
+    /// step by step with their native damage smoke. PBR lighting and an HD pack with damage masks
+    /// only; native hulls keep one texture at any hull strength.</summary>
+    public const string ShipDamageWearKey = "ships.damageWear";
+
+    /// <summary>DW1 — the same for stations.</summary>
+    public const string StationDamageWearKey = "stations.damageWear";
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -264,6 +272,17 @@ public static class VisualFlags
             "sparks, smoke and debris (Volumetric effects only)",
             VisualFlagKind.Toggle,
             Hotkey: 'J'),
+        // DW1 — native hulls do not change with damage.
+        new VisualFlag(
+            ShipDamageWearKey,
+            "Ship damage wear",
+            "damage wears remodelled hulls (HD lighting only)",
+            VisualFlagKind.Toggle),
+        new VisualFlag(
+            StationDamageWearKey,
+            "Station damage wear",
+            "damage wears remodelled stations (HD lighting only)",
+            VisualFlagKind.Toggle),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(
             CompactHudKey,

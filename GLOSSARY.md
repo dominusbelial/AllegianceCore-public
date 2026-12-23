@@ -3553,6 +3553,19 @@ list in **reverse**.
   `thinggeo.cpp:739`; `m_sizeSmoke` is thrust-only). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/SS1StationDamageSmokeTests.cs`; proof:
   `tools/ss1-station-smoke-proof/Program.cs`; report `STATION_DAMAGE_SMOKE_SS1.md`.
+- **Damage wear (DW1)** — remodelled hulls show their damage: panel seams, then worn edges, then
+  *molten* cracks at the ninth smoke vent. Flags `visuals.ships.damageWear` and
+  `visuals.stations.damageWear`, default off; a presentation addition, since native hulls never
+  change. The driver is the smoke's own vent count (`effect/thinggeo.cpp:1358-1395`), eased 0.3 s
+  per vent by `src/Allegiance.ClientCore.Game/Rendering/HullWear.cs`; a cloaked hull shows none.
+  *Damage masks* live in the HD pack's alpha channels (basecolor = edge wear, emission = seams) of
+  materials whose manifest entry says `damageAlpha` (`src/Allegiance.Core/HdPack.cs`). Only the
+  worn techniques of `src/Allegiance.ClientCore.Game/Shaders/NativePbr.fx` read them;
+  `src/Allegiance.ClientCore.Game/Rendering/HdCompressedUpload.cs` makes the unlit colour map read
+  alpha 1, so Classic HD never takes a mask for opacity. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/DW1HullWearTests.cs`; captures and GL check:
+  `tools/dw1-wear-proof/Program.cs`; test pack: `tools/dw1-wear-proof/make_pack.py`; report:
+  `DAMAGE_WEAR_DW1.md`.
 - **Probe, aleph-bomb and blast-round explosions (NG1)** — always on. A *blast round* is a
   gun projectile with blast power. The client explodes a probe it knows on `PROBE_DESTROYED`
   (`src/Allegiance.ClientCore/State/ClientWorld.cs`; native `Igc/probeigc.cpp:242`). The other

@@ -200,6 +200,8 @@ public sealed partial class Game1 : Game
     // table plus the capture latch: native CaptureStation sets the hull with
     // SetFraction and never opens vents, fsship.cpp:582, stationIGC.h:295-299).
     private readonly Rendering.StationDamageVents _stationDamageVents = new();
+    // DW1 — wear on damaged remodels, observed where the smoke emitters above are gathered.
+    private readonly Rendering.HullWearLevels _shipWear = new(), _stationWear = new();
 
     // P449a — ambient space dust (native DebrisGeo, debrisgeo.cpp:17-205). The
     // pure camera-relative particle pool + camera-facing soft-quad renderer; stepped

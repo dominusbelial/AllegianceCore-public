@@ -16,8 +16,10 @@ public sealed class HdPack
     private readonly Dictionary<string, Dictionary<string, float>> _tuning = new(StringComparer.OrdinalIgnoreCase);
     private readonly Action<string> _log;
     private int _schema;
-    private sealed record Entry(string Model, string Texture, string TextureHash, string ModelHash, bool Accepted);
-    public sealed record Material(string Model, string Directory, bool Compressed = false)
+    private sealed record Entry(string Model, string Texture, string TextureHash, string ModelHash, bool Accepted, bool DamageAlpha);
+    /// <param name="DamageAlpha">DW1 — alpha is data, not opacity: the edge-wear mask in
+    /// <c>basecolor</c>, the panel-seam mask in <c>emission</c> (manifest <c>damageAlpha</c>, schema 3).</param>
+    public sealed record Material(string Model, string Directory, bool Compressed = false, bool DamageAlpha = false)
     {
         // Directory identifies the material in both schemas. Atlas materials are
         // shared across every model using that texture, including different kinds.
@@ -57,7 +59,8 @@ public sealed class HdPack
                             job.TryGetProperty("metrics", out var metrics) && metrics.TryGetProperty("accepted", out var review) &&
                             review.ValueKind == JsonValueKind.True;
                     _entries[model.Name] = new(model.Name, texture, native.GetProperty("TextureSha256").GetString() ?? "",
-                        _schema >= 2 ? "" : native.GetProperty("ModelSha256").GetString() ?? "", accepted);
+                        _schema >= 2 ? "" : native.GetProperty("ModelSha256").GetString() ?? "", accepted,
+                        _schema == 3 && model.Value.TryGetProperty("damageAlpha", out var masks) && masks.ValueKind == JsonValueKind.True);
                 }
                 catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException) { }
             }
@@ -122,7 +125,7 @@ public sealed class HdPack
             string directory = Path.Combine(_root, _schema >= 2 ? "textures" : "models", entry.Model);
             if (MapNames.Any(name => !File.Exists(Path.Combine(directory, name + (_schema == 3 ? ".dds" : ".png")))))
                 throw new InvalidDataException("incomplete map set");
-            material = new(entry.Model, directory, _schema == 3);
+            material = new(entry.Model, directory, _schema == 3, entry.DamageAlpha);
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         {

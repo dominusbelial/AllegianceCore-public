@@ -106,8 +106,9 @@ public sealed partial class Game1
     /// fed the ship's RENDER pose (dead-reckoned for remote ships) so debris never
     /// detaches from the drawn hull; <paramref name="velocity"/> stays the last-known
     /// wire velocity (fine for particle direction). <paramref name="hullFraction"/>
-    /// stays the wire value — venting is driven by damage, not by the render pose.</summary>
-    private void GatherDamageEmitter(short id, float hullFraction,
+    /// stays the wire value — venting is driven by damage, not by the render pose.
+    /// Returns the vent count.</summary>
+    private int GatherDamageEmitter(short id, float hullFraction,
         Allegiance.Core.Collision.Vector3 position,
         Allegiance.Core.Collision.Vector3 velocity, Allegiance.Core.Sim.Orientation orientation, float radius)
     {
@@ -116,7 +117,20 @@ public sealed partial class Game1
             _damageEmitters[id] = new DamageEmitter(position, velocity, orientation, vents, radius);
         else
             _damageEmitters.Remove(id);
+        return vents;
     }
+
+    /// <summary>DW1 — the wear step follows the smoke vents: same hull value, same gather.</summary>
+    private void ObserveShipWear(short id, short hullId, int vents)
+    {
+        if (_visuals.IsOn(VisualFlags.ShipDamageWearKey)) _shipWear.Observe(id, vents, _nowSeconds, hullId);
+    }
+
+    private Rendering.HullWearLook ShipWear(short id, float opacity)
+        => _visuals.IsOn(VisualFlags.ShipDamageWearKey) ? _shipWear.Look(id, _nowSeconds).Through(opacity) : default;
+
+    private Rendering.HullWearLook StationWear(short id)
+        => _visuals.IsOn(VisualFlags.StationDamageWearKey) ? _stationWear.Look(id, _nowSeconds) : default;
 
     /// <summary>P358 — the per-ship emission inputs that drive one frame of the
     /// ship engine-thrust trail (native AddThrustParticles, "rocket" case): a
@@ -626,7 +640,8 @@ public sealed partial class Game1
                                 if (lev > 0)
                                     drawGeo = _nativeShipRenderer.LodLevel(nref.ModelStem!, lev - 1) ?? ngeo0;
                             }
-                            _nativeShipRenderer.Draw(drawGeo, ntex0, worldMat, view, proj, modelOp, nref.NativeScale, _sectorLighting, nref.ModelStem, nref.TextureStem);
+                            _nativeShipRenderer.Draw(drawGeo, ntex0, worldMat, view, proj, modelOp, nref.NativeScale, _sectorLighting, nref.ModelStem, nref.TextureStem,
+                                wear: ShipWear(id, modelOp));
                             _lodDrawCalls++;
                         }
                         else
@@ -808,7 +823,7 @@ public sealed partial class Game1
                 // P367 — clear the per-frame nav-strobe draw list up front; ship
                 // strobes are appended in the ship-effects pass below (drawn once).
                 _drawNavStrobes.Clear();
-                foreach (var (sPos, sOri, sSide, sRadius, sModel, sTex, sTypeId, _) in _drawStations)
+                foreach (var (sPos, sOri, sSide, sRadius, sModel, sTex, sTypeId, sId) in _drawStations)
                 {
                     var sXnaPos = PoseConverter.ToXna(sPos);
                     if (OutsideBenchmarkView(sXnaPos, cameraEye, sRadius)) continue;
@@ -827,7 +842,8 @@ public sealed partial class Game1
                         var ntex = ntexStem is null ? null : _nativeStationRenderer.TextureFor(ntexStem);
                         float nscale = Rendering.NativeStationResolver.ScaleForRadius(sRadius, ngeo.MeshRadius);
                         var sWorldNS = sRot * Matrix.CreateTranslation(sXnaPos - cameraEye);
-                        _nativeStationRenderer.Draw(ngeo, ntex, sWorldNS, view, proj, nscale, _sectorLighting, sModel, ntexStem);
+                        _nativeStationRenderer.Draw(ngeo, ntex, sWorldNS, view, proj, nscale, _sectorLighting, sModel, ntexStem,
+                            StationWear(sId));
                         NativeScene.AppendStationLights(_nativeStationRenderer, sModel, sXnaPos, sRot,
                             sRadius, nscale, cameraEye, view, proj, GraphicsDevice.Viewport.Width, (float)_nowSeconds, _drawNavStrobes);
                     }
@@ -2011,6 +2027,8 @@ public sealed partial class Game1
             // so a stale side cannot read as a capture on the match's first frame.
             _stationDamageVents.Reset();
             _stationDamageEmitters.Clear();
+            _shipWear.Reset();
+            _stationWear.Reset();
         }
 
         // P1005 — the rocks' sim-second step for this frame: the delta of the game
@@ -2130,6 +2148,13 @@ public sealed partial class Game1
             _stationDamageSources.Add(new Rendering.StationDamageSource(sId, sSide, sPos, sOri, sRadius, hull));
         }
         Rendering.StationDamageEmitterGather.Fill(_stationDamageEmitters, _stationDamageVents, _stationDamageSources);
+        // DW1 — the same vent counts drive the stations' wear; a station without an emitter has none open.
+        _stationWear.BeginFrame();
+        if (_visuals.IsOn(VisualFlags.StationDamageWearKey))
+            foreach (var station in _stationDamageSources)
+                _stationWear.Observe(station.StationId,
+                    _stationDamageEmitters.TryGetValue(station.StationId, out var venting) ? venting.VentCount : 0,
+                    _nowSeconds);
 
         foreach (var (sPos, sOri, _, sRadius, sModel, _, _, _) in _drawStations)
         {

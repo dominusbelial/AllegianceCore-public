@@ -192,12 +192,14 @@ public sealed class NativeStationRenderer : IDisposable
     /// not tint station meshes).
     /// </summary>
     public void Draw(NativeStationGeometry geo, Texture2D? texture, Matrix world,
-        Matrix view, Matrix projection, float nativeScale, SectorLighting? lighting, string? modelStem = null, string? textureStem = null)
+        Matrix view, Matrix projection, float nativeScale, SectorLighting? lighting, string? modelStem = null, string? textureStem = null,
+        HullWearLook wear = default)
     {
         var gd = _gd;
         // ThingGeo brackets the mesh with BlendModeSourceAlpha
         // (effect/thinggeo.cpp:1642-1645). Binary station skins are opaque;
         // PNG imports retain their authored alpha.
+        // HD colour maps whose alpha is a damage mask sample as opaque (DW1, HdMaterialRenderer.ReadsOpaque).
         gd.BlendState = BlendState.NonPremultiplied;
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = _cullCcw;
@@ -218,7 +220,7 @@ public sealed class NativeStationRenderer : IDisposable
         _effect.DiffuseColor = Color.White.ToVector3();
         geo.Materials.Draw(gd, _hd, modelStem, textureStem,
             texture, _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
-            1, lighting);
+            1, lighting, wear: wear);
     }
 
     /// <summary>P564 — depth-only pass for soft-particle intersections, using the

@@ -35,7 +35,7 @@ public sealed class VisualFlagsTests
         // P1107 — `compactHud` is the newest row (default ON since 2026-11-28, Modern only).
         // P1154 — `trail.perEngine` is default OFF: native draws one ribbon.
         // FX1 — `explosions.ejecta` is default OFF: native explosions throw nothing out.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off trail.perEngine=off explosions.ejecta=off compactHud=on", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off trail.perEngine=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off compactHud=on", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be

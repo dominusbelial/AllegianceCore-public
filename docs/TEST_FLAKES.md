@@ -18,6 +18,19 @@ infrastructure checks PASS; calibrated limit 13.151 s, P744 factor 1.315). SDK 1
 
 Six Fast executions exceeded the limit: P796 civ 35 (24.26 s), P814b turret carrier (23.44 s), SC2 nanite civ 25
 (21.92 s) and civ 3 (13.57 s), P999 civ 5 (18.47 s) and P817 idle miner cycle (15.17 s).
+## DW1 — damage wear on remodelled hulls (2026-12-22)
+
+One Fast sweep: **18,142 cases with results; 4 failed, 707.8 s, FAIL** (Fast infrastructure checks PASS). The
+`Allegiance.ClientCore.Tests` host crashed, so 119 cases had no result. SDK 10.0.404. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | same hashes in one rerun | Ledgered golden mismatch |
+| `P1047CompileBoundaryTests.Evaluated_browser_compile_set_and_assembly_exclude_desktop_only_types` | `dotnet msbuild` refused by the `global.json` SDK pin | pass in a copy without `global.json` | Environment, not a flake |
+| `SideEliminationLiveTests.Debug_mode_elimination_still_declares_winner_with_zero_players` | "lethal hit must destroy the debug station" (17 s) | pass / pass / pass | Ledgered flake |
+| `Allegiance.ClientCore.Tests` host | crash: `InvalidOperationException: not connected` | the 119 cases without a result, in four processes: all passed once, no crash | Ledgered keep-alive crash |
+
+Two Fast executions exceeded the limit: P999 civ 5 (24.77 s) and the SideElimination failure above (17.80 s).
 
 ## FX2 — explosion tuning (2026-12-22)
 

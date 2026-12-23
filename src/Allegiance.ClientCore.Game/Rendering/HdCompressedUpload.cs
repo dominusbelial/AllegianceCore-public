@@ -24,6 +24,7 @@ public sealed class HdCompressedUpload
     private readonly Parameter _parameter;
     private readonly Error _error;
     private readonly HashSet<string> _extensions = [];
+    private readonly bool _swizzle;
     // Pinned to the DesktopGL package; fail closed if a future framework changes
     // its ownership contract. Reflection is confined to the JIT graphics client.
     private static readonly FieldInfo? TextureId = typeof(Texture2D).BaseType?.GetField("glTexture", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -40,6 +41,7 @@ public sealed class HdCompressedUpload
         _integer(0x821B, out int major); _integer(0x821C, out int minor);
         if (major < 3 || TextureId is null) throw new NotSupportedException("DesktopGL BC bridge unavailable");
         if (!_extensions.Contains("GL_EXT_texture_compression_s3tc")) throw new NotSupportedException("S3TC unavailable");
+        _swizzle = major > 3 || minor >= 3 || _extensions.Contains("GL_ARB_texture_swizzle") || _extensions.Contains("GL_EXT_texture_swizzle");
         Bptc = major > 4 || major == 4 && minor >= 2 || _extensions.Contains("GL_ARB_texture_compression_bptc");
     }
     public static HdCompressedUpload? TryCreate()
@@ -58,7 +60,16 @@ public sealed class HdCompressedUpload
         }
         return null;
     }
-    public Texture2D Load(GraphicsDevice gd, string path, HdDds dds, int first, bool colorSrgb = true)
+    /// <summary>DW1 — make the bound texture read alpha 1. Its alpha channel holds a damage mask,
+    /// which every blended draw would otherwise take for opacity. Without swizzle support the
+    /// material is refused, so the caller keeps its native texture.</summary>
+    private void MakeOpaque()
+    {
+        if (!_swizzle) throw new NotSupportedException("texture swizzle unavailable for a masked colour map");
+        _parameter(0x0DE1, 0x8E45, 1); // GL_TEXTURE_SWIZZLE_A = GL_ONE
+    }
+
+    public Texture2D Load(GraphicsDevice gd, string path, HdDds dds, int first, bool colorSrgb = true, bool opaque = false)
     {
         _integer(0x8069, out int previous); // GL_TEXTURE_BINDING_2D on current unit
         Texture2D? texture = null;
@@ -70,6 +81,7 @@ public sealed class HdCompressedUpload
             int id = (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle"));
             _bind(0x0DE1, id);
             if (_error() != 0) throw new InvalidOperationException("GL error before BC upload");
+            if (opaque) MakeOpaque();
             using var stream = File.OpenRead(path);
             stream.Position = 148 + Enumerable.Range(0, first).Sum(i => (long)dds.LevelBytes(i));
             for (int i = first; i < dds.Levels; i++)
@@ -98,7 +110,7 @@ public sealed class HdCompressedUpload
     /// <summary>PW1 — textures filled slice by slice (<see cref="HdMapStream"/>). GL samples
     /// only the finished low mips (GL_TEXTURE_BASE_LEVEL) until a finer level is whole.</summary>
     public sealed class Streamed(HdCompressedUpload gl, GraphicsDevice gd, IReadOnlyList<HdDds> maps,
-        IReadOnlyList<int> firstLevels, bool colorSrgb) : IHdMapTarget
+        IReadOnlyList<int> firstLevels, bool colorSrgb, bool opaque = false) : IHdMapTarget
     {
         public Texture2D[] Textures { get; } = new Texture2D[maps.Count];
 
@@ -117,6 +129,7 @@ public sealed class HdCompressedUpload
                     gl._upload(0x0DE1, level - first, Format(dds.Bc, colorSrgb), Math.Max(1, dds.Width >> level),
                         Math.Max(1, dds.Height >> level), 0, dds.LevelBytes(level), IntPtr.Zero);
                 gl._parameter(0x0DE1, 0x813C, dds.Levels - 1 - first);
+                if (opaque) gl.MakeOpaque();
             });
         }
 

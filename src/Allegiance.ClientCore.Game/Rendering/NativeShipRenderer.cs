@@ -329,7 +329,7 @@ public sealed class NativeShipRenderer : IDisposable
     /// </summary>
     public void Draw(NativeShipGeometry geo, Texture2D? texture, Matrix world,
         Matrix view, Matrix projection, float opacity, float nativeScale, SectorLighting? lighting,
-        string? modelStem = null, string? textureStem = null, bool? hdOverride = null)
+        string? modelStem = null, string? textureStem = null, bool? hdOverride = null, HullWearLook wear = default)
     {
         bool translucent = opacity < 0.999f;
         var gd = _gd;
@@ -383,7 +383,7 @@ public sealed class NativeShipRenderer : IDisposable
         };
         geo.Materials.Draw(gd, _hd, modelStem, textureStem,
             texture, _textureFor, _effect, geo.Vertices, geo.Indices, local, view, projection,
-            opacity, lighting, drawMode);
+            opacity, lighting, drawMode, wear);
 
         if (translucent)
             gd.BlendState = BlendState.Opaque;

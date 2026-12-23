@@ -74,12 +74,12 @@ public sealed class NativeMaterialParts : IDisposable
     /// <see cref="HdDrawMode.Classic"/> the pack's HD basecolor is sampled through
     /// the SAME native BasicEffect lighting/blending the native path uses (native
     /// fallback when the material is missing); <see cref="HdDrawMode.Off"/> never
-    /// touches the pack.
+    /// touches the pack. <paramref name="wear"/> (DW1) shows only in PBR, on materials with masks.
     /// </summary>
     public void Draw(GraphicsDevice gd, HdMaterialRenderer hd, string? model, string? inheritedStem,
         Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
-        float opacity, SectorLighting? lighting, HdDrawMode? mode = null)
+        float opacity, SectorLighting? lighting, HdDrawMode? mode = null, HullWearLook wear = default)
     {
         if ((mode ?? hd.Mode) == HdDrawMode.Off)
         {
@@ -101,13 +101,13 @@ public sealed class NativeMaterialParts : IDisposable
             return;
         }
         DrawHd(gd, hd, model, inheritedStem, inheritedTexture, textureFor, native,
-            vertices, indices, world, view, projection, opacity, lighting, mode);
+            vertices, indices, world, view, projection, opacity, lighting, mode, wear);
     }
 
     private void DrawHd(GraphicsDevice gd, HdMaterialRenderer hd, string? model, string? inheritedStem,
         Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
-        float opacity, SectorLighting? lighting, HdDrawMode? mode)
+        float opacity, SectorLighting? lighting, HdDrawMode? mode, HullWearLook wear)
     {
         var drawMode = mode ?? hd.Mode;
         // Classic HD mirrors the PBR path's screen-footprint mip selection so an
@@ -126,7 +126,7 @@ public sealed class NativeMaterialParts : IDisposable
             string? stem = part.TextureStem ?? inheritedStem;
             hdStem = stem;
             if (drawMode == HdDrawMode.Pbr && model is not null && hd.TryDraw(model, stem, Pbr, indices,
-                part.TriangleCount, world, view, projection, opacity, lighting, part.StartIndex, _radius)) continue;
+                part.TriangleCount, world, view, projection, opacity, lighting, part.StartIndex, _radius, wear)) continue;
             var texture = part.TextureStem is { } own &&
                 !string.Equals(own, inheritedStem, StringComparison.OrdinalIgnoreCase)
                 ? textureFor(own) : inheritedTexture;
