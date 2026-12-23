@@ -300,6 +300,12 @@ MA048 and RZ1 (HUD skins, asteroid sizes), seventeenth sweep, 19,491 cases, 727.
 and 3/3 alone: `MissileTrackWarningLiveTests.Warning_routes_by_the_source_ship…(gunner: False)`, `LivePositionRequestTests.Empty_side_request…`,
 `P1129PodNavigationTests.Warm_routes_allocate_zero…(destination: False)` (8,144 B, second sighting), `WarpTransitServerTests.ShipInsideWarp…`.
 
+**2026-12-23, eighteenth sweep (P1156 on `9ddfb8043`, workstation):** 19,522 tests in 773.4 s, four failures. Three pass 3 of 3 alone:
+`Hud12bReviewFixTests.Chat_line_truncation…`, `SideEliminationLiveTests.Destroying_last_restart_station…` and
+`P974ClientConnectTests.Shutdown_during_connect…` (timeout instead of cancellation). The fourth is not a load failure:
+`LiveRelaunchTests.Depleted_lander…` also fails alone (message cookie 2, pose cookie 1), 3 of 20 runs on `9344c88be`, before
+P1156, and 2 of 20 on each of `9ddfb8043` and `bcf418e18`. It is an old race with an open cause.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
