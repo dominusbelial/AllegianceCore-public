@@ -11,7 +11,7 @@ using NumericsVec2 = System.Numerics.Vector2;
 namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
-    internal static bool CommandTrainingActive => HudInfoTraining;
+    internal static bool CommandTrainingActive => Allegiance.ClientCore.Training.TrainingController.NativeKeys;
     private readonly CommandActionInput _commandActionInput = new();
     private Action<ChatMessage>? _commandReplyHandler;
     private ChatMessage? _commandReply;

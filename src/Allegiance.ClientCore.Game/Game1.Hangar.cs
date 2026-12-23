@@ -62,7 +62,7 @@ public sealed partial class Game1
         if (_shopModel is not { } shop || BuyFlow.Launch(shop) is not { Step: LoadoutBuyFlow.Step.Purchase } order) return;
         PurchaseHangarLoadout(order.HullId, order.Parts, launch: true);
         _launchSent = true;
-        _throttle = Flight.FlightInput.DefaultThrottle;
+        _throttle = LaunchThrottle;
     }
 
     private void ContinueHangarLaunch(ShipEntity ship)

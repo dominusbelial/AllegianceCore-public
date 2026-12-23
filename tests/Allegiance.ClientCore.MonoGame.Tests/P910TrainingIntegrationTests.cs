@@ -244,7 +244,8 @@ public sealed class P910TrainingIntegrationTests : IDisposable
         using var c = new ConnectionSession(); Seed(c); var game = Headless(c, style);
         var site = Site(c); var session = new TrainingSession(site, new ProbeMission(site));
         Set(game, "_trainingSession", session);
-        Get<TrainingScreenModel>(game, "_trainingScreen").Index = 0;
+        Get<TrainingScreenModel>(game, "_trainingScreen").Index =
+            Array.FindIndex(TrainingScreenModel.Missions, m => m.MissionId == TrainingMissionIds.Tm1Introduction);
         TrainingController.BeginMission();
         Call(game, "RequestTrainingQuit");
         Call(game, "UpdateTrainingQuitInput", new KeyboardState(Keys.Enter));

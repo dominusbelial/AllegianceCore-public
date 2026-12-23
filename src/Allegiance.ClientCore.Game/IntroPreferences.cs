@@ -43,6 +43,10 @@ public sealed class IntroPreferences
     /// install (native's <c>false == HasTrained</c>).</summary>
     public bool ShowStartupTrainingSuggestion { get; set; } = true;
 
+    /// <summary>MA-008 — the player has flown a training lesson to its end. Until then the training list
+    /// opens on First Flight. Older profiles have no record, so they count as not finished.</summary>
+    public bool FinishedTraining { get; set; }
+
     /// <summary>P789 — the user's game-over performance-panel toggle (the O key).
     /// Null = never toggled → the default applies: shown for Showcase matches,
     /// hidden for multiplayer/normal skirmish.</summary>

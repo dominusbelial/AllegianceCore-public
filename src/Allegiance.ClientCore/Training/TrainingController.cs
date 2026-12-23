@@ -22,16 +22,22 @@ public static class TrainingController
     /// <summary>Whether a training mission is currently running (native <c>g_pMission != 0</c>).</summary>
     public static bool IsTraining { get; private set; }
 
+    /// <summary>MA-008 — whether the running lesson's prompts name native's stock keys, so those keys
+    /// must work whatever the player bound (P886). True for every native mission. False for First
+    /// Flight, whose prompts name the player's own keys: there the ordinary bindings are the only ones.</summary>
+    public static bool NativeKeys { get; private set; }
+
     /// <summary>
     /// Begin a mission: reset the control masks and arm the training flag. Faithful to
     /// <c>StartMission</c> (<c>Training.cpp:39-99</c>) minus the mission instantiation itself
     /// (done by the host in TR-2).
     /// </summary>
-    public static void BeginMission()
+    public static void BeginMission(bool nativeKeys = true)
     {
         if (TrainingClock.IsPaused) TrainingClock.Continue();
         TrainingControlState.Reset();
         IsTraining = true;
+        NativeKeys = nativeKeys;
     }
 
     /// <summary>End the current mission, disarming the flag (<c>EndMission</c>, <c>Training.cpp:116-126</c>).</summary>
@@ -39,6 +45,7 @@ public static class TrainingController
     {
         if (TrainingClock.IsPaused) TrainingClock.Continue(); // trainingmission.cpp:123-125
         IsTraining = false;
+        NativeKeys = false;
     }
 
     /// <summary>

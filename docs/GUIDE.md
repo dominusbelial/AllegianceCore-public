@@ -153,6 +153,15 @@ native views (cockpit → chase → …). Smooth camera transitions ease
 eye/target/FOV over ~0.7 s on any framing change instead of cutting
 (`ALLEGIANCE_INSTANT_CAMERA=1` restores the native cut).
 
+#### New to the game? Start with First Flight
+
+Choose **Single Player**, then **Training**, then **First Flight [NEW]**, the first row. This short lesson is new in this
+version. It has five steps: launch, throttle, turn, shoot and dock. Each step shows one sentence on screen that names your
+own keys, mouse or stick. You cannot fail: if you lose your ship, the step starts again.
+
+After you dock, choose **Start an Easy skirmish** (5 against 5, against bots) or **Back to training**. The skirmish does not
+change the settings you last used on the Skirmish screen. The original training missions follow in the list, unchanged.
+
 ### Run the Android head (experimental)
 
 **Experimental and not complete**: there is no Android release download yet.

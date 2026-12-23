@@ -2,7 +2,7 @@
 
 This register records behavior and configuration AllegianceCore adds beyond native FreeAllegiance. It is a documentation-only inventory; it does not change any flag, default, rule, or parity score. Native FreeAllegiance C++ sources are not present in this worktree, so citations below are to this repository. Defaults are the current source defaults; where a later approval flipped a default, the approval column names that report or commit. `"not found"` means no approval report or task ID was located for that specific default.
 
-The brief's "First Flight" name has no matching identifier in this tree. The offline training entry is `Training`, and its first flying lesson is native Basic Flight in `TrainingScreenModels.cs:57`; it is recorded under that name below. Client-side host-binding, multicast and loopback default literals are intentionally omitted to keep this public document free of IP addresses and URLs.
+"First Flight" is the port-made first lesson (MA-008, `TrainingMissionIds.PortFirstFlight`). It sits above the native training list and is not native Basic Flight, which has its own row below. Client-side host-binding, multicast and loopback default literals are intentionally omitted to keep this public document free of IP addresses and URLs.
 
 | Name | Layer | Flag or setting | Default | Source | Approval |
 | --- | --- | --- | --- | --- | --- |
@@ -131,8 +131,9 @@ The brief's "First Flight" name has no matching identifier in this tree. The off
 | Skirmish loopback update floor | ruleset | loopback `broadcast.minUpdateHz` | 20 Hz | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:158` | `docs/reports/P889_REPORT.md` |
 | Training and Skirmish chooser | ruleset | Single Player entry | Training / Skirmish | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:17` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
 | Offline training mode | ruleset | `--training` | off; mission list | `src/Allegiance.ClientCore.Game/Game1.Session.cs:50` | `docs/reports/TR2_TRAINING_PLAYABLE.md` |
-| Basic Flight and native lessons | ruleset | Training mission list | Introduction, Basic Flight, Basic Weaponry, Enemy Engagement, Command View, Practice Arena, Nanite | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:54` | `docs/reports/TR5_TRAINING_MISSIONS_8_10.md` |
-| Training completion and reminders | ruleset | Training flow | enabled | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:67` | `docs/reports/TRAINING_REMINDERS_P1050.md` |
+| Basic Flight and native lessons | ruleset | Training mission list | Introduction, Basic Flight, Basic Weaponry, Enemy Engagement, Command View, Practice Arena, Nanite | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:55` | `docs/reports/TR5_TRAINING_MISSIONS_8_10.md` |
+| First Flight lesson and hand-off | ruleset | Training mission list, first row | available; selected at first until the player has finished a lesson, then native's recommendation | `src/Allegiance.ClientCore/Training/FirstFlight.cs` | `FIRST_FLIGHT_MA008.md`; plan task MA-008 (decision D4) |
+| Training completion and reminders | ruleset | Training flow | enabled | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:71` | `docs/reports/TRAINING_REMINDERS_P1050.md` |
 | Browser quick play entry | ruleset | URL `?play=1`, `?online=1`, `?server=` | not requested | `src/Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs:23` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
 | Quick-play side balancing | ruleset | `server.quickPlayBalance` | false | `src/Allegiance.Server/ServerConfig.cs:1401` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
 | Bot civilization strategy | ruleset | `server.bots.civStrategy` | false | `src/Allegiance.Server/BotsConfig.cs:6` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |

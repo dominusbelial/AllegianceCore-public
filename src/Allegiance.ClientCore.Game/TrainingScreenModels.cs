@@ -43,16 +43,20 @@ public sealed class SinglePlayerChooserModel
 public sealed class TrainingScreenModel
 {
     /// <summary>One selectable training mission (Training.h:21-32).</summary>
-    public sealed record TrainingEntry(int MissionId, string Name, string Description, bool Playable);
+    public sealed record TrainingEntry(int MissionId, string Name, string Description, bool Playable,
+        bool IsNew = false);
 
     /// <summary>
-    /// The native training screen's missions (trainingscreen.cpp:50-58 lists 1,2,3,4,5,6,8 —
+    /// First Flight, then the native training screen's missions (trainingscreen.cpp:50-58 lists 1,2,3,4,5,6,8 —
     /// mission 7/Live was removed, noted "//TM7 removed" at :27). Names/descriptions are the
     /// well-known canonical Allegiance mission titles; native draws them as bitmaps
     /// (trainingmissionNbmp), so the port uses textual equivalents.
     /// </summary>
     public static readonly TrainingEntry[] Missions =
     {
+        // MA-008 — a port addition above the native list, which keeps its rows, order and names.
+        new(PortFirstFlight, "First Flight", "New in this version: launch, fly, shoot and dock in a few minutes.",
+            Playable: true, IsNew: true),
         new(Tm1Introduction, "Introduction", "How to fly, shoot and command your wingmen.", Playable: true),
         new(Tm2BasicFlight, "Basic Flight", "Radar, turning, throttle, gauges, booster and autopilot home.", Playable: true),
         new(Tm3BasicWeaponry, "Basic Weaponry", "Weapon mounts, ammo, energy and firing techniques.", Playable: true),
@@ -73,8 +77,13 @@ public sealed class TrainingScreenModel
             RecommendedMission = missionId >= Tm6PracticeArena ? Tm8Nanite : missionId + 1;
     }
 
-    public void SelectRecommendation() => Index = System.Array.FindIndex(Missions,
-        m => m.MissionId == RecommendedMission);
+    /// <summary>Native's recommendation, except that a player who never finished a lesson starts on First
+    /// Flight (MA-008, a port addition) until native's own recommendation has moved on.</summary>
+    public void SelectRecommendation(bool finishedALesson = true)
+    {
+        int first = !finishedALesson && RecommendedMission == Tm1Introduction ? PortFirstFlight : RecommendedMission;
+        Index = System.Array.FindIndex(Missions, m => m.MissionId == first);
+    }
 
     public TrainingEntry Selected => Missions[Index];
 
@@ -87,7 +96,8 @@ public sealed class TrainingScreenModel
     {
         var rows = new string[Missions.Length];
         for (int i = 0; i < Missions.Length; i++)
-            rows[i] = Missions[i].Playable ? Missions[i].Name : Missions[i].Name + "  (coming soon)";
+            rows[i] = Missions[i].Name + (Missions[i].IsNew ? "  [NEW]" : "")
+                + (Missions[i].Playable ? "" : "  (coming soon)");
         return rows;
     }
 
@@ -99,4 +109,17 @@ public sealed class TrainingScreenModel
     /// unknown ids fall back to the number (native's missionNumber bitmap).</summary>
     public static string NameOf(int missionId) =>
         System.Array.Find(Missions, m => m.MissionId == missionId) is { } e ? e.Name : $"Mission {missionId}";
+}
+
+/// <summary>MA-008 — the small screen after First Flight: go straight into an Easy skirmish, or back to
+/// the training list. A port addition; native ends its lessons with a slideshow.</summary>
+public sealed class TrainingHandoffModel
+{
+    public const int SkirmishRow = 0, BackRow = 1, RowCount = 2;
+
+    public static readonly string[] Rows = { "Start an Easy skirmish", "Back to training" };
+
+    public int Selected;
+
+    public void Move(int delta) => Selected = (Selected + delta + RowCount) % RowCount;
 }

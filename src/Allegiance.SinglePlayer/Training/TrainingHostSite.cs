@@ -107,6 +107,8 @@ public sealed class TrainingHostSite : ITrainingSite, ITrainingLifecycleSite, IT
     public int GetProbeCount() => _host.GetProbeCount();
     public int GetRadarLod() => _radarLod;
     public int GetAmmo(TargetRef ship) => _host.GetAmmo(ship.Id);
+    public bool PlayerDocked => _host.PlayerShip.StationId is not null;
+    public float GetTopSpeed(TargetRef ship) => _host.ResolveShip(ship.Id)?.EffectiveMaxSpeed() ?? 0f;
 
     // ── scriptable radar LOD (client window concern, headless n/a) ──────────
     private int _radarLod;

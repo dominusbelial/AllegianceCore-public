@@ -4,6 +4,20 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA-008 — First Flight (2026-12-23)
+
+One Fast sweep: **18,682 cases, 683.1 s, FAIL** (Fast infrastructure checks PASS; calibrated limit 13.091 s, P744 factor
+1.309; 14 cases over the time limit). SDK 10.0.405, shared machine.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `TR2TrainingTests.TrainingScreen_ListsNativeMissions_PlayableThroughEnemyEngagement` | expected 7 rows, got 8 | pass / pass / pass after the test was updated | **Not a flake:** MA-008 adds a row; the test now pins First Flight plus the seven native rows |
+| `P974SessionOwnershipTests.Cancelling_identity_never_sends_logon_and_releases_the_transport` | `TimeoutException`, 3.8 s | pass / pass / pass (whole class) | **New.** Probably load; MA-008 does not touch session logon |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun | Ledgered, the same two hashes as before |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | pass / pass / pass | Ledgered |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | one receipt, expected none | pass / pass / pass | Ledgered mining-receipt flake |
+| `AddPartTests.Part_pickup_decline_recreates_treasure_at_current_position` (quarantine) | 2 items, expected 1 | pass / pass / pass; the runner's retry also passed | Ledgered |
+
 ## MA030 merge gate (2026-12-23)
 
 One Fast sweep on the merged tree: 18,675 cases, 4 failed, 719.3 s, with the tools build running beside it. Ledgered:
@@ -25,6 +39,7 @@ calibrated limit 16.096 s, P744 factor 1.610). SDK 10.0.405, shared machine. Cli
 | `StationCombatLiveTests.Cross_side_missile_hits_station_shield_exact_fraction_armor_untouched` | "cross-side missile must actually hit the station" (20 s) | pass / pass / pass | Ledgered |
 
 19 Fast executions exceeded the limit, none in the VR or HUD tests; the longest was P999 civ 5 (51.20 s).
+
 
 ## NG4C merge gate (2026-12-23)
 

@@ -347,7 +347,7 @@ public sealed partial class Game1
                     _session.SendDocked();
                     _launchSent = true;
                     // P445 — undock (no buy) also returns to full-throttle flight.
-                    _throttle = FlightInput.DefaultThrottle;
+                    _throttle = LaunchThrottle;
                     Console.WriteLine("[monogame] UNDOCK (no buy) -> FM_C_DOCKED(NA)");
                 }
 
@@ -887,7 +887,7 @@ public sealed partial class Game1
                     if (mySe.ParentId >= 0 || shop.TryLaunch())
                     {
                         LaunchFromHangar(mySe);
-                        _throttle = FlightInput.DefaultThrottle;
+                        _throttle = LaunchThrottle;
                         Console.WriteLine($"[monogame] docked touch: LAUNCH -> BUY_LOADOUT(fLaunch) hull {shop.EffectiveHullId} + {shop.ChosenParts.Count} part(s)");
                     }
                     else
@@ -901,7 +901,7 @@ public sealed partial class Game1
                 {
                     _session.SendDocked();
                     _launchSent = true;
-                    _throttle = FlightInput.DefaultThrottle;
+                    _throttle = LaunchThrottle;
                     Console.WriteLine("[monogame] docked touch: UNDOCK (no buy) -> FM_C_DOCKED(NA)");
                     return;
                 }

@@ -1802,6 +1802,7 @@ public sealed partial class Game1
         {
             _hudRenderer.DrawDockedObjectives(_frameObjectives, GraphicsDevice.Viewport);
         }
+        DrawFirstFlightPrompt();
         DrawMainMenu();
         DrawHangarQuitConfirmation();
 

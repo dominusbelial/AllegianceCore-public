@@ -178,6 +178,9 @@ public sealed partial class Game1
             case Mission8:
                 DriveMission8(site, keys);
                 break;
+            case FirstFlight firstFlight:
+                DriveFirstFlight(firstFlight, keys);
+                break;
         }
 
         if (_proofNeedsZoom) keys.Add(Keys.Subtract);

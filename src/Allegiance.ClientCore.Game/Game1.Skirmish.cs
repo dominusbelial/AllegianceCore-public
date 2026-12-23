@@ -85,6 +85,7 @@ public sealed partial class Game1
         if (_skirmishScreen.Selected == SkirmishScreenModel.StartRow)
         {
             _skirmishError = "";
+            _skirmishFromLesson = false;
             var choices = _skirmishScreen.Options;
             string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
             BeginSkirmish(choices, pilot);
@@ -126,9 +127,17 @@ public sealed partial class Game1
                     int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, SinglePlayerChooserModel.RowCount).Rows, x, y);
                     if (hit < 0) break;
                     _singlePlayerChooser.Selected = hit;
-                    if (_singlePlayerChooser.Activate()) _trainingScreen.SelectRecommendation();
+                    if (_singlePlayerChooser.Activate()) _trainingScreen.SelectRecommendation(IntroPreferences.Load().FinishedTraining);
                     _introView = _singlePlayerChooser.Activate() ? IntroView.Training : IntroView.SkirmishSetup;
                     Console.WriteLine($"[intro] tapped Single Player -> {(_singlePlayerChooser.Activate() ? "Training" : "Skirmish")}");
+                    return true;
+                }
+                case IntroView.TrainingHandoff:
+                {
+                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, TrainingHandoffModel.RowCount).Rows, x, y);
+                    if (hit < 0) break;
+                    _handoff.Selected = hit;
+                    ActivateTrainingHandoff();
                     return true;
                 }
                 case IntroView.SkirmishSetup:
@@ -186,7 +195,7 @@ public sealed partial class Game1
                 if (_benchmark is not null) _playerName = Allegiance.SinglePlayer.Benchmark.BenchmarkCommand.PilotName;
                 else if (_pilotBuf.Length > 0) _playerName = _pilotBuf.ToString();
                 var preferences = IntroPreferences.Load();
-                if (_benchmark is null && _calibration is null) { preferences.Pilot = _playerName; if (!_skirmish.Options.HostLan) preferences.Skirmish = SkirmishPrefs.From(_skirmish.Options); preferences.Save(); }
+                if (_benchmark is null && _calibration is null) { preferences.Pilot = _playerName; if (!_skirmish.Options.HostLan && !_skirmishFromLesson) preferences.Skirmish = SkirmishPrefs.From(_skirmish.Options); preferences.Save(); }
                 if (_benchmark is null && _skirmish.Options.StartAsSpectator) { ObserveBenchmarkSharingSession(); StopIntroScan(); EnterLocalSpectator(); return; }
                 // Local ports are ephemeral; do not save them as a remembered multiplayer server.
                 _returnToIntroOnFailure = true;

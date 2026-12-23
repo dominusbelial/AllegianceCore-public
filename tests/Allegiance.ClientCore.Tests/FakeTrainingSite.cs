@@ -152,6 +152,11 @@ public sealed class FakeTrainingSite : ITrainingSite
     public Dictionary<int, int> Ammo { get; } = new();
     public int GetAmmo(TargetRef ship) => Ammo.TryGetValue(ship.Id, out var a) ? a : 0;
 
+    /// <summary>MA-008 — scriptable docked state and top speed (0 = unknown).</summary>
+    public bool PlayerDocked { get; set; }
+    public float TopSpeed { get; set; }
+    public float GetTopSpeed(TargetRef ship) => TopSpeed;
+
     /// <summary>Recorded adjustable-damage calls (<c>DoDamageAdjustableAction</c>).</summary>
     public List<(int ShipId, float Amount)> AdjustableDamage { get; } = new();
     public void DamageShipAdjustable(TargetRef ship, float amount)

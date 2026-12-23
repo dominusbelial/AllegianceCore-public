@@ -57,6 +57,15 @@ public sealed class GoalList : Condition
         return Goal.Complete;
     }
 
+    /// <summary>MA-008, port addition: start the current goal again from its beginning. Native has no
+    /// such call; only First Flight uses it, after a lost ship or an early landing.</summary>
+    internal void RestartCurrent()
+    {
+        if (CurrentGoal is not { } goal) return;
+        goal.Stop();
+        Start();
+    }
+
     public void AddGoal(Goal g)
     {
         _goals.Add(g);

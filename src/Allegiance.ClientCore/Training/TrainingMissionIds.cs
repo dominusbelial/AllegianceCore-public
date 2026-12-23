@@ -16,6 +16,10 @@ public static class TrainingMissionIds
     public const int Tm8Nanite = 8;
     public const int Tm10FreeFlight = 10;
 
+    /// <summary>MA-008 — First Flight. PORT ADDITION: no native mission has this id. Native's enum
+    /// ends at 10 (<c>c_TM_10_Free_Flight</c>, Training.h:21-32), so port-made lessons start at 101.</summary>
+    public const int PortFirstFlight = 101;
+
     // TrekKey values the training missions react to (src/Igc/igc.h:261-436)
     public const int KeyFireBooster = 50; // TK_FireBooster — the SPACEBAR (igc.h:273)
     public const int KeyPauseTm = 157;              // TK_PauseTM (igc.h:375) — pause/resume training

@@ -330,6 +330,14 @@ public sealed class ClientTrainingSite : ITrainingSite, ITrainingLifecycleSite, 
     /// <summary>Live ammo count (<c>IshipIGC::GetAmmo()</c>), answered by the host sim.</summary>
     public int GetAmmo(TargetRef ship) => _f.Host is { } h ? h.GetAmmo(ResolveId(ship)) : 0;
 
+    // While the client joins, the replicated ship can appear in its sector a moment before its docked
+    // state arrives, so the host is asked too.
+    bool ITrainingSite.PlayerDocked => PlayerDocked
+        || _f.Host is TrainingHost { PlayerShip.StationId: not null };
+
+    public float GetTopSpeed(TargetRef ship) => _f.Host is TrainingHost h
+        ? new TrainingHostSite(h).GetTopSpeed(new TargetRef(ObjectType.Ship, ResolveId(ship))) : 0f;
+
     // ── M5/M6 command-view / escalation state (authoritative host) ──────────
     public bool GetPicked(TargetRef model) => _f.PickedObject is { } picked
         ? picked() == (Resolve(model) is null ? null : model) : false;

@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -371,6 +371,9 @@ public sealed partial class Game1
             case IntroView.TrainingSlideshow: // P785 — native ScreenIDTrainSlideshow/PostTrainSlideshow
                 UpdateTrainingSlideshow(ks);
                 break;
+            case IntroView.TrainingHandoff: // MA-008 — after First Flight
+                UpdateTrainingHandoff(ks, up, down, enter, esc);
+                break;
             case IntroView.TrainingSuggest: // TR-2 — the one-shot first-run suggestion dialog
                 UpdateTrainingSuggest(ks, enter, esc);
                 break;
@@ -507,7 +510,7 @@ public sealed partial class Game1
         if (down && !_iDown) _singlePlayerChooser.Move(1);
         if (enter && !_iEnter)
         {
-            if (_singlePlayerChooser.Activate()) _trainingScreen.SelectRecommendation();
+            if (_singlePlayerChooser.Activate()) _trainingScreen.SelectRecommendation(IntroPreferences.Load().FinishedTraining);
             _introView = _singlePlayerChooser.Activate() ? IntroView.Training : IntroView.SkirmishSetup;
             Console.WriteLine($"[intro] Single Player -> {(_singlePlayerChooser.Activate() ? "Training" : "Skirmish")}");
         }
@@ -552,8 +555,8 @@ public sealed partial class Game1
         prefs.Save();
         if (missionId == Tm1Introduction)
             BeginTrainingMission(missionId);   // routes to the tm_1_introduction (post) slideshow
-        else if (missionId == Tm10FreeFlight)
-            BeginTrainingMission(missionId);   // native skips the slideshow for Free Flight
+        else if (missionId is Tm10FreeFlight or PortFirstFlight)
+            BeginTrainingMission(missionId);   // native skips the slideshow for Free Flight; First Flight has none
         else
         {
             var name = TrainingScreenModel.NameOf(missionId);
@@ -812,6 +815,7 @@ public sealed partial class Game1
                 case IntroView.SkirmishSetup: DrawIntroSkirmishSetup(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Training: DrawIntroTraining(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.TrainingSlideshow: DrawIntroSlideshow(w, h, titleCol, dimCol, textCol); break;
+                case IntroView.TrainingHandoff: DrawTrainingHandoff(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.TrainingSuggest: DrawIntroTrainingSuggest(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Credits: DrawIntroCredits(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Help: DrawIntroHelp(w, h, titleCol, dimCol, textCol); break;

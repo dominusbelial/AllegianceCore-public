@@ -157,8 +157,10 @@ public readonly record struct JoystickDeviceSample(
 
 /// <summary>The bound result of one frame: the role axes (feeding
 /// <see cref="JoystickFlightController.Update"/>), whether any device binds the
-/// throttle role, and the held commands.</summary>
-public readonly record struct JoystickBindingFrame(bool AnyBound, JoystickAxes Axes, bool ThrottleBound, int HeldMask)
+/// throttle role, the held commands, and whether any device can turn the ship and fire its
+/// guns (what an instruction may tell the player to use, MA-008).</summary>
+public readonly record struct JoystickBindingFrame(bool AnyBound, JoystickAxes Axes, bool ThrottleBound, int HeldMask,
+    bool SteeringBound = false, bool FireBound = false)
 {
     public bool Holds(JoystickCommand command) => (HeldMask & (1 << (int)command)) != 0;
     public bool Fire => Holds(JoystickCommand.Fire);
@@ -337,8 +339,12 @@ public sealed class JoystickBindingResolver
         _seenThisFrame.Clear();
         float? yaw = null, pitch = null, roll = null, throttle = null;
         int held = 0;
+        bool fire = false;
         foreach (var (s, p) in bound)
         {
+            fire |= p.Buttons.Any(b => b.Command == JoystickCommand.Fire)
+                || p.Hats?.Any(h => h.Command == JoystickCommand.Fire) == true
+                || p.AxisCommands?.Any(c => c.Negative == JoystickCommand.Fire || c.Positive == JoystickCommand.Fire) == true;
             foreach (var a in p.Axes)
             {
                 float v = Normalize(s.Axes, a.Axis, a.Invert);
@@ -379,7 +385,9 @@ public sealed class JoystickBindingResolver
             bound.Count > 0,
             new JoystickAxes(yaw ?? 0f, pitch ?? 0f, roll ?? 0f, throttle ?? 0f),
             throttle.HasValue,
-            held);
+            held,
+            SteeringBound: yaw.HasValue && pitch.HasValue,
+            FireBound: fire);
     }
 
     private ArmState Armed(in JoystickDeviceSample s)

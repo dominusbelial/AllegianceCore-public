@@ -13,7 +13,9 @@ namespace Allegiance.ClientCore.MonoGame;
 /// TK_FireBooster and the M2/M3 "Press the SPACEBAR" gates could not advance in a real
 /// window. Recognizing the native default restores the native key-press meaning for
 /// training without touching the normal-flight bindings or the lesson scripts.</summary>
-public sealed class TrainingInputGate(Func<int, bool> recordKey)
+/// <remarks><paramref name="nativeKeys"/> is false for a port lesson whose prompts name the player's
+/// own keys (MA-008): then only the current bindings count.</remarks>
+public sealed class TrainingInputGate(Func<int, bool> recordKey, bool nativeKeys = true)
 {
     private readonly HashSet<string> _held = [];
     private readonly HashSet<string> _rejected = [];
@@ -51,8 +53,9 @@ public sealed class TrainingInputGate(Func<int, bool> recordKey)
 
     /// <summary>Whether the action's key is down, honouring the current binding OR the action's
     /// native-default key (training follows native prompts).</summary>
-    private static bool IsPressed(ActionMap map, KeyboardState keys, string action)
+    private bool IsPressed(ActionMap map, KeyboardState keys, string action)
     {
+        if (!nativeKeys) return map.IsDownMostSpecific(keys, action);
         if (Game1.YieldsToTrainingTarget(keys, action, training: true)) return false;
         if (action == "ToggleAutopilot" && NativeDefaultKeyDown(keys, "ToggleCloak")) return false;
         if (map.IsDownMostSpecific(keys, action)) return true;

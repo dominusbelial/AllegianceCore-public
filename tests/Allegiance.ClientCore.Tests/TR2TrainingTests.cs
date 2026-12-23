@@ -163,7 +163,9 @@ public class TR2TrainingTests
     {
         var screen = new TrainingScreenModel();
         // The native training screen lists missions 1,2,3,4,5,6,8 (mission 7 removed) — trainingscreen.cpp:50-58.
-        Assert.Equal(7, screen.Count);
+        // MA-008 puts the port's First Flight above them; the native rows keep their order.
+        Assert.Equal(new[] { PortFirstFlight, 1, 2, 3, 4, 5, 6, 8 }, TrainingScreenModel.Missions.Select(m => m.MissionId));
+        Assert.Equal(8, screen.Count);
         // P785 — TM1 is playable like native: OnButtonTrain routes it to the
         // tm_1_introduction slideshow (trainingscreen.cpp:182-185; Training.cpp:85-89
         // starts no mission for it), so the whole listed set is enabled.

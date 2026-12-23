@@ -132,7 +132,7 @@ public sealed partial class Game1
         }
         _trainingError = "";
         if (missionId is not (Tm2BasicFlight or Tm3BasicWeaponry or Tm4EnemyEngagement
-            or Tm5CommandView or Tm6PracticeArena or Tm8Nanite or Tm10FreeFlight))
+            or Tm5CommandView or Tm6PracticeArena or Tm8Nanite or Tm10FreeFlight or PortFirstFlight))
         {
             _trainingError = "That mission isn't playable yet; it's coming soon.";
             Console.WriteLine($"[training] {_trainingError}");
@@ -150,6 +150,7 @@ public sealed partial class Game1
             Tm6PracticeArena => TrainingHost.PracticeArena,
             Tm8Nanite => TrainingHost.Nanite,
             Tm10FreeFlight => TrainingHost.FreeFlight,
+            PortFirstFlight => TrainingHost.FirstFlight,
             _ => TrainingHost.BasicFlight,
         };
         // P749 — a missing training core/map (or any start-time asset fault) must
@@ -170,17 +171,19 @@ public sealed partial class Game1
         var facilities = CreateTrainingFacilities(missionId);
 
         var site = new ClientTrainingSite(facilities);
-        var mission = CreateTrainingMission(missionId, site);
+        var mission = CreateTrainingMission(missionId, site, CurrentFirstFlightControls);
         // Bind the active mission to the embedded host so Mission 6's kill goals read the real
         // kill-credit events the server raises (ShipKilled routing).
         _embeddedHost.SetActiveMission(mission);
         var session = new TrainingSession(site, mission);
 
         SaveTrainingPreferences();
-        TrainingController.BeginMission();
+        // First Flight names the player's own keys, so native's stock keys stay out of the way (MA-008).
+        bool nativeKeys = missionId != PortFirstFlight;
+        TrainingController.BeginMission(nativeKeys);
         TrainingOwnState.Reset();
         TrainingOverlay.Current = 0;
-        _trainingInputGate = new TrainingInputGate(session.RecordKeyPress);
+        _trainingInputGate = new TrainingInputGate(session.RecordKeyPress, nativeKeys);
         Rendering.KeyBindingStore.Instance.Map.ActionFilter = _trainingInputGate.Approves;
         // The mission's CreateMission reads the player's ship, which only exists once the
         // loopback join below has replicated it — native runs StartMission →
@@ -292,7 +295,11 @@ public sealed partial class Game1
         short slot = command == TrainingMissionIds.CommandAccepted
             ? OrderChange.CmdAccepted : OrderChange.CmdCurrent;
         if (target is { } t && TrainingTargetObjectType(t.Type) is { } ot)
+        {
             _session.SendOrderChange(myId, (short)commandId, slot, ot, (short)t.Id);
+            // Native keeps one target slot; the port's autopilot key and target box read this one.
+            if (command == TrainingMissionIds.CommandCurrent) MarkFirstFlightTarget(t);
+        }
         else
             _session.SendOrderChange(myId, OrderChange.CidNone, slot, (IgcObjectType)(-1), -1); // SetTarget(NULL)
     }
@@ -425,7 +432,8 @@ public sealed partial class Game1
         TargetKind.Treasure => ObjectType.Treasure, _ => null,
     };
 
-    internal static TrainingMission CreateTrainingMission(int missionId, ITrainingSite site) => missionId switch
+    internal static TrainingMission CreateTrainingMission(int missionId, ITrainingSite site,
+        Func<FirstFlightControls>? controls = null) => missionId switch
         {
             Tm2BasicFlight => (TrainingMission)new Mission2(site),
             Tm3BasicWeaponry => new Mission3(site),
@@ -434,6 +442,7 @@ public sealed partial class Game1
             Tm6PracticeArena => new Mission6(site),
             Tm8Nanite => new Mission8(site),
             Tm10FreeFlight => new Mission10(site),
+            PortFirstFlight => new FirstFlight(site, controls ?? (() => new FirstFlightControls())),
             _ => throw new InvalidOperationException(),
     };
 
@@ -488,6 +497,12 @@ public sealed partial class Game1
             if (_trainingSkipPostSlideshow)
             {
                 ReturnToTrainingScreen();
+                return;
+            }
+            RememberFinishedTraining();
+            if (_trainingMissionId == PortFirstFlight)
+            {
+                BeginTrainingHandoff();
             }
             else
             {
@@ -611,7 +626,7 @@ public sealed partial class Game1
 
     private void ReturnToTrainingScreen()
     {
-        _trainingScreen?.SelectRecommendation();
+        _trainingScreen?.SelectRecommendation(IntroPreferences.Load().FinishedTraining);
         _introView = IntroView.Training;
         _state = ClientState.Intro;
     }

@@ -70,6 +70,11 @@ public interface ITrainingSite
     /// <c>getshiphasammocondition.cpp:32-34</c>). The training condition compares this against a
     /// threshold; a ship with no mounted ammo magazine reports 0.</summary>
     int GetAmmo(TargetRef ship);
+    /// <summary>MA-008 — TRUE while the player's ship is inside a station.</summary>
+    bool PlayerDocked => false;
+    /// <summary>MA-008 — the ship's top speed without booster (<c>IshipIGC</c>'s hull speed times the
+    /// side's speed attribute), or 0 when unknown.</summary>
+    float GetTopSpeed(TargetRef ship) => 0f;
 
     // ── command-view / escalation state (M5/M6 seams) ─────────────────────────
     /// <summary>TRUE when <paramref name="model"/> is the object the player currently has picked in

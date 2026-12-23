@@ -44,6 +44,12 @@ if (args is ["universe"])
     return;
 }
 
+if (args is ["first-flight", ..])
+{
+    FirstFlightWindow.Run(args[1..]);
+    return;
+}
+
 if (args is not ["window", ..])
     throw new ArgumentException("usage: p912-training-proof window <content> <output> <mission> <Classic|Modern> [early|loss|departure|hunt|sacrifice|lesson=N]");
 args = args[1..];

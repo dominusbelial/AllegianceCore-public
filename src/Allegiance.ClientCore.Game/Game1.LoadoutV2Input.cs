@@ -128,7 +128,7 @@ public partial class Game1
         if (_launchSent) return;
         _session.SendDocked();
         _launchSent = true;
-        _throttle = Flight.FlightInput.DefaultThrottle;
+        _throttle = LaunchThrottle;
         Console.WriteLine("[monogame] UNDOCK (no buy) -> FM_C_DOCKED(NA)");
     }
 

@@ -714,7 +714,7 @@ public sealed partial class Game1
         // letters in use are A C D E G H K M N Q R S T V W + modifiers). Edge-
         // triggered and composing-gated like the H help toggle, independent of
         // the starmap/help flags so the prior view resumes on close.
-        bool scoreKey = ActionDown(ks, "Scoreboard") && !YieldsToTrainingTarget(ks, "Scoreboard", Allegiance.ClientCore.Training.TrainingController.IsTraining);
+        bool scoreKey = ActionDown(ks, "Scoreboard") && !YieldsToTrainingTarget(ks, "Scoreboard", Allegiance.ClientCore.Training.TrainingController.NativeKeys);
         // M-2 — also gate on !_dockedActive: while the docked/teleport pane is
         // open, B is bound to "back to hangar" (HandleDockedScreen), so a single
         // press must close the pane only, not ALSO flip the scoreboard.
@@ -1197,7 +1197,7 @@ public sealed partial class Game1
 
         // P217 — quick-chat voice macros. R (free in flight) opens the menu;
         // while it is open every shortcut key navigates instead of flying.
-        bool qcKey = QuickChatKeyDown(ks, Rendering.KeyBindingStore.Instance.Map, TrainingActive);
+        bool qcKey = QuickChatKeyDown(ks, Rendering.KeyBindingStore.Instance.Map, TrainingActive && Allegiance.ClientCore.Training.TrainingController.NativeKeys);
         if (!_chatActive && qcKey && !_qcRWasDown && !_qcMenuOpen)
             OpenQuickChat();
         _qcRWasDown = qcKey;
@@ -1311,6 +1311,10 @@ public sealed partial class Game1
         {
             _joystickDockedLastFrame = false;
             DisarmJoystick();
+            // MA-008 — the same for the launch key: L launches in the hangar and locks the
+            // vector in flight, so one press held a moment too long launched the ship with its
+            // engine cut (coast) and no visible reason.
+            _lockVectorKeyWasDown = ActionDown(ks, "LockVector");
         }
 
         // P572 — --auto-goto / --auto-target / --auto-dock-after (only airborne;
@@ -1508,7 +1512,7 @@ public sealed partial class Game1
         // TargetEnemy key, and the port's default map binds ToggleCloak to F, so G would otherwise
         // record the key without ever engaging the cloak). See Game1.CloakKeyDown.
         bool fCloak = CloakKeyDown(Rendering.KeyBindingStore.Instance.Map, ks,
-            Allegiance.ClientCore.Training.TrainingController.IsTraining);
+            Allegiance.ClientCore.Training.TrainingController.NativeKeys);
         if (!composing && fCloak && !_fCloakWasDown)
         {
             _cloakToggled = ApprovedTrainingToggle(_cloakToggled, ShipControlState.CloakActive);
@@ -1656,7 +1660,7 @@ public sealed partial class Game1
         _gfireKeyWasDown = gFire;
 
         bool prevW = ActionDown(ks, "PrevWeapon") && !YieldsToTrainingTarget(ks, "PrevWeapon",
-            Allegiance.ClientCore.Training.TrainingController.IsTraining);
+            Allegiance.ClientCore.Training.TrainingController.NativeKeys);
         if (!composing && prevW && !_prevWKeyWasDown)
         {
             _selectedMount = FlightInput.PrevMount(_selectedMount, FixedMountCount());
@@ -1855,7 +1859,7 @@ public sealed partial class Game1
         // is the internal static FlightInput.GateCompose, pinned by test.)
         var input = GateCompose(composing, SampleManualFlightInput(ks,
             _fkExerciseStrafe || (ActionDown(ks, "ThrustUp") && !YieldsToTrainingTarget(ks, "ThrustUp",
-                Allegiance.ClientCore.Training.TrainingController.IsTraining)),
+                Allegiance.ClientCore.Training.TrainingController.NativeKeys)),
             BasicFlightBoosterDown(ks, KeyBindingStore.Instance.Map,
                 Allegiance.ClientCore.Training.TrainingController.IsTraining && _trainingMissionId == 2) || _boosterToggled));
         var cmd = FlightInput.Translate(input);
@@ -2023,7 +2027,7 @@ public sealed partial class Game1
         if (!composing)
         {
             bool gPress = AutopilotKeyDown(Rendering.KeyBindingStore.Instance.Map, ks,
-                Allegiance.ClientCore.Training.TrainingController.IsTraining)
+                Allegiance.ClientCore.Training.TrainingController.NativeKeys)
                 || JoystickHoldsAction("ToggleAutopilot");
             if (gPress && !_gKeyWasDown)
             {

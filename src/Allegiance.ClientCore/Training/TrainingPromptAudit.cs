@@ -41,6 +41,10 @@ public sealed record TrainingPrompt(
     string Reminder,
     bool ReminderFixed = false);
 
+/// <summary>MA-008 — one prompt of a port-made lesson: its text on the default layout and the actions it
+/// names.</summary>
+public sealed record PortTrainingPrompt(FirstFlightStep Step, string DefaultText, string[] Actions);
+
 /// <summary>
 /// P941 — the audit table behind the report and the
 /// <c>P941PromptAuditTests</c> test: every training prompt that names an input,
@@ -237,5 +241,22 @@ public static class TrainingPromptAudit
         Key(Mission8Id, "8.3", "mission8.cpp:194-195",
             "Swap the Nanite Repair System into slot 1 by pressing Ctrl+1.",
             "SwapWeapon1", "Ctrl + 1", ["Ctrl+1"], "tm_8_03"),
+    ];
+
+    /// <summary>MA-008 — the prompts of First Flight, a port addition kept apart from native's table:
+    /// each step's text on the port's default layout and the actions it names. Unlike native's, these
+    /// texts follow the player's bindings (<see cref="FirstFlightPrompts"/>), and no voice goes with
+    /// them.</summary>
+    public static readonly IReadOnlyList<PortTrainingPrompt> FirstFlight =
+    [
+        new(FirstFlightStep.Launch, "Press the L key or click Launch to leave the station.", ["ShopLaunch"]),
+        new(FirstFlightStep.Throttle, "Press the \\ key for full speed, then the Backspace key to slow down.",
+            ["ThrottleFull", "ThrottleZero"]),
+        new(FirstFlightStep.Turn, "Press Up, Down, Left and Right to turn until the marked ship is in the center of your screen.",
+            ["PitchUp", "PitchDown", "YawLeft", "YawRight"]),
+        new(FirstFlightStep.Shoot, "Fly close to the marked ship and hold the Space key to destroy it.", ["FireWeapon"]),
+        new(FirstFlightStep.Dock,
+            "Fly into the station's docking bay, or press the G key to let the autopilot dock for you.",
+            ["ToggleAutopilot"]),
     ];
 }

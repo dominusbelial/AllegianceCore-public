@@ -4348,6 +4348,16 @@ list in **reverse**.
   `tools/p873-training-audit.py`, `docs/reports/P873_REPORT.md`.
   Native training authoring commands (asteroid TSV and narration comments):
   `tools/p873-training-tools.py`.
+- **First Flight (MA-008)** — the port-made first lesson, above the native list and outside native parity counts.
+  Id `PortFirstFlight` (101) in `src/Allegiance.ClientCore/Training/TrainingMissionIds.cs`; script (launch, throttle,
+  turn, shoot, dock) in `src/Allegiance.ClientCore/Training/FirstFlight.cs`; text in
+  `src/Allegiance.ClientCore/Training/FirstFlightPrompts.cs`, named from the live bindings and listed in
+  `TrainingPromptAudit.FirstFlight`. The host starts it docked on `training_1.igc`
+  (`src/Allegiance.SinglePlayer/Training/TrainingHost.cs`).
+  `src/Allegiance.ClientCore.Game/Game1.FirstFlight.cs` draws the full instruction (`DrawFirstFlightPrompt`) and owns the
+  **hand-off** screen (`TrainingHandoffModel`: Easy skirmish / back), which never saves the skirmish options.
+  `TrainingController.NativeKeys` is false for it: the player keeps the bound keys, where native lessons use native keys.
+  Window proof: `tools/p912-training-proof/FirstFlightWindow.cs`. Report: `FIRST_FLIGHT_MA008.md`.
 - **Training test isolation (P1049b)** — shared process-global input/keymap state
   is isolated by `tests/Allegiance.ClientCore.Tests/TrainingTestCollection.cs`;
   `tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj`

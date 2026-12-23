@@ -233,6 +233,10 @@ public sealed partial class TrainingHost : ITrainingHost, IDisposable
     public static readonly TrainingVariant Nanite = new("training_nan.igc", 685, 1051, "Nanite");
     public static readonly TrainingVariant FreeFlight = new("training_6.igc", 488, 2080, "Free Flight");
 
+    /// <summary>MA-008 — First Flight, a port addition: Basic Flight's map, ship and sector
+    /// (mission2.cpp:84-99), started docked in that sector's station.</summary>
+    public static readonly TrainingVariant FirstFlight = new("training_1.igc", 412, 1010, "First Flight");
+
     public static TrainingHost Start(string? artwork = null) => Start(BasicFlight, artwork);
 
     public static TrainingHost Start(TrainingVariant variant, string? artwork = null)
@@ -256,7 +260,7 @@ public sealed partial class TrainingHost : ITrainingHost, IDisposable
                 foreach (var rock in cluster.Mineable) rock.SideVisibility.SetSideVisibility(side.Id, true);
                 foreach (var warp in cluster.Warps) warp.SideVisibility.SetSideVisibility(side.Id, true);
             }
-        if (variant == BasicFlight)
+        if (variant == BasicFlight || variant == FirstFlight)
         {
             // training/mission2.cpp:102-103: enlarged practice flight bounds.
             mission.SetFloatConstant(1, 20000f);
@@ -291,6 +295,7 @@ public sealed partial class TrainingHost : ITrainingHost, IDisposable
         EquipDefaultTrainingLoadout(player);
         if (variant == Nanite) ApplyNaniteTech(mission, player.HullType);
         if (variant == CommandView) player.StationId = 1050; // training/mission5.cpp:95-96
+        if (variant == FirstFlight) player.StationId = 1010; // MA-008: launching is the first step
 
         // Commander wingman (hull 412, side 0, native LoadUniverse CreateDrone("Commander",…412,0,c_ptWingman),
         // trainingmission.cpp:796-797). Id 990 matches the ported Mission2's stable commander id
