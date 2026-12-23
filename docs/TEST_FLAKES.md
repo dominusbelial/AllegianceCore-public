@@ -25,6 +25,10 @@ MA013 (joystick screen), third sweep, 18,901 cases, 829.6 s, tools build 0 faile
 `AsteroidCombatLiveTests.Lethal_hit_kills_asteroid…` and, in quarantine, `SideEliminationLiveTests.Eliminating_side2_sends…`. All three
 classes passed 3/3 alone. `P1031` passed.
 
+MA027 (cockpit interior), fourth sweep, 18,918 cases, 769.7 s, tools build 0 failed, four failures: `P813cReconnectGraceTests.Grace_expiry…`,
+`P493EnemySpottingLiveTests.Probe_spot…`, `NpcWingmanAttackLiveTests.Wingman_engages_nearest…` and
+`AsteroidMinedLiveTests.No_broadcast_fires_once…`. All four were listed before, and their classes passed 3/3 alone.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
