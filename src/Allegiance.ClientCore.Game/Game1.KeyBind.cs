@@ -74,8 +74,10 @@ public partial class Game1
         {
             // P1042c — the rebind popup's chrome goes through the boundary; the capture /
             // conflict / reset flow is the controller's and is untouched.
-            ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.KeyBindFrame(
-                _keyBindController, GraphicsDevice.Viewport, _hudSmall));
+            ActiveScreen.DrawPanel(_joystickPage is { } page
+                ? Rendering.Screens.PanelScreenFrames.JoystickFrame(page, GraphicsDevice.Viewport, _hudSmall)
+                : Rendering.Screens.PanelScreenFrames.KeyBindFrame(
+                    _keyBindController, GraphicsDevice.Viewport, _hudSmall, JoystickLine));
         }
     }
 
@@ -83,9 +85,15 @@ public partial class Game1
     /// overlay; closing reveals whatever was beneath.</summary>
     private void ToggleKeyBindings()
     {
+        if (JoystickPageOpen)
+        {
+            _joystickPage!.Escape();   // the Controls key goes back a step too, and asks before losing changes
+            return;
+        }
         if (!_keyBindVisible)
         {
             _keyBindVisible = true;
+            _joystickPage = null;
             _helpVisible = false;
             Console.WriteLine("[keymap] Controls open");
         }
@@ -103,8 +111,15 @@ public partial class Game1
     /// P757 — native popup keys (trekinput.cpp:3005-3030): Space = OK
     /// (SaveMap + close), Esc = Cancel (reload + close), Enter = edit selection,
     /// Delete = delete mapping.</summary>
-    private void UpdateKeyBindingPopup(KeyboardState ks)
+    private void UpdateKeyBindingPopup(KeyboardState ks, double seconds)
     {
+        SampleJoysticks();
+        if (_joystickPage is not null)
+        {
+            UpdateJoystickPage(ks, seconds);
+            _keyBindPrevKs = ks;
+            return;
+        }
         bool up = Pressed(ks, XnaKeys.Up), down = Pressed(ks, XnaKeys.Down);
         bool enter = Pressed(ks, XnaKeys.Enter), r = Pressed(ks, XnaKeys.R);
         bool esc = Pressed(ks, XnaKeys.Escape), y = Pressed(ks, XnaKeys.Y), n = Pressed(ks, XnaKeys.N);
@@ -117,6 +132,7 @@ public partial class Game1
                 if (up) _keyBindController.MoveUp();
                 else if (down) _keyBindController.MoveDown();
                 if (preset) _keyBindController.CycleLayout();   // P941 — native / port preset
+                if (Pressed(ks, XnaKeys.J) && _joystickSamples.Count > 0) OpenJoystickPage();
                 if (space)
                 {
                     // OnButtonOK — persist and close (trekinput.cpp:3025-3028).

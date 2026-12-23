@@ -4271,7 +4271,7 @@ list in **reverse**.
   resolved against device profiles by a case-insensitive part of the device name
   (`JoystickBindingResolver`, `JoystickDeviceProfile` in
   `src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs`; a player file
-  `joystick.json` in `PlayerConfig.DirectoryPath` adds profiles that win over the
+  `joystick.json` beside `player.json` adds profiles that win over the
   built-in ones). Roles bind to an axis plus invert flag, commands to a button
   (`JoystickButtonBinding`), to an axis past a threshold (`JoystickAxisCommandBinding`)
   or to a hat position (`JoystickHatBinding`). A hat's eight directions plus centre
@@ -4283,6 +4283,21 @@ list in **reverse**.
   (`WinTrek/trekinput.cpp:976-1002`), bound with a negative `buttonCommandMap` index
   (`trekinput.cpp:696-701`). Tests: `JoystickBindingResolverTests`. Survey and
   decisions: `knowledge/joystick-input.md`.
+- **Joystick page (MA-013)** — J on the F6 Controls screen, with a joystick
+  connected: devices, the profile each one uses, live values, and binding by moving
+  or pressing. `JoystickBindingPage`
+  (`src/Allegiance.ClientCore.Game/Flight/JoystickBindingPage.cs`) is the shared
+  model, `JoystickFrame`
+  (`src/Allegiance.ClientCore.Game/Rendering/Screens/JoystickPageFrame.cs`) the panel
+  every HUD style draws, `src/Allegiance.ClientCore.Game/Game1.JoystickPage.cs` the keys.
+  `JoystickBindingStore`
+  (`src/Allegiance.ClientCore.Game/Flight/JoystickBindingStore.cs`) saves
+  `joystick.json`: only the changed values are edited (`JoystickJsonText` in
+  `src/Allegiance.ClientCore.Game/Flight/JoystickJsonText.cs`), so comments and unknown
+  fields stay, the write is atomic, and the previous file is `joystick.json.bak`. An axis can
+  have its own `deadZone`. `Game1.JoystickSource` puts fake devices in for tests.
+  Native anchor: `InputMapPopup` (`WinTrek/trekinput.cpp:1631`). Tests:
+  `MA013JoystickPageTests`; real-game proof: `tools/ma013-joystick-proof/`.
 - **Relative mouse capture (P950)** — SDL2 relative pixel deltas for mouse flight
   and spectator free-look, with centre-warp fallback in
   `src/Allegiance.ClientCore.Game/Flight/RelativeMouse.cs`. Capture ownership and

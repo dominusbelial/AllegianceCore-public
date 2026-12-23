@@ -152,9 +152,8 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
   read as the device sends it, see below). Native's default puts missile fire on button 1, which on this stick is the trigger's second stage;
   the second stage is left unbound *(decided 2026-11 by ragesaq, in Port's working session 2026-11-25: "i dont want trigger stage 2 for missiles")*. A player profile can still bind it. Stick X as yaw follows native; whether ragesaq wants X as
   roll is for the flight test.
-- The game's Controls screen (F6) rebinds keyboard keys only; mouse buttons are fixed and joystick inputs are not
-  on it *(observed in `Rendering/KeyBindingController.cs`, `Rendering/InputLayouts.cs`)*. Until a joystick
-  binding screen exists, `joystick.json` is the only way to change a joystick binding.
+- When this first PR was built there was no binding screen and `joystick.json` was the only way to change a joystick
+  binding. MA-013 added one, see "The joystick page (MA-013)" below.
 - A player file `joystick.json` beside `player.json` adds profiles that are tried before the built-in ones. A file
   that cannot be parsed is logged and ignored.
 - When two bound devices give the same role, the lower SDL index wins; a command is held when any device holds it.
@@ -290,6 +289,21 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
 - Real-device check: none yet. ragesaq's stick (2 hats) is the device it is built for; the flight test that binds
   hats is the owner's later acceptance step *(observed: no hardware on this host)*.
 
+## The joystick page (MA-013)
+
+- F6 then J, with a joystick connected, opens a page with the devices, the profile each one uses, live values and
+  every role and command (`Flight/JoystickBindingPage.cs`, `Game1.JoystickPage.cs`) *(read)*.
+- A binding is taken from whichever device moves or is pressed, so a split stick and throttle need no device choice.
+  An input already in use asks first *(observed in `MA013JoystickPageTests`)*.
+- It saves to `joystick.json` beside `player.json` (`Flight/JoystickBindingStore.cs`). Comments and fields the game
+  does not know stay as they were, and the previous file is kept as `joystick.json.bak`. A broken file is reported and
+  replaced only after a question *(observed in the tests)*.
+- An axis entry may carry `deadZone`, 0 to 0.9. Without it the axis keeps 0.1 *(read)*.
+- The page cannot bind a hat's centre, or an axis past a threshold to a command other than the four side thrusters.
+  It shows those bindings and keeps them *(read)*.
+- Two devices with the same name share one profile, because a profile matches by name *(derived)*.
+- Real-device check: none yet *(observed: no hardware on this host)*.
+
 ## VR recenter button
 
 - ragesaq asked for "a button to reset the worldpsace around the headset, this is a common button to use in sims, it
@@ -337,6 +351,7 @@ departs from the proposal above *(observed in the code and its tests, `JoystickB
   `ViewRecenter` command on branch `port/vr-recenter`; ragesaq chose throttle button 42 (logical 43) after a capture.
 - 2026-12-22 — MA-014: every hat position is a virtual button bindable from `joystick.json` (eight directions plus
   centre per hat), with the button rest-state rule applied per position; a diagonal holds only its own position.
+- 2026-12-23 — MA-013: the joystick page on F6 binds axes, buttons and hat directions and saves `joystick.json`.
 
 ## Boundary
 

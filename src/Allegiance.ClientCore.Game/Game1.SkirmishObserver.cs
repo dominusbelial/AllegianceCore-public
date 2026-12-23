@@ -160,7 +160,7 @@ public sealed partial class Game1
         if (Edge("Quit")) Exit();
         if (Edge("OpenKeyBindings")) ToggleKeyBindings();
         bool controlsOpen = _keyBindVisible;
-        if (_keyBindVisible) UpdateKeyBindingPopup(keys);
+        if (_keyBindVisible) UpdateKeyBindingPopup(keys, TargetElapsedTime.TotalSeconds);
         if (Edge("Help") && !controlsOpen) _helpVisible = !_helpVisible;
         if (Edge("Credits") && !controlsOpen) _creditsVisible = !_creditsVisible;
         if (Edge("MainMenu") && !controlsOpen)

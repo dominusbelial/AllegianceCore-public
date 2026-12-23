@@ -1,5 +1,6 @@
 using Allegiance.ClientCore.Flight;
 using Allegiance.ClientCore.MonoGame.Flight;
+using Allegiance.Core.Sim;
 using Microsoft.Xna.Framework.Input;
 
 namespace Allegiance.ClientCore.MonoGame;
@@ -59,6 +60,57 @@ public sealed partial class Game1
         }
         if (!composing)
             cmd = ApplyVrFlight(cmd);
+        return cmd;
+    }
+
+    /// <summary>Fold the bound joysticks into the frame's command. The keyboard stays the base
+    /// layer: a turn axis replaces it only outside its dead zone, and buttons are added to it.
+    /// Native reads all of it in <c>SenseJoystick</c> (<c>WinTrek.cpp:10818-11016</c>).</summary>
+    private FlightCommand ApplyJoystickFlight(FlightCommand cmd, in JoystickBindingFrame frame,
+        out bool turnActive, out bool strafeActive, out bool throttleMoved)
+    {
+        turnActive = strafeActive = throttleMoved = false;
+        if (!frame.AnyBound) return cmd;
+        var jsr = _joystickFlight.Update(frame.Axes, frame.DeadZones);
+        cmd = cmd with
+        {
+            Controls = cmd.Controls with
+            {
+                // A turn axis only overrides the keyboard base layer when it
+                // is outside the deadzone (active); a centered stick leaves the
+                // keyboard arrow value standing, exactly the task-prescribed
+                // "override when outside deadzone" shape.
+                Yaw = jsr.YawActive ? jsr.Yaw : cmd.Controls.Yaw,
+                Pitch = jsr.PitchActive ? jsr.Pitch : cmd.Controls.Pitch,
+                Roll = jsr.RollActive ? jsr.Roll : cmd.Controls.Roll,
+                // Latched throttle: null keeps the keyboard/idle (-1) value.
+                Throttle = jsr.ThrottleOverride ?? cmd.Controls.Throttle,
+            },
+        };
+        turnActive = jsr.TurnAxesActive;
+        // P1145 A-01b — a throttle-axis take-over on this stick is
+        // native's bThrottleChange (:10862-10869 → returned at :11015).
+        throttleMoved = jsr.ThrottleMoved;
+
+        // Merge joystick buttons with the keyboard's (native's
+        // IsTrekKeyDown(TK_*, bReadKeyboard) unified check): fire uses the
+        // same group/single-weapon selection as the Space key, booster the
+        // same AfterburnerButton bit as Shift.
+        if (frame.Fire)
+            cmd = cmd with { StateM = cmd.StateM | FlightInput.FireContribution(true, _groupFire, _selectedMount) };
+        if (frame.Booster)
+            cmd = cmd with { StateM = cmd.StateM | ShipControlState.AfterburnerButton };
+        // Side thrusters, the same bits as the strafe keys (FlightInput.Translate).
+        if (frame.StrafeLeft)
+            cmd = cmd with { StateM = cmd.StateM | ShipControlState.LeftButton };
+        if (frame.StrafeRight)
+            cmd = cmd with { StateM = cmd.StateM | ShipControlState.RightButton };
+        if (frame.StrafeUp)
+            cmd = cmd with { StateM = cmd.StateM | ShipControlState.UpButton };
+        if (frame.StrafeDown)
+            cmd = cmd with { StateM = cmd.StateM | ShipControlState.DownButton };
+        // Like the keyboard check below, left and right strafe count as manual input.
+        strafeActive = frame.StrafeLeft || frame.StrafeRight;
         return cmd;
     }
 }

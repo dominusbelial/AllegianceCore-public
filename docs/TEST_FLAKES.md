@@ -75,6 +75,18 @@ repeated.
 
 16 Fast executions exceeded the limit, none in the new tests; the longest was P999 civ 5 (95.38 s).
 
+## MA013 fast sweep (2026-12-23)
+
+One Fast sweep on `f15498edf` plus the MA-013 change, started while another worktree's sweep was finishing: 18,722 cases,
+2 failed, 820.8 s.
+
+| Test | Failure | Alone | Verdict |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail, the other 19 cases pass | Ledgered golden mismatch, same hashes as before MA-013 |
+
+15 Fast executions exceeded the 10 second limit, the longest P796 civ 35 (34.42 s), SC2 civ 25 (33.65 s) and P814b
+turret carrier (30.36 s); none is an MA-013 test.
+
 ## MA030 merge gate (2026-12-23)
 
 One Fast sweep on the merged tree: 18,675 cases, 4 failed, 719.3 s, with the tools build running beside it. Ledgered:

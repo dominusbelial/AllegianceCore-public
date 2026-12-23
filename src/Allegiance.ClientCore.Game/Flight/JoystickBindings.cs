@@ -46,8 +46,25 @@ public static class JoystickKeyActions
     }
 }
 
-/// <summary>One axis binding inside a <see cref="JoystickDeviceProfile"/>.</summary>
-public sealed record JoystickAxisBinding(JoystickRole Role, int Axis, bool Invert = false);
+/// <summary>One axis binding inside a <see cref="JoystickDeviceProfile"/>.
+/// <paramref name="DeadZone"/> is this axis's own dead zone, a fraction of full travel
+/// (<c>deadZone</c> in <c>joystick.json</c>, optional). Native has one dead zone for every
+/// axis, 0.04, 0.1 or 0.3 (<c>WinTrek.cpp:93-98</c>); the default is native's 0.1. On the
+/// throttle it is how far the lever must move before it takes over from the keys
+/// (<c>WinTrek.cpp:10866</c>).</summary>
+public sealed record JoystickAxisBinding(
+    JoystickRole Role, int Axis, bool Invert = false, float DeadZone = JoystickFlightController.DeadZone)
+{
+    /// <summary>The largest dead zone a binding may have; at 1 the axis would do nothing.</summary>
+    public const float MaxDeadZone = 0.9f;
+}
+
+/// <summary>The dead zone of each role for one frame, from the binding that feeds it.</summary>
+public readonly record struct JoystickDeadZones(float Yaw, float Pitch, float Roll, float Throttle)
+{
+    public static JoystickDeadZones Default { get; } = new(JoystickFlightController.DeadZone,
+        JoystickFlightController.DeadZone, JoystickFlightController.DeadZone, JoystickFlightController.DeadZone);
+}
 
 /// <summary>One button binding inside a <see cref="JoystickDeviceProfile"/>.</summary>
 public sealed record JoystickButtonBinding(JoystickCommand Command, int Button);
@@ -162,6 +179,9 @@ public readonly record struct JoystickDeviceSample(
 public readonly record struct JoystickBindingFrame(bool AnyBound, JoystickAxes Axes, bool ThrottleBound, int HeldMask,
     bool SteeringBound = false, bool FireBound = false)
 {
+    /// <summary>The dead zone of each role's binding.</summary>
+    public JoystickDeadZones DeadZones { get; init; } = JoystickDeadZones.Default;
+
     public bool Holds(JoystickCommand command) => (HeldMask & (1 << (int)command)) != 0;
     public bool Fire => Holds(JoystickCommand.Fire);
     public bool FireMissile => Holds(JoystickCommand.FireMissile);
@@ -285,10 +305,18 @@ public sealed class JoystickBindingResolver
             ]),
     ];
 
+    /// <summary>The built-in profile of a device, or null when it has none.</summary>
+    public static JoystickDeviceProfile? BuiltInFor(string deviceName)
+    {
+        foreach (var p in BuiltIn)
+            if (p.Matches(deviceName)) return p;
+        return null;
+    }
+
     private readonly IReadOnlyList<JoystickDeviceProfile> _profiles;
     private readonly Dictionary<string, ArmState> _armed = new(StringComparer.Ordinal);
     private readonly HashSet<string> _seenThisFrame = new(StringComparer.Ordinal);
-    private bool _profileEverMatched;
+    private readonly HashSet<string> _everMatched = new(StringComparer.Ordinal);
 
     /// <summary>One device's held-at-start state: a flag per button, and a flag per hat
     /// position (its index = hat × <see cref="JoystickHatButtons.DirectionCount"/> +
@@ -317,7 +345,30 @@ public sealed class JoystickBindingResolver
 
     /// <summary>Whether <see cref="Legacy"/> may still be used: no profile has matched
     /// a device since this resolver was made.</summary>
-    public bool LegacyAllowed => !_profileEverMatched;
+    public bool LegacyAllowed => _everMatched.Count == 0;
+
+    /// <summary>A resolver for new player profiles that remembers which devices a profile
+    /// has fed, so pedals left connected still do not become a stick after a save.</summary>
+    public JoystickBindingResolver WithProfiles(IReadOnlyList<JoystickDeviceProfile> userProfiles)
+    {
+        var next = new JoystickBindingResolver(userProfiles);
+        foreach (var name in _everMatched)
+            if (next.ProfileFor(name) is not null) next._everMatched.Add(name);
+        return next;
+    }
+
+    /// <summary>The devices that feed the game this frame, each with its profile. Changes
+    /// nothing, so the binding page can ask it too.</summary>
+    public List<(JoystickDeviceSample Sample, JoystickDeviceProfile Profile)> Bind(
+        IReadOnlyList<JoystickDeviceSample> devices)
+    {
+        var bound = new List<(JoystickDeviceSample, JoystickDeviceProfile)>();
+        foreach (var d in devices)
+            if (ProfileFor(d.Name) is { } p) bound.Add((d, p));
+        if (bound.Count == 0 && devices.Count > 0 && LegacyAllowed)
+            bound.Add((devices[0], Legacy));
+        return bound;
+    }
 
     /// <summary>Forget every device's armed state, so a button held now counts only
     /// after it is released once. Called on entering flight, like the key latches'
@@ -328,16 +379,13 @@ public sealed class JoystickBindingResolver
     /// in SDL index order.</summary>
     public JoystickBindingFrame Resolve(IReadOnlyList<JoystickDeviceSample> devices)
     {
-        var bound = new List<(JoystickDeviceSample Sample, JoystickDeviceProfile Profile)>();
-        foreach (var d in devices)
-            if (ProfileFor(d.Name) is { } p) bound.Add((d, p));
-        if (bound.Count > 0)
-            _profileEverMatched = true;
-        else if (devices.Count > 0 && !_profileEverMatched)
-            bound.Add((devices[0], Legacy));
+        var bound = Bind(devices);
+        foreach (var (s, p) in bound)
+            if (!ReferenceEquals(p, Legacy)) _everMatched.Add(s.Name);
 
         _seenThisFrame.Clear();
         float? yaw = null, pitch = null, roll = null, throttle = null;
+        var zones = JoystickDeadZones.Default;
         int held = 0;
         bool fire = false;
         foreach (var (s, p) in bound)
@@ -350,10 +398,10 @@ public sealed class JoystickBindingResolver
                 float v = Normalize(s.Axes, a.Axis, a.Invert);
                 switch (a.Role)
                 {
-                    case JoystickRole.Yaw: yaw ??= v; break;
-                    case JoystickRole.Pitch: pitch ??= v; break;
-                    case JoystickRole.Roll: roll ??= v; break;
-                    case JoystickRole.Throttle: throttle ??= v; break;
+                    case JoystickRole.Yaw when yaw is null: yaw = v; zones = zones with { Yaw = a.DeadZone }; break;
+                    case JoystickRole.Pitch when pitch is null: pitch = v; zones = zones with { Pitch = a.DeadZone }; break;
+                    case JoystickRole.Roll when roll is null: roll = v; zones = zones with { Roll = a.DeadZone }; break;
+                    case JoystickRole.Throttle when throttle is null: throttle = v; zones = zones with { Throttle = a.DeadZone }; break;
                 }
             }
 
@@ -387,7 +435,7 @@ public sealed class JoystickBindingResolver
             throttle.HasValue,
             held,
             SteeringBound: yaw.HasValue && pitch.HasValue,
-            FireBound: fire);
+            FireBound: fire) { DeadZones = zones };
     }
 
     private ArmState Armed(in JoystickDeviceSample s)
@@ -432,7 +480,7 @@ public sealed class JoystickBindingResolver
         && hats[binding.Hat] == binding.Direction
         && armed[binding.Hat * JoystickHatButtons.DirectionCount + (int)binding.Direction];
 
-    private static float Normalize(IReadOnlyList<int> axes, int index, bool invert)
+    internal static float Normalize(IReadOnlyList<int> axes, int index, bool invert)
     {
         if (index < 0 || index >= axes.Count) return 0f;
         float v = axes[index] / JoystickFlightController.AxisNormDivisor;
@@ -455,7 +503,7 @@ public sealed class JoystickBindingResolver
 /// (<see cref="JoystickHatButtons.Name"/>).</para>
 /// <code>
 /// { "devices": [ { "match": "Sim Pedals",
-///     "axes": [ { "role": "Yaw", "axis": 0, "invert": false } ],
+///     "axes": [ { "role": "Yaw", "axis": 0, "invert": false, "deadZone": 0.1 } ],
 ///     "buttons": [ { "command": "Fire", "button": 0 } ],
 ///     "hats": [ { "hat": 0, "direction": "Up", "command": "FireMissile" } ],
 ///     "axisCommands": [ { "axis": 1, "negative": "StrafeUp", "positive": "StrafeDown", "threshold": 0.5 } ] } ] }
@@ -505,6 +553,8 @@ public static class JoystickBindingFile
             foreach (var a in d.Axes ?? [])
             {
                 if (a is null) return ([], $"device \"{d.Match}\": an axes entry is null");
+                if (!(a.DeadZone >= 0f && a.DeadZone <= JoystickAxisBinding.MaxDeadZone))
+                    return ([], $"device \"{d.Match}\": an axes deadZone is not in [0, {JoystickAxisBinding.MaxDeadZone.ToString(System.Globalization.CultureInfo.InvariantCulture)}]");
                 axes.Add(a);
             }
             var buttons = new List<JoystickButtonBinding>();

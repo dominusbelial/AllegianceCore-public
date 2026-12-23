@@ -238,12 +238,16 @@ public sealed class JoystickFlightController
     /// <param name="raw">The gathered role axes (<see cref="GatherRoles"/>).</param>
     /// <param name="deadzone">Deadzone for both the turn-axis map and the
     /// throttle latch, defaulting to <see cref="DeadZone"/>.</param>
-    public JoystickFlightResult Update(in JoystickAxes raw, float deadzone = DeadZone)
+    public JoystickFlightResult Update(in JoystickAxes raw, float deadzone = DeadZone) =>
+        Update(raw, new JoystickDeadZones(deadzone, deadzone, deadzone, deadzone));
+
+    /// <summary>The same frame with each role's own dead zone (MA-013).</summary>
+    public JoystickFlightResult Update(in JoystickAxes raw, in JoystickDeadZones deadZones)
     {
         // The three turn axes go through native's exact deadzone/rescale.
-        float yaw = MapJoystick(raw.Yaw, deadzone);
-        float pitch = MapJoystick(raw.Pitch, deadzone);
-        float roll = MapJoystick(raw.Roll, deadzone);
+        float yaw = MapJoystick(raw.Yaw, deadZones.Yaw);
+        float pitch = MapJoystick(raw.Pitch, deadZones.Pitch);
+        float roll = MapJoystick(raw.Roll, deadZones.Roll);
 
         bool throttleMoved = false;
 
@@ -258,7 +262,7 @@ public sealed class JoystickFlightController
             _oldJoyThrottle = raw.Throttle;
             _joyThrottleEngaged = false;
         }
-        else if (MathF.Abs(raw.Throttle - _oldJoyThrottle) > deadzone)
+        else if (MathF.Abs(raw.Throttle - _oldJoyThrottle) > deadZones.Throttle)
         {
             throttleMoved = true;
             _joyThrottleEngaged = true;

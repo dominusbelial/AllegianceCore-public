@@ -68,6 +68,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Gauge percentage readout | presentation | `hud.gaugePercentage` | off | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:81` | `docs/reports/HUD14_CLASSIC_GAUGES.md` |
 | Chat pane configured lines | presentation | `hud.chatLines` | 7 | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:87` | `docs/reports/HUD11_LAYOUT_PERF.md` |
 | Joystick turning indicator | presentation | `hud.showJoystickIndicator` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:93` | `docs/reports/HUD19_CENTRE_HUD_BLEND.md` |
+| Joystick page | presentation | F6 then `J`, with a joystick connected | available; one line on F6 without a joystick | `src/Allegiance.ClientCore.Game/Game1.JoystickPage.cs:21` | `JOYSTICK_BINDING_SCREEN_MA013.md` |
+| Dead zone per joystick axis | presentation | `deadZone` on an axis in `joystick.json` | 0.1, native's small dead zone | `src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs:56` | `JOYSTICK_BINDING_SCREEN_MA013.md` |
 | Centre HUD toggle | presentation | `hud.showCenterHud` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:97` | `docs/reports/P805_HUD_LEFTOVERS.md` |
 | Target HUD toggle | presentation | `hud.showTargetHud` | on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:101` | `docs/reports/P805_HUD_LEFTOVERS.md` |
 | 3-D target selection bracket | presentation | `hud.selectionBracket` | null; Classic off, Modern on | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:110` | `docs/reports/P805_HUD_LEFTOVERS.md` |

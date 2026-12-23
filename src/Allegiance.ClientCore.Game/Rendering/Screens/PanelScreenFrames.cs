@@ -54,7 +54,7 @@ public readonly record struct ScreenPanelFrame(
 /// the boxes the pilot already sees. One builder is used by <c>Game1</c> and by the proof
 /// tool, so a fixture cannot drift from the production frame.
 /// </summary>
-public static class PanelScreenFrames
+public static partial class PanelScreenFrames
 {
     public const string SideSelect = "sideselect";
     public const string ReadyCheck = "readycheck";
@@ -512,7 +512,10 @@ public static class PanelScreenFrames
     // ── key bindings ─────────────────────────────────────────────────────────
     /// <summary>Mirrors <see cref="KeyBindingRenderer"/> (panel 72 % × 90 %, padding 18,
     /// row height 20, header at +8/+28, footer lines, selection band).</summary>
-    public static ScreenPanelFrame KeyBindFrame(KeyBindingController ctl, Viewport viewport, SpriteFont small)
+    /// <param name="joystickLine">MA-013: one line above the footer that leads to the joystick
+    /// page, or says no stick is connected. Null draws the screen as before.</param>
+    public static ScreenPanelFrame KeyBindFrame(KeyBindingController ctl, Viewport viewport, SpriteFont small,
+        string? joystickLine = null)
     {
         float w = viewport.Width, h = viewport.Height;
         const float padding = 18f;
@@ -523,7 +526,7 @@ public static class PanelScreenFrames
         float panelY = (h - panelH) / 2f;
         float innerX = panelX + padding;
         float innerTop = panelY + 52f;
-        float innerBottom = panelY + panelH - 46f;
+        float innerBottom = panelY + panelH - (joystickLine is null ? 46f : 64f);
 
         var fills = new List<ScreenFill>();
         AddPanel(fills, panelX, panelY, panelW, panelH, BindPanel, BindBorder, 1f, 2f);
@@ -596,6 +599,14 @@ public static class PanelScreenFrames
             rows.Add(new("", desc, new Vector2(innerX + 330f + kl.X + 16f, ry),
                 new RectangleF(innerX + 330f + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
                 ScreenInkRole.Dim, false, false, panelX + panelW - padding - (innerX + 330f + kl.X + 16f)));
+        }
+
+        if (joystickLine is not null)
+        {
+            var js = Measure(small, joystickLine);
+            rows.Add(new("", joystickLine, new Vector2((w - js.X) / 2f, panelY + panelH - 60f),
+                new RectangleF((w - js.X) / 2f, panelY + panelH - 60f, js.X, js.Y), false, 1f, BindNote,
+                ScreenInkRole.Dim, false, false));
         }
 
         string msg = ctl.Message;

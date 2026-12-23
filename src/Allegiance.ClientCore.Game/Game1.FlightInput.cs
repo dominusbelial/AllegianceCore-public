@@ -61,9 +61,28 @@ public sealed partial class Game1
         long ticks = gameTime.TotalGameTime.Ticks;
         if (ticks == _joystickFrameTicks) return _joystickFrame;
         _joystickFrameTicks = ticks;
+        SampleJoysticks();
+        LogJoystickDevicesIfChanged();
+        _joystickFrame = JoystickBindings.Resolve(_joystickSamples);
+        return _joystickFrame;
+    }
+
+    private JoystickBindingResolver JoystickBindings =>
         _joystickBindings ??= new JoystickBindingResolver(LoadJoystickProfiles());
 
+    /// <summary>Stands in for the connected joysticks in tests and proofs; null reads the
+    /// real ones.</summary>
+    internal Func<IReadOnlyList<JoystickDeviceSample>>? JoystickSource { get; set; }
+
+    /// <summary>Read every connected joystick into <see cref="_joystickSamples"/>.</summary>
+    private void SampleJoysticks()
+    {
         _joystickSamples.Clear();
+        if (JoystickSource is { } source)
+        {
+            _joystickSamples.AddRange(source());
+            return;
+        }
         if (Joystick.IsSupported)
         {
             for (int i = 0; i <= Math.Max(Joystick.LastConnectedIndex, 0); i++)
@@ -91,34 +110,20 @@ public sealed partial class Game1
                 _joystickSamples.Add(new JoystickDeviceSample(i, caps.DisplayName ?? "", st.Axes, pressed, hatPositions));
             }
         }
-        LogJoystickDevicesIfChanged();
-        _joystickFrame = _joystickBindings.Resolve(_joystickSamples);
-        return _joystickFrame;
     }
 
     /// <summary>The player's device profiles from <see cref="JoystickBindingFile.FileName"/>
     /// beside the other client settings, or none when the file is absent or unreadable.</summary>
     private static IReadOnlyList<JoystickDeviceProfile> LoadJoystickProfiles()
     {
-        string path = System.IO.Path.Combine(PlayerConfig.DirectoryPath, JoystickBindingFile.FileName);
-        try
-        {
-            if (!System.IO.File.Exists(path)) return [];
-            var (profiles, error) = JoystickBindingFile.Parse(System.IO.File.ReadAllText(path));
-            if (error is not null)
-                Console.WriteLine($"[monogame] {JoystickBindingFile.FileName} ignored: {error}");
-            foreach (var p in profiles)
-                foreach (var h in p.Hats ?? [])
-                    Console.WriteLine($"[monogame] {JoystickBindingFile.FileName}: \"{p.Match}\" "
-                        + $"{JoystickHatButtons.Name(h.Hat, h.Direction)} -> {h.Command}");
-            return profiles;
-        }
-        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException
-            or ArgumentException or NotSupportedException or System.Security.SecurityException)
-        {
-            Console.WriteLine($"[monogame] {JoystickBindingFile.FileName} not read: {e.Message}");
-            return [];
-        }
+        var file = new JoystickBindingStore(JoystickBindingStore.DefaultPath).Read();
+        if (file.Error is not null)
+            Console.WriteLine($"[monogame] {JoystickBindingFile.FileName} ignored: {file.Error}");
+        foreach (var p in file.Profiles)
+            foreach (var h in p.Hats ?? [])
+                Console.WriteLine($"[monogame] {JoystickBindingFile.FileName}: \"{p.Match}\" "
+                    + $"{JoystickHatButtons.Name(h.Hat, h.Direction)} -> {h.Command}");
+        return file.Profiles;
     }
 
     private void LogJoystickDevicesIfChanged()
@@ -596,6 +601,8 @@ public sealed partial class Game1
                     CancelChatComposition();
                     break;
                 case EscapeUiAction.QuickChat: BackQuickChat(); break;
+                // The joystick page reads Escape itself and goes back one step.
+                case EscapeUiAction.Controls when JoystickPageOpen: if (backBtn) _joystickPage!.Escape(); break;
                 case EscapeUiAction.Controls: _keyBindVisible = false; break;
                 case EscapeUiAction.Help: _helpVisible = false; break;
                 case EscapeUiAction.CloseMainMenu: if (_mainMenuVisible) ToggleMainMenu(); break;
@@ -704,7 +711,7 @@ public sealed partial class Game1
             ToggleKeyBindings();
         _keyBindOpenKeyWasDown = openKeys;
         if (_keyBindVisible)
-            UpdateKeyBindingPopup(ks);
+            UpdateKeyBindingPopup(ks, gameTime.ElapsedGameTime.TotalSeconds);
 
         UpdateMainMenu(ks);
         HandleConsoleKeys(ks, _chatActive || _qcMenuOpen || _keyBindVisible || _mainMenuVisible,
@@ -1239,7 +1246,7 @@ public sealed partial class Game1
         _targetJoystickFrame = CurrentJoystickFrame(gameTime);
         // The VR recenter works docked and in flight. The joystick button also works
         // while typing (it types no text); the keyboard chord (Ctrl+Home) does not.
-        bool recenter = _targetJoystickFrame.Holds(JoystickCommand.ViewRecenter)
+        bool recenter = (!JoystickPageOpen && _targetJoystickFrame.Holds(JoystickCommand.ViewRecenter))
             || (!composing && ActionDown(ks, "VrRecenter"));
         if (recenter && !_vrRecenterWasDown) RecenterVr();
         _vrRecenterWasDown = recenter;
@@ -1951,49 +1958,8 @@ public sealed partial class Game1
         _joystickThrottleWasBound = jsFrame.ThrottleBound;
         if (!composing)
         {
-            if (jsFrame.AnyBound)
-            {
-                var jsr = _joystickFlight.Update(jsFrame.Axes);
-                cmd = cmd with
-                {
-                    Controls = cmd.Controls with
-                    {
-                        // A turn axis only overrides the keyboard base layer when it
-                        // is outside the deadzone (active); a centered stick leaves the
-                        // keyboard arrow value standing, exactly the task-prescribed
-                        // "override when outside deadzone" shape.
-                        Yaw = jsr.YawActive ? jsr.Yaw : cmd.Controls.Yaw,
-                        Pitch = jsr.PitchActive ? jsr.Pitch : cmd.Controls.Pitch,
-                        Roll = jsr.RollActive ? jsr.Roll : cmd.Controls.Roll,
-                        // Latched throttle: null keeps the keyboard/idle (-1) value.
-                        Throttle = jsr.ThrottleOverride ?? cmd.Controls.Throttle,
-                    },
-                };
-                joystickTurnActive = jsr.TurnAxesActive;
-                // P1145 A-01b — a throttle-axis take-over on this stick is
-                // native's bThrottleChange (:10862-10869 → returned at :11015).
-                joystickThrottleMoved = jsr.ThrottleMoved;
-
-                // Merge joystick buttons with the keyboard's (native's
-                // IsTrekKeyDown(TK_*, bReadKeyboard) unified check): fire uses the
-                // same group/single-weapon selection as the Space key, booster the
-                // same AfterburnerButton bit as Shift.
-                if (jsFrame.Fire)
-                    cmd = cmd with { StateM = cmd.StateM | FlightInput.FireContribution(true, _groupFire, _selectedMount) };
-                if (jsFrame.Booster)
-                    cmd = cmd with { StateM = cmd.StateM | ShipControlState.AfterburnerButton };
-                // Side thrusters, the same bits as the strafe keys (FlightInput.Translate).
-                if (jsFrame.StrafeLeft)
-                    cmd = cmd with { StateM = cmd.StateM | ShipControlState.LeftButton };
-                if (jsFrame.StrafeRight)
-                    cmd = cmd with { StateM = cmd.StateM | ShipControlState.RightButton };
-                if (jsFrame.StrafeUp)
-                    cmd = cmd with { StateM = cmd.StateM | ShipControlState.UpButton };
-                if (jsFrame.StrafeDown)
-                    cmd = cmd with { StateM = cmd.StateM | ShipControlState.DownButton };
-                // Like the keyboard check below, left and right strafe count as manual input.
-                joystickStrafeActive = jsFrame.StrafeLeft || jsFrame.StrafeRight;
-            }
+            cmd = ApplyJoystickFlight(cmd, jsFrame, out joystickTurnActive, out joystickStrafeActive,
+                out joystickThrottleMoved);
         }
 
         // P499/P501 — gamepad OR touch flight input, the same post-Translate override

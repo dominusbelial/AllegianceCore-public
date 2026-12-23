@@ -111,13 +111,12 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 **Port today**
 
 - Full rebinding on F6 (`src/Allegiance.ClientCore.Game/Rendering/InputActionCatalog.cs:430`) and two keyboard layouts (`src/Allegiance.ClientCore.Game/Rendering/InputLayouts.cs:10-27`).
-- **Stick and throttle profiles exist.** They match devices by name and support split stick and throttle (`src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs:72`, `:125`). Two devices ship as built-in profiles, and players can add their own in `joystick.json`.
+- **Stick and throttle profiles exist.** They match devices by name and support split stick and throttle (`src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs`, `JoystickDeviceProfile` and `JoystickBindingResolver`). Two devices ship as built-in profiles. Players bind axes, buttons and hat directions on the joystick page (F6, then J), which saves to `joystick.json`.
 - Three HUD skins sit in an ordered registry (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinSwitcher.cs:40-67`). Jet is behind a flag.
 - `ColorBlindSafe` is stored (`src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:70`) and used by Modern (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:168`), but not by the Classic HUD.
 
 **Gap**
 
-- Stick bindings can only be changed by editing a file, and hat switches are not bound (`knowledge/joystick-input.md`).
 - The colour-blind option does not reach Classic.
 - The graphics panel is a keyboard row list (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:315`). No way to use it from a gamepad was found.
 - No captions for voice-overs outside the training slideshows.
@@ -468,7 +467,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-010 | Explain one screen: ship parts | P1 | presentation | M | MA-011 |
 | MA-011 ★ | Plain-language wording for parts and tech | P1 | presentation | S | none |
 | MA-012 ★ | **Done.** Colour-blind option in the Classic HUD | P2 | presentation | S | none |
-| MA-013 | Joystick binding screen | P2 | presentation | M | none |
+| MA-013 | **Done.** Joystick binding screen | P2 | presentation | M | none |
 | MA-014 ★ | **Done.** Hat switches as buttons | P2 | presentation | S | none |
 | MA-015 ★ | **Done.** Voice-over text list | P2 | presentation | S | none |
 | MA-016 | **Done.** Captions for voice lines | P2 | presentation | S | MA-015 |
@@ -623,7 +622,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** New palettes, Jet.
 - **Verification:** With the option off, Classic output is identical pixel for pixel. With it on, captures show friend, foe and neutral as distinct.
 
-#### MA-013 Joystick binding screen
+#### MA-013 Joystick binding screen (done)
 
 - **Pillar / layer / effort:** P2 / presentation / M
 - **Depends on:** none
