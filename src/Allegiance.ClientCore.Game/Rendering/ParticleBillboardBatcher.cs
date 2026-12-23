@@ -73,6 +73,8 @@ public sealed class ParticleBillboardBatcher : IDisposable
     /// owned here so every enhanced-smoke pass uses the same one.</summary>
     public BlendState Premultiplied => _premul;
 
+    public GraphicsDevice GraphicsDevice => _effect.GraphicsDevice;
+
     /// <summary>
     /// A deterministic, stable-per-position screen-plane rotation for a
     /// particle at <paramref name="pos"/> — the port's stand-in for native's

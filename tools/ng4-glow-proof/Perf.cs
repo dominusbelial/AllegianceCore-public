@@ -30,8 +30,9 @@ sealed class PerfGame : Game
         SimVec[] nozzle = [new(0, 0, -5.8f)];
         var view = Matrix.Identity;
         var projection = Matrix.CreatePerspectiveFieldOfView(1f, 16f / 9f, 1f, 20000f);
-        var glows = new List<EngineGlowView>(); var halos = new List<EngineHaloView>();
-        foreach (string mode in new[] { "one", "parity", "tint", "one", "parity", "tint" })
+        var nozzles = hulls.ToDictionary(h => h.HullId, h => EngineNozzles.Measure(MdlFile.Parse(File.ReadAllBytes(Path.Combine(art, h.ModelName.Trim() + ".mdl")))));
+        var glows = new List<EngineGlowView>(); var halos = new List<EngineHaloView>(); var discs = new List<EngineDiscView>();
+        foreach (string mode in new[] { "one", "parity", "tint", "calm", "one", "parity", "tint", "calm" })
         {
             var times = new List<double>();
             long bytes = 0;
@@ -39,22 +40,24 @@ sealed class PerfGame : Game
             {
                 if (frame == Warmup) bytes = GC.GetAllocatedBytesForCurrentThread();
                 long start = Stopwatch.GetTimestamp();
-                glows.Clear(); halos.Clear();
+                glows.Clear(); halos.Clear(); discs.Clear();
                 for (int i = 0; i < Ships; i++)
                 {
                     var hull = hulls[i * 7 % hulls.Length];
-                    NativeScene.AppendShipGlows(glows, halos, At(i), facing, hull.Length * .5f, .8f,
+                    if (mode == "calm")
+                        NativeScene.AppendCalmGlows(discs, halos, At(i), facing, hull.Length * .5f, .5f, nozzles[hull.HullId], 1f, new Vector3(0, .54f, .85f));
+                    else NativeScene.AppendShipGlows(glows, halos, At(i), facing, hull.Length * .5f, .8f,
                         mode == "one" ? null : frames[hull.HullId], 1f, mode == "tint" ? new Vector3(0, .54f, .85f) : null);
                 }
                 for (int i = 0; mode != "one" && i < Missiles; i++)
                     NativeScene.AppendMissileGlows(glows, At(i), facing, nozzle, 1, .25f);
-                renderer.Draw(glows, halos, Vector3.Zero, view, projection);
+                renderer.Draw(glows, halos, Vector3.Zero, view, projection, discs);
                 if (frame >= Warmup) times.Add(Stopwatch.GetElapsedTime(start).TotalMicroseconds);
                 if (frame % 50 == 0) GraphicsDevice.Present();
             }
             bytes = GC.GetAllocatedBytesForCurrentThread() - bytes;
             times.Sort();
-            Console.WriteLine($"[ng4-perf] {mode,-6} glows={glows.Count} halos={halos.Count} median={times[Frames / 2]:0}us p95={times[Frames * 95 / 100]:0}us alloc={bytes / Frames}B/frame");
+            Console.WriteLine($"[ng4-perf] {mode,-6} glows={glows.Count} halos={halos.Count} discs={discs.Count} median={times[Frames / 2]:0}us p95={times[Frames * 95 / 100]:0}us alloc={bytes / Frames}B/frame");
         }
         Exit();
     }

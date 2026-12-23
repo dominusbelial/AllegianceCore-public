@@ -180,11 +180,9 @@ public static class NativeScene
 
     /// <summary>P365 — native <c>UpdateGlow</c> input: full while the afterburner
     /// is engaged, otherwise the ordinary throttle glow (effect/thinggeo.cpp:440-455).
-    /// <paramref name="fromThrust"/> is <c>visuals.engine.glowFromThrust</c>
-    /// (<see cref="ShipEffectRules.ThrustsForward"/>): the higher of native's value and the thrust keys'.</summary>
-    public static float NozzleGlow(bool hasAfterburner, int stateM, float throttle, bool fromThrust = false)
-        => fromThrust && ShipEffectRules.ThrustsForward(stateM) ? 1f
-            : ShipEffectRules.NozzleGlow(hasAfterburner, (stateM & ShipControlState.AfterburnerButton) != 0, throttle);
+    /// <see cref="EngineGlowRamp"/> applies the optional thrust-key and fade rules.</summary>
+    public static float NozzleGlow(bool hasAfterburner, int stateM, float throttle)
+        => ShipEffectRules.NozzleGlow(hasAfterburner, (stateM & ShipControlState.AfterburnerButton) != 0, throttle);
 
     /// <summary>P365/NG4B — one glow decal at <paramref name="anchor"/>: native's colour ramp and size for a
     /// thrust value (effect/thinggeo.cpp:440-460). The half-extent is native's <c>m_scaleGlow * m_scale</c>
@@ -230,6 +228,33 @@ public static class NativeScene
             if (sideColor is not { } side) { glows.Add(nozzle); return; }
             halos.Add(EngineFactionGlow.Halo(nozzle, value, side));
             glows.Add(EngineFactionGlow.Core(nozzle, value));
+        }
+    }
+
+    /// <summary>NG4C — every engine of one ship in the calmer look of <c>visuals.engine.nozzleGlow</c>
+    /// (<see cref="EngineCalmGlow"/>): one disc and one halo per <c>"thrust"</c> frame, nothing at level 0.
+    /// <paramref name="nozzles"/> are the drawn model's (<see cref="EngineNozzles.Measure"/>); null = a
+    /// stand-in hull, which gets one nozzle where <see cref="AppendShipGlows"/> puts its glow.</summary>
+    public static void AppendCalmGlows(List<EngineDiscView> discs, List<EngineHaloView> halos, SimVec position,
+        Orientation orientation, float radius, float value, IReadOnlyList<EngineNozzle>? nozzles, float nativeScale,
+        Vector3? sideColor = null)
+    {
+        if (!(value > 0f)) return;
+        SimVec right = orientation.GetRight(), up = orientation.GetUp();
+        if (nozzles is null)
+        {
+            Append(position + orientation.GetBackward() * (radius * EngineNozzleGlowRenderer.AftCenterFraction),
+                new EngineNozzle(SimVec.Zero, EngineNozzles.DefaultRadius, float.MaxValue), radius * EngineNozzleGlowRenderer.StandInScale);
+            return;
+        }
+        for (int i = 0; i < nozzles.Count; i++)
+            Append(position + NativeFrameAnchors.WorldOffset(nozzles[i].Centre, nativeScale, orientation), nozzles[i], nativeScale);
+
+        void Append(SimVec at, in EngineNozzle nozzle, float scale)
+        {
+            var halo = EngineCalmGlow.Halo(at, nozzle, scale, value, sideColor);
+            halos.Add(halo);
+            discs.Add(EngineCalmGlow.Disc(at, nozzle, scale, value, right, up, halo.Rgb));
         }
     }
 

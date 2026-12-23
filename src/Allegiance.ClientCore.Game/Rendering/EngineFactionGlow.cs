@@ -51,5 +51,8 @@ public static class EngineFactionGlow
         };
 }
 
-/// <summary>One side-coloured halo: world position, half-extent, colour and centre opacity.</summary>
-public readonly record struct EngineHaloView(Allegiance.Core.Collision.Vector3 Position, float HalfExtent, Vector3 Rgb, float Opacity);
+/// <summary>One soft halo: world position, half-extent, colour and centre opacity. <paramref name="TowardEye"/>
+/// draws it that much nearer the camera on the same line of sight, so the hull around the nozzle does not cut
+/// a straight edge through it.</summary>
+public readonly record struct EngineHaloView(Allegiance.Core.Collision.Vector3 Position, float HalfExtent, Vector3 Rgb, float Opacity,
+    float TowardEye = 0f);

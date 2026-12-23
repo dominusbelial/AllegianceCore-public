@@ -2518,6 +2518,7 @@ public sealed partial class Game1
         _shipScaleById.Clear();
         _nativeShipRefById.Clear(); // P566 — parallel per-ship native-art cache
         float updateDt = (float)gameTime.ElapsedGameTime.TotalSeconds;   // P358 — powers the afterburner ramp
+        _engineGlowRamp.BeginFrame(updateDt, _nowSeconds);
         lock (_session.Gate)
         {
             short? viewSector = LocalSpectating ? _skirmishCamera.SectorId : world.MyShipId is { } viewId && world.Ships.TryGetValue(viewId, out var viewShip)
@@ -2535,6 +2536,7 @@ public sealed partial class Game1
                 _viewWarpSector = short.MinValue;
                 _debrisGeo.Clear();
                 _shipThrustPower.Clear();
+                _engineGlowRamp.Clear();
                 _lastShipSector.Clear();
                 _warpRenderer?.ResetTransits();
                 _pendingTeleportBurst = null;
@@ -2662,7 +2664,7 @@ public sealed partial class Game1
                     // the P358 trail's gate. Driven by the real throttle +
                     // afterburner bit, so the glow appears and colour-shifts as
                     // the ship thrusts.
-                    UpdateNozzleGlow(me, ownAfterburner, mineUp.StateM, mineUp.Controls.Throttle, ownPos, ownOri,
+                    UpdateNozzleGlow(me, mine.HullId, ownAfterburner, mineUp.StateM, mineUp.Controls.Throttle, ownPos, ownOri,
                         _myRenderRadius, _cameraMode != CameraMode.Cockpit,
                         _session.World.TryGetSideColor(mine.SideId, out float glowR, out float glowG, out float glowB)
                             ? (glowR, glowG, glowB) : (.5f, .5f, .5f));
@@ -2885,7 +2887,7 @@ public sealed partial class Game1
             UpdateEngineTrail(id, remoteAfterburner, (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                 pose.Position, up.Velocity, pose.Orientation, radius, updateDt, visible: true);
             var rgb = _shipSideRgbById.GetValueOrDefault(id, (0.5f, 0.5f, 0.5f));
-            UpdateNozzleGlow(id, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
+            UpdateNozzleGlow(id, art.Hull, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
             UpdateNavStrobes(id, pose.Position, pose.Orientation, radius, visible: true);
             var (trailFrames, trailScale) = NativeShipFramesFor(id);
             NativeScene.AppendMotionTrail(_motionTrail, id, pose.Position, pose.Orientation, radius,

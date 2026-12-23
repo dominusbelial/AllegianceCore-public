@@ -31,6 +31,9 @@ public sealed class BrowserSceneEffects
     public List<EngineGlowView> Glows { get; } = new(64);
     /// <summary>NG4 — side-coloured halos; empty unless <c>visuals.engine.factionTint</c> is on.</summary>
     public List<EngineHaloView> GlowHalos { get; } = new();
+    /// <summary>NG4C — lit nozzle openings; empty unless <c>visuals.engine.nozzleGlow</c> is on.</summary>
+    public List<EngineDiscView> GlowDiscs { get; } = new();
+    private readonly EngineGlowRamp _glowRamp = new();
     /// <summary>P1069 — the browser-only reduced-effect decision (P1066
     /// FullEffectLoad). Exhaust goes off first; glow and ribbons stay.</summary>
     public bool FullEffectLoad { get; set; } = true;
@@ -63,7 +66,7 @@ public sealed class BrowserSceneEffects
         BombCountdowns.Clear();
         Flash.Reset(); Particles.Reset(); Pulses.Reset(); _lastSector.Clear(); _lastPosition.Clear();
         Warps.Clear(); Glimpses.Clear(); Strobes.Clear(); Sparks.Clear(); _signals.Clear();
-        Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); _thrustPower.Clear();
+        Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); GlowDiscs.Clear(); _thrustPower.Clear(); _glowRamp.Clear();
         _burst = null; _accumulator = 0; _emitterCount = 0; _frame = 0;
     }
 
@@ -83,7 +86,7 @@ public sealed class BrowserSceneEffects
             // in another view is not evidence that this ship just arrived here.
             Particles.Reset(); Pulses.Reset(); _lastPosition.Clear(); _lastSector.Clear();
             // P1069 — desktop FlightEffectPools.BeginView clears the same way.
-            Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); _thrustPower.Clear();
+            Engines.Reset(); Motion.Reset(); EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); GlowDiscs.Clear(); _thrustPower.Clear(); _glowRamp.Clear();
             _accumulator = 0; _burst = null; warpRenderer?.ResetTransits();
         }
         if (_warpCount != world.Warps.Count || _clusterCount != world.Clusters.Count)
@@ -94,7 +97,8 @@ public sealed class BrowserSceneEffects
             _warpCount = world.Warps.Count; _clusterCount = world.Clusters.Count;
         }
         Strobes.Clear(); _emitterCount = 0;
-        EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear();
+        EngineTrailShips.Clear(); Glows.Clear(); GlowHalos.Clear(); GlowDiscs.Clear();
+        _glowRamp.BeginFrame(dt, now);
         // P1069 — reduced effect load turns exhaust off FIRST (the pool is
         // cleared and nothing new is emitted); nozzle glow and ribbons stay.
         // desktop FlightEffectPools.Advance ages every pool each frame.
@@ -174,10 +178,11 @@ public sealed class BrowserSceneEffects
     /// thrust frame with <c>trail.perEngine</c> (P1154). Null frames = a stand-in, or a mesh not resident
     /// yet: glow and ribbon use the radius-based anchors. <paramref name="drawGlow"/> is false for the ship
     /// whose cockpit the camera is in: its hull is not drawn, and some nozzles sit ahead of the
-    /// ship's centre, so their glows would show in the view.</summary>
+    /// ship's centre, so their glows would show in the view. <paramref name="nozzles"/> are the same model's
+    /// measured openings, needed only with <c>engine.nozzleGlow</c>.</summary>
     public void GatherEngines(ClientWorld world, ShipEntity ship, SimVec position, SimVec velocity, Orientation orientation,
         DataHullTypeIGC? hull, float dtSec, IReadOnlyList<MdlFrame>? frames = null, float nativeScale = 1f,
-        bool drawGlow = true)
+        bool drawGlow = true, IReadOnlyList<EngineNozzle>? nozzles = null)
     {
         float radius = (hull?.Length ?? 2) * .5f;
         int stateM = ship.Latest?.StateM ?? 0;
@@ -198,9 +203,15 @@ public sealed class BrowserSceneEffects
             r = 0.5f; g = 0.5f; b = 0.5f;
         }
         if (drawGlow && radius > 0f)
-            NativeScene.AppendShipGlows(Glows, GlowHalos, position, orientation, radius,
-                NativeScene.NozzleGlow(mounted, stateM, throttle, Visuals.IsOn(VisualFlags.EngineGlowFromThrustKey)), frames, nativeScale,
-                Visuals.IsOn(VisualFlags.EngineFactionTintKey) ? new Vector3(r, g, b) : null);
+        {
+            var level = _glowRamp.Step(ship.ShipId, ship.HullId, mounted, stateM, throttle, Visuals);
+            Vector3? tint = Visuals.IsOn(VisualFlags.EngineFactionTintKey) ? new Vector3(r, g, b) : null;
+            if (Visuals.IsOn(VisualFlags.EngineNozzleGlowKey) && !level.Booster)
+                NativeScene.AppendCalmGlows(GlowDiscs, GlowHalos, position, orientation, radius, level.Value, nozzles, nativeScale, tint);
+            else
+                NativeScene.AppendShipGlows(Glows, GlowHalos, position, orientation, radius, level.Value, frames, nativeScale, tint);
+        }
+        else _glowRamp.Remove(ship.ShipId);
         NativeScene.AppendMotionTrail(Motion, ship.ShipId, position, orientation, radius,
             frames, nativeScale, Visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);
     }

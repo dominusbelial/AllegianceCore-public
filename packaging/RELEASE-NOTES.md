@@ -36,7 +36,10 @@ browser client's HUD and commander screens at parity with the desktop, and a .NE
 - Every engine nozzle glows, not just one per ship, and missiles glow once their motor lights.
   Each glow has a halo in the side's colour; for the original look use `--visuals engine.factionTint=off`.
 - Ship engine glows are now the original size, about half as wide as before. Optional:
-  `--visuals engine.glowFromThrust=on` lights the engines from the thrust-forward key too.
+  `--visuals engine.glowFromThrust=on` brightens the engines while you thrust forward and darkens them
+  while you thrust backward; `engine.glowFade=on` fades throttle changes; `engine.nozzleGlow=on` gives
+  calmer, evenly lit nozzles.
+- The controls list now gives the right size for a throttle step: 10%, not 20%.
 - Alephs look as in the original by default; the newer glimpse, transit swell and bomb pulse effects
   are optional visuals settings.
 - Bots no longer flood sectors with probes, and probe ambient sounds are limited to the nearest ones.

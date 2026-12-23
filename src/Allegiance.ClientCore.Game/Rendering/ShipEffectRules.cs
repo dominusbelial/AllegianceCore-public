@@ -38,12 +38,24 @@ public static class ShipEffectRules
     public static float NozzleGlow(bool mounted, bool button, float throttle)
         => mounted && button ? 1f : Math.Clamp(0.5f * (throttle + 1f), 0f, 1f);
 
-    /// <summary>NG4B — whether the movement buttons drive the ship forward, for
-    /// <c>visuals.engine.glowFromThrust</c>. Forward only: the glows sit on the main engines, which push the
-    /// ship forward, while strafe and reverse are separate, weaker thrust (native's side and back
-    /// multipliers, Igc/shipIGC.cpp:3010-3018). Forward and back held together cancel, as in native
-    /// (shipIGC.cpp:2973). Any forward press is full engine thrust whatever the throttle
-    /// (shipIGC.cpp:2965-2982), so the glow is full too.</summary>
-    public static bool ThrustsForward(int stateM)
-        => (stateM & (ShipControlState.ForwardButton | ShipControlState.BackwardButton)) == ShipControlState.ForwardButton;
+    /// <summary>NG4C — the glow levels of <c>visuals.engine.glowFromThrust</c>: full throttle, and
+    /// thrust-forward held. Only the afterburner gives 1, so the three can be told apart.</summary>
+    public const float CruiseGlow = 0.5f, ForwardGlow = 0.75f;
+
+    /// <summary>NG4C — the engine glow with <c>visuals.engine.glowFromThrust</c> on, before the afterburner
+    /// and the ramp (<see cref="EngineGlowRamp"/>). Native uses the throttle alone
+    /// (<c>WinTrek/WinTrek.cpp:8008</c>) although a held thrust button replaces the throttle for movement
+    /// (<c>Igc/shipIGC.cpp:2962-2983</c>). Here only-forward raises the level, only-backward turns the
+    /// engines off, and both together cancel as in native (<c>shipIGC.cpp:2973</c>). Strafe and up/down
+    /// change nothing: the glows sit on the main engines.</summary>
+    public static float ThrustGlow(int stateM, float throttle)
+    {
+        float cruise = CruiseGlow * NozzleGlow(false, false, throttle);
+        return (stateM & (ShipControlState.ForwardButton | ShipControlState.BackwardButton)) switch
+        {
+            ShipControlState.ForwardButton => MathF.Max(ForwardGlow, cruise),
+            ShipControlState.BackwardButton => 0f,
+            _ => cruise,
+        };
+    }
 }

@@ -4,6 +4,33 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NG4C merge gate (2026-12-23)
+
+One Fast sweep on the merged tree: 18,651 cases, 2 failed, 706.4 s. `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` and
+`BallotVotingLiveTests.Resign_passing_deactivates_the_side_and_ends_the_mission`, both ledgered; each class passed 3 of 3 alone.
+
+## NG4C — engine glow options (2026-12-23)
+
+One Fast sweep: **18,640 cases; 18,609 passed / 24 failed / 7 not executed, 679.9 s, FAIL** (Fast infrastructure
+checks PASS; calibrated limit 11.585 s, P744 factor 1.159). SDK 10.0.405, shared machine. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct`, all 21 cases | `hud2-proof` could not load `Content/Fonts/NativeR6.xnb` | after a normal build of the tool: 19 pass and 1920/default Classic and Modern fail, 3 of 3 | 19: lane error, the tools had been built with `BuildProjectReferences=false`, which left out the tool's content. 2: ledgered golden mismatch |
+| `LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire` | kill credit not decoded, 31.4 s | pass / pass / pass (0.5 s) | Ledgered contention family |
+| `MineCombatTests.Live_crossing_broadcasts_a_mine_pop_ahead_of_the_ship_not_at_the_field_centre` | no matching mine explosion, 3 s | pass / pass / pass (0.6 s) | Ledgered |
+| `P590PodRescueTests.Proactive_assignment_diverts_nearest_idle_diverter_and_rescues` | diverter did not rescue the pod | pass / pass / pass (1 s) | Ledgered rescue-budget family |
+
+Seven Fast executions exceeded the limit: the bot kill test above, P814b turret carrier (17.08 s), SC2 nanite civ 25 (15.82 s)
+and civ 3 (12.68 s), P796 civ 35 (15.04 s) and civ 25 (12.44 s), and P750 showcase rocks (14.51 s).
+
+## NG2C merge gate (2026-12-23)
+
+One Fast sweep on `2aef0b9e8`: 18,596 cases, 3 failed, 733.0 s. `P761bCommandRelayTests.QueuedStationGoto_KeepsOwnTarget_AndRelaysTheStationToTheTeammate`,
+`MinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station` (ore 0 after 35 s) and
+`DockedStationUpdateLiveTests.Docked_player_receives_own_station_update_when_own_station_has_no_scanner`; all classes already ledgered, each
+passed 3 of 3 alone.
+
 ## NG2C — shield flare depth and culling (2026-12-23)
 
 One Fast sweep: **18,216 cases with results; 18,205 passed / 4 failed / 7 not executed, 838.7 s, FAIL** (Fast

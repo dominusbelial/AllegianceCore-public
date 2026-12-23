@@ -46,16 +46,16 @@ public sealed class NG4BEngineGlowSizeTests
     }
 
     [Fact]
-    public void Afterburner_is_full_size_whatever_the_throttle_or_option()
+    public void Afterburner_is_full_size_whatever_the_throttle()
     {
         foreach (float throttle in new[] { -1f, 0f, 1f })
-            foreach (bool fromThrust in new[] { false, true })
-                Assert.Equal(1f, NativeScene.NozzleGlow(true, ShipControlState.AfterburnerButton, throttle, fromThrust));
+            Assert.Equal(1f, NativeScene.NozzleGlow(true, ShipControlState.AfterburnerButton, throttle));
     }
 
+    /// <summary>The levels are NG4C's; NG4B's rule that only net forward thrust lights the engines stays.</summary>
     [Theory]
-    [InlineData(ShipControlState.ForwardButton, 1f)]
-    [InlineData(ShipControlState.ForwardButton | ShipControlState.LeftButton | ShipControlState.UpButton, 1f)]
+    [InlineData(ShipControlState.ForwardButton, .75f)]
+    [InlineData(ShipControlState.ForwardButton | ShipControlState.LeftButton | ShipControlState.UpButton, .75f)]
     [InlineData(ShipControlState.ForwardButton | ShipControlState.BackwardButton, 0f)]   // cancel, shipIGC.cpp:2973
     [InlineData(ShipControlState.BackwardButton, 0f)]
     [InlineData(ShipControlState.LeftButton, 0f)]
@@ -66,10 +66,8 @@ public sealed class NG4BEngineGlowSizeTests
     [InlineData(0, 0f)]
     public void Only_net_forward_thrust_lights_the_engines_at_zero_throttle(int buttons, float expected)
     {
-        Assert.Equal(expected, NativeScene.NozzleGlow(true, buttons, -1f, fromThrust: true));
+        Assert.Equal(expected, ShipEffectRules.ThrustGlow(buttons, -1f));
         Assert.Equal(0f, NativeScene.NozzleGlow(true, buttons, -1f));                 // native: throttle only
-        // Never below native's own value.
-        Assert.Equal(MathF.Max(expected, .5f), NativeScene.NozzleGlow(true, buttons, 0f, fromThrust: true));
     }
 
     [Fact]

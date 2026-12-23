@@ -247,6 +247,8 @@ public sealed partial class Game1 : Game
     private Rendering.EngineNozzleGlowRenderer _nozzleGlowRenderer = null!;
     private readonly Dictionary<short, EngineNozzleGlowEmitter> _nozzleGlowEmitters = new();
     private readonly List<Rendering.EngineGlowView> _drawNozzleGlows = new();
+    private readonly List<Rendering.EngineDiscView> _drawNozzleDiscs = new();
+    private readonly Rendering.EngineGlowRamp _engineGlowRamp = new();
     private readonly List<Rendering.EngineHaloView> _drawNozzleHalos = new();
     // P367 — navigation strobe lights (native LightsGeo, efapp.cpp:99-286). A
     // small tinted decal at each visible ship's/structure's wingtips+stern (the

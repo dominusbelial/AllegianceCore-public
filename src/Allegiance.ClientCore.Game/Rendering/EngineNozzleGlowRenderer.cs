@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -41,6 +42,8 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
     private readonly NativeEffectTextures _native;
     private readonly ParticleBillboardBatcher _batcher;
     private readonly List<ParticleBillboard> _items = new(256);
+    private readonly List<ParticleBillboardBatcher.AxisQuad> _quads = new(64);
+    private Texture2D? _disc;
 
     public EngineNozzleGlowRenderer(GraphicsDevice gd, NativeEffectTextures native)
     {
@@ -52,17 +55,33 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
     /// Draw every glow as a camera-facing textured quad tinted by its HSB colour, in one additive batch
     /// (solid alpha; the f101 artwork supplies the glow's shape). See <see cref="MissileTrailRenderer.Draw"/>
     /// for the camera-relative / view conventions. <paramref name="halos"/> are the side-coloured halos of
-    /// <see cref="EngineFactionGlow"/>, one alpha-blended batch behind the glows; empty while that option is off.
+    /// <see cref="EngineFactionGlow"/> and <see cref="EngineCalmGlow"/>, one alpha-blended batch behind the rest;
+    /// <paramref name="discs"/> are the lit nozzle openings of <see cref="EngineCalmGlow"/>. Both are empty while
+    /// those options are off.
     /// </summary>
-    public void Draw(List<EngineGlowView> glows, List<EngineHaloView> halos, XnaVec cameraEye, Matrix view, Matrix projection)
+    public void Draw(List<EngineGlowView> glows, List<EngineHaloView> halos, XnaVec cameraEye, Matrix view, Matrix projection,
+        List<EngineDiscView>? discs = null)
     {
         if (halos.Count > 0)
         {
             _items.Clear();
             foreach (var h in halos)
-                _items.Add(new ParticleBillboard(new XnaVec(h.Position.X, h.Position.Y, h.Position.Z) - cameraEye,
-                    h.HalfExtent, new Color(h.Rgb.X, h.Rgb.Y, h.Rgb.Z, h.Opacity), 0f));
+            {
+                var centre = new XnaVec(h.Position.X, h.Position.Y, h.Position.Z) - cameraEye;
+                if (h.TowardEye > 0f && centre.Length() is var distance && distance > 2f * h.TowardEye)
+                    centre *= 1f - h.TowardEye / distance;
+                _items.Add(new ParticleBillboard(centre, h.HalfExtent, new Color(h.Rgb.X, h.Rgb.Y, h.Rgb.Z, h.Opacity), 0f));
+            }
             _batcher.Draw(_items, _native.SoftFallback, view, projection, BlendState.NonPremultiplied);
+        }
+        if (discs is { Count: > 0 })
+        {
+            _quads.Clear();
+            foreach (var d in discs)
+                _quads.Add(new(new XnaVec(d.Position.X, d.Position.Y, d.Position.Z) - cameraEye,
+                    new XnaVec(d.AxisA.X, d.AxisA.Y, d.AxisA.Z), new XnaVec(d.AxisB.X, d.AxisB.Y, d.AxisB.Z),
+                    new Color(d.Rgb.X, d.Rgb.Y, d.Rgb.Z, d.Opacity)));
+            _batcher.DrawAxisQuads(_quads, _disc ??= DiscTexture(_batcher.GraphicsDevice), view, projection, BlendState.NonPremultiplied);
         }
         if (glows.Count == 0) return;
         _items.Clear();
@@ -72,5 +91,23 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
         _batcher.Draw(_items, _native.TextureFor(NativeEffectTextures.GlowStrobeStem) ?? _native.SoftFallback, view, projection);
     }
 
-    public void Dispose() => _batcher.Dispose();
+    private static Texture2D DiscTexture(GraphicsDevice gd)
+    {
+        const int size = 64;
+        var texture = new Texture2D(gd, size, size);
+        var pixels = new Color[size * size];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            float x = (i % size + .5f) * 2f / size - 1f, y = (i / size + .5f) * 2f / size - 1f;
+            pixels[i] = new Color(1f, 1f, 1f, EngineCalmGlow.DiscCoverage(MathF.Sqrt(x * x + y * y)));
+        }
+        texture.SetData(pixels);
+        return texture;
+    }
+
+    public void Dispose()
+    {
+        _disc?.Dispose();
+        _batcher.Dispose();
+    }
 }

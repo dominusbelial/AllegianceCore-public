@@ -166,14 +166,14 @@ public sealed partial class Game1
 
     /// <summary>P365 — per-ship inputs that drive one frame of the engine-nozzle
     /// glow decal: the thrusting visible ship's real position/orientation, its
-    /// real rendered radius (0.5 × HullType.Length), its current glow
-    /// <c>value</c> in [0,1] (native's UpdateGlow input) and its side colour (read only by
+    /// real rendered radius (0.5 × HullType.Length), its displayed glow level
+    /// (native's UpdateGlow input) and its side colour (read only by
     /// <c>visuals.engine.factionTint</c>).</summary>
     private readonly record struct EngineNozzleGlowEmitter(
         Allegiance.Core.Collision.Vector3 Position,
         Allegiance.Core.Sim.Orientation Orientation,
         float Radius,
-        float Value,
+        EngineGlowLevel Level,
         Vector3 SideColor);
 
     /// <summary>P365 — gather one visible ship's nozzle-glow emitter for this frame
@@ -184,19 +184,21 @@ public sealed partial class Game1
     /// The local ship is gated to non-cockpit camera modes (its hull isn't drawn
     /// there), matching P358/P297. P448b — the emitter is fed the ship's RENDER
     /// pose (dead-reckoned for remote ships) so the glow never detaches; the glow
-    /// VALUE stays wire-driven (<paramref name="stateM"/>/<paramref name="throttle"/>).</summary>
-    private void UpdateNozzleGlow(short id, bool hasAfterburner, int stateM, float throttle,
+    /// VALUE stays wire-driven (<paramref name="stateM"/>/<paramref name="throttle"/>), through
+    /// <see cref="EngineGlowRamp"/>, so a fade-out is recorded until it reaches 0.</summary>
+    private void UpdateNozzleGlow(short id, short hullId, bool hasAfterburner, int stateM, float throttle,
         Allegiance.Core.Collision.Vector3 position, Allegiance.Core.Sim.Orientation orientation,
         float radius, bool visible, (float R, float G, float B) side)
     {
         if (!visible || radius <= 0f)
         {
             _nozzleGlowEmitters.Remove(id);
+            _engineGlowRamp.Remove(id);
             return;
         }
-        float value = NativeScene.NozzleGlow(hasAfterburner, stateM, throttle, _visuals.IsOn(VisualFlags.EngineGlowFromThrustKey));
-        if (value > 0f)
-            _nozzleGlowEmitters[id] = new EngineNozzleGlowEmitter(position, orientation, radius, value, new Vector3(side.R, side.G, side.B));
+        var level = _engineGlowRamp.Step(id, hullId, hasAfterburner, stateM, throttle, _visuals);
+        if (level.Value > 0f)
+            _nozzleGlowEmitters[id] = new EngineNozzleGlowEmitter(position, orientation, radius, level, new Vector3(side.R, side.G, side.B));
         else
             _nozzleGlowEmitters.Remove(id);
     }
@@ -1347,13 +1349,20 @@ public sealed partial class Game1
                 // exhaust plume drawn just above.
                 _drawNozzleGlows.Clear();
                 _drawNozzleHalos.Clear();
+                _drawNozzleDiscs.Clear();
                 bool tintGlows = _visuals.IsOn(VisualFlags.EngineFactionTintKey);
+                bool calmGlows = _visuals.IsOn(VisualFlags.EngineNozzleGlowKey);
                 foreach (var kv in _nozzleGlowEmitters)
                 {
                     var ng = kv.Value;
                     var (frames, nativeScale) = NativeShipFramesFor(kv.Key);
-                    NativeScene.AppendShipGlows(_drawNozzleGlows, _drawNozzleHalos, ng.Position, ng.Orientation,
-                        ng.Radius, ng.Value, frames, nativeScale, tintGlows ? ng.SideColor : null);
+                    Vector3? tint = tintGlows ? ng.SideColor : null;
+                    if (calmGlows && !ng.Level.Booster)
+                        NativeScene.AppendCalmGlows(_drawNozzleDiscs, _drawNozzleHalos, ng.Position, ng.Orientation, ng.Radius,
+                            ng.Level.Value, frames is null ? null : NativeShipNozzlesFor(kv.Key), nativeScale, tint);
+                    else
+                        NativeScene.AppendShipGlows(_drawNozzleGlows, _drawNozzleHalos, ng.Position, ng.Orientation,
+                            ng.Radius, ng.Level.Value, frames, nativeScale, tint);
                 }
                 foreach (var (mType, mPos, mOri, _, mAge) in _drawMissiles)
                 {
@@ -1362,7 +1371,7 @@ public sealed partial class Game1
                         NativeScene.AppendMissileGlows(_drawNozzleGlows, mPos, mOri,
                             _nativeMissileRenderer.NozzlesFor(engine.Model), mAge, engine.ReadyTime);
                 }
-                _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj);
+                _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj, _drawNozzleDiscs);
 
                 // P367 — the navigation strobe lights (native LightsGeo, efapp.cpp:
                 // 99-286). Append this frame's ship strobes (the station beacons
@@ -2952,6 +2961,10 @@ public sealed partial class Game1
         if (!_nativeShipRefById.TryGetValue(id, out var nref) || nref?.ModelStem is not { } stem) return (null, 1f);
         return (_nativeShipRenderer.FramesFor(stem), nref.NativeScale);
     }
+
+    /// <summary>NG4C — the drawn hull's engine openings (<c>visuals.engine.nozzleGlow</c>).</summary>
+    private IReadOnlyList<EngineNozzle>? NativeShipNozzlesFor(short id)
+        => _nativeShipRefById.TryGetValue(id, out var nref) && nref?.ModelStem is { } stem ? _nativeShipRenderer.NozzlesFor(stem) : null;
 
     /// <summary>Resolve a ship's side id to a manifest civ key via the real
     /// side roster, or null when unknown (no roster, or a civ with no art).</summary>

@@ -98,8 +98,8 @@ public static class InputActionCatalog
         new("FireBooster", "MOVEMENT", "Afterburner boost (hold) [TK_FireBooster]", K(Keys.LeftShift), K(Keys.Space)),
 
         // -- CRUISE THROTTLE (native bindings already, defaultinputmap.mdl:25-32) --
-        new("ThrottleUp", "CRUISE THROTTLE", "Cruise throttle up (persistent, 20% steps) [TK_ThrottleUp]", K(Keys.OemPlus), K(Keys.OemPlus)),
-        new("ThrottleDown", "CRUISE THROTTLE", "Cruise throttle down (persistent, 20% steps) [TK_ThrottleDown]", K(Keys.OemMinus), K(Keys.OemMinus)),
+        new("ThrottleUp", "CRUISE THROTTLE", "Cruise throttle up (persistent, 10% steps) [TK_ThrottleUp]", K(Keys.OemPlus), K(Keys.OemPlus)),
+        new("ThrottleDown", "CRUISE THROTTLE", "Cruise throttle down (persistent, 10% steps) [TK_ThrottleDown]", K(Keys.OemMinus), K(Keys.OemMinus)),
         new("ThrottleZero", "CRUISE THROTTLE", "Throttle ZERO (stop) [TK_ThrottleZero]", K(Keys.Back), K(Keys.Back)),
         new("Throttle33", "CRUISE THROTTLE", "Throttle 33% [TK_Throttle33]", U(), null),
         new("Throttle66", "CRUISE THROTTLE", "Throttle 66% [TK_Throttle66]", U(), null),

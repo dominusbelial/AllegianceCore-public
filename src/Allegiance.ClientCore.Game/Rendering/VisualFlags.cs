@@ -158,11 +158,21 @@ public static class VisualFlags
     /// draws. Ships only; see <see cref="EngineFactionGlow"/>.</summary>
     public const string EngineFactionTintKey = "engine.factionTint";
 
-    /// <summary>NG4B — the thrust-forward key lights the engines at any throttle. Native's glow follows the
-    /// throttle axis only (<c>WinTrek/WinTrek.cpp:8008</c>; the afterburner forces 1,
-    /// <c>effect/thinggeo.cpp:449-451</c>), which is what OFF draws. Reads the movement buttons every viewer
-    /// already receives in the ship's state; see <see cref="ShipEffectRules.ThrustsForward"/>.</summary>
+    /// <summary>NG4B/NG4C — the thrust keys drive the engine glow: forward raises it, backward turns it off,
+    /// and every change takes about half a second. Native's glow follows the throttle axis only, at once
+    /// (<c>WinTrek/WinTrek.cpp:8008</c>; the afterburner forces 1, <c>effect/thinggeo.cpp:449-451</c>), which
+    /// is what OFF draws. Reads the movement buttons every viewer already receives in the ship's state; see
+    /// <see cref="ShipEffectRules.ThrustGlow"/> and <see cref="EngineGlowRamp"/>.</summary>
     public const string EngineGlowFromThrustKey = "engine.glowFromThrust";
+
+    /// <summary>NG4C — the engine glow moves to a new throttle level in about 0.3 s. Native changes it at once
+    /// (<c>effect/thinggeo.cpp:469-477</c>). Display only; see <see cref="EngineGlowRamp"/>.</summary>
+    public const string EngineGlowFadeKey = "engine.glowFade";
+
+    /// <summary>NG4C — a calmer engine look: an evenly lit nozzle opening with a soft halo instead of native's
+    /// bright decal (<c>effect/thinggeo.cpp:1419-1443</c>). Ships only, and not while the afterburner fires;
+    /// see <see cref="EngineCalmGlow"/>.</summary>
+    public const string EngineNozzleGlowKey = "engine.nozzleGlow";
 
     /// <summary>FX1 — sparks, smoke and debris thrown out by explosions. Native has no
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
@@ -289,9 +299,22 @@ public static class VisualFlags
         new VisualFlag(
             EngineGlowFromThrustKey,
             "Glow from thrust keys",
-            "thrust-forward lights the engines at any throttle",
+            "forward brightens the engines, backward darkens them",
             VisualFlagKind.Toggle,
             Hotkey: 'O'),
+        // NG4C — native changes the glow at once, and draws one bright decal per nozzle.
+        new VisualFlag(
+            EngineGlowFadeKey,
+            "Engine glow fade",
+            "throttle changes fade the glow instead of jumping",
+            VisualFlagKind.Toggle,
+            Hotkey: 'I'),
+        new VisualFlag(
+            EngineNozzleGlowKey,
+            "Calm nozzle glow",
+            "evenly lit nozzles with a soft halo",
+            VisualFlagKind.Toggle,
+            Hotkey: 'Z'),
         // FX1 — native explosions throw nothing outward.
         new VisualFlag(
             ExplosionEjectaKey,

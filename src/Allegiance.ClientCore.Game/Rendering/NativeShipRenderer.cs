@@ -57,6 +57,7 @@ public sealed class NativeShipRenderer : IDisposable
     private readonly Assets.IAssetSource _assets;
     private readonly Dictionary<string, NativeShipGeometry> _models = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, MdlFile> _parsed = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, IReadOnlyList<EngineNozzle>> _nozzles = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, List<NativeShipGeometry>> _lodLevels = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, int[]> _lodDesc = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
@@ -274,6 +275,15 @@ public sealed class NativeShipRenderer : IDisposable
     {
         if (MeshFor(modelStem) is null) return null;
         return _parsed.TryGetValue(modelStem, out var mdl) ? mdl.Frames : null;
+    }
+
+    /// <summary>NG4C — the model's engine openings, one per <c>"thrust"</c> frame, measured once on first use
+    /// (<see cref="EngineNozzles.Measure"/>); null when the model is undecodable.</summary>
+    public IReadOnlyList<EngineNozzle>? NozzlesFor(string modelStem)
+    {
+        if (_nozzles.TryGetValue(modelStem, out var nozzles)) return nozzles;
+        if (MeshFor(modelStem) is null || !_parsed.TryGetValue(modelStem, out var mdl)) return null;
+        return _nozzles[modelStem] = EngineNozzles.Measure(mdl);
     }
 
     /// <summary>

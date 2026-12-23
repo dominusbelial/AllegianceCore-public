@@ -16,12 +16,12 @@ using Srv = Allegiance.Server.Server;
 
 // NG4 — engine glows in the real Game1 flight window (loopback logon, then the server is frozen and the
 // client's ships and missile are set through its normal message path).
-// Usage: ng4-glow-proof <output-directory> [scene,scene,...] | ng4-glow-proof perf | ng4-glow-proof sizes
+// Usage: ng4-glow-proof <output-directory> [scene,prefix*,...] | ng4-glow-proof perf | ng4-glow-proof sizes
 if (args is ["sizes"]) { Sizes.Print(); return; }
 if (args is ["perf"]) { using var perf = new PerfGame(); perf.Run(); return; }
 string output = Path.GetFullPath(args.Length > 0 ? args[0] : ".scratch/ng4");
 var all = Scene.All();
-var scenes = args.Length > 1 ? args[1].Split(',').Select(n => all.Single(s => s.Name == n)).ToArray() : all;
+var scenes = args.Length > 1 ? args[1].Split(',').SelectMany(n => all.Where(s => n.EndsWith('*') ? s.Name.StartsWith(n[..^1]) : s.Name == n)).ToArray() : all;
 Directory.CreateDirectory(output);
 string content = Path.GetFullPath("src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Content");
 string localContent = Path.Combine(AppContext.BaseDirectory, "Content");
@@ -47,9 +47,12 @@ ticker.Start();
 game.Components.Add(new Proof(game, server.Missions[0].Core, output, scenes, () => { stop.Cancel(); ticker.Join(); }));
 try { game.Run(); } finally { stop.Cancel(); ticker.Join(); }
 
-/// <summary>One picture. Ships stand side by side, one per side id, all with the same thrust.</summary>
+/// <summary>One picture. Ships stand side by side, one per side id, all with the same thrust. With
+/// <c>ThrustAfter</c> set it is a strip: the controls change once the scene has settled, and every frame of the
+/// next 0.65 s is saved with its time.</summary>
 sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool Afterburner = false, bool Tint = false,
-    string Sky = "", float Heading = 180f, float Distance = 4.2f, short Missile = 0, int Keys = 0, bool GlowFromThrust = false)
+    string Sky = "", float Heading = 180f, float Distance = 4.2f, short Missile = 0, int Keys = 0, bool GlowFromThrust = false,
+    bool Fade = false, bool Calm = false, bool Bloom = false, float Around = 0f, float? ThrustAfter = null, int KeysAfter = 0)
 {
     public static Scene[] All()
     {
@@ -80,6 +83,23 @@ sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool
             foreach (var (hull, model) in new[] { ("twin", "fig30"), ("four", "bom05b"), ("eight", "cap503") })
                 foreach (bool tint in new[] { false, true })
                     list.Add(new($"size-{hull}-{label}-{(tint ? "tint" : "parity")}", model, [1], thrust, burner, tint));
+        // NG4C — the thrust-backward key, fades, and the calmer look at the three thrust levels.
+        foreach (bool calm in new[] { false, true })
+        {
+            string look = calm ? "calm" : "decal";
+            foreach (bool on in new[] { false, true })
+                foreach (int key in new[] { 0, ShipControlState.BackwardButton })
+                    list.Add(new($"back-{look}-{(on ? "on" : "off")}-{(key == 0 ? "up" : "held")}", "fig30", [0], 1f, Tint: true, Keys: key, GlowFromThrust: on, Calm: calm));
+            list.Add(new($"fade-{look}", "fig30", [0], 1f, Tint: true, Fade: true, Calm: calm, ThrustAfter: 0f));
+            list.Add(new($"dim-{look}", "fig30", [0], 1f, Tint: true, GlowFromThrust: true, Calm: calm, ThrustAfter: 1f, KeysAfter: ShipControlState.BackwardButton));
+        }
+        foreach (string sky in new[] { "", "hd" })
+            foreach (var (view, around) in new[] { ("behind", 0f), ("45", 45f), ("side", 90f) })
+                foreach (var (hull, model) in new[] { ("twin", "fig30"), ("four", "bom05b"), ("eight", "cap503") })
+                    foreach (var (look, calm, bloom, tint) in new[] { ("decal", false, false, true), ("decalbloom", false, true, true), ("calm", true, false, true), ("calmbloom", true, true, true), ("blue", true, false, false) })
+                        foreach (var (level, keys) in new[] { ("cruise", 0), ("w", ShipControlState.ForwardButton), ("booster", ShipControlState.AfterburnerButton) })
+                            list.Add(new($"look-{(sky == "" ? "dark" : sky)}-{view}-{hull}-{look}-{level}", model, [1], 1f, Tint: tint, Sky: sky,
+                                Heading: sky == "hd" ? 225f : 180f, Distance: 2.6f, Keys: keys, GlowFromThrust: true, Calm: calm, Bloom: bloom, Around: around));
         // Afterburner last: its smoke outlives the picture.
         foreach (var (label, thrust, burner) in new[] { ("25", .25f, false), ("60", .6f, false), ("100", 1f, false), ("ab", 1f, true) })
             foreach (bool tint in new[] { false, true })
@@ -91,12 +111,15 @@ sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool
 sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, Action freeze) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
-    private const float SettleSeconds = 1.2f;
+    // The client drops the frozen server after about 90 s: capture at most about 20 scenes per run.
+    private const float SettleSeconds = .8f;
     private static readonly SimVec Origin = new(0, 6000, 0);
     private readonly Stopwatch _watch = Stopwatch.StartNew();
     private bool _frozen, _started;
     private double _sceneAt;
     private int _scene, _frames;
+    private double _changedAt = -1;
+    private readonly List<(int Milliseconds, float Value, Color[] Pixels)> _strip = [];
     private uint _serverTime;
     private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
     private void Set(string name, object value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
@@ -141,6 +164,10 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
         var visuals = Get<VisualOptions>("_visuals");
         visuals.SetToggle("engine.factionTint", scene.Tint);      // unknown to older builds, which ignore it
         visuals.SetToggle("engine.glowFromThrust", scene.GlowFromThrust);
+        visuals.SetToggle("engine.glowFade", scene.Fade);
+        visuals.SetToggle("engine.nozzleGlow", scene.Calm);
+        Set("_bloomEnabled", scene.Bloom);
+        bool changed = _changedAt >= 0;
         float seconds = (float)(_watch.Elapsed.TotalSeconds - _sceneAt);
         float heading = scene.Heading * MathF.PI / 180f;
         var looking = new SimVec(MathF.Sin(heading), 0, MathF.Cos(heading));
@@ -160,7 +187,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
                 if (!world.Ships.TryGetValue(Id(i), out var known) || known.HullId != hull.HullId || known.SideId != scene.Sides[i])
                     world.Apply(new ExportShip { ShipId = Id(i), HullId = hull.HullId, SideId = scene.Sides[i], CharacterName = "" });
                 var ship = new Ship(Id(i), hull, Origin + right * ((i - (scene.Sides.Length - 1) * .5f) * spacing), SimVec.Zero, facing)
-                { StateM = scene.Keys | (scene.Afterburner ? ShipControlState.AfterburnerButton : 0), Controls = new ControlData(0, 0, 0, scene.Thrust * 2f - 1f) };
+                { StateM = (changed ? scene.KeysAfter : scene.Keys) | (scene.Afterburner ? ShipControlState.AfterburnerButton : 0), Controls = new ControlData(0, 0, 0, (changed ? scene.ThrustAfter!.Value : scene.Thrust) * 2f - 1f) };
                 ships.Add(ship);
             }
             reach = radius * scene.Distance * MathF.Max(1f, scene.Sides.Length * .55f);
@@ -175,6 +202,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
             looking = new SimVec(-.75f, 0, -.65f).Normalize();
             reach = 26f;
         }
+        looking = V3(Vector3.Transform(V(looking), Matrix.CreateRotationY(MathHelper.ToRadians(scene.Around))));
         var eye = V(target) - V(looking) * reach + Vector3.Up * reach * .28f;
         var forward = Vector3.Normalize(V(target) - eye);
         var camera = Get<FreeCam>("_freeCam");
@@ -185,14 +213,16 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
     }
 
     private static Vector3 V(SimVec v) => new(v.X, v.Y, v.Z);
+    private static SimVec V3(Vector3 v) => new(v.X, v.Y, v.Z);
 
     public override void Draw(GameTime gameTime)
     {
         if (!_started || ++_frames < 8 || _watch.Elapsed.TotalSeconds - _sceneAt < SettleSeconds) return;
         var scene = scenes[_scene];
+        if (scene.ThrustAfter is not null && Strip(scene)) return;
         var glows = Get<List<EngineGlowView>>("_drawNozzleGlows");
         Console.WriteLine($"[ng4] {scene.Name}: glows={glows.Count} half={string.Join('/', glows.Select(g => g.HalfExtent.ToString("0.0")).Distinct())}");
-        Save(scene.Name);
+        if (scene.ThrustAfter is null) Save(scene.Name, Pixels());
         var session = Get<ConnectionSession>("_session");
         lock (session.Gate)
         {
@@ -203,11 +233,37 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
         if (++_scene == scenes.Length) { _scene--; Console.WriteLine("NG4_PROOF_DONE"); game.Exit(); }
     }
 
-    private void Save(string name)
+    /// <summary>Record one frame of a strip; false once it is complete and saved.</summary>
+    private bool Strip(Scene scene)
+    {
+        double now = Get<double>("_nowSeconds");             // the clock the ramp runs on
+        if (_changedAt < 0) _strip.Clear();
+        var emitters = (System.Collections.IDictionary)typeof(Game1).GetField("_nozzleGlowEmitters", Hidden)!.GetValue(game)!;
+        float value = emitters[Id(0)] is { } emitter ? ((EngineGlowLevel)emitter.GetType().GetProperty("Level")!.GetValue(emitter)!).Value : 0f;
+        _strip.Add((_changedAt < 0 ? 0 : (int)Math.Round((now - _changedAt) * 1000), value, Pixels()));
+        if (_changedAt < 0) _changedAt = now;
+        if (now - _changedAt < .65) return true;
+        _changedAt = -1;
+        foreach (var (ms, level, pixels) in _strip)
+        {
+            Console.WriteLine($"[ng4] {scene.Name}: {ms} ms value={level:0.000}");
+            Save($"{scene.Name}-{ms:000}", pixels);
+        }
+        return false;
+    }
+
+    private Color[] Pixels()
+    {
+        var gd = game.GraphicsDevice;
+        var pixels = new Color[gd.PresentationParameters.BackBufferWidth * gd.PresentationParameters.BackBufferHeight];
+        gd.GetBackBufferData(pixels);
+        return pixels;
+    }
+
+    private void Save(string name, Color[] pixels)
     {
         var gd = game.GraphicsDevice;
         int width = gd.PresentationParameters.BackBufferWidth, height = gd.PresentationParameters.BackBufferHeight;
-        var pixels = new Color[width * height]; gd.GetBackBufferData(pixels);
         for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
         using var texture = new Texture2D(gd, width, height); texture.SetData(pixels);
         using var file = File.Create(Path.Combine(output, name + ".png"));

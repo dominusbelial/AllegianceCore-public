@@ -611,7 +611,7 @@ public sealed partial class Game1
         if (!_proofSlowDone && dist < 320f)
         {
             _proofSlowDone = true;
-            ProofTap(Keys.OemMinus, acrossGoals: true);       // ThrottleDown (−20%)
+            ProofTap(Keys.OemMinus, acrossGoals: true);       // ThrottleDown (−10%)
             Console.WriteLine($"[tproof] M3 landing: easing throttle at {dist:F0}m");
         }
         // If the dock latch hasn't caught us inside the radius, brake to a crawl and keep the nose on.
