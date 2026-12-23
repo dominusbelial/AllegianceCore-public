@@ -4,6 +4,31 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NG4B — engine glow at native size (2026-12-23)
+
+One Fast sweep: **18,399 cases; 18,390 passed / 2 failed / 7 not executed, 667.0 s, FAIL** (Fast infrastructure
+checks PASS; calibrated limit 11.580 s, P744 factor 1.158). SDK 10.0.405, shared machine. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as NG4 | Ledgered golden mismatch |
+
+Seven Fast executions exceeded the limit: SC2 nanite civ 25 (19.33 s) and civ 3 (12.45 s), P814b turret carrier
+(18.98 s), P999 civ 5 (18.74 s), P796 civ 35 (17.49 s) and civ 25 (12.05 s), and
+`PrivatePathGuardTests.NoTrackedFileContainsAnAbsoluteHomePath` (16.98 s).
+
+## NG4B merge gate (2026-12-23)
+
+One Fast sweep on the merged tree: 18,585 cases, 2 failed, 698.5 s. `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live`
+and `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange`, both ledgered; each class passed 3 of 3 alone.
+
+## BB1 merge gate (2026-12-23)
+
+One Fast sweep on `346b00557`: 18,564 cases, 3 failed, 702.7 s. `CommandedDroneBuildKeyLiveTests.Live_client_commands_builder_drone_to_build_creating_real_station`,
+`NpcDodgeLiveTests.Traveling_npc_does_not_dodge_an_enemy_side_ship_on_its_path` and
+`AsteroidCombatLiveTests.Same_side_friendly_missile_damages_the_asteroid_no_friendly_fire_gate` each passed 3 of 3 alone; all are
+ledgered live-timing families.
+
 ## NG2B merge gate, second sweep (2026-12-23)
 
 `P990BroadcastLaneTelemetryTests.Lane_record_and_stamp_paths_allocate_nothing_after_warmup` measured 3,032 allocated bytes

@@ -1,3 +1,5 @@
+using Allegiance.Core.Sim;
+
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>Client presentation rules shared by both HUD styles.</summary>
@@ -35,4 +37,13 @@ public static class ShipEffectRules
     /// only the boost override depends on the part (thinggeo.cpp:442-455).</summary>
     public static float NozzleGlow(bool mounted, bool button, float throttle)
         => mounted && button ? 1f : Math.Clamp(0.5f * (throttle + 1f), 0f, 1f);
+
+    /// <summary>NG4B — whether the movement buttons drive the ship forward, for
+    /// <c>visuals.engine.glowFromThrust</c>. Forward only: the glows sit on the main engines, which push the
+    /// ship forward, while strafe and reverse are separate, weaker thrust (native's side and back
+    /// multipliers, Igc/shipIGC.cpp:3010-3018). Forward and back held together cancel, as in native
+    /// (shipIGC.cpp:2973). Any forward press is full engine thrust whatever the throttle
+    /// (shipIGC.cpp:2965-2982), so the glow is full too.</summary>
+    public static bool ThrustsForward(int stateM)
+        => (stateM & (ShipControlState.ForwardButton | ShipControlState.BackwardButton)) == ShipControlState.ForwardButton;
 }

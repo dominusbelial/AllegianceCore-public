@@ -16,7 +16,8 @@ using Srv = Allegiance.Server.Server;
 
 // NG4 — engine glows in the real Game1 flight window (loopback logon, then the server is frozen and the
 // client's ships and missile are set through its normal message path).
-// Usage: ng4-glow-proof <output-directory> [scene,scene,...] | ng4-glow-proof perf
+// Usage: ng4-glow-proof <output-directory> [scene,scene,...] | ng4-glow-proof perf | ng4-glow-proof sizes
+if (args is ["sizes"]) { Sizes.Print(); return; }
 if (args is ["perf"]) { using var perf = new PerfGame(); perf.Run(); return; }
 string output = Path.GetFullPath(args.Length > 0 ? args[0] : ".scratch/ng4");
 var all = Scene.All();
@@ -48,7 +49,7 @@ try { game.Run(); } finally { stop.Cancel(); ticker.Join(); }
 
 /// <summary>One picture. Ships stand side by side, one per side id, all with the same thrust.</summary>
 sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool Afterburner = false, bool Tint = false,
-    string Sky = "", float Heading = 180f, float Distance = 4.2f, short Missile = 0)
+    string Sky = "", float Heading = 180f, float Distance = 4.2f, short Missile = 0, int Keys = 0, bool GlowFromThrust = false)
 {
     public static Scene[] All()
     {
@@ -66,6 +67,19 @@ sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool
             foreach (var (label, thrust) in new[] { ("25", .25f), ("60", .6f), ("100", 1f) })
                 list.Add(new($"sides-{sky}-{label}", "fig30", [0, 1, 2, 3, 4, 5], thrust, Tint: true, Sky: sky, Heading: sky == "hd" ? 225f : 270f));
         }
+        // NG4B — glow size on small, medium and capital hulls, the idle frames the glow is measured against,
+        // and the thrust-forward key at zero throttle.
+        short[] six = [0, 1, 2, 3, 4, 5];
+        foreach (string sky in new[] { "dark", "hd" })
+            list.Add(new($"sides-{sky}-0", "fig30", six, 0, Tint: true, Sky: sky == "hd" ? "hd" : "", Heading: sky == "hd" ? 225f : 180f));
+        foreach (bool on in new[] { false, true })
+            foreach (bool tint in new[] { false, true })
+                list.Add(new($"keys-{(on ? "on" : "off")}-{(tint ? "tint" : "parity")}", "fig30", [0, 1], 0, Tint: tint,
+                    Keys: ShipControlState.ForwardButton, GlowFromThrust: on));
+        foreach (var (label, thrust, burner) in new[] { ("0", 0f, false), ("25", .25f, false), ("60", .6f, false), ("100", 1f, false), ("ab", 1f, true) })
+            foreach (var (hull, model) in new[] { ("twin", "fig30"), ("four", "bom05b"), ("eight", "cap503") })
+                foreach (bool tint in new[] { false, true })
+                    list.Add(new($"size-{hull}-{label}-{(tint ? "tint" : "parity")}", model, [1], thrust, burner, tint));
         // Afterburner last: its smoke outlives the picture.
         foreach (var (label, thrust, burner) in new[] { ("25", .25f, false), ("60", .6f, false), ("100", 1f, false), ("ab", 1f, true) })
             foreach (bool tint in new[] { false, true })
@@ -126,6 +140,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
             world.Apply(new ExportCluster { Cluster = cluster with { PosterName = "globe10", PlanetName = "" } });
         var visuals = Get<VisualOptions>("_visuals");
         visuals.SetToggle("engine.factionTint", scene.Tint);      // unknown to older builds, which ignore it
+        visuals.SetToggle("engine.glowFromThrust", scene.GlowFromThrust);
         float seconds = (float)(_watch.Elapsed.TotalSeconds - _sceneAt);
         float heading = scene.Heading * MathF.PI / 180f;
         var looking = new SimVec(MathF.Sin(heading), 0, MathF.Cos(heading));
@@ -145,7 +160,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
                 if (!world.Ships.TryGetValue(Id(i), out var known) || known.HullId != hull.HullId || known.SideId != scene.Sides[i])
                     world.Apply(new ExportShip { ShipId = Id(i), HullId = hull.HullId, SideId = scene.Sides[i], CharacterName = "" });
                 var ship = new Ship(Id(i), hull, Origin + right * ((i - (scene.Sides.Length - 1) * .5f) * spacing), SimVec.Zero, facing)
-                { StateM = scene.Afterburner ? ShipControlState.AfterburnerButton : 0, Controls = new ControlData(0, 0, 0, scene.Thrust * 2f - 1f) };
+                { StateM = scene.Keys | (scene.Afterburner ? ShipControlState.AfterburnerButton : 0), Controls = new ControlData(0, 0, 0, scene.Thrust * 2f - 1f) };
                 ships.Add(ship);
             }
             reach = radius * scene.Distance * MathF.Max(1f, scene.Sides.Length * .55f);

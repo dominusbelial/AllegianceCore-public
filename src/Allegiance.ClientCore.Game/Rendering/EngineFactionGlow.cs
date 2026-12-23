@@ -3,7 +3,7 @@ using Microsoft.Xna.Framework;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
-/// <summary>NG4 — the optional side-coloured engine glow (<c>visuals.engine.factionTint</c>, default off;
+/// <summary>NG4 — the side-coloured engine glow (<c>visuals.engine.factionTint</c>, default on since 2026-12-22;
 /// native's ramp is the same for every side, <c>effect/thinggeo.cpp:440-460</c>). It replaces one parity
 /// glow with two layers at the same nozzle: a wide halo in the ship's side colour, and a smaller core
 /// that keeps the native thrust ramp and heats towards white at full burn. Both follow the native size

@@ -158,6 +158,12 @@ public static class VisualFlags
     /// draws. Ships only; see <see cref="EngineFactionGlow"/>.</summary>
     public const string EngineFactionTintKey = "engine.factionTint";
 
+    /// <summary>NG4B — the thrust-forward key lights the engines at any throttle. Native's glow follows the
+    /// throttle axis only (<c>WinTrek/WinTrek.cpp:8008</c>; the afterburner forces 1,
+    /// <c>effect/thinggeo.cpp:449-451</c>), which is what OFF draws. Reads the movement buttons every viewer
+    /// already receives in the ship's state; see <see cref="ShipEffectRules.ThrustsForward"/>.</summary>
+    public const string EngineGlowFromThrustKey = "engine.glowFromThrust";
+
     /// <summary>FX1 — sparks, smoke and debris thrown out by explosions. Native has no
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
     /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
@@ -276,7 +282,16 @@ public static class VisualFlags
             "Faction engine glow",
             "side-coloured halo around each engine glow",
             VisualFlagKind.Toggle,
+            // Domingo 2026-12-22 approved it from the NG4 captures.
+            DefaultOn: true,
             Hotkey: 'F'),
+        // NG4B — native's glow ignores the thrust keys.
+        new VisualFlag(
+            EngineGlowFromThrustKey,
+            "Glow from thrust keys",
+            "thrust-forward lights the engines at any throttle",
+            VisualFlagKind.Toggle,
+            Hotkey: 'O'),
         // FX1 — native explosions throw nothing outward.
         new VisualFlag(
             ExplosionEjectaKey,

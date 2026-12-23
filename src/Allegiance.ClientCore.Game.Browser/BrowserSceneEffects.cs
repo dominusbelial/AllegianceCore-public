@@ -199,7 +199,7 @@ public sealed class BrowserSceneEffects
         }
         if (drawGlow && radius > 0f)
             NativeScene.AppendShipGlows(Glows, GlowHalos, position, orientation, radius,
-                NativeScene.NozzleGlow(mounted, stateM, throttle), frames, nativeScale,
+                NativeScene.NozzleGlow(mounted, stateM, throttle, Visuals.IsOn(VisualFlags.EngineGlowFromThrustKey)), frames, nativeScale,
                 Visuals.IsOn(VisualFlags.EngineFactionTintKey) ? new Vector3(r, g, b) : null);
         NativeScene.AppendMotionTrail(Motion, ship.ShipId, position, orientation, radius,
             frames, nativeScale, Visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);

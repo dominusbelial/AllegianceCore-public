@@ -34,7 +34,9 @@ browser client's HUD and commander screens at parity with the desktop, and a .NE
 - The motion trail starts at the ship's original trail point. Optional per-engine trails:
   `--visuals trail.perEngine=on`.
 - Every engine nozzle glows, not just one per ship, and missiles glow once their motor lights.
-  Optional side-coloured halos: `--visuals engine.factionTint=on`.
+  Each glow has a halo in the side's colour; for the original look use `--visuals engine.factionTint=off`.
+- Ship engine glows are now the original size, about half as wide as before. Optional:
+  `--visuals engine.glowFromThrust=on` lights the engines from the thrust-forward key too.
 - Alephs look as in the original by default; the newer glimpse, transit swell and bomb pulse effects
   are optional visuals settings.
 - Bots no longer flood sectors with probes, and probe ambient sounds are limited to the nearest ones.

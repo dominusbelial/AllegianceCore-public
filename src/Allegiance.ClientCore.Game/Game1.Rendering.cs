@@ -194,7 +194,7 @@ public sealed partial class Game1
             _nozzleGlowEmitters.Remove(id);
             return;
         }
-        float value = NativeScene.NozzleGlow(hasAfterburner, stateM, throttle);
+        float value = NativeScene.NozzleGlow(hasAfterburner, stateM, throttle, _visuals.IsOn(VisualFlags.EngineGlowFromThrustKey));
         if (value > 0f)
             _nozzleGlowEmitters[id] = new EngineNozzleGlowEmitter(position, orientation, radius, value, new Vector3(side.R, side.G, side.B));
         else

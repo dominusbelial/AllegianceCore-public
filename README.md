@@ -75,8 +75,9 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   the native construction shell, aleph exit wobble, the ripcord spark ramp,
   a motion trail anchored at the model's authored `trail` point (native), and an
   optional one-ribbon-per-engine trail (`trail.perEngine`, default off).
-  Every engine nozzle and missile motor has its own glow (native), with an optional
-  side-coloured halo (`engine.factionTint`, default off).
+  Every engine nozzle and missile motor has its own glow (native), with a
+  side-coloured halo (`engine.factionTint`, default on), and can also light up from the
+  thrust-forward key (`engine.glowFromThrust`, default off).
   Volumetric explosions can also throw out sparks, smoke and burning debris
   (`explosions.ejecta`, default off), and remodelled hulls can show their damage
   (`ships.damageWear`, `stations.damageWear`, default off).

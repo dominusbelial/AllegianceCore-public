@@ -23,8 +23,7 @@ public readonly record struct EngineGlowView(SimVec Position, float HalfExtent, 
 /// native draws <c>m_pimageGlow</c> (f101bmp) as a <c>DrawDecal</c> tinted by
 /// <c>m_colorGlow</c> — additive (DrawDecal default <c>BlendModeAdd</c>). This
 /// renderer reproduces it with the real f101 texture, per-vertex HSB tint and
-/// additive blend, at the same port-normalized nozzle position/size
-/// (<see cref="EngineNozzleGlowRenderer"/> documentation).</para>
+/// additive blend; <see cref="NativeScene.AppendShipGlows"/> sets position and size.</para>
 /// </remarks>
 public sealed class EngineNozzleGlowRenderer : IDisposable
 {
@@ -33,11 +32,11 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
     /// (Game1.Rendering.cs).</summary>
     public const float AftCenterFraction = 0.95f;
 
-    /// <summary>The port's normalization of native's decal scale to the port's
-    /// real-hull world units: the glow's half-extent is
-    /// <c>scaleGlow·radius·GlowSizeFactor</c> — consumed by the game's
-    /// glow-anchor builder (Game1.Rendering.cs).</summary>
-    public const float GlowSizeFactor = 0.45f;
+    /// <summary>NG4B — the model scale of a hull drawn as a stand-in, as a fraction of its radius. Native's
+    /// <c>m_scale = radius / m_radiusMesh</c> (thinggeo.cpp:1187) needs the mesh a stand-in lacks, so this is
+    /// the median of <c>1 / m_radiusMesh</c> over the 196 hulls with engine frames
+    /// (<c>ng4-glow-proof sizes</c>). Hulls with a native mesh never use it.</summary>
+    public const float StandInScale = 0.225f;
 
     private readonly NativeEffectTextures _native;
     private readonly ParticleBillboardBatcher _batcher;

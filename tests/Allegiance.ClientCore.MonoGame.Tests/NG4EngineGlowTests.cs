@@ -58,7 +58,7 @@ public sealed class NG4EngineGlowTests
                 var local = new SimVec(-(i - 1.5f), i * .5f, 3f + i);
                 Assert.True((Position + local * Scale * Tilted() - glows[i].Position).Length() < 1e-3f);
                 Assert.Equal(new Vector3(r, g, b), glows[i].Rgb);
-                Assert.Equal(scale * Radius * EngineNozzleGlowRenderer.GlowSizeFactor, glows[i].HalfExtent);
+                Assert.Equal(scale * Scale, glows[i].HalfExtent);
             }
         }
     }
@@ -72,7 +72,8 @@ public sealed class NG4EngineGlowTests
     public void Stand_in_keeps_the_single_aft_centre_glow()
     {
         var glow = Assert.Single(Ship(.7f, frames: null).Glows);
-        Assert.Equal(NativeScene.GlowView(Position, Tilted(), Radius, .7f, null), glow);
+        Assert.Equal(NativeScene.GlowView(Position + Tilted().GetBackward() * (Radius * EngineNozzleGlowRenderer.AftCenterFraction),
+            .7f, Radius * EngineNozzleGlowRenderer.StandInScale), glow);
     }
 
     [Theory]
@@ -164,7 +165,7 @@ public sealed class NG4EngineGlowTests
     // ── visuals.engine.factionTint ─────────────────────────────────────────
 
     [Fact]
-    public void Tint_is_off_by_default() => Assert.False(new VisualOptions().IsOn(VisualFlags.EngineFactionTintKey));
+    public void Tint_is_on_by_default() => Assert.True(new VisualOptions().IsOn(VisualFlags.EngineFactionTintKey));
 
     [Fact]
     public void Tinted_nozzle_has_a_halo_and_a_core_at_the_parity_position()

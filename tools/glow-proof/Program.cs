@@ -262,7 +262,7 @@ internal sealed class P365Harness : Game
             var (r, g, b, scale) = EngineNozzleGlow.Compute(value);
             var backward = up.Orientation.GetBackward();
             var pos = up.Position + (backward * (_hullRadius * EngineNozzleGlowRenderer.AftCenterFraction));
-            float half = scale * _hullRadius * EngineNozzleGlowRenderer.GlowSizeFactor;
+            float half = scale * _hullRadius * EngineNozzleGlowRenderer.StandInScale;
             _glows.Add(new EngineGlowView(pos, half, new XnVec(r, g, b)));
             ids.Add(ship.Id);
             sr += r * 255f; sg += g * 255f; sb += b * 255f;

@@ -37,6 +37,7 @@ public sealed class NG4EngineGlowBrowserTests
     {
         var world = World(out var own);
         var effects = new BrowserSceneEffects();
+        effects.Visuals.SetToggle(VisualFlags.EngineFactionTintKey, false);
         List<EngineGlowView> Gather(IReadOnlyList<MdlFrame>? frames, bool drawGlow = true)
         {
             effects.BeginFrame(world, own, 1 / 60f, .1);
@@ -45,13 +46,15 @@ public sealed class NG4EngineGlowBrowserTests
         }
         var twin = Gather(Twin);
         Assert.Equal(2, twin.Count);
-        var parity = NativeScene.GlowView(SimVec.Zero, Orientation.Identity, Hull.Length * .5f,
-            NativeScene.NozzleGlow(true, 0, own.Latest!.Controls.Throttle), null);   // the wire rounds the throttle
+        float value = NativeScene.NozzleGlow(true, 0, own.Latest!.Controls.Throttle);   // the wire rounds the throttle
+        var parity = NativeScene.GlowView(SimVec.Zero, value, 2f);
         Assert.All(twin, glow => Assert.Equal((parity.HalfExtent, parity.Rgb), (glow.HalfExtent, glow.Rgb)));
         Assert.True((twin[0].Position - new SimVec(-3.8f, 0, 6.4f)).Length() < 1e-3f);
         Assert.True((twin[1].Position - new SimVec(3.4f, 0, 6.4f)).Length() < 1e-3f);
         Assert.Empty(Gather([Frame("smoke", 0, 0, -3)]));
-        Assert.Equal(parity, Assert.Single(Gather(null)));
+        float radius = Hull.Length * .5f;
+        Assert.Equal(NativeScene.GlowView(new SimVec(0, 0, radius * EngineNozzleGlowRenderer.AftCenterFraction), value,
+            radius * EngineNozzleGlowRenderer.StandInScale), Assert.Single(Gather(null)));
         Assert.Empty(Gather(Twin, drawGlow: false));          // the camera is in this ship's cockpit
         Assert.Empty(effects.GlowHalos);
     }
@@ -70,6 +73,46 @@ public sealed class NG4EngineGlowBrowserTests
         effects.BeginFrame(world, own, 1 / 60f, .2);
         Assert.Empty(effects.GlowHalos);
         Assert.Empty(effects.Glows);
+    }
+
+    /// <summary>NG4B — <c>visuals.engine.glowFromThrust</c> needs no new data: the buttons are in the state
+    /// word of the ship records every viewer already decodes, so owner and viewer draw the same glow.</summary>
+    [Theory]
+    [InlineData(ShipControlState.ForwardButton, false, 0)]
+    [InlineData(ShipControlState.ForwardButton, true, 2)]
+    [InlineData(ShipControlState.BackwardButton, true, 0)]
+    [InlineData(ShipControlState.LeftButton, true, 0)]
+    [InlineData(ShipControlState.AfterburnerButton, false, 2)]
+    [InlineData(ShipControlState.AfterburnerButton, true, 2)]
+    public void Thrust_key_glow_is_the_same_for_the_owner_and_a_viewer(int buttons, bool option, int glows)
+    {
+        var flying = new Ship(2, Hull, SimVec.Zero, SimVec.Zero, Orientation.Identity)
+        { Controls = new ControlData(0, 0, 0, -1f), StateM = buttons };
+
+        // Owner: this ship's own record. Viewer: ship 1, who gets it in the sector broadcast.
+        var ownerWorld = new ClientWorld();
+        ownerWorld.Apply(new SetCluster { SectorId = 1, Ship = ServerShipUpdate.FromModel(2, flying, 100) });
+        var viewerWorld = World(out var viewer);
+        viewerWorld.Apply(HeavyShipsUpdate.Decode(HeavyShipsUpdate.FromShips(100, SimVec.Zero, [flying]).Encode()));
+        foreach (var world in new[] { ownerWorld, viewerWorld })
+        {
+            world.Apply(new ExportShip { ShipId = 2, HullId = Hull.HullId, SideId = 0, CharacterName = "Flyer" });
+            world.Apply(new SideRoster { Sides = [new SideRoster.SideRecord(0, 1, 1, "Alpha", .2f, .4f, .6f)] });
+        }
+
+        (List<EngineGlowView>, List<EngineHaloView>) Draw(ClientWorld world, ShipEntity own)
+        {
+            var effects = new BrowserSceneEffects();
+            effects.Visuals.SetToggle(VisualFlags.EngineGlowFromThrustKey, option);
+            effects.BeginFrame(world, own, 1 / 60f, .1);
+            effects.GatherEngines(world, world.Ships[2], SimVec.Zero, SimVec.Zero, Orientation.Identity, Hull, 1 / 60f, Twin, 2f);
+            return ([.. effects.Glows], [.. effects.GlowHalos]);
+        }
+        var seenByOwner = Draw(ownerWorld, ownerWorld.Ships[2]);
+        var seenByViewer = Draw(viewerWorld, viewer);
+        Assert.Equal(glows, seenByOwner.Item1.Count);
+        Assert.Equal(seenByOwner.Item1, seenByViewer.Item1);
+        Assert.Equal(seenByOwner.Item2, seenByViewer.Item2);
     }
 
     [Fact]

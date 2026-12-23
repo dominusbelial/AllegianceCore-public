@@ -55,29 +55,21 @@ public sealed class P1069EngineExtractionTests
     }
 
     [Fact]
-    public void Glow_decal_anchor_tint_and_size_are_bit_identical_to_the_desktop_draw_block()
+    public void Stand_in_glow_sits_at_the_aft_centre_with_the_native_tint()
     {
         var orientation = new Orientation(); orientation.Set(new SimVec(.3f, -.2f, -.9f));
-        for (int i = 0; i <= 1000; i++)
+        for (int i = 1; i <= 1000; i++)
         {
             float value = i / 1000f;
             foreach (float radius in new[] { 0.5f, 12f, 90f })
             {
                 var position = new SimVec(i, -i, i * .5f);
-                // Game1.Rendering.cs glow block before P1069 (no native frame).
                 var (nr, ng, nb, scale) = EngineNozzleGlow.Compute(value);
-                var backward = orientation.GetBackward();
-                var expectedPos = position + (backward * (radius * EngineNozzleGlowRenderer.AftCenterFraction));
-                float expectedHalf = scale * radius * EngineNozzleGlowRenderer.GlowSizeFactor;
-                var actual = NativeScene.GlowView(position, orientation, radius, value, null);
-                Assert.Equal(new EngineGlowView(expectedPos, expectedHalf, new Vector3(nr, ng, nb)), actual);
-
-                // Authored nozzle frame: position + offset, same tint/size.
-                var offset = new SimVec(1.5f, -2f, 3f);
-                var anchored = NativeScene.GlowView(position, orientation, radius, value, offset);
-                Assert.Equal(position + offset, anchored.Position);
-                Assert.Equal(actual.HalfExtent, anchored.HalfExtent);
-                Assert.Equal(actual.Rgb, anchored.Rgb);
+                var expectedPos = position + (orientation.GetBackward() * (radius * EngineNozzleGlowRenderer.AftCenterFraction));
+                float expectedHalf = scale * (radius * EngineNozzleGlowRenderer.StandInScale);   // NG4B
+                var glows = new List<EngineGlowView>();
+                NativeScene.AppendShipGlows(glows, [], position, orientation, radius, value, null, 1f);
+                Assert.Equal(new EngineGlowView(expectedPos, expectedHalf, new Vector3(nr, ng, nb)), Assert.Single(glows));
             }
         }
     }

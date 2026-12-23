@@ -1648,12 +1648,17 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/NativeScene.cs` does the same for both clients:
   `AppendShipGlows` (none without such a frame; aft centre for stand-ins) and
   `AppendMissileGlows` (full power once the ready time has passed,
-  `Igc/missileigc.cpp:104,363,416`). The *side tint* `visuals.engine.factionTint` (default off,
+  `Igc/missileigc.cpp:104,363,416`). A glow's half-extent is `m_scaleGlow` × the drawn model scale
+  (`thinggeo.cpp:1187,1435`, NG4B). The *side tint* `visuals.engine.factionTint` (default on,
   no native equivalent) adds a halo in the side's colour:
-  `src/Allegiance.ClientCore.Game/Rendering/EngineFactionGlow.cs`. Tests:
+  `src/Allegiance.ClientCore.Game/Rendering/EngineFactionGlow.cs`. *Glow from thrust keys*
+  `visuals.engine.glowFromThrust` (default off, no native equivalent) lights the engines while
+  thrust-forward is held: `src/Allegiance.ClientCore.Game/Rendering/ShipEffectRules.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/NG4EngineGlowTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/NG4BEngineGlowSizeTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4EngineGlowBrowserTests.cs`; captures and
-  timing: `tools/ng4-glow-proof/Program.cs`; report: `ENGINE_GLOW_NG4.md`.
+  timing: `tools/ng4-glow-proof/Program.cs`; reports: `ENGINE_GLOW_NG4.md`,
+  `ENGINE_GLOW_SIZE_NG4B.md`.
 - **Camera axes (BB1)** — `src/Allegiance.ClientCore.Game/Rendering/CameraAxes.cs`: the one way to read the camera's
   right, up and forward from a view matrix. `Matrix.CreateLookAt` keeps them in the COLUMNS; the rows (and the matrix's
   `Right`/`Up`/`Forward` properties) mix them, so quads turned edge-on at 45° and sounds panned to the wrong ear. Used by

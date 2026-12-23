@@ -179,37 +179,44 @@ public static class NativeScene
         => ShipEffectRules.ThrustPower(hasAfterburner, thrusting, previous, dtSec, ThrustPowerOnRate, ThrustPowerOffRate);
 
     /// <summary>P365 — native <c>UpdateGlow</c> input: full while the afterburner
-    /// is engaged, otherwise the ordinary throttle glow (effect/thinggeo.cpp:440-455).</summary>
-    public static float NozzleGlow(bool hasAfterburner, int stateM, float throttle)
-        => ShipEffectRules.NozzleGlow(hasAfterburner, (stateM & ShipControlState.AfterburnerButton) != 0, throttle);
+    /// is engaged, otherwise the ordinary throttle glow (effect/thinggeo.cpp:440-455).
+    /// <paramref name="fromThrust"/> is <c>visuals.engine.glowFromThrust</c>
+    /// (<see cref="ShipEffectRules.ThrustsForward"/>): the higher of native's value and the thrust keys'.</summary>
+    public static float NozzleGlow(bool hasAfterburner, int stateM, float throttle, bool fromThrust = false)
+        => fromThrust && ShipEffectRules.ThrustsForward(stateM) ? 1f
+            : ShipEffectRules.NozzleGlow(hasAfterburner, (stateM & ShipControlState.AfterburnerButton) != 0, throttle);
 
-    /// <summary>P365 — one glow decal: native HSB tint/scale from the live thrust
-    /// value (effect/thinggeo.cpp:440-460), anchored at the authored nozzle when
-    /// the hull mesh is loaded, else at the documented radius-based aft centre.
-    /// Render gate <c>m_scaleGlow &gt; 0</c> is the caller's value&gt;0 check.</summary>
-    public static EngineGlowView GlowView(SimVec position, Orientation orientation, float radius, float value,
-        SimVec? aftWorldOffset)
+    /// <summary>P365/NG4B — one glow decal at <paramref name="anchor"/>: native's colour ramp and size for a
+    /// thrust value (effect/thinggeo.cpp:440-460). The half-extent is native's <c>m_scaleGlow * m_scale</c>
+    /// (thinggeo.cpp:1435; the decal's corners lie that far along each axis, engine/context.cpp:211-224).
+    /// <paramref name="modelScale"/> is the scale the model is drawn at: native has one <c>m_scale</c> for
+    /// mesh, frames and glow (thinggeo.cpp:1073,1187,1485).</summary>
+    public static EngineGlowView GlowView(SimVec anchor, float value, float modelScale)
     {
         var (r, g, b, scale) = EngineNozzleGlow.Compute(value);
-        SimVec anchor = aftWorldOffset is { } offset
-            ? position + offset
-            : position + (orientation.GetBackward() * (radius * EngineNozzleGlowRenderer.AftCenterFraction));
-        return new EngineGlowView(anchor, scale * radius * EngineNozzleGlowRenderer.GlowSizeFactor, new Vector3(r, g, b));
+        return new EngineGlowView(anchor, scale * modelScale, new Vector3(r, g, b));
     }
 
     /// <summary>NG4 — every engine glow of one ship. Native <c>RenderGlow</c> draws one decal at each frame
     /// whose name contains <c>"thrust"</c>, all with the ship's one colour and size, and nothing while that
     /// size is 0 or when the model has no such frame (<c>effect/thinggeo.cpp:1419-1443</c>).
-    /// <paramref name="frames"/> null = the hull draws a stand-in with no native frames: one glow at the
-    /// radius-based aft centre. <paramref name="sideColor"/> is set only by
+    /// <paramref name="nativeScale"/> is the drawn hull's model scale and sets the glow size
+    /// (<see cref="GlowView"/>). <paramref name="frames"/> null = the hull draws a stand-in with no native
+    /// frames: one glow at the radius-based aft centre, sized by
+    /// <see cref="EngineNozzleGlowRenderer.StandInScale"/>. <paramref name="sideColor"/> is set only by
     /// <c>visuals.engine.factionTint</c> (<see cref="EngineFactionGlow"/>).</summary>
     public static void AppendShipGlows(List<EngineGlowView> glows, List<EngineHaloView> halos, SimVec position,
         Orientation orientation, float radius, float value, IReadOnlyList<MdlFrame>? frames, float nativeScale,
         Vector3? sideColor = null)
     {
         if (!(value > 0f)) return;
-        var glow = GlowView(position, orientation, radius, value, null);
-        if (frames is null) { Append(glow); return; }
+        if (frames is null)
+        {
+            Append(GlowView(position + orientation.GetBackward() * (radius * EngineNozzleGlowRenderer.AftCenterFraction),
+                value, radius * EngineNozzleGlowRenderer.StandInScale));
+            return;
+        }
+        var glow = GlowView(position, value, nativeScale);
         for (int i = 0; i < frames.Count; i++)
         {
             var frame = frames[i];
@@ -231,15 +238,14 @@ public static class NativeScene
     /// <c>ThingGeo</c>, and nothing ever turns it off (<c>Igc/missileigc.cpp:104,363,416</c>), so it is at
     /// full thrust or absent. <paramref name="nozzles"/> are the drawn mesh's "thrust" points
     /// (<see cref="NativeMissileRenderer.NozzlesFor"/>) and <paramref name="orientation"/> is the one the
-    /// mesh is drawn with. The size is native's exactly: <c>m_scaleGlow * m_scale</c>
-    /// (<c>thinggeo.cpp:1435</c>), and the client draws missile meshes at scale 1.</summary>
+    /// mesh is drawn with. Sized as a ship's glow (<see cref="GlowView"/>); the client draws missile meshes
+    /// at scale 1.</summary>
     public static void AppendMissileGlows(List<EngineGlowView> glows, SimVec position, Orientation orientation,
         IReadOnlyList<SimVec> nozzles, double ageSeconds, float readyTime)
     {
         if (!(ageSeconds > readyTime)) return;
-        var (r, g, b, scale) = EngineNozzleGlow.Compute(1f);
         for (int i = 0; i < nozzles.Count; i++)
-            glows.Add(new EngineGlowView(position + nozzles[i] * orientation, scale, new Vector3(r, g, b)));
+            glows.Add(GlowView(position + nozzles[i] * orientation, 1f, 1f));
     }
 
     /// <summary>P363 — feed one ship's ribbon anchor/right/colour to the pool, with no

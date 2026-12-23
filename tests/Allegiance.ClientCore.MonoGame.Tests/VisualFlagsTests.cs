@@ -34,9 +34,10 @@ public sealed class VisualFlagsTests
         }
         // P1107 — `compactHud` is the newest row (default ON since 2026-11-28, Modern only).
         // P1154 — `trail.perEngine` is default OFF: native draws one ribbon.
-        // NG4 — `engine.factionTint` is default OFF: native's glow colour is the same for every side.
+        // NG4 — `engine.factionTint` is default ON since 2026-12-22 (native's glow colour is the same for every side).
+        // NG4B — `engine.glowFromThrust` is default OFF: native's glow follows the throttle only.
         // FX1 — `explosions.ejecta` is default OFF: native explosions throw nothing out.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off trail.perEngine=off engine.factionTint=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off compactHud=on", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off compactHud=on", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be
@@ -49,6 +50,7 @@ public sealed class VisualFlagsTests
                         VisualFlags.SimGlareKey, VisualFlags.StarStreaksKey, VisualFlags.HdrPipelineKey,
                         VisualFlags.LoadoutV2Key,     // Loadout V2 approved 2026-11-16
                         VisualFlags.ShipFullDetailKey,     // full ship detail approved 2026-11-20
+                        VisualFlags.EngineFactionTintKey,  // faction tint approved 2026-12-22
                         VisualFlags.CompactHudKey };       // compact Modern HUD approved 2026-11-28
         foreach (var definition in VisualFlags.Definitions)
             if (definition.Kind == VisualFlagKind.Toggle)

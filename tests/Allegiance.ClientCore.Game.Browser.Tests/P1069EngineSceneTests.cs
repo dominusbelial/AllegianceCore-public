@@ -132,10 +132,10 @@ public sealed class P1069EngineSceneTests
         {
             float value = i / 100f;
             var (r, g, b, scale) = EngineNozzleGlow.Compute(value);
-            var glow = NativeScene.GlowView(new SimVec(1, 2, 3), Orientation.Identity, 12, value, null);
+            var glow = NativeScene.GlowView(new SimVec(1, 2, 3), value, 1.7f);
             Assert.Equal(new Vector3(r, g, b), glow.Rgb);
-            Assert.Equal(scale * 12 * EngineNozzleGlowRenderer.GlowSizeFactor, glow.HalfExtent, 6);
-            Assert.Equal(new SimVec(1, 2, 3 + 12 * EngineNozzleGlowRenderer.AftCenterFraction), glow.Position);
+            Assert.Equal(scale * 1.7f, glow.HalfExtent, 6);
+            Assert.Equal(new SimVec(1, 2, 3), glow.Position);
         }
     }
 
