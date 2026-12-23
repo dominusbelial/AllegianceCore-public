@@ -274,6 +274,7 @@ public sealed partial class Game1
                 UpdateSectorLoad();
             else if (_state != ClientState.Flying && _warmWorld is not null)
                 ResetSectorWarmup(null, 0);
+            UpdateHdUploads();   // after the sector warm-up: both share one frame budget
             if (_hudSkins is not null)
                 UpdateHudSkinInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);
             CommitHudSkinChange();

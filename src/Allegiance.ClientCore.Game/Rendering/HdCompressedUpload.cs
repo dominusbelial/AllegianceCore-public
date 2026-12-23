@@ -13,11 +13,15 @@ public sealed class HdCompressedUpload
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Integer(uint name, out int value);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Bind(uint target, int texture);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Upload(uint target, int level, uint format, int w, int h, int border, int size, IntPtr data);
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void UploadPart(uint target, int level, int x, int y, int w, int h, uint format, int size, IntPtr data);
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Parameter(uint target, uint name, int value);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate IntPtr StringAt(uint name, uint index);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate uint Error();
     private readonly Integer _integer;
     private readonly Bind _bind;
     private readonly Upload _upload;
+    private readonly UploadPart _uploadPart;
+    private readonly Parameter _parameter;
     private readonly Error _error;
     private readonly HashSet<string> _extensions = [];
     // Pinned to the DesktopGL package; fail closed if a future framework changes
@@ -29,6 +33,7 @@ public sealed class HdCompressedUpload
         T Load<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(proc(name));
         _integer = Load<Integer>("glGetIntegerv"); _bind = Load<Bind>("glBindTexture");
         _upload = Load<Upload>("glCompressedTexImage2D"); _error = Load<Error>("glGetError");
+        _uploadPart = Load<UploadPart>("glCompressedTexSubImage2D"); _parameter = Load<Parameter>("glTexParameteri");
         var at = Load<StringAt>("glGetStringi");
         _integer(0x821D, out int count);
         for (uint i = 0; i < count; i++) _extensions.Add(Marshal.PtrToStringAnsi(at(0x1F03, i)) ?? "");
@@ -73,8 +78,7 @@ public sealed class HdCompressedUpload
                 var pinned = GCHandle.Alloc(bytes, GCHandleType.Pinned);
                 try
                 {
-                    uint format = dds.Bc switch { 7 => colorSrgb ? 0x8E8Du : 0x8E8Cu, 5 => 0x8DBD, 4 => 0x8DBB, 3 => colorSrgb ? 0x8C4Fu : 0x83F3u, _ => throw new InvalidDataException("BC format") };
-                    _upload(0x0DE1, i - first, format, Math.Max(1, dds.Width >> i), Math.Max(1, dds.Height >> i), 0, bytes.Length, pinned.AddrOfPinnedObject());
+                    _upload(0x0DE1, i - first, Format(dds.Bc, colorSrgb), Math.Max(1, dds.Width >> i), Math.Max(1, dds.Height >> i), 0, bytes.Length, pinned.AddrOfPinnedObject());
                     if (_error() != 0) throw new InvalidOperationException("GL rejected compressed upload");
                 }
                 finally { pinned.Free(); }
@@ -83,5 +87,69 @@ public sealed class HdCompressedUpload
         }
         catch { texture?.Dispose(); throw; }
         finally { _bind(0x0DE1, previous); }
+    }
+
+    private static uint Format(int bc, bool colorSrgb) => bc switch
+    {
+        7 => colorSrgb ? 0x8E8Du : 0x8E8Cu, 5 => 0x8DBD, 4 => 0x8DBB, 3 => colorSrgb ? 0x8C4Fu : 0x83F3u,
+        _ => throw new InvalidDataException("BC format"),
+    };
+
+    /// <summary>PW1 — textures filled slice by slice (<see cref="HdMapStream"/>). GL samples
+    /// only the finished low mips (GL_TEXTURE_BASE_LEVEL) until a finer level is whole.</summary>
+    public sealed class Streamed(HdCompressedUpload gl, GraphicsDevice gd, IReadOnlyList<HdDds> maps,
+        IReadOnlyList<int> firstLevels, bool colorSrgb) : IHdMapTarget
+    {
+        public Texture2D[] Textures { get; } = new Texture2D[maps.Count];
+
+        public void Allocate(int map)
+        {
+            // MonoGame creates and owns the GL name. Its own storage stays 4x4: the real
+            // levels are defined below in their final format, so a 4096-texel map does not
+            // first allocate a full DXT5 chain. Width/Height of the wrapper are therefore
+            // meaningless, and the callers only bind it.
+            var dds = maps[map];
+            var texture = Textures[map] = new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5);
+            Bound(texture, () =>
+            {
+                int first = firstLevels[map];
+                for (int level = first; level < dds.Levels; level++)
+                    gl._upload(0x0DE1, level - first, Format(dds.Bc, colorSrgb), Math.Max(1, dds.Width >> level),
+                        Math.Max(1, dds.Height >> level), 0, dds.LevelBytes(level), IntPtr.Zero);
+                gl._parameter(0x0DE1, 0x813C, dds.Levels - 1 - first);
+            });
+        }
+
+        public void Upload(in HdSlice slice, byte[] data)
+        {
+            var s = slice;
+            var pinned = GCHandle.Alloc(data, GCHandleType.Pinned);
+            try
+            {
+                Bound(Textures[s.Map], () => gl._uploadPart(0x0DE1, s.Level - firstLevels[s.Map], 0, s.Y, s.Width, s.Height,
+                    Format(maps[s.Map].Bc, colorSrgb), s.Bytes, pinned.AddrOfPinnedObject()));
+            }
+            finally { pinned.Free(); }
+        }
+
+        public void SetFinestLevel(int map, int level)
+            => Bound(Textures[map], () => gl._parameter(0x0DE1, 0x813C, level - firstLevels[map]));
+
+        private void Bound(Texture2D texture, Action action)
+        {
+            int id = (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle"));
+            gl._integer(0x8069, out int previous);
+            try
+            {
+                // An error left by an earlier pass is not this map's fault.
+                for (int i = 0; i < 8 && gl._error() != 0; i++) { }
+                gl._bind(0x0DE1, id);
+                action();
+                if (gl._error() != 0) throw new InvalidOperationException("GL rejected streamed upload");
+            }
+            finally { gl._bind(0x0DE1, previous); }
+        }
+
+        public void Dispose() { foreach (var texture in Textures) texture?.Dispose(); }
     }
 }

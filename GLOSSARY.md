@@ -3475,6 +3475,17 @@ list in **reverse**.
   destination glimpse no longer prepares a sky it would draw fully transparent.
   Report `docs/reports/P862_REPORT.md`. *Native intent:* the cluster-entry model
   load (`WinTrek`/`Igc` cluster change) — the port does the same work earlier.
+- **HD map streaming and pre-warm (PW1)** — the client never uploads a whole compressed HD
+  set in one frame. A draw that needs maps queues a job in
+  `src/Allegiance.ClientCore.Game/Rendering/HdMaterialRenderer.Streaming.cs`; block-row slices
+  (`src/Allegiance.ClientCore.Game/Rendering/HdUploadScheduler.cs`,
+  `src/Allegiance.ClientCore.Game/Rendering/HdMapStream.cs`) run under the sector warm-up's frame
+  budget (2 ms flying, 12 ms otherwise), and GL samples the finished low mips meanwhile. At
+  match start `src/Allegiance.ClientCore.Game/Rendering/HdPrewarm.cs` lists the hulls and
+  stations each civilization can reach in the tech tree and fits them into three quarters of the
+  512 MiB budget. `src/Allegiance.ClientCore.Game/Game1.HdPrewarm.cs` drives both; replays and
+  offscreen captures keep whole uploads. Log: `[hd] prewarm`, `[hd] uploads`. Report
+  `HD_PREWARM_PW1.md`.
 - **Sky draw state and lifetime (P1098)** — each painter owns its device-local
   effect in `src/Allegiance.ClientCore.Game/Rendering/SkyEffect.cs`; planets,
   moons and distant objects reuse the quad in `src/Allegiance.ClientCore.Game/Rendering/SkyBillboard.cs`.

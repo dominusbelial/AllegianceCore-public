@@ -9,7 +9,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <summary>Reusable native-object PBR boundary: lazy validation, mipmapped maps,
 /// bounded LRU residency and the existing sector lighting. All GPU work occurs
 /// on the drawing thread. Stations/missiles/etc. can use this same material path.</summary>
-public sealed class HdMaterialRenderer : IDisposable
+public sealed partial class HdMaterialRenderer : IDisposable
 {
     public const long DefaultBudgetBytes = 512L * 1024 * 1024;
     private readonly GraphicsDevice _gd;
@@ -31,9 +31,12 @@ public sealed class HdMaterialRenderer : IDisposable
     private bool _shaderAttempted;
     private sealed record Resident(Texture2D[] Maps, long Bytes, int Quality)
     {
+        public int Quality { get; set; } = Quality;
         public long LastUse { get; set; }
         public double LastUseSeconds { get; set; }
         public double LastDetailSeconds { get; set; }
+        /// <summary>PW1 — set only for streamed sets.</summary>
+        public StreamHeaders? Headers { get; init; }
     }
     /// <summary>HD-5 — how the pack participates for this renderer: Off (native),
     /// Classic (HD basecolor + native lighting, the new default) or Pbr
@@ -96,7 +99,7 @@ public sealed class HdMaterialRenderer : IDisposable
     public Texture2D? EmissiveTexture(string texture)
     {
         if (Mode == HdDrawMode.Off) return null;
-        var material = _pack.Resolve("", texture, _openNative);
+        var material = Find("", texture);
         return material is null ? null : MapsFor(material, 256, unlit: true)?[0];
     }
 
@@ -120,9 +123,10 @@ public sealed class HdMaterialRenderer : IDisposable
     public int Warm(string? model, string? texture, float projectedPixels = WarmProjectedPixels)
     {
         if (Mode == HdDrawMode.Off || string.IsNullOrEmpty(texture)) return -1;
-        var material = _pack.Resolve(model ?? "", texture, _openNative);
-        if (material is null) return -1;
+        var material = Find(model ?? "", texture, projectedPixels);
+        if (material is null) return Streaming && !_pack.TryGetResolved(model ?? "", texture, out _) ? 1 : -1;
         bool unlit = Mode != HdDrawMode.Pbr;
+        if (Streams(material)) return RequestWarm(material, projectedPixels, unlit) ? 1 : 0;
         string key = material.Key + (unlit ? "|unlit" : "");
         bool resident = _resident.ContainsKey(key);
         if (MapsFor(material, projectedPixels, unlit) is null) return -1;
@@ -145,7 +149,7 @@ public sealed class HdMaterialRenderer : IDisposable
     public Texture2D? ClassicColor(string? texture, float projectedPixels)
     {
         if (texture is null) return null;
-        var material = _pack.Resolve("", texture, _openNative);
+        var material = Find("", texture);
         if (material is null) return null;
         return MapsFor(material, projectedPixels, unlit: true)?[0];
     }
@@ -156,7 +160,7 @@ public sealed class HdMaterialRenderer : IDisposable
     public bool TryDraw(string model, string? texture, Func<VertexBuffer> vertices, IndexBuffer indices,
         int triangles, Matrix world, Matrix view, Matrix projection, float opacity, SectorLighting? lighting, int startIndex = 0, float modelRadius = 1)
     {
-        var material = _pack.Resolve(model, texture, _openNative);
+        var material = Find(model, texture);
         if (material is null) return false;
         if (!_shaderAttempted)
         {
@@ -242,8 +246,8 @@ public sealed class HdMaterialRenderer : IDisposable
         // PBR set); PBR uses sRGB and the full set.
         string key = material.Key + (unlit ? "|unlit" : "");
         string[] names = unlit ? ["basecolor"] : HdPack.MapNames;
-        // Quantized requested resolution, shared by every user of an atlas.
-        int quality = Math.Clamp((int)Math.Ceiling(Math.Log2(Math.Max(64, projectedPixels * 2))), 6, 13);
+        int quality = QualityFor(projectedPixels);
+        if (Streams(material)) return StreamedMapsFor(material, key, quality, unlit);
         if (_resident.TryGetValue(key, out var hit))
         {
             // Promote immediately on approach. Demote only after idle, so a far
@@ -262,21 +266,12 @@ public sealed class HdMaterialRenderer : IDisposable
         {
             // Read only PNG headers before decoding. Include every mip in the
             // budget; do not temporarily allocate the whole pack's textures.
-            if (material.Compressed && !_compressedAttempted)
-            { _compressedAttempted = true; _compressed = HdCompressedUpload.TryCreate(); }
-            if (material.Compressed && _compressed is null) throw new InvalidDataException("compressed textures unsupported");
-            string MapPath(string name)
-            {
-                string fallback = Path.Combine(material.Directory, name + ".fallback.dds");
-                return material.Compressed && (name is "basecolor" or "emission") && (_forceBc3 || !_compressed!.Bptc) && File.Exists(fallback)
-                    ? fallback : material.MapPath(name);
-            }
-            var headers = material.Compressed ? names.Select(name => HdDds.Read(MapPath(name), name)).ToArray() : [];
-            if (material.Compressed && !_compressed!.Bptc && headers.Any(h => h.Bc == 7))
-                throw new InvalidDataException("BC7 unavailable; install the BC3 release zip");
+            if (material.Compressed && !CompressedAvailable()) throw new InvalidDataException("compressed textures unsupported");
+            string MapPath(string name) => this.MapPath(material, name);
+            var headers = material.Compressed ? ReadHeaders(material, names) : [];
             // Map resolution ratios are fixed by the builder. Select each map's
             // mip independently against the same screen footprint.
-            var first = headers.Select(h => HdDds.SelectFirstMip(h.Width, h.Height, MathF.Pow(2, quality) / 2)).ToArray();
+            var first = headers.Select(h => FirstMip(h, quality)).ToArray();
             var sizes = material.Compressed ? headers.Select((h, i) => h.BytesFrom(first[i])).ToArray() :
                 names.Select(name => PngBytes(MapPath(name))).ToArray();
             long bytes = sizes.Sum();
@@ -325,6 +320,35 @@ public sealed class HdMaterialRenderer : IDisposable
             Console.WriteLine($"[hd] '{key}' maps unavailable ({e.Message}); using native material");
             return null;
         }
+    }
+
+    /// <summary>Quantized requested resolution, shared by every user of an atlas.</summary>
+    private static int QualityFor(float projectedPixels)
+        => Math.Clamp((int)Math.Ceiling(Math.Log2(Math.Max(64, projectedPixels * 2))), 6, MaxQuality);
+    private const int MaxQuality = 13;
+    private static int FirstMip(HdDds map, int quality) => HdDds.SelectFirstMip(map.Width, map.Height, MathF.Pow(2, quality) / 2);
+
+    private bool CompressedAvailable()
+    {
+        if (!_compressedAttempted) { _compressedAttempted = true; _compressed = HdCompressedUpload.TryCreate(); }
+        return _compressed is not null;
+    }
+
+    /// <summary>File access only: also called off the drawing thread, once
+    /// <see cref="CompressedAvailable"/> has succeeded on it.</summary>
+    private HdDds[] ReadHeaders(HdPack.Material material, string[] names)
+    {
+        var headers = names.Select(name => HdDds.Read(MapPath(material, name), name)).ToArray();
+        if (!_compressed!.Bptc && headers.Any(h => h.Bc == 7))
+            throw new InvalidDataException("BC7 unavailable; install the BC3 release zip");
+        return headers;
+    }
+
+    private string MapPath(HdPack.Material material, string name)
+    {
+        string fallback = Path.Combine(material.Directory, name + ".fallback.dds");
+        return material.Compressed && (name is "basecolor" or "emission") && (_forceBc3 || !_compressed!.Bptc) && File.Exists(fallback)
+            ? fallback : material.MapPath(name);
     }
 
     public static long MipBytes(int width, int height)
@@ -392,11 +416,13 @@ public sealed class HdMaterialRenderer : IDisposable
 
     public void ResetResidency()
     {
+        ResetStreaming();
         foreach (var resident in _resident.Values) foreach (var map in resident.Maps) map.Dispose();
         _resident.Clear(); _deferredUntil.Clear(); ResidentBytes = 0; _clock = 0;
     }
     public void Dispose()
     {
+        if (Uploads.Sets > 0) LogTotals();
         ResetResidency();
         if (_ownsShaders) _shaders.Dispose();
     }

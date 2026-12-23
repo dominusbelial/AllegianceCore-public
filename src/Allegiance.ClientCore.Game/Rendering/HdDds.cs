@@ -10,6 +10,8 @@ public sealed record HdDds(int Width, int Height, int Levels, int Bc)
     public int LevelBytes(int level) => checked(((Math.Max(1, Width >> level) + 3) / 4) *
         ((Math.Max(1, Height >> level) + 3) / 4) * BlockBytes);
     public long BytesFrom(int first) => Enumerable.Range(first, Levels - first).Sum(i => (long)LevelBytes(i));
+    /// <summary>File position of a level: the 148-byte header, then every finer level.</summary>
+    public long LevelOffset(int level) => 148 + BytesFrom(0) - BytesFrom(level);
     public static HdDds Read(string path, string map)
     {
         using var stream = File.OpenRead(path);

@@ -84,14 +84,33 @@ public sealed class HdPack
         }
     }
 
+    /// <summary>True when <see cref="Resolve"/> has an answer that needs no file access:
+    /// already verified, or not in the pack at all.</summary>
+    public bool TryGetResolved(string model, string? texture, out Material? material)
+    {
+        material = null;
+        if (texture is null || !_entries.ContainsKey(_schema >= 2 ? texture : model)) return true;
+        lock (_resolved) return _resolved.TryGetValue(ResolvedKey(model, texture), out material);
+    }
+
+    /// <summary>Use the native material from now on (the check itself failed unexpectedly).</summary>
+    public void Reject(string model, string texture)
+    {
+        lock (_resolved) _resolved[ResolvedKey(model, texture)] = null;
+    }
+
+    private (string, string) ResolvedKey(string model, string texture)
+        => (_schema >= 2 ? "" : model.ToLowerInvariant(), texture.ToLowerInvariant());
+
     /// <summary>Verify the native atlas; legacy model entries also verify geometry,
     /// texture overrides and review status. A stale, rejected, incomplete or missing
-    /// entry returns null. Reads use the platform's native asset source.</summary>
+    /// entry returns null. Reads use the platform's native asset source. Safe from any thread
+    /// when <paramref name="openNative"/> is.</summary>
     public Material? Resolve(string model, string? texture, Func<string, Stream> openNative)
     {
-        if (texture is null || !_entries.TryGetValue(_schema >= 2 ? texture : model, out var entry)) return null;
-        var key = (_schema >= 2 ? "" : model.ToLowerInvariant(), texture.ToLowerInvariant());
-        if (_resolved.TryGetValue(key, out var cached)) return cached;
+        if (texture is null) return null;
+        if (TryGetResolved(model, texture, out var cached)) return cached;
+        var entry = _entries[_schema >= 2 ? texture : model];
         Material? material = null;
         try
         {
@@ -109,7 +128,7 @@ public sealed class HdPack
         {
             _log($"'{model}' ignored ({e.Message}); using native material");
         }
-        _resolved[key] = material;
+        lock (_resolved) _resolved[ResolvedKey(model, texture)] = material;
         return material;
 
         void Verify(string stem, string expected)

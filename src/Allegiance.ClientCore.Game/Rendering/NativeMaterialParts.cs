@@ -30,12 +30,19 @@ public sealed class NativeMaterialParts : IDisposable
     {
         Dictionary<string, string>? names = null;
         var revision = new AssetContentRevision(assets);
+        var gate = new object();   // PW1: the HD pack also verifies native files off the draw thread
         return path =>
         {
-            if (revision.Changed()) names = null;
-            if (assets.Exists(path)) return assets.OpenRead(path);
-            names ??= assets.Enumerate(".").ToDictionary(p => p, p => p, StringComparer.OrdinalIgnoreCase);
-            return assets.OpenRead(names.GetValueOrDefault(path, path));
+            lock (gate)
+            {
+                if (revision.Changed()) names = null;
+                if (!assets.Exists(path))
+                {
+                    names ??= assets.Enumerate(".").ToDictionary(p => p, p => p, StringComparer.OrdinalIgnoreCase);
+                    path = names.GetValueOrDefault(path, path);
+                }
+            }
+            return assets.OpenRead(path);
         };
     }
     private readonly VertexPositionNormalTexture[] _vertices;

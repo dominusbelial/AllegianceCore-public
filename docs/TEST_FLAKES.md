@@ -36,6 +36,21 @@ crashed, so 119 cases had no result. SDK 10.0.405; another session was loading t
 The other cases the crash skipped were run by class or method and all passed. Four Fast executions exceeded the
 limit: P999 civ 5 (27.38 s), P750 (13.97 s), P777 (13.38 s), P1000 civ 3 (13.33 s).
 
+## PW1 — HD map pre-warm and streamed uploads (2026-12-22)
+
+One Fast sweep: **18,158 cases; 18,147 passed / 4 failed / 7 not executed, 726.2 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 13.347 s, P744 factor 1.335). Client rendering change; the only
+Core file touched is `HdPack.cs`.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | failed the same way on the unmodified base | Ledgered golden mismatch |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Expected 1 receipt, got 2 | block of 10: 5 failures here, 0 on base; then alternating 12 + 12: 0 here, 0 on base | Ledgered mining-receipt flake; fails in bursts |
+| `SideEliminationLiveTests.Debug_mode_elimination_still_declares_winner_with_zero_players` | "lethal hit must destroy the debug station" (16 s) | block of 10: 1 failure here, 0 on base; then alternating 12 + 12: 0 here, 1 on base | Ledgered flake |
+
+Eleven Fast executions exceeded the limit (13.78–26.06 s) while a second solution build ran on the host. All
+pass alone in 1–6 s.
+
 ## FX1 — explosion ejecta (2026-12-22)
 
 One Fast sweep: **18,102 cases; 18,090 passed / 5 failed / 7 not executed, 623.3 s, FAIL** (Fast

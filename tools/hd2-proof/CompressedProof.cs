@@ -71,6 +71,7 @@ sealed class CompressedProof : Game
         if (hd.ResidentBytes != nearBytes) throw new Exception("approach did not promote detail");
         using var tiny = new HdMaterialRenderer(GraphicsDevice, NativeMaterialParts.NativeReader(assets), new HdPack(_pack), budgetBytes: 1, shaders: shaders);
         if (!off.SequenceEqual(Render(tiny, 5, true)) || tiny.ResidentBytes != 0) throw new Exception("budget fallback differs");
+        CheckStreaming(assets, shaders, Render, off, on, nearBytes, distantBytes);
         if (_synthetic)
         {
             // A standalone BC3 release has primary .dds names and no optional
@@ -83,11 +84,101 @@ sealed class CompressedProof : Game
             using var standalone = new HdMaterialRenderer(GraphicsDevice, NativeMaterialParts.NativeReader(assets), new HdPack(_pack), shaders: shaders, forceBc3: true);
             if (off.SequenceEqual(Render(standalone, 5, true)) || standalone.ResidentMaterials != 1)
                 throw new Exception("standalone BC3 archive failed");
+            MeasureStreaming(assets, shaders, Render);
         }
         Console.WriteLine($"HD4_COMPRESSED_PASS near={nearBytes} distant={distantBytes}; BC7/BC5/BC4, BC3, mips, promotion, toggle, budget/native parity");
         Exit();
     }
-    private void Fixture()
+    // PW1 - the same maps, uploaded slice by slice, must end in the same picture.
+    private void CheckStreaming(IAssetSource assets, ShaderAssetCache shaders,
+        Func<HdMaterialRenderer, float, bool, Color[]> render, Color[] native, Color[] whole, long nearBytes, long distantBytes)
+    {
+        double clock = 100;
+        HdMaterialRenderer New(long budget = HdMaterialRenderer.DefaultBudgetBytes) => new(GraphicsDevice,
+            NativeMaterialParts.NativeReader(assets), new HdPack(_pack), budget, shaders, () => clock) { Streaming = true };
+        void Until(HdMaterialRenderer hd, Func<bool> done, Action? each = null)
+        {
+            for (int i = 0; !done(); i++)
+            {
+                if (i == 5000) throw new Exception("streaming never finished");
+                hd.PumpUploads(0); each?.Invoke();   // one slice per frame: visits every intermediate state
+                Thread.Sleep(1);
+            }
+        }
+        using (var hd = New())
+        {
+            if (!render(hd, 5, true).SequenceEqual(native)) throw new Exception("first streamed frame is not the native material");
+            int partial = 0;
+            Until(hd, () => hd.Uploads.Sets == 1, () =>
+            {
+                var frame = render(hd, 5, true);
+                if (hd.ResidentMaterials == 0) { if (!frame.SequenceEqual(native)) throw new Exception("undrawable maps were drawn"); return; }
+                if (frame.SequenceEqual(native)) throw new Exception("a published set fell back to native");
+                partial++;
+            });
+            if (partial < 2) throw new Exception("low mips were never drawn");
+            if (!render(hd, 5, true).SequenceEqual(whole)) throw new Exception("streamed picture differs from the whole upload");
+            if (hd.ResidentBytes != nearBytes) throw new Exception("streamed residency differs");
+            render(hd, 100, true); clock += 3; render(hd, 100, true);
+            Until(hd, () => hd.Uploads.Sets == 2);
+            if (hd.ResidentBytes != distantBytes) throw new Exception("idle detail was not given back");
+            render(hd, 5, true);
+            Until(hd, () => hd.Uploads.Sets == 3, () =>
+            { if (render(hd, 5, true).SequenceEqual(native)) throw new Exception("promotion dropped the maps on screen"); });
+            if (!render(hd, 5, true).SequenceEqual(whole) || hd.ResidentBytes != nearBytes) throw new Exception("streamed promotion differs");
+        }
+        using (var hd = New())
+        {
+            hd.Mode = HdDrawMode.Pbr;
+            hd.BeginPrewarm(() => [("wc_icfig", "fig02bmp")]);
+            Until(hd, () => hd.Uploads.Sets == 1);
+            long prewarmed = hd.ResidentBytes;
+            if (prewarmed < nearBytes || !render(hd, 5, true).SequenceEqual(whole)) throw new Exception("first draw after the prewarm is not at full detail");
+            render(hd, 100, true); clock += 3; render(hd, 100, true);
+            for (int i = 0; i < 50; i++) hd.PumpUploads(2);
+            if (hd.Uploads.Sets != 1 || hd.ResidentBytes != prewarmed) throw new Exception("a prewarmed set was uploaded again");
+            // Abandoning half a set must release its reservation.
+            hd.ResetResidency();
+            render(hd, 5, true);
+            Until(hd, () => hd.ResidentBytes > 0);
+            hd.ResetResidency();
+            if (hd.ResidentBytes != 0 || hd.ResidentMaterials != 0) throw new Exception("cancelled upload leaked its reservation");
+            render(hd, 5, true);
+            Until(hd, () => hd.Uploads.Sets == 2);
+            if (!render(hd, 5, true).SequenceEqual(whole)) throw new Exception("upload after a reset differs");
+        }
+        using (var hd = New(budget: 1))
+        {
+            render(hd, 5, true);
+            for (int i = 0; i < 50; i++) { hd.PumpUploads(2); Thread.Sleep(1); }
+            if (!render(hd, 5, true).SequenceEqual(native) || hd.ResidentBytes != 0) throw new Exception("streamed budget fallback differs");
+        }
+        Console.WriteLine("PW1_STREAMING_PASS native first frame, low mips, identical final picture, demotion, promotion, prewarm, cancel, budget");
+    }
+
+    // A capital-size PBR set (4096 basecolor, half-size other maps): whole against sliced.
+    private void MeasureStreaming(IAssetSource assets, ShaderAssetCache shaders, Func<HdMaterialRenderer, float, bool, Color[]> render)
+    {
+        Fixture(4096);
+        foreach (var (label, budget) in new[] { ("whole", 0d), ("2 ms", 2d), ("12 ms", 12d) })
+        {
+            using var hd = new HdMaterialRenderer(GraphicsDevice, NativeMaterialParts.NativeReader(assets), new HdPack(_pack), shaders: shaders)
+                { Streaming = budget > 0 };
+            long start = System.Diagnostics.Stopwatch.GetTimestamp();
+            render(hd, .4f, true);
+            if (budget == 0) { Console.WriteLine($"PW1_MEASURE {label}: draw with upload {System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:F1} ms"); continue; }
+            int frames = 0;
+            for (; hd.Uploads.Sets == 0; frames++)
+            {
+                if (frames == 5000) throw new Exception("measured upload never finished");
+                if (hd.ResidentBytes == 0) render(hd, .4f, true);   // asks again once the native file is verified
+                hd.PumpUploads(budget); Thread.Sleep(1);
+            }
+            Console.WriteLine($"PW1_MEASURE {label}: worst frame {hd.Uploads.WorstFrameMs:F1} ms over {frames} frames, {hd.ResidentBytes / 1048576d:F2} MiB");
+        }
+    }
+
+    private void Fixture(int size = 1024)
     {
         string dir = Path.Combine(_pack, "textures", "fig02bmp"); Directory.CreateDirectory(dir);
         string hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(Path.Combine(_art, "fig02bmp.mdl"))));
@@ -101,7 +192,8 @@ sealed class CompressedProof : Game
         void Write(string file, int bc)
         {
             using var writer = new BinaryWriter(File.Create(Path.Combine(dir, file)));
-            var h = new uint[36]; h[0] = 124; h[2] = h[3] = 1024; h[6] = 11;
+            int top = size > 1024 && !file.StartsWith("basecolor") ? size / 2 : size;
+            var h = new uint[36]; h[0] = 124; h[2] = h[3] = (uint)top; h[6] = 1 + (uint)Math.Log2(top);
             h[18] = 32; h[19] = 4; h[20] = 0x30315844;
             h[31] = bc switch { 7 => 99u, 5 => 83u, 4 => 80u, _ => 78u }; h[32] = 3; h[34] = 1;
             writer.Write("DDS "u8); foreach (uint value in h) writer.Write(value);
@@ -112,10 +204,10 @@ sealed class CompressedProof : Game
                 3 => [255,255,73,146,36,73,146,36,86,193,86,193,0,0,0,0],
                 5 => [128,128,0,0,0,0,0,0,128,128,0,0,0,0,0,0],
                 _ => [128,128,0,0,0,0,0,0] };
-            for (int size = 1024;; size /= 2)
+            for (int side = top;; side /= 2)
             {
-                for (int i = 0; i < ((size + 3) / 4) * ((size + 3) / 4); i++) writer.Write(block);
-                if (size == 1) break;
+                for (int i = 0; i < ((side + 3) / 4) * ((side + 3) / 4); i++) writer.Write(block);
+                if (side == 1) break;
             }
         }
     }
