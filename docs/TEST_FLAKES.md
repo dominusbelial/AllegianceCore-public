@@ -29,6 +29,14 @@ MA027 (cockpit interior), fourth sweep, 18,918 cases, 769.7 s, tools build 0 fai
 `P493EnemySpottingLiveTests.Probe_spot…`, `NpcWingmanAttackLiveTests.Wingman_engages_nearest…` and
 `AsteroidMinedLiveTests.No_broadcast_fires_once…`. All four were listed before, and their classes passed 3/3 alone.
 
+P1166 (infection meter), fifth sweep, tools build 0 failed, two failures: `P1017BuyFlowLiveTests.Money_change…` and
+`MissileCombatTests.Cross_side…`. Both were listed before and passed 3/3 alone.
+
+MA043 and P1157 (hit log, crystal core), sixth sweep, 19,006 cases, 967.3 s, tools build 0 failed, seven failures:
+`ShopLauncherMountNumberingLiveTests.ShopBuyOrder…`, `MissileTrackingLiveTests.FiredMissile…`, `AsteroidCombatLiveTests.Lethal_hit…`,
+`DockedStationUpdateLiveTests…no_scanner`, `NpcAutopilotLiveTests.Damaged_npc…`, `NpcPilotTypeGateLiveTests.Non_miner…` and
+`WarpTransitServerTests.ShipInsideWarp…`. All seven classes were listed before, and the tests passed 3/3 alone.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
