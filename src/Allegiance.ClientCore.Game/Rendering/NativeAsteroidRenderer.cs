@@ -233,14 +233,14 @@ public sealed class NativeAsteroidRenderer : IDisposable
     /// native flip+scale+world transform as <see cref="Draw"/> and the same raw-winding
     /// <c>CullCounterClockwiseFace</c>. The caller owns <paramref name="depthEffect"/>.</summary>
     public void DrawDepth(NativeShipRenderer.NativeShipGeometry geo, Matrix world, Matrix view, Matrix projection,
-        float nativeScale, Effect depthEffect, float near, float far)
+        float nativeScale, Effect depthEffect, float near, float far, bool trueDepth = false)
     {
         var gd = _gd;
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = _cullCcw;
         var m = NativeAsteroidResolver.NoseFlip * Matrix.CreateScale(nativeScale) * world;
-        depthEffect.Parameters["WorldView"].SetValue(m * view);
+        depthEffect.Parameters["WorldView"].SetValue(LinearDepth.DepthWorldView(m * view, trueDepth));
         depthEffect.Parameters["WorldViewProj"].SetValue(m * view * projection);
         depthEffect.Parameters["Near"].SetValue(near);
         depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));

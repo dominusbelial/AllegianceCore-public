@@ -77,6 +77,13 @@ matrix are in `tools/p1083-kni-shaders/README.md` and
 - DesktopGL and Android both execute the OpenGL profile through **MojoShader**,
   which is limited to `vs_3_0`/`ps_3_0` — no SM4/5. The `.fx` files declare
   `#define VS_SHADERMODEL vs_3_0` / `PS_SHADERMODEL ps_3_0`.
+- **A matrix read only by one column is misread.** If a shader uses only the z of
+  `mul(pos, WorldView)`, MojoShader keeps one register and MonoGame fills it with the
+  matrix's FIRST column, so the shader gets view x. Upload it through
+  `LinearDepth.DepthWorldView(..., trueDepth: true)` (VX1). `LinearDepth.fx`, `SoftParticle.fx`
+  and `Volumetric.fx` are all affected.
+- **`VPOS` is `gl_FragCoord`.** On the backbuffer it counts rows from the bottom, in a render
+  target from the top. Use `DepthTextureBinding.InvViewport` / `WrapDepthSampler` (VX1).
 - **Effect parameter defaults do not work on GL.** Every parameter must be set
   from code each frame. The renderers do this explicitly:
   - `SoftParticleRenderer` sets `WorldView, WorldViewProj, InvViewportSize,

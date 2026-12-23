@@ -496,7 +496,10 @@ public sealed partial class Game1
                 // when soft particles are inactive/unavailable.
                 if (soft)
                 {
-                    _softContext = _post!.Context(Rendering.LinearDepth.DefaultNear, _flightDepthFar);
+                    // VX1 — the raymarched volumes are occluded by this target alone, so
+                    // on their tier it must hold real view depth.
+                    bool trueDepth = _effectsQuality == EffectsQuality.Volumetric;
+                    _softContext = _post!.Context(Rendering.LinearDepth.DefaultNear, _flightDepthFar) with { TrueDepth = trueDepth };
                     // P862b — the flare occlusion probe reads LAST frame's linear
                     // depth HERE, before this frame's pass re-renders that target:
                     // the same exact test P585 did, one frame late, with no
@@ -511,7 +514,7 @@ public sealed partial class Game1
                     GraphicsDevice.SetRenderTarget(_post!.DepthRT);
                     GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer,
                         Rendering.VfxPostProcessor.DepthClearFar, 1f, 0);
-                    DrawSceneDepth(view, proj, cameraEye, Rendering.LinearDepth.DefaultNear, _flightDepthFar);
+                    DrawSceneDepth(view, proj, cameraEye, Rendering.LinearDepth.DefaultNear, _flightDepthFar, trueDepth);
                     GraphicsDevice.SetRenderTarget(sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : (RenderTarget2D?)null));
                     GraphicsDevice.BlendState = BlendState.Opaque;
                     GraphicsDevice.DepthStencilState = DepthStencilState.Default;
@@ -1919,14 +1922,14 @@ public sealed partial class Game1
     /// depth target with LinearDepth.fx, so the soft-particle smoke can fade at
     /// hull/rock/station intersections. No-op if the depth effect is missing.
     /// </summary>
-    private void DrawSceneDepth(Matrix view, Matrix projection, Vector3 cameraEye, float near, float far)
+    private void DrawSceneDepth(Matrix view, Matrix projection, Vector3 cameraEye, float near, float far, bool trueDepth)
     {
         var depthEffect = _post?.LinearDepthEffect;
         if (depthEffect is null) return;
         foreach (var (model, world, scale) in _drawShipDepth)
-            _shipRenderer.DrawDepth(model, world, view, projection, scale, depthEffect, near, far);
+            _shipRenderer.DrawDepth(model, world, view, projection, scale, depthEffect, near, far, trueDepth);
         foreach (var (geo, world, scale) in _drawNativeShipDepth)   // P566
-            _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far);
+            _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far, trueDepth);
         foreach (var (world, variant, nativeWorld, nativeScale, modelStem) in _drawRookDepth)
         {
             // P567 — the depth pass draws a rock from its native .mdl mesh with the
@@ -1935,9 +1938,9 @@ public sealed partial class Game1
             // pass does, so the soft-particle depth silhouette always matches.
             var nativeGeo = _asteroidsNative ? _nativeAsteroidRenderer.GeometryFor(modelStem) : null;
             if (nativeGeo is not null)
-                _nativeAsteroidRenderer.DrawDepth(nativeGeo, nativeWorld, view, projection, nativeScale, depthEffect, near, far);
+                _nativeAsteroidRenderer.DrawDepth(nativeGeo, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth);
             else
-                _asteroidRenderers[variant].DrawDepth(world, view, projection, depthEffect, near, far);
+                _asteroidRenderers[variant].DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
         }
         foreach (var (world, nativeWorld, nativeScale, modelStem) in _drawStationDepth)
         {
@@ -1946,9 +1949,9 @@ public sealed partial class Game1
             // procedural placeholder as the colour pass does, so the soft-particle
             // depth silhouette always matches what the player sees.
             if (!string.IsNullOrEmpty(modelStem) && _nativeStationRenderer.MeshFor(modelStem) is { } ng)
-                _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far);
+                _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth);
             else
-                _stationRenderer.DrawDepth(world, view, projection, depthEffect, near, far);
+                _stationRenderer.DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
         }
     }
 

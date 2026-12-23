@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## VX1 — volumetric explosion depth (2026-12-22)
+
+One Fast sweep: **18,148 cases; 18,137 passed / 5 failed / 6 not executed, 906.7 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 16.160 s, P744 factor 1.616). SDK 10.0.404, machine under
+other load (about 30 on 16 cores). Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as FX1 | Ledgered golden mismatch |
+| `P1047CompileBoundaryTests.Evaluated_browser_compile_set_and_assembly_exclude_desktop_only_types` | `dotnet msbuild` refused by the `global.json` SDK pin | pass in a copy without `global.json` | Environment, not a flake |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | Failed in the sweep | pass / pass / pass (4 cases each) | Ledgered warp-receipt flake |
+| `P693TeamLimitsLiveTests.Batched_bots_consume_native_balance_refusal_and_choose_an_eligible_side` (combat) | Bot spawn refused (`spawned: 0`) | pass / pass / pass (6 cases each) | New entry; passes alone, seen under load |
+
+Twenty Fast executions exceeded the limit, the longest P999 civ 5 (47.00 s), P814b (45.53 s) and SC2 nanite
+civ 25 (40.84 s).
+
 ## FX1 — explosion ejecta (2026-12-22)
 
 One Fast sweep: **18,102 cases; 18,090 passed / 5 failed / 7 not executed, 623.3 s, FAIL** (Fast

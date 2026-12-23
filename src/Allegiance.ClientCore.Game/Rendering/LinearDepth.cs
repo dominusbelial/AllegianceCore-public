@@ -115,4 +115,27 @@ public static class LinearDepth
 
     /// <summary>Decode an RGBA <see cref="Color"/> back to the packed [0,1] float.</summary>
     public static float Decode(Color c) => Decode(c.R, c.G, c.B, c.A);
+
+    /// <summary>
+    /// VX1 — the matrix to upload as <c>WorldView</c> to an effect whose vertex shader reads
+    /// only the view-space z of it (LinearDepth, SoftParticle and Volumetric all do).
+    ///
+    /// <para>MojoShader packs the one register such a shader uses to the front of the
+    /// matrix's slot, while MonoGame uploads the matrix from its first column, so the shader
+    /// reads view-space X where the .fx says Z: the "linear depth" target held sideways
+    /// position. (P834b met the same packing in a pixel shader.) Copying the z column over the
+    /// x column gives the shader z under either packing, so recompiling the .fx is safe.</para>
+    ///
+    /// <para><paramref name="trueDepth"/> false uploads the matrix as is. The Native and
+    /// Enhanced tiers still do that: correcting them changes how their smoke looks.</para>
+    /// </summary>
+    public static Matrix DepthWorldView(Matrix worldView, bool trueDepth)
+    {
+        if (!trueDepth) return worldView;
+        worldView.M11 = worldView.M13;
+        worldView.M21 = worldView.M23;
+        worldView.M31 = worldView.M33;
+        worldView.M41 = worldView.M43;
+        return worldView;
+    }
 }

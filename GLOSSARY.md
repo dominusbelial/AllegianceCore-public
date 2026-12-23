@@ -3540,7 +3540,13 @@ list in **reverse**.
   matrix (`-(M13,M23,M33)`); the clamp's cosine is `dot(rayDir, ViewForward)`
   (P834b: never `-rayDir.z`, which only holds for a camera looking down world
   −Z, and never a matrix read from the pixel shader — that corrupts the PS
-  constant block, see the P834 report §9). Key:
+  constant block, see the P834 report §9). **Occlusion (VX1)** — the hull hides a
+  volume only through that clamp: `VolumetricGeometry.QuadDepthScale` pulls the quad in
+  front of the sphere so neither the hardware depth test nor the depth fade can cut it.
+  **True view depth** — `LinearDepth.DepthWorldView` works around MojoShader's register
+  packing, which made the "linear depth" target hold sideways position; Volumetric tier
+  only, Native and Enhanced still upload the raw matrix. Proof:
+  `tools/fx1-ejecta-proof/Program.cs` (`occlude`); report `VOLUMETRIC_DEPTH_VX1.md`. Key:
   `src/Allegiance.ClientCore/State/VolumetricQuality.cs`,
   `State/VolumetricExplosionSampler.cs`, `State/VolumetricGeometry.cs`,
   `src/Allegiance.ClientCore.Game/Rendering/VolumetricRenderer.cs`,

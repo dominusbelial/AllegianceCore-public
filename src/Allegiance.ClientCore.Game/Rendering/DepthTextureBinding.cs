@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
@@ -128,5 +129,30 @@ public static class DepthTextureBinding
             }
         }
 #endif
+    }
+
+    /// <summary>
+    /// VX1 — whether a shader reading the depth target at its own pixel (VPOS) must mirror the
+    /// row. VPOS compiles to <c>gl_FragCoord</c>, which counts rows from the bottom.
+    /// MonoGame stores render targets top row first, so inside one the two agree; on the
+    /// backbuffer they are mirrored, and a hull at the top of the screen hid the volume at
+    /// the bottom.
+    /// </summary>
+    public static bool RowsMirrored(GraphicsDevice gd) => gd.GetRenderTargets().Length == 0;
+
+    /// <summary>VX1 — pixel-to-texture scale for a VPOS depth fetch. When
+    /// <paramref name="mirrored"/>, y is negated and the wrapping sampler from
+    /// <see cref="WrapDepthSampler"/> turns <c>-v</c> into <c>1 - v</c>.</summary>
+    public static Vector2 InvViewport(int width, int height, bool mirrored)
+        => new(1f / width, (mirrored ? -1f : 1f) / height);
+
+    /// <summary>VX1 — let a mirrored fetch wrap: point-wrap on the slots holding
+    /// <paramref name="depth"/>. Call after <c>Apply</c>, which binds the clamp the .fx
+    /// declares; <see cref="UnbindDepth"/> restores the slot.</summary>
+    public static void WrapDepthSampler(GraphicsDevice gd, Texture depth)
+    {
+        for (int i = 0; i < MaxTextureSlots; i++)
+            if (ReferenceEquals(gd.Textures[i], depth))
+                gd.SamplerStates[i] = SamplerState.PointWrap;
     }
 }

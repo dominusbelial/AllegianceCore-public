@@ -135,9 +135,9 @@ public sealed class StationRenderer : IDisposable
     /// transform and state discipline as <see cref="Draw"/>; the caller owns
     /// <paramref name="depthEffect"/>.
     /// </summary>
-    public void DrawDepth(Matrix world, Matrix view, Matrix projection, Effect depthEffect, float near, float far)
+    public void DrawDepth(Matrix world, Matrix view, Matrix projection, Effect depthEffect, float near, float far, bool trueDepth = false)
     {
-        depthEffect.Parameters["WorldView"].SetValue(world * view);
+        depthEffect.Parameters["WorldView"].SetValue(LinearDepth.DepthWorldView(world * view, trueDepth));
         depthEffect.Parameters["WorldViewProj"].SetValue(world * view * projection);
         depthEffect.Parameters["Near"].SetValue(near);
         depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));

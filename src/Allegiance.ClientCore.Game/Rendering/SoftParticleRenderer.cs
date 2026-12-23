@@ -13,7 +13,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// (or the setting is off) it passes <c>null</c> and the smoke falls back to
 /// the near-camera-fade-only path — never rendering nothing.
 /// </summary>
-public readonly record struct SoftParticleContext(Texture2D Depth, float Near, float Far, float SoftnessNormalized)
+public readonly record struct SoftParticleContext(Texture2D Depth, float Near, float Far, float SoftnessNormalized,
+    bool TrueDepth = false)
 {
     public static readonly SoftParticleContext Off = default;
 }
@@ -100,10 +101,11 @@ public sealed class SoftParticleRenderer : IDisposable
         // Eye-relative billboards: world is identity, so WorldView = view,
         // WorldViewProj = view*proj. Same frame the color pass uses.
         var vp = view * projection;
-        var invViewport = new Vector2(1f / gd.Viewport.Width, 1f / gd.Viewport.Height);
+        bool mirrored = ctx.TrueDepth && DepthTextureBinding.RowsMirrored(gd);   // VX1
+        var invViewport = DepthTextureBinding.InvViewport(gd.Viewport.Width, gd.Viewport.Height, mirrored);
         float invRange = LinearDepth.InvRange(ctx.Near, ctx.Far);
 
-        _pWorldView.SetValue(view);
+        _pWorldView.SetValue(LinearDepth.DepthWorldView(view, ctx.TrueDepth));   // VX1 — same units as the target
         _pWorldViewProj.SetValue(vp);
         _pInvViewport.SetValue(invViewport);
         _pNear.SetValue(ctx.Near);
@@ -119,6 +121,7 @@ public sealed class SoftParticleRenderer : IDisposable
         if (technique is null) return false;
         _effect.CurrentTechnique = technique;
         _effect.CurrentTechnique.Passes[0].Apply();
+        if (mirrored) DepthTextureBinding.WrapDepthSampler(gd, ctx.Depth);
 
         gd.BlendState = _premul;   // premultiplied (ONE, INVSRCALPHA)
         gd.RasterizerState = _cullNone;

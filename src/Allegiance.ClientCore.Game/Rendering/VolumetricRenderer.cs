@@ -301,6 +301,14 @@ public sealed class VolumetricRenderer : IDisposable
             _fullBuckets[i].Clear(); _halfBuckets[i].Clear(); _quarterBuckets[i].Clear();
         }
 
+        // VX1 — with a scene-depth target the shader does the occlusion per ray, so the quad
+        // moves in front of the sphere. Without one (Low detail, --soft off, VR, browser) the
+        // hardware test of the centre plane is the only occlusion there is: keep it.
+        float invRange = soft.Far > soft.Near ? 1f / (soft.Far - soft.Near) : 1f / 7899f;
+        float fadeLength = 1f / (VolumetricGeometry.SoftnessInv * invRange);
+        float nearPlane = projection.M43 / projection.M33;
+        var forward = VolumetricGeometry.ViewForward(view.M13, view.M23, view.M33);
+
         for (int i = 0; i < kept.Count; i++)
         {
             var u = kept[i].Unit;
@@ -327,6 +335,8 @@ public sealed class VolumetricRenderer : IDisposable
             // cadence (~0.3-0.5 s for a fighter) instead of swelling across the
             // whole ~3.9 s tail. The shader reads vertex Life as that film clock.
             float shaderLife = u.FilmLife > 0f ? u.FilmLife : u.Life;
+            float pull = soft.Depth is null ? 1f
+                : VolumetricGeometry.QuadDepthScale(center * forward, r, fadeLength, nearPlane);
             for (int c = 0; c < 4; c++)
             {
                 var cn = _quadCorners[c];
@@ -336,7 +346,7 @@ public sealed class VolumetricRenderer : IDisposable
                     center.Z + camRight.Z * cn.X * r + camUp.Z * cn.Y * r);
                 target.Add(new VolumeVertex
                 {
-                    Position = world,
+                    Position = world * pull,
                     Center = new XnaVec(center.X, center.Y, center.Z),
                     Radius = u.PeakRadius,
                     Tint = new XnaVec(u.Tint.X, u.Tint.Y, u.Tint.Z),
@@ -348,10 +358,10 @@ public sealed class VolumetricRenderer : IDisposable
         }
 
         // ---- Set global parameters (view matrices etc. once) ---------------
-        _pWV.SetValue(view);
+        _pWV.SetValue(LinearDepth.DepthWorldView(view, trueDepth: true));
         _pWVP.SetValue(vp);
         _pNear.SetValue(soft.Near > 0 ? soft.Near : 1f);
-        _pInvRange.SetValue(soft.Far > soft.Near ? 1f / (soft.Far - soft.Near) : 1f / 7899f);
+        _pInvRange.SetValue(invRange);
         _pEye.SetValue(XnaVec.Zero);
         // P834b — the volume shader clamps its march with the ray's VIEW-AXIS
         // cosine, and the positions it receives are camera-relative WORLD ones,
@@ -361,22 +371,19 @@ public sealed class VolumetricRenderer : IDisposable
         // that the clamp is orientation-independent through the CPU mirror.
         if (_pViewForward is not null)
         {
-            var viewForward = VolumetricGeometry.ViewForward(view.M13, view.M23, view.M33);
-            _pViewForward.SetValue(new XnaVec(viewForward.X, viewForward.Y, viewForward.Z));
+            _pViewForward.SetValue(new XnaVec(forward.X, forward.Y, forward.Z));
         }
         _pLight.SetValue(XnaVec.Normalize(new XnaVec(0.35f, 0.6f, -0.72f)));
         _pTime.SetValue(time);
         _pBrightness.SetValue(_brightness);
         _pDepth.SetValue(soft.Depth ?? (_farDepth ??= _MakeFarDepth(gd)));
 
-        var fullInv = new Vector2(1f / viewportW, 1f / viewportH);
-
         // ---- Small/far volumes: full-res into the current target ------------
-        RenderBuckets(gd, _fullBuckets, fullInv);
+        RenderBuckets(gd, _fullBuckets, soft.Depth);
 
         // ---- Near/large volumes: half- and quarter-res + additive upsample --
-        RenderScaledPass(gd, _halfBuckets, EnsureHalfRes(gd), "volumetric half-res pass");
-        RenderScaledPass(gd, _quarterBuckets, EnsureQuarterRes(gd), "volumetric quarter-res pass");
+        RenderScaledPass(gd, _halfBuckets, EnsureHalfRes(gd), soft.Depth, "volumetric half-res pass");
+        RenderScaledPass(gd, _quarterBuckets, EnsureQuarterRes(gd), soft.Depth, "volumetric quarter-res pass");
 
         // ---- Restore pinned state (P568) -----------------------------------
         gd.BlendState = BlendState.Opaque;
@@ -393,12 +400,13 @@ public sealed class VolumetricRenderer : IDisposable
             DepthTextureBinding.UnbindDepth(gd, depthRt);
     }
 
-    /// <summary>Draw every bucket's quads with the given inv-viewport (full-,
+    /// <summary>Draw every bucket's quads into the bound target (full-,
     /// half- or quarter-res), one technique per bucket. Blend/raster/depth are
     /// set per bucket exactly as before.</summary>
-    private void RenderBuckets(GraphicsDevice gd, List<VolumeVertex>[] buckets, Vector2 invViewport)
+    private void RenderBuckets(GraphicsDevice gd, List<VolumeVertex>[] buckets, Texture2D? depth)
     {
-        _pInvViewport.SetValue(invViewport);
+        bool mirrored = depth is not null && DepthTextureBinding.RowsMirrored(gd);   // VX1
+        _pInvViewport.SetValue(DepthTextureBinding.InvViewport(gd.Viewport.Width, gd.Viewport.Height, mirrored));
         for (int li = 0; li < VolumeLod.LevelCount; li++)
         {
             var verts = buckets[li];
@@ -415,6 +423,7 @@ public sealed class VolumetricRenderer : IDisposable
             gd.RasterizerState = _cullNone;
             gd.DepthStencilState = _depthRead;
             _effect.CurrentTechnique.Passes[0].Apply();
+            if (mirrored) DepthTextureBinding.WrapDepthSampler(gd, depth!);
 
             var quadVerts = new VolumeVertex[4];
             for (int q = 0; q < quads; q++)
@@ -432,7 +441,7 @@ public sealed class VolumetricRenderer : IDisposable
     /// half- and quarter-res excursions: the ACTUAL previous render targets are
     /// saved and restored (never hardcoded null), the DEBUG guard asserts the
     /// restore is lossless, and the caller's viewport is restored.</summary>
-    private void RenderScaledPass(GraphicsDevice gd, List<VolumeVertex>[] buckets, RenderTarget2D target, string context)
+    private void RenderScaledPass(GraphicsDevice gd, List<VolumeVertex>[] buckets, RenderTarget2D target, Texture2D? depth, string context)
     {
         bool any = false;
         for (int li = 0; li < VolumeLod.LevelCount; li++) if (buckets[li].Count > 0) { any = true; break; }
@@ -452,7 +461,7 @@ public sealed class VolumetricRenderer : IDisposable
         gd.SetRenderTarget(target);
         gd.Viewport = new Viewport(0, 0, target.Width, target.Height);
         gd.Clear(Color.Transparent);
-        RenderBuckets(gd, buckets, new Vector2(1f / target.Width, 1f / target.Height));
+        RenderBuckets(gd, buckets, depth);
         // Retained A/B: ALLEGIANCE_BW_NOFIX=1 reproduces the ORIGINAL bug
         // (restore to null + DiscardContents backbuffer → opaque scene wiped).
         if (noFix) gd.SetRenderTarget(null);

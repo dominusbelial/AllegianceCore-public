@@ -4,6 +4,10 @@
 //       One blast; prints a SHA-256 per frame at 0.1/0.3/0.8/2/4 s, and writes PNGs and a strip to OUT_DIR ("-" = none).
 //   fx1-ejecta-proof perf raymarch|displaced COUNT on|off CSV
 //       COUNT fighter-class blasts; the client's own frame telemetry goes to CSV.
+//   fx1-ejecta-proof occlude raymarch|displaced|native|enhanced rock|station inside|behind TYPE auto|full OUT_DIR [on|off] [DETAIL]
+//       VX1 — one blast against a hull. "inside" puts its centre 0.3 radii behind the surface facing the camera, "behind"
+//       puts all of it past the far side. Prints how many pixels the blast changed on and off the hull at 0.3/0.8/1.5 s.
+//       "full" forces full-resolution volumes; "auto" lets coverage pick (half or quarter for these framings).
 //
 // Run from the repository root with SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null. It uses only
 // types that predate FX1, so the same source also builds against an older tree for comparison.
@@ -17,6 +21,7 @@ using Allegiance.ClientCore.MonoGame.Diagnostics;
 using Allegiance.ClientCore.Replay;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
+using Allegiance.Core;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 using Allegiance.SinglePlayer.Benchmark;
@@ -43,24 +48,31 @@ internal static class Program
 
     private static void Run(string[] args, string work)
     {
-        bool capture = args[0] == "capture";
+        bool capture = args[0] == "capture", occlude = args[0] == "occlude";
+        var tier = args[1] switch
+        {
+            "native" => EffectsQuality.Native, "enhanced" => EffectsQuality.Enhanced, _ => EffectsQuality.Volumetric
+        };
         var technique = args[1] == "displaced" ? VolumetricTechnique.DisplacedSphereB : VolumetricTechnique.RaymarchA;
-        string flag = args[capture ? 4 : 3];
+        string flag = occlude ? args.ElementAtOrDefault(7) ?? "off" : args[capture ? 4 : 3];
+        string? detail = args.ElementAtOrDefault(occlude ? 8 : capture ? 6 : int.MaxValue);
+        if (occlude && args[5] == "full") Environment.SetEnvironmentVariable("ALLEGIANCE_VOL_HALFRESPX", "1000000");
         Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", work);
         Environment.SetEnvironmentVariable("ALLEGIANCE_NOVSYNC", "1");
-        if (!capture) Environment.SetEnvironmentVariable("ALLEGIANCE_CLIENT_PERF_CSV", Path.GetFullPath(args[4]));
+        if (!capture && !occlude) Environment.SetEnvironmentVariable("ALLEGIANCE_CLIENT_PERF_CSV", Path.GetFullPath(args[4]));
         string? artwork = Environment.GetEnvironmentVariable("ALLEGIANCE_ARTWORK_PATH");
-        if (string.IsNullOrEmpty(artwork) || !Directory.Exists(artwork))
+        if (occlude || string.IsNullOrEmpty(artwork) || !Directory.Exists(artwork))
         {
             DesktopProofContent.WriteArtwork(work);
             Environment.SetEnvironmentVariable("ALLEGIANCE_ARTWORK_PATH", artwork = work);
         }
+        if (occlude) WriteRock(Path.Combine(work, "vx1rock.mdl"));
         DesktopProofContent.WriteFonts(work);
         using var game = new Game1(new Game1.LaunchOptions
         {
             Intro = true, WindowWidth = 960, WindowHeight = 540,
-            EffectsRequested = EffectsQuality.Volumetric, VolumetricTech = technique,
-            EffectsDetail = capture && args.Length > 6 ? Enum.Parse<EffectsDetail>(args[6]) : EffectsDetail.Medium,
+            EffectsRequested = tier, VolumetricTech = technique,
+            EffectsDetail = detail is null ? EffectsDetail.Medium : Enum.Parse<EffectsDetail>(detail),
             VisualsOverride = "explosions.ejecta=" + flag,
             Benchmark = BenchmarkCommand.Parse(["--benchmark", "replay:" + WriteReplay(work)]),
             AssetSource = new DirectoryAssetSource(artwork)
@@ -79,10 +91,11 @@ internal static class Program
         var replay = Field<BattleReplay>(game, "_benchReplay");
         var session = Field<ConnectionSession>(game, "_session");
 
-        if (capture) Capture(game, replay, session, args, Frame);
+        if (occlude) Occlude(game, replay, session, args, Frame);
+        else if (capture) Capture(game, replay, session, args, Frame);
         else Perf(game, replay, session, int.Parse(args[2]), Frame);
-        if (Field<EffectsQuality>(game, "_effectsQuality") != EffectsQuality.Volumetric)
-            throw new InvalidOperationException("the Volumetric tier fell back");
+        if (Field<EffectsQuality>(game, "_effectsQuality") != tier)
+            throw new InvalidOperationException($"the {tier} tier fell back");
         Console.WriteLine($"FX1_PASS {string.Join(' ', args.Take(5).Where(a => !a.Contains('/')))}");
     }
 
@@ -143,6 +156,143 @@ internal static class Program
             sheet.SetData(strip);
             using var jpeg = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}-{args[4]}-strip.jpg"));
             sheet.SaveAsJpeg(jpeg, total, sh);
+        }
+    }
+
+    private static float[] _rockPositions = [];
+    private static int[] _rockIndices = [];
+
+    /// <summary>A lumpy unit sphere with the native clockwise-front winding, so no artwork is needed.</summary>
+    private static void WriteRock(string path)
+    {
+        const int rings = 24, sides = 48;
+        var pos = new List<float>(); var uv = new List<float>(); var nrm = new List<float>(); var idx = new List<ushort>();
+        for (int i = 0; i <= rings; i++)
+            for (int j = 0; j <= sides; j++)
+            {
+                float a = MathF.PI * i / rings, b = MathF.Tau * j / sides;
+                var n = new Vector3(MathF.Sin(a) * MathF.Cos(b), MathF.Cos(a), MathF.Sin(a) * MathF.Sin(b));
+                var p = n * (0.95f + 0.05f * MathF.Sin(n.X * 7f) * MathF.Sin(n.Y * 6f + 1f) * MathF.Sin(n.Z * 8f));
+                pos.AddRange([p.X, p.Y, p.Z]); nrm.AddRange([n.X, n.Y, n.Z]); uv.AddRange([(float)j / sides, (float)i / rings]);
+                if (i == rings || j == sides) continue;
+                int q = i * (sides + 1) + j, d = q + sides + 1;
+                idx.AddRange([(ushort)q, (ushort)d, (ushort)(q + 1), (ushort)(q + 1), (ushort)d, (ushort)(d + 1)]);
+            }
+        (_rockPositions, _rockIndices) = ([.. pos], [.. idx.Select(i => (int)i)]);
+        File.WriteAllBytes(path, Allegiance.Tools.MdlToGlb.MdlWriter.Write(new Allegiance.Tools.MdlToGlb.GlbExportModel
+        {
+            Name = "vx1rock", Meshes = [new("rock", "vx1rockbmp", [.. pos], [.. uv], [.. nrm], [.. idx])],
+            TextureStems = ["vx1rockbmp"], LodPixelRadii = [], Mounts = [], Lights = [], Collision = null
+        }));
+        var brown = new byte[32 * 32 * 4];
+        for (int i = 0; i < brown.Length; i += 4) (brown[i], brown[i + 1], brown[i + 2], brown[i + 3]) = (92, 74, 58, 255);
+        File.WriteAllBytes(path.Replace(".mdl", "bmp.mdl"), MdlTextureWriter.Write("vx1rockbmp", 32, 32, brown));
+    }
+
+    /// <summary>The drawn hull's triangles, relative to the camera eye.</summary>
+    private static Vector3[] HullTriangles(Game1 game, bool station)
+    {
+        float[] pos; int[] idx; Matrix world;
+        if (station)
+        {
+            var mesh = Allegiance.ClientCore.MonoGame.Rendering.StationMeshFactory.Generate();
+            (pos, idx) = (mesh.Positions, mesh.Indices);
+            world = Field<List<(Matrix, Matrix, float, string?)>>(game, "_drawStationDepth").Single().Item1;
+        }
+        else
+        {
+            (pos, idx) = (_rockPositions, _rockIndices);
+            var rock = Field<List<(Matrix, int, Matrix, float, string)>>(game, "_drawRookDepth").Single();
+            world = Matrix.CreateRotationY(MathF.PI) * Matrix.CreateScale(rock.Item4) * rock.Item3;
+        }
+        return [.. idx.Select(i => Vector3.Transform(new Vector3(pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]), world))];
+    }
+
+    /// <summary>Distance from the eye to the nearest triangle along a ray, or infinity.</summary>
+    private static float Hit(Vector3[] tris, Vector3 dir)
+    {
+        float best = float.PositiveInfinity;
+        for (int i = 0; i < tris.Length; i += 3)
+        {
+            Vector3 e1 = tris[i + 1] - tris[i], e2 = tris[i + 2] - tris[i], p = Vector3.Cross(dir, e2);
+            float det = Vector3.Dot(e1, p);
+            if (MathF.Abs(det) < 1e-9f) continue;
+            float u = Vector3.Dot(-tris[i], p) / det;
+            if (u < 0f || u > 1f) continue;
+            var q = Vector3.Cross(-tris[i], e1);
+            float v = Vector3.Dot(dir, q) / det, t = Vector3.Dot(e2, q) / det;
+            if (v >= 0f && u + v <= 1f && t > 0f && t < best) best = t;
+        }
+        return best;
+    }
+
+    /// <summary>VX1 — a blast against a rock or station placed down and left of the player's ship.</summary>
+    private static void Occlude(Game1 game, BattleReplay replay, ConnectionSession session, string[] args, Action frame)
+    {
+        int type = int.Parse(args[4]);
+        float r = ExplosionPresets.For(type).RadiusExplosion;
+        bool station = args[2] == "station", behind = args[3] == "behind";
+        // Big enough that a blast wholly behind the hull cannot show round its edge.
+        float hull = station ? Allegiance.ClientCore.MonoGame.Rendering.StationRenderer.DefaultFallbackRadius : r * 4f;
+        float distance = hull + r * 9f;
+        var cam = Camera(game);
+        var toHull = Vector3.Normalize(cam.Forward - cam.Up * 0.12f - cam.Right * 0.40f);
+        var centre = cam.Eye + toHull * distance;
+        float[] at = [centre.X, centre.Y, centre.Z];
+        session.World.Apply(station
+            ? new ExportStation
+            {
+                Station = new DataStationIGC(at, [0f, 1f, 0f], [0f, 0f, 1f], [0f, 0f, 0f, 1f],
+                    ClusterId: 1, SideId: 0, StationId: 4, StationTypeId: 1, BpHull: 240, BpShield: 240, Name: "Garrison")
+            }
+            : new ExportAsteroid
+            {
+                Asteroid = new DataAsteroidIGC(10f, at, [0f, 1f, 0f], [0f, 0f, -1f], [0f, 0f, 0f], 0f, 0f, 0, 40, 100f,
+                    (short)hull, "vx1rock", "", "", 1, "a5000", 255)
+            });
+        for (int i = 0; i < 4; i++) frame();
+
+        var gd = game.GraphicsDevice;
+        int w = gd.PresentationParameters.BackBufferWidth, h = gd.PresentationParameters.BackBufferHeight;
+        Color[] Grab() { var px = new Color[w * h]; gd.GetBackBufferData(px); return px; }
+        // Where the hull really is, ray-cast on the CPU from the mesh and matrix the game drew it with. The game's own
+        // depth target is under test, so it is not used here. One ray per 4 x 4 pixels.
+        var tris = HullTriangles(game, station);
+        var (view, proj, _) = Field<(Matrix, Matrix, Vector3)>(game, "_frameCamera");
+        float surface = Hit(tris, toHull);
+        var onHull = new bool[w * h];
+        Parallel.For(0, h / 4, y4 =>
+        {
+            for (int x4 = 0; x4 < w / 4; x4++)
+            {
+                float nx = (x4 * 4 + 2f) / w * 2f - 1f, ny = 1f - (y4 * 4 + 2f) / h * 2f;
+                bool hit = Hit(tris, Vector3.Normalize(cam.Forward + cam.Right * (nx / proj.M11) + cam.Up * (ny / proj.M22))) < 1e9f;
+                for (int k = 0; hit && k < 16; k++) onHull[(y4 * 4 + k / 4) * w + x4 * 4 + k % 4] = true;
+            }
+        });
+        float blastAt = behind ? distance + hull * 1.1f + r * 1.6f : surface + r * 0.3f;
+        Console.WriteLine($"VX1_SCENE r={r:0} hull={hull:0} surface={surface:0.0} blast={blastAt:0.0} hullPixels={onHull.Count(p => p)}");
+        var clean = Grab();
+        Blast(session, replay, type, cam.Eye + toHull * blastAt, Vector3.Zero);
+        int start = replay.Frame;
+        Directory.CreateDirectory(args[6]);
+        foreach (float age in new[] { 0.3f, 0.8f, 1.5f })
+        {
+            while (replay.Frame - start < (int)MathF.Round(age * 60f)) frame();
+            var pixels = Grab();
+            int hullChanged = 0, offChanged = 0;
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i].R + pixels[i].G + pixels[i].B - clean[i].R - clean[i].G - clean[i].B > 45)
+                    if (onHull[i]) hullChanged++; else offChanged++;
+            string res = Info("_volumetricRenderer").GetValue(game) is Allegiance.ClientCore.MonoGame.Rendering.VolumetricRenderer v
+                ? $"{v.LastFullResVolumes}/{v.LastHalfResVolumes}/{v.LastQuarterResVolumes}" : "-";
+            Console.WriteLine($"VX1_FRAME age={age:0.0} onHull={hullChanged} offHull={offChanged} full/half/quarter={res} "
+                + $"sha256={Convert.ToHexStringLower(SHA256.HashData(MemoryMarshal.AsBytes(pixels.AsSpan())))}");
+            for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
+            using var image = new Texture2D(gd, w, h);
+            image.SetData(pixels);
+            using var file = File.Create(Path.Combine(args[6], $"{string.Join('-', args.Skip(1).Take(5))}-{age:0.0}s.png"));
+            image.SaveAsPng(file, w, h);
         }
     }
 

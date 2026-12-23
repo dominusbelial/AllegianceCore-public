@@ -47,6 +47,28 @@ public static class VolumetricGeometry
     }
 
     /// <summary>
+    /// VX1 — how far towards the eye to pull a volume's camera-facing quad, as a scale on its
+    /// camera-relative corners. Scaling about the eye keeps every corner on the same pixel
+    /// and every view ray unchanged; only the quad's depth moves.
+    ///
+    /// <para>Laid through the centre, the quad lost every pixel whose hull was nearer than the
+    /// CENTRE, twice over: to the hardware depth test and to the shader's
+    /// <see cref="DepthFade"/>, both of which use the quad's depth. In front of the sphere by
+    /// <paramref name="fadeLength"/> (view units over which the fade runs) neither can touch a
+    /// pixel whose hull is behind the sphere's near surface, and
+    /// <see cref="ClampVisibleRange"/> alone decides what the hull hides.</para>
+    /// </summary>
+    /// <param name="centreDepth">View-axis depth of the volume's centre.</param>
+    /// <param name="nearPlane">The projection's near plane; the quad stays just beyond it, so a
+    /// camera inside the volume still draws it.</param>
+    public static float QuadDepthScale(float centreDepth, float radius, float fadeLength, float nearPlane)
+    {
+        float nearest = nearPlane * 1.01f;
+        if (centreDepth <= nearest) return 1f;   // already at or behind the near plane
+        return MathF.Max(centreDepth - radius - fadeLength, nearest) / centreDepth;
+    }
+
+    /// <summary>
     /// P834 — clamp a raymarch interval to the <b>visible</b> depth range: never
     /// before the near plane, never past the opaque scene (both distances
     /// measured along the view ray). The <c>Volumetric.fx</c> pixel shaders do

@@ -210,7 +210,7 @@ public sealed class ShipRenderer
     /// <paramref name="depthEffect"/>.
     /// </summary>
     public void DrawDepth(Model model, Matrix world, Matrix view, Matrix projection, float worldScale,
-        Effect depthEffect, float near, float far)
+        Effect depthEffect, float near, float far, bool trueDepth = false)
     {
         var localScale = Matrix.CreateScale(worldScale);
         var gd = _device;
@@ -220,7 +220,7 @@ public sealed class ShipRenderer
         foreach (var mesh in model.Meshes)
         {
             var m = mesh.ParentBone.Transform * NoseAlignmentCorrection * localScale * world;
-            depthEffect.Parameters["WorldView"].SetValue(m * view);
+            depthEffect.Parameters["WorldView"].SetValue(LinearDepth.DepthWorldView(m * view, trueDepth));
             depthEffect.Parameters["WorldViewProj"].SetValue(m * view * projection);
             depthEffect.Parameters["Near"].SetValue(near);
             depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));

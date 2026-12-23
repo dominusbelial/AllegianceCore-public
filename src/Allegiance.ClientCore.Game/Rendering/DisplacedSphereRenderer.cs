@@ -101,10 +101,11 @@ public sealed class DisplacedSphereRenderer : IDisposable
         _pTime.SetValue(time);
 
         // Technique is a single pass — set blend/depth/raster ONCE for the loop.
+        // The pass itself is applied per volume, below.
         gd.BlendState = BlendState.Opaque;      // opaque: no alpha sorting
         gd.RasterizerState = _cullNone;         // P568 — Cull None
         gd.DepthStencilState = DepthStencilState.Default;  // depth read + WRITE
-        _effect.Techniques["DisplacedSphere"].Passes[0].Apply();
+        var pass = _effect.Techniques["DisplacedSphere"].Passes[0];
 
         for (int i = 0; i < kept.Count; i++)
         {
@@ -144,6 +145,11 @@ public sealed class DisplacedSphereRenderer : IDisposable
             // clipped → full coverage), then rises past 1 by end of life.
             float filmFrac = fullLife > 0f ? Math.Clamp(u.FilmLife / fullLife, 0f, 1f) : 0f;
             _pClip.SetValue(ErodeClip(tn, filmFrac));
+
+            // VX1 — MonoGame uploads parameters in Apply, not in SetValue. One Apply
+            // before the loop drew every volume of every blast with the parameters the
+            // previous frame ended on: all at the last blast's last sub-volume.
+            pass.Apply();
 
             gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, verts, 0, verts.Length,
                 idx, 0, idx.Length / 3);
