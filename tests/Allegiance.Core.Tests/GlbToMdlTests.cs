@@ -420,6 +420,75 @@ public class GlbToMdlTests
         Assert.Empty(bay.LaunchSlots);
     }
 
+    // -- P1181a: edits made in the GLB win over the sidecar ---------------------
+
+    /// <summary>A model exported with a gun, an engine and two lights, then edited like the crystal hull was.</summary>
+    private static GlbExportModel ExportThenEdit(Func<GlbExportModel, GlbExportModel> edit)
+    {
+        var original = SidecarModel() with
+        {
+            Mounts =
+            [
+                new MountPoint { NodeName = "HP_Weapon_0", Kind = "Weapon", Index = 0, NativeName = "lwepemt",
+                    Sources = ["cvh", "mdl"], Position = [0.5f, -0.25f, 2f], Forward = [0f, 0f, -1f] },
+                new MountPoint { NodeName = "HP_MainEngine_0", Kind = "MainEngine", Index = 0, NativeName = "trail",
+                    Sources = ["mdl"], Position = [0f, 0f, -1.75f], Forward = [0f, 0f, -1f] },
+            ],
+            SourceMdlFrames =
+            [
+                new MdlFrameRecord("lwepemt", [0.5f, -0.25f, 2f], [0f, 0f, -1f], [0f, 1f, 0f]),
+                new MdlFrameRecord("trail", [0f, 0f, -1.75f], [0f, 0f, -1f], [1f, 0f, 0f]),
+            ],
+            Lights = [SidecarModel().Lights[0], SidecarModel().Lights[0] with { Name = "Light_1" }],
+            Collision = SidecarModel().Collision! with { Frames = [new SidecarFrame("lwepemt", [0.5f, -0.25f, -2f], [0f, 0f, 1f])] },
+        };
+        var (_, sidecar) = Export(original);
+        var (glb, _) = Export(edit(original));
+        return Reimport(glb, sidecar);
+    }
+
+    [Fact]
+    public void Hardpoints_moved_in_the_glb_reach_both_files_under_their_native_names()
+    {
+        var model = ExportThenEdit(m => m with
+        {
+            Mounts = [m.Mounts[0] with { Position = [1.45f, 0f, 3.19f] }, m.Mounts[1] with { Position = [0f, 0.05f, -3.19f] }],
+        });
+        var (mdlBytes, cvhText) = Convert(model);
+
+        var gun = Assert.Single(CvhReader.Parse(cvhText).Frames);
+        Assert.Equal("lwepemt", gun.Name);
+        Assert.Equal(new Vector3(1.45f, 0f, -3.19f), gun.Position);        // .cvh space: z mirrored
+        Assert.Equal(new Vector3(0f, 0f, 1f), gun.Forward);
+        var frames = MdlFile.Parse(mdlBytes).Frames;
+        Assert.Equal([1.45f, 0f, 3.19f], frames.Single(f => f.Name == "lwepemt").Position);
+        Assert.Equal([0f, 0.05f, -3.19f], frames.Single(f => f.Name == "trail").Position);
+        Assert.Equal([1f, 0f, 0f], frames.Single(f => f.Name == "trail").Up);   // only what was edited changes
+    }
+
+    [Fact]
+    public void Lights_follow_the_glb_and_deleted_ones_stay_deleted()
+    {
+        var model = ExportThenEdit(m => m with { Lights = [m.Lights[1] with { Position = [0f, 2f, 0f] }] });
+
+        var light = Assert.Single(model.Lights);
+        Assert.Equal("Light_1", light.Name);
+        Assert.Equal([0f, 2f, 0f], light.Position);
+        Assert.Equal([1f, 0.5f, 0.25f, 1f], light.Color);                  // colour and timing still come from the sidecar
+        Assert.Equal(2f, light.Period);
+    }
+
+    [Fact]
+    public void Rebuilt_collision_takes_its_radius_from_the_new_mesh_and_keeps_the_native_gun_name()
+    {
+        var model = ExportThenEdit(m => m with { Meshes = NewArtModel().Meshes });
+        Assert.Equal(4.0052886f, CvhReader.Parse(Convert(model).cvh).Radius);   // without the flag: the exported record
+
+        var cvh = CvhReader.Parse(Convert(model with { Collision = null }).cvh);   // what --rebuild-collision does
+        Assert.Equal(3f, cvh.Radius);
+        Assert.Equal("lwepemt", Assert.Single(cvh.Frames).Name);           // and no engine frame, as in native files
+    }
+
     // -- malformed input rejection ----------------------------------------------
 
     [Fact]

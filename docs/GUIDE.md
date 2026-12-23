@@ -656,6 +656,13 @@ and native frames from `HP_<Kind>_<Index>` nodes. Retain material names to
 preserve texture stems. Use `--texture-stem NAME` to rename a texture or
 `--no-texture` for an untextured import.
 
+Hardpoints and lights you move in the editor, and lights you delete, win over
+the sidecar. Collision does not follow by itself: after changing the shape of
+the hull, add `--rebuild-collision`, or the ship keeps the old collision hulls
+and its guns fire from the wrong place. A hull that was reshaped from scratch
+in an editor using counter-clockwise faces (Blender) must also be flipped to
+the game's clockwise order; the importer does not change the winding.
+
 Optimize reads compiled binary MDL, strips material wrappers, folds shared
 textures and groups, combines meshes, and reloads its result through the
 game's MDL loader. It preserves all LOD geometry, lights and frame records

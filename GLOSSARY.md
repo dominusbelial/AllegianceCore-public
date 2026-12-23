@@ -5182,7 +5182,10 @@ list in **reverse**.
   generated hulls via quickhull + the ported `cvh/main.cpp` ellipse/adjacency
   walk), `NativeNameMapper.cs` (HP kinds → native frame names). Render check:
   `tools/p823-render-proof/`. Tests `GlbToMdlTests`. Report
-  `docs/reports/P823_GLB_TO_MDL.md`.
+  `docs/reports/P823_GLB_TO_MDL.md`. Hardpoints and lights moved or deleted in the
+  editor win over the sidecar (`tools/mdl-to-glb/SidecarEdits.cs`, P1181a);
+  `import --rebuild-collision` makes new collision hulls and radius for a
+  reshaped hull.
 - **Texture half of the pipeline (P824)** — native compiled texture units
   (`<stem>.bmp.mdl`: `BinarySurfaceInfo` + top-row-first RGB565 rows,
   *native* `engine/enginep.h:313`, `engine/modeler.cpp:715`,
@@ -5246,6 +5249,8 @@ list in **reverse**.
   `tests/Allegiance.Core.Tests/P1157ExpansionBuilderTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1158CrystalFighterLiveTests.cs`;
   captures: `tools/p1158-crystal-proof/`. Report: `CRYSTAL_CORE_P1157.md`.
+  The playtest hull `cryfig01` (P1181a) is private art, never committed; it goes in
+  with `--overlay --art`. Report: `CRYSTAL_PLAYTEST_HULL_P1181A.md`.
 
 ## 8. Parity matrices (`docs/parity`)
 

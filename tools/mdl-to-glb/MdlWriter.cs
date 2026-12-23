@@ -246,11 +246,14 @@ public static class MdlWriter
                 ? m.NativeName
                 : NativeNameMapper.NativeNameFor(m.Kind, m.Index);
             var fwd = Normalize(m.Forward);
-            float[] up = MathF.Abs(Dot(fwd, [0f, 1f, 0f])) < 0.9f ? [0f, 1f, 0f] : [0f, 0f, 1f];
-            frames.Add(new MdlFrameRecord(name, m.Position, fwd, up));
+            frames.Add(new MdlFrameRecord(name, m.Position, fwd, UpFor(fwd)));
         }
         return frames;
     }
+
+    /// <summary>The fallback up vector described at <see cref="ResolveFrames"/>.</summary>
+    internal static float[] UpFor(float[] forward) =>
+        MathF.Abs(Dot(Normalize(forward), [0f, 1f, 0f])) < 0.9f ? [0f, 1f, 0f] : [0f, 0f, 1f];
 
     internal static float[] Normalize(float[] v)
     {

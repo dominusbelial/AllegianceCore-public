@@ -307,7 +307,7 @@ public static class CvhWriter
         // Frames: one per hardpoint mount, names synthesized from the
         // HP_<Kind>_<Index> nodes (sidecar-named mounts keep their native
         // names), positions/forwards mirrored into .cvh file space.
-        foreach (var m in model.Mounts)
+        foreach (var m in model.Mounts.Where(m => !m.Sources.SequenceEqual(["mdl"])))   // engine frames never were in the .cvh
         {
             var name = NativeNameMapper.IsNativeName(m.NativeName, m.NodeName)
                 ? m.NativeName

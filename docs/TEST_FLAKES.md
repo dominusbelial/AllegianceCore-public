@@ -4,6 +4,18 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1181a — crystal playtest hull, importer fix (2026-12-23)
+
+One Fast sweep, 19,030 cases, 1005.0 s, on a machine shared with other sessions, tools build 0 failed: 6 failed, 15 over the 10 s limit.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | pass 2/3; ledgered, intermittent alone |
+| `P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification` | expected 8096, got null | pass 3/3 |
+| `P813cReconnectGraceTests.Voluntary_logoff_is_immediate_and_reports_quit` | empty collection | pass 3/3 |
+| `ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live` | launcher part missing | pass 3/3 |
+
 ## P1170 — infection gauge (2026-12-23)
 
 One Fast suite on the final code: 18,969 passed, 6 failed, 7 not executed, FAIL. Other worktrees were building and

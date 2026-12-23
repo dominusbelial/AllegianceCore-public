@@ -19,6 +19,7 @@ namespace Allegiance.Tools.MdlToGlb;
 ///   mdl-to-glb optimize &lt;artDir&gt; &lt;stem&gt; --out &lt;dir&gt;
 ///   mdl-to-glb import    &lt;glbDir&gt; &lt;stem&gt; [--out &lt;dir&gt;]      (P823: glb+sidecar → .mdl + .cvh)
 ///                        [--texture-stem &lt;stem&gt;] [--no-texture]   (P824: + &lt;stem&gt;.mdl texture)
+///                        [--rebuild-collision]                          (P1181a: the hull has a new shape)
 ///   mdl-to-glb verifyimport &lt;artDir&gt; &lt;stem&gt; [--out &lt;dir&gt;]   (P823: native → glb → mdl/cvh → compare)
 ///   mdl-to-glb gentexture  &lt;outDir&gt; &lt;stem&gt; [--size 128]     (P824: built-in proof texture, checker + corner markers)
 ///   mdl-to-glb gentesthull &lt;outDir&gt; &lt;stem&gt; [--size 128]     (P824: proof hull + proof texture → glb+sidecar)
@@ -39,7 +40,7 @@ internal static class Program
                   mdl-to-glb roundtrip    <artDir> <stem> [--out <dir>]
                   mdl-to-glb inspect      <artDir> <stem>
                   mdl-to-glb optimize     <artDir> <stem> --out <dir>
-                  mdl-to-glb import       <glbDir> <stem> [--out <dir>] [--texture-stem <stem>] [--no-texture]
+                  mdl-to-glb import       <glbDir> <stem> [--out <dir>] [--texture-stem <stem>] [--no-texture] [--rebuild-collision]
                   mdl-to-glb verifyimport <artDir> <stem> [--out <dir>]
                   mdl-to-glb gentexture   <outDir> <stem> [--size 128]
                   mdl-to-glb gentesthull  <outDir> <stem> [--size 128]
@@ -60,7 +61,8 @@ internal static class Program
             "optimize" => Optimize(artDir, stem, outDir),
             "import" => Import(glbDir(args[1]), stem, outDir,
                 textureStem: GetOption(args, "--texture-stem"),
-                noTexture: HasFlag(args, "--no-texture")),
+                noTexture: HasFlag(args, "--no-texture"),
+                rebuildCollision: HasFlag(args, "--rebuild-collision")),
             "verifyimport" => VerifyImport(artDir, stem, outDir),
             "gentexture" => GenTextureCommand.Run(artDir, stem, ParseIntOption(args, "--size", 128)),
             "gentesthull" => GenTestHullCommand.Run(artDir, stem, ParseIntOption(args, "--size", 128)),
@@ -183,8 +185,12 @@ internal static class Program
     /// carries base-colour images the matching <c>&lt;texstem&gt;.mdl</c>
     /// texture units are written next to them (stem from the material name, or
     /// <c>--texture-stem</c> to override; <c>--no-texture</c> strips the
-    /// texture references instead of failing when an image is missing).</summary>
-    private static int Import(string glbDir, string stem, string outDir, string? textureStem, bool noTexture)
+    /// texture references instead of failing when an image is missing).
+    /// P1181a: the sidecar's collision hulls and radius belong to the shape that was exported. After reshaping the
+    /// mesh, <c>--rebuild-collision</c> makes new ones; the old radius would put every gun off its emitter
+    /// (<c>Igc/hullTypeIGC.cpp:62</c>). A flag, because the two radii differ by over 2% on 245 of 627 native hulls,
+    /// so a mismatch alone proves nothing.</summary>
+    private static int Import(string glbDir, string stem, string outDir, string? textureStem, bool noTexture, bool rebuildCollision)
     {
         var glbPath = Path.Combine(glbDir, stem + ".glb");
         var sidePath = Path.Combine(glbDir, stem + ".glbside.json");
@@ -241,6 +247,7 @@ internal static class Program
                 GlbImporter.ValidateTextureImages(model);
             }
 
+            if (rebuildCollision) model = model with { Collision = null };
             byte[] mdl;
             string cvh;
             (mdl, cvh) = GlbImporter.Convert(model);

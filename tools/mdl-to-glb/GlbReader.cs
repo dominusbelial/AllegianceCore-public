@@ -35,10 +35,12 @@ public static class GlbReader
         // The sidecar is a full SidecarDocument; the reader takes the
         // embedded "collision" record, (P823) the raw mdl FrameData and the
         // full light records (GLB light nodes carry position only — the RGBA
-        // colour and blink timing ride the sidecar, as in P812).
+        // colour and blink timing ride the sidecar, as in P812). Hardpoints and
+        // lights moved in the editor win over the sidecar (SidecarEdits).
         CollisionSidecar? collision = null;
         List<MdlFrameRecord>? mdlFrames = null;
         List<GlbLight>? sidecarLights = null;
+        List<MountPoint>? sidecarMounts = null;
         int oldLevelCount = 0;
         if (sidecar is not null)
         {
@@ -54,10 +56,18 @@ public static class GlbReader
             if (sdoc.RootElement.TryGetProperty("lights", out var li)
                 && li.ValueKind == JsonValueKind.Array)
                 sidecarLights = li.Deserialize<List<GlbLight>>(SidecarJson.Options);
+            if (sdoc.RootElement.TryGetProperty("mounts", out var mt)
+                && mt.ValueKind == JsonValueKind.Array)
+                sidecarMounts = mt.Deserialize<List<MountPoint>>(SidecarJson.Options);
         }
+        var warn = warning ?? Console.Error.WriteLine;
+        if (sidecarMounts is not null)
+            (mounts, collision, mdlFrames) = SidecarEdits.FollowMounts(mounts, sidecarMounts, collision, mdlFrames, warn);
+        if (sidecarLights is not null)
+            sidecarLights = SidecarEdits.FollowLights(lights, sidecarLights, warn);
 
         if (levels.Count == 0 && oldLevelCount > 0)
-            (warning ?? Console.Error.WriteLine)($"warning: model '{RootName(root)}' lost {oldLevelCount} LOD levels: sidecar lists radii but GLB has no level geometry (older export or deleted levels)");
+            warn($"warning: model '{RootName(root)}' lost {oldLevelCount} LOD levels: sidecar lists radii but GLB has no level geometry (older export or deleted levels)");
 
         return new GlbExportModel
         {
