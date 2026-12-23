@@ -369,7 +369,7 @@ public sealed partial class Game1
                 case 4: _upscaling.TargetFrameMs = Math.Clamp(_upscaling.TargetFrameMs + direction, 8, 100); break;
             }
         }
-        var mouse = Mouse.GetState();
+        var mouse = HudMouse();
         var slider = new Rectangle(52, 198, 300, 14);
         if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && slider.Contains(mouse.Position))
         {
@@ -488,6 +488,14 @@ public sealed partial class Game1
     protected override void EndDraw()
     {
         if (_benchResult is null) DrawGpuBudgetOverlay();
+        // VR — a stereo frame ends here, before the captures below read the back
+        // buffer: until then the HUD image is bound, and it is not the window's size.
+        if (_vrEyesDrawn)
+        {
+            _frameTelemetry?.Submitted();
+            SubmitVrFrame();
+            FlushFrameCaptures();
+        }
         // P948 — the settings panel is drawn in EndDraw (after Draw's ordinary
         // autoshot flush), so the mouse-option proof latches its shot and flushes
         // it here, once the panel is really on the backbuffer.
@@ -546,8 +554,11 @@ public sealed partial class Game1
             _budgetDuration = 0;
             Exit();
         }
-        _frameTelemetry?.Submitted();
-        SubmitVrFrame();
+        if (!_vrEyesDrawn)
+        {
+            _frameTelemetry?.Submitted();
+            SubmitVrFrame();
+        }
         long draws = GraphicsDevice.Metrics.DrawCount;
         var pp = GraphicsDevice.PresentationParameters;
         long start = Stopwatch.GetTimestamp();

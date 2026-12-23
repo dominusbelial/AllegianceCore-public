@@ -55,7 +55,7 @@ public sealed partial class Game1
 
         var mouse = ReadProofMouse();
         var cursor = new NumericsVec2(mouse.X, mouse.Y);
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         float panelW = MathF.Min(vp.Width * 0.80f, 1040f);
         float panelH = MathF.Min(vp.Height * 0.66f, 640f);
         float panelX = (vp.Width - panelW) / 2f;
@@ -186,7 +186,7 @@ public sealed partial class Game1
                         sites.Add(new StarmapLayout.ClusterSite(ce.Id, dc.Name, dc.ScreenX, dc.ScreenY));
                 if (sites.Count > 0)
                 {
-                    var vp = GraphicsDevice.Viewport;
+                    var vp = HudViewport;
                     if (_minimapExpanded)
                     {
                         float panelW = MathF.Min(vp.Width * 0.80f, 1040f);

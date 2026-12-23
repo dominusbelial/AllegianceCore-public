@@ -37,7 +37,7 @@ public sealed partial class Game1
     {
         if (HandleCommandTransitions(keys, composing)) SetCommandPointerVisibility();
         if (_cameraMode != CameraMode.Command || composing || _ptrLeftDown) return;
-        StepCommandCamera(keys, composing, dt, ReadCommandMouse(), GraphicsDevice.Viewport, CommandWindowActive);
+        StepCommandCamera(keys, composing, dt, ReadCommandMouse(), HudViewport, CommandWindowActive);
     }
 
     private bool HandleCommandTransitions(KeyboardState keys, bool composing)
@@ -209,7 +209,7 @@ public sealed partial class Game1
             candidates = GatherSectorCandidates(_session.World.Ships, _session.World.Warps, _session.World.Stations,
                 _session.World.Asteroids, me, RenderSector(own.SectorId), ShipRoleBits, StationRoleBits);
         AnchorCommandCandidates(candidates);
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         var start = new Vector2(_ptrDragStart.X / vp.Width * 2 - 1, 1 - _ptrDragStart.Y / vp.Height * 2);
         var end = new Vector2(mouse.X / (float)vp.Width * 2 - 1, 1 - mouse.Y / (float)vp.Height * 2);
         ApplyCommandRectangle(ResolveCommandRectangle(candidates, project, start, end, _session.World.MySideId, me));
@@ -308,7 +308,7 @@ public sealed partial class Game1
                 _sound?.PlayChatKey();
 #endif
         }
-        return TryCommandBarPickAt(mouse, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height,
+        return TryCommandBarPickAt(mouse, HudViewport.Width, HudViewport.Height,
             _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds), PlayVerb);
     }
 
@@ -387,7 +387,7 @@ public sealed partial class Game1
     // WinTrek/console.cpp:1940-1972: a visible recipient can receive a
     // waypoint order on empty space; an explicit Build permits tower layers.
     // A click lands on the XY plane; a drag selects native height (:1705-1735).
-    private void IssueCommandAtPosition(MouseState mouse) => IssueCommandAtPositionInViewport(mouse, GraphicsDevice.Viewport);
+    private void IssueCommandAtPosition(MouseState mouse) => IssueCommandAtPositionInViewport(mouse, HudViewport);
 
     private void IssueCommandAtPositionInViewport(MouseState mouse, Microsoft.Xna.Framework.Graphics.Viewport viewport)
     {

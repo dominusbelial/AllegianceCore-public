@@ -26,7 +26,7 @@ public sealed partial class Game1
             lock (_session.Gate) sectors = _session.World.Clusters.Keys.ToArray();
             SpectatorGoToSector(SpectatorSectorTravel.CycleSector(sectors, _skirmishCamera.SectorId, step));
         }
-        var mouse = Mouse.GetState();
+        var mouse = HudMouse();
         bool click = mouse.LeftButton == ButtonState.Pressed && _spectatorMapPrevLeft == ButtonState.Released;
         _spectatorMapPrevLeft = mouse.LeftButton;
         if (_spectatorMapOpen && click && IsActive && _spectatorMapLayout is { } layout)

@@ -76,6 +76,7 @@
     <ProjectReference Include="../../tools/p912-training-proof/p912-training-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/p918-training-proof/p918-training-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/hud2-proof/hud2-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/ma030-vr-hud-proof/ma030-vr-hud-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/hd2-proof/hd2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/dw1-wear-proof/dw1-wear-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/fsr-proof/fsr-proof.csproj" ReferenceOutputAssembly="false" />

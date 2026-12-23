@@ -64,12 +64,15 @@ public sealed partial class Game1
     }
 
     /// <summary>Snapshot the raw touches for this frame as device-free samples.</summary>
-    private static List<TouchSample> TouchSamplesNow()
+    private List<TouchSample> TouchSamplesNow()
     {
         var ts = TouchPanel.GetState();
         var list = new List<TouchSample>(ts.Count);
         foreach (var t in ts)
-            list.Add(new TouchSample(t.Id, t.Position.X, t.Position.Y));
+        {
+            var at = WindowToHud(t.Position);
+            list.Add(new TouchSample(t.Id, at.X, at.Y));
+        }
         return list;
     }
 
@@ -77,13 +80,16 @@ public sealed partial class Game1
     /// finger lifted = a tap), for the menu-screen tap targets (side-select,
     /// ready-check, docked). Matches the P500 connect-screen convention of acting
     /// on <see cref="TouchLocationState.Released"/>.</summary>
-    private static List<(float X, float Y)> TouchReleasedPointsNow()
+    private List<(float X, float Y)> TouchReleasedPointsNow()
     {
         var ts = TouchPanel.GetState();
         var pts = new List<(float, float)>(ts.Count);
         foreach (var t in ts)
             if (t.State == TouchLocationState.Released)
-                pts.Add((t.Position.X, t.Position.Y));
+            {
+                var at = WindowToHud(t.Position);
+                pts.Add((at.X, at.Y));
+            }
         return pts;
     }
 
@@ -91,7 +97,7 @@ public sealed partial class Game1
     /// rotation picks up a fresh layout; the processor state is retained).</summary>
     private void EnsureTouchLayout()
     {
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         if (_touchLayout is null || _touchLayoutViewport != (vp.Width, vp.Height))
         {
             _touchLayout = TouchLayout.Compute(vp.Width, vp.Height);

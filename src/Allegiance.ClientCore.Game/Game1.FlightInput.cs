@@ -1874,7 +1874,9 @@ public sealed partial class Game1
         if (_mouseFlightEnabled && !composing && !_minimapExpanded && !SpectatorCameraActive && !CommandCameraActive
             && (_proofEnabled || _relativeMouse.Owner == MouseCaptureOwner.Flight))
         {
-            var ms = ReadProofMouse();
+            // The window's own pixels: the delta and SetPosition are about the
+            // window's centre, not the HUD image's.
+            var ms = _proofEnabled ? ReadProofMouse() : ReadVrPointerMouse() ?? Mouse.GetState();
             int centerX = GraphicsDevice.Viewport.Width / 2;
             int centerY = GraphicsDevice.Viewport.Height / 2;
             // The scripted training pilot supplies pixel deltas through its existing

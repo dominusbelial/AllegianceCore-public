@@ -736,7 +736,7 @@ public sealed partial class Game1
     private void HandleInvestmentTouch(Rendering.InvestmentPaneModel model)
     {
         if (!TouchAvailable()) return;
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         foreach (var (x, y) in TouchReleasedPointsNow())
         {
             if (Rendering.DockedTouchZones.InvestRect(vp.Width, vp.Height).Contains(x, y))
@@ -775,7 +775,7 @@ public sealed partial class Game1
             return;
         }
         var mouse = ReadProofMouse();
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         int idx = Rendering.DockedTouchZones.RowIndex(vp.Width, vp.Height, _shopModel.RowCount, mouse.X, mouse.Y);
         RunShopHover(idx < 0 ? null : idx);
     }
@@ -808,7 +808,7 @@ public sealed partial class Game1
     private void HandleDockedTouch(ShipEntity mySe)
     {
         if (!TouchAvailable()) return;
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         float w = vp.Width, h = vp.Height;
         var taps = TouchReleasedPointsNow();
         if (taps.Count == 0) return;
@@ -1514,7 +1514,7 @@ public sealed partial class Game1
         // without a keyboard or pad.
         if (TouchAvailable() && count > 0)
         {
-            var vp = GraphicsDevice.Viewport;
+            var vp = HudViewport;
             foreach (var (tx, ty) in TouchReleasedPointsNow())
             {
                 int idx = Rendering.PreFlightTaps.SideBand(vp.Width, vp.Height, count, tx, ty);
@@ -1935,7 +1935,7 @@ public sealed partial class Game1
         // FORCE READY to toggle their team-ready flag.
         if (TouchAvailable())
         {
-            var vp = GraphicsDevice.Viewport;
+            var vp = HudViewport;
             var toggle = Rendering.PreFlightTaps.ReadyToggleRect(vp.Width, vp.Height);
             var force = Rendering.PreFlightTaps.ForceReadyRect(vp.Width, vp.Height);
             foreach (var (tx, ty) in TouchReleasedPointsNow())

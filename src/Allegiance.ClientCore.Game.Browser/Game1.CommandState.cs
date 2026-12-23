@@ -32,6 +32,8 @@ public sealed partial class Game1
     private bool CommandHudSuppressed => Watching;
     private static bool CommandPaneAllowed => true;
     private float CommandOwnRadius => HullLength(_session.World.Ships.GetValueOrDefault(_session.World.MyShipId ?? -1)?.HullId ?? -1) / 2;
+    // The browser has no VR: its HUD is always laid out in the canvas.
+    private Microsoft.Xna.Framework.Graphics.Viewport HudViewport => GraphicsDevice.Viewport;
     private MouseState ReadCommandMouse() => new(_flightPointerX, _flightPointerY, 0,
         (_mouseButtons & 1) != 0 ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released,
         (_mouseButtons & 2) != 0 ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released, ButtonState.Released);

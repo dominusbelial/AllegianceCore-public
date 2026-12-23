@@ -15,7 +15,7 @@ public sealed partial class Game1
     {
         var xnaPos = PoseConverter.ToXna(simPos);
         var rot = PoseConverter.ToXnaRotation(simOrient);
-        float aspect = GraphicsDevice.Viewport.AspectRatio;
+        float aspect = HudViewport.AspectRatio;
 
         Matrix view, projection;
         Vector3 eye;

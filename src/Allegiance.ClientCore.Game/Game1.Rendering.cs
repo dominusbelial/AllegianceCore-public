@@ -1862,6 +1862,21 @@ public sealed partial class Game1
                 FinishCapture();
         }
 
+        // A stereo frame has its HUD image bound here; its captures wait for the
+        // window's own picture, the mirror of the left eye (EndDraw).
+        if (!_vrEyesDrawn) FlushFrameCaptures();
+
+        DrawSkirmishStatus();
+        DrawSpectatorSectorMap();
+        CaptureSkirmishProof();
+        DrawBenchmark();
+        base.Draw(gameTime);
+    }
+
+    /// <summary>The captures asked for during the frame, read from the finished
+    /// back buffer.</summary>
+    private void FlushFrameCaptures()
+    {
         // P417 — end of frame: if a screenshot was requested this frame (F11
         // key, latched in UpdateFlying), capture the now-completed backbuffer to
         // a timestamped PNG (native TK_ScrnShot). Done here — after every draw
@@ -1884,12 +1899,6 @@ public sealed partial class Game1
         // P572 — a live-proof autoshot is queued: write the named, valid PNG
         // (SaveAsPng, not the P566 bad-CRC encoder) from this completed frame.
         FlushScheduledAutoshot();
-
-        DrawSkirmishStatus();
-        DrawSpectatorSectorMap();
-        CaptureSkirmishProof();
-        DrawBenchmark();
-        base.Draw(gameTime);
     }
 
     /// <summary>

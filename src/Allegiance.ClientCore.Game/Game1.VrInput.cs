@@ -91,10 +91,12 @@ public sealed partial class Game1
         if (!VrPointerActive) return null;
         var controllers = _vrHost!.Controllers;
         if (!controllers.AimValid) return null;
-        var viewport = GraphicsDevice.Viewport;
+        var viewport = HudViewport;
         // A stereo frame draws a menu whole on the modal panel; the flat frame is
-        // the virtual screen quad the presenter builds (VirtualScreen).
-        var (topLeft, topRight, bottomLeft, bottomRight) = _vrFrame is not null
+        // the virtual screen quad the presenter builds (VirtualScreen). A frame
+        // that had eye views but drew no scene (the intro, the lobby) went out
+        // flat, so the test is what was drawn, not what the headset offered.
+        var (topLeft, topRight, bottomLeft, bottomRight) = _vrEyesDrawn
             ? VrScreenPointer.ModalCorners(viewport.Width, viewport.Height)
             : VrScreenPointer.FlatCorners(viewport.Width, viewport.Height);
         if (!VrScreenPointer.TryHit(controllers.AimOrigin, controllers.AimDirection,
@@ -106,9 +108,37 @@ public sealed partial class Game1
     }
 
     /// <summary>The pointer the menus read: the VR aim pointer when it has a
-    /// hit, otherwise the real mouse. Used by the screens with a pointer surface
+    /// hit, otherwise the real mouse on the HUD image. Used by the screens with a pointer surface
     /// (see <see cref="ReadVrPointerMouse"/>).</summary>
-    private MouseState PointerMouse => ReadVrPointerMouse() ?? Mouse.GetState();
+    private MouseState PointerMouse => ReadVrPointerMouse() ?? HudMouse();
+
+    /// <summary>The real mouse in the HUD's pixels. In a flat frame those are the
+    /// window's; a stereo frame's HUD image keeps its size whatever the window's
+    /// is, so the window is stretched over it.</summary>
+    private MouseState HudMouse()
+    {
+        var mouse = Mouse.GetState();
+        if (!_vrEyesDrawn) return mouse;
+        var pp = GraphicsDevice.PresentationParameters;
+        return OnHudImage(mouse, pp.BackBufferWidth, pp.BackBufferHeight);
+    }
+
+    /// <summary>The mouse moved onto the HUD image, its buttons and wheels as
+    /// they were.</summary>
+    private static MouseState OnHudImage(MouseState mouse, int windowWidth, int windowHeight)
+    {
+        var at = VrScreenPointer.OnHudImage(new Vector2(mouse.X, mouse.Y), windowWidth, windowHeight);
+        return new MouseState((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y), mouse.ScrollWheelValue, mouse.LeftButton,
+            mouse.MiddleButton, mouse.RightButton, mouse.XButton1, mouse.XButton2, mouse.HorizontalScrollWheelValue);
+    }
+
+    /// <summary>A touch in the HUD's pixels, as <see cref="HudMouse"/>.</summary>
+    private Vector2 WindowToHud(Vector2 at)
+    {
+        if (!_vrEyesDrawn) return at;
+        var pp = GraphicsDevice.PresentationParameters;
+        return VrScreenPointer.OnHudImage(at, pp.BackBufferWidth, pp.BackBufferHeight);
+    }
 
     /// <summary>
     /// P1115 — post-Translate VR controller override over the keyboard command,

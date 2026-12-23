@@ -5420,9 +5420,23 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   is one metre), the headset's field of view with the game's depth terms. The
   second eye skips per-frame work (`VrRepeatPass`: particle emission, clocks,
   telemetry, the target preview). Upscaling, HDR, bloom, antialiasing and soft
-  particles are off in eye passes. The HUD is then drawn into the back buffer
+  particles are off in eye passes. The HUD is then drawn into its own image
   over a transparent clear. Key: `src/Allegiance.ClientCore.Game/Vr/VrEyeCamera.cs`,
   `src/Allegiance.ClientCore.Game/Vr/VrStereoFrame.cs`.
+- **VR HUD zones / HUD image** (layer 4, MA030) — a stereo frame's HUD image is always
+  1280 by 720 (`VrHudZones.ImageWidth`, `ImageHeight`), whatever the window's size, so
+  Classic's ten cut-outs and their places are the same in every window. Other skins, or a
+  layout check that fails, show the whole image on one panel. `Game1.HudViewport` is the
+  size the last frame's 2-D screens were laid out in (the HUD image after a stereo frame,
+  the window after a flat one): hit tests read it, never `GraphicsDevice.Viewport`, and
+  `Game1.HudMouse`/`WindowToHud` bring the window's mouse and touches onto it. Key:
+  `src/Allegiance.ClientCore.Game/Vr/VrHudZones.cs`,
+  `src/Allegiance.ClientCore.Game/Game1.VrHud.cs`,
+  `src/Allegiance.ClientCore.Game/Vr/VrScreenPointer.cs`. Design:
+  `knowledge/vr-hud-design.md`. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/VrHudZonesTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA030VrHudAnySizeTests.cs`, which runs the real
+  game with a fake headset (`tools/ma030-vr-hud-proof/Program.cs`).
 - **OpenXR presenter** — an OpenXR session over the platform's own GL binding
   (`GlContextBinding`): `XR_KHR_opengl_enable` with WGL on Windows and GLX on X11,
   `XR_MNDX_egl_enable` for Wayland's EGL, and `XR_KHR_opengl_es_enable` with the

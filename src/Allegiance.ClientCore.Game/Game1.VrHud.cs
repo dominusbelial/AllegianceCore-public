@@ -92,8 +92,10 @@ public sealed partial class Game1
     private static readonly float VrArrowRingRadians = MathHelper.ToRadians(30f);
     private const float VrArrowRingMetres = 3f;
 
-    /// <summary>Where the HUD is drawn in a stereo frame: an image the size of the
-    /// back buffer, so every HUD layout and viewport reads as in the flat game.
+    /// <summary>Where the HUD is drawn in a stereo frame: an image of one size
+    /// (<see cref="VrHudZones.ImageWidth"/>), so the window's size changes nothing
+    /// in the headset. While it is bound every HUD layout and viewport reads it as
+    /// the flat game reads the back buffer.
     /// Preserve: an excursion to another target that comes back (the SDF font
     /// atlas, for one) must not find it cleared.</summary>
     private RenderTarget2D VrHudImage(int width, int height)
@@ -396,8 +398,8 @@ public sealed partial class Game1
         StepVrReticleDepth(nose, head);
         // Layer 4: a modal screen is shown alone on one panel ahead, with the
         // flight block hidden; otherwise Classic's elements go to their zones
-        // when they hold this image's layout, and the HUD image of another skin,
-        // or of a size the zones do not hold, hangs on one panel below the nose.
+        // when they hold the HUD image's layout, and the HUD image of another
+        // skin hangs on one panel below the nose.
         bool modal = VrHudModalOpen(_vrHudModel);
         bool zoned = VrHudZoned(_vrHudModel);
         var flightImage = !modal && _vrHudImage is { } hudSize ? DrawVrFlightImage(gd, hudSize.Width, hudSize.Height) : null;
@@ -661,7 +663,9 @@ public sealed partial class Game1
                 if (p.Scale < 1f)
                     Console.WriteLine($"[vr] HUD zone {p.Cutout.Zone}: '{p.Cutout.Name}' scaled {p.Scale:0.00} to fit a {hud.Width}x{hud.Height} image");
             }
-            Console.WriteLine($"[vr] HUD zones: {placements.Count} cut-outs laid out for a {hud.Width}x{hud.Height} image");
+            var pp = GraphicsDevice.PresentationParameters;
+            Console.WriteLine($"[vr] HUD zones: {placements.Count} cut-outs of the {hud.Width}x{hud.Height} HUD image, "
+                + $"the same at every window size (now {pp.BackBufferWidth}x{pp.BackBufferHeight})");
         }
         return _vrZonesFit;
     }

@@ -31,6 +31,12 @@ public static class VrHudZones
     /// close").</summary>
     public const float PanelDistanceMetres = 2f;
 
+    /// <summary>The size of the HUD image in a stereo frame, whatever the
+    /// window's: the size the cut-outs were taken from and the zones were accepted
+    /// at. The window shows only a mirror of the left eye, so its size has no say
+    /// in the HUD's layout.</summary>
+    public const int ImageWidth = 1280, ImageHeight = 720;
+
     /// <summary>The accepted zone table. A, the flight block, is drawn by
     /// <see cref="VrHudGeometry.FlightBlockQuad"/> at its own 10 m; its row here
     /// is the region the other zones keep clear of.</summary>
@@ -286,8 +292,10 @@ public static class VrHudZones
     /// shown twice, or cut in two), or a zone would shrink its text below the
     /// floor (rule 6: "never shrinks it"). The cut-outs follow the flat
     /// layout's anchors, which hold together only near the 1280 by 720 image
-    /// they were taken from; for another size the caller shows the whole image
-    /// on one panel.</summary>
+    /// they were taken from. The game draws the image at that size
+    /// (<see cref="ImageWidth"/>, <see cref="ImageHeight"/>) for every window; a
+    /// refusal here means a layout constant changed under the cut-outs, and the
+    /// caller then shows the whole image on one panel.</summary>
     public static IReadOnlyList<Placement>? ClassicLayout(int imageWidth, int imageHeight, out string? reason)
     {
         var cutouts = ClassicCutouts(imageWidth, imageHeight);

@@ -11,7 +11,7 @@ public sealed partial class Game1
     {
         if (_minimapExpanded) return true;
         if (_directorActive) return false;
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         var (x, y, w, h) = MinimapGeometry.CornerPanel(vp.Width, vp.Height);
         return mouse.X >= x && mouse.X <= x + w && mouse.Y >= y && mouse.Y <= y + h;
     }

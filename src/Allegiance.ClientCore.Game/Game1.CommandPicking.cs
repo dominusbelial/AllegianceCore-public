@@ -220,10 +220,10 @@ public sealed partial class Game1
     /// <c>point - rectImage.Center()</c> / halfwidth (console.cpp:1860-1862).</summary>
     private NumericsVec2 NormalizedCursor(MouseState ms)
     {
-        int cx = GraphicsDevice.Viewport.Width / 2;
-        int cy = GraphicsDevice.Viewport.Height / 2;
-        float hw = GraphicsDevice.Viewport.Width * 0.5f;
-        float hh = GraphicsDevice.Viewport.Height * 0.5f;
+        int cx = HudViewport.Width / 2;
+        int cy = HudViewport.Height / 2;
+        float hw = HudViewport.Width * 0.5f;
+        float hh = HudViewport.Height * 0.5f;
         float nx = hw <= 0f ? 0f : (ms.X - cx) / hw;
         // WinTrek/console.cpp:1860-1862 uses native y-up image points.
         // SDL's mouse is y-down; match the clip-space projector above.

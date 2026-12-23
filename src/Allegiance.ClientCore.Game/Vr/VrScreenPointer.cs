@@ -45,7 +45,7 @@ public static class VrScreenPointer
         return true;
     }
 
-    /// <summary>The back-buffer pixel the hit lands on (clamped to the image, so
+    /// <summary>The pixel of the screen's image the hit lands on (clamped to the image, so
     /// an exact edge never indexes past it).</summary>
     public static (int X, int Y) Pixel(Vector2 uv, int width, int height)
     {
@@ -53,6 +53,16 @@ public static class VrScreenPointer
         int x = (int)MathF.Floor(uv.X * width);
         int y = (int)MathF.Floor(uv.Y * height);
         return (Math.Clamp(x, 0, width - 1), Math.Clamp(y, 0, height - 1));
+    }
+
+    /// <summary>A point of a window this size on a stereo frame's HUD image
+    /// (<see cref="VrHudZones.ImageWidth"/> by <see cref="VrHudZones.ImageHeight"/>),
+    /// the window stretched over the whole image. A window of the image's own size
+    /// maps every point to itself; a point outside the window stays outside.</summary>
+    public static Vector2 OnHudImage(Vector2 at, int windowWidth, int windowHeight)
+    {
+        if (windowWidth <= 0 || windowHeight <= 0) return at;   // a minimised window has no pixels to map
+        return new Vector2(at.X * VrHudZones.ImageWidth / windowWidth, at.Y * VrHudZones.ImageHeight / windowHeight);
     }
 
     /// <summary>The corners of the quad a whole screen is shown on in a stereo

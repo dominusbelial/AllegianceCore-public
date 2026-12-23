@@ -87,10 +87,21 @@ public sealed partial class Game1
         _vrPass = -1;
         _vrEyesDrawn = true;
         (view, proj, cameraEye) = centre;
-        var pp = GraphicsDevice.PresentationParameters;
-        GraphicsDevice.SetRenderTarget(VrHudImage(pp.BackBufferWidth, pp.BackBufferHeight));
+        GraphicsDevice.SetRenderTarget(VrHudImage(VrHudZones.ImageWidth, VrHudZones.ImageHeight));
         GraphicsDevice.Clear(Color.Transparent);
     }
+
+    private static readonly Viewport VrHudImageViewport = new(0, 0, VrHudZones.ImageWidth, VrHudZones.ImageHeight);
+
+    /// <summary>The pixels the last frame's HUD and 2-D screens were laid out in:
+    /// the HUD image's after a stereo frame, the window's after a flat one. While
+    /// the HUD is drawn the device's own viewport says the same; between frames it
+    /// is the window's again, so whatever hit-tests a drawn screen reads this.</summary>
+    private Viewport HudViewport => _vrEyesDrawn ? VrHudImageViewport : GraphicsDevice.Viewport;
+
+    /// <summary>The same for the frame being prepared: its camera and the symbols
+    /// projected through it are made before the HUD image is bound.</summary>
+    private Viewport SnapshotHudViewport => _vrFrame is not null ? VrHudImageViewport : GraphicsDevice.Viewport;
 
     /// <summary>Where the scene finishes: the flat choice (the back buffer or the
     /// capture target), or the eye image during an eye pass.</summary>
@@ -125,6 +136,7 @@ public sealed partial class Game1
         {
             if (GlTextureName(left) is not { } leftName || GlTextureName(right) is not { } rightName)
             {
+                GraphicsDevice.SetRenderTarget(null);
                 _vrHost.Abandon("the eye images have no OpenGL texture name (MonoGame internals changed)");
                 return;
             }

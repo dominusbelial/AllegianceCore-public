@@ -243,7 +243,7 @@ public sealed partial class Game1
             _hangarLaunchAnimation.Update(false, (float)(Environment.TickCount64 / 1000.0));
             return _hangarQuitConfirm;
         }
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         _hangarHover = HangarControls.Hit(vp.Width, vp.Height, mouse.X, mouse.Y, HangarDevelopments);
         // P945 — the launch pane's FrameImage ramp (0.7 s in/out, no loop, no
         // finish; engine/frameimage.cpp:420-456). It runs on the wall clock so a

@@ -106,7 +106,7 @@ public sealed partial class Game1
     {
         var taps = TouchReleasedPointsNow();
         if (taps.Count == 0) return false;
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         foreach (var (x, y) in taps)
         {
             switch (_introView)

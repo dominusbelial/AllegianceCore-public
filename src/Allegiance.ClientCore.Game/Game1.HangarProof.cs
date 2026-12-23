@@ -48,7 +48,7 @@ public sealed partial class Game1
         }
 
         double elapsed = (now - _hangarScriptStartMs) / 1000.0;
-        var vp = GraphicsDevice.Viewport;
+        var vp = HudViewport;
         while (_hangarScriptIndex < steps.Length && elapsed >= steps[_hangarScriptIndex].AtSeconds)
         {
             // Only one screenshot may be pending at a time (the autoshot slot is

@@ -4,6 +4,28 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA030 merge gate (2026-12-23)
+
+One Fast sweep on the merged tree: 18,675 cases, 4 failed, 719.3 s, with the tools build running beside it. Ledgered:
+`FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` (1 test issued, expected 9 to 12),
+`NpcPilotTypeGateLiveTests.Non_miner_idle_npc_stands_by_despite_minable_asteroid` and
+`AsteroidCombatLiveTests.Lethal_hit_kills_asteroid_removes_from_mineable_and_broadcasts_destroy_to_whole_mission`. **New:**
+`P1048ServerAdmissionTests.Ticket_binds_canonical_identity_replay_is_refused_and_three_listeners_route_independently`
+("Address already in use" binding its UDP port, a port collision). Each class passed 3 of 3 alone.
+
+## MA030 — VR HUD at any window size (2026-12-23)
+
+One Fast sweep: **18,675 cases; 18,664 passed / 4 failed / 7 not executed, FAIL** (Fast infrastructure checks PASS;
+calibrated limit 16.096 s, P744 factor 1.610). SDK 10.0.405, shared machine. Client VR and pointer change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as NG4B | Ledgered golden mismatch |
+| `ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live` | default `ExpandedPartData` instead of the granted launcher | pass / pass / pass | Ledgered launcher-receipt flake |
+| `StationCombatLiveTests.Cross_side_missile_hits_station_shield_exact_fraction_armor_untouched` | "cross-side missile must actually hit the station" (20 s) | pass / pass / pass | Ledgered |
+
+19 Fast executions exceeded the limit, none in the VR or HUD tests; the longest was P999 civ 5 (51.20 s).
+
 ## NG4C merge gate (2026-12-23)
 
 One Fast sweep on the merged tree: 18,651 cases, 2 failed, 706.4 s. `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` and

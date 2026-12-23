@@ -279,7 +279,7 @@ public sealed partial class Game1
     {
         var myPos = PoseConverter.ToXna(myPose.Position);
         var myRot = PoseConverter.ToXnaRotation(myPose.Orientation);
-        var aspect = GraphicsDevice.Viewport.AspectRatio;
+        var aspect = SnapshotHudViewport.AspectRatio;
         // Frame delta for the render-phase cameras (P508 chase easing,
         // P252's flight jiggle). P1005 — the asteroid spin is NOT advanced
         // from this: a Draw-time step is a render clock, and native rotates
@@ -363,7 +363,7 @@ public sealed partial class Game1
         // stage the target-box descriptor for DrawHud (null when no target or
         // it is out of view). Uses the same camera-relative projection as the
         // P212 target-pick.
-        _targetHudViewport = GraphicsDevice.Viewport;
+        _targetHudViewport = SnapshotHudViewport;
         _lockBracket = ComputeLockBracket(view, proj, cameraEye);
         // P804 — solve the lead on the CLIENT (native indicator.cpp:183-405)
         // and stage the cockpit lead marker / aim predictor, or the

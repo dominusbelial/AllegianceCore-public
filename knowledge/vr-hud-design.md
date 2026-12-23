@@ -644,20 +644,30 @@ there, and the cut-out was withdrawn. A test now places the lines through the la
 the step 1 panel for a 1280-wide image, so the small font's 14 px line is about 0.63°. At 1280 by 720 every zone
 holds its content at that scale, and zone C grows the target pane.
 
-**Which image sizes get zones** *(review round 1 finding, 2026-11-26)*. The cut-outs follow the flat layout's
-anchors: some are fixed pixels (the 480 px comms strip, the 330 px orders block, the 200 px location box), some follow
-the image (comms down to 0.40 h, the target pane and the minimap). They hold together only near the 1280 by 720 image
-they were taken from. For a larger image, comms and systems grow past their zones, and fitting them would shrink the
-text under the 0.6° floor (at 1920 by 1080 a 14 px line would be about 0.36°), which rule 6 forbids. For a smaller one
-the cut-outs overlap, so an element would show in two zones. So before it uses the zones, the game checks the layout
-for the image's size (`VrHudZones.ClassicLayout`): every cut-out lies in the image, no two share pixels, and no zone
-scales its 14 px line under 0.6°. When the check fails, the whole HUD image is shown on one panel below the nose, as
-for another skin, and the game logs the reason once for that size (`[vr] HUD zones do not hold`). The default window,
-1280 by 720, gets zones. The check passes from 534 to 760 px high, and from 1275 px across up to between 1486 and
-1552 px (the limit grows with the height: 1486 px at 534 and 600 high, 1534 at 720, 1552 at 760). Below 1275 px the systems cut-out, which starts no further right than
-the weapon status list so as not to cut off its left side, meets the comms strip. Above the limit the systems zone would
-shrink its text. Under 534 px high comms meets the cut-outs below it, and over 760 px comms would shrink its
-text.
+**Which image sizes get zones** *(review round 1 finding, 2026-11-26; every window size since MA030, 2026-12-23)*.
+All of them, because the HUD image of a stereo frame no longer follows the window: it is always 1280 by 720
+(`VrHudZones.ImageWidth`, `ImageHeight`), whatever the window's size or shape, in full screen and after a resize. The
+window shows only a mirror of the left eye, so its size has no say in the layout. So Classic has the same cut-outs,
+the same places and the same HUD image at every window size, the ones accepted at 1280 by 720, and a resize builds
+nothing anew. The game logs it once: `[vr] HUD zones: 10 cut-outs of the 1280x720 HUD image, the same at every window
+size (now WxH)`. A flat frame is laid out in the window, as before.
+
+The cut-outs follow the flat layout's anchors: some are fixed pixels (the 480 px comms strip, the 330 px orders block,
+the 200 px location box), some follow the image (comms down to 0.40 h, the target pane and the minimap). They hold
+together only near the 1280 by 720 image they were taken from, which is why the image is fixed instead of the zones
+being fitted to each window: a larger image would shrink the text under the 0.6° floor (at 1920 by 1080 a 14 px line
+would be about 0.36°), which rule 6 forbids, and in a smaller one the cut-outs overlap. The game still checks the
+layout before it uses the zones (`VrHudZones.ClassicLayout`): every cut-out lies in the image, no two share pixels, and
+no zone scales its 14 px line under 0.6°. The check can now fail only if a layout constant changes under the cut-outs;
+then the whole HUD image is shown on one panel below the nose, as for another skin, and the game logs the reason once
+(`[vr] HUD zones do not hold`). The check itself passes from 534 to 760 px high, and from 1275 px across up to between
+1486 and 1552 px.
+
+**Pointers.** What is hit-tested must be read in the pixels it was drawn in. After a stereo frame that is the HUD image
+(`Game1.HudViewport`), so the controller's ray is taken on the modal panel in the image's pixels, and the window's mouse
+and touches are stretched from the window over the image (`VrScreenPointer.OnHudImage`). After a flat frame both are the
+window's. Which of the two applies follows what was drawn, not whether the headset gave eye views: the hangar before the
+first launch has no scene and goes out flat, on the presenter's screen. Mouse flight reads the window's own mouse.
 
 **What moved in VR.** The port's text lines go to the image's lower left, which the flat layout leaves empty
 (`VrHudGeometry.PortTextTop`), so they can be cut out alone, and are shown in zone B. The keys hint is kept to the 480 px comms strip, so it
@@ -704,10 +714,17 @@ image is shown on one panel ahead, 2 m out and 2.2 m wide, and the flight block 
     keeps the notices above the pane's place without a target when the HUD is zoned, and at the foot on one panel;
     15 cases, run with the zone, geometry, centre-group, dense-text and pane paint-order tests). These test the helpers. The game's wiring (the pane-apart
     flag set from the same test the compose step uses, the pane's image reaching zone C, the density transform
-    reaching the sprite batch) is read and was seen working in a VR run, but no test covers it *(review round 6)*.
+    reaching the sprite batch) is read and was seen working in a VR run. The proof below covers that the pane has its
+    own image, and that something is drawn in it, but not the density *(review round 6; MA030)*.
     The game sets the pane-apart flag on Classic's renderer only; Modern draws through its own instance, whose flag
     nothing sets. That is right while the zones need Classic, and must change if they are given to another skin
     *(review round 7)*.
+- The real game with a fake headset (`tools/ma030-vr-hud-proof`, run by `MA030VrHudAnySizeTests`): a loopback server and
+  an `IVrFrameSink` that gives two fixed eye views. At 800x480, 1024x768, 1280x720, 1366x768, 1920x1080, 1920x1200,
+  2560x1440, 3440x1440 and 3840x2160 the zones are used with the same ten placements, the same elements show, the HUD
+  targets are kept, the starmap opens whole and the zones come back, and the controller's ray hits the hangar's buttons
+  (flat) and the command bar's verbs (stereo) it points at. The zones hold in full screen, and the targets are
+  released with the headset. The placements at 1280 by 720 are pinned to those of the commit before MA030.
 - The zone and geometry tests: 241 of 241, after the fourth look. The whole suite: 8 failures, in shader hashes, the voice catalog,
   the mouse wheel, profile storage and the screenshot path, none in the VR HUD code (from 2026-11-29 also 8 network
   transport tests, `P897ClientTransportTests`, which cannot open a socket on this host: access forbidden); the same 8 as before
@@ -732,11 +749,11 @@ image is shown on one panel ahead, 2 m out and 2.2 m wide, and the flight block 
 - The target pane's text is drawn at twice the pixels since the fifth look, but its bitmaps (the oval and its
   words, the hull and shield gauges, the range icon, the kill-bonus medal) are the game's art, magnified about 2
   times with it, and the model preview is a texture of its own size, so these stay softer than the text.
-- Zones only for an image near 1280 by 720: 1275 px across up to about 1490 to 1550, and 534 to 760 px high
-  (above). A larger window, such as
-  1920 by 1080 through `--window` or a resize, gets the whole image on one panel. There the text is smaller than
-  0.6°, as it was on the step 2 panel. Zones for every size would need cut-outs taken from each element's own drawn
-  rectangle at that size, rather than from fixed anchors.
+- Zones for the Classic skin only. Another skin keeps the whole HUD image on one panel; since MA030 that image is also
+  1280 by 720 at every window size.
+- The HUD image has 1280 pixels across about 57.6°, about 22 a degree, at every window size. A larger window no longer
+  puts more pixels in it. Only the target pane and the flight block are drawn at twice the pixels. Nobody has yet
+  looked at the menus in a headset with a window larger than 1280 by 720 since the change (MA030).
 - The training callouts are drawn near the image's centre, which no cut-out holds, so VR does not show them.
 - In the flat game too, the weapon status list's panel is drawn after the power, weapon mode, mining and time
   dilation lines that the text layout moves into its area, and its rows overlap them *(review round 3, read from
@@ -818,6 +835,9 @@ ragesaq's notes at `2fac59a`, and what the same branch changed:
 
 ## Timeline
 
+- 2026-12-23: MA030 fixed the HUD image of a stereo frame at 1280 by 720, so Classic has its zones at every window
+  size, and made every pointer read the pixels its screen was drawn in ("Which image sizes get zones", "Pointers").
+  Checked with a fake headset, not yet in a real one.
 - 2026-11-25: ragesaq's headset test of milestone 2 found the HUD too close and large; ragesaq decided the HUD goes
   into the eye images, set the layer depths and the input constraint; Port gathered sources (fighter HMDs, VR
   platform guidance, VR games) and wrote this spec.
