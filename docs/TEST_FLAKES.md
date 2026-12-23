@@ -109,6 +109,10 @@ except P813c (1 failure in 8 runs of the class). **Cause of the "null ACK" famil
 a message as soon as the server had changed its own state, before the message had crossed the wire. P813c and P864d now wait for the
 message; both classes then passed 40 of 40 runs, five at a time.
 
+P1168 and AS2 (conversion, remodelled asteroids), ninth sweep, 19,072 cases, 748.1 s, tools build 0 failed, three failures:
+`P1017BuyFlowLiveTests.Money_change…`, `FullSessionIntegrationTests.FullSession_Join…` and `KillBonusLiveTests.Real_end_to_end…`.
+All passed 3/3 alone.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
