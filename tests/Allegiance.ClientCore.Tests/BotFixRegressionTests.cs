@@ -72,6 +72,9 @@ public sealed partial class BotFixRegressionTests
         {
             var transport = new TcpTransport(cs);
             typeof(TcpTransport).GetProperty(nameof(TcpTransport.IsConnected))!.SetValue(transport, true);
+            // The session's own keep-alive pings within a second. As on a real connection that has
+            // closed, that send is dropped; one that never connected would throw on that thread.
+            Set(transport, "_clientHasConnected", true);
             Set(cs, "_transport", transport); // marks connectivity without opening a socket
         }
         return cs;
