@@ -163,6 +163,8 @@ public class P864dTeamLobbyClientListLiveTests
 
         // Everyone still in the mission hears the JOIN_SIDE relay that empties
         // the pool; the client's Apply(JoinSide) is what removes the row.
+        // The server moves the player before the relay has crossed the wire, so wait for the owner's copy.
+        PumpUntil(server, () => owner.JoinSides.Any(j => j.ShipId == teammateId && j.SideId == side1), 1200);
         Assert.Contains(owner.JoinSides, j => j.ShipId == teammateId && j.SideId == side1);
         Assert.DoesNotContain(owner.QuitSides, q => q.ShipId == ownerId);   // leader never left
     }

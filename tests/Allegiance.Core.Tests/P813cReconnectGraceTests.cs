@@ -63,6 +63,10 @@ public class P813cReconnectGraceTests
         return n;
     }
 
+    /// <summary>The server's own state changes before its message has crossed the wire, so wait for the client's copy
+    /// before reading it. The assertion after this call still decides.</summary>
+    private static void Received(Srv server, Func<bool> got) => PumpUntil(server, got, 4000);
+
     private static bool InSector(Srv server, short id) =>
         server.Missions[0].Sectors.SelectMany(s => s.Models).OfType<Ship>().Any(s => s.Id == id);
 
@@ -284,6 +288,7 @@ public class P813cReconnectGraceTests
         Assert.Equal(1, server.ReconnectExpiredTotal);
         Assert.False(InSector(server, dropperId), "expiry must retire the ship (native fsship.cpp:58-68)");
         Assert.DoesNotContain(server.Ships, s => s.Ship.Id == dropperId);
+        Received(server, () => observer.Quits.Any(q => q.ShipId == dropperId));
         Assert.Contains(observer.Deletes, d => d.ShipId == dropperId && d.Sdr == ShipDelete.SdrLoggedOff);
         Assert.Contains(observer.Quits, q => q.ShipId == dropperId && q.Reason == QuitSideReason.LinkDead);
         Console.WriteLine($"P813C-EXPIRE: ship {dropperId} retired after {expired} ticks; observer saw " +
@@ -314,6 +319,7 @@ public class P813cReconnectGraceTests
         Assert.True(gone < 800, "a voluntary logoff must release immediately");
         Assert.Equal(0, server.ReconnectParkedTotal);       // never parked
         Assert.Equal(0, server.ReconnectParkedShipCount);
+        Received(server, () => observer.Quits.Any(q => q.ShipId == quitterId));
         Assert.Contains(observer.Quits, q => q.ShipId == quitterId && q.Reason == QuitSideReason.Quit);
         Console.WriteLine($"P813C-LOGOFF: ship {quitterId} released immediately, QUIT_MISSION reason=Quit");
     }
@@ -470,6 +476,7 @@ public class P813cReconnectGraceTests
         back.Logon(Request("MINE", Token));
         int resumed = PumpUntil(server, () => server.ReconnectResumedTotal == 1, 4000);
         Assert.True(resumed < 4000, "the untouched seat must still resume");
+        Received(server, () => back.LastAck is { FValidated: true });
         Assert.Equal(shipId, back.LastAck!.ShipID);
         Assert.Equal(0, server.ReconnectParkedShipCount);
         Console.WriteLine($"P966-HIJACK: wrong-token claim refused with zero side effects; original resumed ship {shipId}");
@@ -540,6 +547,7 @@ public class P813cReconnectGraceTests
         owner.Logon(Request("HELD", Token));
         int resumed = PumpUntil(server, () => server.ReconnectResumedTotal == 1, 4000);
         Assert.True(resumed < 4000, "the original must resume once the name is free again");
+        Received(server, () => owner.LastAck is { FValidated: true });
         Assert.Equal(shipId, owner.LastAck!.ShipID);
         Assert.True(InSector(server, shipId));
         Assert.Equal(0, server.ReconnectParkedShipCount);
@@ -842,6 +850,7 @@ public class P813cReconnectGraceTests
         back.Logon(Request("DROPPER", Token));
         Assert.True(PumpUntil(server, () => server.ReconnectResumedTotal == 1, 4000) < 4000,
             "the seat must still resume for its owner after the seated connection's attempt");
+        Received(server, () => back.LastAck is { FValidated: true });
         Assert.Equal(dropperShip, back.LastAck!.ShipID);
         Assert.Equal(0, server.ReconnectParkedShipCount);
         Assert.Contains(collectorShip, server.Ships.Select(s => s.Ship.Id));   // still the collector's

@@ -63,6 +63,14 @@ P1164 and P1162 (Lance beam, own shots), seventh sweep, 19,027 cases, 917.8 s, t
 and 2 of 8 on an older build. **Cause found, in the test:** it logged three bots on at once and assumed they were seated in that
 order. When they were not, a ship without a weapon was told to drop one. The bots are now seated one at a time.
 
+P1160B (crystal race in Skirmish), eighth sweep, 19,042 cases, 968.1 s, tools build 0 failed, eight failures:
+`FO1FlareOcclusionAsyncTests.Refresh_rate…`, `MinerDecisionCycleLiveTests.Idle_npc…`, `NpcWingmanAttackLiveTests.Wingman_engages…`,
+`P780PodRescueProbeLiveTests.Own_side_pod…`, `P864dTeamLobbyClientListLiveTests.A_lobby_player_requests…` and
+`P813cReconnectGraceTests` (`Grace_expiry…`, `Seated_connection…`, `Wrong_token…`). All were listed before. Alone, all passed 3/3
+except P813c (1 failure in 8 runs of the class). **Cause of the "null ACK" family found, in the tests:** they read the client's copy of
+a message as soon as the server had changed its own state, before the message had crossed the wire. P813c and P864d now wait for the
+message; both classes then passed 40 of 40 runs, five at a time.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
