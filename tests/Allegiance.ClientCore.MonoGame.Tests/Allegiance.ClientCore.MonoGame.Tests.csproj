@@ -55,6 +55,7 @@
     <Compile Include="../../src/Allegiance.ClientCore.MonoGame/MacJoinLinkEvents.cs" Link="P944/MacJoinLinkEvents.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
     <Compile Include="../_shared/NG2BFlareShapeTests.cs" Link="_shared/NG2BFlareShapeTests.cs" />
+    <Compile Include="../_shared/NG2CFlareStateTests.cs" Link="_shared/NG2CFlareStateTests.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <!-- P1049b: collection names alone do not serialize process-global training/input state. -->
     <Compile Include="../Allegiance.ClientCore.Tests/TrainingTestCollection.cs" Link="_shared/TrainingTestCollection.cs" />
@@ -66,6 +67,7 @@
   <ItemGroup>
     <ProjectReference Include="../../tools/p1090-smoke-proof/p1090-smoke-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/p1098-sky-proof/p1098-sky-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/ng2-shield-flares-proof/ng2-shield-flares-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/skirmish-proof/skirmish-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/p997-construction-proof/p997-construction-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/p921-lod-proof/p921-lod-proof.csproj" ReferenceOutputAssembly="false" />

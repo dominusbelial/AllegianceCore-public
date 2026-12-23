@@ -4,6 +4,23 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NG2C — shield flare depth and culling (2026-12-23)
+
+One Fast sweep: **18,216 cases with results; 18,205 passed / 4 failed / 7 not executed, 838.7 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 14.684 s, P744 factor 1.468). The `Allegiance.ClientCore.Tests` host
+crashed, so 380 more cases had no result. SDK 10.0.405, shared machine. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as NG4B | Ledgered golden mismatch |
+| `AsteroidMinedLiveTests.No_broadcast_fires_once_miner_hits_capacity` | Expected 1 receipt, got 3 | pass / pass / pass | Ledgered mining-receipt flake |
+| `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner` | "lethal cross-side hit must destroy the station" (24 s) | 7 of 8 passed; the failure had taken 20 s | Ledgered side-elimination family |
+| `Allegiance.ClientCore.Tests` host | crash: `not connected` from `KeepAliveLoop` → `SendPing` | the 380 cases without a result, in six processes: 379 passed, 1 failed (next row), no crash | Ledgered keep-alive crash; session code unchanged by NG2C |
+| `P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim(training: False, model: "port")` | no result in the sweep; "skirmish/port sustained aim drift" in the run above | class cases passed 5 of 5 | Ledgered |
+
+Six Fast executions exceeded the limit: P999 civ 5 (33.45 s), the SideElimination failure above (24.57 s), P750 (20.69 s),
+P777 `Npc_exit_touch_rate_is_measured` (18.16 s), P1000 civ 3 (17.29 s) and `PrivatePathGuardTests` (14.82 s).
+
 ## NG4B — engine glow at native size (2026-12-23)
 
 One Fast sweep: **18,399 cases; 18,390 passed / 2 failed / 7 not executed, 667.0 s, FAIL** (Fast infrastructure

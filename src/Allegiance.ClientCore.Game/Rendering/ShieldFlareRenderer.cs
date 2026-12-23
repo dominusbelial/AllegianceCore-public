@@ -30,12 +30,17 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <c>BlendModeAdd</c> (:1297). The pool
 /// (<see cref="ShieldFlareParticles"/>) caps admission at
 /// <c>GetFlareCount() &lt; 4</c> (trekigc.cpp:1626).</para>
+/// <para><b>Depth and culling (NG2C).</b> The hull hides the part of a flare that is behind it.
+/// Native's 3D layer turns depth test and write on (engine/context.cpp:1026-1027) and compares
+/// less-or-equal (engine/RasterD3D9.cpp:74). The flare's <c>BlendGeo</c> is put on a list instead of drawn
+/// (engine/geometry.cpp:1978-1981, engine/context.cpp:1903-1927), and the list is drawn when the layer ends,
+/// after every hull mesh (:1040-1057, :1087-1088), with only depth write turned off
+/// (engine/geometry.cpp:2018-2023). See <see cref="FlareDepth"/> and <see cref="FlareCull"/>.</para>
 /// <para><b>Render-state hygiene (P568 lesson).</b> This pass pins its own
 /// sampler (<c>LinearClamp</c> — the cap UVs live in [0,1]), blend
-/// (<c>BlendStateAdd</c> SRCALPHA/ONE), depth (no test, no write) and rasterizer
-/// (cull-none — the cap shell is thin and double-sided) and restores the
-/// device's prior states afterwards, so nothing leaks into the passes that
-/// follow (P339 B2).</para>
+/// (<c>BlendStateAdd</c> SRCALPHA/ONE), depth and rasterizer, and restores the
+/// device's prior states afterwards, for the cap and for the flat fallback, so
+/// nothing leaks into the passes that follow (P339 B2).</para>
 /// </remarks>
 public sealed class ShieldFlareRenderer : IDisposable
 {
@@ -52,8 +57,15 @@ public sealed class ShieldFlareRenderer : IDisposable
     private readonly IAssetSource _assets;
     private readonly BasicEffect _effect;
     private readonly BlendState _additive;
-    private readonly DepthStencilState _depthRead;
-    private readonly RasterizerState _cullNone;
+
+    /// <summary>Depth test on, depth write off (see the class remarks).</summary>
+    internal static DepthStencilState FlareDepth => DepthStencilState.DepthRead;
+
+    /// <summary>Native's default, <c>CullModeCCW</c> (engine/context.cpp:345): nothing on the flare's path
+    /// changes it. The cap stores each of its 54 triangles in both windings, so whichever winding is culled, the
+    /// camera sees every triangle exactly once, from outside or inside the dome. The opposite mode would give the
+    /// same picture; no culling would add the light twice.</summary>
+    internal static RasterizerState FlareCull => RasterizerState.CullCounterClockwise;
 
     // The unit cap geometry (MdlMesh) parsed from lens30.x, mirrored in z as native
     // imports it (xfile.cpp:448): the dome's apex is (0,0,-1).
@@ -82,8 +94,6 @@ public sealed class ShieldFlareRenderer : IDisposable
             ColorBlendFunction = BlendFunction.Add,
             AlphaBlendFunction = BlendFunction.Add,
         };
-        _depthRead = new DepthStencilState { DepthBufferEnable = false, DepthBufferWriteEnable = false };
-        _cullNone = new RasterizerState { CullMode = CullMode.None };
 
         (_capPositions, _capUvs, _capIndices, _capVertexCount, _capTriangleCount) = LoadCap();
     }
@@ -143,14 +153,28 @@ public sealed class ShieldFlareRenderer : IDisposable
         if (frames is not { Length: > 0 })
             frames = new[] { _native.SoftFallback };
 
+        var prevBlend = _gd.BlendState;
+        var prevDepth = _gd.DepthStencilState;
+        var prevRaster = _gd.RasterizerState;
+        var prevSample = _gd.SamplerStates[0];
+
         // Fallback: cap art unavailable → draw the old flat tangent patch so the
         // flare never disappears (graceful degradation, logged once in LoadCap).
         if (_capVertexCount == 0)
-        {
             DrawFlatFallback(flares, frames, cameraEye, view, projection);
-            return;
-        }
+        else
+            DrawCaps(flares, frames, cameraEye, view, projection);
 
+        // Restore (P568 / P339 B2 — don't leak render state).
+        _gd.BlendState = prevBlend;
+        _gd.DepthStencilState = prevDepth;
+        _gd.RasterizerState = prevRaster;
+        _gd.SamplerStates[0] = prevSample;
+    }
+
+    private void DrawCaps(IReadOnlyList<ShieldFlareView> flares, Texture2D[] frames,
+        Vector3 cameraEye, Matrix view, Matrix projection)
+    {
         var eye = new Vector3(cameraEye.X, cameraEye.Y, cameraEye.Z);
 
         // Group by animation frame so each frame's caps draw in one batch
@@ -222,26 +246,16 @@ public sealed class ShieldFlareRenderer : IDisposable
         _effect.CurrentTechnique.Passes[0].Apply();
 
         var gd = _gd;
-        var prevBlend = gd.BlendState;
-        var prevDepth = gd.DepthStencilState;
-        var prevRaster = gd.RasterizerState;
-        var prevSample = gd.SamplerStates[0];
-
         gd.BlendState = _additive;
-        gd.DepthStencilState = _depthRead;
-        gd.RasterizerState = _cullNone;
+        gd.DepthStencilState = FlareDepth;
+        gd.RasterizerState = FlareCull;
         gd.SamplerStates[0] = SamplerState.LinearClamp;
         gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _verts, 0, totalVerts, _indices, 0, triCount);
-
-        // Restore (P568 / P339 B2 — don't leak render state).
-        gd.BlendState = prevBlend;
-        gd.DepthStencilState = prevDepth;
-        gd.RasterizerState = prevRaster;
-        gd.SamplerStates[0] = prevSample;
     }
 
     /// <summary>Graceful degradation when the native cap art is unavailable:
-    /// draw the P545-style flat tangent patch (never an invisible flare).</summary>
+    /// draw the P545-style flat tangent patch (never an invisible flare). The shared
+    /// batcher already tests depth without writing it, and its quad has one winding.</summary>
     private void DrawFlatFallback(IReadOnlyList<ShieldFlareView> flares, Texture2D[] frames,
         Vector3 cameraEye, Matrix view, Matrix projection)
     {
@@ -273,7 +287,5 @@ public sealed class ShieldFlareRenderer : IDisposable
     {
         _effect.Dispose();
         _additive.Dispose();
-        _depthRead.Dispose();
-        _cullNone.Dispose();
     }
 }

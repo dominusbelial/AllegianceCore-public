@@ -3630,7 +3630,12 @@ list in **reverse**.
   (`engine/xfile.cpp:448`), so the flare is on the side that was hit; `WorldShape` in
   `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareCapMath.cs` scales it with the ship model
   (`effect/thinggeo.cpp:1187`) for Desktop and Browser. Tests: `tests/_shared/NG2BFlareShapeTests.cs` (run by both
-  clients' projects); report: `SHIELD_FLARE_SHAPE_NG2B.md`. NG2 tests:
+  clients' projects); report: `SHIELD_FLARE_SHAPE_NG2B.md`. **Drawing (NG2C):**
+  `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareRenderer.cs` tests depth without writing it, so the hull hides
+  flares behind it (`engine/context.cpp:1026-1027`, `engine/geometry.cpp:2018-2023`), and culls one of the cap's two
+  windings, so each triangle adds its light once (`engine/context.cpp:345`). Tests:
+  `tests/_shared/NG2CFlareStateTests.cs`, `tests/Allegiance.ClientCore.MonoGame.Tests/NG2CFlarePixelTests.cs`; report:
+  `SHIELD_FLARE_DEPTH_NG2C.md`. NG2 tests:
   `tests/Allegiance.Core.Tests/NG2ShieldFlareTests.cs`, `tests/Allegiance.ClientCore.Tests/NG2ShieldFlareWorldTests.cs`;
   captures: `tools/ng2-shield-flares-proof/Program.cs`; report: `SHIELD_FLARES_NG2.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out

@@ -16,11 +16,19 @@ using Srv = Allegiance.Server.Server;
 
 // NG2 — real Game1 window + loopback TCP server. The server flies real missiles and gun
 // rounds into shielded ships and a station; nothing is injected into the client.
-// Usage: ng2-shield-flares-proof <output-directory> [shape-fighter | shape-capital]
-// Without a mode: the NG2 scenes. The NG2B shape modes fly one missile in from the left and one from
-// the right (as seen on screen) at a fighter or at a capital ship.
+// Usage: ng2-shield-flares-proof <output-directory> [shape-fighter | shape-capital | pixels | survey]
+// Without a mode: the NG2 scenes. The NG2B shape modes fly one missile in from the left, one from
+// the right (as seen on screen) and one from the side facing away from the camera (NG2C) at a
+// fighter or at a capital ship. The NG2C modes pixels and survey need no server (Pixels.cs).
 string output = Path.GetFullPath(args.Length > 0 ? args[0] : ".scratch/ng2");
 Directory.CreateDirectory(output);
+string mode = args.Length > 1 ? args[1] : "";
+if (mode is "pixels" or "survey")
+{
+    using var pixels = new FlarePixels(mode, output);
+    pixels.Run();
+    return pixels.Passed ? 0 : 1;
+}
 string content = Path.GetFullPath("src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Content");
 string localContent = Path.Combine(AppContext.BaseDirectory, "Content");
 if (!Directory.Exists(localContent)) Directory.CreateSymbolicLink(localContent, content);
@@ -43,7 +51,6 @@ using var game = new Game1(new Game1.LaunchOptions
 });
 game.Content.RootDirectory = content;
 object simGate = new();
-string mode = args.Length > 1 ? args[1] : "";
 if (mode is not ("" or "shape-fighter" or "shape-capital")) throw new ArgumentException($"Unknown mode '{mode}'.");
 using var enemy = new Allegiance.Bot.Bot();
 var proof = new Proof(game, server, enemy, simGate, output, mode);
@@ -64,7 +71,7 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     // name, flares expected on screen, sparks expected
     private readonly (string Name, bool Flare, bool Spark)[] Scenes = mode.StartsWith("shape")
-        ? [("left", true, false), ("right", true, false)]
+        ? [("left", true, false), ("right", true, false), ("far", true, false)]
         : [("missile", true, false), ("leak", true, true), ("own-chase", true, false), ("own-cockpit", false, false), ("station", false, false)];
     private readonly Stopwatch _watch = Stopwatch.StartNew();
     private readonly List<object> _receipts = [];
@@ -75,6 +82,8 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
     private SimVec _hitPoint;
     private float _travel, _stationShield = 1f;
     private bool _ok = true, _saved, _before, _onShip = true;
+    private Color[]? _beforePixels;
+    private object? _light;
     public bool Passed { get; private set; }
     private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
     private void Set(string name, object value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
@@ -188,6 +197,7 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
         {
             "left" => new SimVec(-1f, 0f, 0f),
             "right" => new SimVec(1f, 0f, 0f),
+            "far" => new SimVec(-0.35f, -0.3f, -1f).Normalize(),
             _ => new SimVec(0.35f, 0.3f, 1f).Normalize(),
         };
         float reach = 0.5f * struck.HullType.Length + 25f;
@@ -221,15 +231,15 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
             _onShip &= (flare.Center - pose.Position).Length() < 0.01f;
             _travel = (flare.Center - _hitPoint).Length();
         }
-        if (!_before && wantFlare && flares.Count == 0) { Save($"{name}-before"); _before = true; }
+        if (!_before && wantFlare && flares.Count == 0) { _beforePixels = Save($"{name}-before"); _before = true; }
         bool moment = wantFlare ? flares.Count > 0 && flares[0].RemainingFrac < 0.95f : Now - _hitAt > 0.5;
-        if (!_saved && moment) { Save(name); _saved = true; }
+        if (!_saved && moment) { _light = Added(Save(name), flares); _saved = true; }
         if (Now - _hitAt < 2.5) return;
         float shield = name == "station" ? _stationShield : (name.StartsWith("own") ? _pilot! : _victim!).ShieldFraction;
         bool ok = _saved && _onShip && _maxFlares == (wantFlare ? 1 : 0) && (_maxSparks > 0) == wantSpark && shield < 1f;
         _ok &= ok;
-        _receipts.Add(new { scene = name, ok, flares = _maxFlares, sparkBits = _maxSparks, onShip = _onShip,
-            carriedUnits = wantFlare ? _travel : 0f, shieldAfter = shield });
+        _receipts.Add(new { scene = name, ok, hull = _victim!.HullType.ModelName.Trim(), flares = _maxFlares, sparkBits = _maxSparks, onShip = _onShip,
+            carriedUnits = wantFlare ? _travel : 0f, shieldAfter = shield, light = _light });
         Console.WriteLine($"NG2_{name.ToUpperInvariant()} {JsonSerializer.Serialize(_receipts[^1])}");
         if (++_scene < Scenes.Length) { Next(2); return; }
         _scene--;
@@ -240,13 +250,31 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
         game.Exit();
     }
 
-    private void Save(string scene)
+    /// <summary>Light added around the ship since the picture taken just before the hit (0-255, mean of
+    /// red, green and blue; the mean is over the pixels at least 4 brighter).</summary>
+    private object? Added(Color[] after, List<ShieldFlareView> flares)
+    {
+        if (_beforePixels is not { } before || flares.Count == 0) return null;
+        int width = GraphicsDevice.PresentationParameters.BackBufferWidth, height = after.Length / width;
+        int peak = 0, count = 0; long sum = 0;
+        for (int y = (height - 240) / 2; y < (height + 240) / 2; y++)
+            for (int x = (width - 400) / 2; x < (width + 400) / 2; x++)
+            {
+                Color a = after[y * width + x], b = before[y * width + x];
+                int added = (a.R + a.G + a.B - b.R - b.G - b.B) / 3;
+                if (added < 4) continue;
+                peak = Math.Max(peak, added); sum += added; count++;
+            }
+        return new { remaining = flares[0].RemainingFrac, peak, mean = count == 0 ? 0 : (double)sum / count, pixels = count };
+    }
+
+    private Color[] Save(string scene)
     {
         var gd = game.GraphicsDevice;
         int width = gd.PresentationParameters.BackBufferWidth, height = gd.PresentationParameters.BackBufferHeight;
         var pixels = new Color[width * height]; gd.GetBackBufferData(pixels);
         Write(scene, pixels, width, height);
-        if (scene.StartsWith("own") || scene == "station") return;
+        if (scene.StartsWith("own") || scene == "station") return pixels;
         // The flare is small: also keep the middle of the picture, enlarged without smoothing.
         // The shape scenes keep the whole ship in the crop.
         bool shape = mode.StartsWith("shape");
@@ -256,6 +284,7 @@ sealed class Proof(Game1 game, Srv server, Allegiance.Bot.Bot enemy, object simG
             crop[i] = pixels[((height - cropHeight) / 2 + i / (cropWidth * zoom) / zoom) * width
                 + (width - cropWidth) / 2 + i % (cropWidth * zoom) / zoom];
         Write(scene + "-zoom", crop, cropWidth * zoom, cropHeight * zoom);
+        return pixels;
     }
 
     private void Write(string name, Color[] pixels, int width, int height)
