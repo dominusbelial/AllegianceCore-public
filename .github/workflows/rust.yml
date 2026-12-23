@@ -1,10 +1,8 @@
 name: Rust server scaffold
 
+# The Rust server is frozen since 2026-12-13, so this runs only when started by hand.
 on:
-  push:
-    branches: [master]
-  pull_request:
-    branches: [master]
+  workflow_dispatch:
 
 permissions:
   contents: read
