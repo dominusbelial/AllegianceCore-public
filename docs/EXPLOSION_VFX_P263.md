@@ -109,10 +109,10 @@ surround vanishes and only the glowing fireball reads — the same reason native
 renders them as additive decals. A MonoGame test (`ExplosionAssetFramesTests`)
 pins the declared frame counts to the real asset output.
 
-The one documented rendering divergence: native orients the shock-wave ring in
-the emitter's plane (`forward`/`right`); this port draws it camera-facing
-(billboarded) so it always reads as an expanding ring — therefore the wire omits
-forward/right (see `Wire/ExplosionEvent.cs` remarks).
+The shock-wave ring lies in the exploding object's plane, as native
+(`effect/explosion.cpp:160-169`). It was camera-facing until BB2. The wire still
+omits forward/right; the client uses the orientation it last drew the object
+with (see `SHOCK_RING_BB2.md`).
 
 ## Verification
 

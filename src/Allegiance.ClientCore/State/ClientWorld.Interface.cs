@@ -91,8 +91,11 @@ public sealed partial class ClientWorld
             || rock.ClusterId != message.ClusterId) return;
         if (message.ExplodeF)
         {
-            Apply(new ExplosionEvent { Type = ExplosionType.Asteroid, ClusterId = rock.ClusterId,
+            var blast = AddExplosion(new ExplosionEvent { Type = ExplosionType.Asteroid, ClusterId = rock.ClusterId,
                 Position = new(rock.Position[0], rock.Position[1], rock.Position[2]), Scale = rock.Radius });
+            // BB2 — appmsg.cpp:1704 passes the rock itself. Its spin since the export is left out: this
+            // category has no ring to show it (trekigc.cpp:157-160).
+            if (blast is not null) ClaimBlast(blast, -1, ShockRingAxes.Of(rock.Forward, rock.Up));
             _buildingEffects.Remove(message.AsteroidId);
         }
         _asteroids.Remove(message.AsteroidId);

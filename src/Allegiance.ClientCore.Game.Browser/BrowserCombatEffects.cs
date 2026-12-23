@@ -71,7 +71,7 @@ public sealed class BrowserCombatEffects
 
     public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull, Orientation? orientation = null, bool hullDrawn = true)
     {
-        _ejectBlasts.ObserveShip(id, position, velocity, hull);
+        _ejectBlasts.ObserveShip(id, position, velocity, hull, orientation ?? Orientation.Identity);
         // Flares light only hulls that are drawn: not the one the camera sits inside.
         if (hullDrawn && hull is { } type) _ships[id] = new(position, _frame, orientation ?? Orientation.Identity, type.HullId);
     }

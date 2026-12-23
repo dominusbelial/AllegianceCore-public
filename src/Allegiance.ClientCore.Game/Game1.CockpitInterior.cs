@@ -41,7 +41,7 @@ public partial class Game1
             _cockpitFootprints ??= new CockpitFootprints();
             var viewport = GraphicsDevice.Viewport;
             _cockpitFootprints.Begin(viewport.Width, viewport.Height, view, proj);
-            ProtectScene(_cockpitFootprints, me, eye);
+            ProtectScene(_cockpitFootprints, me, eye, view);
             ProtectHud(_cockpitFootprints, viewport.Width, viewport.Height);
             if (!_cockpitFootprints.Valid) _cockpitState = CockpitInteriorState.ProtectionFailed;
             else if (_cockpitFootprints.CoversAll) _cockpitState = CockpitInteriorState.EyeInsideObject;
@@ -107,7 +107,7 @@ public partial class Game1
 
     /// <summary>Everything the scene pass drew, from the lists it drew from. Dust, the sky and the sun are
     /// scenery and are not protected.</summary>
-    private void ProtectScene(CockpitFootprints into, short me, Vector3 eye)
+    private void ProtectScene(CockpitFootprints into, short me, Vector3 eye, in Matrix view)
     {
         // Solid things first: what is wholly behind one of them gets no hole of its own.
         foreach (var rock in _drawRooks)
@@ -195,7 +195,7 @@ public partial class Game1
         foreach (var flash in _drawHullHitFlashes) into.AddSphere(PoseConverter.ToXna(flash.Position) - eye, HullHitFlashRadius);
         foreach (var flare in _drawShieldFlares)
             into.AddSphere(PoseConverter.ToXna(flare.Center) - eye, MathF.Max(flare.Radius, flare.MeshRadius) * 1.3f);
-        foreach (var blast in _drawExplosions) ProtectExplosion(into, blast, eye);
+        foreach (var blast in _drawExplosions) ProtectExplosion(into, blast, eye, view);
         if (_flightEffects.Ejecta is { } ejecta)
         {
             foreach (var smoke in ejecta.SmokeBehind) into.AddSprite(smoke.CentreEye, smoke.Half);
@@ -227,7 +227,7 @@ public partial class Game1
         into.AddSprite(at, size * 0.5f * MathF.Max(NativeParticleCurves.SmokeSizeScale(Math.Clamp(remaining, 0f, 1f)) * 1.8f, 2f));
     }
 
-    private void ProtectExplosion(CockpitFootprints into, ExplosionEntity blast, Vector3 eye)
+    private void ProtectExplosion(CockpitFootprints into, ExplosionEntity blast, Vector3 eye, in Matrix view)
     {
         ExplosionPreset preset;
         try { preset = ExplosionPresets.For(blast.Type); }
@@ -235,10 +235,12 @@ public partial class Game1
         float age = Math.Max(0f, (_frameTimeMs - blast.ReceivedLocalMs) / 1000f);
         var at = PoseConverter.ToXna(blast.Position + blast.Velocity * age) - eye;
         // Fireballs start up to half a radius out (ExplosionSampler.OffsetFor) and are a radius large;
-        // the volumetric tiers stay inside that. The ring grows to its full size in one second.
-        float reach = preset.RadiusExplosion * 1.6f;
-        if (age <= 1f) reach = MathF.Max(reach, preset.RadiusShockWave * MathF.Min(1f, age + 0.05f));
-        into.AddSprite(at, reach);
+        // the volumetric tiers stay inside that.
+        into.AddSprite(at, preset.RadiusExplosion * 1.6f);
+        // The ring grows to its full size in one second, in the exploding object's plane (BB2).
+        if (age <= 1f && preset.HasShockWave && ShockRing.Quad(blast, at,
+                preset.RadiusShockWave * MathF.Min(1f, age + 0.05f), Color.White, view) is { } ring)
+            into.AddQuad(at, ring.AxisA, ring.AxisB);
     }
 
     /// <summary>Everything the HUD draws: its marks at this frame's places, its fixed blocks at the places both

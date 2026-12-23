@@ -31,8 +31,9 @@ The order is missiles → probes → mines → chaff → treasures → missile t
 teleport sparks → damage debris → engine effects/strobes/ribbons → explosions →
 hull sparks → shield flares → HUD. Existing browser construction/glimpse work
 remains in its scene pass. No custom desktop shader was ported and no shared
-renderer required a KNI-specific modification. The pre-existing camera-facing
-shockwave and other documented desktop-native rendering approximations remain.
+renderer required a KNI-specific modification. The documented desktop-native
+rendering approximations remain. (The shockwave faced the camera at the time;
+since BB2 it lies in the exploding object's plane, see `SHOCK_RING_BB2.md`.)
 
 ### Why the own pod was invisible
 

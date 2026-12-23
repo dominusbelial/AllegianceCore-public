@@ -34,6 +34,15 @@ public sealed class ExplosionEntity
     /// <summary>The emitter's world velocity, units/second — fireball drift.</summary>
     public Vector3 Velocity;
 
+    /// <summary>BB2 — the directions the shock ring grows along (native <c>effect/explosion.cpp:160-169</c>).</summary>
+    public ShockRingAxes RingAxes = ShockRingAxes.Point;
+
+    /// <summary>BB2 — how <see cref="RingAxes"/> was found.</summary>
+    public ShockRingSource RingSource;
+
+    /// <summary>BB2 — the ship that exploded, or -1.</summary>
+    public short ShipId = -1;
+
     /// <summary>Local monotonic receipt instant
     /// (<see cref="Environment.TickCount64"/>), set by
     /// <see cref="ClientWorld.Apply(ExplosionEvent)"/>.</summary>

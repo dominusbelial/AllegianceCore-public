@@ -7,7 +7,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// MA027 — where the cockpit interior may not be drawn this frame: one footprint in pixels
 /// for each thing in the scene and on the HUD. A footprint has a CORE, where the interior is
 /// exactly zero, and a soft ring around it, where the interior fades in again.
-/// <para>Spheres and camera-facing sprites are projected with the frame's own view and
+/// <para>Spheres, flat squares and camera-facing sprites are projected with the frame's own view and
 /// projection. A footprint is never smaller than the thing it stands for. If a footprint cannot
 /// be computed, or there are too many, <see cref="Valid"/> is false and the frame gets no
 /// interior.</para>
@@ -139,6 +139,62 @@ public sealed class CockpitFootprints
         var centre = new Vector2(_width * 0.5f + v.X * scale, _height * 0.5f - v.Y * scale);
         if (!float.IsFinite(centre.X + centre.Y + r)) { Valid = false; return; }
         AddCircle(centre, r + Padding(r), mergeWithLast: true);
+    }
+
+    /// <summary>BB2 — a flat square lying anywhere in space: <paramref name="axisA"/> and <paramref name="axisB"/> are
+    /// its half sides. What is in front of the eye is projected and covered by one box along its longest side, so an
+    /// edge-on square costs the interior only a line.</summary>
+    public void AddQuad(in Vector3 eyeRelative, in Vector3 axisA, in Vector3 axisB)
+    {
+        if (!Valid || CoversAll) return;
+        if (!Finite(eyeRelative) || !Finite(axisA) || !Finite(axisB)) { Valid = false; return; }
+        var c = Vector3.TransformNormal(eyeRelative, _view);
+        var a = Vector3.TransformNormal(axisA, _view);
+        var b = Vector3.TransformNormal(axisB, _view);
+        // Clip to the near plane and to a view three times as wide, so that no corner lands at infinity.
+        Span<Vector3> shape = stackalloc Vector3[12], clipped = stackalloc Vector3[12];
+        shape[0] = c - a - b; shape[1] = c + a - b; shape[2] = c + a + b; shape[3] = c - a + b;
+        int count = 4;
+        float wide = 1.5f * _width / _focal, high = 1.5f * _height / _focal;
+        ReadOnlySpan<Vector4> planes = [new(0, 0, -1, -_near), new(1, 0, -wide, 0), new(-1, 0, -wide, 0),
+            new(0, 1, -high, 0), new(0, -1, -high, 0)];
+        foreach (var plane in planes)
+        {
+            int kept = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var from = shape[i]; var to = shape[(i + 1) % count];
+                float df = Vector4.Dot(new Vector4(from, 1f), plane), dt = Vector4.Dot(new Vector4(to, 1f), plane);
+                if (df >= 0f) clipped[kept++] = from;
+                if (df >= 0f != dt >= 0f) clipped[kept++] = Vector3.Lerp(from, to, df / (df - dt));
+            }
+            clipped[..kept].CopyTo(shape);
+            count = kept;
+            if (count == 0) return;                   // wholly behind or beside the view
+        }
+        Span<Vector2> points = stackalloc Vector2[12];
+        for (int i = 0; i < count; i++)
+        {
+            float scale = _focal / MathF.Max(-shape[i].Z, _near);
+            points[i] = new Vector2(_width * 0.5f + shape[i].X * scale, _height * 0.5f - shape[i].Y * scale);
+        }
+        var along = Vector2.Zero;
+        for (int i = 0; i < count; i++)
+            for (int j = i + 1; j < count; j++)
+                if ((points[j] - points[i]).LengthSquared() > along.LengthSquared()) along = points[j] - points[i];
+        float length = along.Length();
+        if (!float.IsFinite(length)) { Valid = false; return; }
+        if (length * 0.5f < InvisiblePixels) return;
+        var u = along / length;
+        var v = new Vector2(-u.Y, u.X);
+        float u0 = float.MaxValue, u1 = float.MinValue, v0 = float.MaxValue, v1 = float.MinValue;
+        for (int i = 0; i < count; i++)
+        {
+            float pu = Vector2.Dot(points[i], u), pv = Vector2.Dot(points[i], v);
+            u0 = MathF.Min(u0, pu); u1 = MathF.Max(u1, pu); v0 = MathF.Min(v0, pv); v1 = MathF.Max(v1, pv);
+        }
+        Add(new Footprint(u * ((u0 + u1) * 0.5f) + v * ((v0 + v1) * 0.5f), u, (u1 - u0) * 0.5f, (v1 - v0) * 0.5f, 0f, 0f),
+            Padding(length * 0.5f), 0f);
     }
 
     /// <summary>A beam, streak or ribbon piece between two points, <paramref name="half"/> wide each side.</summary>

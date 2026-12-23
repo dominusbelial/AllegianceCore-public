@@ -49,6 +49,8 @@
     <!-- P1133 — the deathmatch match runner drives the real server + bots. -->
     <InternalsVisibleTo Include="p1133-deathmatch" />
     <InternalsVisibleTo Include="ma043-hit-location-proof" />
+    <!-- BB2 — counts where each blast's ring axes came from in a bot match. -->
+    <InternalsVisibleTo Include="bb2-shock-ring-proof" />
   </ItemGroup>
 
   <ItemGroup>

@@ -32,7 +32,7 @@ public sealed class P1084EjectBlastTests
     {
         var world = World(); var cues = new EjectBlastCues();
         cues.BeginFrame(world, 1, 1000);
-        cues.ObserveShip(1, LastPosition, LastVelocity, hull ?? Fighter);
+        cues.ObserveShip(1, LastPosition, LastVelocity, hull ?? Fighter, Orientation.Identity);
         return (world, cues);
     }
 
@@ -67,7 +67,7 @@ public sealed class P1084EjectBlastTests
     public void Only_noncredited_previous_frame_visible_known_hulls_create_cues(string reason)
     {
         var world = World(); var cues = new EjectBlastCues(); cues.BeginFrame(world, 1, 1000);
-        if (reason != "not-drawn") cues.ObserveShip(1, LastPosition, LastVelocity, reason == "unknown-hull" ? null : Fighter);
+        if (reason != "not-drawn") cues.ObserveShip(1, LastPosition, LastVelocity, reason == "unknown-hull" ? null : Fighter, Orientation.Identity);
         if (reason == "stale") cues.BeginFrame(world, 1, 1016);
         if (reason == "hidden") world.Apply(new ShipDelete { ShipId = 1, Sdr = ShipDelete.SdrLeftSector });
         if (reason == "other-sector") world.Apply(new ShipStatusMessage { ShipId = 1, SectorId = 2, StationId = -1 });
@@ -82,7 +82,7 @@ public sealed class P1084EjectBlastTests
     public void View_boundaries_clear_blasts_sounds_and_old_observations(string boundary)
     {
         var (world, cues) = Observed(); Eject(world); cues.BeginFrame(world, 1, 1016);
-        Assert.Single(cues.Explosions); cues.ObserveShip(1, LastPosition, LastVelocity, Fighter);
+        Assert.Single(cues.Explosions); cues.ObserveShip(1, LastPosition, LastVelocity, Fighter, Orientation.Identity);
         if (boundary == "mission") world.Reset();
         if (boundary == "view") world.Apply(new SetCluster { SectorId = 1, Ship = Pose() });
         if (boundary == "explicit") cues.Reset();

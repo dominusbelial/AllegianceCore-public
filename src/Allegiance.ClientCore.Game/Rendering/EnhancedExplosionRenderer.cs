@@ -25,7 +25,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <item><b>sparks</b> — additive streak quads thrown outward in the first
 /// ~0.3&nbsp;s;</item>
 /// <item><b>shock wave</b> — the original fx18 ring (when the category has
-/// one);</item>
+/// one), in the exploding object's plane (<see cref="ShockRing"/>);</item>
 /// <item><b>smoke</b> — premultiplied CC0 smoke via the shared
 /// <see cref="EnhancedSmokeField"/>, tinted by the P530 sector light, lingering
 /// longer than the fire ball, near-camera-faded and density-budgeted.</item>
@@ -43,7 +43,7 @@ public sealed class EnhancedExplosionRenderer : IDisposable
     private readonly List<ParticleBillboard> _glow = [];
     private readonly List<ParticleBillboard> _flash = [];
     private readonly List<ParticleBillboard> _sparks = [];
-    private readonly List<ParticleBillboard> _wave = [];
+    private readonly List<ParticleBillboardBatcher.AxisQuad> _wave = [];
     private readonly List<EnhancedSmokeField.Puff> _smokePuffs = [];
     private readonly EnhancedSmokeField _smoke;
 
@@ -181,7 +181,7 @@ public sealed class EnhancedExplosionRenderer : IDisposable
                 var col = new Color((int)(preset.ShockR * sw.Bright * 255f),
                                     (int)(preset.ShockG * sw.Bright * 255f),
                                     (int)(preset.ShockB * sw.Bright * 255f), 255);
-                wave.Add(new ParticleBillboard(centre, sw.Scale, col, 0f));
+                if (ShockRing.Quad(e, centre, sw.Scale, col, view) is { } ring) wave.Add(ring);
             }
         }
 
@@ -190,7 +190,7 @@ public sealed class EnhancedExplosionRenderer : IDisposable
         DrawBatched(flash, _vfx.SoftDisc, view, projection);
         DrawBatched(sparks, _vfx.SoftDisc, view, projection);
         // Shock wave uses the native fx18 ring texture.
-        if (_shockwave is not null) DrawBatched(wave, _shockwave, view, projection);
+        if (_shockwave is not null) _batcher.DrawAxisQuads(wave, _shockwave, view, projection);
 
         // Pass B: premultiplied smoke through the shared (budgeted) field.
         if (smoke.Count > 0)

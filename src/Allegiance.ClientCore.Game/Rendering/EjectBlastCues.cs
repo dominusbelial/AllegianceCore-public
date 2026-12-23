@@ -8,12 +8,18 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <summary>Local presentation for KILL_SHIP without death credit. Native adds
 /// the old hull's blast before EJECT replaces it (clintlib/appmsg.cpp:2846-2857).
 /// Call BeginFrame once per rendered frame, then observe only drawn hulls.
-/// World state and the authoritative 207 path are never modified.</summary>
+/// The authoritative 207 path is never modified, except that a ship's blast takes the
+/// orientation the ship was last drawn with for its shock ring (BB2).</summary>
 public sealed class EjectBlastCues
 {
-    private readonly record struct ShipSnapshot(SimVec Position, SimVec Velocity, bool Fighter, float Length, long Frame);
+    private readonly record struct ShipSnapshot(SimVec Position, SimVec Velocity, bool Fighter, float Length, long Frame, ShockRingAxes Axes);
+    private readonly record struct DrawnAxes(ShockRingAxes Axes, long Frame, long AtMs);
+    /// <summary>How long a ship that is gone keeps its last drawn axes: its blast follows at once.</summary>
+    private const long KeepAxesMs = 1000;
     private readonly Dictionary<short, ShipSnapshot> _ships = new();
+    private readonly Dictionary<short, DrawnAxes> _drawnAxes = new();
     private readonly List<short> _staleShips = new();
+    private long _nowMs;
     private readonly List<ExplosionEntity> _expired = new();
     private readonly Dictionary<ExplosionEntity, float> _pendingSounds = new();
     public Dictionary<ExplosionEntity, short> Explosions { get; } = new();
@@ -23,7 +29,7 @@ public sealed class EjectBlastCues
 
     public void Reset()
     {
-        _ships.Clear(); _staleShips.Clear(); Explosions.Clear(); _expired.Clear(); _pendingSounds.Clear();
+        _ships.Clear(); _drawnAxes.Clear(); _staleShips.Clear(); Explosions.Clear(); _expired.Clear(); _pendingSounds.Clear();
         _frame = _killSequence = 0;
         _mission = _view = -1; _sector = -1;
     }
@@ -36,6 +42,8 @@ public sealed class EjectBlastCues
             _killSequence = world.Events.KillSequence;
         }
         _frame++;
+        _nowMs = nowLocalMs;
+        TurnRings(world);
         if (_killSequence != world.Events.KillSequence)
         {
             foreach (var kill in world.Events.KillsAfter(_killSequence))
@@ -44,7 +52,8 @@ public sealed class EjectBlastCues
                 {
                     var blast = new ExplosionEntity { ClusterId = sector,
                         Type = ship.Fighter ? ExplosionType.SmallShip : ExplosionType.BigShip,
-                        Position = ship.Position, Velocity = ship.Velocity, ReceivedLocalMs = nowLocalMs };
+                        Position = ship.Position, Velocity = ship.Velocity, ReceivedLocalMs = nowLocalMs,
+                        RingAxes = ship.Axes, RingSource = ShockRingSource.LastDrawn, ShipId = kill.ShipId };
                     Explosions.Add(blast, kill.ShipId);
                     // Native uses 2 * model radius for SOUND scale, independently
                     // of the category's visual preset (WinTrek/trekigc.cpp:180-192).
@@ -62,10 +71,35 @@ public sealed class EjectBlastCues
         foreach (var blast in _expired) { Explosions.Remove(blast); _pendingSounds.Remove(blast); }
     }
 
-    public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull)
+    public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull, Orientation orientation)
     {
+        ObserveAxes(id, orientation);
         if (hull is { } type)
-            _ships[id] = new(position, velocity, type.HasCapability(DataHullTypeIGC.HabmFighter), type.Length, _frame);
+            _ships[id] = new(position, velocity, type.HasCapability(DataHullTypeIGC.HabmFighter), type.Length, _frame,
+                ShockRingAxes.Of(orientation));
+    }
+
+    /// <summary>BB2 — a ship's orientation this frame. Also for the hull the camera sits inside, which is not drawn.</summary>
+    public void ObserveAxes(short id, Orientation orientation) =>
+        _drawnAxes[id] = new(ShockRingAxes.Of(orientation), _frame, _nowMs);
+
+    /// <summary>BB2 — give each new ship blast the axes its ship was last drawn with. The ship leaves the picture at
+    /// KILL_SHIP, which can be a frame or more before its blast arrives, so a ship that is gone keeps its axes for a
+    /// moment. One that is still there but was not drawn (beyond the draw range) does not: the server's pose is newer.</summary>
+    private void TurnRings(ClientWorld world)
+    {
+        foreach (var blast in world.Explosions)
+            if (blast.ShipId >= 0 && blast.RingSource is ShockRingSource.LastKnown or ShockRingSource.Unknown
+                && _drawnAxes.TryGetValue(blast.ShipId, out var drawn))
+            {
+                blast.RingAxes = drawn.Axes;
+                blast.RingSource = ShockRingSource.LastDrawn;
+            }
+        _staleShips.Clear();
+        foreach (var (id, drawn) in _drawnAxes)
+            if (drawn.Frame < _frame - 1 && (_nowMs - drawn.AtMs > KeepAxesMs
+                || world.Ships.TryGetValue(id, out var ship) && !ship.IsNotVisible)) _staleShips.Add(id);
+        foreach (short id in _staleShips) _drawnAxes.Remove(id);
     }
 
     private static bool Replaced(ClientWorld world, ExplosionEntity blast)

@@ -32,10 +32,10 @@ namespace Allegiance.Core.Wire;
 /// <c>effect/explosion.cpp:113-114</c>), <c>scale</c> (the 2× model radius the
 /// native caller computes, used there for the audio tier, <c>trekigc.cpp:183</c>)
 /// and <c>type</c> (the category that fixes the rendered size/duration via the
-/// preset table). The native <c>forward</c>/<c>right</c> orient the shock-wave
-/// decal in the emitter's plane; this port renders that ring camera-facing
-/// (billboarded), so they are deliberately not carried — the sole documented
-/// rendering divergence (see <c>Rendering/ExplosionRenderer.cs</c>).</para>
+/// preset table). The native <c>forward</c>/<c>right</c>, which orient the
+/// shock-wave decal, are not carried: the client takes them from the object
+/// itself, which it already knows (BB2, <c>State/ClientWorld.ShockRing.cs</c>).
+/// Blasts without an object use native's fixed axes.</para>
 /// <para><b>Layout.</b> Our own (no native <c>DEFINE_FEDMSG</c> to be faithful
 /// to), fixed-size under the project's natural-4-byte-alignment convention:
 /// <code>

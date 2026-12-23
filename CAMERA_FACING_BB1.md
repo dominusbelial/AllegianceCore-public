@@ -10,7 +10,7 @@ headings it now matches its 0° look.
    and used a distorted area in between. It now works everywhere, so in chase view you will see less of your own trail at
    most headings. I have tested it but not captured it. I recommend keeping it, since that is what P561 intended.
 2. **Should the explosion shock ring lie in the ship's plane, as native does?** Ours always faces the camera; native lays it
-   along the exploding object's forward and right (`effect/explosion.cpp:160-169`). I left it alone as out of scope.
+   along the exploding object's forward and right (`effect/explosion.cpp:160-169`). I left it alone as out of scope. *(Done since: `SHOCK_RING_BB2.md`.)*
 
 ## Sound
 | Camera heading | Before, for a sound on your right | Now |

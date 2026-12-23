@@ -3143,6 +3143,7 @@ public sealed partial class ClientWorld
     {
         MarkSnapshotDirty();
         var ent = Upsert(e.ShipId);
+        if (_endedShip?.Id == e.ShipId) _endedShip = null;   // BB2
 
         // 1 — boarded? unboard; else "died": parts/ammo/fuel cleared.
         if (ent.ParentId != -1)
@@ -3840,7 +3841,8 @@ public sealed partial class ClientWorld
         if (!_probes.Remove(destroyed.ProbeId, out var probe)) return;
         if (!InGame || probe.ClusterId != destroyed.ClusterId) return;   // appmsg.cpp:1763,1769
         float radius = MissionCore?.ProbeTypes.TryGetValue(probe.ProbetypeId, out var type) == true ? type.Radius : 0f;
-        Apply(new ExplosionEvent { Type = ExplosionType.SmallShip, ClusterId = probe.ClusterId,
+        // BB2 — a point blast in native too: position, radius and type only (probeigc.cpp:242).
+        AddExplosion(new ExplosionEvent { Type = ExplosionType.SmallShip, ClusterId = probe.ClusterId,
             Position = probe.Position, Scale = radius });
     }
 
@@ -4063,18 +4065,24 @@ public sealed partial class ClientWorld
 
     private void Apply(ExplosionEvent explosion)
     {
+        if (AddExplosion(explosion) is { } blast) SetRingAxes(blast);
+    }
+
+    private ExplosionEntity? AddExplosion(ExplosionEvent explosion)
+    {
         // Ignore a malformed/unknown category so a bad wire type degrades to
         // "no explosion" rather than throwing in the receive path (the server
         // only sends the seven native categories, but be defensive).
-        if (!ExplosionPresets.IsKnown(explosion.Type)) return;
-        _explosions.Add(new ExplosionEntity
+        if (!ExplosionPresets.IsKnown(explosion.Type)) return null;
+        var entity = new ExplosionEntity
         {
             Type = explosion.Type,
             Position = explosion.Position,
             ClusterId = explosion.ClusterId,
             Velocity = explosion.Velocity,
             ReceivedLocalMs = (long)(NowSeconds() * 1000),
-        });
+        };
+        _explosions.Add(entity);
         // P574 — the same event feeds the world-explosion SOUND stream (native
         // plays a tiered positional sound for every AddExplosion in the player's
         // cluster, trekigc.cpp:86-101). Kept in its own buffer so the audio
@@ -4088,6 +4096,7 @@ public sealed partial class ClientWorld
         if (explosion.Type == ExplosionType.Missile && !blastRound) _lastMissileEnd = null;
         _explosionSoundEvents.Add(new ExplosionSoundEntity(explosion.Type, explosion.ClusterId, explosion.Position, explosion.Scale, blastRound));
         if (_explosionSoundEvents.Count > MaxExplosionSoundEvents) _explosionSoundEvents.RemoveAt(0);
+        return entity;
     }
 
     private void Apply(ProjectileHullHit hit)
@@ -4151,6 +4160,7 @@ public sealed partial class ClientWorld
         // WinTrek/trekigc.cpp:4351: retain both ids before removing the station.
         TrainingStationDestroyed?.Invoke(destroyed, _stations.TryGetValue(destroyed.StationId, out var trainingStation) ? trainingStation : null);
         RemoveLastBase(destroyed.StationId);
+        NoteStationEnd(destroyed.StationId);   // BB2 — its blast is the next message
         // P896 — record the evidence BEFORE the table lookup: the message is a
         // WHOLE-MISSION broadcast, so it also arrives for a station this world
         // never had exported (an unobserved enemy station under P797 fog).
@@ -5084,6 +5094,7 @@ public sealed partial class ClientWorld
         // dead/gone and vanish. (Previously the port suppressed KILL_SHIP on
         // eject entirely, so Apply(KillShip) could assume death.)
         var e = Upsert(m.ShipId);
+        NoteShipEnd(e, m.BDeathCredit);   // BB2
         // A killed (or ejected) ship's ripcord is over whether or not the server
         // credited a death; the countdown belongs to the model that just died.
         _remoteRipcords.Remove(m.ShipId);
@@ -5426,6 +5437,7 @@ public sealed partial class ClientWorld
             && MyShipId is { } viewer && _ships.TryGetValue(viewer, out var own)
             && e.PoseSectorId != own.SectorId) return;
         MarkSnapshotDirty();
+        CloseShipEnd(e, m.Sdr);   // BB2
         RetireSectorPose(e);
         // P448b — a ship that left view (warped/docked/logged off) stops being
         // dead-reckoned; if it returns, the next pose update re-seeds fresh.

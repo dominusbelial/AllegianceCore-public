@@ -575,7 +575,7 @@ public sealed partial class Game1
                 {
                     // In cockpit mode the local hull is not drawn — you are inside
                     // it; every OTHER known ship still renders normally.
-                    if (InsideHull(id, me)) continue;
+                    if (InsideHull(id, me)) { _ejectBlasts.ObserveAxes(id, pose.Orientation); continue; }   // BB2
 
                     if (!_frame.DrawShips.Contains(id)) continue;
                     var xnaPos = PoseConverter.ToXna(pose.Position);
@@ -588,7 +588,7 @@ public sealed partial class Game1
                     // never infer a blast for stale, hidden or out-of-sector ships.
                     if (_frame.Ships.TryGetValue(id, out var drawn))
                         _ejectBlasts.ObserveShip(id, pose.Position, drawn.Latest.Velocity,
-                            _hullById.TryGetValue(drawn.HullId, out var drawnHull) ? drawnHull : null);
+                            _hullById.TryGetValue(drawn.HullId, out var drawnHull) ? drawnHull : null, pose.Orientation);
                     var eyeRel = xnaPos - cameraEye;                     // P612b camera-relative
                     var worldMat = PoseConverter.ToXnaWorldRelative(xnaPos, pose.Orientation, cameraEye);
                     // P270 — alpha-blend cloaked ships (subtle shimmer over
@@ -1425,8 +1425,8 @@ public sealed partial class Game1
                 if (_drawExplosions.Count > 0)
                 {
                     // P573 — the Volumetric tier replaces the fireball/smoke ball
-                    // with raymarched (A) or displaced-sphere (B) volumes; the
-                    // native shock-wave ring and CPU sparks/debris are unchanged.
+                    // with raymarched (A) or displaced-sphere (B) volumes. Neither
+                    // draws the native shock-wave ring; only the two tiers below do.
                     if (_effectsQuality == EffectsQuality.Volumetric
                         && _volumetricTech == VolumetricTechnique.RaymarchA && RaymarchedVolumes(ejecta is not null) is { } vol)
                         vol.Draw(_drawExplosions, ownSectorId, cameraEye, view, proj,

@@ -1675,6 +1675,14 @@ list in **reverse**.
   every camera-facing quad, the 3D sound listener and the native dust spawn. Native builds decal corners in eye space
   (`engine/context.cpp:211-224`). `tests/Allegiance.ClientCore.MonoGame.Tests/BB1CameraFacingTests.cs` includes a guard
   against new row reads; captures and size sweep: `tools/bb1-facing-proof/Program.cs`; report: `CAMERA_FACING_BB1.md`.
+- **Shock ring axes (BB2)** — `src/Allegiance.ClientCore/State/ShockRingAxes.cs`: the forward and right an explosion's
+  ring lies along, as native (`WinTrek/trekigc.cpp:180-210`, `effect/explosion.cpp:149-202`). EXPLOSION_EVENT(207) names
+  no object, so `src/Allegiance.ClientCore/State/ClientWorld.ShockRing.cs` finds it from the messages around the blast;
+  `src/Allegiance.ClientCore.Game/Rendering/EjectBlastCues.cs` then puts in the orientation the ship was last drawn
+  with. The *ring source* says which was used (point blast, last known, last drawn, unknown).
+  `src/Allegiance.ClientCore.Game/Rendering/ShockRing.cs` builds the quad for both renderers and the cockpit protection;
+  the volumetric tiers draw no ring. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/BB2ShockRingTests.cs`; captures and
+  match count: `tools/bb2-shock-ring-proof/Program.cs`; report: `SHOCK_RING_BB2.md`.
 - **Browser Watch camera (P1067)** — `src/Allegiance.ClientCore.Game.Browser/DirectorWatch.cs`
   builds the browser `DirectorSnapshot` from the P1065 sector index
   (`ClientWorld.ShipsInSector`, `ShipEntity.CanDrawInSector`) and feeds the

@@ -24,11 +24,9 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// which is the native <c>AddExplosion</c> switch table
 /// (<c>trekigc.cpp:95-177</c>) — so a fighter death is small/short and a
 /// station death is huge/long, exactly as native intends.</para>
-/// <para><b>Shock-wave orientation.</b> Native orients the ring in the emitter's
-/// plane (<c>forward</c>/<c>right</c>); this renderer draws it camera-facing
-/// (billboarded) so it always reads as an expanding ring. This is the one
-/// documented rendering divergence (the wire therefore omits forward/right —
-/// see <c>Wire/ExplosionEvent.cs</c>).</para>
+/// <para><b>Shock-wave orientation.</b> As in native, the ring lies in the
+/// exploding object's plane and is seen from both sides; only the fireballs face
+/// the camera (BB2, <see cref="ShockRing"/>).</para>
 /// <para><b>Batching.</b> Visible fireballs/shock waves are grouped by their
 /// actual frame texture (different films/frames = different textures, so one
 /// batch per texture) and each group is drawn with one
@@ -122,7 +120,9 @@ public sealed class ExplosionRenderer : IDisposable
                     (int)(preset.ShockG * sw.Bright * 255f),
                     (int)(preset.ShockB * sw.Bright * 255f),
                     255);
-                AddBatch(batches, shockTex, centre, sw.Scale, 0f, col, camRight, camUp);
+                if (ShockRing.Quad(e, centre, sw.Scale, col, view) is { } ring)
+                    AddQuad(batches, new Quad(shockTex, centre - ring.AxisA - ring.AxisB, centre + ring.AxisA - ring.AxisB,
+                        centre + ring.AxisA + ring.AxisB, centre - ring.AxisA + ring.AxisB, col));
             }
         }
 
@@ -158,9 +158,6 @@ public sealed class ExplosionRenderer : IDisposable
         XnaVec camRight,
         XnaVec camUp)
     {
-        if (!batches.TryGetValue(tex, out var list))
-            batches[tex] = list = [];
-
         // In-plane rotation about the billboard centre (native random angle).
         float c = MathF.Cos(angle), s = MathF.Sin(angle);
         void Corners(float dx, float dy, out XnaVec corner)
@@ -175,7 +172,14 @@ public sealed class ExplosionRenderer : IDisposable
         Corners(half, half, out var br);
         Corners(-half, half, out var bl);
 
-        list.Add(new Quad(tex, tl, tr, br, bl, colour));
+        AddQuad(batches, new Quad(tex, tl, tr, br, bl, colour));
+    }
+
+    private static void AddQuad(Dictionary<Texture2D, List<Quad>> batches, in Quad quad)
+    {
+        if (!batches.TryGetValue(quad.Tex, out var list))
+            batches[quad.Tex] = list = [];
+        list.Add(quad);
     }
 
     private static void DrawBatch(GraphicsDevice gd, List<Quad> quads)

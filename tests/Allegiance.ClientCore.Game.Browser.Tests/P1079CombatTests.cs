@@ -240,6 +240,27 @@ public sealed class P1079CombatTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Blasts_take_the_orientation_the_ship_was_last_drawn_with(bool podOut)
+    {
+        var world = World(); var effects = new BrowserCombatEffects(); long now = Environment.TickCount64;
+        var drawn = Orientation.Identity; drawn.Yaw(.7f); drawn.Pitch(.4f);   // the server's pose is Identity
+        effects.BeginFrame(world, 1, .016f, now);
+        effects.ObserveShip(1, SimVec.Zero, SimVec.Zero, Hull with { HabmCapabilities = DataHullTypeIGC.HabmFighter }, drawn);
+        world.Apply(new KillShip { ShipId = 1, BDeathCredit = !podOut });
+        if (!podOut)
+        {
+            world.Apply(new ExplosionEvent { ClusterId = 1, Type = ExplosionType.SmallShip, Position = SimVec.Zero });
+            world.Apply(new ShipDelete { ShipId = 1, Sdr = ShipDelete.SdrTerminate });
+        }
+        effects.BeginFrame(world, 1, .016f, now + 16);
+        var blast = podOut ? Assert.Single(effects.EjectExplosions).Key : Assert.Single(world.Explosions);
+        Assert.Equal(ShockRingSource.LastDrawn, blast.RingSource);
+        Assert.Equal(new ShockRingAxes(drawn.GetForward(), drawn.GetRight()), blast.RingAxes);
+    }
+
+    [Theory]
     [InlineData("credited")]
     [InlineData("hidden")]
     [InlineData("stale")]
