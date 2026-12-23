@@ -224,7 +224,7 @@ public sealed partial class Game1
     /// and <see cref="ComposeVrHud"/> both ask, so the pane leaves the HUD image
     /// exactly when zone C draws it apart.</summary>
     private bool VrHudZoned(HudModel? model) =>
-        !VrHudModalOpen(model) && _hudSkins?.Active.Definition.Id == Rendering.Skins.HudSkinIds.Classic
+        !VrHudModalOpen(model) && _hudSkins?.Active.Renderer.Id == Rendering.Skins.HudSkinIds.Classic
         && _vrHudImage is { } zoneImage && VrZonesFit(zoneImage);
 
     private bool OwnShipInFlight()

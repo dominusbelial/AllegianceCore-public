@@ -34,9 +34,12 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
     // every frame.
     private readonly ChatLineTruncationCache _chatTruncations = new();
     public IReadOnlySet<string> DrawnElements => _drawn;
-    private static readonly Color Accent = new(83, 225, 219);
-    private static readonly Color Muted = new(162, 189, 201);
-    private static readonly Color Alert = new(255, 121, 74);
+    private static readonly Color DefaultAccent = new(83, 225, 219);
+    private static readonly Color DefaultMuted = new(162, 189, 201);
+    private static readonly Color DefaultAlert = new(255, 121, 74);
+    private Color Accent => SkinInk?.Primary ?? DefaultAccent;
+    private Color Muted => SkinInk?.Dim ?? DefaultMuted;
+    private Color Alert => SkinInk?.Hot ?? DefaultAlert;
     private static readonly Color CloakViolet = new(158, 140, 250);
     private static readonly Color CarryGold = new(255, 213, 94);
     private int _podOxygenSeconds = -1;
@@ -462,9 +465,10 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         float totalH = capH * 2f + rowH * rowCount;
 
         var panel = new Color(0.02f, 0.055f, 0.06f, 0.82f);
+        if (SkinInk?.Plate is { } plate) panel = new Color(plate, panel.A);
         FillRect(left - 6 * _scale, top - 6 * _scale, lineW + 12 * _scale, totalH + 12 * _scale, panel);
         FillRect(left - 6 * _scale, top - 6 * _scale, 2 * _scale, totalH + 12 * _scale, Accent * 0.6f);
-        OutlineRect(left - 6 * _scale, top - 6 * _scale, lineW + 12 * _scale, totalH + 12 * _scale, Muted * 0.35f);
+        OutlineRect(left - 6 * _scale, top - 6 * _scale, lineW + 12 * _scale, totalH + 12 * _scale, SkinInk?.Keyline ?? Muted * 0.35f);
 
         if (pane.ShipName.Length > 0)
         {
@@ -537,7 +541,7 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
             if (frac > 0f)
                 FillRect(bx + 1f, by + 1f, (bw - 2f) * frac, bh - 2f,
                     row.ReadyState == 2 ? new Color(140, 220, 150) : new Color(200, 205, 210));
-            OutlineRect(bx, by, bw, bh, Muted * 0.4f);
+            OutlineRect(bx, by, bw, bh, SkinInk?.Keyline ?? Muted * 0.4f);
         }
         else if (row.StatsText is { } stats)
         {

@@ -326,3 +326,4 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Rebuild collision on hull import | tooling | `mdl-to-glb import --rebuild-collision` | off: the exported collision record is kept | `tools/mdl-to-glb/Program.cs:65` | `CRYSTAL_PLAYTEST_HULL_P1181A.md` |
 | Remodel drawn at its classic model's scale | presentation | none (native has one model per ship) | on | `src/Allegiance.ClientCore.Game/Game1.TargetPreview.cs:413` | `SHIP_SIZE_SZ1.md` |
 | Core checker and core compare | tooling | `corecheck check` / `corecheck compare` | none (run by hand; the game does not use it) | `tools/corecheck/CoreChecker.cs:20` | `CORE_CHECKER_MA049.md` |
+| Player HUD skins from a folder | presentation | `skins/*.json` beside `player.json`; chosen in the HUD style row | off: no folder, nothing changes | `src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinFolder.cs:10` | `USER_HUD_SKINS_MA048.md` |

@@ -68,7 +68,7 @@ public sealed partial class Game1
                 _hudSkins.Request(saved.Skin);
                 CommitHudSkinChange(); // also restore the persisted pre-lesson choice
             }
-            else _hudSettings.Skin = HudSkinResolver.Catalog.Resolve(saved.Skin).Id;
+            else _hudSettings.Skin = _hudSettings.Catalog.Resolve(saved.Skin).Id;
             map.ResetToDefaults();
             map.ApplyJson(saved.Keymap);
             map.ActionFilter = saved.Filter;

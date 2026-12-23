@@ -4,6 +4,18 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA-048 — player HUD skins (2026-12-23)
+
+One Fast sweep, 19,303 cases, 1012.7 s, on a machine shared with other sessions: 5 failed, 9 not executed, 21 over the time limit
+(16.446 s), none of those in the MonoGame project.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not repeated; ledgered golden mismatch, same hashes |
+| `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` | expected 0 B, got 1,496 B | pass 3/3; ledgered |
+| `DeadLatchRespawnLiveTests.Remote_client_sees_victim_again_after_death_and_respawn` | B never saw A's death | pass 3/3; ledgered |
+| `ChaffTests.Live_firing_mounted_mine_launcher_creates_mine_decrements_ammo_and_broadcasts` | mine export missing | pass 3/3; ledgered |
+
 ## BB3 Volumetric shock ring (2026-12-23)
 
 One Fast sweep: **19,251 tests, 5 failed, 40 over the time limit, 1283.3 s, FAIL** (infrastructure checks passed; factor 1.727; heavily loaded machine).

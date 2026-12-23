@@ -12,6 +12,8 @@ public sealed class HudSkinRenderer : IHudSkinRenderer
     private readonly ModernHudRenderer? _modern;
     private readonly HudSkinResources _resources;
     private readonly Action<RadarIconTextures?>? _classicRadarIcons;
+    private readonly HudSkinInk? _ink;
+    private readonly bool _borrowed;
     private bool _disposed;
 
     public HudSkinRenderer(HudRenderer drawing, HudSkinResources resources,
@@ -23,12 +25,23 @@ public sealed class HudSkinRenderer : IHudSkinRenderer
         _classicRadarIcons = classicRadarIcons;
     }
 
+    /// <summary>MA-048 — a player's skin: <paramref name="builtIn"/>'s own drawing with other colours. It loads
+    /// nothing, and the built-in adapter still owns the renderer they share.</summary>
+    public HudSkinRenderer(HudSkinRenderer builtIn, HudSkinInk ink)
+        : this(builtIn._drawing, builtIn._resources, builtIn._classicRadarIcons)
+    {
+        _ink = ink;
+        _borrowed = true;
+    }
+
+    /// <summary>The built-in renderer that draws: <c>classic</c> or <c>modern</c>, also for a player's skin.</summary>
     public string Id => _modern is null ? HudSkinIds.Classic : HudSkinIds.Modern;
     // Classic has no element instrumentation yet; preserve that distinction.
     public IReadOnlySet<string>? Coverage => _modern?.DrawnElements;
 
     public void Draw(HudModel model, in HudDrawFrame frame)
     {
+        _drawing.SkinInk = _ink;
         if (_modern is null) _resources.Radar(model);
         _resources.ShipTags(model, _modern is not null);
         ApplyTargetPresentation(_drawing, frame.TargetModelPreview, frame.SelectionBracket, frame.ColorBlindSafe);
@@ -70,6 +83,6 @@ public sealed class HudSkinRenderer : IHudSkinRenderer
     {
         if (_disposed) return;
         _disposed = true;
-        _modern?.Dispose();
+        if (!_borrowed) _modern?.Dispose();
     }
 }

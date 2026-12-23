@@ -1,0 +1,17 @@
+{
+  "Schema": "hud-skin-1",
+  "Id": "ember",
+  "Name": "Ember",
+  "Version": "1.0.0",
+  "Base": "modern",
+  "Defaults": {
+    "RadarDeclutter": true
+  },
+  "Palette": {
+    "Primary": "#FFB454",
+    "Dim": "#C9A98A",
+    "Hot": "#FF5C5C",
+    "Plate": "#1A0F08",
+    "Keyline": "#6B4526"
+  }
+}

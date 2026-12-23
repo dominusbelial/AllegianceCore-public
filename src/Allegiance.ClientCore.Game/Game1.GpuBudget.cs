@@ -26,8 +26,22 @@ public sealed partial class Game1
             (_bloomOverride ?? detail == Allegiance.ClientCore.State.EffectsDetail.High);
         if (_post?.Bloom is { } bloom) bloom.Polished = detail != Allegiance.ClientCore.State.EffectsDetail.Low;
     }
-    private readonly HudSettings _hudSettings = HudSettings.Load(HudSettings.DefaultPath,
-        File.Exists(IntroPreferences.FilePath) || File.Exists(UpscalingSettings.DefaultPath) || File.Exists(KeyBindingStore.ResolvePath()));
+    private readonly HudSettings _hudSettings = LoadHudSettings(HudSkinFolder.DefaultPath, HudSettings.DefaultPath);
+
+    /// <summary>MA-048 — the player's own skins are read first, so that a saved choice of one is known.
+    /// A saved skin that is gone falls back to Modern, and the options screen says so.</summary>
+    internal static HudSettings LoadHudSettings(string skinFolder, string settingsPath)
+    {
+        var catalog = HudSkinFolder.LoadCatalog(skinFolder);
+        var settings = HudSettings.Load(settingsPath,
+            File.Exists(IntroPreferences.FilePath) || File.Exists(UpscalingSettings.DefaultPath) || File.Exists(KeyBindingStore.ResolvePath()),
+            null, catalog);
+        if (MissingSkinNotice(settings) is { } notice) catalog.Report(notice);
+        return settings;
+    }
+
+    private static string? MissingSkinNotice(HudSettings settings) => settings.MissingSkin is not { } id ? null
+        : $"HUD skin '{(id.Length > HudSkinLoader.MaxIdLength ? id[..HudSkinLoader.MaxIdLength] + "..." : id)}' was not found; using {settings.Catalog.Resolve(settings.Skin).Name}.";
     private HudSkinSwitcher? _hudSkins;
     /// <summary>P1041 — the Jet palette registry (green + amber, both preloaded).</summary>
     private JetPaletteSwitcher? _jetPalettes;
@@ -72,7 +86,15 @@ public sealed partial class Game1
                 new ResolvedJetPalette(jetDefinition, green), new ResolvedJetPalette(amberDefinition, amber));
             jet = new JetPaletteRenderer(_jetPalettes);
         }
-        _hudSkins = new(_hudSettings, classic, modern, jet, jetEnabled: JetSkinEnabled);
+        // MA-048 — a player's skin is its base's renderer with other colours: nothing more to load.
+        var players = _hudSettings.Catalog.PlayerSkins.Select(skin => new ResolvedHudSkin(skin,
+            new HudSkinRenderer(skin.Base == HudSkinIds.Classic ? classic : modern, HudSkinInk.For(skin)!))).ToArray();
+        _hudSkins = new(_hudSettings, classic, modern, jet, jetEnabled: JetSkinEnabled, players: players);
+        if (MissingSkinNotice(_hudSettings) is { } missing)
+        {
+            _hudSkinNotice = HudFormat.Printable(missing);
+            _hudSkinNoticeUntil = double.PositiveInfinity;
+        }
         _hudSkins.Active.Renderer.SetRadarIcons(_radarIconTextures);
 
         // P1042 — screen chrome: all adapters preloaded here, so a skin/palette switch
@@ -147,6 +169,8 @@ public sealed partial class Game1
         // adapter reads the published variant per frame.
         if (skinChanged) _screenSkins?.Publish(_hudSkins!.Active.Renderer.Id, JetSkinEnabled());
         if (!skinChanged && !paletteChanged) return;
+        // MA-048 — Classic also draws outside the active skin (docked objectives, VR): no left-over colours there.
+        if (skinChanged && _hudRenderer is not null) _hudRenderer.SkinInk = null;
         SaveHudSettingsQuietly(); // activation succeeded; now persist and announce
         _hudSkinNotice = HudSkinNotice.Format(_hudSkins!.Active.Definition.Name, ActiveJetPalette());
         _hudSkinNoticeUntil = _nowSeconds + 2;
@@ -420,6 +444,57 @@ public sealed partial class Game1
     /// <summary>P1041 — the HUD-size slider's panel rectangle (the row of the
     /// "HUD size" line, shifted by the Jet variant row when it is present).</summary>
     private Rectangle HudSizeSliderRect() => new(360, 78 + GraphicsRowFor(7) * 46 + 30, 260, 8);
+
+    /// <summary>MA-048 — what went wrong with the player's skin files, under the HUD style row: one line, or
+    /// every reason that fits once the row is selected. Nothing at all when nothing went wrong.</summary>
+    private void DrawSkinProblems(int top, int width, int bottom)
+    {
+        var problems = _hudSettings.Catalog.Problems;
+        if (problems.Count == 0) return;
+        int line = _hudSmall.LineSpacing;
+        bool selected = _graphicsRow == 6;
+        var lines = SkinProblemLines(problems, selected, Math.Max(1, (bottom - top - 8) / line),
+            text => _hudSmall.MeasureString(text).X <= width - 48);
+        if (selected)
+            _spriteBatch.Draw(_whitePixel, new Rectangle(44, top, width - 24, lines.Count * line + 8), new Color(38, 24, 10));
+        for (int i = 0; i < lines.Count; i++)
+            _spriteBatch.DrawString(_hudSmall, lines[i], new Vector2(60, top + (selected ? 4 : 0) + i * line), Color.Orange);
+    }
+
+    /// <summary>The text of <see cref="DrawSkinProblems"/>, wrapped, never more than <paramref name="room"/> lines.</summary>
+    internal static IReadOnlyList<string> SkinProblemLines(IReadOnlyList<string> problems, bool selected, int room, Func<string, bool> fits)
+    {
+        if (problems.Count == 0) return [];
+        if (!selected) return [$"{problems.Count} skin problem(s): select this row to read them"];
+        var lines = new List<string>();
+        for (int i = 0; i < problems.Count; i++)
+        {
+            var wrapped = WrapToFit(problems[i], fits);
+            // Keep a line for "more" unless this is the last one.
+            if (lines.Count + wrapped.Count > room - (i < problems.Count - 1 ? 1 : 0))
+            {
+                if (i == 0) lines.AddRange(wrapped.Take(Math.Max(0, room - 1)));
+                lines.Add(i == 0 ? "... the rest is in the log" : $"... and {problems.Count - i} more in the log");
+                break;
+            }
+            lines.AddRange(wrapped);
+        }
+        return lines;
+    }
+
+    private static List<string> WrapToFit(string text, Func<string, bool> fits)
+    {
+        var lines = new List<string>();
+        while (text.Length > 0)
+        {
+            int take = text.Length;
+            while (take > 1 && !fits(text[..take])) take--;
+            if (take < text.Length && text.LastIndexOf(' ', take) is > 0 and var space) take = space;
+            lines.Add(text[..take].TrimEnd());
+            text = text[take..].TrimStart();
+        }
+        return lines;
+    }
     private void DrawGpuBudgetOverlay()
     {
         // P989 — an evidence capture (ALLEGIANCE_BENCHMARK_FRAME, or the wall-clock
@@ -431,6 +506,7 @@ public sealed partial class Game1
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
         if (_graphicsSettingsVisible)
         {
+            (int Top, int Width)? skinNotes = null;
             var rows = new List<string>(PanelRowCount) {
                 $"Upscaling: {_upscaling.Upscaling}",
                 $"Preset: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
@@ -487,6 +563,9 @@ public sealed partial class Game1
             _graphicsFirstRow = firstRow;
             for (int i = firstRow; i < Math.Min(rows.Count, firstRow + visibleRows); i++)
                 _spriteBatch.DrawString(_hudSmall, (_graphicsRow == i ? "> " : "  ") + rows[i], new Vector2(48, 78 + (i - firstRow) * 46), _graphicsRow == i ? Color.Yellow : Color.White);
+            int skinRow = 6 - firstRow;
+            if (skinRow >= 0 && skinRow < visibleRows)
+                skinNotes = (78 + skinRow * 46 + _hudSmall.LineSpacing, Math.Min(760, GraphicsDevice.Viewport.Width - 48));
             if (firstRow == 0)
             {
                 _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, 300, 8), Color.Gray);
@@ -496,6 +575,7 @@ public sealed partial class Game1
                 _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), Color.Cyan);
             }
             _spriteBatch.DrawString(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
+            if (skinNotes is { } notes) DrawSkinProblems(notes.Top, notes.Width, 32 + panelHeight - 34);
         }
         if (_frameTelemetry is not null)
         {

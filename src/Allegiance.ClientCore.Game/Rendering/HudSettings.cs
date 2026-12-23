@@ -33,6 +33,19 @@ public sealed class HudSettings
     internal Action<string>? RequestSkinSelection { get; set; }
     internal void ActivateSkin(string id) => _skin = id;
 
+    /// <summary>MA-048 — the skins this profile can choose from. The desktop client gives one with the
+    /// player's own skins; everything else uses the built-in ones.</summary>
+    [JsonIgnore]
+    internal HudSkinCatalog Catalog { get; private set; } = HudSkinResolver.Catalog;
+
+    /// <summary>MA-048 — the saved skin id that no installed skin has, so the default was used instead.</summary>
+    [JsonIgnore]
+    internal string? MissingSkin { get; private set; }
+
+    /// <summary>The definition of the chosen skin when it is a player's own, else null.</summary>
+    private HudSkinDefinition? PlayerSkin =>
+        Catalog.PlayerSkins.Count > 0 && Catalog.TryGet(_skin) is { Base: not null } def ? def : null;
+
     /// <summary>P1041 — the Jet skin's colour variant (<c>green</c>/<c>amber</c>),
     /// persisted SEPARATELY from the skin id (P972 §2.4) so the F-key skin cycle
     /// never changes it. Unknown or missing values resolve to
@@ -62,7 +75,7 @@ public sealed class HudSettings
     [JsonIgnore]
     public HudStyle Style
     {
-        get => SkinToStyle(Skin);
+        get => SkinToStyle(PlayerSkin?.Base ?? Skin);
         set => Skin = value == HudStyle.Classic ? HudSkinIds.Classic : HudSkinIds.Modern;
     }
 
@@ -110,7 +123,7 @@ public sealed class HudSettings
     public bool? SelectionBracket { get; set; }
     /// <summary>Whether the 3-D selection box draws: the player's choice, else the
     /// style default.</summary>
-    public bool SelectionBracketOn => SelectionBracket ?? (Style == HudStyle.Modern);
+    public bool SelectionBracketOn => SelectionBracket ?? PlayerSkin?.Defaults.SelectionBracket ?? (Style == HudStyle.Modern);
     /// <summary>P828 — the Modern-HUD radar label declutter (priority + nearest-N
     /// labels, distance fade, overlap merge) for crowded battles. A VISUAL port
     /// option: native labels every ship its radar mode allows
@@ -123,7 +136,7 @@ public sealed class HudSettings
     public bool? RadarDeclutter { get; set; }
     /// <summary>Whether the declutter runs: the player's choice, else the style
     /// default.</summary>
-    public bool RadarDeclutterOn => RadarDeclutter ?? (Style == HudStyle.Modern);
+    public bool RadarDeclutterOn => RadarDeclutter ?? PlayerSkin?.Defaults.RadarDeclutter ?? (Style == HudStyle.Modern);
     /// <summary>P828 — how many ordinary (non-priority) labels per frame the
     /// declutter keeps ("the nearest N"; the priority contacts are always
     /// labelled). 0 hides every ordinary label.</summary>
@@ -170,7 +183,7 @@ public sealed class HudSettings
 
     public void Normalize(HudSkinCatalog? catalog = null)
     {
-        catalog ??= HudSkinResolver.Catalog;
+        catalog ??= Catalog;
         if (!Enum.IsDefined(Transport)) Transport = Discovery.ClientTransportSetting.Auto;
         Skin = ResolveSkin(Skin, catalog, out _);
         // P1041 — normalize the persisted palette without going through the
@@ -191,21 +204,24 @@ public sealed class HudSettings
 
     public static HudSettings Load(string path, bool existingPlayer) => Load(path, existingPlayer, ProfileStorage.Default);
 
-    public static HudSettings Load(string path, bool existingPlayer, IProfileStorage? storage)
+    public static HudSettings Load(string path, bool existingPlayer, IProfileStorage? storage, HudSkinCatalog? catalog = null)
     {
         storage ??= ProfileStorage.Default;
+        catalog ??= HudSkinResolver.Catalog;
         try
         {
             string text = storage.ReadAllText(path);
             using var doc = JsonDocument.Parse(text);
-            string skin = MigrateSkin(doc.RootElement, existingPlayer);
+            string skin = MigrateSkin(doc.RootElement, existingPlayer, catalog, out string? missing);
             var settings = JsonSerializer.Deserialize(text, HudSettingsJson.Default.HudSettings) ?? new();
+            settings.Catalog = catalog;
+            settings.MissingSkin = missing;
             settings.Skin = skin;
             settings.Normalize();
             return settings;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
-        { return new() { Skin = existingPlayer ? HudSkinIds.Classic : HudSkinIds.Modern }; }
+        { return new() { Catalog = catalog, Skin = existingPlayer ? HudSkinIds.Classic : HudSkinIds.Modern }; }
     }
 
     public void Save(string path) => Save(path, ProfileStorage.Default);
@@ -219,9 +235,9 @@ public sealed class HudSettings
         storage.Move(path + ".tmp", path, true);
     }
 
-    private static string MigrateSkin(JsonElement root, bool existingPlayer)
+    private static string MigrateSkin(JsonElement root, bool existingPlayer, HudSkinCatalog catalog, out string? missing)
     {
-        var catalog = HudSkinResolver.Catalog;
+        missing = null;
         if (root.TryGetProperty("Skin", out var skinProp) && skinProp.ValueKind == JsonValueKind.String)
         {
             var raw = skinProp.GetString()!;
@@ -231,6 +247,7 @@ public sealed class HudSettings
                 if (raw != normalized) LogCasingDiagnostic(raw, normalized);
                 return normalized;
             }
+            missing = normalized;
             return catalog.Resolve(raw).Id;
         }
 

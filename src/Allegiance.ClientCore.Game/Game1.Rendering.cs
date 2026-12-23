@@ -2573,6 +2573,8 @@ public sealed partial class Game1
         DrawTargetNoMatchFeedback();
         if (model.Visible && _hudSkinNotice is not null && _nowSeconds < _hudSkinNoticeUntil)
         {
+            // MA-048 — the start message waits for the first frame that can show it.
+            if (double.IsPositiveInfinity(_hudSkinNoticeUntil)) _hudSkinNoticeUntil = _nowSeconds + 6;
             _spriteBatch.Begin();
             try { ActiveHud.DrawOverlayText(_hudSkinNotice, new(24, 24), Color.White); }
             finally { _spriteBatch.End(); }

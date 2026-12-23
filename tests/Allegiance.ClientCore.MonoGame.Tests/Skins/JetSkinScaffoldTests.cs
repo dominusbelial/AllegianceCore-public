@@ -71,8 +71,9 @@ public sealed class JetSkinScaffoldTests(ITestOutputHelper output)
     public void A_bad_palette_colour_rejects_the_whole_definition_and_keeps_the_prior_skin(string role)
     {
         var catalog = new HudSkinCatalog();
-        var good = JetJson();
-        Assert.True(catalog.TryAdd(good));
+        // MA-048 — TryAdd is for a player's own skins now: even a valid definition cannot replace a built-in one.
+        Assert.NotNull(HudSkinLoader.Load(JetJson()));
+        Assert.False(catalog.TryAdd(JetJson()));
         string before = catalog.TryGet(HudSkinIds.Jet)!.Palette!.Primary;
         string bad = JetJson(overrides: role + ": \"green\"");
         Assert.Throws<HudSkinLoadException>(() => HudSkinLoader.Load(bad));

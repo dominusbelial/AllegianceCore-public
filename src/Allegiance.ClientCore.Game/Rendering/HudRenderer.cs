@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Allegiance.ClientCore.MonoGame.Flight;
@@ -12,14 +13,21 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 public partial class HudRenderer
 {
     // ── Palette ───────────────────────────────────────────────────────────
-    private static readonly Color Accent = From(HudColor.TealAccent);
-    private static readonly Color PanelBg = new(0.020f, 0.055f, 0.060f, 0.55f);
-    private static readonly Color BorderDim = new(0.14f, 0.34f, 0.32f);
+    /// <summary>MA-048 — the colours of a player's skin; null (every built-in skin) keeps the ones below.</summary>
+    public HudSkinInk? SkinInk { get; set; }
+    private static readonly Color DefaultAccent = From(HudColor.TealAccent);
+    private static readonly Color DefaultPanelBg = new(0.020f, 0.055f, 0.060f, 0.55f);
+    private static readonly Color DefaultBorderDim = new(0.14f, 0.34f, 0.32f);
+    private Color Accent => SkinInk?.Primary ?? DefaultAccent;
+    private Color PanelBg => SkinInk?.Plate is { } plate ? new Color(plate, DefaultPanelBg.A) : DefaultPanelBg;
+    private Color BorderDim => SkinInk?.Keyline ?? DefaultBorderDim;
     private static readonly Color TextMain = new(0.88f, 0.96f, 0.95f);
-    private static readonly Color TextDim = new(0.48f, 0.64f, 0.62f);
+    private static readonly Color DefaultTextDim = new(0.48f, 0.64f, 0.62f);
+    private Color TextDim => SkinInk?.Dim ?? DefaultTextDim;
     // P221 — weapons-hot warning colour for the firing indicator (kept apart
     // from the teal accent so a live reticle reads unmistakably as "engaged").
-    private static readonly Color Warning = new(0.95f, 0.30f, 0.22f);
+    private static readonly Color DefaultWarning = new(0.95f, 0.30f, 0.22f);
+    private Color Warning => SkinInk?.Hot ?? DefaultWarning;
     // P228 — damage-flash overlay tint: translucent red over the whole viewport
     // while the local ship is mid flash-window. Moderate alpha on purpose — a
     // "flash", not a "blackout" — so the scene stays legible beneath it and the
@@ -45,7 +53,7 @@ public partial class HudRenderer
     // blend. hudColor = pside->GetColor() * g_hudBright (WinTrek/WinTrek.cpp:8681)
     // tints the labels (StringImage hudColor, dialog.mdl:2210 etc.) — the port
     // substitutes its HUD accent (fonts/colours are not the fix round's focus).
-    private static readonly Color HUDLabelTint = Accent;
+    private Color HUDLabelTint => Accent;
 
     // HUD-14c/HUD-19c — hudColorshadows = Color(45,36,59) * 0.65, alpha 0.55
     // (WinTrek/WinTrek.cpp:8684-8687; Color*float leaves alpha alone,
@@ -2497,7 +2505,7 @@ public partial class HudRenderer
     private readonly List<WeaponRow> _weaponRows = new();
 
     /// <summary>The per-system status tag text + colour (P362).</summary>
-    private static (string tag, Color color) StatusTag(WeaponStatus s) => s switch
+    private (string tag, Color color) StatusTag(WeaponStatus s) => s switch
     {
         WeaponStatus.Reloading => ("RELOAD", ReloadAmber),
         WeaponStatus.NotReady => ("NOT READY", ReloadAmber),

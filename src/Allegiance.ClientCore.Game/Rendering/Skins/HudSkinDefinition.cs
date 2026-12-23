@@ -19,6 +19,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Skins;
 /// the F-key skin cycle can never select it as a fourth skin (P972 §2.4: the
 /// variant is separate persisted state, not a skin id). It must carry a full
 /// palette block. Null for an ordinary skin definition.</param>
+/// <param name="Base">MA-048 — for a player's skin, the built-in skin whose renderer
+/// draws it (<c>classic</c> or <c>modern</c>). Null for the built-in skins.</param>
 public sealed record HudSkinDefinition(
     string Schema,
     string Id,
@@ -26,7 +28,8 @@ public sealed record HudSkinDefinition(
     string Version,
     HudSkinPresentationDefaults Defaults,
     HudSkinPalette? Palette = null,
-    string? Variant = null);
+    string? Variant = null,
+    string? Base = null);
 
 /// <summary>Presentation defaults that a skin recommends and a player option may
 /// override. These values are intentionally independent of the legacy

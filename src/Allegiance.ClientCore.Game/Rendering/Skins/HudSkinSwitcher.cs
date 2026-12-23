@@ -13,7 +13,8 @@ public sealed record ResolvedHudSkin(HudSkinDefinition Definition, IHudSkinRende
 /// refused by <see cref="Request"/>; turning the gate off at runtime while Jet is
 /// active falls back to Modern at the next boundary
 /// (<see cref="ObserveJetAvailability"/>). The gate is a delegate so selection
-/// stays allocation-free and the switcher never reads game options itself.</para></summary>
+/// stays allocation-free and the switcher never reads game options itself.</para>
+/// <para>MA-048 — the player's own skins come last, after the built-in ones.</para></summary>
 public sealed class HudSkinSwitcher : IDisposable
 {
     private readonly HudSettings _settings;
@@ -37,9 +38,10 @@ public sealed class HudSkinSwitcher : IDisposable
     /// <param name="jetEnabled">The <c>hud.jetSkin</c> gate, evaluated on Cycle
     /// and Request only. Null means "installed and always enabled" (tests that pin
     /// the registry itself).</param>
+    /// <param name="players">MA-048 — the player's own skins, already resolved to their renderers.</param>
     public HudSkinSwitcher(HudSettings settings, IHudSkinRenderer classic,
         IHudSkinRenderer modern, IHudSkinRenderer? jet, HudSkinCatalog? catalog = null,
-        Func<bool>? jetEnabled = null)
+        Func<bool>? jetEnabled = null, IReadOnlyList<ResolvedHudSkin>? players = null)
     {
         catalog ??= HudSkinResolver.Catalog;
         if (classic.Id != HudSkinIds.Classic || modern.Id != HudSkinIds.Modern)
@@ -55,6 +57,7 @@ public sealed class HudSkinSwitcher : IDisposable
             : [new(catalog.Resolve(HudSkinIds.Classic), classic), new(catalog.Resolve(HudSkinIds.Modern), modern),
                new(catalog.Resolve(HudSkinIds.Jet), jet)];
         _jetIndex = jet is null ? -1 : _installed.Length - 1;
+        if (players is { Count: > 0 }) _installed = [.. _installed, .. players];
         _jetWasEnabled = _jetEnabled?.Invoke() ?? true;
         // A persisted Jet id while the gate is off displays Modern WITHOUT
         // rewriting the saved value (P1035): the settings keep 'jet', the active

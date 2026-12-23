@@ -4,18 +4,36 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Skins;
 
 /// <summary>The installed, validated skin catalog. Built-in skins are loaded at
 /// construction; a missing or invalid built-in Modern skin is a startup error.
-/// Optional user definitions are added later through <see cref="TryAdd"/>.</summary>
+/// A player's own skins are added through <see cref="TryAdd(string, out string?)"/>
+/// (<see cref="HudSkinFolder"/>); they never replace or hide a built-in one.</summary>
 public sealed class HudSkinCatalog
 {
     private readonly Dictionary<string, HudSkinDefinition> _byId = new();
     // P1041 — palette variants (jet.amber) share their skin's id and live here,
     // keyed "id/variant", so they never appear in Installed or the F-key cycle.
     private readonly Dictionary<string, HudSkinDefinition> _variants = new(StringComparer.Ordinal);
+    private readonly List<HudSkinDefinition> _players = [];
+    private readonly List<string> _problems = [];
     private bool _unknownDiagnostic;
 
     public HudSkinCatalog() => LoadBuiltIns();
 
     public IReadOnlyCollection<HudSkinDefinition> Installed => _byId.Values;
+
+    /// <summary>MA-048 — the player's own skins, in the order they were read.</summary>
+    public IReadOnlyList<HudSkinDefinition> PlayerSkins => _players;
+
+    /// <summary>MA-048 — what went wrong with the player's skins at start, in plain
+    /// text, for the options screen. Empty when nothing did.</summary>
+    public IReadOnlyList<string> Problems => _problems;
+
+    /// <summary>MA-048 — log a problem and keep it for the options screen.</summary>
+    public void Report(string problem)
+    {
+        problem = HudFormat.Printable(problem).Replace('\n', ' ');
+        _problems.Add(problem);
+        Console.WriteLine($"[hud.skin] {problem}");
+    }
 
     public HudSkinDefinition? TryGet(string id) =>
         _byId.TryGetValue(HudSkinIds.Normalize(id), out var def) ? def : null;
@@ -43,22 +61,35 @@ public sealed class HudSkinCatalog
         return _byId[HudSkinIds.Modern];
     }
 
-    /// <summary>Attempts to add/overwrite a definition. Returns false and keeps
-    /// the prior skin if validation fails.</summary>
+    /// <summary>As <see cref="TryAdd(string, out string?)"/>, with the reason in the log.</summary>
     public bool TryAdd(string json)
     {
-        try
+        if (TryAdd(json, out string? reason)) return true;
+        Report($"Rejected skin: {reason}");
+        return false;
+    }
+
+    /// <summary>Adds a player's own skin. Returns false, with the reason, and changes nothing when the
+    /// definition is not valid or its id or name is taken: the options row shows the name, so a second skin
+    /// called "Modern" would pass for the built-in one.</summary>
+    public bool TryAdd(string json, out string? reason)
+    {
+        HudSkinDefinition def;
+        try { def = HudSkinLoader.LoadPlayer(json); }
+        catch (HudSkinLoadException ex) { reason = ex.Message; return false; }
+
+        if (_byId.TryGetValue(def.Id, out var other))
+            reason = other.Base is null ? $"Id '{def.Id}' belongs to a built-in skin." : $"Id '{def.Id}' is already used by another skin.";
+        else if (_byId.Values.Concat(_variants.Values).FirstOrDefault(s => s.Name.Equals(def.Name, StringComparison.OrdinalIgnoreCase)) is { } same)
+            reason = same.Base is null ? $"Name '{def.Name}' belongs to a built-in skin." : $"Name '{def.Name}' is already used by another skin.";
+        else
         {
-            var def = HudSkinLoader.Load(json);
-            if (def.Variant is not null) _variants[VariantKey(def.Id, def.Variant)] = def;
-            else _byId[def.Id] = def;
+            _byId.Add(def.Id, def);
+            _players.Add(def);
+            reason = null;
             return true;
         }
-        catch (HudSkinLoadException ex)
-        {
-            Console.WriteLine($"[hud.skin] Rejected skin: {ex.Message}");
-            return false;
-        }
+        return false;
     }
 
     private void LoadBuiltIns()

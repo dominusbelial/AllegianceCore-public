@@ -3124,6 +3124,15 @@ list in **reverse**.
   tests: `tests/Allegiance.ClientCore.MonoGame.Tests/Skins/HudSkinSwitchingTests.cs`;
   report: `docs/reports/SKINS_1C_SWITCHING_P988.md`.
 
+- **Player HUD skins (MA-048)** — a player's own skin definitions, read once at start from the `skins` folder beside
+  `player.json` by `src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinFolder.cs` (desktop only) and checked by
+  `HudSkinLoader.LoadPlayer`. A skin names a **`Base`** (`classic` or `modern`), whose renderer draws it, and may carry the
+  five palette colours, held in `src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinInk.cs`; built-in skins have no ink.
+  A skin shows what its base shows; `Defaults.SelectionBracket` true is refused. Ask a skin's *definition* for its id and name, and
+  its *renderer* for Classic or Modern. Problems are in `HudSkinCatalog.Problems`, shown under the HUD style row.
+  Guide: `docs/HUD_SKINS.md`; example: `docs/skins/ember.skin.json`; proof: `tools/ma048-skin-proof/`; tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/Skins/HudSkinFolderMa048Tests.cs`; report: `USER_HUD_SKINS_MA048.md`.
+
 - **Jet skin (P1035, skin story 1/9)** — the military vector HUD designed in P972 §4, built behind the
   **`hud.jetSkin`** visual flag (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs`, label "Jet HUD",
   default OFF while it is in development). `HudSkinSwitcher` is now an ordered N-skin registry
