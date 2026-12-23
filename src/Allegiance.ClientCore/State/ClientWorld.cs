@@ -3805,9 +3805,21 @@ public sealed partial class ClientWorld
     /// <summary>P260 — <c>FM_S_PROBE_DESTROYED(85)</c>: the probe was destroyed
     /// (combat) or its lifespan expired (the server's ProbeDestroyedEvent), so it
     /// leaves the world table — which is what ends the probe ambient loop (the
-    /// MonoGame probe-sound planner's disappearance pass observes its absence).</summary>
-    private void Apply(ProbeDestroyed destroyed) =>
-        _probes.Remove(destroyed.ProbeId);
+    /// MonoGame probe-sound planner's disappearance pass observes its absence).
+    /// <para>NG1 — it also explodes. Native's handler terminates the probe if this
+    /// client knows it (<c>clintlib/appmsg.cpp:1761-1773</c>), and
+    /// <c>CprobeIGC::Terminate</c> adds a <c>c_etProbe</c> explosion of the probe's
+    /// radius (<c>probeigc.cpp:242</c>) whatever ended it: shot, expired or out of ammo.
+    /// The notice goes to the whole mission, so a client that never saw the probe has
+    /// nothing to explode.</para></summary>
+    private void Apply(ProbeDestroyed destroyed)
+    {
+        if (!_probes.Remove(destroyed.ProbeId, out var probe)) return;
+        if (!InGame || probe.ClusterId != destroyed.ClusterId) return;   // appmsg.cpp:1763,1769
+        float radius = MissionCore?.ProbeTypes.TryGetValue(probe.ProbetypeId, out var type) == true ? type.Radius : 0f;
+        Apply(new ExplosionEvent { Type = ExplosionType.SmallShip, ClusterId = probe.ClusterId,
+            Position = probe.Position, Scale = radius });
+    }
 
     /// <summary>P291 — <c>FM_S_EXPORT(26)/OT_mine</c>: a freshly-deployed mine
     /// (P94) enters the table keyed by its real <c>MineId</c>. A mine is static,
@@ -4045,7 +4057,13 @@ public sealed partial class ClientWorld
         // cluster, trekigc.cpp:86-101). Kept in its own buffer so the audio
         // manager can drain it in Update without racing the renderer's Draw-time
         // drain of _explosions.
-        _explosionSoundEvents.Add(new ExplosionSoundEntity(explosion.Type, explosion.ClusterId, explosion.Position, explosion.Scale));
+        // NG1 — a missile and a blast round share type 2 (igc.h:38-39), but only the
+        // missile is voiced elsewhere. The server sends a missile's blast directly after
+        // its MISSILE_DESTROYED, at the same point.
+        bool blastRound = explosion.Type == ExplosionType.Missile
+            && _lastMissileEnd != (explosion.ClusterId, explosion.Position);
+        if (explosion.Type == ExplosionType.Missile && !blastRound) _lastMissileEnd = null;
+        _explosionSoundEvents.Add(new ExplosionSoundEntity(explosion.Type, explosion.ClusterId, explosion.Position, explosion.Scale, blastRound));
         if (_explosionSoundEvents.Count > MaxExplosionSoundEvents) _explosionSoundEvents.RemoveAt(0);
     }
 
@@ -4415,7 +4433,14 @@ public sealed partial class ClientWorld
 
     /// <summary>FM_S_MISSILE_DESTROYED(83) — the server's destruction notice:
     /// remove the missile by id (it has expired or been destroyed).</summary>
-    private void Apply(MissileDestroyed m) => _missiles.Remove(m.MissileId);
+    private void Apply(MissileDestroyed m)
+    {
+        _missiles.Remove(m.MissileId);
+        _lastMissileEnd = (m.ClusterId, m.Position);
+    }
+
+    /// <summary>NG1 — where the last missile ended; see <see cref="Apply(ExplosionEvent)"/>.</summary>
+    private (short ClusterId, Vector3 Position)? _lastMissileEnd;
 
     /// <summary>Remove missile entities that have not been refreshed by a per-tick
     /// MISSILE_UPDATE for <see cref="MissileStaleHorizonMs"/>, i.e. that are no

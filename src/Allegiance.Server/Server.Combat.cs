@@ -967,6 +967,50 @@ public sealed partial class Server
             SendPeer(t, packet);
     }
 
+    /// <summary>NG1 — the aleph bomb going off: a <c>c_etBigShip</c> explosion at one
+    /// mouth, sized for sound by the missile's blast radius (<c>warpIGC.h:65-87</c>,
+    /// drawn at <c>clusterIGC.cpp:407</c>).
+    /// <para><b>Audience.</b> Every native client runs the bomb itself, from the
+    /// <c>WARP_BOMB</c> notice sent to all real sides, but only if it knows the bombed
+    /// aleph (<c>if (pwarp)</c>, <c>clintlib/appmsg.cpp:856-863</c>); a side that
+    /// discovers the aleph later is sent the pending bomb then
+    /// (<c>FedSrv.CPP:10802-10821</c>). So: every real-side player whose side has seen
+    /// the bombed aleph, in any sector. The event names its own sector and the client
+    /// only draws and voices blasts in the sector being viewed, so a pilot who jumps in
+    /// during the blast still sees the rest of it, as in native.</para></summary>
+    private void BroadcastWarpBombExplosion(ResolvedWarp bombed, Sector sector, Vector3 position, float blastRadius)
+    {
+        var targets = RealSideAudience(MissionOfSector(sector))
+            .Where(peer => bombed.SeenBySide(_peerShips[peer].Ship.SideId!.Value)
+                || HasAdminView(peer) && PeerInSector(peer, sector));
+        SendExplosionEvent(targets, ExplosionType.BigShip, sector.Id, position, Vector3.Zero, blastRadius);
+    }
+
+    /// <summary>NG1 — a gun round with blast power exploding, on impact or at burnout:
+    /// a <c>c_etProjectile</c> explosion, "no matter what" it hit
+    /// (<c>projectileIGC.cpp:124-138,207-218</c>, drawn at <c>clusterIGC.cpp:407</c>).
+    /// <para><b>Audience.</b> Native clients simulate rounds themselves, so only a client
+    /// that has the round can explode it. The port's equivalent is the viewers who were
+    /// sent that round and are still in its sector.</para></summary>
+    private void BroadcastBlastRoundExplosion(Projectile round, Vector3 position, float blastRadius)
+    {
+        if (!_blastRoundViewers.Remove(round, out var viewers)) return;
+        byte[]? packet = null;
+        foreach (var peer in viewers)
+        {
+            if (!PeerInSector(peer, round.OwnerSector)) continue;
+            packet ??= FedPacket.Pack(new[] { new ExplosionEvent
+            {
+                Type = ExplosionType.Missile,   // c_etProjectile == c_etMissile (igc.h:38-39)
+                ClusterId = round.OwnerSector.Id,
+                Scale = blastRadius,
+                Position = position,
+                Velocity = Vector3.Zero,        // trekigc.cpp:195-208
+            }.Encode() });
+            SendPeer(peer, packet);
+        }
+    }
+
     /// <summary>
     /// Handle a combat-killed asteroid (<see cref="ServerHost.KillAsteroidEvent"/>,
     /// raised from <c>Model.Sector.ResolveCombatCollisions</c> on the sim thread

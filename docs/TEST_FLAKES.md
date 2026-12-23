@@ -19,6 +19,20 @@ with another job. Client rendering change only.
 Ten Fast executions exceeded the limit, the longest P999 civ 5 (26.90 s), P796 civ 35 (23.94 s) and SC2
 nanite civ 25 (23.80 s).
 
+## NG1 — probe, aleph-bomb and blast-round explosions (2026-12-22)
+
+One Fast sweep: **17,696 cases with results; 17,687 passed / 2 failed / 7 not executed, 692.2 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 12.845 s, P744 factor 1.284). The `Allegiance.ClientCore.Tests` host
+crashed, so 487 cases had no result. SDK 10.0.405.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as VX1 | Ledgered golden mismatch |
+| `Allegiance.ClientCore.Tests` host | crash: `InvalidOperationException: not connected` from `ConnectionSession.KeepAliveLoop` → `SendPing` | the 487 cases without a result, in six processes: all passed once, no crash | Ledgered keep-alive crash; session code unchanged by NG1 |
+
+Four Fast executions exceeded the limit: P1000 civ 3 (18.73 s), P999 civ 5 (14.37 s), P942 civ 201 (13.52 s) and
+`PrivatePathGuardTests` (13.46 s).
+
 ## VX1 — volumetric explosion depth (2026-12-22)
 
 One Fast sweep: **18,148 cases; 18,137 passed / 5 failed / 6 not executed, 906.7 s, FAIL** (Fast

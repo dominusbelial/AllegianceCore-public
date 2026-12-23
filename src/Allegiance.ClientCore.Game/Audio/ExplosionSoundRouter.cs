@@ -14,7 +14,8 @@ namespace Allegiance.ClientCore.MonoGame.Audio;
 /// <list type="bullet">
 /// <item><b>No double-play of missiles:</b> a <c>c_etMissile</c> detonation is
 /// already voiced by <c>MissileSoundPlanner</c> (which hears the missile vanish
-/// from <c>world.Missiles</c>), so it is skipped here.</item>
+/// from <c>world.Missiles</c>), so it is skipped here. A gun round's blast has the
+/// same type but no missile behind it, so it is voiced here (NG1).</item>
 /// <item><b>Same-sector only:</b> native plays an explosion sound only when the
 /// player's current cluster is the blast's cluster (<c>trekigc.cpp:90-93</c>).</item>
 /// <item><b>Positional attenuation:</b> the one-shot volume falls with listener
@@ -42,7 +43,7 @@ public static class ExplosionSoundRouter
         foreach (var e in events)
         {
             // Already voiced by MissileSoundPlanner — skip to avoid double-play.
-            if (e.Type == Allegiance.Core.Sim.ExplosionType.Missile) continue;
+            if (e.Type == Allegiance.Core.Sim.ExplosionType.Missile && !e.BlastRound) continue;
             if (mySector is not { } sec || e.ClusterId != sec) continue;   // native cluster gate
             if (anchor is not { } a) continue;                             // no listener
             float dist = (e.Position - a).Length();

@@ -2545,7 +2545,7 @@ public sealed partial class Sector : IClusterIgc
                         ord.BlastRadius,
                         now,
                         position1,
-                        ord.Launcher, TelemetrySource(ord, now));
+                        ord.Launcher, TelemetrySource(ord, now), ord as Projectile);
                     ResolveExplosion(blast, now);
                 }
 
@@ -2613,7 +2613,7 @@ public sealed partial class Sector : IClusterIgc
                         ord.BlastRadius,
                         now,
                         position1,
-                        ord.Launcher, TelemetrySource(ord, now));
+                        ord.Launcher, TelemetrySource(ord, now), ord as Projectile);
                     ResolveExplosion(blast, now);
                 }
 
@@ -2709,7 +2709,7 @@ public sealed partial class Sector : IClusterIgc
                         ord.BlastRadius,
                         now,
                         position1,
-                        ord.Launcher, TelemetrySource(ord, now));
+                        ord.Launcher, TelemetrySource(ord, now), ord as Projectile);
                     ResolveExplosion(blast, now);
                 }
 
@@ -2798,7 +2798,7 @@ public sealed partial class Sector : IClusterIgc
                         ord.BlastRadius,
                         now,
                         position1,
-                        ord.Launcher, TelemetrySource(ord, now));
+                        ord.Launcher, TelemetrySource(ord, now), ord as Projectile);
                     ResolveExplosion(blast, now);
                 }
 
@@ -4291,9 +4291,25 @@ public sealed partial class Sector : IClusterIgc
         }
         if (_explosionMines.Count > MaxExplosionTargets) _explosionMines.RemoveRange(MaxExplosionTargets, _explosionMines.Count - MaxExplosionTargets);
     }
+
+    /// <summary>NG1 — native draws every queued explosion exactly once, as it is
+    /// resolved: <c>m_pClusterSite->AddExplosion(e.position, e.radius,
+    /// e.explosionType)</c> (<c>clusterIGC.cpp:407</c>). This is therefore the one
+    /// place the blast-round and aleph-bomb visuals are raised from; a round that
+    /// expires and hits in the same tick still yields one
+    /// (<see cref="ConsumeExpiryBlast"/>).</summary>
+    private void RaiseBlastVisual(Explosion e)
+    {
+        if (e.Round is null && e.BombedWarp is null) return;
+        if ((Mission ?? (e.Launcher as Ship)?.Mission)?.Site is not { } site) return;
+        if (e.Round is { } round) site.BlastRoundExplodedEvent(round, e.Position, e.Radius);
+        else if (e.BombedWarp is { } warp) site.WarpBombExplodedEvent(warp, this, e.Position, e.Radius);
+    }
+
     private void ApplyExplosion(Explosion e)
     {
         using var scope = TickProfiler.Enter("blast.apply");
+        RaiseBlastVisual(e);    // drawn before its damage is applied (clusterIGC.cpp:407)
         byte type = (byte)(e.DamageType | BlastDamage.NoWarn | BlastDamage.NoDebris); // clusterIGC.cpp:431
         // P872/SIM-0068 — consume the per-batch snapshot (first 500 pickables +
         // first 500 mines in insertion order), not a fresh per-blast scan.
@@ -4834,7 +4850,8 @@ public sealed partial class Sector : IClusterIgc
         sector.ResolveExplosion(new Explosion(bomb.MissileType.DamageType,
             bomb.MissileType.Power, bomb.MissileType.BlastRadius, bomb.TimeExplosion,
             new Vector3(p[0], p[1], p[2]), null,
-            new(HitKind.Missile, bomb.MissileType.LauncherName, bomb.MissileType.DamageType, bomb.TimeExplosion, bomb.MissileType.ExpendableTypeId)), now); // warpIGC.h:65-87
+            new(HitKind.Missile, bomb.MissileType.LauncherName, bomb.MissileType.DamageType, bomb.TimeExplosion, bomb.MissileType.ExpendableTypeId),
+            BombedWarp: bomb.Warp), now); // warpIGC.h:65-87
     }
 
     private static HitSource TelemetrySource(IOrdnance ord, double now) => ord is Missile missile

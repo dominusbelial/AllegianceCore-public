@@ -38,6 +38,7 @@ public sealed partial class Server
         _viewerPoseCadence.Clear();
         _emissionViewers.Clear();
         _missileViewers.Clear();
+        _blastRoundViewers.Clear();
         _probeViewers.Clear();
         _fireSent = _fireNeverPosed = _fireInitialPoses = _fireRefreshPoses = _fireHidden = 0;
         _retiredPoseAges.Clear();
@@ -58,6 +59,7 @@ public sealed partial class Server
         _viewerPoseCadence.Clear();
         _emissionViewers.Clear();
         _missileViewers.Clear();
+        _blastRoundViewers.Clear();
         _probeViewers.Clear();
         _retiredPoseAges.Clear();
         _retiredTierAges.Clear();
@@ -75,6 +77,11 @@ public sealed partial class Server
         {
             pair.Value.Remove(id);
             if (pair.Value.Count == 0) _missileViewers.Remove(pair.Key);
+        }
+        foreach (var pair in _blastRoundViewers)
+        {
+            pair.Value.Remove(id);
+            if (pair.Value.Count == 0) _blastRoundViewers.Remove(pair.Key);
         }
         foreach (var pair in _probeViewers)
         {

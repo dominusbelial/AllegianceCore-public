@@ -3553,6 +3553,16 @@ list in **reverse**.
   `thinggeo.cpp:739`; `m_sizeSmoke` is thrust-only). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/SS1StationDamageSmokeTests.cs`; proof:
   `tools/ss1-station-smoke-proof/Program.cs`; report `STATION_DAMAGE_SMOKE_SS1.md`.
+- **Probe, aleph-bomb and blast-round explosions (NG1)** — always on. A *blast round* is a
+  gun projectile with blast power. The client explodes a probe it knows on `PROBE_DESTROYED`
+  (`src/Allegiance.ClientCore/State/ClientWorld.cs`; native `Igc/probeigc.cpp:242`). The other
+  two are raised once per blast by `RaiseBlastVisual` in `src/Allegiance.Core/Model/Sector.cs`
+  (native `Igc/clusterIGC.cpp:407`) and sent as `EXPLOSION_EVENT` 207 from
+  `src/Allegiance.Server/Server.Combat.cs`: aleph bombs to sides that have seen the bombed
+  aleph, blast rounds to the viewers who were sent the round. Tests:
+  `tests/Allegiance.Core.Tests/NG1BlastVisualTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/NG1ProbeExplosionTests.cs`; captures:
+  `tools/ng1-explosions-proof/Program.cs`; report: `NATIVE_EXPLOSIONS_NG1.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out
   by Volumetric-tier explosions, both techniques; `visuals.explosions.ejecta`, default
   off. A presentation addition: native draws only decals and the shock ring

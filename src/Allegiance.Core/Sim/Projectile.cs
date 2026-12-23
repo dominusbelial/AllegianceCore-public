@@ -162,7 +162,7 @@ public sealed class Projectile : Model, IOrdnance
             float damageScale = (Launcher as Ship)?.GlobalAttributeFactor(GlobalAttributeSet.DamageGuns) ?? 1;
             _expiryBlast = new Explosion(ProjectileType.DamageType,
                 ProjectileType.BlastPower * damageScale, ProjectileType.BlastRadius,
-                _timeExpire, expiryPos, Launcher, new(HitKind.Gun, null, ProjectileType.DamageType, _timeExpire, SourcePartId));
+                _timeExpire, expiryPos, Launcher, new(HitKind.Gun, null, ProjectileType.DamageType, _timeExpire, SourcePartId), this);
             _sector.QueueExpiryBlast(this);
             _sector.ResolveExpiryBlastsIfIdle(now);   // direct model.Update (outside a sector tick): nothing will claim it
         }

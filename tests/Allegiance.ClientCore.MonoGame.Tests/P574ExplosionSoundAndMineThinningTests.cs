@@ -85,6 +85,15 @@ public class P574ExplosionSoundAndMineThinningTests
     }
 
     [Fact]
+    public void Router_voices_a_gun_rounds_blast_which_has_no_missile_behind_it()
+    {
+        // NG1 — c_etProjectile == c_etMissile (igc.h:38-39); native voices both by scale (trekigc.cpp:96-101).
+        var round = Ev(ExplosionType.Missile, 1, new Vector3(0f, 0f, 10f), 120f) with { BlastRound = true };
+        var voiced = Assert.Single(ExplosionSoundRouter.Resolve([round], mySector: 1, new Vector3(0f, 0f, 0f)));
+        Assert.Equal(ExplosionSoundTier.Large, voiced.Tier);
+    }
+
+    [Fact]
     public void Router_drops_explosions_outside_the_local_sector()
     {
         var events = new[]

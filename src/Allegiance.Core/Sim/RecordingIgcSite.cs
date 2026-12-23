@@ -1,6 +1,7 @@
 using System.Text;
 
 using Allegiance.Core.Collision;
+using Allegiance.Core.Model;
 
 namespace Allegiance.Core.Sim;
 
@@ -209,6 +210,12 @@ public sealed class RecordingIgcSite : IIgcSite
     // ── warps / treasures ─────────────────────────────────────────────────
     public void WarpBombEvent(IWarpIgc pwap, IMissileIgc pmissile) =>
         Wrap(nameof(WarpBombEvent), () => { }, pwap, pmissile);
+    public void WarpBombExplodedEvent(ResolvedWarp bombed, Sector sector, Vector3 position, float blastRadius) =>
+        Wrap(nameof(WarpBombExplodedEvent), () => _default.WarpBombExplodedEvent(bombed, sector, position, blastRadius),
+             bombed, sector, position, blastRadius);
+    public void BlastRoundExplodedEvent(Projectile round, Vector3 position, float blastRadius) =>
+        Wrap(nameof(BlastRoundExplodedEvent), () => _default.BlastRoundExplodedEvent(round, position, blastRadius),
+             round, position, blastRadius);
     public void HitWarpEvent(IShipIgc ship, IWarpIgc warp) =>
         Wrap(nameof(HitWarpEvent), () => { }, ship, warp);
     public bool HitTreasureEvent(double now, IShipIgc ship, ITreasureIgc treasure) =>

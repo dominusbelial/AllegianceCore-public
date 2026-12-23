@@ -26,6 +26,9 @@ public sealed partial class Server
     private readonly Dictionary<ConnectionId, EmissionViewer> _emissionViewers = new();
     private readonly Dictionary<Missile, HashSet<ConnectionId>> _missileViewers = new();
     private readonly Dictionary<Probe, HashSet<ConnectionId>> _probeViewers = new();
+    // NG1 — who was sent each live gun round that has blast power, so that its
+    // explosion reaches those viewers and nobody else.
+    private readonly Dictionary<Projectile, HashSet<ConnectionId>> _blastRoundViewers = new();
     private long _fireSent, _fireNeverPosed, _fireInitialPoses, _fireRefreshPoses, _fireHidden;
     private long _fireCulled;
 
@@ -239,13 +242,24 @@ public sealed partial class Server
         bool cull = projectile is not null && _broadcastFireAudienceCull;
         var origin = cull ? EmissionCullOrigin.FromProjectile(projectile!) : default;
         foreach (var peer in _peerShips.Keys)
-            if (PeerInSector(peer, sector) && SendShipEmission(peer, source, sector, packet, shared, cull, origin)) sent++;
+            if (PeerInSector(peer, sector) && SendShipEmission(peer, source, sector, packet, shared, cull, origin))
+            {
+                RememberBlastRoundViewer(peer, projectile);
+                sent++;
+            }
         return sent;
     }
 
     private void RememberProbeViewer(ConnectionId peer, Probe probe)
     {
         if (!_probeViewers.TryGetValue(probe, out var viewers)) _probeViewers[probe] = viewers = new();
+        viewers.Add(peer);
+    }
+
+    private void RememberBlastRoundViewer(ConnectionId peer, Projectile? round)
+    {
+        if (round is null || round.ProjectileType.BlastPower == 0f) return;
+        if (!_blastRoundViewers.TryGetValue(round, out var viewers)) _blastRoundViewers[round] = viewers = new();
         viewers.Add(peer);
     }
 
@@ -286,6 +300,7 @@ public sealed partial class Server
             if (!_probeViewers[probe].Contains(peer.Key)) _fireNeverPosed++;
             _fireSent++;
             SendPeer(peer.Key, packet);
+            RememberBlastRoundViewer(peer.Key, projectile);
             sent++;
         }
         return sent;
@@ -371,6 +386,12 @@ public sealed partial class Server
             if (pair.Value.Count == 0 || pair.Key.Launcher is not Ship launcher
                 || launcher.Mission is null || !_missions.Contains(launcher.Mission))
                 _missileViewers.Remove(pair.Key);
+        // A round normally leaves this table when it explodes. This catches one whose
+        // sector was cleared, or whose game ended, while it was in flight.
+        foreach (var pair in _blastRoundViewers)
+            if (pair.Value.Count == 0 || pair.Key.OwnerSector.LastUpdate > pair.Key.TimeExpire + 1
+                || pair.Key.OwnerSector.Mission is not { } home || !_missions.Contains(home))
+                _blastRoundViewers.Remove(pair.Key);
         foreach (var pair in _emissionViewers)
         {
             var state = pair.Value;

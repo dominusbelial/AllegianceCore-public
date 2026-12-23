@@ -15,4 +15,5 @@ namespace Allegiance.ClientCore.State;
 /// picks the large/medium/small cue). A transient fire-and-forget cue, drained
 /// by Game1's audio slice in Update.
 /// </summary>
-public sealed record ExplosionSoundEntity(int Type, short ClusterId, Vector3 Position, float Scale);
+public sealed record ExplosionSoundEntity(int Type, short ClusterId, Vector3 Position, float Scale,
+    bool BlastRound = false);

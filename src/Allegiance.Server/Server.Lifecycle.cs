@@ -993,6 +993,8 @@ public sealed partial class Server
                 RespawnCarriedFlag(owner, treasure.Data.TreasureId);
         };  // P586: wire the site's TreasureDestroyedEvent (expiry) to the whole-mission DESTROY_TREASURE
         _host.WarpBomb = BroadcastWarpBomb;                   // P101: wire the site's WarpBombEvent to the WHOLE-mission wire broadcast
+        _host.WarpBombExploded = BroadcastWarpBombExplosion;  // NG1: the bomb itself, 15 s after the notice above
+        _host.BlastRoundExploded = BroadcastBlastRoundExplosion; // NG1: gun rounds with blast power
         _host.StaleAsteroidKilled = BroadcastStaleAsteroidDestroyed;
         _host.AsteroidKilled = BroadcastAsteroidDestroyed;     // P102: wire the site's KillAsteroidEvent to the WHOLE-mission wire broadcast
         _host.StationKilled = BroadcastStationDestroyed;       // P125: wire the site's KillStationEvent to VacateStation + WHOLE-mission STATION_DESTROYED(59)

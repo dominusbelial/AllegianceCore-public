@@ -78,6 +78,7 @@ public sealed partial class Server
         _viewerPoseCadence.Clear();
         _emissionViewers.Clear();
         _missileViewers.Clear();
+        _blastRoundViewers.Clear();
         _probeViewers.Clear();
         _retiredPoseAges.Clear();
         _retiredTierAges.Clear();

@@ -963,6 +963,18 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
         WarpBomb?.Invoke(rw, m);
     }
 
+    /// <summary>NG1 — an aleph bomb went off at one mouth: bombed warp, the sector of
+    /// this mouth, position, blast radius. See <see cref="IIgcSite.WarpBombExplodedEvent"/>.</summary>
+    public Action<ResolvedWarp, Sector, Vector3, float>? WarpBombExploded;
+    public void WarpBombExplodedEvent(ResolvedWarp bombed, Sector sector, Vector3 position, float blastRadius) =>
+        WarpBombExploded?.Invoke(bombed, sector, position, blastRadius);
+
+    /// <summary>NG1 — a gun round with blast power exploded: round, position, blast
+    /// radius. See <see cref="IIgcSite.BlastRoundExplodedEvent"/>.</summary>
+    public Action<Projectile, Vector3, float>? BlastRoundExploded;
+    public void BlastRoundExplodedEvent(Projectile round, Vector3 position, float blastRadius) =>
+        BlastRoundExploded?.Invoke(round, position, blastRadius);
+
     /// <summary>
     /// Optional hook the owning <see cref="Server"/> subscribes to receive every
     /// <c>KillAsteroidEvent</c> the world missions raise when a real combat hit

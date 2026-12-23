@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Model;
 
 namespace Allegiance.Core.Sim;
 
@@ -490,6 +491,16 @@ public interface IIgcSite
     // ── warps / treasures ─────────────────────────────────────────────────
     // igc.h:4861-4866.
     void WarpBombEvent(IWarpIgc pwap, IMissileIgc pmissile) { }
+    /// <summary>C#-only, NG1: an aleph bomb just went off at one mouth, in
+    /// <paramref name="sector"/>. Raised once per mouth that explodes: always the far
+    /// one, and the bombed one too for a dual bomb (<c>warpIGC.h:70-87</c>).
+    /// <paramref name="bombed"/> is the warp the missile hit, whichever mouth this is.
+    /// Native draws it as <c>c_etBigShip</c> through <c>clusterIGC.cpp:407</c>.</summary>
+    void WarpBombExplodedEvent(ResolvedWarp bombed, Sector sector, Vector3 position, float blastRadius) { }
+    /// <summary>C#-only, NG1: a gun round with blast power just exploded, on impact
+    /// (<c>projectileIGC.cpp:207-218</c>) or on burning out (<c>:124-138</c>). Native
+    /// draws it as <c>c_etProjectile</c> through <c>clusterIGC.cpp:407</c>.</summary>
+    void BlastRoundExplodedEvent(Projectile round, Vector3 position, float blastRadius) { }
     void HitWarpEvent(IShipIgc ship, IWarpIgc warp) { }
     /// <summary>Accepted by default. C++ <c>igc.h:4863</c>.</summary>
     bool HitTreasureEvent(double now, IShipIgc ship, ITreasureIgc treasure) => true;

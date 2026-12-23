@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Model;
 
 namespace Allegiance.Core.Sim;
 
@@ -14,12 +15,16 @@ namespace Allegiance.Core.Sim;
 /// <c>f = 1 − d/radius; amount *= f·f</c> (<c>clusterIGC.cpp:422-429</c>).
 /// </summary>
 /// <remarks>
-/// <para><b>Dropped <c>explosionType</c> deliberately.</b> The native field is a
-/// <em>visual-effect</em> id passed straight to the render client
+/// <para><b><c>explosionType</c> is replaced by the blast's origin (NG1).</b> The
+/// native field is a <em>visual-effect</em> id passed straight to the cluster site
 /// (<c>m_pClusterSite->AddExplosion(e.position, e.radius,
-/// e.explosionType)</c>, <c>clusterIGC.cpp:407</c>) — there is no rendering /
-/// visual system in this headless port, so the id has no analogue here and is
-/// omitted. Stated plainly, per this repo's honesty convention. The remaining
+/// e.explosionType)</c>, <c>clusterIGC.cpp:407</c>). The host needs to know who may
+/// see the blast as well as what it looks like, so a blast-power round carries
+/// <c>Round</c> (native <c>c_etProjectile</c>, <c>projectileIGC.cpp:131,212</c>) and
+/// an aleph bomb carries <c>BombedWarp</c> (<c>c_etBigShip</c>,
+/// <c>warpIGC.h:71,81</c>). <see cref="Sector.ResolveExplosion"/> raises the
+/// matching site event. A missile blast carries neither: the host already draws it
+/// from <see cref="IIgcSite.MissileDestroyedEvent"/>. The remaining
 /// fields map one-to-one onto the native assignment
 /// (<c>clusterIGC.h:354-360</c>): <c>damageType → DamageType</c>, <c>amount →
 /// Amount</c>, <c>radius → Radius</c>, <c>time → Time</c>, <c>position →
@@ -42,4 +47,6 @@ public readonly record struct Explosion(
     double Time,
     Vector3 Position,
     Model? Launcher,
-    HitSource Source = default);
+    HitSource Source = default,
+    Projectile? Round = null,
+    ResolvedWarp? BombedWarp = null);
