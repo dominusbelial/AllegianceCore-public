@@ -272,6 +272,10 @@ MA039 (match recording), fifteenth sweep, 19,409 cases, 865.5 s, tools build 0 f
 BB3 (shock ring), sixteenth sweep, 19,427 cases, 760.2 s, tools build 0 failed, two failures, both listed before and 3/3 alone:
 `TurretGunnerFireLiveTests.Gunner_send_loop…` (second sighting), `BallotVotingLiveTests.Draw_end_to_end…`.
 
+MA048 and RZ1 (HUD skins, asteroid sizes), seventeenth sweep, 19,491 cases, 727.5 s, tools build 0 failed, four failures, all listed before
+and 3/3 alone: `MissileTrackWarningLiveTests.Warning_routes_by_the_source_ship…(gunner: False)`, `LivePositionRequestTests.Empty_side_request…`,
+`P1129PodNavigationTests.Warm_routes_allocate_zero…(destination: False)` (8,144 B, second sighting), `WarpTransitServerTests.ShipInsideWarp…`.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
