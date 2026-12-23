@@ -3562,8 +3562,18 @@ list in **reverse**.
   draws half the smoke before the fireball and the rest after it;
   `src/Allegiance.ClientCore.Game/Game1.ExplosionEjecta.cs` applies the flag and tier rule.
   Proof and perf harness: `tools/fx1-ejecta-proof/Program.cs`; tests:
-  `tests/Allegiance.ClientCore.MonoGame.Tests/ExplosionEjectaTests.cs`; report:
-  `EXPLOSION_EJECTA_FX1.md`.
+  `tests/Allegiance.ClientCore.MonoGame.Tests/ExplosionEjectaTests.cs`; reports:
+  `EXPLOSION_EJECTA_FX1.md`, `EXPLOSION_TUNING_FX2.md`. **FX2** — sparks are two
+  populations, *streaks* (long, fast, white-hot) and *embers* (small, slow, 1–3 s), under
+  one cap; smoke puffs take generated ragged masks and are lit warm on the blast side.
+- **Near-quality raymarch (FX2)** — the raymarched fireball while the ejecta flag is on.
+  `src/Allegiance.ClientCore.Game/Shaders/VolumetricNear.fx` makes light and extinction
+  follow the path length through the ball instead of the step count;
+  `src/Allegiance.ClientCore/State/VolumetricNearQuality.cs` gives bigger volumes more
+  steps, not fewer, and caps only the total. Flag off uses `Volumetric.fx` and the P834
+  policy unchanged. `tools/fx2-near-shader/derive.py` writes the compiled shader from the
+  stock one where no shader compiler is installed (`--check` verifies it). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/VolumetricNearQualityTests.cs`.
 - **Volumetric explosions (raymarch tier)** — Technique A (P573/P579) plus the
   P834 near-cost policy: coverage is measured as a fraction of the viewport
   height, volumes render at full/half/quarter resolution by coverage, the

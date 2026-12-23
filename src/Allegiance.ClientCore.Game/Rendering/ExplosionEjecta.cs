@@ -10,21 +10,23 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <summary>What one explosion category throws out at High detail.
 /// <paramref name="Radius"/> is the ejecta length scale in world units: the native
 /// fireball radius, except where that radius is a poor scale (the missile's native
-/// "ignore the scale" radius of 1, trekigc.cpp:115-119, and the small station).</summary>
-public readonly record struct EjectaPlan(float Radius, int Sparks, int Smoke, int Debris, int Burning)
+/// "ignore the scale" radius of 1, trekigc.cpp:115-119, and the small station).
+/// <paramref name="Sparks"/> are the long fast streaks, <paramref name="Embers"/> (FX2) the
+/// slow glowing specks that hang in the smoke.</summary>
+public readonly record struct EjectaPlan(float Radius, int Sparks, int Embers, int Smoke, int Debris, int Burning)
 {
     /// <summary>Missiles and mines throw sparks only. A probe shares the fighter's
     /// category (<c>c_etProbe = c_etSmallShip = 3</c>, igc.h:40-41); this server
     /// broadcasts no probe explosion, so nothing needs telling them apart.</summary>
     public static EjectaPlan For(int type) => type switch
     {
-        ExplosionType.Missile => new(5f, 16, 0, 0, 0),
-        ExplosionType.Mine => new(25f, 36, 0, 0, 0),
-        ExplosionType.SmallShip => new(35f, 110, 36, 18, 4),
-        ExplosionType.Asteroid => new(150f, 40, 40, 36, 0),
-        ExplosionType.BigShip => new(165f, 170, 54, 30, 7),
-        ExplosionType.SmallStation => new(180f, 210, 64, 38, 9),
-        ExplosionType.LargeStation => new(350f, 260, 78, 50, 12),
+        ExplosionType.Missile => new(5f, 16, 12, 0, 0, 0),
+        ExplosionType.Mine => new(25f, 36, 40, 0, 0, 0),
+        ExplosionType.SmallShip => new(35f, 110, 260, 72, 18, 4),
+        ExplosionType.Asteroid => new(150f, 40, 40, 60, 36, 0),
+        ExplosionType.BigShip => new(165f, 170, 400, 104, 30, 7),
+        ExplosionType.SmallStation => new(180f, 210, 460, 124, 38, 9),
+        ExplosionType.LargeStation => new(350f, 260, 540, 150, 50, 12),
         _ => default,
     };
 }
@@ -42,18 +44,33 @@ public readonly record struct EjectaPlan(float Radius, int Sparks, int Smoke, in
 public sealed class ExplosionEjecta
 {
     /// <summary>Hard per-frame caps at High detail; Medium and Low scale them down. Smoke
-    /// stays inside the shared field's <see cref="EnhancedSmokeField.MaxSmokeOnScreen"/>.</summary>
+    /// stays inside the shared field's <see cref="EnhancedSmokeField.MaxSmokeOnScreen"/>.
+    /// <see cref="MaxSparks"/> covers streaks, embers and the trails of burning chunks together.</summary>
     public const int MaxSparks = 1200, MaxSmoke = 300, MaxDebris = 400;
 
-    public const float SparkDrag = 1.9f, SmokeDrag = 1.5f, DebrisDrag = 0.45f;
-    private const float SparkBirthWindow = 0.35f, SparkMaxLife = 1.5f;
-    private const float SmokeBirthWindow = 0.35f, SmokeMinLife = 3.5f, SmokeMaxLife = 6f;
+    public const float SparkDrag = 2.4f, EmberDrag = 1.5f, SmokeDrag = 1.9f, DebrisDrag = 0.45f;
+    private const float SparkBirthWindow = 0.30f, SparkMaxLife = 1.4f;
+    /// <summary>FX2 — initial streak speeds in radii per second. Drag stops the fastest about
+    /// 14 radii out; most are far slower, so the burst has a dense middle and a few long rays.</summary>
+    private const float SparkMinSpeed = 5f, SparkMaxSpeed = 34f;
+    /// <summary>FX2 — a streak is as long as the path it flew in this many seconds.</summary>
+    public const float StreakSeconds = 0.085f;
+    private const float EmberBirthWindow = 0.30f, EmberMinLife = 1f, EmberMaxLife = 3f;
+    private const float SmokeBirthWindow = 0.30f, SmokeMinLife = 3f, SmokeMaxLife = 6f;
+    /// <summary>Nothing flies further than this many radii from the blast.</summary>
+    private const float FarthestReach = 16f;
     private const float DebrisMinLife = 2f, DebrisMaxLife = 4f;
     /// <summary>Embers and smoke puffs strung out behind one burning chunk.</summary>
     private const int TrailEmbers = 7, TrailPuffs = 4;
     private const float EmberSpacing = 0.05f, PuffSpacing = 0.16f, PuffLife = 1.1f;
     private const float LongestLife = SmokeBirthWindow + SmokeMaxLife;
     private const int SmokeJets = 6;
+
+    /// <summary>FX2 — one camera-relative puff. <paramref name="Heat"/> (0..1) is how strongly the
+    /// blast still lights it, from the direction <paramref name="ToFire"/>;
+    /// <paramref name="Shape"/> picks one of the puff masks.</summary>
+    public readonly record struct SmokePuff(Vector3 CentreEye, float Half, float Alpha, float Angle, int Shape,
+        float Heat, Vector3 ToFire);
 
     private sealed class Burst
     {
@@ -78,10 +95,10 @@ public sealed class ExplosionEjecta
     public List<AxisQuad> Sparks { get; } = [];
     /// <summary>Premultiplied dark chunks, camera-relative.</summary>
     public List<AxisQuad> Debris { get; } = [];
-    /// <summary>World-space puffs beyond their blast centre: drawn before the fireball.</summary>
-    public List<EnhancedSmokeField.Puff> SmokeBehind { get; } = [];
-    /// <summary>World-space puffs nearer than their blast centre: drawn after it.</summary>
-    public List<EnhancedSmokeField.Puff> SmokeInFront { get; } = [];
+    /// <summary>Puffs beyond their blast centre, far to near: drawn before the fireball.</summary>
+    public List<SmokePuff> SmokeBehind { get; } = [];
+    /// <summary>Puffs nearer than their blast centre, far to near: drawn after it.</summary>
+    public List<SmokePuff> SmokeInFront { get; } = [];
 
     public void Reset()
     {
@@ -169,8 +186,7 @@ public sealed class ExplosionEjecta
             b.CentreEye = new Vector3(e.Position.X, e.Position.Y, e.Position.Z) - eye
                 + new Vector3(e.Velocity.X, e.Velocity.Y, e.Velocity.Z) * b.Age;
             if (b.CentreEye.Length() > viewRange) continue;
-            // Nothing flies further than 12 radii, so a blast that far behind is unseen.
-            if (Vector3.Dot(b.CentreEye, forward) < -12f * b.Plan.Radius) continue;
+            if (Vector3.Dot(b.CentreEye, forward) < -FarthestReach * b.Plan.Radius) continue;
             _visible.Add(b);
             sparks += SparkWant(b, scale); smoke += SmokeWant(b, scale); debris += DebrisWant(b, scale);
         }
@@ -181,9 +197,13 @@ public sealed class ExplosionEjecta
         foreach (var b in _visible)
         {
             AddSparks(b, scale, Share(ref sparkSum, SparkWant(b, scale), sparks, _sparkBudget.Capacity));
-            AddSmoke(b, scale, eye, forward, Share(ref smokeSum, SmokeWant(b, scale), smoke, _smokeBudget.Capacity));
+            AddSmoke(b, scale, forward, Share(ref smokeSum, SmokeWant(b, scale), smoke, _smokeBudget.Capacity));
             AddDebris(b, Share(ref debrisSum, DebrisWant(b, scale), debris, _debrisBudget.Capacity));
         }
+        // Alpha-blended smoke lit differently puff by puff needs its order.
+        int FarToNear(SmokePuff a, SmokePuff c) => Vector3.Dot(c.CentreEye, forward).CompareTo(Vector3.Dot(a.CentreEye, forward));
+        SmokeBehind.Sort(FarToNear);
+        SmokeInFront.Sort(FarToNear);
     }
 
     private static void SetCapacity(ref ParticleDensityBudget budget, int max, float scale)
@@ -207,8 +227,14 @@ public sealed class ExplosionEjecta
 
     private static int Scaled(int count, float scale) => (int)MathF.Ceiling(count * scale);
     private static int Burning(Burst b, float scale) => b.Age < DebrisMaxLife ? Scaled(b.Plan.Burning, scale) : 0;
+    private static int Streaks(Burst b, float scale) =>
+        b.Age < SparkBirthWindow + SparkMaxLife ? Scaled(b.Plan.Sparks, scale) : 0;
+    private static int Embers(Burst b, float scale) =>
+        b.Age < EmberBirthWindow + EmberMaxLife ? Scaled(b.Plan.Embers, scale) : 0;
     private static int SparkWant(Burst b, float scale) =>
-        (b.Age < SparkBirthWindow + SparkMaxLife ? Scaled(b.Plan.Sparks, scale) : 0) + Burning(b, scale) * TrailEmbers;
+        Streaks(b, scale) + Embers(b, scale) + Burning(b, scale) * TrailEmbers;
+    /// <summary>One population's part of a blast's quota.</summary>
+    private static int Part(int quota, int part, int want) => want <= quota ? part : (int)((long)quota * part / want);
     private static int SmokeWant(Burst b, float scale) =>
         (b.Age < LongestLife ? Scaled(b.Plan.Smoke, scale) : 0) + Burning(b, scale) * TrailPuffs;
     private static int DebrisWant(Burst b, float scale) => b.Age < DebrisMaxLife ? Scaled(b.Plan.Debris, scale) : 0;
@@ -239,8 +265,8 @@ public sealed class ExplosionEjecta
         var white = new Vector3(1f, 0.95f, 0.80f);
         var orange = new Vector3(1f, 0.52f, 0.14f);
         var red = new Vector3(0.75f, 0.13f, 0.03f);
-        var c = age01 < 0.4f ? Vector3.Lerp(white, orange, age01 / 0.4f)
-                             : Vector3.Lerp(orange, red, MathHelper.Clamp((age01 - 0.4f) / 0.4f, 0f, 1f));
+        var c = age01 < 0.45f ? Vector3.Lerp(white, orange, MathHelper.Clamp((age01 - 0.12f) / 0.33f, 0f, 1f))
+                              : Vector3.Lerp(orange, red, MathHelper.Clamp((age01 - 0.45f) / 0.4f, 0f, 1f));
         return new Color(c.X, c.Y, c.Z, MathHelper.Clamp((1f - age01) / 0.45f, 0f, 1f));
     }
 
@@ -250,31 +276,65 @@ public sealed class ExplosionEjecta
         var side = Vector3.Cross(along, centre);
         side = side.LengthSquared() < 1e-8f ? Vector3.Cross(along, MathF.Abs(along.Y) < 0.9f ? Vector3.Up : Vector3.Right) : side;
         side.Normalize();
-        return new AxisQuad(centre, along * halfLength, side * halfWidth, colour);
+        // Thinner than about a pixel it would flicker: keep the width and dim it instead.
+        float least = centre.Length() * MinWidthPerDistance;
+        if (halfWidth < least)
+        {
+            colour.A = (byte)(colour.A * MathF.Max(0.25f, halfWidth / least));
+            halfWidth = least;
+        }
+        return new AxisQuad(centre, along * MathF.Max(halfLength, halfWidth), side * halfWidth, colour);
     }
+
+    private const float MinWidthPerDistance = 0.0016f;
 
     private void AddSparks(Burst b, float scale, int quota)
     {
         float r = b.Plan.Radius;
-        int own = b.Age < SparkBirthWindow + SparkMaxLife ? Scaled(b.Plan.Sparks, scale) : 0;
-        for (int i = 0; i < Math.Min(own, quota); i++)
+        int want = SparkWant(b, scale);
+        int streaks = Part(quota, Streaks(b, scale), want), embers = Part(quota, Embers(b, scale), want);
+        for (int i = 0; i < streaks; i++)
         {
             uint s = Stream(b.Seed, 1, i);
             var dir = Direction(ref s);
-            // Two thirds leave with the first flash, the rest with the follow-up blasts.
-            float born = i % 3 == 0 ? Between(ref s, 0f, SparkBirthWindow) : 0f;
-            float life = Between(ref s, 0.4f, SparkMaxLife);
-            float speed = r * Between(ref s, 3.5f, 12f);
-            float width = r * Between(ref s, 0.016f, 0.034f);
+            // Three quarters leave with the first flash, the rest with the follow-up blasts.
+            float born = i % 4 == 0 ? Between(ref s, 0f, SparkBirthWindow) : 0f;
+            float life = Between(ref s, 0.35f, SparkMaxLife);
+            float quick = EnhancedVfx.Rand01(ref s);
+            float speed = r * MathHelper.Lerp(SparkMinSpeed, SparkMaxSpeed, quick * quick);
+            float width = r * Between(ref s, 0.022f, 0.048f);
             float t = b.Age - born;
             if (t < 0f || t >= life) continue;
             if (!Admit(_sparkBudget, 1f - t / life)) return;
-            float now = speed * MathF.Exp(-SparkDrag * t);
-            var pos = b.CentreEye + dir * (0.3f * r + Travel(speed, SparkDrag, t));
-            Sparks.Add(Streak(pos, dir, MathF.Max(width * 1.5f, now * 0.032f), width, HotColor(t / life)));
+            float flown = Travel(speed, SparkDrag, t);
+            float length = MathF.Min(speed * MathF.Exp(-SparkDrag * t) * StreakSeconds, flown + 0.2f * r);
+            var pos = b.CentreEye + dir * (0.3f * r + flown - length * 0.5f);
+            Sparks.Add(Streak(pos, dir, MathF.Max(width * 1.5f, length * 0.5f), width, HotColor(t / life)));
+        }
+        for (int i = 0; i < embers; i++)
+        {
+            uint s = Stream(b.Seed, 6, i);
+            var dir = Direction(ref s);
+            float born = Between(ref s, 0f, EmberBirthWindow);
+            float life = Between(ref s, EmberMinLife, EmberMaxLife);
+            float quick = EnhancedVfx.Rand01(ref s);
+            float speed = r * MathHelper.Lerp(0.5f, 6.5f, quick * quick);
+            float half = r * Between(ref s, 0.014f, 0.030f);
+            float phase = EnhancedVfx.Rand01(ref s) * MathF.Tau, rate = Between(ref s, 1.5f, 4f);
+            var sway = Direction(ref s);
+            float t = b.Age - born;
+            if (t < 0f || t >= life) continue;
+            float f = t / life;
+            if (!Admit(_sparkBudget, 1f - f)) return;
+            // Slow, swaying on the smoke's own eddies, flickering as it burns down.
+            var pos = b.CentreEye + dir * (0.25f * r + Travel(speed, EmberDrag, t))
+                + sway * (r * 0.16f * t * MathF.Sin(phase + rate * t));
+            var colour = HotColor(0.36f + 0.52f * f);
+            colour.A = (byte)(255f * MathHelper.Clamp((1f - f) / 0.3f, 0f, 1f) * (0.75f + 0.25f * MathF.Sin(phase + rate * 5f * t)));
+            Sparks.Add(Streak(pos, dir, half * (1.2f + 1.5f * MathF.Exp(-4f * t)), half, colour));
         }
         int burning = Burning(b, scale);
-        for (int i = 0; i < quota - own; i++)
+        for (int i = 0; i < quota - streaks - embers && burning > 0; i++)
         {
             int step = i / burning;
             var c = ChunkAt(b, i % burning);
@@ -284,46 +344,51 @@ public sealed class ExplosionEjecta
             float fade = (step + 1f) / (TrailEmbers + 1f);
             if (!Admit(_sparkBudget, 1f - fade)) return;
             var pos = b.CentreEye + c.Dir * (0.35f * r + Travel(c.Speed, DebrisDrag, t));
-            float half = c.Half * (1.5f - fade);
-            Sparks.Add(Streak(pos, c.Dir, half * 1.6f, half, HotColor(MathF.Max(fade, b.Age / c.Life))));
+            float half = c.Half * (0.85f - 0.6f * fade);
+            Sparks.Add(Streak(pos, c.Dir, half * 2.2f, half, HotColor(MathF.Max(fade, b.Age / c.Life))));
         }
     }
 
-    private void AddSmoke(Burst b, float scale, Vector3 eye, Vector3 forward, int quota)
+    private void AddSmoke(Burst b, float scale, Vector3 forward, int quota)
     {
         float r = b.Plan.Radius;
         float centreDepth = Vector3.Dot(b.CentreEye, forward);
-        int own = b.Age < LongestLife ? Scaled(b.Plan.Smoke, scale) : 0;
-        void Add(Vector3 rel, float half, float f, float heat, float angle, uint seed)
+        int own = Part(quota, b.Age < LongestLife ? Scaled(b.Plan.Smoke, scale) : 0, SmokeWant(b, scale));
+        void Add(Vector3 fromCentre, float half, float alpha, float heat, float angle, uint seed)
         {
+            var rel = b.CentreEye + fromCentre;
             var list = Vector3.Dot(rel, forward) > centreDepth ? SmokeBehind : SmokeInFront;
-            list.Add(new EnhancedSmokeField.Puff(rel + eye, half, 1f - f * f, angle, 1f, seed | 1u,
-                new Vector3(0.95f, 0.42f, 0.13f) * heat));
+            list.Add(new SmokePuff(rel, half, alpha, angle, (int)(seed >> 7 & 3), heat,
+                Vector3.Normalize(-fromCentre + new Vector3(1e-4f, 0f, 0f))));
         }
         for (int i = 0; i < Math.Min(own, quota); i++)
         {
-            // Puffs share a few jets and are spread along each, so the smoke leaves in
-            // overlapping streamers rather than a shell of separate discs.
-            uint j = Stream(b.Seed, 2, i % SmokeJets);
-            var jet = Direction(ref j);
             uint s = Stream(b.Seed, 3, i);
-            var dir = Vector3.Normalize(jet + Direction(ref s) * 0.24f);
-            float born = Between(ref s, 0f, SmokeBirthWindow);
+            // Three in five make the billowing ball, born with the flash. The rest follow a few
+            // jets, so the ball has arms instead of a round outline.
+            bool ball = i % 5 < 3;
+            uint j = Stream(b.Seed, 2, i % SmokeJets);
+            var dir = ball ? Direction(ref s) : Vector3.Normalize(Direction(ref j) + Direction(ref s) * 0.30f);
+            float born = Between(ref s, 0f, ball ? 0.10f : SmokeBirthWindow);
             float life = Between(ref s, SmokeMinLife, SmokeMaxLife);
-            float reach = (i / SmokeJets + EnhancedVfx.Rand01(ref s)) / (Scaled(b.Plan.Smoke, scale) / (float)SmokeJets + 1f);
-            float speed = r * MathHelper.Lerp(0.9f, 5.4f, reach);
-            float size = Between(ref s, 0.8f, 1.2f) * (1.25f - 0.5f * reach);
-            float angle = EnhancedVfx.Rand01(ref s) * MathF.Tau;
+            float reach = EnhancedVfx.Rand01(ref s);
+            float speed = r * (ball ? MathHelper.Lerp(0.6f, 2.6f, reach) : MathHelper.Lerp(1.8f, 6.5f, reach));
+            float size = Between(ref s, 0.65f, 1.35f) * (ball ? 1f : 1.1f - 0.45f * reach);
+            float angle = EnhancedVfx.Rand01(ref s) * MathF.Tau, spin = Between(ref s, -0.35f, 0.35f);
             float t = b.Age - born;
             if (t <= 0f || t >= life) continue;
             float f = t / life;
             if (!Admit(_smokeBudget, 1f - f)) return;
-            // Quick puff-up, then a slow spread.
-            float half = r * size * (0.20f + 0.31f * (1f - MathF.Exp(-1.8f * t)) + 0.16f * f);
-            Add(b.CentreEye + dir * (0.45f * r + Travel(speed, SmokeDrag, t)), half, f, MathF.Exp(-2.2f * t), angle, s);
+            var at = dir * (0.30f * r + Travel(speed, SmokeDrag, t));
+            // A quick puff-up, then a slow spread while it thins.
+            float half = r * size * (0.26f + 0.42f * (1f - MathF.Exp(-3.2f * t)) + 0.55f * f);
+            float alpha = SmokeAlpha * MathHelper.Clamp(t / 0.05f, 0f, 1f) * MathF.Pow(1f - f, 1.3f);
+            // The fire cools, and lights what is close to it more.
+            float heat = MathF.Exp(-0.8f * b.Age) / (1f + at.LengthSquared() / (5f * r * r));
+            Add(at, half, alpha, heat, angle + spin * t, s);
         }
         int burning = Burning(b, scale);
-        for (int i = 0; i < quota - own; i++)
+        for (int i = 0; i < quota - own && burning > 0; i++)
         {
             int step = i / burning;
             var c = ChunkAt(b, i % burning);
@@ -333,10 +398,13 @@ public sealed class ExplosionEjecta
             float f = MathF.Min(behind / PuffLife, 0.99f);
             if (!Admit(_smokeBudget, 1f - f)) return;
             uint s = Stream(b.Seed, 4, i);
-            Add(b.CentreEye + c.Dir * (0.35f * r + Travel(c.Speed, DebrisDrag, t)),
-                c.Half * (1.6f + 3f * f), f, 0.7f * MathF.Exp(-6f * behind), EnhancedVfx.Rand01(ref s) * MathF.Tau, s);
+            Add(c.Dir * (0.35f * r + Travel(c.Speed, DebrisDrag, t)), c.Half * (1.8f + 3.4f * f),
+                SmokeAlpha * (1f - f) * (1f - f), 0.7f * MathF.Exp(-6f * behind), EnhancedVfx.Rand01(ref s) * MathF.Tau, s);
         }
     }
+
+    /// <summary>Opacity of the middle of a fresh puff.</summary>
+    private const float SmokeAlpha = 0.62f;
 
     private readonly record struct Chunk(Vector3 Dir, float Speed, float Life, float Half, float Spin, float Phase, Vector3 Axis);
 

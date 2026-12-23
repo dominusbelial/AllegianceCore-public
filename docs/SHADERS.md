@@ -9,6 +9,7 @@ never needs a shader compiler.
 |---|---|
 | `Bloom.fx` | Thresholded bloom: bright-pass → separable Gaussian → additive composite. |
 | `SoftParticle.fx` | Depth-fade for the ENHANCED smoke (P546): fade each puff where it meets the scene's linear depth. |
+| `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |
 
 Sources: `src/Allegiance.ClientCore.Game/Shaders/*.fx` (documentation / the
@@ -38,6 +39,16 @@ Requirements (fail-fast with pointers to the setup below):
 
 Run `scripts/build-shaders.sh` and it prints each `fx -> mgfxo` with a byte
 count, or fails with a clear "point at the setup steps" message.
+
+### Without a shader compiler
+
+`VolumetricNear.ogl.mgfxo` (FX2) was not compiled from its `.fx`. An OpenGL `.mgfxo` contains GLSL
+text, so `tools/fx2-near-shader/derive.py` rewrites the few differing expressions in the committed
+`Volumetric.ogl.mgfxo`. `derive.py --check` confirms the committed file. Running
+`scripts/build-shaders.sh` where `mgfxc` is installed replaces it with a normal build.
+
+An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
+effect it already loaded.
 
 ### Staleness guard
 

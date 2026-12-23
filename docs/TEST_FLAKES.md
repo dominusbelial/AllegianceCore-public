@@ -4,6 +4,21 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## FX2 — explosion tuning (2026-12-22)
+
+One Fast sweep: **18,172 cases; 18,161 passed / 4 failed / 7 not executed, 733.8 s, FAIL** (Fast
+infrastructure checks PASS; calibrated limit 13.688 s, P744 factor 1.369). SDK 10.0.404, machine shared
+with another job. Client rendering change only.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as FX1 and VX1 | Ledgered golden mismatch |
+| `P1047CompileBoundaryTests.Evaluated_browser_compile_set_and_assembly_exclude_desktop_only_types` | `dotnet msbuild` refused by the `global.json` SDK pin | pass in a copy without `global.json` | Environment, not a flake |
+| `ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live` | default `ExpandedPartData` instead of the granted launcher | pass / pass / pass | Ledgered launcher-receipt flake |
+
+Ten Fast executions exceeded the limit, the longest P999 civ 5 (26.90 s), P796 civ 35 (23.94 s) and SC2
+nanite civ 25 (23.80 s).
+
 ## VX1 — volumetric explosion depth (2026-12-22)
 
 One Fast sweep: **18,148 cases; 18,137 passed / 5 failed / 6 not executed, 906.7 s, FAIL** (Fast

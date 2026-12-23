@@ -56,18 +56,14 @@ public sealed class EnhancedSmokeField : IDisposable
     /// remaining fraction (1 = newborn → 0 = dying), initial billboard angle and
     /// a per-puff random seed driving the frame offset / spin (0 → hashed from
     /// the position). <paramref name="SizeJitter"/> is an optional per-puff size
-    /// multiplier in [0.8, 1.2] applied on top of the caller's half-size.
-    /// <paramref name="Glow"/> (FX1) is light added to the sector tint, for smoke
-    /// still lit by the fire it came from; the default adds none.</summary>
+    /// multiplier in [0.8, 1.2] applied on top of the caller's half-size.</summary>
     public readonly record struct Puff(XnaVec Position, float Half, float RemainingFrac,
-        float Angle = 0f, float SizeJitter = 1f, uint Seed = 0, XnaVec Glow = default);
+        float Angle = 0f, float SizeJitter = 1f, uint Seed = 0);
 
-    /// <param name="frames">The smoke film to animate; the billowy one when null.</param>
-    public EnhancedSmokeField(GraphicsDevice gd, VfxAssets vfx, SoftParticleRenderer? soft = null,
-        Texture2D[]? frames = null)
+    public EnhancedSmokeField(GraphicsDevice gd, VfxAssets vfx, SoftParticleRenderer? soft = null)
     {
         _batcher = new ParticleBillboardBatcher(gd);
-        _frames = frames ?? vfx.Smoke;
+        _frames = vfx.Smoke;
         _budget = new ParticleDensityBudget(MaxSmokeOnScreen);
         _soft = soft;
     }
@@ -150,7 +146,7 @@ public sealed class EnhancedSmokeField : IDisposable
             // thinned first when the screen-wide cap is reached.
             if (!budget.TryAdmit(local)) continue;
 
-            var col = EnhancedVfx.LitSmokeTint(sectorLight) + p.Glow;
+            var col = EnhancedVfx.LitSmokeTint(sectorLight);
             // Random start frame offset (per-puff), advancing as the puff ages.
             int frame = (int)((s % (uint)frames.Length) + local * FrameSlidePerAge) % frames.Length;
             // Initial rotation + a slow spin over life (derived from the seed).

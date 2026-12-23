@@ -96,6 +96,16 @@ public sealed class SoftParticleRenderer : IDisposable
         SoftParticleContext ctx)
     {
         if (items.Count == 0 || !IsUsable) return false;
+        _geometry.Get(items.Count, out var verts, out var indices);
+        ParticleBillboardBatcher.FillBillboardArrays(items, 0, items.Count, view, verts, indices);
+        return TryDraw(verts, indices, items.Count, tex, view, projection, ctx);
+    }
+
+    /// <summary>FX2 — the same draw for ready-made quads, e.g. with a colour per corner.</summary>
+    internal bool TryDraw(VertexPositionColorTexture[] verts, short[] indices, int quads, Texture2D tex,
+        Matrix view, Matrix projection, SoftParticleContext ctx)
+    {
+        if (quads == 0 || !IsUsable) return false;
 
         var gd = _effect.GraphicsDevice;
         // Eye-relative billboards: world is identity, so WorldView = view,
@@ -114,9 +124,6 @@ public sealed class SoftParticleRenderer : IDisposable
         _pTexture.SetValue(tex);
         _pDepthTexture.SetValue(ctx.Depth);
 
-        _geometry.Get(items.Count, out var verts, out var indices);
-        ParticleBillboardBatcher.FillBillboardArrays(items, 0, items.Count, view, verts, indices);
-
         var technique = _effect.Techniques["SoftParticle"];
         if (technique is null) return false;
         _effect.CurrentTechnique = technique;
@@ -127,7 +134,7 @@ public sealed class SoftParticleRenderer : IDisposable
         gd.RasterizerState = _cullNone;
         gd.DepthStencilState = DepthStencilState.DepthRead;
         gd.DrawUserIndexedPrimitives(
-            PrimitiveType.TriangleList, verts, 0, items.Count * 4, indices, 0, items.Count * 2);
+            PrimitiveType.TriangleList, verts, 0, quads * 4, indices, 0, quads * 2);
 
         // Restore the three states we touched (P339 B2 discipline).
         gd.BlendState = BlendState.Opaque;

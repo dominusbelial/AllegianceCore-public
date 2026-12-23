@@ -418,6 +418,8 @@ public sealed partial class Game1 : Game
         }
         _volumetricRenderer?.Dispose();
         _volumetricRenderer = null;
+        _volumetricNearRenderer?.Dispose();   // FX2
+        _volumetricNearRenderer = null;
         _displacedRenderer?.Dispose();   // P573
         _displacedRenderer = null;
         _effectsQuality = EffectsQuality.Enhanced;
@@ -2201,6 +2203,7 @@ public sealed partial class Game1 : Game
         // P546 — dispose the enhanced renderers/smoke before their VfxAssets.
         _enhancedExplosionRenderer?.Dispose();
         _volumetricRenderer?.Dispose();   // P573
+        _volumetricNearRenderer?.Dispose();   // FX2
         _displacedRenderer?.Dispose();    // P573
         _ejectaRenderer?.Dispose();
         _enhancedSmoke?.Dispose();

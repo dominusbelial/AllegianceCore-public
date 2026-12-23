@@ -281,9 +281,10 @@ public sealed class ParticleBillboardBatcher : IDisposable
     /// convention, engine/context.cpp Decal::GetVertices). Centres are
     /// eye-relative. Same single-draw batching and state hygiene as
     /// <see cref="Draw"/>.
+    /// <paramref name="intensity"/> (FX2) scales the colour, past 1 for glowing particles.
     /// </summary>
     public void DrawAxisQuads(IReadOnlyList<AxisQuad> items, Texture2D tex, Matrix view, Matrix projection,
-        BlendState? blend = null)
+        BlendState? blend = null, float intensity = 1f)
     {
         if (items.Count == 0) return;
 
@@ -319,7 +320,9 @@ public sealed class ParticleBillboardBatcher : IDisposable
         _effect.World = Matrix.Identity;
         _effect.View = view;
         _effect.Projection = projection;
+        _effect.DiffuseColor = new Vector3(intensity);
         _effect.CurrentTechnique.Passes[0].Apply();
+        _effect.DiffuseColor = Vector3.One;
 
         var gd = _effect.GraphicsDevice;
         gd.BlendState = blend ?? _additive;
@@ -327,6 +330,27 @@ public sealed class ParticleBillboardBatcher : IDisposable
         gd.DepthStencilState = DepthStencilState.DepthRead;
         gd.DrawUserIndexedPrimitives(
             PrimitiveType.TriangleList, verts, 0, items.Count * 4, indices, 0, items.Count * 2);
+
+        gd.BlendState = BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.Default;
+        gd.RasterizerState = RasterizerState.CullCounterClockwise;
+    }
+
+    /// <summary>FX2 — draw ready-made quads (per-corner colours) with the same state hygiene.</summary>
+    internal void DrawQuads(VertexPositionColorTexture[] verts, short[] indices, int quads, Texture2D tex,
+        Matrix view, Matrix projection, BlendState blend)
+    {
+        _effect.Texture = tex;
+        _effect.World = Matrix.Identity;
+        _effect.View = view;
+        _effect.Projection = projection;
+        _effect.CurrentTechnique.Passes[0].Apply();
+
+        var gd = _effect.GraphicsDevice;
+        gd.BlendState = blend;
+        gd.RasterizerState = _cullNone;
+        gd.DepthStencilState = DepthStencilState.DepthRead;
+        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, verts, 0, quads * 4, indices, 0, quads * 2);
 
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;

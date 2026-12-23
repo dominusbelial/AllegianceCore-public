@@ -83,6 +83,10 @@ public sealed class VolumetricRenderer : IDisposable
     private readonly BlendState _additive;
     private readonly BlendState _addOneOne;
     private readonly DepthStencilState _depthRead;
+    /// <summary>FX2 — the effect is <c>VolumetricNear.fx</c>: steps and resolution follow
+    /// <see cref="VolumetricNearQuality"/>, and near folds partly hide far ones.</summary>
+    private readonly bool _nearQuality;
+    private readonly BlendState _over;
 
     // Effect parameters (all set from code every frame — GL ignores defaults).
     private readonly EffectParameter _pWV, _pWVP, _pInvViewport, _pNear, _pInvRange;
@@ -143,9 +147,19 @@ public sealed class VolumetricRenderer : IDisposable
     public float LastPixelSteps { get; private set; }
     public float LastBudget { get; private set; }
 
-    public VolumetricRenderer(Effect effect)
+    /// <param name="nearQuality">FX2 — true when <paramref name="effect"/> is the near-quality
+    /// shader (<see cref="VolumetricNearQuality.ShaderPath"/>).</param>
+    public VolumetricRenderer(Effect effect, bool nearQuality = false)
     {
         _effect = effect;
+        _nearQuality = nearQuality;
+        _over = new BlendState
+        {
+            ColorSourceBlend = Blend.One,
+            ColorDestinationBlend = Blend.InverseSourceAlpha,
+            AlphaSourceBlend = Blend.One,
+            AlphaDestinationBlend = Blend.InverseSourceAlpha,
+        };
         float halfPx = double.TryParse(System.Environment.GetEnvironmentVariable("ALLEGIANCE_VOL_HALFRESPX"),
             System.Globalization.CultureInfo.InvariantCulture, out var hrp) && hrp > 0 ? (float)hrp : NearHalfResMinPx;
         _halfResMinFraction = halfPx / VolumeLod.ReferenceHeight;
@@ -234,6 +248,7 @@ public sealed class VolumetricRenderer : IDisposable
 
         // ---- Gather sub-volumes across all live explosions -----------------
         var all = new List<VolumetricSubUnit>();
+        int blasts = 0;
         for (int ei = 0; ei < explosions.Count; ei++)
         {
             var e = explosions[ei];
@@ -244,8 +259,12 @@ public sealed class VolumetricRenderer : IDisposable
             float elapsed = Math.Max(0f, (float)((nowLocalMs ?? Environment.TickCount64) - e.ReceivedLocalMs) / 1000f);
             var pos = new SimVec(e.Position.X, e.Position.Y, e.Position.Z);
             var vel = new SimVec(e.Velocity.X, e.Velocity.Y, e.Velocity.Z);
+            int before = all.Count;
             all.AddRange(VolumetricExplosionSampler.SampleUnits(preset, elapsed, pos, vel));
+            if (all.Count > before) blasts++;
         }
+        if (_nearQuality)
+            all.RemoveAll(static u => VolumetricNearQuality.Thin(u.Elapsed - u.Born, u.FilmLife) < VolumetricNearQuality.MinThin);
         if (all.Count == 0) return;
 
         // ---- Volume cap (nearest first) ------------------------------------
@@ -263,11 +282,18 @@ public sealed class VolumetricRenderer : IDisposable
         int viewportW = gd.Viewport.Width, viewportH = gd.Viewport.Height;
         float viewportPixels = Math.Max(1f, (float)viewportW * viewportH);
         var costs = new VolumeBudget.VolumeCost[kept.Count];
+        var near = _nearQuality ? new VolumetricNearQuality.Volume[kept.Count] : null;
+        if (near is not null) kept.Sort(static (a, b) => b.DistSq.CompareTo(a.DistSq));   // far to near
         for (int i = 0; i < kept.Count; i++)
         {
             var u = kept[i].Unit;
             float dx = u.Center.X - eye.X, dy = u.Center.Y - eye.Y, dz = u.Center.Z - eye.Z;
             float dist = (float)Math.Sqrt(dx * dx + dy * dy + dz * dz);
+            if (near is not null)
+            {
+                near[i] = VolumetricNearQuality.Measure(CurrentRadius(u), dist, pxPerUnit, viewportPixels);
+                continue;
+            }
             float rPx = u.PeakRadius * pxPerUnit / Math.Max(1e-4f, dist);
             float diamPx = Math.Max(1f, rPx * 2f);
             float fraction = diamPx / Math.Max(1f, viewportH);
@@ -282,7 +308,18 @@ public sealed class VolumetricRenderer : IDisposable
         float budget = BudgetOverride ?? VolumeBudget.MaxPixelStepsFor(viewportW, viewportH) * _budget.Scale;
         LastBudget = budget;
         VolumeLod.Level[] levels;
-        if (ForcedLevel is { } forced)
+        if (near is not null)
+        {
+            LastBudget = budget = BudgetOverride ?? VolumetricNearQuality.BudgetFor(viewportW, viewportH, blasts) * _budget.Scale;
+            var plan = VolumetricNearQuality.Plan(near, viewportH, budget);
+            levels = new VolumeLod.Level[plan.Length];
+            for (int i = 0; i < plan.Length; i++)
+            {
+                levels[i] = plan[i].Level;
+                costs[i] = new VolumeBudget.VolumeCost(near[i].DiameterPx / viewportH, near[i].AreaPx, plan[i].Scale);
+            }
+        }
+        else if (ForcedLevel is { } forced)
         {
             levels = new VolumeLod.Level[kept.Count];
             Array.Fill(levels, forced);
@@ -329,7 +366,7 @@ public sealed class VolumetricRenderer : IDisposable
             var target = buckets[li];
 
             float age = Math.Max(0f, u.Elapsed - u.Born);
-            float r = u.PeakRadius;
+            float r = _nearQuality ? CurrentRadius(u) : u.PeakRadius;
             // P582b — growth/cool run on the FILM clock (u.FilmLife), not the
             // full fire+smoke-tail life, so the fireball peaks at native film
             // cadence (~0.3-0.5 s for a fighter) instead of swelling across the
@@ -348,7 +385,7 @@ public sealed class VolumetricRenderer : IDisposable
                 {
                     Position = world * pull,
                     Center = new XnaVec(center.X, center.Y, center.Z),
-                    Radius = u.PeakRadius,
+                    Radius = r,
                     Tint = new XnaVec(u.Tint.X, u.Tint.Y, u.Tint.Z),
                     Age = age,
                     Life = shaderLife,
@@ -400,6 +437,11 @@ public sealed class VolumetricRenderer : IDisposable
             DepthTextureBinding.UnbindDepth(gd, depthRt);
     }
 
+    /// <summary>FX2 — the radius the volume has grown to. Volumetric.fx works this out per pixel
+    /// inside a full-size quad; the near shader is given it, less the empty rim.</summary>
+    private static float CurrentRadius(in VolumetricSubUnit u) =>
+        VolumetricNearQuality.Edge * u.PeakRadius * VolumetricTiming.RadiusFrac(Math.Max(0f, u.Elapsed - u.Born), u.FilmLife > 0f ? u.FilmLife : u.Life);
+
     /// <summary>Draw every bucket's quads into the bound target (full-,
     /// half- or quarter-res), one technique per bucket. Blend/raster/depth are
     /// set per bucket exactly as before.</summary>
@@ -419,7 +461,7 @@ public sealed class VolumetricRenderer : IDisposable
             var arr = verts.ToArray();
             int quads = arr.Length / 4;
 
-            gd.BlendState = _additive;
+            gd.BlendState = _nearQuality ? _over : _additive;
             gd.RasterizerState = _cullNone;
             gd.DepthStencilState = _depthRead;
             _effect.CurrentTechnique.Passes[0].Apply();
@@ -471,8 +513,8 @@ public sealed class VolumetricRenderer : IDisposable
             RenderTargetGuard.AssertColourTargetRestored(gd, savedTargets, context);
         gd.Viewport = savedViewport;
 
-        // Composite up, raw-additive (One, One).
-        (_scaleBatch ??= new SpriteBatch(gd)).Begin(SpriteSortMode.Deferred, _addOneOne);
+        // Composite up, raw-additive (One, One); FX2's premultiplied volumes keep their alpha.
+        (_scaleBatch ??= new SpriteBatch(gd)).Begin(SpriteSortMode.Deferred, _nearQuality ? _over : _addOneOne);
         _scaleBatch.Draw(target, new Rectangle(0, 0, savedViewport.Width, savedViewport.Height), Color.White);
         _scaleBatch.End();
         gd.Viewport = savedViewport;
@@ -571,6 +613,7 @@ public sealed class VolumetricRenderer : IDisposable
         _cullNone.Dispose();
         _additive.Dispose();
         _addOneOne.Dispose();
+        _over.Dispose();
         _farDepth?.Dispose();
         _halfRes?.Dispose();
         _quarterRes?.Dispose();

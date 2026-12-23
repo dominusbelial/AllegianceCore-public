@@ -2,8 +2,10 @@
 //
 //   fx1-ejecta-proof capture raymarch|displaced TYPE DIST on|off [OUT_DIR] [Low|Medium|High]
 //       One blast; prints a SHA-256 per frame at 0.1/0.3/0.8/2/4 s, and writes PNGs and a strip to OUT_DIR ("-" = none).
-//   fx1-ejecta-proof perf raymarch|displaced COUNT on|off CSV
-//       COUNT fighter-class blasts; the client's own frame telemetry goes to CSV.
+//       FX2 — "near" as DIST puts the blast close enough to cover about half the frame height.
+//   fx1-ejecta-proof perf raymarch|displaced COUNT on|off CSV [near]
+//       COUNT fighter-class blasts; the client's own frame telemetry goes to CSV. "near" (FX2) puts them all right in
+//       front of the camera, each filling the screen.
 //   fx1-ejecta-proof occlude raymarch|displaced|native|enhanced rock|station inside|behind TYPE auto|full OUT_DIR [on|off] [DETAIL]
 //       VX1 — one blast against a hull. "inside" puts its centre 0.3 radii behind the surface facing the camera, "behind"
 //       puts all of it past the far side. Prints how many pixels the blast changed on and off the hull at 0.3/0.8/1.5 s.
@@ -36,6 +38,11 @@ internal static class Program
     private static FieldInfo Info(string name) =>
         typeof(Game1).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic) ?? throw new MissingFieldException(name);
     private static T Field<T>(Game1 game, string name) => (T)Info(name).GetValue(game)!;
+
+    /// <summary>The raymarcher in use: FX2's near-quality one once the ejecta flag has loaded it.</summary>
+    private static Allegiance.ClientCore.MonoGame.Rendering.VolumetricRenderer? Volumes(Game1 game) =>
+        (typeof(Game1).GetField("_volumetricNearRenderer", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(game)
+            ?? Info("_volumetricRenderer").GetValue(game)) as Allegiance.ClientCore.MonoGame.Rendering.VolumetricRenderer;
 
     private static int Main(string[] args)
     {
@@ -85,6 +92,10 @@ internal static class Program
         {
             hud.SetValue(game, true);
             if (Info("_frameTelemetry").GetValue(game) is { } telemetry) overlay.SetValue(telemetry, "");
+            // Stills show what a machine holding its frame rate draws: undo the adaptive budget's reaction to this
+            // one, which would also make them depend on its load. Timings keep it.
+            if (capture || occlude)
+                Volumes(game)?.Budget.Reset();
             game.RunOneFrame();
         }
         for (int i = 0; i < 12; i++) Frame();
@@ -93,7 +104,7 @@ internal static class Program
 
         if (occlude) Occlude(game, replay, session, args, Frame);
         else if (capture) Capture(game, replay, session, args, Frame);
-        else Perf(game, replay, session, int.Parse(args[2]), Frame);
+        else Perf(game, replay, session, int.Parse(args[2]), Frame, args.ElementAtOrDefault(5) == "near");
         if (Field<EffectsQuality>(game, "_effectsQuality") != tier)
             throw new InvalidOperationException($"the {tier} tier fell back");
         Console.WriteLine($"FX1_PASS {string.Join(' ', args.Take(5).Where(a => !a.Contains('/')))}");
@@ -117,13 +128,16 @@ internal static class Program
     private static void Capture(Game1 game, BattleReplay replay, ConnectionSession session, string[] args, Action frame)
     {
         int type = int.Parse(args[2]);
-        float distance = float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);
+        // The grown fireball is about 1.4 radii out from its centre on each side.
+        float distance = args[3] == "near" ? NearDistance(game, type, 0.5f)
+            : float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture);
         var cam = Camera(game);
         // Up and clear of the player's own ship, drifting slowly to the right.
         Blast(session, replay, type, cam.Eye + cam.Forward * distance + (cam.Up * 0.10f - cam.Right * 0.30f) * distance, cam.Right * distance * 0.01f);
         int start = replay.Frame;
         Color[]? strip = null;
         int column = 0;
+        string tag = args[3] == "near" ? "-near" : "";
         foreach (float age in Ages)
         {
             while (replay.Frame - start < (int)MathF.Round(age * 60f)) frame();
@@ -132,13 +146,15 @@ internal static class Program
             var pixels = new Color[w * h];
             gd.GetBackBufferData(pixels);
             string hash = Convert.ToHexStringLower(SHA256.HashData(MemoryMarshal.AsBytes(pixels.AsSpan())));
-            Console.WriteLine($"FX1_FRAME age={age:0.0} lit={pixels.Count(c => c.R + c.G + c.B > 60)} sha256={hash}");
+            string volumes = Volumes(game) is { } v
+                ? $" full/half/quarter={v.LastFullResVolumes}/{v.LastHalfResVolumes}/{v.LastQuarterResVolumes} Msteps={v.LastPixelSteps / 1e6f:0.0}" : "";
+            Console.WriteLine($"FX1_FRAME age={age:0.0} lit={pixels.Count(c => c.R + c.G + c.B > 60)}{volumes} sha256={hash}");
             if (args.Length <= 5 || args[5] == "-") continue;
             Directory.CreateDirectory(args[5]);
             for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
             using var image = new Texture2D(gd, w, h);
             image.SetData(pixels);
-            using (var file = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}-{args[4]}-{age:0.0}s.png")))
+            using (var file = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}{tag}-{args[4]}-{age:0.0}s.png")))
                 image.SaveAsPng(file, w, h);
             // Half-size copies side by side: the whole sequence in one small image.
             int sw = w / 2, sh = h / 2, total = sw * Ages.Length;
@@ -154,7 +170,7 @@ internal static class Program
             if (++column < Ages.Length) continue;
             using var sheet = new Texture2D(gd, total, sh);
             sheet.SetData(strip);
-            using var jpeg = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}-{args[4]}-strip.jpg"));
+            using var jpeg = File.Create(Path.Combine(args[5], $"{args[1]}-type{type}{tag}-{args[4]}-strip.jpg"));
             sheet.SaveAsJpeg(jpeg, total, sh);
         }
     }
@@ -284,7 +300,7 @@ internal static class Program
             for (int i = 0; i < pixels.Length; i++)
                 if (pixels[i].R + pixels[i].G + pixels[i].B - clean[i].R - clean[i].G - clean[i].B > 45)
                     if (onHull[i]) hullChanged++; else offChanged++;
-            string res = Info("_volumetricRenderer").GetValue(game) is Allegiance.ClientCore.MonoGame.Rendering.VolumetricRenderer v
+            string res = Volumes(game) is { } v
                 ? $"{v.LastFullResVolumes}/{v.LastHalfResVolumes}/{v.LastQuarterResVolumes}" : "-";
             Console.WriteLine($"VX1_FRAME age={age:0.0} onHull={hullChanged} offHull={offChanged} full/half/quarter={res} "
                 + $"sha256={Convert.ToHexStringLower(SHA256.HashData(MemoryMarshal.AsBytes(pixels.AsSpan())))}");
@@ -296,12 +312,25 @@ internal static class Program
         }
     }
 
-    private static void Perf(Game1 game, BattleReplay replay, ConnectionSession session, int count, Action frame)
+    /// <summary>FX2 — where a grown blast covers this share of the frame height.</summary>
+    private static float NearDistance(Game1 game, int type, float share)
+    {
+        var (_, projection, _) = Field<(Matrix, Matrix, Vector3)>(game, "_frameCamera");
+        return ExplosionPresets.For(type).RadiusExplosion * 1.4f * projection.M22 / share;
+    }
+
+    private static void Perf(Game1 game, BattleReplay replay, ConnectionSession session, int count, Action frame, bool near)
     {
         var cam = Camera(game);
         var rng = new Random(1);
         for (int i = 0; i < count; i++)
         {
+            if (near)
+            {
+                Blast(session, replay, ExplosionType.SmallShip,
+                    cam.Eye + cam.Forward * NearDistance(game, ExplosionType.SmallShip, 1f), Vector3.Zero);
+                continue;
+            }
             float d = 500f + 1500f * rng.NextSingle();
             Blast(session, replay, i % 10 == 9 ? ExplosionType.BigShip : ExplosionType.SmallShip,
                 cam.Eye + cam.Forward * d + cam.Right * d * 0.8f * (rng.NextSingle() - 0.5f)

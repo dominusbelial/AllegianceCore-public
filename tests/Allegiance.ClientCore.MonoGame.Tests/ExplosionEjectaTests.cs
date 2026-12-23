@@ -42,6 +42,7 @@ public sealed class ExplosionEjectaTests
         {
             Assert.True(plans[i].Radius > plans[i - 1].Radius);   // speeds are proportional to it
             Assert.True(plans[i].Sparks > plans[i - 1].Sparks);
+            Assert.True(plans[i].Embers > plans[i - 1].Embers);
             Assert.True(plans[i].Smoke > plans[i - 1].Smoke);
             Assert.True(plans[i].Debris > plans[i - 1].Debris);
         }
@@ -69,7 +70,7 @@ public sealed class ExplosionEjectaTests
         var plan = EjectaPlan.For(type);
         var ejecta = At(400, EffectsDetail.High, Blast(type));
         Assert.Equal(plan.Debris, ejecta.Debris.Count);                       // none has burnt out yet
-        Assert.InRange(ejecta.Sparks.Count, 1, plan.Sparks + plan.Burning * 7);
+        Assert.InRange(ejecta.Sparks.Count, 1, plan.Sparks + plan.Embers + plan.Burning * 7);
         Assert.InRange(Smoke(ejecta), plan.Smoke, plan.Smoke + plan.Burning * 4);
         Assert.NotEmpty(ejecta.SmokeBehind);
         Assert.NotEmpty(ejecta.SmokeInFront);
@@ -105,6 +106,103 @@ public sealed class ExplosionEjectaTests
         Assert.Equal(ExplosionEjecta.MaxDebris, ejecta.Debris.Count);
         Assert.InRange(ejecta.Sparks.Count, 1, ExplosionEjecta.MaxSparks);
         Assert.InRange(Smoke(ejecta), 1, ExplosionEjecta.MaxSmoke);
+    }
+
+    /// <summary>FX2 — a fighter at rest dead ahead, far enough that no width clamp hides the sizes.</summary>
+    private static ParticleBillboardBatcher.AxisQuad[] FighterSparks(long now) =>
+        [.. At(now, EffectsDetail.High, Blast(ExplosionType.SmallShip, z: -300f)).Sparks];
+
+    private static float FromBlast(ParticleBillboardBatcher.AxisQuad q) => Vector3.Distance(q.CentreEye, new Vector3(0f, 20f, -300f));
+
+    [Fact]
+    public void Streaks_reach_many_radii_and_are_longest_while_fast()
+    {
+        float r = EjectaPlan.For(ExplosionType.SmallShip).Radius;
+        var flash = FighterSparks(100);
+        // Dozens of streaks at least a hull radius long, thin, and pointing away from the blast.
+        var streaks = flash.Where(q => q.AxisA.Length() * 2f > r).ToArray();
+        Assert.InRange(streaks.Length, 24, 110);
+        Assert.All(streaks, q => Assert.True(q.AxisA.Length() > 8f * q.AxisB.Length()));
+        Assert.All(streaks, q => Assert.True(Vector3.Dot(q.AxisA, q.CentreEye - new Vector3(0f, 20f, -300f)) > 0f));
+        // None starts behind the blast it came from.
+        Assert.All(streaks, q => Assert.True(FromBlast(q) >= q.AxisA.Length()));
+
+        Assert.True(FighterSparks(500).Max(FromBlast) > 7f * r);
+        Assert.True(FighterSparks(700).Max(q => q.AxisA.Length()) < 0.5f * flash.Max(q => q.AxisA.Length()));   // drag
+        Assert.InRange(ExplosionEjecta.Travel(34f * r, ExplosionEjecta.SparkDrag, 100f), 12f * r, 16f * r);      // the cull radius
+    }
+
+    [Fact]
+    public void Embers_outnumber_streaks_stay_in_the_smoke_and_linger()
+    {
+        var plan = EjectaPlan.For(ExplosionType.SmallShip);
+        Assert.True(plan.Embers > 2 * plan.Sparks);
+        // Every streak and chunk trail is out by 2.9 s (burning chunks trail for 70 % of at most 4 s).
+        Assert.InRange(FighterSparks(1800).Length, plan.Embers / 3, plan.Embers + plan.Burning * 7);
+        var late = FighterSparks(2900);
+        Assert.NotEmpty(late);
+        Assert.All(late, q => Assert.True(q.AxisA.Length() * 2f < 0.35f * plan.Radius));
+        Assert.All(late, q => Assert.True(FromBlast(q) < 6f * plan.Radius));
+        Assert.Empty(FighterSparks(3400));
+    }
+
+    [Fact]
+    public void Smoke_is_dense_at_the_flash_then_grows_and_thins()
+    {
+        List<ExplosionEjecta.SmokePuff> Puffs(long now)
+        {
+            var e = At(now, EffectsDetail.High, Blast(ExplosionType.SmallShip));
+            return [.. e.SmokeBehind, .. e.SmokeInFront];
+        }
+        var plan = EjectaPlan.For(ExplosionType.SmallShip);
+        var burst = Puffs(150); var mid = Puffs(1000); var late = Puffs(4000);
+        Assert.InRange(burst.Count, plan.Smoke * 3 / 5, plan.Smoke + plan.Burning * 4);
+        Assert.True(burst.Average(p => p.Alpha) > 0.45f);
+        Assert.True(mid.Average(p => p.Half) > 1.4f * burst.Average(p => p.Half));
+        Assert.NotEmpty(late);
+        Assert.True(late.Average(p => p.Alpha) < 0.4f * burst.Average(p => p.Alpha));
+        Assert.True(burst.Average(p => p.Heat) > 1.8f * mid.Average(p => p.Heat));
+        Assert.True(burst.Max(p => p.Half) > 1.7f * burst.Where(p => p.Alpha > 0.5f).Min(p => p.Half));   // several sizes
+        Assert.Equal(4, burst.Select(p => p.Shape).Distinct().Count());
+        // Drawn far to near on each side of the fireball.
+        foreach (var list in new[] { At(500, EffectsDetail.High, Blast(ExplosionType.BigShip)).SmokeInFront,
+                                     At(500, EffectsDetail.High, Blast(ExplosionType.BigShip)).SmokeBehind })
+            for (int i = 1; i < list.Count; i++) Assert.True(list[i].CentreEye.Z >= list[i - 1].CentreEye.Z);
+    }
+
+    [Fact]
+    public void Smoke_is_warm_towards_the_blast_and_sector_coloured_away_from_it()
+    {
+        var cool = new Vector3(0.30f, 0.32f, 0.36f);
+        var near = ExplosionEjectaRenderer.SmokeLight(Vector3.Left, Vector3.Left, 1f, cool, Vector3.Up);
+        var away = ExplosionEjectaRenderer.SmokeLight(Vector3.Right, Vector3.Left, 1f, cool, Vector3.Up);
+        var cold = ExplosionEjectaRenderer.SmokeLight(Vector3.Left, Vector3.Left, 0f, cool, Vector3.Up);
+        Assert.True(near.X > 4f * near.Z);                         // orange
+        Assert.True(near.X > 3f * away.X);
+        Assert.Equal(cool.X / cool.Z, cold.X / cold.Z, 3);         // the sector's own tint once the fire is out
+    }
+
+    [Fact]
+    public void Puff_masks_fade_out_before_the_quad_edge_and_have_no_disc_outline()
+    {
+        for (int shape = 0; shape < 4; shape++)
+        {
+            var rim = new List<float>();
+            for (int d = 0; d < 360; d += 3)
+            {
+                float x = MathF.Cos(d * MathF.PI / 180f), y = MathF.Sin(d * MathF.PI / 180f), last = 0f, outline = 0f;
+                Assert.Equal(0f, ExplosionEjectaRenderer.PuffTexel(shape, x * 1.0001f, y * 1.0001f).Alpha);
+                for (float r = 0.995f; r > 0f; r -= 0.01f)
+                {
+                    float a = ExplosionEjectaRenderer.PuffTexel(shape, x * r, y * r).Alpha;
+                    Assert.True(MathF.Abs(a - last) < 0.16f, $"shape {shape} at {d} deg, r {r:0.00}: {last:0.00} -> {a:0.00}");
+                    if (outline == 0f && a > 0.25f) outline = r;
+                    last = a;
+                }
+                rim.Add(outline);
+            }
+            Assert.True(rim.Max() - rim.Min() > 0.15f, $"shape {shape} is round");
+        }
     }
 
     [Fact]
@@ -149,7 +247,6 @@ public sealed class ExplosionEjectaTests
         var ejecta = At(100, EffectsDetail.High, blast);
         Step(ejecta, fireball, EffectsDetail.High);                          // the world has pruned the entity
         Assert.True(Smoke(ejecta) > 0);
-        Assert.Empty(ejecta.Sparks);
         Step(ejecta, 8_000, EffectsDetail.High);
         Assert.Equal(0, ejecta.BurstCount);
         Assert.Equal(0, Smoke(ejecta));
