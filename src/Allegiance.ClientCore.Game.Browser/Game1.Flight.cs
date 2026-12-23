@@ -545,7 +545,7 @@ public sealed partial class Game1
         var geo = _flightShips!.MeshFor(known.ModelName);
         if (geo is null) return (null, 1f);
         return (_flightShips.FramesFor(known.ModelName),
-            NativeShipResolver.NativeScaleForLength(known.Length, geo.MeshRadius));
+            geo.ScaleForLength(known.Length));
     }
 
     private void LoadFlightRenderers()
@@ -754,7 +754,7 @@ public sealed partial class Game1
                 string? texture = _flightShips.TextureStemFor(h.ModelName, h.TextureName);
                 _flightShips.Draw(mesh, texture is null ? null : _flightShips.TextureFor(texture), matrix, view, projection,
                     NativeScene.Opacity(CloakVisual.IsCloaked(pose.StateM), _nowSeconds),
-                    NativeShipResolver.NativeScaleForLength(h.Length, mesh.MeshRadius), _sceneLighting, h.ModelName, texture, false);
+                    mesh.ScaleForLength(h.Length), _sceneLighting, h.ModelName, texture, false);
                 DrawnMeshes++;
                 _hullUploads.NoteDrawn(ship.HullId, nowMs);
             }

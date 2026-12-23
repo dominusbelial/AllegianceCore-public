@@ -27,7 +27,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// artefacts (a double-drawn shell overdraws/blends incorrectly).</para>
 ///
 /// <para><b>Scale / orientation.</b> Each draw folds in the native uniform scale
-/// <c>m_scale = (0.5·Length)/meshRadius</c> (<see cref="NativeShipResolver.NativeScaleForLength"/>)
+/// <c>m_scale = (0.5·Length)/m_radiusMesh</c> (<see cref="NativeShipGeometry.ScaleForLength"/>)
 /// and native's <c>RY(π)</c> mesh flip (<c>m_bFlip</c>, thinggeo.cpp:1501-1503)
 /// before the caller's world matrix, exactly mirroring native's
 /// <c>Orient · Scale · RY(π)</c> chain (thinggeo.cpp:1484-1503, shipIGC.cpp:1419).</para>
@@ -275,10 +275,10 @@ public sealed class NativeShipRenderer : IDisposable
         return surf;
     }
 
-    /// <summary>The merged-bounding-sphere radius of a model's native mesh (native
-    /// <c>m_radiusMesh</c>), or 0 when unknown → caller leaves scale at native default.</summary>
+    /// <summary>The radius a ship's model is scaled by, native <c>m_radiusMesh</c>
+    /// (<see cref="NativeShipGeometry.MaxVertexRadius"/>), always the classic model's; 0 when unknown.</summary>
     public float MeshRadius(string modelStem)
-        => MeshFor(modelStem) is { } g ? g.MeshRadius : 0f;
+        => MeshFor(modelStem) is { } g ? g.MaxVertexRadius : 0f;
 
     /// <summary>P628 — the number of native <c>LODGeo</c> detail levels a model
     /// carries (0 when the .mdl has no LODGeo or is undecodable). Each is a
@@ -551,8 +551,9 @@ public sealed class NativeShipRenderer : IDisposable
             return _pbrVertices;
         }
 
-        /// <summary>Merged-bounding-sphere radius of the raw native mesh — the
-        /// scene-side hull proxy (larger than native's <c>m_radiusMesh</c>).</summary>
+        /// <summary>Merged-bounding-sphere radius of the raw native mesh. Only asteroids, which share this
+        /// class, are still drawn with it; it is not native's <c>m_radiusMesh</c>. Ships use
+        /// <see cref="ScaleForLength"/>.</summary>
         public required float MeshRadius { get; init; }
 
         /// <summary>HUD-21b — native <c>m_radiusMesh</c>: the maximum vertex
@@ -560,8 +561,14 @@ public sealed class NativeShipRenderer : IDisposable
         /// (<see cref="NativeShipResolver.MaxVertexRadius"/>,
         /// <c>engine/geometry.cpp:408-418</c>, <c>effect/thinggeo.cpp:1053</c>).
         /// The target-pane preview normalises by this so the farthest vertex
-        /// lands on radius 1 (<c>thinggeo.cpp:373-381</c>).</summary>
+        /// lands on radius 1 (<c>thinggeo.cpp:373-381</c>), and ships are drawn with it
+        /// (<see cref="ScaleForLength"/>).</summary>
         public required float MaxVertexRadius { get; init; }
+
+        /// <summary>SZ1 — the scale a ship of this model is drawn at, native's <c>m_scale</c>: its farthest vertex
+        /// lies at half the hull's length (<c>effect/thinggeo.cpp:1053,1187</c>, <c>Igc/shipIGC.cpp:1419</c>).
+        /// Ask the classic model, also when a remodel is drawn.</summary>
+        public float ScaleForLength(float hullLength) => NativeShipResolver.NativeScaleForLength(hullLength, MaxVertexRadius);
 
         /// <param name="lods">The file's LOD levels (optional): native
         /// <c>m_radiusMesh</c> is the max over the whole LODGeo, so they feed

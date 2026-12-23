@@ -488,13 +488,13 @@ public sealed partial class Game1
             {
                 string? texture = _flightShips.TextureStemFor(h.ModelName, h.TextureName);
                 var texture2D = texture is null ? null : _flightShips.TextureFor(texture);
-                float radius = NativeShipResolver.NativeScaleForLength(h.Length, mesh.MeshRadius) * mesh.MeshRadius;
+                float radius = mesh.ScaleForLength(h.Length) * mesh.MaxVertexRadius;
                 var view = Matrix.CreateLookAt(new Vector3(0, 0, DockedHullPreviewFraming.EyeDistance(radius)),
                     Vector3.Zero, Vector3.Up);
                 var projection = Matrix.CreatePerspectiveFieldOfView(DockedHullPreviewFraming.FovRadians,
                     rect.AspectRatio, DockedHullPreviewFraming.NativeZClipNear, DockedHullPreviewFraming.NativeZClipFar);
                 _flightShips.Draw(mesh, texture2D, world, view, projection, 1f,
-                    NativeShipResolver.NativeScaleForLength(h.Length, mesh.MeshRadius),
+                    mesh.ScaleForLength(h.Length),
                     _sceneLighting, h.ModelName, texture, false);
             }
             else

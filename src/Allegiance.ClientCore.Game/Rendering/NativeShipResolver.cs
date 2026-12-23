@@ -24,8 +24,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <para><b>Scale.</b> Native sizes every ship to its gameplay collision radius:
 /// <c>ThingGeo::SetRadius</c> sets <c>m_scale = radius / m_radiusMesh</c>
 /// (thinggeo.cpp:1185-1187) and the ship passes <c>SetRadius(0.5 * Length)</c>
-/// (shipIGC.cpp:1419), where <c>m_radiusMesh</c> is the merged bounding-sphere
-/// radius of the raw mesh. So the native uniform scale is
+/// (shipIGC.cpp:1419), where <c>m_radiusMesh</c> is the farthest vertex from the
+/// model's origin (<see cref="MaxVertexRadius"/>). So the native uniform scale is
 /// <c>(0.5 * HullType.Length) / meshRadius</c> — the .mdl is authored near-native
 /// size, so this is ≈1 for a correctly-authored ship (unlike the ~100× Meshy
 /// bone bake that <see cref="ShipRenderScale"/> had to compensate).</para>
@@ -96,8 +96,7 @@ public static class NativeShipResolver
     /// <c>m_radiusMesh = m_pgeoMesh-&gt;GetRadius(identity)</c> stores
     /// (<c>effect/thinggeo.cpp:1053</c>) and what <c>TargetGeo::Render</c>
     /// normalises a preview by (<c>thinggeo.cpp:373-381</c>). This is NOT
-    /// <see cref="MergedRadius"/> (the bounding-box-sphere merge the in-scene
-    /// hull proxy uses) — for a round rock the merge over-estimates by up to
+    /// <see cref="MergedRadius"/> (a bounding-box-sphere merge) — for a round rock the merge over-estimates by up to
     /// √3, which made the HUD-21 preview draw at ~58 % of the pane.
     /// </summary>
     /// <remarks>Claude review: a native LOD model is an <c>LODGeo</c> whose
@@ -125,12 +124,12 @@ public static class NativeShipResolver
 
     /// <summary>
     /// The merged bounding-sphere radius of a set of <c>.mdl</c> meshes — the
-    /// bounding-box sphere merge used for the in-scene hull proxy (same
+    /// bounding-box sphere merge asteroids are drawn with, and ships were until SZ1 (same
     /// technique as <see cref="ShipRenderScale.RenderRadius"/>), applied to the
     /// RAW native coordinates (no bone bake — native draws them at identity).
     /// Native's own <c>m_radiusMesh</c> is <see cref="MaxVertexRadius"/>
-    /// (<c>engine/geometry.cpp:408-418</c>); this merge is larger and is only
-    /// the port's scene-side stand-in (HUD-21b measured the difference).
+    /// (<c>engine/geometry.cpp:408-418</c>). This merge ignores where the origin is, so it can be larger or
+    /// smaller. Do not size a ship or probe with it.
     /// </summary>
     public static float MergedRadius(IReadOnlyList<MdlMesh> meshes)
     {
@@ -155,8 +154,7 @@ public static class NativeShipResolver
     /// <summary>
     /// P569 — the per-axis half-extents of the merged native meshes (the
     /// native-mesh proxy for the hull's hit-test shield ellipsoid). Merges the
-    /// bounding box exactly like <see cref="MergedRadius"/> (used to derive
-    /// native's <c>m_radiusMesh</c>) and returns half the box diagonal lengths
+    /// bounding box like <see cref="MergedRadius"/> and returns half the box diagonal lengths
     /// per axis — a real, per-hull anisotropic estimate of native's
     /// <c>GetHitTest()-&gt;GetEllipseEquation()</c> (<c>shieldIGC.cpp:171</c>).
     /// The native hit-test ellipse is the hull's collision-box extent; the
@@ -187,7 +185,7 @@ public static class NativeShipResolver
     /// <summary>
     /// P569 — the native uniform scale for a ship: <c>m_scale = radius / m_radiusMesh</c>
     /// (thinggeo.cpp:1187) with <c>radius = 0.5 * HullType.Length</c>
-    /// (shipIGC.cpp:1419). Guarded: non-positive length or radius → 1 (no scaling),
+    /// (shipIGC.cpp:1419). <paramref name="meshRadius"/> is <see cref="MaxVertexRadius"/>. Guarded: non-positive length or radius → 1 (no scaling),
     /// matching the codebase's degrade-not-crash rule.
     /// </summary>
     public static float NativeScaleForLength(float hullLength, float meshRadius)

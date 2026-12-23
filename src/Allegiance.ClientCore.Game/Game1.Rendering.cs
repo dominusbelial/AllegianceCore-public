@@ -2835,7 +2835,7 @@ public sealed partial class Game1
     /// P569 — resolve the struck ship's shield ellipsoid + mesh radius for the
     /// shield-flare cap: the native-mesh per-axis half-extents (the client's
     /// proxy for native's hull hit-test <c>GetEllipseEquation()</c>,
-    /// <c>shieldIGC.cpp:171</c>) and its merged-bounding radius
+    /// <c>shieldIGC.cpp:171</c>) and its farthest-vertex radius
     /// (<c>m_radiusMesh</c>, thinggeo.cpp:1053), scaled with the ship like native
     /// (<see cref="Rendering.ShieldFlareCapMath.WorldShape"/>). Falls back to the
     /// <c>0.5·Length</c> sphere (<c>shipRadius</c> on all axes + as the mesh
@@ -3048,7 +3048,7 @@ public sealed partial class Game1
             if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!) is { } ngeo)
             {
                 var ntex = nref.TextureStem is not null ? _nativeShipRenderer.TextureFor(nref.TextureStem) : null;
-                float nr = nref.NativeScale * ngeo.MeshRadius;   // native rendered radius = 0.5·Length
+                float nr = nref.NativeScale * ngeo.MaxVertexRadius;   // native rendered radius = 0.5·Length
                 if (nr > 0f)
                 {
                     var nworld = Rendering.DockedHullOrbit.World(_hullPreviewSpin);
@@ -3111,7 +3111,7 @@ public sealed partial class Game1
                     texture = new Texture2D(GraphicsDevice, decoded.Width, decoded.Height);
                     texture.SetData(MdlTextureDecoder.ToPremultipliedRgba(decoded));
                 }
-                renderer = new ProbeRenderer(GraphicsDevice, mdl.Meshes, texture, _hdMaterials, _assets, type.ModelName, stem);
+                renderer = new ProbeRenderer(GraphicsDevice, mdl.Meshes, texture, _hdMaterials, _assets, type.ModelName, stem, mdl.LodLevels);
             }
             catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException)
             {

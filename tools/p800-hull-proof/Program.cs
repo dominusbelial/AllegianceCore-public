@@ -170,7 +170,7 @@ sealed class ProofRunner : Game
             int lodCount = string.IsNullOrEmpty(stem) ? 0 : native.LodLevelCount(stem);
             string? texStem = string.IsNullOrEmpty(stem) ? null : native.TextureStemFor(stem, hull.TextureName);
             Texture2D? tex = texStem is null ? null : native.TextureFor(texStem);
-            float scale = NativeShipResolver.NativeScaleForLength(hull.Length, meshRadius);
+            float scale = NativeShipResolver.NativeScaleForLength(hull.Length, maxVertexRadius);
             float gameplayRadius = 0.5f * hull.Length;
 
             if (string.IsNullOrEmpty(stem)) category = "MODEL_NAME_EMPTY";

@@ -44,7 +44,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// exposed via <see cref="NativeShipRenderer.ShieldEllipse"/>) — the client's
 /// faithful proxy for native's hull hit-test <c>GetEllipseEquation()</c>
 /// (<c>shieldIGC.cpp:171</c>), since the client has no collision hull for
-/// arbitrary targets. <c>meshRadius</c> is the same mesh's merged-bounding
+/// arbitrary targets. <c>meshRadius</c> is the same mesh's farthest-vertex
 /// radius (native <c>m_radiusMesh</c>). When the native mesh is unavailable
 /// both degrade to the ship's <c>0.5·Length</c> sphere (the P545 approximation),
 /// preserving the formula with <c>ellipse = radius</c>.</para>
@@ -63,7 +63,7 @@ public static class ShieldFlareCapMath
     /// </summary>
     /// <param name="modelExtents">Per-axis half-extents of the ship model, in model units.</param>
     /// <param name="modelRadius">Bounding radius the ship model is drawn with
-    /// (<see cref="NativeShipResolver.MergedRadius"/>), in model units, so the flare fits the drawn hull.</param>
+    /// (<see cref="NativeShipResolver.MaxVertexRadius"/>), in model units, so the flare fits the drawn hull.</param>
     /// <param name="shipRadius">Native <c>m_radius</c> = <c>0.5 · HullLength</c>.</param>
     public static (Vector3 Ellipse, float MeshRadius) WorldShape(Vector3 modelExtents, float modelRadius, float shipRadius)
     {

@@ -13,9 +13,9 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 public sealed class NG4BEngineGlowSizeTests
 {
     [SkippableTheory]
-    [InlineData("fig30", 1.94f)]     // small: Adv Fighter
-    [InlineData("bom05b", 2.25f)]    // medium: Hvy Bomber
-    [InlineData("cap503", 33.68f)]   // capital: Attack Carrier
+    [InlineData("fig30", 2.02f)]     // small: Adv Fighter
+    [InlineData("bom05b", 2.34f)]    // medium: Hvy Bomber
+    [InlineData("cap503", 35.92f)]   // capital: Attack Carrier
     public void Glow_size_per_throttle_step_is_natives_formula(string model, float fullThrust)
     {
         Require.Artwork();
@@ -24,7 +24,7 @@ public sealed class NG4BEngineGlowSizeTests
         var hull = core.HullTypes.Values.First(h => h.ModelName.Trim() == model);
         var mdl = MdlFile.Parse(File.ReadAllBytes(Path.Combine(art, model + ".mdl")));
         float radius = .5f * hull.Length;                       // Igc/shipIGC.cpp:1419
-        float drawnScale = NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MergedRadius(mdl.Meshes));
+        float drawnScale = NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels));
 
         float last = 0;
         foreach (float throttle in new[] { -.9f, -.5f, 0f, .2f, .6f, 1f })
@@ -40,9 +40,6 @@ public sealed class NG4BEngineGlowSizeTests
             last = expected;
         }
         Assert.Equal(fullThrust, last, .01f);
-        // The port draws hulls at a bounding-box radius, native at the farthest vertex (engine/geometry.cpp:408-418).
-        float nativeScale = radius / NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels);
-        Assert.InRange(last / nativeScale, .93f, 1f);
     }
 
     [Fact]

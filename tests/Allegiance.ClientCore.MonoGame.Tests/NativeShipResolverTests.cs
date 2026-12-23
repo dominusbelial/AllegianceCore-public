@@ -98,7 +98,7 @@ public class NativeShipResolverTests
         // (shipIGC.cpp:1419, thinggeo.cpp:1185-1187). For a real fighter mesh the
         // rendered radius must equal half the hull length after the native scale.
         var mdl = Parse("fig05");
-        float radius = NativeShipResolver.MergedRadius(mdl.Meshes);
+        float radius = NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels);
         Assert.True(radius > 0f);
         float scale = NativeShipResolver.NativeScaleForLength(30f, radius); // ~fighter length
         Assert.Equal(0.5f * 30f, radius * scale, 3);

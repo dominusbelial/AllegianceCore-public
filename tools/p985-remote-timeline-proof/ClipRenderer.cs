@@ -78,7 +78,7 @@ public static class P985ClipRenderer
             var texture = textureStem is null ? null : native.TextureFor(textureStem);
             // Inspection zoom (presentation only): the 30 m hull would be a
             // handful of pixels in this whole-trajectory orthographic view.
-            float scale = 3f * NativeShipResolver.NativeScaleForLength(30, geo.MeshRadius);
+            float scale = 3f * geo.ScaleForLength(30);
             var light = SectorLighting.FromCluster(new[] { 0.6f, 0.2f, 0.7f }, 0x00FFAAAA);
 
             Vector3 min = _rows[0].Truth, max = min;

@@ -184,7 +184,7 @@ public sealed partial class Game1
             {
                 var file = MdlFile.Parse(AssetSources.ReadAllBytes(_assets, type.ModelName + ".mdl"));
                 string? texture = ProbeModelSource.ResolveTextureStemFor(file, type.TextureName, type.ModelName, s => _assets.Exists(s + ".mdl"));
-                renderer = new(GraphicsDevice, file.Meshes, assets: _assets, modelStem: type.ModelName, textureStem: texture);
+                renderer = new(GraphicsDevice, file.Meshes, assets: _assets, modelStem: type.ModelName, textureStem: texture, lods: file.LodLevels);
                 _combatProbes.Add(id, renderer); return renderer;
             }
             catch (Exception error) { Console.WriteLine($"[browser] probe {id}: {error.Message}"); }

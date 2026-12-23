@@ -265,7 +265,7 @@ public sealed class NG4CEngineGlowTests
         var hull = core.HullTypes.Values.First(h => h.ModelName.Trim() == model);
         var mdl = MdlFile.Parse(File.ReadAllBytes(Path.Combine(art, model + ".mdl")));
         return (EngineNozzles.Measure(mdl), mdl,
-            NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MergedRadius(mdl.Meshes)), hull.Length * .5f);
+            NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels)), hull.Length * .5f);
     }
 
     private static (List<EngineDiscView> Discs, List<EngineHaloView> Halos) Calm(IReadOnlyList<EngineNozzle>? nozzles, float value,

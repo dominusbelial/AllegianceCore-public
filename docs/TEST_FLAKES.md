@@ -4,6 +4,16 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## SZ1 — ship size (2026-12-23)
+
+One Fast sweep, 19,223 cases, on a machine shared with other sessions: 19,212 passed, 2 failed, 9 not executed; 30 over the time
+limit (16.826 s). One was new, `SZ1ShipSizeTests.Every_hull_is_drawn_at_natives_size` (20.7 s); it was split into six parts
+afterwards (under 1 s each alone).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+
 ## P1171 collision mirror fix (2026-12-23)
 
 One locked Fast sweep: **19,037 tests, 4 failed, 8 not executed, 791.1 s, FAIL** (infrastructure checks passed; factor 1.397).

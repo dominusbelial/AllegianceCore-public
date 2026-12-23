@@ -974,6 +974,9 @@ public sealed partial class Game1
     // Draw
     // ---------------------------------------------------------------------
 
+    /// <summary>The same view for positions that already have the eye subtracted.</summary>
+    internal static Matrix CameraRelative(Matrix view) { view.Translation = Vector3.Zero; return view; }
+
     private void DrawInspector(GameTime gameTime)
     {
         var gd = GraphicsDevice;
@@ -1027,6 +1030,9 @@ public sealed partial class Game1
             cameraEye = _inspectOrbit.Eye;
             view = _inspectOrbit.View();
         }
+        // SZ1 — every draw below subtracts cameraEye from its positions, as in flight, so the view only turns.
+        // With the eye in both, everything stood at twice its distance.
+        view = CameraRelative(view);
         proj = Matrix.CreatePerspectiveFieldOfView(fov, aspect, 0.5f, 12000f);
 
         // soft-depth prep (P559 pattern: depth pass before color so soft smoke reads hulls)
@@ -1569,7 +1575,7 @@ public sealed partial class Game1
 
     private void DrawInspectDebugOverlay(Matrix view, Matrix proj, Vector3 cameraEye)
     {
-        _inspectDebugViewProj = view * proj;
+        _inspectDebugViewProj = Matrix.CreateTranslation(-cameraEye) * view * proj;   // the overlay projects world points
         var vp = GraphicsDevice.Viewport;
         float len = CurrentInspectHull()?.Length ?? 400f;
         var cols = new[] { Color.Red, Color.Lime, Color.Blue };

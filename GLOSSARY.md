@@ -1643,6 +1643,13 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1154TrailAnchorTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/P1154TrailBrowserTests.cs`.
   Visual only — no game or wire rule.
+- **Ship size (SZ1)** — native scales a ship so that its farthest vertex from the model's origin, levels of detail
+  included, lies at half the hull's length (`effect/thinggeo.cpp:1053,1187`, `Igc/shipIGC.cpp:1419`). Both clients take that
+  scale from `ScaleForLength` in `src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs`, for hull, glow, trail and
+  shield flare; a remodel uses its classic model's. Probes work the same way
+  (`src/Allegiance.ClientCore.Game/Rendering/ProbeRenderer.cs`). Guns and collision use the `.cvh` radius instead
+  (`Igc/hullTypeIGC.cpp:62`), as in native. Tests: `tests/_shared/SZ1ShipSizeTests.cs`; table and captures:
+  `tools/sz1-ship-size-proof/Program.cs`; report: `SHIP_SIZE_SZ1.md`.
 - **Engine glow per nozzle (NG4)** — always on. Native `RenderGlow` draws one decal at every
   frame whose name contains `"thrust"` (`effect/thinggeo.cpp:1419-1443`).
   `src/Allegiance.ClientCore.Game/Rendering/NativeScene.cs` does the same for both clients:

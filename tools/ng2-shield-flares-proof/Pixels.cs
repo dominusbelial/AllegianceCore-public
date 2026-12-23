@@ -177,7 +177,7 @@ sealed class FlarePixels : Game
             if (mesh is not null)
             {
                 ships.Draw(mesh, null, PoseConverter.ToXnaWorldRelative(Vector3.Zero, new Orientation(), eye), view, proj, 1f,
-                    NativeShipResolver.NativeScaleForLength(hull.Length, mesh.MeshRadius), null, hdOverride: false);
+                    mesh.ScaleForLength(hull.Length), null, hdOverride: false);
                 gd.Clear(ClearOptions.Target, Color.Black, 1f, 0);
             }
             _flares.Draw([Flare(from, ellipse, meshRadius, .9f)], eye, view, proj);

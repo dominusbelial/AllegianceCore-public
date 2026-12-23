@@ -35,7 +35,7 @@ public sealed partial class NG2BFlareShapeTests
         var model = Model(hull);
         string stem = hull.ModelName.Trim();
         var geometry = (NativeShipRenderer.NativeShipGeometry)RuntimeHelpers.GetUninitializedObject(typeof(NativeShipRenderer.NativeShipGeometry));
-        typeof(NativeShipRenderer.NativeShipGeometry).GetProperty("MeshRadius")!.SetValue(geometry, NativeShipResolver.MergedRadius(model.Meshes));
+        typeof(NativeShipRenderer.NativeShipGeometry).GetProperty("MaxVertexRadius")!.SetValue(geometry, NativeShipResolver.MaxVertexRadius(model.Meshes, model.LodLevels));
         var renderer = (NativeShipRenderer)RuntimeHelpers.GetUninitializedObject(typeof(NativeShipRenderer));
         SetField(renderer, "_models", new Dictionary<LookKey, NativeShipRenderer.NativeShipGeometry> { [new(ShipLook.Classic, stem)] = geometry });
         SetField(renderer, "_parsed", new Dictionary<LookKey, MdlFile> { [new(ShipLook.Classic, stem)] = model });
@@ -124,9 +124,9 @@ public sealed partial class NG2BFlareShapeTests
             Assert.All(flare, v => Assert.True(v * outward > 0f, "part of the flare is on the far side"));
 
             // Native, transcribed: the model's half-extents times radius / mesh radius (thinggeo.cpp:1187).
-            var meshes = Model(hull).Meshes;
-            var extents = NativeShipResolver.MergedExtents(meshes);
-            float scale = 0.5f * hull.Length / NativeShipResolver.MergedRadius(meshes);
+            var model = Model(hull);
+            var extents = NativeShipResolver.MergedExtents(model.Meshes);
+            float scale = 0.5f * hull.Length / NativeShipResolver.MaxVertexRadius(model.Meshes, model.LodLevels);
             float reach = scale * (MathF.Abs(x) * extents.X + MathF.Abs(y) * extents.Y + MathF.Abs(z) * extents.Z);
             Assert.True((flare[0] - outward * reach).Length() < 1e-3f * hull.Length);   // vertex 0 is the cap's middle
         }
@@ -149,8 +149,8 @@ public sealed partial class NG2BFlareShapeTests
     /// <summary>The same literal sizes on both clients, for a small and a capital hull.</summary>
     [Trait("Requires", "Artwork")]
     [SkippableTheory]
-    [InlineData("Adv Fighter", 3.441f, 3.169f, 7.181f, 7.093f)]
-    [InlineData("Destroyer", 19.369f, 39.016f, 75.887f, 75.040f)]
+    [InlineData("Adv Fighter", 3.723f, 3.429f, 7.770f, 7.675f)]
+    [InlineData("Destroyer", 20.227f, 40.745f, 79.249f, 78.365f)]
     public void Both_clients_give_the_same_flare(string name, float x, float y, float z, float width)
     {
         Require.Artwork();

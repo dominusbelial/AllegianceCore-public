@@ -43,6 +43,8 @@ public sealed class ProbeRenderer : IDisposable
 {
     private readonly string _modelStem;
     private readonly string? _textureStem;
+    /// <summary>Native <c>m_radiusMesh</c>. A probe is drawn at its type's radius over this, as every native thing
+    /// (<c>Igc/probeigc.cpp:118</c>, <c>effect/thinggeo.cpp:1187</c>).</summary>
     public float MeshRadius { get; }
     public bool TextureResident => _texture is not null;
     private readonly HdMaterialRenderer? _hd;
@@ -67,7 +69,9 @@ public sealed class ProbeRenderer : IDisposable
     /// (<c>utl02bmp</c> for the canonical <c>utl02</c> demo, resolved via
     /// <see cref="ProbeModelSource.ResolveTextureStemFor"/>). Null keeps the
     /// legacy lit-solid side-tinted fallback (never an invisible probe).</param>
-    public ProbeRenderer(GraphicsDevice gd, IReadOnlyList<MdlMesh> meshes, Texture2D? texture = null, HdMaterialRenderer? hd = null, Assets.IAssetSource? assets = null, string modelStem = ProbeModelSource.DemoModelStem, string? textureStem = ProbeModelSource.DemoTextureStem)
+    /// <param name="lods">The file's levels of detail; they count towards <see cref="MeshRadius"/> only.</param>
+    public ProbeRenderer(GraphicsDevice gd, IReadOnlyList<MdlMesh> meshes, Texture2D? texture = null, HdMaterialRenderer? hd = null, Assets.IAssetSource? assets = null, string modelStem = ProbeModelSource.DemoModelStem, string? textureStem = ProbeModelSource.DemoTextureStem,
+        IReadOnlyList<MdlLodLevel>? lods = null)
     {
         int vertexTotal = 0, indexTotal = 0;
         foreach (var m in meshes)
@@ -99,7 +103,7 @@ public sealed class ProbeRenderer : IDisposable
         // A streamed model can arrive before any texture namespace resolves.
         // Retain its authored scope rather than caching that unresolved null.
         _textureStem = textureStem ?? meshes.Select(m => m.TextureStem).FirstOrDefault(s => !string.IsNullOrEmpty(s));
-        MeshRadius = NativeShipResolver.MergedRadius(meshes);
+        MeshRadius = NativeShipResolver.MaxVertexRadius(meshes, lods);
         _materials = new(meshes, verts, indices);
         _vertices = new VertexBuffer(gd, typeof(VertexPositionNormalTexture), verts.Length, BufferUsage.WriteOnly);
         _vertices.SetData(verts);

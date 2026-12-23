@@ -20,7 +20,7 @@ static class Sizes
             if (engines == 0) continue;
             float radius = hull.Length * .5f;
             float native = radius / NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels);
-            float drawn = NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MergedRadius(mdl.Meshes));
+            float drawn = NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels));
             float old = radius * .45f;
             perRadius.Add(native / radius); drawnOverNative.Add(drawn / native); oldOverNative.Add(old / native);
             Console.WriteLine($"{hull.ModelName.Trim(),-10} engines={engines,2} radius={radius,6:0.0} native={native,6:0.00} drawn={drawn,6:0.00} ng4={old,6:0.00} ng4/native={old / native:0.00}");

@@ -107,7 +107,8 @@ internal static class Program
             Set(game, "_inspectIndex", all.FindIndex(h => string.Equals(h.ModelName, name, StringComparison.OrdinalIgnoreCase)));
             typeof(Game1).GetMethod("SelectInspectHull", Hidden)!.Invoke(game, [true]);
             var orbit = Field<InspectorOrbitCamera>(game, "_inspectOrbit");
-            orbit.Distance *= .55f; orbit.Yaw = .75f; orbit.Pitch = .3f;
+            orbit.Distance *= 1.1f;   // was .55 while the inspector doubled it (SZ1)
+            orbit.Yaw = .75f; orbit.Pitch = .3f;
             string prefix = $"{name}-{size}-{mode}-";
             Settle();
             string classic = Save(prefix + "1-classic");

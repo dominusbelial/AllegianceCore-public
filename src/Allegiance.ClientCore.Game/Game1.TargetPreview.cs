@@ -396,7 +396,7 @@ public sealed partial class Game1
     /// texture) from its real hull record: <c>ModelName</c> → the native mesh stem,
     /// <c>TextureName</c>/model-import → the native texture stem
     /// (<see cref="NativeShipRenderer.TextureStemFor"/>), and the native uniform
-    /// scale <c>m_scale = (0.5·Length)/meshRadius</c>. Returns null when the hull is
+    /// scale <c>m_scale = (0.5·Length)/m_radiusMesh</c>. Returns null when the hull is
     /// unknown or its native mesh fails to decode — the caller then falls back to
     /// the Meshy content path (then the placeholder), exactly the required chain.
     /// </summary>
@@ -410,8 +410,7 @@ public sealed partial class Game1
         var geo = _nativeShipRenderer.MeshFor(modelStem);
         if (geo is null) return null;                       // native art failed → Meshy fallback
         var texStem = _nativeShipRenderer.TextureStemFor(modelStem, hull.TextureName, look);
-        float scale = NativeShipResolver.NativeScaleForLength(hull.Length, geo.MeshRadius);
-        return new NativeShipRef(modelStem, texStem, scale);
+        return new NativeShipRef(modelStem, texStem, geo.ScaleForLength(hull.Length));
     }
     private sealed record NativeShipRef(string? ModelStem, string? TextureStem, float NativeScale);
     /// <summary>
