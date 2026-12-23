@@ -4,6 +4,26 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA007, MA016, MA019 merge gates (2026-12-23)
+
+Two Fast sweeps on the merged tree, each beside a full tools build (0 failed) and two training passes:
+First Flight plus quick play, 18,808 cases, 5 failed, 781.9 s; the same plus captions and the second art source, 18,854 cases,
+5 failed, 795.6 s. No host crash. Every failed class then ran three times alone on the same build.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `MissileTrackWarningLiveTests.Warning_routes_by_the_source_ship_for_pilot_and_gunner(gunner: False)` | both: no warning, 26 s | pass 3/3 on each build; warning-receipt family |
+| `WarpTransitServerTests.ShipInsideWarp_GetsTransited_AndPeerSeesSectorChange` | both | pass 3/3 on each build |
+| `RSH04StateHashTests.Recorder_off_produces_the_same_packets_and_state` | first: hashes differ | pass 3/3; **new entry** |
+| `P970JoinPasswordTests.A_refusal_is_logged_once_with_the_pilot_and_no_password_text` | first: `chunkLength` while reading the console text | pass 3/3; the test reads a `StringBuilder` another thread writes |
+| `BotFlightTests.Bot_trajectory_matches_independent_ExecuteMove_rollout` | first: 11.9 units apart at tick 55 | pass 3/3 |
+| `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner` | second | pass 3/3 |
+| `P467E2eGunDamageDevLiveTests.Completing_dev_143_raises_gun_damage_in_combat` | second | pass 3/3 |
+| `P1031TreasureVisibilityTests.Dropped_part_treasure_reaches_only_sides_that_can_see_it` | second: collection was modified | failed 1 of 3. **Fixed:** the test read a list the publishing thread fills |
+
+**Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
+connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
+
 ## MA007 — desktop quick play (2026-12-23)
 
 One Fast sweep: **18,768 cases with results; 18,754 passed / 7 failed / 7 not executed, 1,284.8 s, FAIL** (Fast

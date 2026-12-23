@@ -197,11 +197,12 @@ public sealed class P1031TreasureVisibilityTests
         var server = scene.Server;
         var sector = scene.Sector;
         var dropperConn = ConnOf(server, scene.Dropper);
-        var captured = new List<(ConnectionId Peer, byte[] Msg, long Tick)>();
+        // Filled by the server's publishing thread, so it needs a thread-safe collection.
+        var captured = new System.Collections.Concurrent.ConcurrentQueue<(ConnectionId Peer, byte[] Msg, long Tick)>();
         server._testSendCapture = (conn, packet) =>
         {
             long tick = scene.Tick;
-            captured.AddRange(FedPacket.Unpack(packet).Select(m => (conn, m, tick)));
+            foreach (var m in FedPacket.Unpack(packet)) captured.Enqueue((conn, m, tick));
         };
 
         // A real weapon in mount 0 — what DROP_PART(33) ejects.
@@ -245,10 +246,13 @@ public sealed class P1031TreasureVisibilityTests
         // …and the creation frame for the OWNER's side is emitted in the very
         // tick that created the treasure (the port's instant creation path; a
         // visibility-blind gate would defer it to the 10-pass sweep).
-        var ownerFrames = captured.Where(s => s.Peer == dropperConn
+        // No tick runs while waiting for the publishing thread, so a later tick cannot pass for this one.
+        List<(ConnectionId Peer, byte[] Msg, long Tick)> OwnerFrames() => captured.Where(s => s.Peer == dropperConn
                 && FedMessageHeader.Read(s.Msg).Fmid == TreasureSpawn.Fmid
                 && TreasureSpawn.Decode(s.Msg).Data.ObjectId == drop.Id)
             .ToList();
+        SpinWait.SpinUntil(() => OwnerFrames().Count > 0, 2000);
+        var ownerFrames = OwnerFrames();
         Assert.Single(ownerFrames);
         Assert.Equal(createdTick, ownerFrames[0].Tick);
 
