@@ -65,6 +65,10 @@
                ../Allegiance.ClientCore.Game/Rendering/SectorTexturePreparation.cs;
                ../Allegiance.ClientCore.Game/JoinLinkConfirmation.cs;
                ../Allegiance.ClientCore.Game/ServerListing.cs;
+               ../Allegiance.ClientCore.Game/QuickPlayChoice.cs;
+               ../Allegiance.ClientCore.Game/QuickPlayText.cs;
+               ../Allegiance.ClientCore.Game/QuickPlayRun.cs;
+               ../Allegiance.ClientCore.Game/QuickPlayScreenModel.cs;
                ../Allegiance.ClientCore.Game/LobbyBrowserStatus.cs;
                ../Allegiance.ClientCore.Game/LobbyGameSort.cs;
                ../Allegiance.ClientCore.Game/LobbyUrl.cs;

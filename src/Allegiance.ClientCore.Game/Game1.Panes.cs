@@ -77,6 +77,51 @@ public sealed partial class Game1
     private bool TrainingAllowsHangar => _trainingSession is not { } training
         || (training.AllowHangar && _trainingMissionId != 5);
 
+    /// <summary>The shop for one docked ship: the hangar's, and quick play's default
+    /// purchase before any hangar is shown (MA007).</summary>
+    private Rendering.ShopModel BuildDockedShop(ClientWorld world, ShipEntity mySe, out ShopCatalog offerCat)
+    {
+        // P284 — gate the offered hulls/parts by the docked station's
+        // tech and the side's researched developments: an item shows iff
+        // TtbmRequired ⊆ (stationLocal | mySideDev), the exact P283
+        // containment. The docked station resolves through the world's
+        // station table → its StationTypeIGC (TtbmLocal); the side's
+        // live DevelopmentTechs comes from the wire (CREATE_BUCKETS at
+        // join, SIDE_TECH_CHANGE on research). If either can't be
+        // resolved, FilteredFor degrades to the full catalogue.
+        offerCat = _shopCatalog ?? Rendering.ShopCatalog.Empty;
+        if (_shopCatalog is { StationTypes: not null } scat
+            && world.Stations.TryGetValue(mySe.StationId, out var dockStation)
+            && scat.StationTypes.TryGetValue(dockStation.StationTypeId, out var stype))
+        {
+            // P468 fail-closed: route BOTH terms through FilteredFor even
+            // when the side's dev mask is unknown — FilteredFor then
+            // offers ONLY no-tech items, never the full catalogue. (The
+            // old path left offerCat as the unfiltered _shopCatalog
+            // whenever the mask was unknown, silently offering every
+            // item the player hadn't researched or couldn't afford.)
+            offerCat = _shopCatalog.FilteredFor(stype.TtbmLocal, world.DevelopmentTechsFor(world.MySideId ?? -1));
+        }
+        // P1149 — native LoadCustomLoadoutFile reads this core's custom
+        // loadout slots at mission entry (clintlib.h:1901-1941, appmsg.cpp:3043).
+        string coreName = world.Mission?.StaticCoreFile ?? "";
+        if (string.IsNullOrWhiteSpace(coreName))
+            coreName = System.IO.Path.GetFileNameWithoutExtension(ShopCatalog.CoreFileName);
+        _shopCustomLoadouts.LoadCore(coreName, _shopCatalog ?? offerCat,
+            Allegiance.ClientCore.MonoGame.Platform.ProfileStorage.Default);
+        return new Rendering.ShopModel(
+            offerCat,
+            mySe.HullId,
+            mySe.Loadout ?? Array.Empty<ExpandedPartData>(),
+            world.MyMoney,
+            _shopCustomLoadouts,
+            mySe.Cargo,
+            // P1017 — value the docked ship as the server will refund it.
+            // Local training has no wallet and no free-hardware rule.
+            currentHullPaid: _embeddedHost is not null || world.OwnHardware.HullPaid(mySe.HullId),
+            currentFreeParts: _embeddedHost is not null ? null : world.OwnHardware.FreeParts.ToArray());
+    }
+
     private bool HandleDockedScreen(KeyboardState ks, bool composing)
     {
         // Observe held devices even on the early hangar/command/flight exits.
@@ -153,45 +198,7 @@ public sealed partial class Game1
                 if (!EjectAutopilotStaysEngaged(myDocked))
                     DisengageAutopilot(AutopilotDisengageReason.Docked);
                 _launchSent = false;
-                // P284 — gate the offered hulls/parts by the docked station's
-                // tech and the side's researched developments: an item shows iff
-                // TtbmRequired ⊆ (stationLocal | mySideDev), the exact P283
-                // containment. The docked station resolves through the world's
-                // station table → its StationTypeIGC (TtbmLocal); the side's
-                // live DevelopmentTechs comes from the wire (CREATE_BUCKETS at
-                // join, SIDE_TECH_CHANGE on research). If either can't be
-                // resolved, FilteredFor degrades to the full catalogue.
-                var offerCat = _shopCatalog ?? Rendering.ShopCatalog.Empty;
-                if (_shopCatalog is { StationTypes: not null } scat
-                    && world.Stations.TryGetValue(mySe.StationId, out var dockStation)
-                    && scat.StationTypes.TryGetValue(dockStation.StationTypeId, out var stype))
-                {
-                    // P468 fail-closed: route BOTH terms through FilteredFor even
-                    // when the side's dev mask is unknown — FilteredFor then
-                    // offers ONLY no-tech items, never the full catalogue. (The
-                    // old path left offerCat as the unfiltered _shopCatalog
-                    // whenever the mask was unknown, silently offering every
-                    // item the player hadn't researched or couldn't afford.)
-                    offerCat = _shopCatalog.FilteredFor(stype.TtbmLocal, world.DevelopmentTechsFor(world.MySideId ?? -1));
-                }
-                // P1149 — native LoadCustomLoadoutFile reads this core's custom
-                // loadout slots at mission entry (clintlib.h:1901-1941, appmsg.cpp:3043).
-                string coreName = world.Mission?.StaticCoreFile ?? "";
-                if (string.IsNullOrWhiteSpace(coreName))
-                    coreName = System.IO.Path.GetFileNameWithoutExtension(ShopCatalog.CoreFileName);
-                _shopCustomLoadouts.LoadCore(coreName, _shopCatalog ?? offerCat,
-                    Allegiance.ClientCore.MonoGame.Platform.ProfileStorage.Default);
-                _shopModel = new Rendering.ShopModel(
-                    offerCat,
-                    mySe.HullId,
-                    mySe.Loadout ?? Array.Empty<ExpandedPartData>(),
-                    world.MyMoney,
-                    _shopCustomLoadouts,
-                    mySe.Cargo,
-                    // P1017 — value the docked ship as the server will refund it.
-                    // Local training has no wallet and no free-hardware rule.
-                    currentHullPaid: _embeddedHost is not null || world.OwnHardware.HullPaid(mySe.HullId),
-                    currentFreeParts: _embeddedHost is not null ? null : world.OwnHardware.FreeParts.ToArray());
+                _shopModel = BuildDockedShop(world, mySe, out var offerCat);
                 BuyFlow.Attach(world.OwnHardware);
                 // P996 — BERTHED IN A LIFEPOD: the ship's current hull is the pod,
                 // which the station does not offer, so without this the hangar

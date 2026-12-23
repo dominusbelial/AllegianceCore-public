@@ -1,3 +1,5 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
+
 namespace Allegiance.ClientCore.Browser.Pages;
 
 /// <summary>First eligible directory row, then first running open mission in wire order.
@@ -27,7 +29,7 @@ public static class BrowserQuickPlay
     }
 
     private static bool Open(BrowserMissionGame? game, int players) =>
-        game is { InProgress: true, MaxPlayersPerGame: > 0 } && players < game.MaxPlayersPerGame;
+        game is not null && QuickPlaySteps.GameOpen(game.InProgress, players, game.MaxPlayersPerGame);
 
     private static bool VersionAllowed(string? client, string? minimum) => string.IsNullOrEmpty(minimum)
         || Version.TryParse(client?.TrimStart('v', 'V'), out var actual)

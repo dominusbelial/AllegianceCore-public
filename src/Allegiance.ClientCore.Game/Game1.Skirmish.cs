@@ -85,7 +85,7 @@ public sealed partial class Game1
         if (_skirmishScreen.Selected == SkirmishScreenModel.StartRow)
         {
             _skirmishError = "";
-            _skirmishFromLesson = false;
+            _skirmishNotRemembered = false;
             var choices = _skirmishScreen.Options;
             string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
             BeginSkirmish(choices, pilot);
@@ -195,7 +195,7 @@ public sealed partial class Game1
                 if (_benchmark is not null) _playerName = Allegiance.SinglePlayer.Benchmark.BenchmarkCommand.PilotName;
                 else if (_pilotBuf.Length > 0) _playerName = _pilotBuf.ToString();
                 var preferences = IntroPreferences.Load();
-                if (_benchmark is null && _calibration is null) { preferences.Pilot = _playerName; if (!_skirmish.Options.HostLan && !_skirmishFromLesson) preferences.Skirmish = SkirmishPrefs.From(_skirmish.Options); preferences.Save(); }
+                if (_benchmark is null && _calibration is null) { preferences.Pilot = _playerName; if (!_skirmish.Options.HostLan && !_skirmishNotRemembered) preferences.Skirmish = SkirmishPrefs.From(_skirmish.Options); preferences.Save(); }
                 if (_benchmark is null && _skirmish.Options.StartAsSpectator) { ObserveBenchmarkSharingSession(); StopIntroScan(); EnterLocalSpectator(); return; }
                 // Local ports are ephemeral; do not save them as a remembered multiplayer server.
                 _returnToIntroOnFailure = true;

@@ -19,9 +19,6 @@ public sealed partial class Game1
     private readonly TrainingHandoffModel _handoff = new();
     private bool _handoffMouseDown;
     private Point _handoffMouse;
-    /// <summary>The running (or starting) skirmish came from the hand-off, so its options are not the
-    /// player's own choice and must not replace the remembered ones.</summary>
-    private bool _skirmishFromLesson;
 
     /// <summary>The match the hand-off starts: the standard skirmish, 5 against 5, on Easy.</summary>
     internal static SkirmishOptions HandoffSkirmish => new()
@@ -185,7 +182,7 @@ public sealed partial class Game1
         }
         Console.WriteLine($"[training] hand-off -> Easy skirmish (training host released: {_embeddedHost is null})");
         _skirmishError = "";
-        _skirmishFromLesson = true;
+        _skirmishNotRemembered = true;
         BeginSkirmish(HandoffSkirmish, _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName);
     }
 

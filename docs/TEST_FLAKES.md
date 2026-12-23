@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA007 — desktop quick play (2026-12-23)
+
+One Fast sweep: **18,768 cases with results; 18,754 passed / 7 failed / 7 not executed, 1,284.8 s, FAIL** (Fast
+infrastructure checks PASS; P744 factor 1.586). The `Allegiance.ClientCore.Tests` host crashed, so 7 more cases had no
+result. SDK 10.0.405, shared machine. Client menu and join flow only; no Core or server change.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail / fail / fail; same hashes as NG4B | Ledgered golden mismatch |
+| `ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide_OneCrossSide_DeterministicVisibility` | expected 1, got -2 | pass / pass / fail | Ledgered logon-drain flake |
+| `P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification` | expected 8096, got null | pass / pass / pass | Ledgered resume-receipt family |
+| `WarpBombTests.Live_whole_mission_warp_bomb_reaches_the_cross_side_peer_and_the_delayed_blast_lands` | empty collection, 55 s | pass / pass / pass | Ledgered |
+| `P813cReconnectGraceTests.Wrong_token_refuses_only_the_claimant_and_the_original_resumes` | null reference (line 473) | 5 of 8 passed; the base commit passed 4 of 5 | Ledgered null ACK |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | empty collection | 6 of 8 passed; the base commit passed 5 of 5 | Ledgered, intermittent alone |
+| `BotFixRegressionTests.P1104c_Collection_cost_includes_130_owner_fits_and_five_routes` | host crash: `not connected` from `KeepAliveLoop` → `SendPing` | **crash / crash / crash**, and the same three on the base commit; the other six missing cases passed 3 of 3 | Ledgered keep-alive crash, **now repeatable alone; needs a fix** |
+
 ## MA-008 — First Flight (2026-12-23)
 
 One Fast sweep: **18,682 cases, 683.1 s, FAIL** (Fast infrastructure checks PASS; calibrated limit 13.091 s, P744 factor

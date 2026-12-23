@@ -69,8 +69,14 @@ public sealed partial class Game1
         // forward the untouched pre-boundary drawing (IntroScreenPainter); Jet draws
         // vector chrome over the same rows. The frame carries the resolved
         // IntroLayout result, so drawing and hit testing share one geometry source.
-        ActiveScreen.DrawIntro(BuildIntroMainFrame(w, h, titleCol, dimCol, textCol));
+        var frame = BuildIntroMainFrame(w, h, titleCol, dimCol, textCol);
+        DecorateIntroMain(ref frame);
+        ActiveScreen.DrawIntro(frame);
     }
+
+    /// <summary>MA007 — the desktop adds its Quick play button here. The browser head has
+    /// quick play on its page and implements nothing, so its frame is unchanged.</summary>
+    partial void DecorateIntroMain(ref IntroMainFrame frame);
 
     // ── P1042b — the pre-game sub-view boundary ─────────────────────────────
     /// <summary>The active screen paints one read-only sub-view frame.</summary>

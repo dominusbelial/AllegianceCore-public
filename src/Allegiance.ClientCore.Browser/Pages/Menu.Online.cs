@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.JSInterop;
 using System.Net.Http.Json;
 using Allegiance.ClientCore.MonoGame;
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.ClientCore.Browser.Assets;
@@ -310,7 +311,7 @@ public partial class Menu
                 _onlineState = "Servers";
                 if (ReferenceEquals(_session, ownedSession)) _session = null;
             }
-            if (ownedSession is not null) { await ownedSession.LeaveBrowserAsync(); await ownedSession.DisposeAsync(); }
+            if (ownedSession is not null) { await ownedSession.LeaveAsync(); await ownedSession.DisposeAsync(); }
         }
         finally { --_pendingJoins; if (generation == _onlineGeneration) { _onlineBusy = false; StateHasChanged(); } }
     }
@@ -412,7 +413,7 @@ public partial class Menu
     }
     /// <summary>Longest silent stretch a ready click accepts without the mission
     /// stage or its countdown moving; every observed change re-arms it.</summary>
-    private const long LaunchWaitMilliseconds = 60000;
+    private const long LaunchWaitMilliseconds = QuickPlaySteps.StartMilliseconds;
     private static string LaunchBlockerText(HangarLaunch.Blocker blocker) => HangarLaunchText.For(blocker);
     /// <summary>The hangar button's live state and the reason it is disabled —
     /// one shared decision for Classic and Modern (they differ only in chrome).</summary>
@@ -480,7 +481,7 @@ public partial class Menu
         var session = _session; _session = null;
         try
         {
-            if (session is not null) { await session.LeaveBrowserAsync(); await session.DisposeAsync(); }
+            if (session is not null) { await session.LeaveAsync(); await session.DisposeAsync(); }
         }
         finally
         {

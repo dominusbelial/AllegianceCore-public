@@ -1865,6 +1865,7 @@ public sealed partial class Game1
 
         // A stereo frame has its HUD image bound here; its captures wait for the
         // window's own picture, the mirror of the left eye (EndDraw).
+        DrawQuickPlayNotice();
         if (!_vrEyesDrawn) FlushFrameCaptures();
 
         DrawSkirmishStatus();

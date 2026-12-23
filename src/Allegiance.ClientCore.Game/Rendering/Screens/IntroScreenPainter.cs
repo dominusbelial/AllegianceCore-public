@@ -80,6 +80,21 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
             y += rowH;
         }
 
+        // MA007 — the button beside the column: always plated, so it reads as a button and
+        // not as a stray row of the native list.
+        if (frame.QuickPlay is { } quick)
+        {
+            string label = FontText.Safe(_small, quick.Label);
+            var size = _small.MeasureString(label);
+            float scale = MathF.Min(rowScale, (quick.Rect.Width - 12f) / MathF.Max(1f, size.X));
+            _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Y, (int)quick.Rect.Width, (int)quick.Rect.Height),
+                quick.Focused ? SelectionPlate : SelectionPlate * 0.45f);
+            _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Bottom, (int)quick.Rect.Width, 2),
+                quick.Focused ? titleCol : dimCol);
+            _batch.DrawString(_small, label, new Vector2(quick.Rect.CenterX - size.X * scale / 2f, quick.Rect.CenterY - size.Y * scale / 2f),
+                quick.Focused ? titleCol : textCol, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+        }
+
         // P946 — pilot name entry (native remembered the last character name,
         // introscreen.cpp:1604-1608; the field itself is the port's addition).
         bool pilotFocus = frame.PilotFocused;

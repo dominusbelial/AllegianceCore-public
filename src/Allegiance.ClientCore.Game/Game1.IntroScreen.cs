@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -221,6 +221,8 @@ public sealed partial class Game1
             _iTab = ks.IsKeyDown(XnaKeys.Tab);
             return;
         }
+        // MA007 — before a pending join link: that waits until the attempt has ended.
+        if (_introView == IntroView.QuickPlay) { UpdateQuickPlay(ks); return; }
         StartPendingJoinLink();
         if (_introView == IntroView.JoinLink) { UpdateJoinLink(ks); return; }
         // P1116 — pointer taps before keys: a Quest panel's controller is a
@@ -312,7 +314,7 @@ public sealed partial class Game1
                 // typing still goes to the name while the field has focus, and
                 // Enter keeps its meaning (activate the highlighted entry). Tab
                 // toggles the field only when there is no identity account.
-                UpdateIntroMainKeys(up, down, enter, tab);
+                if (!UpdateQuickPlayEntry(ks, up, down, enter)) UpdateIntroMainKeys(up, down, enter, tab);
                 break;
             }
 
@@ -803,6 +805,7 @@ public sealed partial class Game1
 
             switch (_introView)
             {
+                case IntroView.QuickPlay: DrawIntroQuickPlay(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.JoinLink: DrawJoinLink(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Settings: DrawPrivacySettings(w, h, titleCol, dimCol); break;
                 case IntroView.Benchmark:

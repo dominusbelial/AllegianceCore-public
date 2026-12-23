@@ -135,6 +135,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | First Flight lesson and hand-off | ruleset | Training mission list, first row | available; selected at first until the player has finished a lesson, then native's recommendation | `src/Allegiance.ClientCore/Training/FirstFlight.cs` | `FIRST_FLIGHT_MA008.md`; plan task MA-008 (decision D4) |
 | Training completion and reminders | ruleset | Training flow | enabled | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:71` | `docs/reports/TRAINING_REMINDERS_P1050.md` |
 | Browser quick play entry | ruleset | URL `?play=1`, `?online=1`, `?server=` | not requested | `src/Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs:23` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
+| Desktop quick play | presentation | "Quick play" on the main menu | offered; runs only when chosen | `src/Allegiance.ClientCore.Game/Game1.QuickPlay.cs:44` | `DESKTOP_QUICK_PLAY_MA007.md` |
 | Quick-play side balancing | ruleset | `server.quickPlayBalance` | false | `src/Allegiance.Server/ServerConfig.cs:1401` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
 | Bot civilization strategy | ruleset | `server.bots.civStrategy` | false | `src/Allegiance.Server/BotsConfig.cs:6` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
 | Bot strategy coverage share | ruleset | `server.bots.civStrategyCoverageShare` | 0.15 | `src/Allegiance.Server/BotsConfig.cs:7` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |

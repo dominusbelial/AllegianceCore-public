@@ -131,6 +131,8 @@ public static class ScreenActions
 {
     public const string Intro = "intro";
     public const string Hangar = "hangar";
+    /// <summary>MA007 — the Quick play button beside the main menu.</summary>
+    public const string IntroQuickPlay = "intro.quickplay";
     public const string Loadout = "loadout";
 
     /// <summary>P1042b — the intro sub-view chrome elements.</summary>

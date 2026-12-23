@@ -5,7 +5,7 @@ public sealed partial class ConnectionSession
     /// <summary>Native voluntary LOGOFF (FedSrv/FedSrv.CPP:5787-5802), then
     /// retire exactly this owner. Await the server close so WS queue cancellation
     /// cannot discard LOGOFF and accidentally park a deliberately departed ship.</summary>
-    public async Task LeaveBrowserAsync()
+    public async Task LeaveAsync()
     {
         ConnectionOwner? owner;
         lock (_gate)
@@ -19,13 +19,13 @@ public sealed partial class ConnectionSession
         {
             lock (_gate)
                 if (!ReferenceEquals(_owner, owner) || _transport?.IsConnected != true) break;
-            await Task.Delay(10);
+            await Task.Delay(10).ConfigureAwait(false);
         }
         lock (_gate)
         {
             if (!ReferenceEquals(_owner, owner)) return;
             owner?.Cancel();
         }
-        if (owner is not null) await RetireTransportAsync(owner);
+        if (owner is not null) await RetireTransportAsync(owner).ConfigureAwait(false);
     }
 }

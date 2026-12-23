@@ -15,6 +15,13 @@ public sealed class QuickPlayFlow
     public void RosterReady() { if (Current == Step.Roster) { Current = Step.Buy; BuyAttempts = 1; } }
     public void Purchased() { if (Current == Step.Buy) { Current = Step.Launch; LaunchAttempts = 1; } }
     public void Launched() { if (Current == Step.Launch) Current = Step.Flight; }
+    /// <summary>MA007 — the server is gone, so there is no hangar to fall back to.</summary>
+    public void Disconnected(string reason)
+    {
+        if (Current is Step.Flight or Step.Hangar or Step.Failed) return;
+        Reason = reason;
+        Current = Step.Failed;
+    }
     public void Refused(string reason)
     {
         if (Current is Step.Flight or Step.Hangar or Step.Failed) return;

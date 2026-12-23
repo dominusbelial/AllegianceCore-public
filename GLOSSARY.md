@@ -1717,6 +1717,20 @@ list in **reverse**.
   hull in core order (`clintlib/clintlib.h:1850-1868`); native rank selection remains
   the option-off path (`FedSrv/fsmission.cpp:4473-4516`). Proof:
   `tools/p1132-browser-quick-play.cjs`; report `docs/reports/BROWSER_QUICK_PLAY_P1132.md`.
+- **Desktop quick play (MA007)** — the "Quick play" button beside the desktop main menu
+  (RIGHT + ENTER, or a click). `src/Allegiance.ClientCore.Game/Game1.QuickPlay.cs` is the
+  entry, the progress / failure screen (`IntroView.QuickPlay`) and the hand-over to flight or
+  hangar; `src/Allegiance.ClientCore.Game/QuickPlayRun.cs` is one attempt, polled per frame
+  over the shared `QuickPlayFlow`. Which game: the pure `QuickPlayChoice.Choose`
+  (`src/Allegiance.ClientCore.Game/QuickPlayChoice.cs`). Words:
+  `src/Allegiance.ClientCore.Game/QuickPlayText.cs`; geometry:
+  `src/Allegiance.ClientCore.Game/QuickPlayScreenModel.cs`. Shared with the browser page:
+  `src/Allegiance.ClientCore.Game/Rendering/QuickPlaySteps.cs` (what each step sends and
+  waits for), `src/Allegiance.ClientCore.Game/Rendering/JoinRefusalText.cs`, and
+  `ConnectionSession.LeaveAsync` in
+  `src/Allegiance.ClientCore/Session/ConnectionSession.Leave.cs` (native LOGOFF, then close,
+  so no seat is parked; `FedSrv/FedSrv.CPP:5787-5802`). Proof: `tools/ma007-quick-play-proof`;
+  report: `DESKTOP_QUICK_PLAY_MA007.md`; parity: `docs/parity/ma007-desktop-quick-play.csv`.
 
 - **Browser hangar and ship loadout (P1070)** — the native docked screens inside the
   browser game window. `src/Allegiance.ClientCore.Game.Browser/HangarLoadout.cs`

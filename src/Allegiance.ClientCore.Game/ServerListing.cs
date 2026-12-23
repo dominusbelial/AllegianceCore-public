@@ -74,7 +74,10 @@ public sealed record ServerListing(
     /// browser can show a lock and the join screen can ask before connecting.
     /// </summary>
     bool PasswordRequired = false,
-    string? WebSocketUrl = null)
+    string? WebSocketUrl = null,
+    /// <summary>MA007 — the server admits players without a lobby account. Absent on the
+    /// wire when false (<c>src/Allegiance.Lobby/ServerListing.cs</c>).</summary>
+    bool AcceptsGuests = false)
 {
     // Directory input always uses the listing rule, including JSON ingestion
     // and mission expansion. Invalid optional routes never reject the listing.

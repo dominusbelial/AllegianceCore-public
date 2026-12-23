@@ -39,11 +39,16 @@ public readonly record struct IntroMainFrame(
     float IdentityScale,
     string Hint,
     float HintScale,
-    ScreenInks Inks)
+    ScreenInks Inks,
+    /// <summary>MA007 — the desktop's Quick play button beside the column; null = none.</summary>
+    IntroSideButton? QuickPlay = null)
 {
     public int Width => Viewport.Width;
     public int Height => Viewport.Height;
 }
+
+/// <summary>MA007 — a button beside the native column, at its resolved rectangle.</summary>
+public readonly record struct IntroSideButton(string Label, IntroRect Rect, bool Focused);
 
 /// <summary>
 /// P1042 — the docked hangar screen as a read-only model: the hover verb, the launch

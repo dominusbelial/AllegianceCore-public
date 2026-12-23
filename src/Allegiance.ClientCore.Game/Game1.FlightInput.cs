@@ -270,7 +270,9 @@ public sealed partial class Game1
         {
             // Flight handles the aleph approach alongside the pose gather. The
             // hangar and ready screen already know the launch sector before then.
-            if (_state == ClientState.ReadyCheck || (_state == ClientState.Flying && _dockedActive))
+            // MA007 — quick play is docked too, behind its progress screen.
+            if (_state == ClientState.ReadyCheck || (_state == ClientState.Flying && _dockedActive)
+                || _quickPlay?.Flow.Current is QuickPlayFlow.Step.Buy or QuickPlayFlow.Step.Launch)
                 UpdateSectorLoad();
             else if (_state != ClientState.Flying && _warmWorld is not null)
                 ResetSectorWarmup(null, 0);
@@ -414,6 +416,7 @@ public sealed partial class Game1
         // Authoritative undock retires the hangar even when a modal pane
         // consumes this frame before UpdateFlying reaches HandleDockedScreen.
         ClearUndockedHangar();
+        UpdateQuickPlayNotice();
         _hudSkinKeys = ks;
         _hudSkinKeysRead = true;
         // P948 — real-window proof of the persisted mouse options on the in-game
@@ -799,22 +802,7 @@ public sealed partial class Game1
                 // key Y leaked and selected self — see PrimeInFlightKeyLatches).
                 if (_state == ClientState.Flying)
                 {
-                    // P624 — per-launch reset of the new flight-pack state:
-                    // vector lock off (native coast resets with the ship), radar
-                    // back to Default (native loads the persisted RadarLOD, default
-                    // All; the port starts each sortie on Default), head snapped to
-                    // forward.
-                    ResetInitialFlightState();
-                    // P853b — the pre-game host-editing panes end with the lobby
-                    // (native closes its team-settings dialog on start,
-                    // teamscreen.cpp:1679-1682); a stale draft must never carry
-                    // into the next intermission.
-                    _teamNameEditing = false;
-                    _teamNameBuffer.Clear();
-                    _teamNameError = null;
-                    _settingsForm = null;
-                    _settingsError = null;
-                    PrimeInFlightKeyLatches(ks);
+                    EnterFlightScreen(ks);
                 }
             }
             // P565 — the offline hull inspector: its own input/step loop, no flight logic.
@@ -836,6 +824,28 @@ public sealed partial class Game1
         UpdateMusic(ks, gameTime);
 
         base.Update(gameTime);
+    }
+
+    /// <summary>The ReadyCheck→Flying handoff, shared with quick play (MA007), which goes
+    /// to flight without the ready screen.</summary>
+    private void EnterFlightScreen(KeyboardState ks)
+    {
+        // P624 — per-launch reset of the new flight-pack state:
+        // vector lock off (native coast resets with the ship), radar
+        // back to Default (native loads the persisted RadarLOD, default
+        // All; the port starts each sortie on Default), head snapped to
+        // forward.
+        ResetInitialFlightState();
+        // P853b — the pre-game host-editing panes end with the lobby
+        // (native closes its team-settings dialog on start,
+        // teamscreen.cpp:1679-1682); a stale draft must never carry
+        // into the next intermission.
+        _teamNameEditing = false;
+        _teamNameBuffer.Clear();
+        _teamNameError = null;
+        _settingsForm = null;
+        _settingsError = null;
+        PrimeInFlightKeyLatches(ks);
     }
 
     /// <summary>

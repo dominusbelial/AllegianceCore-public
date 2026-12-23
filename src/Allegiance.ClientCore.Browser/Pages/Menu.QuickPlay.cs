@@ -39,33 +39,28 @@ public partial class Menu
             flow.Joined();
             _onlineBusy = true;
             await WaitQuickPlayAsync(session, () => session.World.SideRoster is not null);
-            session.SendPositionReq(-1); // Native NA auto selection; the server owns balance/admission.
+            session.SendPositionReq(QuickPlaySteps.ServerPicksSide); // Native NA auto selection; the server owns balance/admission.
             await WaitQuickPlayAsync(session, () =>
             {
                 if (session.LastPositionRefusal is { } denied)
                     throw new InvalidOperationException("The server refused side assignment: " + denied.Reason + ".");
-                return session.World.MySideId is >= 0 && session.World.MyShipId is not null;
+                return QuickPlaySteps.Seated(session);
             });
             _game?.ConfigureFlightDirectoryChat(Http, LobbyUri("").ToString(), _account?.Id);
             _game?.AttachOnlineSession(session);
             _onlineState = "Hangar";
-            await WaitQuickPlayAsync(session, () => _game?.Hangar.Shop is { AffordabilityKnown: true }
-                && session.World.DevelopmentTechsFor(session.World.MySideId!.Value) is not null);
+            await WaitQuickPlayAsync(session, () => QuickPlaySteps.ShopReady(session, _game?.Hangar.Shop));
             flow.RosterReady();
             while (flow.Current == QuickPlayFlow.Step.Buy)
             {
                 QuickPlayAlive();
                 try
                 {
-                    var shop = _game!.Hangar.Shop!;
-                    if (!AutoLaunchLoadout.SelectDefault(shop))
-                        throw new InvalidOperationException("No affordable default ship is available at this station.");
-                    // Reset immediately before sending: a dock-sync ACK is not a purchase receipt.
-                    session.ResetBuyLoadoutAcks();
-                    session.SendBuyLoadout(shop.EffectiveHullId, fLaunch: false, parts: shop.ChosenParts);
-                    await WaitQuickPlayAsync(session, () => session.BuyLoadoutAcks.Count > 0);
-                    if (!session.BuyLoadoutAcks[^1].FBoughtEverything)
-                        throw new InvalidOperationException("The server refused the default ship purchase.");
+                    if (!QuickPlaySteps.SendDefaultPurchase(session, _game!.Hangar.Shop!))
+                        throw new InvalidOperationException(QuickPlaySteps.NoAffordableShip);
+                    await WaitQuickPlayAsync(session, () => QuickPlaySteps.PurchaseAnswer(session) is not null);
+                    if (QuickPlaySteps.PurchaseAnswer(session) != true)
+                        throw new InvalidOperationException(QuickPlaySteps.PurchaseRefused);
                     flow.Purchased();
                 }
                 catch (Exception error) when (_quickPlayActive && !_disposed)
@@ -81,8 +76,7 @@ public partial class Menu
                     await WaitOnlineForStartAsync(session);
                     _game?.BeginFlight();
                     session.SendDocked();
-                    await WaitQuickPlayAsync(session, () => session.World.Ships.TryGetValue(session.World.MyShipId!.Value, out var ship)
-                        && ship.StationId < 0 && ship.Latest is not null);
+                    await WaitQuickPlayAsync(session, () => QuickPlaySteps.Airborne(session));
                     flow.Launched();
                     _onlineState = "Flight";
                     await JsRuntime.InvokeVoidAsync("gameFlight.activate");
