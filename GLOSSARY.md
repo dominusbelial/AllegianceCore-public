@@ -4572,6 +4572,11 @@ list in **reverse**.
   `Igc/igc.h:558-564`, `FedSrv/FedSrv.CPP:12183-12233`.
   The production-host audit is `tools/p1007-skirmish-proof/Program.cs`;
   report: `docs/reports/SKIRMISH_GARRISON_ALERT_P1007.md`.
+- **Conquest baseline (MA-033)** — how often and how fast bots finish a match. `tools/conquest-baseline.py` plays the
+  fixed matches of `tools/conquest-baseline-set.json` without a window on the Skirmish host
+  (`tools/p1007-skirmish-proof/MatchRun.cs` observes one whole match), writes a CSV, and compares two runs against the
+  measured spread. *Conquest* = a side lost its last restart base; *strike* = a `[strike] … commit` line of the bots;
+  *failed* = the server did not see that base fall to that side within 300 s. Report: `CONQUEST_BASELINE_MA033.md`.
 - **Training** — the native training missions. `src/Allegiance.SinglePlayer/Training/`.
   P785 completion: the client joins its embedded host over loopback
   (`Game1.Training.cs`), the mission clock is `TrainingClock` (port of

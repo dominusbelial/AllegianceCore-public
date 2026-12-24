@@ -16,6 +16,8 @@ using Srv = Allegiance.Server.Server;
 // countdown, speedup or bot-policy overrides. --seed pins the host's supported seed;
 // concurrent bot scheduling is still nondeterministic. Run one match per process.
 string Option(string name, string fallback) => Array.IndexOf(args, name) is var i && i >= 0 ? args[i + 1] : fallback;
+// MA-033 — a whole match of bots against bots instead of one observed window (tools/conquest-baseline.py).
+if (args.Contains("--whole-match")) return await MatchRun.RunAsync(Option);
 var output = Path.GetFullPath(Option("--output", ".scratch/p1007/run"));
 Directory.CreateDirectory(output);
 int seed = int.Parse(Option("--seed", "1007"), CultureInfo.InvariantCulture);
@@ -168,3 +170,4 @@ finally
     host?.Dispose();
     Console.SetOut(progress);
 }
+return 0;

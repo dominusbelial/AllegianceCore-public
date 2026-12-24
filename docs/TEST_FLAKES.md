@@ -70,6 +70,19 @@ One locked Fast sweep on a machine shared with other sessions: **19,281 tests, 4
 | `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` | "first station must be destroyed" (38 s) | changed 3/3 and base 3/3 pass, 1 s each | Ledgered side-elimination family |
 | `AsteroidExportTests.Bot_receives_ExportAsteroid_for_every_asteroid_in_m2xspiderw` | "received an unexpected asteroid" | after the test's update: pass 3/3 | **Caused by HS1**: the export now carries the rock's current attitude |
 
+## MA-033 — conquest baseline (2026-12-23)
+
+One Fast sweep, 19,491 cases, 1963.3 s, on a machine shared with other sessions and with this task's own bot matches (load average 60 to
+220): 6 failed, 39 over the time limit (16.957 s). None of the failed tests touches the files of this task.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not repeated; ledgered golden mismatch, same hashes |
+| `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept_when_the_gpu_is_fast` | 1 test issued, expected 9 to 12 | pass 3/3; ledgered |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | `Assert.True` | pass 3/3; ledgered |
+| `P974SessionOwnershipTests.Overall_deadline_includes_the_join_answer_and_never_accepts_silence` | `Assert.True` | pass 2/3 at load 216; ledgered |
+| `P1142MatchRulesLiveTests.Leader_succession_puts_the_successor_on_wing_zero` | no wing-0 message in the collection | pass 2/3 at load 145; ledgered |
+
 ## RZ1 — asteroid and miner size (2026-12-23)
 
 One Fast sweep, 19,258 cases, 987.7 s, on a machine shared with other sessions: 19,245 passed, 5 failed, 8 not executed; 12 over the

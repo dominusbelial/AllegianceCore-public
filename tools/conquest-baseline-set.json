@@ -1,0 +1,19 @@
+{
+  "capSeconds": 2700,
+  "speed": "Showcase",
+  "parallel": 12,
+  "matches": [
+    {"id": "15v15-spider-a", "map": "m2xspiderw.igc", "seed": 3301, "size": "Medium", "races": [25, 3]},
+    {"id": "15v15-spider-b", "map": "m2xspiderw.igc", "seed": 3302, "size": "Medium", "races": [1, 2]},
+    {"id": "15v15-iron", "map": "m2xironc.igc", "seed": 3303, "size": "Medium", "races": [4, 5]},
+    {"id": "15v15-bowtie", "map": "m2xBowTie.igc", "seed": 3304, "size": "Medium", "races": [25, 3]},
+    {"id": "15v15-brawl-a", "map": "m2xbrawlv2.igc", "seed": 3305, "size": "Medium", "races": [25, 3]},
+    {"id": "15v15-brawl-b", "map": "m2xbrawlv2.igc", "seed": 3306, "size": "Medium", "races": [4, 5]},
+    {"id": "5v5-spider-a", "map": "m2xspiderw.igc", "seed": 3301, "size": "Small", "races": [25, 3]},
+    {"id": "5v5-spider-b", "map": "m2xspiderw.igc", "seed": 3302, "size": "Small", "races": [1, 2]},
+    {"id": "5v5-iron", "map": "m2xironc.igc", "seed": 3303, "size": "Small", "races": [4, 5]},
+    {"id": "5v5-bowtie", "map": "m2xBowTie.igc", "seed": 3304, "size": "Small", "races": [25, 3]},
+    {"id": "5v5-brawl-a", "map": "m2xbrawlv2.igc", "seed": 3305, "size": "Small", "races": [25, 3]},
+    {"id": "5v5-brawl-b", "map": "m2xbrawlv2.igc", "seed": 3306, "size": "Small", "races": [4, 5]}
+  ]
+}

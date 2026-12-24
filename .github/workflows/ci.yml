@@ -56,6 +56,9 @@ jobs:
       - name: Play report fixture checks
         run: python3 -m unittest discover -s tools/tests -p 'test_play_report.py'
 
+      - name: Conquest baseline script checks
+        run: python3 -m unittest discover -s tools/tests -p 'test_conquest_baseline.py'
+
       - name: Test Fast tier (non-corpus gate)
         env:
           TEST_FILTER: "Requires!=Artwork&Requires!=NativeSource&Requires!=Gpu&Requires!=MeshyPack&Lane!=LiveTiming"
