@@ -42,6 +42,13 @@ public sealed class P877MineDamageLiveTests
     public void Chased_bot_wake_mine_damages_pursuer()
     {
         Require.Artwork();
+        // TF11 — WeaponCoverage.Global is process-wide and the coverage unit
+        // test (P877DispenserTests.Coverage_counters_attribute_escape_and_aleph_mine_damage)
+        // leaves EscapeMineHits=1 behind. A stale counter satisfied the loop's
+        // early-exit and the final hits>0 assertion without this run scoring
+        // any hit, so reset it like the BotManager constructor does
+        // (BotManager.cs:236).
+        WeaponCoverage.Global.BeginRun();
         using var server = new Srv();
         var core0 = StaticCore.Load(IgcReader.ParseFile(Path.Combine(
             ExternalPaths.Resolve(ExternalResourceKind.Artwork), "PCore001.igc")));
@@ -166,13 +173,19 @@ public sealed class P877MineDamageLiveTests
             if (hits > 0 && pursuerHullAtStart < 1f) break;
         }
 
+        // The last in-loop sweep can predate the final hull drop; sweep once
+        // more so the counter assertion reflects this run, not a stale value.
+        WeaponCoverage.Global.SweepBot(botCs);
+        hits = WeaponCoverage.Global.EscapeMineHits;
+
         Assert.True(drops > 0, "the chased bot never dropped a wake mine");
-        lock (pursuerCs.Gate)
-        {
-            var pursuer = pursuerCs.World.Ships[pursuerId];
-            Assert.True(pursuer.Latest is { } lu && lu.HullFraction < 1f,
-                $"the pursuer never took wake-mine damage (hull={pursuer.Latest?.HullFraction})");
-        }
+        // TF11 — a wake mine can KILL its pursuer: the server re-engages the
+        // ship at (near) full hull, so the NEWEST hull snaps back to 1 and is
+        // not the evidence. The damage observed at any point during the run is
+        // (pursuerHullAtStart is the lowest streamed hull), and the live
+        // escape-mine counter below already attributes it to the mine.
+        Assert.True(pursuerHullAtStart < 1f,
+            $"the pursuer never took wake-mine damage (lowest hull={pursuerHullAtStart})");
         Assert.True(hits > 0, "escape-mine coverage counters never lit up");
         foreach (var line in WeaponCoverage.Global.P877Lines()) Console.WriteLine($"P877-COUNTERS {line}");
     }

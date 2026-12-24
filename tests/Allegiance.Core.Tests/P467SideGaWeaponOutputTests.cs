@@ -461,7 +461,12 @@ public sealed class P467E2eGunDamageDevLiveTests
         UpdatesPerSecond = ups,
         Games =
         [
-            new Gm { Name = "P467 GA Gun E2E", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            // TF11 — the unseeded game draws a fresh rock scatter per boot (one
+            // in ~3 boots put a rock across the shooter→enemy line and the single
+            // round hit it instead of the enemy). MapSeed = 1 pins the scatter to
+            // a corridor-free one, like the other live file-map tests
+            // (e.g. NativeOwnShipDockLiveTests.cs:71).
+            new Gm { Name = "P467 GA Gun E2E", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 
