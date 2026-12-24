@@ -329,6 +329,10 @@ before. `StationCombatLiveTests.Shield_regenerates_over_real_ticks` (shot never 
 **2026-12-23, twenty-first sweep (P1173 on `4266a3f69`, workstation):** 19,607 tests in 726.4 s, one failure, listed before and 3/3 alone:
 `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster`.
 
+**2026-12-23, twenty-second sweep (MA039B on `619a3556e`, workstation):** 19,627 tests in 745.7 s, three failures, all listed before and
+3/3 alone: `P1074KeyboardTests.Engaged_browser_autopilot…` (null reference), `BotFlightTests.Bot_trajectory_matches…` (tick 4) and
+`WarpTransitServerTests.ShipInsideWarp…`.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
