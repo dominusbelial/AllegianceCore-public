@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Globalization;
+using System.Security.Cryptography;
 using System.Text;
 using Allegiance.Core;
 
@@ -24,7 +25,11 @@ namespace Allegiance.Core.StaticCoreText;
 /// there). <c>core2txt</c> preserves exactly those bytes — the bytes no text column
 /// determines — in a compact <c>.coremeta</c> sidecar, together with the version
 /// word and the record sequence. They are restored on import, giving
-/// <c>igc → text → igc</c> byte identity for the shipped cores. A foreign text
+/// <c>igc → text → igc</c> byte identity for the shipped cores. <b>The tables always
+/// win</b> (LF1): an item gets its old bytes back only while all its table lines are
+/// exactly as exported, and the lines' order in a table decides the record order. An
+/// edited item is built from the tables alone, so a column the reader misses shows up
+/// as a missing value instead of the old one. A foreign text
 /// folder without the sidecar imports in native's canonical order with zeros in
 /// the non-text bytes (what a deterministic native build would produce) and a
 /// fresh version stamp.</para>
@@ -32,7 +37,7 @@ namespace Allegiance.Core.StaticCoreText;
 public static class StaticCoreRoundtrip
 {
     public const string MetaFileName = ".coremeta";
-    private const string MetaBanner = "core2txt 2";
+    private const string MetaBanner = "core2txt 3";
 
     private static readonly object RegisterLock = new();
     private static volatile bool _registered;
@@ -137,6 +142,7 @@ public static class StaticCoreRoundtrip
         sb.Append("version\t").Append(file.Version?.ToString(CultureInfo.InvariantCulture) ?? "").Append('\n');
 
         var body = file.Body.Span;
+        var fingerprints = new RowFingerprints(text);
         foreach (var r in file.Records)
         {
             var payload = body.Slice(r.PayloadOffset, r.Size);
@@ -146,6 +152,7 @@ public static class StaticCoreRoundtrip
             sb.Append("rec\t").Append(((short)r.Type).ToString(CultureInfo.InvariantCulture))
               .Append('\t').Append(tr.Id.ToString(CultureInfo.InvariantCulture))
               .Append('\t').Append(EncodeResidue(payload, tr.Covered))
+              .Append('\t').Append(fingerprints.Of(r.Type, tr.Id))
               .Append('\n');
         }
         File.WriteAllText(Path.Combine(outDir, MetaFileName), sb.ToString(), Encoding.Latin1);
@@ -172,7 +179,52 @@ public static class StaticCoreRoundtrip
     // Import (text folder → body / .igc)
     // ------------------------------------------------------------------
 
-    private sealed record MetaEntry(IgcObjectType Type, int Id, List<(int Offset, byte Value)> Residue);
+    /// <param name="Fingerprint">Of the item's table lines at export; null in a sidecar written before LF1,
+    /// which cannot show that the lines are unedited, so its residue is not used.</param>
+    private sealed record MetaEntry(IgcObjectType Type, int Id, List<(int Offset, byte Value)> Residue, string? Fingerprint);
+
+    /// <summary>A hash of the raw table lines an item is built from. Raw, not parsed: a column the reader
+    /// overlooks must still count as edited.</summary>
+    private sealed class RowFingerprints(TextCoreFiles text)
+    {
+        private readonly Dictionary<(string Table, int IdColumn), ILookup<short, string[]>> _lines = new();
+
+        public string Of(IgcObjectType type, int id)
+        {
+            var sb = new StringBuilder();
+            string? name = null;
+            if (type == IgcObjectType.Constants) // one item, all lines
+                foreach (var cells in text.Rows(CoreFiles.Constants.BaseName)) sb.AppendJoin('\t', cells).Append('\n');
+            else
+            {
+                foreach (var spec in TypeCodecRegistry.Get(type)!.Files)
+                    Add(spec, spec == CoreFiles.Expendables ? 1 : 0); // a launcher's own number is PART ID
+                if (type is IgcObjectType.MissileType or IgcObjectType.MineType or IgcObjectType.ChaffType or IgcObjectType.ProbeType)
+                    Add(CoreFiles.Expendables, 0); // ExpendableRead.LauncherDef
+            }
+            return Convert.ToHexString(SHA256.HashData(Encoding.Latin1.GetBytes(sb.ToString())), 0, 8);
+
+            void Add(TypeFileSpec spec, int idColumn)
+            {
+                if (!_lines.TryGetValue((spec.BaseName, idColumn), out var lines))
+                    _lines[(spec.BaseName, idColumn)] = lines = text.Rows(spec.BaseName).ToLookup(
+                        c => unchecked((short)CoreTable.ParseInt(idColumn < c.Length ? c[idColumn] : "")));
+                sb.Append(spec.BaseName).Append('\n');
+                foreach (var cells in lines[unchecked((short)id)])
+                {
+                    // A research and a faction can have the same number there; the name tells them apart (WorldCodecs).
+                    if (spec == CoreFiles.GlobalAttributes && cells.ElementAtOrDefault(1) != name) continue;
+                    if (spec == CoreFiles.Developments || spec == CoreFiles.Civilizations)
+                        name = cells.ElementAtOrDefault(Array.IndexOf(spec.Header.Split('\t'), "NAME"));
+                    sb.AppendJoin('\t', cells).Append('\n');
+                }
+            }
+        }
+    }
+
+    /// <summary>The table a record's line stands in: parts share one type but have a table per equipment type.</summary>
+    private static (IgcObjectType, int) TableOf(IgcObjectType type, TextRecord tr) => (type,
+        type != IgcObjectType.PartType ? 0 : tr.Payload.Length == DataLauncherTypeIGC.Size ? -1 : Bin.I16(tr.Payload, 376));
 
     /// <summary>Run every codec over a text folder, keyed by record type.</summary>
     private static Dictionary<IgcObjectType, List<TextRecord>> ImportAll(TextCoreFiles text, CoreTable table)
@@ -211,7 +263,6 @@ public static class StaticCoreRoundtrip
 
         var body = new MemoryStream();
         var header = new byte[6];
-        var consumed = new HashSet<TextRecord>(ReferenceEqualityComparer.Instance);
 
         void Emit(IgcObjectType type, byte[] payload)
         {
@@ -230,8 +281,8 @@ public static class StaticCoreRoundtrip
             return body.ToArray();
         }
 
-        // With a sidecar: replay the original record sequence, matching each text
-        // record by its native object id and restoring the non-text residue.
+        // With a sidecar: match its records to the table lines by native object id. Each
+        // match is a place in the original sequence.
         var queues = new Dictionary<(IgcObjectType, int), Queue<TextRecord>>();
         foreach (var (type, records) in imported)
             foreach (var tr in records)
@@ -241,26 +292,48 @@ public static class StaticCoreRoundtrip
                 q.Enqueue(tr);
             }
 
+        var entryOf = new Dictionary<TextRecord, MetaEntry>(ReferenceEqualityComparer.Instance);
+        var places = new List<(IgcObjectType, int)>();
         foreach (var entry in entries)
         {
             if (!queues.TryGetValue((entry.Type, entry.Id), out var q) || q.Count == 0) continue;
             var tr = q.Dequeue();
-            consumed.Add(tr);
-            var payload = (byte[])tr.Payload.Clone();
-            foreach (var (off, value) in entry.Residue)
-                if (off >= 0 && off < payload.Length && tr.Covered[off] == 0) payload[off] = value;
-            Emit(entry.Type, payload);
+            entryOf.Add(tr, entry);
+            places.Add(TableOf(entry.Type, tr));
         }
 
-        // Text rows the sidecar does not know (a user added objects) are appended
-        // in native order so an edited folder still builds.
+        // The lines of a table take that table's places from top to bottom, so a line that
+        // was moved moves its record too (an upgrade must come before what upgrades to it).
+        // A new line goes in front of the known line below it; new lines at the end of a
+        // table follow all known records, in native order.
+        var chunks = new Dictionary<(IgcObjectType, int), Queue<List<TextRecord>>>();
+        var pending = new Dictionary<(IgcObjectType, int), List<TextRecord>>();
         foreach (var type in TypeCodecRegistry.NativeImportOrder)
-        {
-            if (!imported.TryGetValue(type, out var records)) continue;
-            foreach (var tr in records)
-                if (!consumed.Contains(tr))
-                    Emit(type, tr.Payload);
-        }
+            foreach (var tr in imported.GetValueOrDefault(type) ?? [])
+            {
+                var at = TableOf(type, tr);
+                if (!pending.TryGetValue(at, out var chunk)) pending[at] = chunk = [];
+                chunk.Add(tr);
+                if (!entryOf.ContainsKey(tr)) continue;
+                if (!chunks.TryGetValue(at, out var queue)) chunks[at] = queue = new();
+                queue.Enqueue(chunk);
+                pending.Remove(at);
+            }
+
+        var fingerprints = new RowFingerprints(text);
+        foreach (var place in places)
+            foreach (var tr in chunks[place].Dequeue())
+            {
+                if (entryOf.TryGetValue(tr, out var entry) && entry.Residue.Count > 0
+                    && entry.Fingerprint == fingerprints.Of(entry.Type, entry.Id))
+                    foreach (var (off, value) in entry.Residue)
+                        if (off >= 0 && off < tr.Payload.Length && tr.Covered[off] == 0) tr.Payload[off] = value;
+                Emit(place.Item1, tr.Payload);
+            }
+
+        foreach (var type in TypeCodecRegistry.NativeImportOrder)
+            foreach (var tr in imported.GetValueOrDefault(type) ?? [])
+                if (pending.TryGetValue(TableOf(type, tr), out var last) && last.Contains(tr)) Emit(type, tr.Payload);
 
         return body.ToArray();
     }
@@ -318,7 +391,7 @@ public static class StaticCoreRoundtrip
                             residue.Add((off, value));
                         }
                     }
-                    entries.Add(new MetaEntry((IgcObjectType)type, id, residue));
+                    entries.Add(new MetaEntry((IgcObjectType)type, id, residue, parts.Length > 4 ? parts[4] : null));
                     break;
             }
         }

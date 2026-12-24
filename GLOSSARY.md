@@ -5335,10 +5335,13 @@ list in **reverse**.
   `src/Allegiance.Core/StaticCoreText/CoreTable.cs` carries the shared native helpers. `.coremeta`
   preserves the version word, the record sequence, and the sparse non-text bytes
   (struct padding and the stale bytes after a string's NUL), which native itself
-  cannot reproduce; `SelfTest` certifies all 100 shipped static cores are
-  byte-identical after `.igc → text → .igc`. Certified by
+  cannot reproduce, for items whose table lines are unedited (a fingerprint per item;
+  the tables always win, also for the order of the lines: LF1); `SelfTest` certifies
+  all 100 shipped static cores are byte-identical after `.igc → text → .igc`. Certified by
   `tests/Allegiance.Core.Tests/P870Core2TxtTests.cs` and
-  `tests/Allegiance.Core.Tests/P870StaticCoreLoaderTests.cs`.
+  `tests/Allegiance.Core.Tests/P870StaticCoreLoaderTests.cs`; edits of every launcher and
+  every table against the sidecar: `tests/Allegiance.Core.Tests/LF1LauncherRowsTests.cs`,
+  hangar over loopback: `tests/Allegiance.ClientCore.MonoGame.Tests/LF1LauncherHangarLiveTests.cs`.
 - **`tools/corecheck` (MA-049/MA-050)** — `check` lists everything wrong with a core
   in plain words, errors apart from warnings; `compare` lists what changed by item.
   Rules with their native lines: `tools/corecheck/CoreChecker.cs`. It has no parser of its

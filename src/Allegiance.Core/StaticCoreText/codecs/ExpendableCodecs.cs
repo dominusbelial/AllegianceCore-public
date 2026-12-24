@@ -7,16 +7,17 @@ internal static class ExpendableRead
 {
     /// <summary>
     /// Native copies the launcher definition (price/time/model/icon/name/
-    /// description/group/tech masks) out of <c>Expendables.csv</c>: it scans rows
-    /// from the top and breaks at the first row whose expendable id differs
-    /// (<c>missionigc.cpp:768-786</c>), later matches winning.
+    /// description/group/tech masks) out of <c>Expendables.csv</c>. It looks at every
+    /// row, later matches winning: the <c>break</c> at another id leaves only the loop
+    /// over that row's columns (<c>missionigc.cpp:746-796</c>; probes have no break at
+    /// all, <c>907-953</c>; chaff <c>1044-1094</c>; mines <c>1175-1225</c>).
     /// </summary>
     public static void LauncherDef(TextCoreFiles text, CoreTable table, IReadOnlyList<string[]> rows, int expendableId, PayloadBuilder w)
     {
         foreach (var cells in rows)
         {
             var row = text.Row(cells);
-            if (row.I(0) != expendableId) break;
+            if (row.I(0) != expendableId) continue;
             w.I32(64, row.I(6));                    // price
             w.U32(68, unchecked((uint)row.I(7)));   // timeToBuild
             w.Str(72, 14, row.S(8));                // modelName
@@ -30,8 +31,7 @@ internal static class ExpendableRead
     }
 
     /// <summary>The 16 columns the four expendable files share. Column indexes
-    /// are the per-file native positions; <paramref name="radiusCol"/> is -1 for
-    /// mines, whose object radius column native writes but never reads back.</summary>
+    /// are the per-file native positions.</summary>
     public static void Common(TextCoreFiles text, CoreTable table, PayloadBuilder w, TextRow row, IReadOnlyList<string[]> expendableRows,
         int loadTimeCol, int lifespanCol, int signatureCol, int hitPointsCol, int defenseCol,
         int abilitiesCol, int iconCol, int colorCol, int radiusCol, int rotationCol,
@@ -49,7 +49,7 @@ internal static class ExpendableRead
         w.I16(448, CoreTable.AbilitiesListToMask(row.S(abilitiesCol), CoreTable.ATExpendable));
         w.Str(450, 13, row.S(iconCol));
         CodecUtil.WriteColor(w, 0, row, colorCol);
-        if (radiusCol >= 0) w.F32(16, row.F(radiusCol));
+        w.F32(16, row.F(radiusCol));
         w.F32(20, row.F(rotationCol));
         w.Str(24, 13, row.S(modelCol));
         w.Str(37, 13, row.S(textureCol));
@@ -177,7 +177,7 @@ public sealed class MineCodec : ITypeCodec
             CoreTable.AbilitiesListToStrings(Bin.I16(payload, 448), CoreTable.ATExpendable),
             Bin.Str(payload, 450, 13),                          // iconName
             CodecUtil.ColorString(payload, 0),                  // color
-            CoreTable.FormatFloat(Bin.F32(payload, 16)),        // DataObjectIGC radius (write-only)
+            CoreTable.FormatFloat(Bin.F32(payload, 16)),        // DataObjectIGC radius
             CoreTable.FormatFloat(Bin.F32(payload, 20)),        // rotation
             Bin.Str(payload, 24, 13),                           // modelName
             Bin.Str(payload, 37, 13),                           // textureName
@@ -198,11 +198,13 @@ public sealed class MineCodec : ITypeCodec
         {
             var row = text.Row(cells);
             var w = new PayloadBuilder(DataMineTypeIGC.Size) { Id = row.I(0) };
-            // The object-radius column (13) is written by native but never read
-            // back ("there can only be one radius", missionigc.cpp:1265).
+            // Native writes the object-radius column (13) but does not read it back
+            // ("there can only be one radius", missionigc.cpp:1256-1258), so the field
+            // keeps heap garbage. Nothing uses it: a mine takes the derived radius@464
+            // (mineigc.cpp:103-106). Reading it keeps .coremeta free of table columns.
             ExpendableRead.Common(text, table, w, row, expendables,
                 loadTimeCol: 5, lifespanCol: 6, signatureCol: 7, hitPointsCol: 8,
-                defenseCol: 9, abilitiesCol: 10, iconCol: 11, colorCol: 12, radiusCol: -1,
+                defenseCol: 9, abilitiesCol: 10, iconCol: 11, colorCol: 12, radiusCol: 13,
                 rotationCol: 14, modelCol: 15, textureCol: 16, launcherSignatureCol: 17,
                 massCol: 18, partMaskCol: 19, partMaskEt: CoreTable.ETDispenser, expendableSizeCol: 20);
             w.F32(464, row.F(1));   // mine radius

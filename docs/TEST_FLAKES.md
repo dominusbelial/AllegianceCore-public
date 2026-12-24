@@ -4,6 +4,20 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## LF1 — launcher rows in text cores (2026-12-23)
+
+One Fast sweep, 19,523 cases, 7 failed, 9 not executed, 56 over the time limit (17.996 s), on a machine shared with other sessions (load average
+above 100). Allegiance.Core.Tests alone took 1602.7 s.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `P1100RenderSnapshotTests.Prepared_frame_pixels_HUD_and_commands_survive_receive_rotation` classic | `TaskCanceledException` after 40 s | pass 3/3; **new entry**, probably load; code not touched by LF1 |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | `Worse`/`Muted` colour | pass 3/3; ledgered |
+| `P985RemoteTimelineTests.Pose_queries_allocate_no_managed_bytes` | expected 0 B | pass 3/3; ledgered |
+| `LiveSuicideShipDeleteTests.Combat_death_produces_ship_delete_to_same_audience` | no SHIP_DELETE within 900 ticks | pass 3/3; ledgered |
+| `MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts` | empty collection | pass 3/3; ledgered |
+
 ## MA-039b — recordings of other game versions (2026-12-23)
 
 One Fast sweep, 19,511 cases, 1573.3 s, on a machine shared with other sessions (load around 150): 19,497 passed, 5 failed, 9 not

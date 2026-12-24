@@ -192,8 +192,8 @@ public sealed class MA049CoreCheckerTests
             c => c.Table("Hardpoints").RemoveAt(0)),
         ["bonus for nobody"] = (CoreChecker.Ignored, "GlobalAttributes.csv line 3", "no research or faction has number 2 and the name 'Fast Engine'", "the same number and name",
             c => c.Set("GlobalAttributes", 2, "COPY OF NAME", "Fast Engine")),
-        ["second launcher"] = (CoreChecker.Ignored, "Launcher \"Hunter\" (number 21), Expendables.csv line 3", "does not read PRICE, TIME TO BUILD, MODEL NAME, ICON NAME, NAME", "a fault in the game",
-            c => { c.Row("ExpendableMissiles", 2); c.Row("Expendables", 2, ("PART ID", "21"), ("NAME", "Hunter"), ("PRICE", "60")); }),
+        ["two launchers for one missile"] = (CoreChecker.Ignored, "Launcher \"Hunter\" (number 20), Expendables.csv line 2", "PRICE says '50', but a later line has the same EXPENDABLE ID 1, and the game uses its '60'",
+            "the same value on every line", c => c.Row("Expendables", 1, ("PART ID", "21"), ("NAME", "Hunter"), ("PRICE", "60"))),
     };
 
     public static TheoryData<string> BrokenNames => [.. Broken.Keys];
@@ -370,6 +370,20 @@ public sealed class MA049CoreCheckerTests
         core.Set("Civilizations", 1, "STARTING TECH", "0000FFFF7F80");
         string shown = Cli("compare", a, core.Write("b")).Out;
         Assert.True(shown.Contains("Faction \"Reds\" (number 1): STARTING TECH: added 40; removed 32\n"), shown);
+    }
+
+    /// <summary>LF1: every launcher counts, not only the first, so there is nothing to warn about.</summary>
+    [Fact]
+    public void An_edit_of_a_second_launcher_gives_no_warning_and_one_change()
+    {
+        using var core = new SmallCore();
+        core.Row("ExpendableMissiles", 2);
+        core.Row("Expendables", 2, ("PART ID", "21"), ("NAME", "Hunter"), ("PRICE", "60"));
+        string a = core.Write("a");
+        core.Table("Expendables")[1][SmallCore.Column("Expendables", "PRICE")] = "75";
+        string b = core.Write("b");
+        Assert.Equal("", All(CoreChecker.Check(b)));
+        Assert.Equal([new Change("Missile", "Missile \"Hunter\" (number 2)", "PRICE", "60", "75")], CoreComparer.Compare(a, b));
     }
 
     [Fact]

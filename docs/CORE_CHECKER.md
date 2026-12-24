@@ -81,8 +81,6 @@ on purpose. So look at the number for the core you started from. If yours has mo
 
 - **Techs are numbers.** The game knows techs only by number. When a long list of techs changed, `compare` names only the ones that
   were added or removed.
-- **Launcher prices.** The game reads PRICE, NAME and some other columns in `Expendables.csv` only from the first launcher in the
-  file. This is a fault in the game, not in your core. If you change another launcher, the checker warns that your value does nothing.
 - **A folder beside a file.** If `MyCore.igc` and the folder `MyCore` lie in the same place, the game uses the `.igc` file. The
   checker reminds you.
 - **Models.** `check MyCore.igc --art <artwork folder>` also looks whether every model file is there.

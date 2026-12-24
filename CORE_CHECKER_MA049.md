@@ -26,6 +26,8 @@ Real output: [check](docs/reports/MA049_assets/example-check.txt), [compare](doc
 
 ## A fault found in the game (not fixed)
 
+*Fixed later the same day: `LAUNCHER_ROWS_LF1.md`. The checker no longer warns about it.*
+
 **In a text core, the game reads the price, build time, name, description, group and tech of only the first launcher in
 `Expendables.csv`.** For every other missile, mine, probe and chaff launcher, an edit silently does nothing. Without the
 `.coremeta` file those launchers have no name, cost nothing and need no tech.

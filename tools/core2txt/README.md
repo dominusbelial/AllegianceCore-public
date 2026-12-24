@@ -63,11 +63,21 @@ handles explicitly:
    whatever the heap held; the shipped cores carry `0xCC`/`0xCD` there. The codecs
    mark every payload byte that a text column determines and `.coremeta` stores the
    rest as a sparse `offset:HH` list (rendered as exactly the bytes native cannot
-   reproduce). A foreign text folder gets zeros in those bytes.
+   reproduce), with a fingerprint of the item's table lines. A foreign text folder
+   gets zeros in those bytes.
 3. **Floats.** `ZString(float)` is `sprintf("%g")` (6 significant digits). The
    codecs use that spelling whenever it parses back to the identical float and an
    exact shortest-round-trip spelling otherwise, so no value loses precision while
    the text stays native-shaped for normal data.
+
+**The tables always win over `.coremeta` (LF1).** An item gets its old bytes back only
+while all its table lines are exactly as exported; the fingerprint shows that. An
+edited item is built from the tables alone, as if there were no `.coremeta`; the
+other items keep every byte. The order of the lines in a table decides the order of
+the records: a line moved up moves its record up, and a new line goes in front of the
+known line below it (new lines at the end of a table follow all known records). A
+`.coremeta` from before LF1 has no fingerprints, so only its version word and order
+are used; run `Core2Text` again to get byte identity back.
 
 The text remains byte-compatible with native's format: native can read a folder
 this tool writes, and this tool reads a folder native writes. Where native's own
@@ -92,10 +102,12 @@ is lossless:
 - a CRLF file leaves `\r` in native's last field (corrupting the final mask), so
   the importer treats it as the line terminator.
 
-Fields native never takes from the text (hull `pmEquipment[ET_Weapon]`/
-`[ET_Pack]`, the `DataObjectIGC.radius` column of a mine) are deliberately not
-text-covered: a round trip keeps the original bytes, a foreign folder gets zeros
-(native's reader zeroes the hull masks and ignores the mine column).
+Fields that no column holds (hull `pmEquipment[ET_Weapon]`/`[ET_Pack]`) are not
+text-covered: a round trip keeps the original bytes, a foreign folder gets zeros, as
+native's reader writes (`missionigc.cpp:1881-1882`). The `RADIUS` column of a mine is
+read (LF1), though native writes it and skips it on reading
+(`missionigc.cpp:1256-1258`): nothing uses that field (`mineigc.cpp:103-106` takes
+MINE RADIUS), and reading it leaves `.coremeta` without any table column.
 
 ## Game loading (P908)
 
@@ -109,8 +121,8 @@ native version **1337**, including when `.coremeta` preserves a binary timestamp
 Clients joining a text-core server must install the same text folder and remove
 any same-name binary: native compares the local and advertised versions. The 1337
 sentinel is not a content checksum; operators must distribute matching files.
-The optional `.coremeta` preserves non-text fields, as in `Text2Core`; it cannot
-overwrite a field supplied by an edited CSV. Without it, native canonical order
+The optional `.coremeta` preserves non-text fields, as in `Text2Core`, for unedited
+lines only; it cannot overwrite anything in an edited CSV. Without it, native canonical order
 and deterministic zero defaults apply to fields native text does not encode.
 
 ## Layout

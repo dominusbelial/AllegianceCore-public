@@ -58,8 +58,6 @@ internal static class TextEcho
                 int id = (short)CoreTable.ParseInt(cells[table == "Expendables" && cells.Length > 1 ? 1 : 0]);
                 string where = $"{table}.csv line {i + 2}";
                 var item = items.FirstOrDefault(x => x.Kind == kind && x.Id == id);
-                // A launcher whose own data was not read has no name in the loaded core.
-                if (item is { Name.Length: 0 } && table == "Expendables") item = item with { Name = cells.ElementAtOrDefault(10) ?? "" };
                 if (item is not null && kind != ConstantKind) where = $"{item.Title}, {where}";
                 if (!output.Remove(Key(table, cells, i, count), out var got))
                 {
@@ -82,14 +80,22 @@ internal static class TextEcho
                     });
                     continue;
                 }
-                var unread = new List<string>();
+                // Columns 6 and up of a launcher belong to what it launches. Without that there is nothing to read them into; that
+                // is already an error. Of several launchers for one missile the last one counts (missionigc.cpp:746-796).
+                bool launchesNothing = table == "Expendables" && !items.Any(x => x.Kind is Missile or Mine or Chaff or Probe && x.Id == (short)CoreTable.ParseInt(cells[0]));
+                bool notLast = table == "Expendables" && rows.Skip(i + 1).Any(r => r.Length > 0 && CoreTable.ParseInt(r[0]) == CoreTable.ParseInt(cells[0]));
                 for (int c = 0; c < columns.Length; c++)
                 {
                     string column = columns[c], mine = c < cells.Length ? cells[c] : "", game = c < got.Length ? got[c] : "";
                     if (IsCopy(column) || column == "COMMENT" || skipped.Contains((table, i + 2, c))) continue;
-                    if (table == "ExpendableMines" && c == 13) continue; // written, never read: missionigc.cpp:1265
+                    if (launchesNothing && c >= 6) continue;
                     if (Same(names, table, column, mine, game)) continue;
-                    if (table == "Expendables" && c >= 6) { unread.Add(column); continue; }
+                    if (notLast && c >= 6)
+                    {
+                        Say(where, $"{column} says '{Short(column, mine)}', but a later line has the same EXPENDABLE ID {cells[0]}, and the game uses its '{Short(column, game)}'",
+                            "the same value on every line with that EXPENDABLE ID");
+                        continue;
+                    }
                     string[] unknown = [];
                     if (AbilityColumns.Contains(column)) unknown = CoreTable.Tokens(mine).Except(CoreTable.Tokens(game)).ToArray();
                     else if (IsTech(column) && mine.Length > 0 && !char.IsAsciiDigit(mine[0]))
@@ -108,12 +114,6 @@ internal static class TextEcho
                         : game.Length > 0 && mine.StartsWith(game, StringComparison.Ordinal) && !char.IsAsciiDigit(game[^1])
                             ? $"at most {game.Length} letters" : $"a value written like '{Short(column, game)}'");
                 }
-                // codecs/ExpendableCodecs.cs LauncherDef stops at the first line of another launcher. Native skips that line and
-                // goes on (the break at missionigc.cpp:759 leaves only the loop over its columns).
-                // With no such missile there is nothing to read them into; that is already an error.
-                if (unread.Count > 0 && items.Any(x => x.Kind is Missile or Mine or Chaff or Probe && x.Id == (short)CoreTable.ParseInt(cells[0])))
-                    Say(where, $"this game does not read {string.Join(", ", unread)} from this line, so your value there does nothing",
-                        "this is a fault in the game, not in your core. It reads them only from the first launcher in the file, so moving the line to the top helps for one launcher");
             }
             foreach (var (_, cells) in output)
                 if (table == "Hardpoints" && items.FirstOrDefault(x => x.Kind == Ship && x.Id == CoreTable.ParseInt(cells[0])) is { } ship)
