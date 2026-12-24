@@ -557,6 +557,10 @@ that message only, and all other packets still match the recording (3 of 3), as 
 `SideEliminationLiveTests.Debug_mode_elimination_still…` ("lethal hit must destroy the debug station") failed again once in three (18 s time-out), then
 passed six more runs alone (0.33 s each). All 297 tool project builds pass.
 
+**Thirty-third sweep (2026-12-23, `87427fb8b`, P1189 Cure Lance):** 20,144 tests in 778 s, three failures, all ledgered, all 3 of 3 alone:
+`ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide…` (logon drain order), `LiveCombatScoringTests.Real_two_peer_kill…` (no KILL_SHIP within
+its budget) and `NpcWingmanRangeMaintenanceLiveTests.Wingman_throttle_responds…` (32 expected, 16 read). All 148 + 148 tool project builds pass.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
