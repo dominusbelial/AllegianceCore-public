@@ -1264,18 +1264,41 @@ public sealed partial class Server : IDisposable
         return null;
     }
 
+    /// <summary>SH1 — the ship a player is seated in: a Scout their own home
+    /// station sells. Native seats a joiner in the civilization's lifepod
+    /// (<c>FedSrv/fsship.cpp:157</c>) and the client swaps it at the station for
+    /// the first hull with a group &gt;= 0 the station can sell, moved up to its
+    /// successor (<c>clintlib/clintlib.h:1850-1868</c>). The port seats the ship
+    /// itself, so the server asks the same "can this station sell it" question,
+    /// and keeps its own choice of a Scout. Before SH1 every faction got hull 13,
+    /// the lowest-numbered Scout of the core: another faction's Adv Scout.
+    /// Without a side or a selling station the old choice stands.</summary>
+    internal static DataHullTypeIGC StarterHull(Mission mission, Sector home, short? sideId)
+    {
+        static bool IsScout(DataHullTypeIGC h) => h.Name.Contains("Scout", StringComparison.OrdinalIgnoreCase);
+
+        if (sideId is { } sid && mission.Sides.FirstOrDefault(s => s.Id == sid) is { } side)
+        {
+            var station = StationRuntimesForSide(home, sid)
+                .OrderByDescending(st => st.Type.HasCapability(DataStationTypeIGC.SabmRestart)).FirstOrDefault();
+            if (station is not null)
+            {
+                var sold = mission.Core.HullTypes.Values
+                    .Where(h => h.GroupId >= 0 && StationSellsHull(station.Type, side, h))
+                    .OrderBy(h => h.Price).ThenBy(h => h.HullId).ToList();
+                int scout = sold.FindIndex(IsScout);
+                if (sold.Count > 0)
+                    return SuccessorUpgrade.HullSuccessor(mission.Core, sold[Math.Max(scout, 0)], station.Type.TtbmLocal, side.Techs);
+            }
+        }
+        var byId = mission.Core.HullTypes.Values.OrderBy(h => h.HullId).ToList();
+        return byId[Math.Max(byId.FindIndex(IsScout), 0)];
+    }
+
     private (Ship Ship, Sector Sector) SpawnDefaultShip(Mission mission, short shipId, short? sideIdOverride = null)
     {
         if (mission.Core.HullTypes.Count == 0)
             throw new InvalidOperationException("core has no hull types to assign a ship");
-        var scoutHulls = mission.Core.HullTypes.Values
-            .Where(h => h.Name.Contains("Scout", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(h => h.HullId)
-            .ToList();
-        var hull = scoutHulls.Count > 0
-            ? scoutHulls[0]
-            : mission.Core.HullTypes.Values.OrderBy(h => h.HullId).First();
-
         // P368 — resolve the FINAL side BEFORE picking the sector, so the ship
         // is placed ONCE in that side's real home sector instead of always
         // sector 0 (the old bug: every ship, auto-assigned or explicit-picked,
@@ -1310,6 +1333,8 @@ public sealed partial class Server : IDisposable
             sector = mission.Sectors[0];
             Console.WriteLine($"[spawn] ship {shipId}: mission has no sides — placed in sector 0 '{mission.Sectors[0].Name}', ship left with no side (a finding, not fabricated)");
         }
+
+        var hull = StarterHull(mission, sector, sideId);
 
         int column = _peerShips.Count % SpawnGridColumns;
         int row = _peerShips.Count / SpawnGridColumns;
