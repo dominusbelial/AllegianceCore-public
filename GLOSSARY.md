@@ -4443,6 +4443,15 @@ list in **reverse**.
   the eleven game filters and the filter dialog (native `gamescreen.cpp`). Key:
   `src/Allegiance.ClientCore.Game/ServerListing.cs`, `LobbyGameSort.cs`,
   `LobbyGameMetadata.cs` (`GameParams`/`NativeGameTypes`), `Game1.Session.cs`.
+- **Server browser line wrap (BR1)** — the sort-header bar, the bottom key
+  hints and the password/remember line wrap BETWEEN hints (never inside one)
+  when wider than a small window; the bottom band grows upwards and the GAME
+  DETAILS panel ends above its grown top. Pure decisions in
+  `src/Allegiance.ClientCore.Game/Connect/LobbyBandLayout.cs` (per-glyph
+  advance width; the 14 px DejaVu Sans Mono HUD face bakes 8.43 px/glyph),
+  wired in `Game1.Session.cs` (`DrawLobby`) with
+  `Connect/ConnectScreenLayout.cs` (`DetailsBandTop`/`DetailsPanel` grown-band
+  parameter); report: `BROWSER_LINES_BR1.md`.
 - **Lobby availability and enrollment retry (P1004)** — native running-game
   joiner default, server aggregate/per-mission capacity, advisory team-slot status
   and truthful HTTP/transport/empty/filter messages in
@@ -5660,7 +5669,7 @@ list in **reverse**.
 | Drop / reconnect | `src/Allegiance.Server/Server.ReconnectGrace.cs`, `src/Allegiance.Server/Server.Lifecycle.cs` (`ReleasePeerWithReason`), `src/Allegiance.ClientCore/Session/ConnectionSession.cs` |
 | Server boot | `src/Allegiance.Server/Program.cs`, `src/Allegiance.Server/ServerConfig.cs`, `src/Allegiance.Server/Server.Lifecycle.cs` |
 | HUD styles | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs`, `src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs` |
-| Server browser / filters | `src/Allegiance.ClientCore.Game/LobbyGameSort.cs`, `src/Allegiance.ClientCore.Game/LobbyGameMetadata.cs` |
+| Server browser / filters | `src/Allegiance.ClientCore.Game/LobbyGameSort.cs`, `src/Allegiance.ClientCore.Game/LobbyGameMetadata.cs`, `src/Allegiance.ClientCore.Game/Connect/LobbyBandLayout.cs` |
 | Options menu | `src/Allegiance.ClientCore.Game/OptionsMenuModel.cs` |
 | Chat pane filters | `src/Allegiance.ClientCore.Game/Rendering/ChatPaneModel.cs` |
 | Map generation | `src/Allegiance.Core/MapGen/MissionMapGenerator.cs`, `src/Allegiance.Core/MapGen/MapGenParams.cs` |

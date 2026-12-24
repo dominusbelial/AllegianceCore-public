@@ -213,18 +213,32 @@ public sealed class LobbyGameSort
     /// stack members marked with their direction (^ ascending, v reversed) —
     /// the port's keyboard stand-in for native's radio-checked header
     /// (RefreshButtonBarGames, gamescreen.cpp:846-856).</summary>
-    public string HeaderText()
+    public string HeaderText() => string.Join(" ", HeaderCells()) + "   " + HeaderSuffix;
+
+    /// <summary>BR1 — the header's trailing instruction, kept apart from the
+    /// cells so <see cref="LobbyBandLayout.WrapHeader"/> can break between
+    /// the cells and the suffix (never inside one) when the bar is wider than
+    /// a small window. <see cref="HeaderText"/> joins the parts exactly as
+    /// before, byte-for-byte.</summary>
+    public const string HeaderSuffix = LobbyBandLayout.HeaderSuffix;
+
+    /// <summary>BR1 — the header bar's cells (cursor bracketed, stack members
+    /// marked), in column order — the atomic hints the header wraps between.
+    /// </summary>
+    public IReadOnlyList<string> HeaderCells()
     {
-        var cells = Columns.Select((column, i) =>
+        var cells = new List<string>(Columns.Length);
+        for (int i = 0; i < Columns.Length; i++)
         {
+            int column = Columns[i];
             string label = ColumnLabel(column);
             string cell = i == CursorIndex ? $"[{label}]" : label;
             var crit = _stack.FirstOrDefault(s => s.Column == column);
             if (crit != default && _stack.Contains(crit))
                 cell += crit.Reversed ? " v" : " ^";
-            return cell;
-        });
-        return string.Join(" ", cells) + "   (LEFT/RIGHT choose, SPACE sort)";
+            cells.Add(cell);
+        }
+        return cells;
     }
 
     /// <summary>One-line description of the active stack (for the log).</summary>

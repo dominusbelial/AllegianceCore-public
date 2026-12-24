@@ -920,9 +920,11 @@ public sealed partial class Game1
         float h = vp.Height;
         bool connect = _connectStore is not null;
         bool polling = _lobbyUrl.Length > 0;
-        // P761 — the sort-header bar text (composed in DrawLobby; the pure
-        // stack state lives in LobbyGameSort).
-        string headerText = _lobbySort.HeaderText();
+        // BR1 — the small font is monospace: one advance per glyph, measured
+        // from the loaded face; it drives the pure wrap decisions in
+        // LobbyBandLayout (the real 14 px DejaVu Sans Mono bakes ≈8.43 px).
+        float charWidth = _hudSmall.MeasureString("00000000").X / 8f;
+        float lineSpacing = _hudSmall.LineSpacing;
 
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
@@ -1000,8 +1002,15 @@ public sealed partial class Game1
             // direction shown per column. Only while no popup owns the keys.
             if (polling)
             {
-                _spriteBatch.DrawString(_hudSmall, headerText, new Vector2(56f, 98f),
-                    new Color(0.55f, 0.85f, 0.82f));
+                // BR1 — break between cells/suffix, never inside one; the
+                // second line is only drawn while the filter/find line (y=122)
+                // is free, so the two can never overprint (with that line
+                // active the header drops its least important hints instead).
+                var headerLines = LobbyBandLayout.WrapHeader(_lobbySort.HeaderCells(), charWidth, w,
+                    allowSecondLine: !(_filterActive || _findPlayerActive));
+                for (int i = 0; i < headerLines.Count; i++)
+                    _spriteBatch.DrawString(_hudSmall, headerLines[i], new Vector2(56f, 98f + i * lineSpacing),
+                        new Color(0.55f, 0.85f, 0.82f));
             }
 
             // P761 — the find-player popup line (native's FindDialogPopup edit
@@ -1018,6 +1027,22 @@ public sealed partial class Game1
                     new Color(0.98f, 0.85f, 1.0f));
             }
 
+            // BR1 — the bottom band (key hints / password / requirement) is
+            // laid out by the pure LobbyBandLayout BEFORE the details panel is
+            // sized: the panel must end above the band's (possibly grown) top,
+            // and the same layout feeds the band's own draw at the bottom.
+            var lobbySelected = _visibleRows.Count == 0 ? null
+                : _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
+            bool lobbyRequires = lobbySelected?.PasswordRequired == true;
+            string lobbyPasswordLine = Rendering.JoinPasswordPrompt.EditLine(lobbyRequires,
+                KeyOf("LobbyPassword").Label + " game password", _lanJoinPassword.Length, _editingLanPassword)
+                + (_editingLanPassword ? "  (" + KeyOf("LobbyJoin").Label + (lobbyRequires ? " join)" : " done)") : "");
+            string lobbyKey = lobbySelected is null ? "" : JoinPasswordKey(_lobbyUrl, lobbySelected, lobbySelected.Address, lobbySelected.Port);
+            string lobbyRememberLine = Rendering.JoinPasswordPrompt.RememberLine(_rememberGamePassword,
+                lobbyKey.Length > 0 && SavedPasswords.Has(lobbyKey));
+            var band = LobbyBandLayout.Layout(w, h, charWidth, lineSpacing, connect, lobbyRequires, _filterActive,
+                lobbyPasswordLine, lobbyRememberLine);
+
             // P761 — the details popup (native OnButtonDetails' popup): the
             // selected game's genuine directory fields. P761b — sized and
             // positioned FIRST so the list can end short of it: the panel sits in
@@ -1026,16 +1051,23 @@ public sealed partial class Game1
             Rectangle detailsPanel = default;
             float rowRight = 50f + w * ConnectScreenLayout.RowWidthFactor;
             var detailsLayout = ConnectScreenLayout.DetailsPanelLayout.None;
+            IReadOnlyList<string> detailsLines = [];
             if (_detailsActive && _visibleRows.Count > 0)
             {
                 var sel = _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
-                var lines = DetailsLines(sel);
+                // BR1 — a long address takes a line of its own (then "..." if
+                // it is still wider than the panel), like the list's rows.
+                detailsLines = LobbyBandLayout.FitAddressLines(DetailsLines(sel), charWidth,
+                    MathF.Min(400f, w * 0.34f) - 28f);
                 // GD1 — sized against the bottom band (buttons / password /
                 // key hints): the panel ends above the footer at every window
                 // size, and when the lines do not fit it pages inside itself
-                // instead of running over the footer or off the window.
-                detailsLayout = ConnectScreenLayout.DetailsPanel(w, h, lines.Count,
-                    _hudSmall.LineSpacing, connect, sel.PasswordRequired, _detailsScroll);
+                // instead of running over the footer or off the window. BR1 —
+                // grownBandTop: when the band wrapped to two lines it grew
+                // upwards, and the panel ends above the grown top too.
+                detailsLayout = ConnectScreenLayout.DetailsPanel(w, h, detailsLines.Count,
+                    _hudSmall.LineSpacing, connect, sel.PasswordRequired, _detailsScroll,
+                    grownBandTop: band.Top);
                 (_detailsScroll, _detailsPage) = (detailsLayout.FirstLine, Math.Max(1, detailsLayout.VisibleLines));
                 float bw = detailsLayout.Rect.W;
                 float bx = detailsLayout.Rect.X;
@@ -1071,8 +1103,7 @@ public sealed partial class Game1
             // Hidden while the modal filter dialog is open: the two overlapped.
             if (detailsPanel != default && !_filterDialog.Active)
             {
-                var sel = _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
-                var lines = DetailsLines(sel);
+                var lines = detailsLines;
                 _spriteBatch.Draw(_whitePixel, detailsPanel, new Color(0.014f, 0.020f, 0.029f, 0.96f));
                 _spriteBatch.Draw(_whitePixel, new Rectangle(detailsPanel.X, detailsPanel.Y, detailsPanel.Width, 2),
                     new Color(0.42f, 0.72f, 0.95f));
@@ -1132,12 +1163,13 @@ public sealed partial class Game1
 
             // P970 — the counted edit line, the selected game's advertised
             // requirement and the opt-in checkbox share this bottom band.
-            var lobbySelected = _visibleRows.Count == 0 ? null
-                : _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
-            bool lobbyRequires = lobbySelected?.PasswordRequired == true;
+            // BR1 — the band's geometry comes from LobbyBandLayout (laid out
+            // above): lines wrap between hints when wider than the window and
+            // the band grows upwards; every line keeps its pre-BR1 anchor when
+            // it fits, so 1920x1080 is unchanged.
             if (lobbyRequires)
                 _spriteBatch.DrawString(_hudSmall, Rendering.JoinPasswordPrompt.RequirementLine(true),
-                    new Vector2(40, h - 96), new Color(1f, 0.62f, 0.35f));
+                    new Vector2(40, band.RequirementY), new Color(1f, 0.62f, 0.35f));
             // MA-042 — said before joining, in the words the server would use.
             if (_termsStatus.Problem(lobbySelected?.Terms) is { } lacking)
             {
@@ -1149,27 +1181,29 @@ public sealed partial class Game1
                 for (int i = 0; i < sentence.Count; i++)
                     _spriteBatch.DrawString(_hudSmall, sentence[i], new Vector2(40, top + i * _hudSmall.LineSpacing), new Color(1f, 0.62f, 0.35f));
             }
-            string lobbyPasswordLine = Rendering.JoinPasswordPrompt.EditLine(lobbyRequires,
-                KeyOf("LobbyPassword").Label + " game password", _lanJoinPassword.Length, _editingLanPassword)
-                + (_editingLanPassword ? "  (" + KeyOf("LobbyJoin").Label + (lobbyRequires ? " join)" : " done)") : "");
-            _spriteBatch.DrawString(_hudSmall, lobbyPasswordLine, new Vector2(40, h - 66), dimCol);
-            string lobbyKey = lobbySelected is null ? "" : JoinPasswordKey(_lobbyUrl, lobbySelected, lobbySelected.Address, lobbySelected.Port);
-            _spriteBatch.DrawString(_hudSmall,
-                Rendering.JoinPasswordPrompt.RememberLine(_rememberGamePassword, lobbyKey.Length > 0 && SavedPasswords.Has(lobbyKey)),
-                new Vector2(40 + _hudSmall.MeasureString(lobbyPasswordLine).X + 40f, h - 66), dimCol);
-            string footer = connect
-                ? "TAP a row or BUTTON   A/CONNECT join   Y ADD   X EDIT   B back"
-                : (_filterActive
-                    ? "TYPE to filter   BACKSPACE delete   UP/DOWN select   ENTER join   ESC clear"
-                    // P761b — kept inside the viewport: the old wording ran off
-                    // both edges at 1280 wide.
-                    : "UP/DOWN   ENTER join   F find   L filters   P player   I details   C reset   ARROWS+SPACE sort   R refresh   ESC");
-            var fsz = _hudSmall.MeasureString(footer);
-            // P500 — on the connect screen the footer anchors above the bottom
-            // safe-area inset (Android clips the bottom ~6%); the desktop path
-            // keeps its original position exactly.
-            float footerY = connect ? h - ConnectScreenLayout.SafeBottom(h) + 6f : h - 40f;
-            _spriteBatch.DrawString(_hudSmall, footer, new Vector2((w - fsz.X) / 2f, footerY), dimCol);
+            // BR1 — password edit + remember: one line while they fit (the
+            // remember segment 40 px after the edit segment, as before); the
+            // remember segment takes the line above when they do not fit.
+            _spriteBatch.DrawString(_hudSmall, band.PasswordEdit,
+                new Vector2(LobbyBandLayout.PasswordLeft, band.PasswordBottomY), dimCol);
+            if (band.RememberWrapped)
+                _spriteBatch.DrawString(_hudSmall, band.PasswordRemember,
+                    new Vector2(LobbyBandLayout.PasswordLeft, band.RememberLineY), dimCol);
+            else
+                _spriteBatch.DrawString(_hudSmall, band.PasswordRemember,
+                    new Vector2(LobbyBandLayout.PasswordLeft
+                        + _hudSmall.MeasureString(band.PasswordEdit).X + LobbyBandLayout.PasswordSegmentGap,
+                        band.PasswordBottomY), dimCol);
+            // BR1 — the key hints: wrapped between hints, never inside one;
+            // the bottom line keeps its pre-BR1 anchor (P500: on the connect
+            // screen above the bottom safe-area inset, the desktop path
+            // unchanged), extra lines grow upwards from it.
+            for (int i = 0; i < band.FooterLines.Count; i++)
+            {
+                string footer = band.FooterLines[i];
+                var fsz = _hudSmall.MeasureString(footer);
+                _spriteBatch.DrawString(_hudSmall, footer, new Vector2((w - fsz.X) / 2f, band.FooterLineY(i)), dimCol);
+            }
         }
         finally
         {

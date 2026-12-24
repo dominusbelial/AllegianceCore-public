@@ -67,8 +67,14 @@ public static class ConnectScreenLayout
     /// part of the band: it is routed to the LEFT of the details panel
     /// (Game1.Session.cs DrawLobby, "right = ... detailsPanel.X - 10"), so it
     /// can never overlap the panel horizontally.
+    /// <para>BR1 — when the bottom band wrapped (the key hints or the password
+    /// line took a second line), the band grew upwards and
+    /// <see cref="LobbyBandLayout.Layout"/> measured its new top; pass it as
+    /// <paramref name="grownBandTop"/> and the panel ends above the grown top
+    /// too. Null (the default) keeps the pre-BR1 geometry exactly.</para>
     /// </summary>
-    public static float DetailsBandTop(float viewportHeight, bool connect, bool passwordRequired)
+    public static float DetailsBandTop(float viewportHeight, bool connect, bool passwordRequired,
+        float? grownBandTop = null)
     {
         float top = viewportHeight - 66f;                                     // the password/edit line
         if (passwordRequired) top = Math.Min(top, viewportHeight - 96f);      // the requirement line
@@ -81,6 +87,7 @@ public static class ConnectScreenLayout
         {
             top = Math.Min(top, viewportHeight - 40f);                        // the key-hints footer
         }
+        if (grownBandTop is { } grown) top = Math.Min(top, grown);            // BR1 — the wrapped band
         return top;
     }
 
@@ -93,11 +100,12 @@ public static class ConnectScreenLayout
     /// running over the footer or off the window. No line is dropped silently.
     /// </summary>
     public static DetailsPanelLayout DetailsPanel(float viewportWidth, float viewportHeight,
-        int lineCount, float lineSpacing, bool connect, bool passwordRequired, int scroll)
+        int lineCount, float lineSpacing, bool connect, bool passwordRequired, int scroll,
+        float? grownBandTop = null)
     {
         float bw = MathF.Min(400f, viewportWidth * 0.34f);
         float bx = viewportWidth - bw - 40f;
-        float bandTop = DetailsBandTop(viewportHeight, connect, passwordRequired);
+        float bandTop = DetailsBandTop(viewportHeight, connect, passwordRequired, grownBandTop);
         // The body geometry the draw path uses: a 30px title band above the
         // first line (drawn at +8) and a 12px pad below the last line.
         int capacity = Math.Max(0, (int)((bandTop - ListTop - 42f) / lineSpacing));
