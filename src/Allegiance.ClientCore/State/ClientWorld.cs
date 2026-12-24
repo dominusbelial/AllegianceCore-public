@@ -1303,6 +1303,13 @@ public sealed partial class ClientWorld
     public Func<short, short, (Flight.ShipDeadReckoner.HullStats Stats, float AfterburnerMaxThrust)?>?
         RemoteShipHullResolver { get; set; }
 
+    /// <summary>TR4B — a tap for an offline consumer (the battle exporter, <c>Replay/BattleExport.cs</c>): every
+    /// message this world has just applied, in arrival order, with <see cref="NowSeconds"/> at that moment. The
+    /// graphical client and every bot leave it null, so the receive path pays one null test and nothing else. It sees
+    /// the message <b>after</b> the world's own reducer, so a consumer can read what that reducer resolved (an
+    /// explosion's claimed ship, a missile's entry) rather than repeat the rules.</summary>
+    public Action<IFedMessage>? Applied { get; set; }
+
     /// <summary>
     /// P633 — whether to maintain a per-remote-ship <see cref="Flight.ShipDeadReckoner"/>
     /// (seeded on every pose arrival) for smooth render interpolation. DEFAULT
@@ -3020,6 +3027,7 @@ public sealed partial class ClientWorld
                 Apply(asteroidMined);
                 break;
         }
+        Applied?.Invoke(msg);   // TR4B — the offline exporter's tap; null everywhere else
     }
 
     internal void ApplyLocalTrainingLaunch(short sectorId, ServerShipUpdate update)

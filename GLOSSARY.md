@@ -5111,6 +5111,19 @@ list in **reverse**.
   playback, with its own update like the local spectator) and `MatchRecordingScreens.cs` (words, layout, controls).
   `WireRecording`/`BattleReplay` stay the benchmark's own format. Native has no recorder. Real-window proof and cost
   measurement: `tools/ma039-recording-proof`. Report: `RECORD_AND_REWATCH_MA039.md`.
+- **Battle export (TR4A + TR4B)** — a recorded match written as plain data for a trailer and for the music's events:
+  `tools/battle-export` plays the file into an offline `ConnectionSession` like the rewatch and writes `battle.json`
+  (sectors, stations, rocks, alephs, sides), `ships.ndjson.gz` (one line per ship and life, a pose at a fixed rate),
+  `shots.ndjson.gz` (one line per round: muzzle, velocity, life, and how it ended), `missiles.ndjson.gz` (one entry per
+  missile with samples, its launcher, target and how it ended), `explosions.ndjson.gz` (one line per blast, its preset
+  category, size and what blew up) and `events.json` (the battle's events sorted, with a shot burst, a loudness and a
+  per-second count). The pose is `ClientWorld.TryGetRenderPose` — the dead-reckoner's forward replay of the flight
+  model, the render seam — never the last message, and a ship the player could not see stays a gap. TR4B reads the
+  messages the world applies through the optional `ClientWorld.Applied` tap, so an explosion's claimed ship and a
+  missile's end are the client's own, not a second rule. The writer is
+  `src/Allegiance.ClientCore/Replay/BattleExport.cs`; format, units and axes: `docs/BATTLE_EXPORT.md`. Part 3 (the
+  Blender import) reads these; the format stays `version: 1`. A recording or an export of one is never committed.
+  Tests: `tests/Allegiance.ClientCore.Tests/TR4ABattleExportTests.cs`, `TR4BBattleExportTests.cs`.
 - **Recording layout number (MA-039b)** — recordings of other game versions play. Each recorded message has a layout
   number in `src/Allegiance.ClientCore/Replay/MatchRecordingLayout.cs` (1 unless listed); a file keeps the numbers of the
   messages it holds, and a different number refuses the file. `tests/Allegiance.ClientCore.Tests/MA039BRecordedLayoutTests.cs`
