@@ -543,11 +543,13 @@ public sealed partial class Game1
         // filter active it behaves exactly as before (every row visible).
         bool up = ActionDown(ks, "LobbyUp");        if (up && !_upWasDown && _visibleRows.Count > 0)
             _selectedIndex = (_selectedIndex - 1 + _visibleRows.Count) % _visibleRows.Count;
+        if (up && !_upWasDown) _detailsScroll = 0;   // GD1 — a new game starts the panel at its top
         _upWasDown = up;
 
         bool down = ActionDown(ks, "LobbyDown");
         if (down && !_downWasDown && _visibleRows.Count > 0)
             _selectedIndex = (_selectedIndex + 1) % _visibleRows.Count;
+        if (down && !_downWasDown) _detailsScroll = 0;   // GD1
         _downWasDown = down;
 
         // P970 — the browser's password field follows the selection (a game that
@@ -642,9 +644,25 @@ public sealed partial class Game1
         if (iKey && !_detailsIWasDown && !_findPlayerActive && _visibleRows.Count > 0)
         {
             _detailsActive = !_detailsActive;
-            if (_detailsActive) Console.WriteLine("[monogame] details popup OPEN");
+            if (_detailsActive) { _detailsScroll = 0; Console.WriteLine("[monogame] details popup OPEN"); }
         }
         _detailsIWasDown = iKey;
+
+        // GD1 — the details popup pages with PageUp/PageDown when its lines do
+        // not fit above the footer (ConnectScreenLayout.DetailsPanel). Both
+        // keys are free in this context: the catalogue binds them only to CHAT,
+        // COMMANDED SHIP, CAMERA, LOCAL SKIRMISH, FREE-CAM and SYSTEM
+        // (InputActionCatalog.cs), never to the LOBBY group, and no raw-key
+        // handler in the Lobby state reads them (grep-verified).
+        if (_detailsActive)
+        {
+            bool pgUp = ks.IsKeyDown(XnaKeys.PageUp);
+            if (pgUp && !_detailsPgUpWasDown) _detailsScroll = Math.Max(0, _detailsScroll - _detailsPage);
+            _detailsPgUpWasDown = pgUp;
+            bool pgDn = ks.IsKeyDown(XnaKeys.PageDown);
+            if (pgDn && !_detailsPgDnWasDown) _detailsScroll += _detailsPage;   // the layout keeps it at the last page
+            _detailsPgDnWasDown = pgDn;
+        }
 
         // Manual retry: R forces an immediate refetch (helps an unreachable lobby).
         bool rRetry = ActionDown(ks, "LobbyRefresh");
@@ -997,14 +1015,21 @@ public sealed partial class Game1
             // so it can never cover the selected row. Drawn after the rows.
             Rectangle detailsPanel = default;
             float rowRight = 50f + w * ConnectScreenLayout.RowWidthFactor;
+            var detailsLayout = ConnectScreenLayout.DetailsPanelLayout.None;
             if (_detailsActive && _visibleRows.Count > 0)
             {
                 var sel = _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
                 var lines = DetailsLines(sel);
-                float bh = 30f + lines.Count * _hudSmall.LineSpacing + 12f;
-                float bw = MathF.Min(400f, w * 0.34f);
-                float bx = w - bw - 40f;
-                detailsPanel = new Rectangle((int)bx, (int)ConnectScreenLayout.ListTop, (int)bw, (int)bh);
+                // GD1 — sized against the bottom band (buttons / password /
+                // key hints): the panel ends above the footer at every window
+                // size, and when the lines do not fit it pages inside itself
+                // instead of running over the footer or off the window.
+                detailsLayout = ConnectScreenLayout.DetailsPanel(w, h, lines.Count,
+                    _hudSmall.LineSpacing, connect, sel.PasswordRequired, _detailsScroll);
+                (_detailsScroll, _detailsPage) = (detailsLayout.FirstLine, Math.Max(1, detailsLayout.VisibleLines));
+                float bw = detailsLayout.Rect.W;
+                float bx = detailsLayout.Rect.X;
+                detailsPanel = new Rectangle((int)bx, (int)ConnectScreenLayout.ListTop, (int)bw, (int)detailsLayout.Rect.H);
                 rowRight = MathF.Min(rowRight, bx - 12f);
             }
 
@@ -1043,9 +1068,21 @@ public sealed partial class Game1
                     new Color(0.42f, 0.72f, 0.95f));
                 _spriteBatch.DrawString(_hudSmall, "GAME DETAILS  (I close)",
                     new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 8f), titleCol);
-                for (int li = 0; li < lines.Count; li++)
-                    _spriteBatch.DrawString(_hudSmall, lines[li],
+                for (int li = 0; li < detailsLayout.VisibleLines; li++)
+                    _spriteBatch.DrawString(_hudSmall, lines[detailsLayout.FirstLine + li],
                         new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + li * _hudSmall.LineSpacing), textCol);
+                // GD1 — proof there is more: the window position and the page
+                // keys, on the panel's reserved last body line.
+                if (detailsLayout.MoreAbove || detailsLayout.MoreBelow)
+                {
+                    string more = (detailsLayout.MoreAbove ? "^ " : "")
+                        + $"{detailsLayout.FirstLine + 1}-{detailsLayout.FirstLine + detailsLayout.VisibleLines} of {lines.Count}"
+                        + (detailsLayout.MoreBelow ? " v" : "")
+                        + " PGUP/PGDN";
+                    _spriteBatch.DrawString(_hudSmall, more,
+                        new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + detailsLayout.VisibleLines * _hudSmall.LineSpacing),
+                        new Color(0.55f, 0.85f, 0.82f));
+                }
             }
 
             // P806 — the FILTER DIALOG (native FilterDialogPopup): the eleven

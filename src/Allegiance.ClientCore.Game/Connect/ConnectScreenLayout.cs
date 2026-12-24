@@ -57,6 +57,83 @@ public static class ConnectScreenLayout
         => new(RowX, ListTop + visibleIndex * RowH, viewportWidth * RowWidthFactor, RowH);
 
     /// <summary>
+    /// GD1 — the top of the connect screen's bottom band: the highest y any
+    /// footer element is painted at — the action-button row and the key-hints
+    /// footer on the connect screen, the password edit line, and the password
+    /// requirement line when the selected game asks for one. The GAME DETAILS
+    /// popup must end above this line so it never covers the footer (the
+    /// 800x480 bug: the panel's lower lines ran over the password line and the
+    /// key hints and fell off the window). The MA-042 terms sentence is NOT
+    /// part of the band: it is routed to the LEFT of the details panel
+    /// (Game1.Session.cs DrawLobby, "right = ... detailsPanel.X - 10"), so it
+    /// can never overlap the panel horizontally.
+    /// </summary>
+    public static float DetailsBandTop(float viewportHeight, bool connect, bool passwordRequired)
+    {
+        float top = viewportHeight - 66f;                                     // the password/edit line
+        if (passwordRequired) top = Math.Min(top, viewportHeight - 96f);      // the requirement line
+        if (connect)
+        {
+            top = Math.Min(top, viewportHeight - SafeBottom(viewportHeight) - 40f);  // the button row
+            top = Math.Min(top, viewportHeight - SafeBottom(viewportHeight) + 6f);   // the footer text
+        }
+        else
+        {
+            top = Math.Min(top, viewportHeight - 40f);                        // the key-hints footer
+        }
+        return top;
+    }
+
+    /// <summary>GD1 — the details popup's rectangle plus the window of lines
+    /// it shows. The panel keeps its pre-GD1 size and position while every
+    /// line fits above <see cref="DetailsBandTop"/> (at 1920x1080 that is
+    /// always the case, so the picture is unchanged); when the lines do not
+    /// fit, the last body line becomes the "there is more" indicator and the
+    /// body pages with <paramref name="scroll"/> (PageUp/PageDown) instead of
+    /// running over the footer or off the window. No line is dropped silently.
+    /// </summary>
+    public static DetailsPanelLayout DetailsPanel(float viewportWidth, float viewportHeight,
+        int lineCount, float lineSpacing, bool connect, bool passwordRequired, int scroll)
+    {
+        float bw = MathF.Min(400f, viewportWidth * 0.34f);
+        float bx = viewportWidth - bw - 40f;
+        float bandTop = DetailsBandTop(viewportHeight, connect, passwordRequired);
+        // The body geometry the draw path uses: a 30px title band above the
+        // first line (drawn at +8) and a 12px pad below the last line.
+        int capacity = Math.Max(0, (int)((bandTop - ListTop - 42f) / lineSpacing));
+        int first = 0;
+        int visible = lineCount;
+        bool moreAbove = false, moreBelow = false;
+        if (lineCount > capacity)
+        {
+            // Page inside the panel: reserve the last body line for the
+            // indicator, but always show at least one content line.
+            visible = Math.Max(1, capacity - 1);
+            int maxScroll = Math.Max(0, lineCount - visible);
+            first = Math.Clamp(scroll, 0, maxScroll);
+            moreAbove = first > 0;
+            moreBelow = first < maxScroll;
+        }
+        int painted = visible + (moreAbove || moreBelow ? 1 : 0);
+        float bh = 30f + painted * lineSpacing + 12f;
+        return new DetailsPanelLayout(new FRect(bx, ListTop, bw, bh), first, visible, lineCount, moreAbove, moreBelow);
+    }
+
+    /// <summary>GD1 — the details popup layout: the panel rectangle (from
+    /// <see cref="ListTop"/>), the first line shown, how many content lines
+    /// fit, the total, and whether more lines exist above/below the window.</summary>
+    public readonly record struct DetailsPanelLayout(
+        FRect Rect, int FirstLine, int VisibleLines, int TotalLines, bool MoreAbove, bool MoreBelow)
+    {
+        /// <summary>The empty layout (no popup open).</summary>
+        public static readonly DetailsPanelLayout None = default;
+
+        /// <summary>The number of body lines painted: the content window plus
+        /// the "there is more" indicator when the panel pages.</summary>
+        public int PaintedLines => VisibleLines + (MoreAbove || MoreBelow ? 1 : 0);
+    }
+
+    /// <summary>
     /// Compute the bottom action-button row, centred horizontally, each button
     /// sized from its label length (a font-independent approximation so the
     /// geometry is stable and testable). Anchored above the bottom safe-area

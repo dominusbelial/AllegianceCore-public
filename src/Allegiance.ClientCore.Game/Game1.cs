@@ -1516,6 +1516,12 @@ public sealed partial class Game1 : Game
     private bool _findPlayerBusy;             // main-thread: a query is in flight
     private bool _detailsActive;                       // the details popup
     private bool _detailsIWasDown;
+    // GD1 — the details popup pages with PageUp/PageDown when its lines do not
+    // fit above the footer: the first visible line and the two key latches.
+    private int _detailsScroll;
+    private int _detailsPage = 1;                      // lines one key press moves: what the panel shows
+    private bool _detailsPgUpWasDown;
+    private bool _detailsPgDnWasDown;
     // P806 — the filter dialog (native FilterDialogPopup): the pure draft lives in
     // LobbyFilterDialog, the latches here are UI state only.
     private readonly LobbyFilterDialog _filterDialog = new();

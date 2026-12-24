@@ -115,6 +115,7 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         }
         Show("browser", () => Browser(details: false));
         Show("details", () => Browser(details: true));
+        Show("details_end", () => Set("_detailsScroll", 999));   // GD1: the last page, where the panel has more than one
         Show("findserver", FindServer);
         Show("joinlink", JoinLinkPage);
         if (pack is not null) Show("skirmish_pack", () => Skirmish(pack));
@@ -131,7 +132,7 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         }
         Show("refused_unknown", () => Join(zombies, _ => new()));
         Show("refused_older", () => Join(zombies, _ => new() { Rulesets = [new("zombie", 0)] }));
-        Show("refused_newer", () => Join(zombies, _ => new() { Rulesets = [new("zombie", 2)] }));
+        Show("refused_newer", () => Join(zombies, _ => new() { Rulesets = [new("zombie", 99)] }));
         Show("lost", () =>
         {
             var session = Get<ConnectionSession>("_session");
