@@ -5,6 +5,9 @@ namespace Allegiance.SinglePlayer;
 public enum SkirmishSize { Small, Medium, Large, Epic, Grand, Duo, Squad }
 public enum SkirmishCommander { AI, You }
 public enum SkirmishDifficulty { Easy, Normal, Hard }
+/// <summary>SS2 — how a match begins for the player: outside in the race's own scout, docked in the hangar, or in
+/// the observer. The order is the menu row's.</summary>
+public enum SkirmishStart { Scout, Hangar, Watch }
 
 /// <summary>SP-6 — single-player economy pace. Determines showcase income/research/finale
 /// pacing for the embedded skirmish host (all local; offline).</summary>
@@ -111,8 +114,35 @@ public sealed record SkirmishOptions
     /// choice yet, <see cref="RulesetEnvVar"/> sets it for a local skirmish.</summary>
     public string? Ruleset { get; init; }
     public const string RulesetEnvVar = "ALLEGIANCE_SKIRMISH_RULESET";
-    private bool? _startAsSpectator;
-    public bool StartAsSpectator { get => _startAsSpectator ?? Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand; init => _startAsSpectator = value; }
+    private SkirmishStart? _start;
+    /// <summary>SS2 — how the match begins. Code that asks for nothing keeps what it always had: the big sizes are
+    /// watched, the others begin in the hangar. The player's own menu always asks (<see cref="SkirmishScreenModel"/>).</summary>
+    public SkirmishStart Start
+    {
+        get => _start ?? (Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand ? SkirmishStart.Watch : SkirmishStart.Hangar);
+        init => _start = value;
+    }
+    /// <summary>The older yes/no form of <see cref="Start"/>, for benchmarks, tools and hosting.</summary>
+    public bool StartAsSpectator { get => Start == SkirmishStart.Watch; init => _start = value ? SkirmishStart.Watch : SkirmishStart.Hangar; }
+
+    /// <summary>SS2 — the side the player sits on. It decides base, colour and place; the races follow it, so the player
+    /// flies <see cref="PlayerCiv"/> on either one. 0 unless <see cref="OnDrawnSide"/> drew it.</summary>
+    public short PlayerSide { get; init; }
+    /// <summary>SS2 — the number <see cref="PlayerSide"/> was drawn from; null when nothing was drawn.</summary>
+    public int? SideSeed { get; init; }
+    /// <summary>SS2 — test hook: <c>0</c> or <c>1</c> fixes the side a skirmish of the player's own would draw.</summary>
+    public const string SideEnvVar = "ALLEGIANCE_SKIRMISH_SIDE";
+    /// <summary>SS2 — the side a seed gives. The same seed always gives the same side.</summary>
+    public static short SideFor(int seed) => (short)new Random(seed).Next(2);
+    /// <summary>SS2 — these options with a side drawn for this match. Watching has no side of its own, and a challenge or
+    /// a hosted game keeps its fixed one.</summary>
+    public SkirmishOptions OnDrawnSide(int? seed = null)
+    {
+        if (StartAsSpectator || HostLan || HostInternet || Challenge is not null) return this;
+        int drawn = seed ?? Random.Shared.Next();
+        short side = Environment.GetEnvironmentVariable(SideEnvVar) switch { "0" => 0, "1" => 1, _ => SideFor(drawn) };
+        return this with { PlayerSide = side, SideSeed = drawn };
+    }
     /// <summary>
     /// P889 — the skirmish sizing candidate a calibration run is testing
     /// (null fields keep the resolver's choice). Explicit values reach the
@@ -232,6 +262,8 @@ public sealed record SkirmishOptions
         if (TechMode is not ("research" or "unlocked")) throw new ArgumentException("Invalid tech mode");
         if (!Enum.IsDefined(Commander)) throw new ArgumentException("Invalid commander");
         _ = Knobs;
+        if (PlayerSide is not (0 or 1) || PlayerSide != 0 && (HostLan || Challenge is not null))
+            throw new ArgumentException("The player's side must be 0 or 1, and 0 in a hosted game or a challenge.");
         if (SideSizes is not null && (SideSizes.Length != 2 || SideSizes.Any(n => n < 1 || n > TeamSize)))
             throw new ArgumentException($"Side sizes must be two numbers from 1 to {TeamSize}.");
         if (HostLan && (Challenge is not null || StartSeed is not null || MapGen is not null || SideSizes is not null || StartingMoney != 1))
@@ -302,8 +334,8 @@ public sealed record SkirmishOptions
             {
                 SkirmishPreset = !HostLan,
                 Ruleset = HostLan ? null : Ruleset ?? (Environment.GetEnvironmentVariable(RulesetEnvVar) is { Length: > 0 } named ? named : null),
-                Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, MapGen = MapGen, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
-                SideNames = [playerRace, enemyRace],
+                Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, MapGen = MapGen, Teams = 2, CivIds = PlayerSide == 0 ? [PlayerCiv, EnemyCiv] : [EnemyCiv, PlayerCiv],
+                SideNames = PlayerSide == 0 ? [playerRace, enemyRace] : [enemyRace, playerRace],
                 // Worker probes and the research commander may occupy additional seats.
                 MaxPlayersPerTeam = TeamSize + (HostLan ? 6 : 10), MaxTeamImbalance = HostLan ? 1 : 0x7fff,
                 ResearchPlans = new() { [0] = "auto", [1] = "auto" },
@@ -405,8 +437,6 @@ public sealed record SkirmishPrefs(
     int PlayerCiv = 25,
     int EnemyCiv = 3,
     string TechMode = "research",
-    bool StartAsSpectator = false,
-    bool SpectatorDefault = false,
     bool BotGunners = true,
     short Lives = Allegiance.Core.Wire.MissionDef.UnlimitedLives,
     Allegiance.Core.Model.MissionGoals? Goals = null,
@@ -414,11 +444,14 @@ public sealed record SkirmishPrefs(
     bool AllowAlliedViz = false,
     // P1160b — the expansion core's file name. Left out of the file for the stock core.
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    string? Core = null)
+    string? Core = null,
+    // SS2 — a new name on purpose. Older files say "StartAsSpectator", which was true by itself for the big sizes and
+    // cannot be told from a choice, and "SpectatorDefault", a benchmark's advice. Both are ignored: no Start means flying.
+    SkirmishStart Start = SkirmishStart.Scout)
 {
     public static SkirmishPrefs From(SkirmishOptions o) => new(o.Size, o.Difficulty, o.Commander, o.Speed,
-        o.PlayerCiv, o.EnemyCiv, o.TechMode, o.StartAsSpectator, o.SpectatorDefault, o.BotGunners, o.Lives, o.Goals with { },
-        o.AllowFriendlyFire, o.AllowAlliedViz, o.Core.IsStock ? null : o.Core.FileName);
+        o.PlayerCiv, o.EnemyCiv, o.TechMode, o.BotGunners, o.Lives, o.Goals with { },
+        o.AllowFriendlyFire, o.AllowAlliedViz, o.Core.IsStock ? null : o.Core.FileName, o.Start);
 
     /// <summary>The remembered choices as options. A remembered expansion core that is not in
     /// <paramref name="installed"/> any more falls back to the stock core and stock races.</summary>
@@ -426,7 +459,7 @@ public sealed record SkirmishPrefs(
     {
         Size = Size, Difficulty = Difficulty, Commander = Commander, Speed = Speed,
         PlayerCiv = PlayerCiv, EnemyCiv = EnemyCiv, TechMode = TechMode,
-        StartAsSpectator = StartAsSpectator, SpectatorDefault = SpectatorDefault, BotGunners = BotGunners, Lives = Lives, Goals = Goals is { } goals ? goals with { } : new(),
+        Start = Enum.IsDefined(Start) ? Start : SkirmishStart.Scout, BotGunners = BotGunners, Lives = Lives, Goals = Goals is { } goals ? goals with { } : new(),
         AllowFriendlyFire = AllowFriendlyFire, AllowAlliedViz = AllowAlliedViz
     }.On((Core is null ? null : installed?.FirstOrDefault(c => c.FileName == Core)) ?? SkirmishCore.Stock);
 }

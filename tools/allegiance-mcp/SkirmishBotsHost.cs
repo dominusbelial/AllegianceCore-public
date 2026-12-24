@@ -103,7 +103,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         var host = new SkirmishBotsHost(supervisor, observer, focus, environment);
         try
         {
-            await host.SpawnAsync(counts, options.PaceHome, options.EarlyStrikeDeadline, ct, options.StartSeed);
+            await host.SpawnAsync(counts, options.PaceHome, options.EarlyStrikeDeadline, ct, options.StartSeed, options.PlayerSide);
             host.StartHealth(AnswerPatience, AnswerLimit, TimeSpan.FromSeconds(2));
             return host;
         }
@@ -147,7 +147,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         return args;
     }
 
-    private async Task SpawnAsync(int[] counts, bool paceHome, double? earlyStrikeDeadline, CancellationToken ct, int? startSeed = null)
+    private async Task SpawnAsync(int[] counts, bool paceHome, double? earlyStrikeDeadline, CancellationToken ct, int? startSeed = null, short? playerSide = null)
     {
         var args = SpawnArguments(counts, paceHome, earlyStrikeDeadline, startSeed);
         var result = WorkerReply.FromTool(await _supervisor.HandleAsync("spawn_scenario", args, ct));
@@ -158,7 +158,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         if (result.IsError) throw new IOException(result.Data.ToString());
         // Partial spawns must be visible as startup failures too.
         if (incomplete) throw new IOException("Skirmish fleet incomplete: " + result.Data);
-        _playerSide = counts[0] == counts[1] ? null : (short)0;
+        _playerSide = playerSide ?? (counts[0] == counts[1] ? null : (short)0);
         await _observer.ReadyAsync(ProcessIds, result.Data, ct);
     }
 
@@ -245,6 +245,8 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             string hull = _vacantHulls.GetValueOrDefault(old) ?? inventory.Where(b => b.GetProperty("side").GetInt16() == old).OrderBy(b => string.Equals(b.GetProperty("role").GetString(), "fighter", StringComparison.OrdinalIgnoreCase) ? 0 : 1).First().GetProperty("hull").GetString()!;
             await Call("spawn_bot", new JsonObject { ["hull"] = hull, ["side"] = old, ["behavior"] = "combat" }, ct);
             _playerSide = null;
+            // SS2 — command goes with the seat: a side its human left is run by its own commander again.
+            await _supervisor.SetHumanSideAsync(null, ct);
         }
         if (side is { } next)
         {
@@ -254,6 +256,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             var removed = await Call("despawn_bot", new JsonObject { ["name"] = bot.GetProperty("name").GetString() }, ct);
             if (removed.Data.GetProperty("stopped").GetInt32() != 1) throw new IOException("Pilot bot slot was not released");
             _playerSide = next;
+            await _supervisor.SetHumanSideAsync(next, ct);
         }
     }
 

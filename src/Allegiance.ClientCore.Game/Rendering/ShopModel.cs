@@ -970,6 +970,15 @@ public sealed class ShopModel
     /// offered a fresh ship, never relaunched as the pod.</summary>
     public bool RestoreDefaultLoadout() => RestoreDefaultLoadout(MyMoney ?? long.MaxValue);
 
+    /// <summary>SS2 — one offered hull with its native default loadout (BuyDefaultLoadout, clintlib/clintlib.h:2110-2160),
+    /// without touching the pilot's saved custom loadouts. False when it is not offered or its price is out of reach.</summary>
+    public bool SelectDefaultLoadout(short hullId)
+    {
+        if (!TryHullRecord(hullId, out var hull) || !InHullCatalog(hullId) || hull.Price > (MyMoney ?? long.MaxValue)) return false;
+        SelectRestoredHull(hullId, savedParts: null, upgradedFrom: true);
+        return true;
+    }
+
     private bool RestoreDefaultLoadout(long budget)
     {
         foreach (var hull in BuyableHulls)

@@ -24,9 +24,9 @@ public sealed class SP5SpectatorTests
             Assert.True(options.CreateConfig().Transport!.MaxConnectionsPerIp >= options.TeamSize * 2 + 20);
         }
         var menu = new SkirmishScreenModel();
-        menu.Move(7); menu.Change(1);   // row 7 since SP-6 added Game speed at row 6
+        menu.Move(7); menu.Change(-1);   // row 7 since SP-6 added Game speed at row 6; SS2 made it "Start"
         Assert.True(menu.Options.StartAsSpectator);
-        Assert.Contains("Start as spectator: Yes", menu.Rows);
+        Assert.Contains("Start: Watching", menu.Rows);
     }
 
     private static SkirmishObservation Frame(double seconds, params (short Id, short Sector, float Health)[] ships)

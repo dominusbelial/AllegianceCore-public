@@ -77,7 +77,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         _server = new() { AllowSinglePlayerPause = !Options.HostLan, RequireLanListeners = Options.HostLan, RequireUdpIntroductions = Options.HostInternet,
             // MA-037 — null keeps the server's own random numbers.
             SimulationRandom = Options.StartSeed is { } seed ? new Random(seed) : null };
-        PlayerSide = Options.StartAsSpectator ? null : (short)0;
+        PlayerSide = Options.StartAsSpectator ? null : Options.PlayerSide;
         // P889 — size the bot driver from the same shared-machine budget the
         // server resolver uses (client + bot reserve), not a flat "cores - 2".
         Budget = SkirmishBudget.ForOptions(Options, Environment.ProcessorCount);
@@ -160,6 +160,8 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 { start.ArgumentList.Add("--early-strikes"); start.ArgumentList.Add(finaleSeconds.ToString(CultureInfo.InvariantCulture)); }
                 if (o.StartSeed is { } startSeed)
                 { start.ArgumentList.Add("--start-seed"); start.ArgumentList.Add(startSeed.ToString(CultureInfo.InvariantCulture)); }
+                if (host.DriverPlayerSide is { } playerSide)
+                { start.ArgumentList.Add("--player-side"); start.ArgumentList.Add(playerSide.ToString(CultureInfo.InvariantCulture)); }
                 // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
                 start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
                 start.Environment["DOTNET_gcServer"] = "0";
@@ -180,6 +182,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 start.Environment["ALLEGIANCE_LOCAL_PILOT"] = WirePilotName(commanderPilotName);
                 // Private child environment: never inherited from another local match.
                 start.Environment["ALLEGIANCE_SKIRMISH_COMMANDER"] = o.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "";
+                start.Environment[SkirmishBotSettings.CommanderSideEnvVar] = SkirmishBotSettings.SideValue(host.PlayerSide);
                 if (o.HostLan)
                 {
                     // Child-only configuration: never grant privilege from an inherited developer shell.
@@ -230,8 +233,20 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
 
     /// <summary>P1114 — the per-side bot counts this host asks the driver to spawn:
     /// the child's <c>--skirmish a/b</c> argument, or a measurement override.</summary>
-    internal int[] DriverCounts => Options.BotCounts
-        ?? [(Options.SideSizes?[0] ?? Options.TeamSize) - (Options.StartAsSpectator ? 0 : 1), Options.SideSizes?[1] ?? Options.TeamSize];
+    internal int[] DriverCounts
+    {
+        get
+        {
+            if (Options.BotCounts is { } counts) return counts;
+            int[] pilots = [Options.SideSizes?[0] ?? Options.TeamSize, Options.SideSizes?[1] ?? Options.TeamSize];
+            if (!Options.StartAsSpectator) pilots[Options.PlayerSide]--;   // the player's own place
+            return pilots;
+        }
+    }
+
+    /// <summary>SS2 — the side whose free place is the player's, as the driver is told. Null for a watcher, and for a
+    /// measurement's own counts, where the driver goes by the counts as before.</summary>
+    internal short? DriverPlayerSide => Options.StartAsSpectator || Options.BotCounts is not null ? null : Options.PlayerSide;
 
     /// <summary>MA-037 — the judge of this match, when it is played for a challenge.</summary>
     private Challenges.ChallengeMatch? _challenge;
@@ -261,6 +276,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             PaceHome = Options.PaceHomeDepartures,
             EarlyStrikeDeadline = Options.EarlyStrikeDeadline,
             StartSeed = Options.StartSeed,
+            PlayerSide = DriverPlayerSide,
             Settings = new SkirmishBotSettings
             {
                 // The in-process host has one worker and cannot set
@@ -270,6 +286,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 Lod = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on",
                 LocalPilot = WirePilotName(commanderPilotName),
                 CommanderPilot = Options.Commander == SkirmishCommander.You ? WirePilotName(commanderPilotName) : "",
+                CommanderSide = PlayerSide,
                 BenchmarkMetrics = Options.Seed is not null,
                 Accuracy = knobs.Accuracy, Reaction = knobs.Reaction, Aggression = knobs.Aggression,
                 Gunners = Options.BotGunners,

@@ -14297,3 +14297,19 @@ Live classes that spawn bots, once each, three to six at a time (load 7 to 124 o
 
 `PlanetTests.Globe_light_cover_fallback_and_cost_hold_on_real_gl("gl")` failed once in its first three runs. **Not a flake:** its own check
 asked for empty memory although the small test files could already be loaded again. It now asks the old textures; pass 3/3.
+
+## SS2 Fast sweep (2026-12-24)
+
+20,714 cases, 10 failed, tools build 0 of 277 failed. Load average 20 to 30 on 16 cores, from other work. 37 executions passed the time limit; they
+were not rerun alone.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; the known host rasterisation |
+| `P1189ModeOffPinTests.Zombie_mode_off_is_byte_identical`, both cores | same byte count, another hash (`3F7450F444DD2E47`, `0BDC3EAC7030B783`) | fail 3/3; **the untouched base `70bd57ff0` fails with the same hashes** |
+| `P1168bReturnPinTests.Zombie_mode_off_is_byte_identical`, four games | same byte count, another hash | fail 3/3; the same hashes on the base |
+| `MA042RecordedTrafficTests.Nothing_set_is_byte_identical_to_the_commit_before` | recording differs | fail 3/3; also fails on the base |
+| `TeammatePositionBroadcastTests.Teammates_commanded_movement_is_broadcast_to_observers_but_enemy_movement_is_not` | 113 ms | pass 3/3 |
+
+The seven pin failures are not SS2's; SS2 does not touch the server. They come from the lane it ran on: on the integration host the same pins
+pass in the forty-eighth and forty-ninth sweeps, which include this base.

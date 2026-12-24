@@ -72,9 +72,15 @@ public sealed partial class Game1
     partial void DecorateIntroMain(ref IntroMainFrame frame)
     {
         _quickPlayWindow = (frame.Width, frame.Height);
+        frame = frame with { Arrows = IntroScreenModel.QuickSkirmishArrows(frame.Width, frame.Height, IntroEntries) };
+        if (OnQuickSkirmishRow && !_quickPlayFocused)
+        {
+            string size = frame.Hint + "   LEFT/RIGHT size";
+            frame = frame with { Hint = size, HintScale = Math.Min(1f, (frame.Width - 40f) / Math.Max(1f, _hudSmall.MeasureString(size).X)) };
+        }
         if (!QuickPlayOffered
             || QuickPlayScreenModel.Entry(frame.Width, frame.Height, IntroEntries) is not { } rect) return;
-        string hint = frame.Hint + "   RIGHT quick play";
+        string hint = OnQuickSkirmishRow && !_quickPlayFocused ? frame.Hint : frame.Hint + "   RIGHT quick play";
         frame = frame with
         {
             QuickPlay = new IntroSideButton(QuickPlayScreenModel.EntryLabel, rect, _quickPlayFocused),
@@ -174,7 +180,7 @@ public sealed partial class Game1
                 _introView = IntroView.SkirmishSetup;
                 _skirmishError = "";
                 _skirmishNotRemembered = true;
-                BeginSkirmish(new SkirmishOptions { Difficulty = SkirmishDifficulty.Easy }, _playerName);
+                BeginSkirmish(new SkirmishOptions { Difficulty = SkirmishDifficulty.Easy, Start = SkirmishStart.Scout }.OnDrawnSide(), _playerName);
                 break;
         }
     }
@@ -217,7 +223,7 @@ public sealed partial class Game1
     private void DrawQuickPlayNotice()
     {
         _quickPlayNoticeBox = Rectangle.Empty;
-        if ((_quickPlayNotice ?? _reconnectToast) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
+        if ((_quickPlayNotice ?? _reconnectToast ?? ScoutStartLine) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
         var vp = GraphicsDevice.Viewport;
         var lines = WrapText(text, vp.Width - 72f);
         float y = 36f;
@@ -333,14 +339,7 @@ public sealed partial class Game1
                 ?? Task.FromException<DelPositionReq?>(new InvalidOperationException(game._connectFailureReason ?? "the join did not start"));
         }
 
-        public ShopModel? DockedShop()
-        {
-            var world = game._session.World;
-            // Asked every frame while waiting: build nothing until the wallet and techs are in.
-            if (world.MyMoney is null || world.MySideId is not { } side || world.DevelopmentTechsFor(side) is null) return null;
-            return world.MyShipId is { } me && world.Ships.TryGetValue(me, out var ship) && ship.StationId >= 0
-                ? game.BuildDockedShop(world, ship, out _) : null;
-        }
+        public ShopModel? DockedShop() => game.DockedShopNow();
 
         public Task LeaveAsync()
         {

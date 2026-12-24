@@ -60,7 +60,7 @@ public sealed partial class Game1
         {
             // Drop details first, then back to the main menu (native screen back).
             if (_squads.Details is not null && !_squadMemberMode) { _squads.IngestDetails(null!); _squadMemberMode = false; return; }
-            _introView = IntroView.Main; _introIndex = 10; return;
+            ReturnToIntroMain(IntroCommand.Career); return;
         }
 
         // Sub-tab switch (All / My / Player).

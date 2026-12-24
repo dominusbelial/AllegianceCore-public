@@ -4823,6 +4823,15 @@ list in **reverse**.
   foreground, stop on destroy). Offline contract: `src/Allegiance.SinglePlayer/SkirmishOfflinePolicy.cs`. The
   ASP.NET-free boot seam is `src/Allegiance.Server/Transport/WebSocketTransportFactory.cs`.
   Report: `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md`.
+- **Skirmish start and Quick Skirmish (SS2)** — `SkirmishOptions.Start` (flying a scout, hangar, watching) and
+  `SkirmishOptions.PlayerSide` / `OnDrawnSide` (the drawn side; `ALLEGIANCE_SKIRMISH_SIDE` fixes it) in
+  `src/Allegiance.SinglePlayer/SkirmishOptions.cs`. `src/Allegiance.ClientCore.Game/ScoutStartRun.cs` buys and launches the
+  scout with ordinary client messages once the server says the match runs; `src/Allegiance.SinglePlayer/SkirmishScout.cs`
+  says which hull is a scout. The main menu row, its size and the ready screen's line are in
+  `src/Allegiance.ClientCore.Game/Game1.SkirmishStart.cs`; `IntroScreenModel.MainLayout` is the menu's geometry with that
+  row's width and arrows. The bots learn the player's side through `--player-side` and
+  `SkirmishDriverOptions.CommanderSide` (`tools/allegiance-mcp/SkirmishDriverOptions.cs`). Proof:
+  `tools/ss2-start-proof/`; report: `SKIRMISH_START_SS2.md`.
 - **Skirmish spectator observation (P1099)** — `src/Allegiance.SinglePlayer/SkirmishObservationSampler.cs`
   captures a coherent local sample under the embedded tick gate and assembles the ordered
   frame after release. Warp/rock membership uses the sector's terrain revision. Station

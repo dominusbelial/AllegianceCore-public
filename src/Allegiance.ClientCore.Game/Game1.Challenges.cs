@@ -150,7 +150,7 @@ public sealed partial class Game1
     {
         var (w, h) = _quickPlayWindow;
         if (!_introClick || w <= 0) return false;
-        int hit = IntroScreenModel.HitRow(IntroLayout.Compute(w, h, IntroEntries.Length).Rows, _introMouseAt.X, _introMouseAt.Y);
+        int hit = IntroScreenModel.HitRow(IntroScreenModel.MainLayout(w, h, IntroEntries).Rows, _introMouseAt.X, _introMouseAt.Y);
         if (hit < 0) return false;
         _introIndex = hit;
         ActivateIntroMain();

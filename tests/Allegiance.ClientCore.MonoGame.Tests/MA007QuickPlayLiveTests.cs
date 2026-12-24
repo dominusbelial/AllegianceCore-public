@@ -532,15 +532,16 @@ public sealed class MA007QuickPlayLiveTests : IDisposable
             ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released);
         void Mouse(IntroRect r, bool down) { Set(game, "_quickPlayMouse", At(r, down)); Keys(game); }
 
-        var entries = IntroScreenModel.Entries(true, true);
+        var entries = (IntroEntry[])typeof(Game1).GetProperty("IntroEntries", Hidden)!.GetValue(game)!;
         var column = IntroLayout.Compute(1280, 720, entries.Length).Rows;
-        Mouse(column[1], true); Mouse(column[1], false);   // the native column takes no clicks, as before
+        Mouse(column[2], true); Mouse(column[2], false);   // the native column takes no clicks, as before
         Assert.Equal(("Intro", "Main"), (State(game), View(game)));
         Press(game, Microsoft.Xna.Framework.Input.Keys.Down);
-        Assert.Equal(1, Get(game, "_introIndex"));
+        Press(game, Microsoft.Xna.Framework.Input.Keys.Down);   // past Quick Skirmish, where Right steps the size (SS2)
+        Assert.Equal(2, Get(game, "_introIndex"));
         Press(game, Microsoft.Xna.Framework.Input.Keys.Right);
         Press(game, Microsoft.Xna.Framework.Input.Keys.Down);   // back to the column, same row
-        Assert.Equal((1, false), ((int)Get(game, "_introIndex")!, (bool)Get(game, "_quickPlayFocused")!));
+        Assert.Equal((2, false), ((int)Get(game, "_introIndex")!, (bool)Get(game, "_quickPlayFocused")!));
 
         var entry = QuickPlayScreenModel.Entry(1280, 720, entries)!.Value;
         Mouse(entry, false); Mouse(entry, true);

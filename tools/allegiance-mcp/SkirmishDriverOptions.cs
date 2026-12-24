@@ -20,6 +20,10 @@ public sealed record SkirmishBotSettings
     public string LocalPilot { get; init; } = "";
     /// <summary><c>ALLEGIANCE_SKIRMISH_COMMANDER</c>: the human commander's pilot, or empty.</summary>
     public string CommanderPilot { get; init; } = "";
+    /// <summary>SS2 — the side the human commander sits on; empty while they only watch. Absent: side 0.</summary>
+    public const string CommanderSideEnvVar = "ALLEGIANCE_SKIRMISH_COMMANDER_SIDE";
+    public short? CommanderSide { get; init; } = 0;
+    internal static string SideValue(short? side) => side?.ToString(CultureInfo.InvariantCulture) ?? "";
     /// <summary><c>ALLEGIANCE_BENCHMARK_METRICS</c>: seed runs collect worker metrics.</summary>
     public bool BenchmarkMetrics { get; init; }
     public double Accuracy { get; init; } = 1;
@@ -46,6 +50,7 @@ public sealed record SkirmishBotSettings
             ["ALLEGIANCE_BOT_LOD"] = Lod,
             ["ALLEGIANCE_LOCAL_PILOT"] = LocalPilot,
             ["ALLEGIANCE_SKIRMISH_COMMANDER"] = CommanderPilot,
+            [CommanderSideEnvVar] = SideValue(CommanderSide),
             ["ALLEGIANCE_BOT_ACCURACY"] = Accuracy.ToString(CultureInfo.InvariantCulture),
             ["ALLEGIANCE_BOT_REACTION"] = Reaction.ToString(CultureInfo.InvariantCulture),
             ["ALLEGIANCE_BOT_AGGRESSION"] = Aggression.ToString(CultureInfo.InvariantCulture),
@@ -86,6 +91,8 @@ public sealed record SkirmishDriverOptions
     public double? EarlyStrikeDeadline { get; init; }
     /// <summary>MA-037 — the bots' start numbers follow from this seed. Null: random, as before.</summary>
     public int? StartSeed { get; init; }
+    /// <summary>SS2 — the side whose free place belongs to the player. Null: read from the counts, as before.</summary>
+    public short? PlayerSide { get; init; }
     /// <summary>Non-null only for an in-process run: the overlay described above.</summary>
     public SkirmishBotSettings? Settings { get; init; }
     /// <summary>The executable's <c>--transport/--ws-*</c> route, forwarded to its worker processes.</summary>

@@ -392,6 +392,9 @@ public sealed partial class Game1
         if (_nextMatchGeneration != world.MissionGeneration)
         {
             _nextMatchGeneration = world.MissionGeneration;
+            // SS2 — the next match starts as the first did. A new connection counts as a new mission too, but then the
+            // client is still choosing a side: a change of seat does not start in a scout.
+            if (_state is ClientState.Flying or ClientState.ReadyCheck) ArmScoutStart();
             _briefingDismissed = false;
             _missionCountdownSound.Reset();
             _gameOverCuePlayed = false;
@@ -2002,6 +2005,14 @@ public sealed partial class Game1
             int mouseFire = HandleFlightMouseButtons(ReadProofMouse());
             if (mouseFire != 0)
                 cmd = cmd with { StateM = cmd.StateM | mouseFire };
+        }
+
+        // SS2 — a boost key, trigger or button held since the loading screen is not a command to this ship.
+        if (_scoutBoostHeld)
+        {
+            const int boost = (int)ShipControlState.AfterburnerButton;
+            _scoutBoostHeld = (cmd.StateM & boost) != 0;
+            cmd = cmd with { StateM = cmd.StateM & ~boost };
         }
 
         var world = _session.World;

@@ -20,8 +20,26 @@ internal sealed partial class BotManager
     private readonly string? _humanCommanderName = DriverEnvironment.Get("ALLEGIANCE_SKIRMISH_COMMANDER");
     private readonly Dictionary<ConnectionSession, (long Generation, short Human)> _humanDonations = new();
     private double _nextHumanDonation;
-    private bool HumanCommands(short side) => side == 0 && !string.IsNullOrEmpty(_humanCommanderName)
+    // SS2 — the side that human sits on, -1 for none. It moves with the seat (SetHumanCommandSide).
+    private volatile int _humanCommandSide = DriverEnvironment.Get(SkirmishBotSettings.CommanderSideEnvVar) switch
+    { null => 0, { } side => short.TryParse(side, out var id) ? id : -1 };
+    internal bool HumanCommands(short side) => side == _humanCommandSide && !string.IsNullOrEmpty(_humanCommanderName)
         || _humanSideCommand is { HumanCommands: true } && side == _humansVsAi!.HumanSide;   // P1156b2
+
+    /// <summary>SS2 — the human commander changed seat. The side they take stops its own research and orders at once;
+    /// the side they leave gets its commander back on the next research pass.</summary>
+    internal void SetHumanCommandSide(short? side)
+    {
+        _humanCommandSide = side ?? -1;
+        if (string.IsNullOrEmpty(_humanCommanderName)) return;
+        Console.WriteLine($"[human-commander] side={(side is { } id ? id.ToString() : "none")}");
+        if (side is not { } taken) return;
+        lock (_researchGate)
+        {
+            if (_research.Remove(taken, out var stopped)) stopped.ReleaseReservations();
+            RemoveResearchTactics(taken);
+        }
+    }
 
     private void DonateToHumanCommander(ConnectionSession peer)
     {
@@ -30,8 +48,8 @@ internal sealed partial class BotManager
         {
             var world = peer.World;
             if (world.Mission?.Stage != MissionStageMessage.StageStarted
-                || world.MySideId != 0 || world.MyShipId is not { } me) return;
-            var human = world.Ships.Values.FirstOrDefault(s => s.SideId == 0 && s.CharacterName == _humanCommanderName);
+                || world.MySideId is not { } side || side != _humanCommandSide || world.MyShipId is not { } me) return;
+            var human = world.Ships.Values.FirstOrDefault(s => s.SideId == side && s.CharacterName == _humanCommanderName);
             if (human is null || human.ShipId == me) return;
             // Wait for their native opt-out; otherwise SetAutoDonate resolves the
             // chain back to the old commander (fsship.cpp:1313-1326).
@@ -156,6 +174,7 @@ internal sealed partial class BotManager
                                 peer.SendAutoDonate(-1); // Keep our own payday share, native opt-out (FedSrv.CPP:5535-5544).
                             lock (_researchGate)
                             {
+                                if (HumanCommands(side)) continue;   // SS2 — taken while this pass was under way
                                 // P802 — a lobby CHANGE_TEAM_CIV re-selects the side's plan
                                 // (same epoch, new civ). Rebuild the commander so it executes
                                 // the NEW civ's plan instead of the boot-time one.

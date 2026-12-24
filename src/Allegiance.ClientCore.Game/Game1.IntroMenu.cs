@@ -24,7 +24,7 @@ public sealed partial class Game1
     private IntroEntry[] IntroEntries => _introEntries ??=
         IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel
 #if !BROWSER
-            , recordings: MatchRecordingAvailable, challenges: ChallengesAvailable
+            , recordings: MatchRecordingAvailable, challenges: ChallengesAvailable, quickSkirmish: QuickSkirmishLabel
 #endif
             );
 
@@ -118,7 +118,7 @@ public sealed partial class Game1
         bool tabAllowed = _identityScreen.Account is null;
         bool pilotFocus = _introEditingPilot && tabAllowed;
         string pilotText = _pilotBuf.ToString();
-        var lay = IntroLayout.Compute(w, h, IntroEntries.Length);
+        var lay = IntroScreenModel.MainLayout(w, h, IntroEntries);
         var identityLine = _identityScreen.ApprovalLine;
         var identitySize = _hudSmall.MeasureString(identityLine);
         float identityScale = Math.Min(1f, (w - 40f) / Math.Max(1f, identitySize.X));

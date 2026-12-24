@@ -21,7 +21,7 @@ public sealed partial class Game1
         if (_careerLoad is { IsCompleted: false }) return;
 
         if (tab && !_careerTabPrev) { CycleCareerMode(1); return; }
-        if (esc && !_careerEscPrev) { _introView = IntroView.Main; _introIndex = 10; return; }
+        if (esc && !_careerEscPrev) { ReturnToIntroMain(IntroCommand.Career); return; }
 
         if (up && !_careerUpPrev) _events.MoveCursor(-1);
         if (down && !_careerDownPrev) _events.MoveCursor(+1);

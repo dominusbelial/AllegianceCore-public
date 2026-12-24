@@ -133,6 +133,8 @@ public static class ScreenActions
     public const string Hangar = "hangar";
     /// <summary>MA007 — the Quick play button beside the main menu.</summary>
     public const string IntroQuickPlay = "intro.quickplay";
+    /// <summary>SS2 — the size arrows beside the Quick Skirmish row.</summary>
+    public const string IntroArrowLeft = "intro.arrow.left", IntroArrowRight = "intro.arrow.right";
     public const string Loadout = "loadout";
 
     /// <summary>P1042b — the intro sub-view chrome elements.</summary>

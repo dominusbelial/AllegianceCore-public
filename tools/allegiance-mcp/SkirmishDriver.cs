@@ -17,7 +17,7 @@ internal static class SkirmishDriver
         await using var host = await SkirmishBotsHost.StartAsync(new SkirmishDriverOptions
         {
             Host = options.Host, Port = options.Port, Workers = options.Workers,
-            SideCounts = counts, PaceHome = options.PaceHome, EarlyStrikeDeadline = options.EarlyStrikeDeadline, StartSeed = options.StartSeed, Transport = options.Transport
+            SideCounts = counts, PaceHome = options.PaceHome, EarlyStrikeDeadline = options.EarlyStrikeDeadline, StartSeed = options.StartSeed, PlayerSide = options.PlayerSide, Transport = options.Transport
         }, observer, focus: null, ct);
         try
         {

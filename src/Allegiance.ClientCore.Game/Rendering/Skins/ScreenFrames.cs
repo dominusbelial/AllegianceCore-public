@@ -41,7 +41,9 @@ public readonly record struct IntroMainFrame(
     float HintScale,
     ScreenInks Inks,
     /// <summary>MA007 — the desktop's Quick play button beside the column; null = none.</summary>
-    IntroSideButton? QuickPlay = null)
+    IntroSideButton? QuickPlay = null,
+    /// <summary>SS2 — the arrows beside the row that has a size of its own; null = none.</summary>
+    IntroRowArrows? Arrows = null)
 {
     public int Width => Viewport.Width;
     public int Height => Viewport.Height;

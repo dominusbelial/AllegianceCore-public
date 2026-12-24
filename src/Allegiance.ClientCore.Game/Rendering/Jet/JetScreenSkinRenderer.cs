@@ -110,6 +110,18 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
         => HudSkinColor.TryParseHex(hex, out var color) ? new Color(color.R, color.G, color.B) : fallback;
 
     // ── Intro ──────────────────────────────────────────────────────────────
+    private void DrawArrow(JetVectorPainter painter, IntroRect rect, string sign, string element)
+    {
+        var box = new RectangleF(rect.X, rect.Y, rect.Width, rect.Height);
+        painter.Element(element);
+        painter.FillPlate(box, DimPlateAlpha);
+        painter.CornerBrackets(box, BracketArm, painter.Hairline, painter.Dim);
+        painter.Text(sign, new Vector2(rect.CenterX, rect.CenterY), false, 1f, painter.Primary, centered: true);
+        painter.Drawn(element);
+        Audit?.Control(ScreenActions.Intro, element, box);
+        Audit?.Plate(ScreenActions.Intro, element, box);
+    }
+
     /// <summary>Drawn inside the caller's open SpriteBatch session.</summary>
     public void DrawIntro(in IntroMainFrame frame)
     {
@@ -162,6 +174,13 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
             painter.Drawn(ScreenActions.IntroQuickPlay);
             Audit?.Control(ScreenActions.Intro, ScreenActions.IntroQuickPlay, box);
             Audit?.Plate(ScreenActions.Intro, ScreenActions.IntroQuickPlay, box);
+        }
+
+        // SS2 — the size arrows of the Quick Skirmish row, framed likewise.
+        if (frame.Arrows is { } arrows)
+        {
+            DrawArrow(painter, arrows.Left, "<", ScreenActions.IntroArrowLeft);
+            DrawArrow(painter, arrows.Right, ">", ScreenActions.IntroArrowRight);
         }
 
         // Pilot field: the same resolved box as the classic highlight.

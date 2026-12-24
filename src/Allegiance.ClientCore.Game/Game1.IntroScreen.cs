@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -303,7 +303,7 @@ public sealed partial class Game1
         bool enter = ks.IsKeyDown(XnaKeys.Enter), esc = ks.IsKeyDown(XnaKeys.Escape);
         bool tab = ks.IsKeyDown(XnaKeys.Tab);
         // MA-037 — the pad's cross, A and B on the main menu and the challenge screens. The other views stay as they were.
-        if (_introView is IntroView.Main or IntroView.Challenge)
+        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish)
         {
             var pad = GamePadNavNow();
             up |= pad.Up; down |= pad.Down; enter |= pad.Accept; esc |= pad.Back;
@@ -321,7 +321,7 @@ public sealed partial class Game1
                 // typing still goes to the name while the field has focus, and
                 // Enter keeps its meaning (activate the highlighted entry). Tab
                 // toggles the field only when there is no identity account.
-                if (!UpdateQuickPlayEntry(ks, up, down, enter) && !ClickIntroMain()) UpdateIntroMainKeys(up, down, enter, tab);
+                if (!UpdateQuickSkirmishRow(ks) && !UpdateQuickPlayEntry(ks, up, down, enter) && !ClickIntroMain()) UpdateIntroMainKeys(up, down, enter, tab);
                 break;
             }
 
@@ -365,7 +365,7 @@ public sealed partial class Game1
             case IntroView.DirectConnect:
                 UpdateRememberToggle(ks);
                 if (enter && !_iEnter) ConnectDirectIntro();
-                if (esc && !_iEsc) { _introView = IntroView.Main; _introIndex = 3; }
+                if (esc && !_iEsc) ReturnToIntroMain(IntroCommand.DirectConnect);
                 break;
 
             case IntroView.SinglePlayer:   // TR-2 — the Training | Skirmish chooser
@@ -397,7 +397,7 @@ public sealed partial class Game1
                 if (ks.IsKeyDown(XnaKeys.Back) && !_iBack) _helpManual.Back();
                 if (ks.IsKeyDown(XnaKeys.PageUp) && !_iPgUp) _helpManual.ScrollBy(-6, 14);
                 if (ks.IsKeyDown(XnaKeys.PageDown) && !_iPgDn) _helpManual.ScrollBy(+6, 14);
-                if (esc && !_iEsc) { _introView = IntroView.Main; _introIndex = 7; }
+                if (esc && !_iEsc) ReturnToIntroMain(IntroCommand.Help);
                 break;
             case IntroView.Benchmark:
             case IntroView.BenchmarkOffer:
@@ -414,6 +414,9 @@ public sealed partial class Game1
                 break;
             case IntroView.Challenge:
                 UpdateChallenges(ks, up, down, enter, esc);
+                break;
+            case IntroView.QuickSkirmish:
+                UpdateQuickSkirmish(enter, esc);
                 break;
         }
 
@@ -517,6 +520,9 @@ public sealed partial class Game1
                 break;
             case IntroCommand.WatchRecording: // MA-039 — port addition.
                 EnterRecordings();
+                break;
+            case IntroCommand.QuickSkirmish:  // SS2 — port addition.
+                StartQuickSkirmish();
                 break;
             case IntroCommand.Challenge:      // MA-037 — port addition.
                 EnterChallenges();
@@ -637,8 +643,7 @@ public sealed partial class Game1
     private void LeaveIntroFindServer()
     {
         StopIntroScan();
-        _introView = IntroView.Main;
-        _introIndex = 2;
+        ReturnToIntroMain(IntroCommand.FindServer);
     }
 
     /// <summary>Background scan loop: run a full multi-source scan, publish
@@ -846,6 +851,7 @@ public sealed partial class Game1
                 case IntroView.CreateGame: DrawCreateGame(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Recordings: DrawRecordings(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Challenge: DrawChallenges(w, h, titleCol, dimCol, textCol); break;
+                case IntroView.QuickSkirmish: DrawQuickSkirmish(w, h, titleCol, dimCol, textCol); break;
             }
         }
         finally
@@ -1027,8 +1033,9 @@ public sealed partial class Game1
         string message = _skirmishStart is not null ? "Starting local game... ESC cancels" : _skirmishError;
         if (message.Length == 0) message = _skirmishScreen.Options.Warning;
         if (message.Length == 0) message = _skirmishScreen.Options.Commander == Allegiance.SinglePlayer.SkirmishCommander.You
-            ? "You command side 0. I: invest. F3: command view. Right-click: orders."
-            : "Watch the battle or fly for Alpha. AI commanders manage both teams.";
+            ? "You command your side. I: invest. F3: command view. Right-click: orders."
+            : _skirmishScreen.Options.StartAsSpectator ? "You watch the battle. Ctrl+1 or Ctrl+2 joins a side. AI commanders manage both teams."
+            : "You fly your race on a side drawn for each match. AI commanders manage both teams.";
         // P1191 — a refused pack takes a sentence or two. Every other message fits one line and stands where it did.
         // On a short window it shrinks until it fits between the last row and the footer.
         var wrapped = Wrapped(message, w - 48f);

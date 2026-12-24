@@ -35,6 +35,11 @@ public sealed class IntroPreferences
 #if !BROWSER
     public Allegiance.SinglePlayer.SkirmishPrefs? Skirmish { get; set; }
 
+    /// <summary>SS2 — the size on the main menu's Quick Skirmish row, apart from the skirmish screen's. Absent: the
+    /// skirmish default.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Allegiance.SinglePlayer.SkirmishSize? QuickSkirmishSize { get; set; }
+
     /// <summary>MA-037 — the best result of every challenge that was played, under the challenge's key. Kept here only.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Dictionary<string, Allegiance.SinglePlayer.Challenges.ChallengeResult>? Challenges { get; set; }

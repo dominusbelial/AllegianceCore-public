@@ -22,7 +22,9 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
 
 - **Single player, offline**: Skirmish against bot teams (both races, size,
   technology, difficulty, game speed Normal/Fast/Showcase), with an AI
-  commander or **you** as commander. **Start as spectator** watches the whole
+  commander or **you** as commander. A match starts with you **flying a scout**
+  outside your base, on a side drawn for each match; **Quick Skirmish** on the main
+  menu does that with one key. **Start: Watching** shows the whole
   battle (free camera, ship/station orbit, "hottest fight" follow) and lets you
   drop in, or travel between sectors. Pause with Ctrl+P.
 - **Training**: the native training set runs offline on an embedded host:

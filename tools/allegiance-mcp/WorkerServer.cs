@@ -14,6 +14,7 @@ internal static class WorkerServer
         switch (method)
         {
             case "__focus": manager.SetFocusSector(args.ValueKind == JsonValueKind.Null ? null : args.GetInt16()); return new(false, JsonSerializer.SerializeToElement(true, BotFocusJson.Default.Boolean));
+            case "__human_side": manager.SetHumanCommandSide(args.ValueKind == JsonValueKind.Null ? null : args.GetInt16()); return new(false, JsonSerializer.SerializeToElement(true, BotFocusJson.Default.Boolean));
             case "__pause": manager.SetPaused(args.GetBoolean()); return new(false, JsonSerializer.SerializeToElement(true));
             case "__ping": return new(false, JsonSerializer.SerializeToElement(new { pid = Environment.ProcessId }));
             case "__hold": manager.HoldCoordination(args.GetBoolean()); return new(false, JsonSerializer.SerializeToElement(true));

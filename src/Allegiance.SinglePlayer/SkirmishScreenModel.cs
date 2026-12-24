@@ -10,7 +10,7 @@ public sealed class SkirmishScreenModel
     public SkirmishScreenModel(SkirmishProfile? profile = null)
     {
         Profile = profile ?? SkirmishProfile.Desktop;
-        Options = Profile.Apply(new SkirmishOptions { Size = Profile.DefaultSize });
+        Options = Profile.Apply(new SkirmishOptions { Size = Profile.DefaultSize, Start = SkirmishStart.Scout });
     }
 
     public SkirmishOptions Options { get; private set; }
@@ -39,8 +39,10 @@ public sealed class SkirmishScreenModel
     }
 
     public void ApplyRemembered(SkirmishPrefs prefs) => Options = Profile.Apply(prefs.ToOptions(Cores));
+    /// <summary>A benchmark's advice: battle size, bots and pace. SS2 — never how the match starts, which is the player's
+    /// own row; the advice's <c>SpectatorDefault</c> used to put them in the viewer.</summary>
     public void ApplyDefaults(Benchmark.BenchmarkRecommendation settings) => Options = Profile.Apply(Options with
-    { Size = settings.BattleSize, Difficulty = settings.Difficulty, ResearchSpeed = settings.ResearchSpeed, Speed = settings.Speed, SpectatorDefault = settings.SpectatorDefault });
+    { Size = settings.BattleSize, Difficulty = settings.Difficulty, ResearchSpeed = settings.ResearchSpeed, Speed = settings.Speed });
     public int Selected { get; private set; }
     /// <summary>The rows without a Content row. Use <see cref="OnStart"/>, <see cref="OnBack"/> and
     /// <see cref="Rows"/> on a live screen.</summary>
@@ -60,12 +62,12 @@ public sealed class SkirmishScreenModel
             -1 => NextCore(delta),
             0 => Options with { PlayerCiv = Race(Options.PlayerCiv) },
             1 => Options with { EnemyCiv = Race(Options.EnemyCiv) },
-            2 => Options with { Size = NextSize(Options.Size, delta) },
+            2 => Options with { Size = Profile.NextSize(Options.Size, delta) },
             3 => Options with { TechMode = Options.TechMode == "research" ? "unlocked" : "research" },
             4 => Options with { Difficulty = (SkirmishDifficulty)(((int)Options.Difficulty + delta + 3) % 3) },
             5 => Options with { Commander = Options.Commander == SkirmishCommander.AI ? SkirmishCommander.You : SkirmishCommander.AI },
             6 => Options with { Speed = (SkirmishSpeed)(((int)Options.Speed + delta + 3) % 3) },
-            7 => Options with { StartAsSpectator = !Options.StartAsSpectator },
+            7 => Options with { Start = (SkirmishStart)(((int)Options.Start + delta % 3 + 3) % 3) },
             // P799 — the lives row cycles the unlimited sentinel and the finite budgets.
             8 => Options with { Lives = SkirmishOptions.LivesChoices[(Array.IndexOf(SkirmishOptions.LivesChoices, Options.Lives) + delta + SkirmishOptions.LivesChoices.Length) % SkirmishOptions.LivesChoices.Length] },
             // P856 — the two native create-game options (Igc/igc.h:1149,1127):
@@ -78,15 +80,16 @@ public sealed class SkirmishScreenModel
         };
     }
 
-    /// <summary>Step through the profile's offered sizes, wrapping (delta of ±1).</summary>
-    private SkirmishSize NextSize(SkirmishSize current, int delta)
+    /// <summary>SS2 — the Start row's words.</summary>
+    public static string StartText(SkirmishStart start) => start switch
     {
-        var sizes = Profile.Sizes;
-        int index = Array.IndexOf(sizes, current);
-        if (index < 0) index = Array.IndexOf(sizes, Profile.ClampSize(current));
-        if (index < 0) index = 0;
-        return sizes[(index + delta % sizes.Length + sizes.Length) % sizes.Length];
-    }
+        SkirmishStart.Scout => "Flying a scout",
+        SkirmishStart.Hangar => "In the hangar",
+        _ => "Watching",
+    };
+
+    /// <summary>SS2 — the fleet size as every row shows it ("Small 5v5").</summary>
+    public static string SizeText(SkirmishSize size) => $"{size} {SkirmishOptions.TeamSizeOf(size)}v{SkirmishOptions.TeamSizeOf(size)}";
 
     public string[] Rows =>
     [
@@ -94,12 +97,12 @@ public sealed class SkirmishScreenModel
             : ["Content: " + Options.Core.Name + (Options.Core.IsStock ? "" : $" ({Path.GetFileNameWithoutExtension(Options.Core.FileName)})")],
         "Your race: " + Options.Core.RaceName(Options.PlayerCiv),
         "Enemy race: " + Options.Core.RaceName(Options.EnemyCiv),
-        $"Size: {Options.Size} {Options.TeamSize}v{Options.TeamSize}",
+        "Size: " + SizeText(Options.Size),
         "Tech: " + Options.TechMode,
         "Bot difficulty: " + Options.Difficulty,
         "Commander: " + Options.Commander,
         "Game speed: " + Options.Speed,
-        "Start as spectator: " + (Options.StartAsSpectator ? "Yes" : "No"),
+        "Start: " + StartText(Options.Start),
         "Lives: " + (Options.Lives == Allegiance.Core.Wire.MissionDef.UnlimitedLives ? "Unlimited" : Options.Lives.ToString()),
         "Friendly fire: " + (Options.AllowFriendlyFire ? "On" : "Off"),
         "Allied visibility: " + (Options.AllowAlliedViz ? "On" : "Off"),

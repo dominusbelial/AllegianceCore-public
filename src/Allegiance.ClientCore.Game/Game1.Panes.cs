@@ -1441,6 +1441,12 @@ public sealed partial class Game1
                 _skirmishSideRequested = true;
                 _session.SendPositionReq(_skirmish.PlayerSide ?? 0);
             }
+            if (_scoutStart is not null)   // SS2 — a start that needs no key must not end on a screen without one
+            {
+                if (_skirmishSeatAskedAt == 0) _skirmishSeatAskedAt = _nowSeconds;
+                if (_skirmishSideRequested && _session.LastPositionRefusal is not null) GiveUpSkirmishSeat("Your side had no free place, so the match did not start for you.");
+                else if (_nowSeconds - _skirmishSeatAskedAt > SkirmishSeatPatienceSeconds) GiveUpSkirmishSeat("The server gave you no place on your side in time. Try again.");
+            }
             return;
         }
         if (_captureSpec is not null)
@@ -1681,6 +1687,7 @@ public sealed partial class Game1
         // always accepted (zero pregame drops, no first-launch SHIP_RESET).
         if (world.Mission?.Stage == (int)MissionStage.Started)
         {
+            if (ScoutStartHoldsReadyScreen()) return;   // SS2
             Console.WriteLine("[monogame] ready-check: mission stage -> Started, entering flying");
             _state = ClientState.Flying;
             return;

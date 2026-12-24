@@ -80,6 +80,7 @@
                ../Allegiance.ClientCore.Game/QuickPlayChoice.cs;
                ../Allegiance.ClientCore.Game/QuickPlayText.cs;
                ../Allegiance.ClientCore.Game/QuickPlayRun.cs;
+               ../Allegiance.ClientCore.Game/ScoutStartRun.cs;
                ../Allegiance.ClientCore.Game/QuickPlayScreenModel.cs;
                ../Allegiance.ClientCore.Game/ChallengeScreenModel.cs;
                ../Allegiance.ClientCore.Game/LobbyBrowserStatus.cs;

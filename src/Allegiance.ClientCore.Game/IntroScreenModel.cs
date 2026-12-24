@@ -31,10 +31,21 @@ public enum IntroCommand
     WatchRecording,
     /// <summary>MA-037 — the weekly challenge (desktop only).</summary>
     Challenge,
+    /// <summary>SS2 — straight into a skirmish, flying (heads that offer the offline skirmish).</summary>
+    QuickSkirmish,
 }
 
 /// <summary>One main-menu row: the drawn label and the command it issues.</summary>
 public readonly record struct IntroEntry(string Label, IntroCommand Command);
+
+/// <summary>SS2 — two arrows beside a main-menu row that has a choice of its own.</summary>
+public readonly record struct IntroRowArrows(IntroRect Left, IntroRect Right)
+{
+    public const float Width = 48f, MinHeight = 40f, Gap = 4f;
+    /// <summary>-1 for the left arrow, 1 for the right one, 0 for neither.</summary>
+    public int Hit(float x, float y) => Inside(Left, x, y) ? -1 : Inside(Right, x, y) ? 1 : 0;
+    private static bool Inside(IntroRect r, float x, float y) => x >= r.X && x <= r.Right && y >= r.Y && y <= r.Bottom;
+}
 
 /// <summary>
 /// P731 — the pure, unit-testable model of the intro screen's main menu. Kept
@@ -179,7 +190,9 @@ public sealed class IntroScreenModel
     /// every desktop/browser head passes <c>true, true</c> and gets the exact
     /// pre-P1116 list (same order, same indices).
     /// </summary>
-    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery, bool recordings = false, bool challenges = false)
+    /// <param name="quickSkirmish">SS2 — the Quick Skirmish row's words (they carry its size), or null for a head without
+    /// the offline skirmish.</param>
+    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery, bool recordings = false, bool challenges = false, string? quickSkirmish = null)
     {
         var entries = new List<IntroEntry>(MainLabels.Length);
         for (int i = 0; i < MainLabels.Length; i++)
@@ -188,6 +201,10 @@ public sealed class IntroScreenModel
             if (!lanDiscovery && command == IntroCommand.FindServer) continue;
             if (!lanHosting && command is IntroCommand.HostLan or IntroCommand.HostInternet) continue;
             entries.Add(new(MainLabels[i], command));
+            // SS2 — right below Single Player, the first row: a new player reads the two ways to play alone together, the
+            // short one after the long one, and the cursor still starts on Single Player. The others keep their order.
+            if (command == IntroCommand.SinglePlayer && quickSkirmish is not null)
+                entries.Add(new(quickSkirmish, IntroCommand.QuickSkirmish));
         }
         // MA-039 — last, so every other row keeps its index.
         if (recordings) entries.Add(new("Watch a recording", IntroCommand.WatchRecording));
@@ -198,6 +215,40 @@ public sealed class IntroScreenModel
     /// <summary>P1116 — the command for a row of a filtered menu.</summary>
     public static IntroCommand Activate(IntroEntry[] entries, int index) =>
         index >= 0 && index < entries.Length ? entries[index].Command : IntroCommand.None;
+
+    public const string QuickSkirmishLabel = "Quick Skirmish";
+
+    /// <summary>The row that issues a command, or the first one when this head does not offer it.</summary>
+    public static int IndexOf(IntroEntry[] entries, IntroCommand command) =>
+        Math.Max(0, Array.FindIndex(entries, e => e.Command == command));
+
+    /// <summary>SS2 — the main menu's geometry, for drawing and for the pointer. Every row is <see cref="IntroLayout"/>'s own;
+    /// only the Quick Skirmish row is wide enough for its longest size, so the arrows never touch the words.</summary>
+    public static IntroLayoutResult MainLayout(float w, float h, IntroEntry[] entries)
+    {
+        var layout = IntroLayout.Compute(w, h, entries.Length);
+        int row = Array.FindIndex(entries, e => e.Command == IntroCommand.QuickSkirmish);
+        if (row < 0) return layout;
+        var own = layout.Rows[row];
+        float width = MathF.Max(own.Width, QuickSkirmishRowWidth * layout.RowTextScale);
+        layout.Rows[row] = own with { X = own.CenterX - width / 2f, Width = width };
+        return layout;
+    }
+    /// <summary>"Quick Skirmish: Grand 200v200" in the menu's font (11 pixels a letter) and a margin on both sides.</summary>
+    private const float QuickSkirmishRowWidth = 350f;
+
+    /// <summary>SS2 — the size arrows beside the Quick Skirmish row. They stand outside the column, so they can be taller
+    /// than a compressed row without covering another one. Null without that row or without room.</summary>
+    public static IntroRowArrows? QuickSkirmishArrows(float w, float h, IntroEntry[] entries)
+    {
+        int row = Array.FindIndex(entries, e => e.Command == IntroCommand.QuickSkirmish);
+        if (row < 0) return null;
+        var level = MainLayout(w, h, entries).Rows[row];
+        if (level.X < IntroRowArrows.Gap + IntroRowArrows.Width) return null;
+        float height = MathF.Max(level.Height, IntroRowArrows.MinHeight), y = level.CenterY - height / 2f;
+        return new(new(level.X - IntroRowArrows.Gap - IntroRowArrows.Width, y, IntroRowArrows.Width, height),
+            new(level.Right + IntroRowArrows.Gap, y, IntroRowArrows.Width, height));
+    }
 
     /// <summary>P1116 — the row a pointer tap landed on (viewport pixels), or -1.
     /// Drawing and hit testing share <see cref="IntroLayout"/>'s row rectangles, so

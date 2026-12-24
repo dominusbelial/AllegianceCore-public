@@ -199,7 +199,7 @@ public sealed partial class Game1
             if (eKey && !_careerEPrev && _characterInfo.Callsign.Length > 0)
             { _careerDescBuf.Clear(); _careerDescBuf.Append(_characterInfo.Description); _characterInfo.BeginEdit(); _careerEditingDesc = true; }
             if (tab && !_careerTabPrev) CycleCareerMode(1);
-            if (esc && !_careerEscPrev) { _introView = IntroView.Main; _introIndex = 10; return; }
+            if (esc && !_careerEscPrev) { ReturnToIntroMain(IntroCommand.Career); return; }
         }
         else
         {
@@ -221,7 +221,7 @@ public sealed partial class Game1
             if (left && !_careerLeftPrev) CycleSort(-1);
             if (right && !_careerRightPrev) CycleSort(+1);
             if (tab && !_careerTabPrev) CycleCareerMode(1);
-            if (esc && !_careerEscPrev) { _introView = IntroView.Main; _introIndex = 10; return; }
+            if (esc && !_careerEscPrev) { ReturnToIntroMain(IntroCommand.Career); return; }
         }
 
         _careerLeftPrev = left; _careerRightPrev = right; _careerPgUpPrev = pageUp; _careerPgDnPrev = pageDown;

@@ -97,6 +97,13 @@ public sealed record SkirmishProfile
         return Sizes.FirstOrDefault(s => SkirmishOptions.TeamSizeOf(s) >= team, Sizes[0]);
     }
 
+    /// <summary>Step through the offered sizes, wrapping (delta of ±1).</summary>
+    public SkirmishSize NextSize(SkirmishSize current, int delta)
+    {
+        int index = Math.Max(0, Array.IndexOf(Sizes, ClampSize(current)));
+        return Sizes[(index + delta % Sizes.Length + Sizes.Length) % Sizes.Length];
+    }
+
     /// <summary>Apply the profile to a run's options: latch the profile, clamp the
     /// fleet and force in-process bots on a panel (the panel has no child program).</summary>
     public SkirmishOptions Apply(SkirmishOptions options) => options with

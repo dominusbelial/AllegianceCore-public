@@ -43,6 +43,13 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         _big = big;
     }
 
+    private void DrawArrow(IntroRect box, string sign, Color ink)
+    {
+        var size = _small.MeasureString(sign);
+        _batch.Draw(_white, new Rectangle((int)box.X, (int)box.Y, (int)box.Width, (int)box.Height), SelectionPlate * 0.45f);
+        _batch.DrawString(_small, sign, new Vector2(box.CenterX - size.X / 2f, box.CenterY - size.Y / 2f), ink);
+    }
+
     /// <summary>Draw one intro frame inside the caller's open SpriteBatch session.</summary>
     public void Draw(in IntroMainFrame frame)
     {
@@ -93,6 +100,13 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
                 quick.Focused ? titleCol : dimCol);
             _batch.DrawString(_small, label, new Vector2(quick.Rect.CenterX - size.X * scale / 2f, quick.Rect.CenterY - size.Y * scale / 2f),
                 quick.Focused ? titleCol : textCol, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+        }
+
+        // SS2 — the size arrows of the Quick Skirmish row, plated like the button.
+        if (frame.Arrows is { } arrows)
+        {
+            DrawArrow(arrows.Left, "<", titleCol);
+            DrawArrow(arrows.Right, ">", titleCol);
         }
 
         // P946 — pilot name entry (native remembered the last character name,

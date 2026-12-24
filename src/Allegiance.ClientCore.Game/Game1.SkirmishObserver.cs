@@ -47,6 +47,7 @@ public sealed partial class Game1
     {
         DisengageAutopilot(AutopilotDisengageReason.Spectating);
         _autoTarget = null;
+        _scoutStart = null;
         _directorActive = false;
         _spectatorFollowId = -1;
         // The spectator frame never runs the flight-path world-sound updates, so

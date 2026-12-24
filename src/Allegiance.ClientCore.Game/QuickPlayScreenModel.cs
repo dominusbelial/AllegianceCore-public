@@ -27,7 +27,10 @@ public static class QuickPlayScreenModel
         int row = Array.FindIndex(entries, e => e.Command == IntroCommand.Lobby);
         if (row < 0) return null;
         var level = IntroLayout.Compute(w, h, entries.Length).Rows[row];
-        float x = level.Right + Gap, width = MathF.Min(EntryWidth, w - Edge - x);
+        float x = level.Right + Gap;
+        // SS2 — the Quick Skirmish row's arrow stands beside the column too, and may be taller than its row.
+        if (IntroScreenModel.QuickSkirmishArrows(w, h, entries) is { } arrows) x = MathF.Max(x, arrows.Right.Right + Edge);
+        float width = MathF.Min(EntryWidth, w - Edge - x);
         return width < MinEntryWidth ? null : new IntroRect(x, level.Y, width, level.Height);
     }
 

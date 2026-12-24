@@ -32,9 +32,12 @@ public sealed partial class Game1
     private void BeginSkirmish(SkirmishOptions options, string pilot = "skirmish-test-pilot")
     {
         if (_skirmish is not null || _skirmishStart is not null) return;
+        _quickSkirmish = false;
         // P1116 — a panel run uses the offline profile (in-process bots forced, only
         // the fleets its budget carries); a desktop run is the identity function.
         options = SkirmishProfile.For(_offlinePanel).Apply(options);
+        if (options.SideSeed is { } sideSeed)
+            Console.WriteLine($"[skirmish] start={options.Start} size={options.Size} side={options.PlayerSide} ({SeatName(options.PlayerSide)}) side-seed={sideSeed} race={options.Core.RaceName(options.PlayerCiv)}");
         _skirmishCancel?.Dispose();
         _skirmishCancel = new();
         var token = _skirmishCancel.Token;
@@ -50,7 +53,7 @@ public sealed partial class Game1
         });
     }
 
-    private void UpdateSkirmishMenu(KeyboardState keys, bool up, bool down, bool enter, bool esc)
+    private void PrepareSkirmishScreen()
     {
         // SP-6 — restore the player's remembered local skirmish choices (player.json) once,
         // unless a saved benchmark recommendation already seeded the screen this run.
@@ -65,6 +68,11 @@ public sealed partial class Game1
             if (!_skirmishSeededByBenchmark && IntroPreferences.Load().Skirmish is { } remembered)
                 _skirmishScreen.ApplyRemembered(remembered);
         }
+    }
+
+    private void UpdateSkirmishMenu(KeyboardState keys, bool up, bool down, bool enter, bool esc)
+    {
+        PrepareSkirmishScreen();
         bool left = keys.IsKeyDown(Keys.Left), right = keys.IsKeyDown(Keys.Right);
         if (_skirmishStart is null)
         {
@@ -91,7 +99,7 @@ public sealed partial class Game1
         {
             _skirmishError = "";
             _skirmishNotRemembered = false;
-            var choices = _skirmishScreen.Options;
+            var choices = _skirmishScreen.Options.OnDrawnSide();   // SS2 — a side of its own for each match
             string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
             BeginSkirmish(choices, pilot);
         }
@@ -120,7 +128,8 @@ public sealed partial class Game1
                 case IntroView.Main:
                 {
                     var entries = IntroEntries;
-                    int hit = IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, entries.Length).Rows, x, y);
+                    int hit = IntroScreenModel.HitRow(IntroScreenModel.MainLayout(vp.Width, vp.Height, entries).Rows, x, y);
+                    if (HitQuickSkirmishArrow(x, y, vp.Width, vp.Height)) return true;
                     if (hit < 0) break;
                     _introIndex = hit;
                     Console.WriteLine($"[intro] tapped '{entries[hit].Label}'");
@@ -143,6 +152,12 @@ public sealed partial class Game1
                     if (hit < 0) break;
                     _handoff.Selected = hit;
                     ActivateTrainingHandoff();
+                    return true;
+                }
+                case IntroView.QuickSkirmish:
+                {
+                    if (IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, 1).Rows, x, y) < 0) break;
+                    LeaveQuickSkirmish();
                     return true;
                 }
                 case IntroView.SkirmishSetup:
@@ -210,9 +225,15 @@ public sealed partial class Game1
                 _readyConfirmedShip = null;
                 _nextMatchGeneration = _session.World.MissionGeneration;
                 _ownReady = true;
+                _skirmishSeatAskedAt = 0;
+                ArmScoutStart();
                 if (_benchmark is null && _skirmish.Options.SpectatorDefault) { _directorActive = true; }
             }
-            catch (OperationCanceledException) { _skirmishError = "Skirmish cancelled."; }
+            catch (OperationCanceledException)
+            {
+                _skirmishError = "Skirmish cancelled.";
+                if (_introView == IntroView.QuickSkirmish) LeaveQuickSkirmish();   // nothing to read there: back to the menu
+            }
             catch (Exception ex) { _skirmishError = "Could not start skirmish: " + ex.Message; }
         }
         if (_skirmishPause is { IsCompleted: true } pause)
@@ -235,7 +256,7 @@ public sealed partial class Game1
         // FedSrv/FedSrv.CPP:5535-5544). Workers vote/donate via ordinary AUTODONATE.
         if (_skirmish?.Options.Commander == SkirmishCommander.You)
             lock (_session.Gate)
-                if (_session.World.MyShipId is { } me && _session.World.MySideId == 0
+                if (_session.World.MyShipId is { } me && _session.World.MySideId == _skirmish.PlayerSide
                     && _humanCommanderSeat != (_session.World.MissionGeneration, me) && _nowSeconds >= _humanCommanderRetryAt)
                 {
                     _session.SendAutoDonate(-1);
@@ -296,7 +317,7 @@ public sealed partial class Game1
         _observation = null;
         _mainMenuVisible = false;
         _state = ClientState.Intro;
-        _introView = wasLanHost ? IntroView.HostLan : wasChallenge ? IntroView.Challenge : IntroView.SinglePlayer;
+        _introView = wasLanHost ? IntroView.HostLan : wasChallenge ? IntroView.Challenge : _quickSkirmish ? IntroView.Main : IntroView.SinglePlayer;
         if (wasChallenge) _challenges.Open(ChallengeScreenModel.View.Page);
         _skirmishError = "";
     }
@@ -316,6 +337,7 @@ public sealed partial class Game1
         var pause = _skirmishPause;
         var seat = _seatChange;
         _skirmish = null;
+        _scoutStart = null;
         _skirmishStart = null;
         _skirmishCancel = null;
         _skirmishPause = null;
