@@ -113,6 +113,19 @@ public sealed class Probe : Model, IProbeIgc
     public double DeployTime { get; }
 
     /// <summary>
+    /// The creation instant every wire export must carry, in server simulation
+    /// milliseconds: the native <c>pdme-&gt;time0 = m_time0</c>
+    /// (<c>src/Igc/probeigc.cpp:542</c>), i.e. the deploy time expressed on the
+    /// server clock (<c>ServerTimeFromClientTime</c>, the inverse of the
+    /// <c>ClientTimeFromServerTime</c> the receiver applies at
+    /// <c>probeigc.cpp:51</c>). It reads the <b>same</b> <see cref="DeployTime"/>
+    /// clock the expiry test uses (<c>m_timeExpire = m_time0 + lifespan</c>,
+    /// <c>probeigc.cpp:133</c>) — the port keeps no second clock.
+    /// </summary>
+    public uint CreationTimeMilliseconds => IgcTime.ToMilliseconds(
+        OwnerSector.Mission?.Site.ServerTimeFromClientTime(DeployTime) ?? DeployTime);
+
+    /// <summary>
     /// Port of <c>CprobeIGC::GetCanRipcord</c> (<c>probeigc.h:248-254</c>) —
     /// whether this probe is currently a valid ripcord anchor at sim-time
     /// <paramref name="now"/> for a ripcord whose countdown spans

@@ -54,9 +54,8 @@ public sealed class ExportMine : IFedMessage
     /// to the internal <see cref="CompactQuant"/>) can encode the fraction via
     /// the established div-240 <see cref="CompactQuant.Percent"/> convention.
     /// Fields mirror <c>CmineIGC::Export</c> (<c>src/Igc/mineigc.cpp:158-185</c>):
-    /// <c>p0</c> = the mine's position, <c>time0</c> = <paramref name="timeCreate"/>
-    /// (uint Time = the server tick, this project's uint-Time convention),
-    /// <c>mineID</c> = the mine's id, <c>exportF</c> = true,
+    /// <c>p0</c> = the mine's position, <c>mineID</c> = the mine's id,
+    /// <c>exportF</c> = true,
     /// <c>clusterID</c> = its sector, <c>minetypeID</c> = its decoded type's
     /// <c>ExpendableTypeId</c>, <c>launcherID</c> =
     /// <paramref name="launcherId"/> (the real laying ship's id — <c>NA</c> if
@@ -64,11 +63,22 @@ public sealed class ExportMine : IFedMessage
     /// m_launcher-&gt;GetObjectID() : NA</c>, <c>mineigc.cpp:175</c>),
     /// <c>sideID</c> = <paramref name="sideId"/>, <c>fraction</c> = 240
     /// (<c>Percent(mine.Fraction)</c>; a freshly-armed mine is 1.0f,
-    /// <c>mineigc.cpp:88</c>), <c>createNow</c> = true (the reference server
-    /// calls <c>SetCreateNow()</c> right after creating a fresh mine,
-    /// <c>FedSrv.CPP:10072-10073</c>).
+    /// <c>mineigc.cpp:88</c>).
+    /// <para><c>time0</c> = <see cref="Sim.Mine.CreationTimeMilliseconds"/>,
+    /// the mine's <c>m_time0</c> in server simulation milliseconds — native
+    /// <c>pdme-&gt;time0 = m_time0</c> (<c>src/Igc/mineigc.cpp:167</c>), read
+    /// back by a receiver through <c>ClientTimeFromServerTime</c>
+    /// (<c>mineigc.cpp:44</c>). It is the lay instant, so a mine
+    /// <b>discovered or joined later</b> carries the same value its first
+    /// viewers got, and its on-screen lifetime fraction is the real age.</para>
+    /// <para><c>createNow</c> = false: a mine the simulation lays mid-game has
+    /// <c>m_bCreateNow == false</c> (<c>mineigc.cpp:23</c>; the live deploy
+    /// paths never call <c>SetCreateNow</c>, <c>FedSrv.CPP:5725-5749</c>), so
+    /// the receiver converts <c>time0</c> rather than stamping its own now. Only
+    /// the SQL map-instance load sets it (<c>FedSrv.CPP:10072-10073</c>), a path
+    /// this port does not have; every mine here has a real creation time.</para>
     /// </summary>
-    public static ExportMine FromMine(Sim.Mine mine, uint timeCreate, short launcherId, short sideId)
+    public static ExportMine FromMine(Sim.Mine mine, short launcherId, short sideId)
     {
         var m = mine.MineType;
         return new ExportMine
@@ -76,7 +86,7 @@ public sealed class ExportMine : IFedMessage
             ObjectType = OtMine,
             Mine = new DataMineExport(
                 P0: mine.Position,
-                Time0: timeCreate,
+                Time0: mine.CreationTimeMilliseconds,
                 MineId: mine.Id,
                 ExportF: true,
                 ClusterId: mine.OwnerSector.Id,
@@ -84,7 +94,7 @@ public sealed class ExportMine : IFedMessage
                 LauncherId: launcherId,
                 SideId: sideId,
                 Fraction: CompactQuant.Percent(mine.Fraction),
-                CreateNow: true),
+                CreateNow: false),
         };
     }
 

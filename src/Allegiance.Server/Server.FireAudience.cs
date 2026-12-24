@@ -291,7 +291,7 @@ public sealed partial class Server
                 && (peer.Value.Ship.SideId is not { } side || !probe.SeenBySide(side))) continue;
             if (!known)
             {
-                var export = ExportProbe.FromProbe(probe, (uint)TickIndex,
+                var export = ExportProbe.FromProbe(probe,
                     (probe.Launcher as Ship)?.Id ?? -1, probe.SideId ?? -1);
                 SendPeer(peer.Key, PackBroadcast(Message(export)));
                 RememberProbeViewer(peer.Key, probe);

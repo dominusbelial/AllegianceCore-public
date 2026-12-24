@@ -178,7 +178,10 @@ public class MineBroadcastTests
                 Assert.Equal(subjectId, dm.LauncherId);        // the real laying ship's id
                 Assert.Equal(subjectSide, dm.SideId);          // the deployer's side
                 Assert.Equal(layer.Sector?.Id, dm.ClusterId);
-                Assert.True(dm.CreateNow, "a freshly-deployed mine broadcasts createNow");
+                // MP1 — the wire carries the mine's lay instant in server ms
+                // (pdme->time0 = m_time0, mineigc.cpp:167), not the send tick.
+                Assert.Equal(deployed.First(m => m.Id == dm.MineId).CreationTimeMilliseconds, dm.Time0);
+                Assert.True(dm.CreateNow == false, "a live-laid mine exports its real creation time (createNow=false)");
                 Assert.True(ex.ObjectType == ExportMine.OtMine, "objecttype must be OT_mine(3)");
                 Assert.Equal(1.0f, dm.FractionValue, 1e-4f);   // armed fraction 1.0 (div-240)
                 Assert.True((dm.P0 - initialPositions[dm.MineId]).Length() < 1e-4f,

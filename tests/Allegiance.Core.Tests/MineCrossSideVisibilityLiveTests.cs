@@ -223,7 +223,10 @@ public class MineCrossSideVisibilityLiveTests
         Assert.Equal(seat.A.SideId, exp.SideId);            // wire side = the OWNER side (the faction that laid the field)
         Assert.Equal(mine.OwnerSector.Id, exp.ClusterId);
         Assert.Equal(mType.ExpendableTypeId, exp.MinetypeId);
-        Assert.True(exp.CreateNow, "the spotted mine exports as a fresh creation (createNow)");
+        Assert.False(exp.CreateNow, "the spotted mine exports its real creation time (createNow=false)");
+        // MP1 — the discoverer reads the mine's OWN creation instant, not the
+        // tick it was discovered on (pdme->time0 = m_time0, mineigc.cpp:167).
+        Assert.Equal(mine.CreationTimeMilliseconds, exp.Time0);
         Assert.True((exp.P0 - mine.Position).Length() < 1e-3f, "the spotted mine is at its real position");
 
         // Exactly once: pump well beyond detection so any per-tick re-export

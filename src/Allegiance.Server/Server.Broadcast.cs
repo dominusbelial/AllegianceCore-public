@@ -2144,7 +2144,8 @@ public sealed partial class Server
     /// the seeing side <paramref name="seeingSide"/>. Caller has already latched
     /// <c>(conn, mine.Id)</c> in <c>_crossSideMineExportSent</c>. Builds the
     /// identical <see cref="ExportMine"/> wire shape <see cref="BroadcastExportMine"/>
-    /// uses (a fresh export with the current tick's <c>timeCreate</c>), with the
+    /// uses (time0 = the mine's own creation instant in server simulation ms,
+    /// <c>pdme-&gt;time0 = m_time0</c>, <c>mineigc.cpp:167</c>), with the
     /// mine's OWN owner side on the wire (faction identity) and the real laying
     /// ship's id as launcher.</summary>
     private void SendCrossSideMineExport(ConnectionId conn, Mine mine, short seeingSide)
@@ -2152,7 +2153,6 @@ public sealed partial class Server
         short launcherId = (mine.Launcher as Ship)?.Id ?? -1;   // NA when no ship launcher (mirrors native mineigc.cpp:175)
         var exp = ExportMine.FromMine(
             mine,
-            (uint)TickIndex,
             launcherId: launcherId,
             sideId: mine.SideId ?? seeingSide);
         // Discovery belongs to the mine, independently of its historical
@@ -2359,10 +2359,10 @@ public sealed partial class Server
     private byte[] ProbeDiscoveryPacket(Probe probe)
     {
         short launcherId = (probe.Launcher as Ship)?.Id ?? -1;   // NA when no launcher ship (mirrors native probeigc.cpp)
-        // timeCreate uses the port's established tick-index convention (the same
-        // value BroadcastExportMine/the P453 cross-side mine sweep send); the
-        // native ms clock is unused across the port's exports.
-        var export = ExportProbe.FromProbe(probe, (uint)TickIndex, launcherId, probe.SideId ?? -1);
+        // time0 = the probe's own deploy instant in server simulation ms
+        // (pdme->time0 = m_time0, probeigc.cpp:542), so the discoverer sees the
+        // probe's real age rather than "brand new".
+        var export = ExportProbe.FromProbe(probe, launcherId, probe.SideId ?? -1);
         return FedPacket.Pack(new[] { export.Encode() });
     }
 

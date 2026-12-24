@@ -108,11 +108,9 @@ public sealed class ExportProbe : IFedMessage
     /// analogue of <c>ExportMine.FromMine</c> and the server-side counterpart
     /// to the native <c>CprobeIGC::Export</c> (<c>src/Igc/probeigc.cpp:535-568</c>),
     /// which assigns every field explicitly. Fields mirror that method: <c>p0</c>
-    /// = the probe's position, <c>time0</c> = <paramref name="timeCreate"/> (uint
-    /// Time = the server tick, this project's uint-Time convention),
-    /// <c>probeID</c> = the probe's id, <c>exportF</c> = true,
-    /// <c>clusterID</c> = its sector, <c>probetypeID</c> = its decoded type's
-    /// <c>ExpendableTypeId</c>, <c>sideID</c> = <paramref name="sideId"/>,
+    /// = the probe's position, <c>probeID</c> = the probe's id, <c>exportF</c> =
+    /// true, <c>clusterID</c> = its sector, <c>probetypeID</c> = its decoded
+    /// type's <c>ExpendableTypeId</c>, <c>sideID</c> = <paramref name="sideId"/>,
     /// <c>shipID</c> = <paramref name="launcherId"/> (the deploying ship's id —
     /// <c>NA</c> if none, mirroring <c>pdme-&gt;shipID = m_launcher ?
     /// m_launcher-&gt;GetObjectID() : NA</c>, <c>probeigc.cpp:551</c>),
@@ -125,10 +123,19 @@ public sealed class ExportProbe : IFedMessage
     /// (<c>c_eabmShootOnlyTarget</c>) probe's target rides the wire, where a
     /// free-targeting sentry's per-cycle target leaves them NA (native behaves
     /// identically — <c>m_target</c> is only persisted for ShootOnlyTarget
-    /// probes). <c>createNow</c> = true (the reference server calls
-    /// <c>SetCreateNow()</c> right after creating a fresh object).
+    /// probes).
+    /// <para><c>time0</c> = <see cref="Sim.Probe.CreationTimeMilliseconds"/>,
+    /// the probe's <c>m_time0</c> in server simulation milliseconds — native
+    /// <c>pdme-&gt;time0 = m_time0</c> (<c>probeigc.cpp:542</c>), read back by a
+    /// receiver through <c>ClientTimeFromServerTime</c> (<c>probeigc.cpp:51</c>).
+    /// It is the deploy instant, so a probe <b>discovered or joined later</b>
+    /// carries the same value its first viewers got. <c>createNow</c> = false:
+    /// a mid-game probe has <c>m_bCreateNow == false</c> (the live deploy paths
+    /// never call <c>SetCreateNow</c>, <c>FedSrv.CPP:5749-5771</c>); only the
+    /// SQL map-instance load sets it (<c>FedSrv.CPP:10001</c>), a path this port
+    /// does not have.</para>
     /// </summary>
-    public static ExportProbe FromProbe(Sim.Probe probe, uint timeCreate, short launcherId, short sideId)
+    public static ExportProbe FromProbe(Sim.Probe probe, short launcherId, short sideId)
     {
         var pt = probe.ProbeType;
         // P491: the probe's persisted target (null for a free-targeting sentry
@@ -142,7 +149,7 @@ public sealed class ExportProbe : IFedMessage
             ObjectType = OtProbe,
             Probe = new DataProbeExport(
                 P0: probe.Position,
-                Time0: timeCreate,
+                Time0: probe.CreationTimeMilliseconds,
                 ProbeId: probe.Id,
                 ExportF: true,
                 ProbetypeId: pt.ExpendableTypeId,
@@ -151,7 +158,7 @@ public sealed class ExportProbe : IFedMessage
                 ShipId: launcherId,
                 OtTarget: ot,
                 OidTarget: oid,
-                CreateNow: true),
+                CreateNow: false),
         };
     }
 

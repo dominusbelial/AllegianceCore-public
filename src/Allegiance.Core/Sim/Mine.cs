@@ -144,6 +144,19 @@ public sealed class Mine : Model
     /// </summary>
     public double DeployTime { get; }
 
+    /// <summary>
+    /// The creation instant every wire export must carry, in server simulation
+    /// milliseconds: the native <c>pdme-&gt;time0 = m_time0</c>
+    /// (<c>src/Igc/mineigc.cpp:167</c>), i.e. the lay time expressed on the
+    /// server clock (<c>ServerTimeFromClientTime</c>, the inverse of the
+    /// <c>ClientTimeFromServerTime</c> the receiver applies at
+    /// <c>mineigc.cpp:44</c>). It reads the <b>same</b> <see cref="DeployTime"/>
+    /// clock the expiry test uses (<c>m_timeExpire = m_time0 + lifespan</c>,
+    /// <c>mineigc.cpp:113</c>) — the port keeps no second clock.
+    /// </summary>
+    public uint CreationTimeMilliseconds => IgcTime.ToMilliseconds(
+        OwnerSector.Mission?.Site.ServerTimeFromClientTime(DeployTime) ?? DeployTime);
+
     /// <summary>The mine's arming delay in seconds — the port of the native
     /// <c>c_dtArmTime = 1.0f</c> (<c>mineigc.h:75</c>). A mine cannot trigger
     /// before <c>now &gt;= DeployTime + this</c>.</summary>

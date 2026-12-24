@@ -252,14 +252,14 @@ public class ArmedProbeFiringTests
         probe.Target = targetShip;
 
         // With a persisted target: otTarget = OT_ship (0), oidTarget = the ship's id.
-        var withTarget = ExportProbe.FromProbe(probe, timeCreate: 1u, launcherId: deployer.Id, sideId: sideA);
+        var withTarget = ExportProbe.FromProbe(probe, launcherId: deployer.Id, sideId: sideA);
         Assert.Equal((short)0, withTarget.Probe.OtTarget);
         Assert.Equal(targetShip.Id, withTarget.Probe.OidTarget);
 
         // Without a target (the normal free-targeting case): NA (-1), exactly
         // native probeigc.cpp:558-562.
         probe.Target = null;
-        var targetless = ExportProbe.FromProbe(probe, timeCreate: 1u, launcherId: deployer.Id, sideId: sideA);
+        var targetless = ExportProbe.FromProbe(probe, launcherId: deployer.Id, sideId: sideA);
         Assert.Equal((short)-1, targetless.Probe.OtTarget);
         Assert.Equal((short)-1, targetless.Probe.OidTarget);
     }

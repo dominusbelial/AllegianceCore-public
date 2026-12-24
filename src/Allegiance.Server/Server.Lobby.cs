@@ -6079,7 +6079,7 @@ private void CompleteStartCountdown(Mission mission, double now)
                     {
                         if (mine.SideId is not { } mineSide || !mine.SeenBySide(joinSide)) continue;
                         short launcherId = (mine.Launcher as Ship)?.Id ?? -1;
-                        var mineExport = ExportMine.FromMine(mine, (uint)TickIndex, launcherId, mineSide);
+                        var mineExport = ExportMine.FromMine(mine, launcherId, mineSide);
                         SendPeer(from, FedPacket.Pack(new[] { mineExport.Encode() }));
                         _crossSideMineExportSent.Add((from, mine.Id));
                     }

@@ -52,9 +52,9 @@ internal sealed class P1099ObservationOracle
                     Percent(st.ShieldFraction))).ToArray()
             });
             foreach (var probe in sector.Models.OfType<Probe>())
-                objects.Add(ExportProbe.FromProbe(probe, (uint)(probe.DeployTime * 1000), probe.Launcher?.Id ?? -1, probe.SideId ?? -1));
+                objects.Add(ExportProbe.FromProbe(probe, probe.Launcher?.Id ?? -1, probe.SideId ?? -1));
             foreach (var mine in sector.Models.OfType<Mine>())
-                objects.Add(ExportMine.FromMine(mine, (uint)(mine.DeployTime * 1000), mine.Launcher?.Id ?? -1, mine.SideId ?? -1));
+                objects.Add(ExportMine.FromMine(mine, mine.Launcher?.Id ?? -1, mine.SideId ?? -1));
             objects.AddRange(sector.Asteroids.Select(ExportAsteroid.FromAsteroid));
             foreach (var ship in sector.Models.OfType<Ship>())
             {

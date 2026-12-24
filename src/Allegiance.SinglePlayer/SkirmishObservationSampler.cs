@@ -125,10 +125,10 @@ internal sealed class SkirmishObservationSampler
                             ServerShipUpdate.CaptureModel(ship.Id, ship, tick)));
                         break;
                     case Probe p:
-                        sample.Probes.Add(ExportProbe.FromProbe(p, (uint)(p.DeployTime * 1000), p.Launcher?.Id ?? -1, p.SideId ?? -1));
+                        sample.Probes.Add(ExportProbe.FromProbe(p, p.Launcher?.Id ?? -1, p.SideId ?? -1));
                         break;
                     case Mine m:
-                        sample.Mines.Add(ExportMine.FromMine(m, (uint)(m.DeployTime * 1000), m.Launcher?.Id ?? -1, m.SideId ?? -1));
+                        sample.Mines.Add(ExportMine.FromMine(m, m.Launcher?.Id ?? -1, m.SideId ?? -1));
                         break;
                     case Projectile p when sector.Id == focus:
                         _projectiles.Add(new() { ProjectileTypeId = p.ProjectileType.ProjectileTypeId,

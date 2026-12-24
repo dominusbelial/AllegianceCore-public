@@ -709,10 +709,11 @@ public sealed partial class Server
             return;
         }
 
-        // uint Time = the server tick index (this project's uint-Time convention,
-        // same as the other broadcasts stamp timeCreate=(uint)TickIndex).
-        uint timeCreate = (uint)TickIndex;
-        var msg = ExportMine.FromMine(m, timeCreate, launcherId: layer.Id, sideId: layerSide);
+        // time0 = the mine's m_time0 in server simulation ms (pdme->time0 =
+        // m_time0, mineigc.cpp:167) — the lay instant, not a tick index; every
+        // audience (creator, cross-side discoverer, late joiner) reads the same
+        // creation time from the model.
+        var msg = ExportMine.FromMine(m, launcherId: layer.Id, sideId: layerSide);
         byte[] packet = FedPacket.Pack(new[] { msg.Encode() });
 
         // P591d — the owning side sees its own field: every same-side seated peer,
@@ -868,7 +869,7 @@ public sealed partial class Server
         // The single local trainee shares that universe; export the model without inventing one.
         if (LocalTraining && p.Launcher is null && p.SideId is { } trainingSide)
         {
-            var authored = ExportProbe.FromProbe(p, (uint)TickIndex, launcherId: -1, sideId: trainingSide);
+            var authored = ExportProbe.FromProbe(p, launcherId: -1, sideId: trainingSide);
             byte[] authoredPacket = FedPacket.Pack(new[] { authored.Encode() });
             foreach (var peer in _peerShips)
                 if (PeerInMission(peer.Key, p.OwnerSector))
@@ -889,10 +890,9 @@ public sealed partial class Server
             return;
         }
 
-        // uint Time = the server tick index (this project's uint-Time convention,
-        // same as the mine/other broadcasts stamp timeCreate=(uint)TickIndex).
-        uint timeCreate = (uint)TickIndex;
-        var msg = ExportProbe.FromProbe(p, timeCreate, launcherId: deployer.Id, sideId: deployerSide);
+        // time0 = the probe's m_time0 in server simulation ms (pdme->time0 =
+        // m_time0, probeigc.cpp:542) — the deploy instant, not a tick index.
+        var msg = ExportProbe.FromProbe(p, launcherId: deployer.Id, sideId: deployerSide);
         byte[] packet = FedPacket.Pack(new[] { msg.Encode() });
 
         int n = 0;

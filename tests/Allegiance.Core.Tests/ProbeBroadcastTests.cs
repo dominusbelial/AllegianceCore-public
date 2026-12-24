@@ -182,7 +182,10 @@ public class ProbeBroadcastTests
                 Assert.Equal(subjectId, dp.ShipId);          // the real deploying ship's id
                 Assert.Equal(subjectSide, dp.SideId);        // the deployer's side
                 Assert.Equal(deployer.Sector?.Id, dp.ClusterId);
-                Assert.True(dp.CreateNow, "a freshly-deployed probe broadcasts createNow");
+                // MP1 — the wire carries the probe's deploy instant in server ms
+                // (pdme->time0 = m_time0, probeigc.cpp:542), not the send tick.
+                Assert.Equal(deployed.First(p => p.Id == dp.ProbeId).CreationTimeMilliseconds, dp.Time0);
+                Assert.True(dp.CreateNow == false, "a live-deployed probe exports its real deploy time (createNow=false)");
                 Assert.True(ex.ObjectType == ExportProbe.OtProbe, "objecttype must be OT_probe(4)");
                 Assert.Equal(-1, dp.OtTarget);               // no target this slice — NA
                 Assert.Equal(-1, dp.OidTarget);              // no target this slice — NA
