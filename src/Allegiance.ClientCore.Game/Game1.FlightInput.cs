@@ -453,13 +453,11 @@ public sealed partial class Game1
         UpdateVrRetry(ks, gameTime);
         if (UpdateGraphicsSettings(ks))
         {
-            // A modal settings panel must release the last movement/fire command.
-            if (_state == ClientState.Flying && !_dockedActive)
-            {
-                var neutral = new ControlData(0f, 0f, 0f, -1f);
-                if (IsTurretGunner()) UpdateTurretGunner(neutral, 0, (float)gameTime.ElapsedGameTime.TotalSeconds);
-                else _session.CommandControls(neutral);
-            }
+            // The panel takes the keys, not the flight: without this frame the ships stood still on the screen and every
+            // loop played on, such as the engine of a missile that had long exploded (2026-12-24).
+            if (FlightRunsUnderSettings(_state == ClientState.Flying, _dockedActive, _session.Lost, _skirmish?.Paused == true))
+                UpdateFlying(default, gameTime, settingsOpen: true);
+            _escWasDown = ActionDown(ks, "MainMenu");   // the Escape that closes the panel does not open the menu
             base.Update(gameTime);
             return;
         }
@@ -1179,6 +1177,10 @@ public sealed partial class Game1
     internal static FlightInputState GateCompose(bool composing, FlightInputState live)
         => composing ? new FlightInputState { Throttle = live.Throttle } : live;
 
+    /// <summary>Whether the flight goes on behind the settings panel. The hangar, a lost connection and a paused skirmish stand still.</summary>
+    internal static bool FlightRunsUnderSettings(bool flying, bool docked, bool lost, bool paused)
+        => flying && !docked && !lost && !paused;
+
     /// <summary>
     /// The in-flight state (previously the whole of <see cref="Update"/>): chat
     /// composition, flight controls, autopilot, remote prediction and the
@@ -1187,7 +1189,9 @@ public sealed partial class Game1
     /// ship; the autopilot (once engaged) may keep steering, since it is not a
     /// keystroke-derived input.
     /// </summary>
-    private void UpdateFlying(KeyboardState ks, GameTime gameTime)
+    /// <param name="settingsOpen">The settings panel (Ctrl+F6) has the keys: no input flies the ship, and its throttle
+    /// is released; everything else goes on.</param>
+    private void UpdateFlying(KeyboardState ks, GameTime gameTime, bool settingsOpen = false)
     {
         // P949 — the one-time fresh-profile keys hint. Runs first so the frame
         // the player launches sees it; the pure ControlHint rules own its 60 s /
@@ -1251,7 +1255,7 @@ public sealed partial class Game1
         // help overlay joins them while open (the native help pane owns the
         // keyboard, effect/help.cpp). P761 — the character-sheet profile editor
         // is a composing surface too (typing the description must not fly).
-        bool composing = _chatActive || _qcMenuOpen || quickChatConsumedFrame || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _playerPingsVisible || _helpVisible || _pilotProfile.Editing || _wingMenuFrame;
+        bool composing = _chatActive || _qcMenuOpen || quickChatConsumedFrame || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _playerPingsVisible || _helpVisible || _pilotProfile.Editing || _wingMenuFrame || settingsOpen;
         // Investment is modal in flight and command view; ordinary docked
         // command acceptance below must still run when this overlay is closed.
         if ((_investActive || ActionDown(ks, "ToggleInvestmentPane")) && HandleInvestmentScreen(ks, composing)) return;
@@ -2309,7 +2313,7 @@ public sealed partial class Game1
         // inputs"). The local sim steps with these same neutral controls, so
         // the ship coasts to a stop / stays where it is, exactly native's
         // released-stick behaviour.
-        if (SpectatorCameraActive || (CommandCameraActive && !_autoPilotEngaged))
+        if (SpectatorCameraActive || ((CommandCameraActive || settingsOpen) && !_autoPilotEngaged))
         {
             sentControls = new ControlData(0f, 0f, 0f, -1f);
             sentStateM = 0;
