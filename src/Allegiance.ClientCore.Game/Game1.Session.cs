@@ -1077,12 +1077,27 @@ public sealed partial class Game1
                 rowRight = MathF.Min(rowRight, bx - 12f);
             }
 
+            // MA-042 — said before joining, in the words the server would use. Laid out before the
+            // list, which ends above it (BR3).
+            IReadOnlyList<string> sentence = [];
+            float sentenceRight = detailsPanel == default ? w - 30f : detailsPanel.X - 10f;   // never over the details
+            float sentenceTop = 0f, listBottom = band.Top;
+            if (_termsStatus.Problem(lobbySelected?.Terms) is { } lacking)
+            {
+                float bottom = LobbyBandLayout.TermsBlockBottom(h, lobbyRequires, band.Top);
+                sentence = LobbyBandLayout.FitTermsLines(Wrapped(lacking, sentenceRight - 70f), bottom, lineSpacing);
+                sentenceTop = bottom - sentence.Count * lineSpacing;
+                listBottom = sentenceTop - LobbyBandLayout.TermsPadding;
+            }
+            _listWindow = ConnectScreenLayout.Window(_visibleRows.Count, _selectedIndex, _listWindow.First, listBottom, rowRight);
+
             // Combined rows (saved servers first, then lobby listings).
-            for (int i = 0; i < _visibleRows.Count; i++)
+            string? note = _listWindow.Note;
+            for (int i = _listWindow.First; i < _listWindow.First + _listWindow.Rows; i++)
             {
                 int di = _visibleRows[i];
                 var s = _displayServers[di];
-                float y = ConnectScreenLayout.ListTop + i * ConnectScreenLayout.RowH;
+                float y = _listWindow.RowRect(i).Y;
                 bool sel = i == _selectedIndex;
                 bool isSaved = di < _savedServers.Count;
                 _spriteBatch.Draw(_whitePixel, new Rectangle(50, (int)y, (int)(rowRight - 50f), (int)(ConnectScreenLayout.RowH - 6f)),
@@ -1095,7 +1110,15 @@ public sealed partial class Game1
                 string line = prefix + RowText(s) + suffix;
                 // P761b — fit the row to the band so a long name never runs
                 // under (or past) the details panel.
-                line = Rendering.TeamPaneRenderer.Fit(line, _hudSmall, rowRight - 56f);
+                // BR3 — the last row shown carries the "4-6 of 9" note at its right end.
+                float textRight = rowRight;
+                if (note is not null && i == _listWindow.First + _listWindow.Rows - 1)
+                {
+                    float noteX = rowRight - 6f - _hudSmall.MeasureString(note).X;
+                    _spriteBatch.DrawString(_hudSmall, note, new Vector2(noteX, y + 2f), new Color(0.55f, 0.85f, 0.82f));
+                    textRight = noteX - 6f;
+                }
+                line = Rendering.TeamPaneRenderer.Fit(line, _hudSmall, textRight - 56f);
                 _spriteBatch.DrawString(_hudSmall, line, new Vector2(56f, y + 2f),
                     sel ? titleCol : (isSaved ? savedCol : textCol));
             }
@@ -1172,21 +1195,12 @@ public sealed partial class Game1
             if (lobbyRequires)
                 _spriteBatch.DrawString(_hudSmall, Rendering.JoinPasswordPrompt.RequirementLine(true),
                     new Vector2(40, band.RequirementY), new Color(1f, 0.62f, 0.35f));
-            // MA-042 — said before joining, in the words the server would use.
-            if (_termsStatus.Problem(lobbySelected?.Terms) is { } lacking)
+            if (sentence.Count > 0)
             {
-                float right = detailsPanel == default ? w - 30f : detailsPanel.X - 10f;   // never over the details
-                var sentence = Wrapped(lacking, right - 70f);
-                // BR1 — above the band, also when its lines wrapped. BR2 — the
-                // band's top ends above the button row on the connect screen
-                // (the lifted password block), so the sentence clears the
-                // buttons there too; the pure anchor is LobbyBandLayout's.
-                float bottom = LobbyBandLayout.TermsBlockBottom(h, lobbyRequires, band.Top);
-                float top = bottom - sentence.Count * _hudSmall.LineSpacing;
-                _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)top - 4, (int)(right - 30f), (int)(sentence.Count * _hudSmall.LineSpacing) + 8),
-                    new Color(0.014f, 0.020f, 0.029f, 0.92f));
+                _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)(sentenceTop - LobbyBandLayout.TermsPadding), (int)(sentenceRight - 30f),
+                    (int)(sentence.Count * lineSpacing + 2f * LobbyBandLayout.TermsPadding)), new Color(0.014f, 0.020f, 0.029f, 0.92f));
                 for (int i = 0; i < sentence.Count; i++)
-                    _spriteBatch.DrawString(_hudSmall, sentence[i], new Vector2(40, top + i * _hudSmall.LineSpacing), new Color(1f, 0.62f, 0.35f));
+                    _spriteBatch.DrawString(_hudSmall, sentence[i], new Vector2(40, sentenceTop + i * lineSpacing), new Color(1f, 0.62f, 0.35f));
             }
             // BR1 — password edit + remember: one line while they fit (the
             // remember segment 40 px after the edit segment, as before); the

@@ -21,12 +21,9 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// bundled ttf. Both are swept (11 first, as the brief says; 8.43 second),
 /// with the same line spacings BR1/GD1 sweep.</para>
 ///
-/// <para><b>1920x1080.</b> The band keeps its pre-BR2 anchors exactly (the
-/// password line sits BELOW the button row there, so the lift never fires)
-/// and every panel line that fits stays byte-identical. The PASSWORD and
-/// CONNECT sentences are wider than the 400 px panel at BOTH widths (49 and
-/// 44 characters; 413/371 px at 8.43, 539/484 px at 11), so they wrap at
-/// 1920 too — that is fault (2), which never fit at any size.</para>
+/// <para><b>BR3.</b> The connect screen stacks everything above the button
+/// row at every size (BR2 left 1920x1080 out), and the server list ends above
+/// the sentence.</para>
 /// </summary>
 public sealed class BR2ConnectScreenTests
 {
@@ -37,12 +34,7 @@ public sealed class BR2ConnectScreenTests
 
     public static float[] CharWidths => [BriefCharWidth, RealCharWidth];
     public static float[] Spacings => [14f, 17f, 18f, 22f, 23f];
-    public static (int W, int H)[] Sizes => [(800, 480), (1024, 768), (1280, 720), (1920, 1080)];
-
-    /// <summary>The sizes whose SafeBottom (&lt; 66 px) puts the pre-BR2
-    /// password line (h-66) on the button row: h &lt; 66/0.084 ≈ 785.7. At
-    /// 1920x1080 the line sits below the buttons, so the lift must NOT fire.</summary>
-    public static (int W, int H)[] LiftSizes => [(800, 480), (1024, 768), (1280, 720)];
+    public static (int W, int H)[] Sizes => [(800, 480), (1024, 768), (1280, 720), (1920, 1080), (2400, 1080)];
 
     // The worst-case password segments and the longest listing, as BR1/GD1.
     public const string WorstEdit =
@@ -149,9 +141,9 @@ public sealed class BR2ConnectScreenTests
         if (terms)
         {
             float right = panel.Rect.X - 10f;                    // never over the details
-            sentenceLines = BenchmarkMenuLayout.Wrap(Sentence(), right - 70f,
-                s => s.Length * charWidth);
             float bottom = LobbyBandLayout.TermsBlockBottom(h, pw, band.Top);
+            sentenceLines = LobbyBandLayout.FitTermsLines(BenchmarkMenuLayout.Wrap(Sentence(), right - 70f,
+                s => s.Length * charWidth), bottom, spacing);
             texts.Add(new Box(40f, bottom - sentenceLines.Count * spacing,
                 right - 70f, sentenceLines.Count * spacing));
         }
@@ -184,7 +176,7 @@ public sealed class BR2ConnectScreenTests
     {
         foreach (float charWidth in CharWidths)
         foreach (float spacing in Spacings)
-        foreach (var (w, h) in LiftSizes)
+        foreach (var (w, h) in Sizes)
         foreach (bool pw in new[] { false, true })
         foreach (bool terms in new[] { false, true })
         {
@@ -233,33 +225,6 @@ public sealed class BR2ConnectScreenTests
         }
     }
 
-    [Fact]
-    public void At_1920x1080_the_connect_band_keeps_its_pre_BR2_anchors()
-    {
-        foreach (float charWidth in CharWidths)
-        foreach (float spacing in Spacings)
-        foreach (bool pw in new[] { false, true })
-        {
-            const float w = 1920f, h = 1080f;
-            var band = LobbyBandLayout.Layout(w, h, charWidth, spacing, connect: true,
-                pw, false, WorstEdit, WorstRemember);
-            string ctx = $"char={charWidth:0.##} spacing={spacing} pw={pw}";
-
-            // The lift must NOT fire: the pre-BR2 line sits below the button
-            // row at this height, and 1920x1080 stays exactly the same.
-            Assert.Equal(h - 66f, band.PasswordBottomY, 3);
-            Assert.True(band.PasswordBottomY >= ConnectScreenLayout.ButtonsTop(h) + 40f - 0.001,
-                $"{ctx}: the password line was lifted although the row is clear below it");
-            if (pw) Assert.Equal(h - 96f, band.RequirementY, 3);
-            else Assert.True(float.IsNaN(band.RequirementY), ctx);
-            Assert.Equal(h - ConnectScreenLayout.SafeBottom(h) + 6f, band.FooterBottomY, 3);
-
-            // The grown top never changes the effective band top here.
-            Assert.Equal(ConnectScreenLayout.DetailsBandTop(h, true, pw),
-                ConnectScreenLayout.DetailsBandTop(h, true, pw, band.Top), 3);
-        }
-    }
-
     // ── the whole bottom area: no overlaps, nothing outside ────────────────
 
     [Fact]
@@ -276,34 +241,15 @@ public sealed class BR2ConnectScreenTests
             string ctx = $"{w}x{h} char={charWidth:0.##} spacing={spacing} connect={connect} pw={pw} terms={terms}";
 
             // No two texts on top of each other, and no text on a button.
-            // The exceptions are pre-existing anchor collisions on the
-            // connect screen at 1920x1080, frozen by "1920x1080 unchanged"
-            // (every anchor — h-96, h-66, h-SafeBottom+6, the button row —
-            // is the pre-BR1 one, asserted in the other tests): the
-            // requirement line over the footer and over the button row, the
-            // sentence over the button row, and the footer over the password
-            // lines when the line spacing is wide.
-            bool frozen1920 = connect && h == 1080;
-            int footerCount = scene.Band.FooterLines.Count;
-            bool isFooter(int i) => i < footerCount;
-            bool isPasswordLine(int i) => i == footerCount || i == footerCount + 1;
-            bool isRequirement(int i) => frozen1920 && scene.Requirement is { } rq && scene.Texts[i] == rq;
-            bool isSentence(int i) => terms && i == scene.Texts.Count - 2;
-
             for (int i = 0; i < scene.Texts.Count; i++)
             for (int j = i + 1; j < scene.Texts.Count; j++)
             {
-                bool frozenPair = frozen1920
-                    && ((isRequirement(i) && isFooter(j)) || (isRequirement(j) && isFooter(i))
-                        || ((isFooter(i) && isPasswordLine(j)) || (isFooter(j) && isPasswordLine(i))));
-                if (frozenPair) continue;
                 Assert.False(Overlaps(scene.Texts[i], scene.Texts[j]),
                     $"{ctx}: text {i} {scene.Texts[i]} over text {j} {scene.Texts[j]}");
             }
 
             for (int i = 0; i < scene.Texts.Count; i++)
             {
-                if (frozen1920 && (isRequirement(i) || isSentence(i))) continue;
                 foreach (Box button in scene.Buttons)
                     Assert.False(Overlaps(scene.Texts[i], button),
                         $"{ctx}: text {i} {scene.Texts[i]} over button {button}");
@@ -517,16 +463,11 @@ public sealed class BR2ConnectScreenTests
         }
         foreach (float charWidth in CharWidths)
         {
-            // At 1920x1080 nothing wraps anywhere: every anchor is the
-            // pre-BR2 one, on the desktop and on the connect screen.
+            // At 1920x1080 nothing wraps: every desktop anchor is the pre-BR2 one.
             var d = LobbyBandLayout.Layout(1920f, 1080f, charWidth, 17f, connect: false,
                 passwordRequired: true, false, WorstEdit, WorstRemember);
             Assert.Equal(1080f - 66f, d.PasswordBottomY, 3);
             Assert.Equal(1080f - 96f, d.RequirementY, 3);
-            var c = LobbyBandLayout.Layout(1920f, 1080f, charWidth, 17f, connect: true,
-                passwordRequired: true, false, WorstEdit, WorstRemember);
-            Assert.Equal(1080f - 66f, c.PasswordBottomY, 3);
-            Assert.Equal(1080f - 96f, c.RequirementY, 3);
         }
     }
 }

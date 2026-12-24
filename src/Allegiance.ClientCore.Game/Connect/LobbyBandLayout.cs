@@ -68,6 +68,8 @@ public static class LobbyBandLayout
     /// when the requirement line shares the band.</summary>
     public const float TermsBandGap = 6f;
     public const float TermsDesktopInset = 76f;
+    /// <summary>The dark box behind the sentence reaches this far above and below its text.</summary>
+    public const float TermsPadding = 4f;
     public const float TermsRequirementInset = 102f;
 
     /// <summary>The indent a wrapped panel line's continuation falls back to
@@ -207,20 +209,12 @@ public static class LobbyBandLayout
         float passwordBottom = viewportHeight - PasswordInset;
         if (footerLines.Count > 1)
             passwordBottom = Math.Min(passwordBottom, footerTop - lineSpacing);
-        // BR2 — on the connect screen the block must not land on the action
-        // button row (the buttons never move): when the edit line would
-        // overlap it, the whole block lifts so it ends directly above the row,
-        // and the requirement line, the orange sentence and the details panel
-        // stack above it in turn through Top. A block that is already clear of
-        // the row (at 1920x1080 the line sits BELOW the buttons) keeps its
-        // pre-BR2 place, so 1920x1080 is unchanged.
+        // BR2/BR3 — on the connect screen the block ends directly above the
+        // action-button row, which never moves; the requirement line, the
+        // orange sentence, the details panel and the server list stack above
+        // it in turn through Top.
         if (connect)
-        {
-            float buttonsTop = ConnectScreenLayout.ButtonsTop(viewportHeight);
-            float buttonsBottom = buttonsTop + ConnectScreenLayout.ButtonRowHeight;
-            if (passwordBottom < buttonsBottom && passwordBottom + lineSpacing > buttonsTop)
-                passwordBottom = buttonsTop - lineSpacing;
-        }
+            passwordBottom = Math.Min(passwordBottom, ConnectScreenLayout.ButtonsTop(viewportHeight) - lineSpacing);
         float passwordTop = passwordBottom - (rememberWrapped ? lineSpacing : 0f);
 
         float requirementY = float.NaN;
@@ -272,12 +266,23 @@ public static class LobbyBandLayout
     /// line) and <see cref="TermsBandGap"/> px above the band's top. The band's
     /// top already ends above the button row on the connect screen (BR2 lifts
     /// the password block there), so the sentence clears the buttons wherever
-    /// the band does; the anchors keep 1920x1080 (and the desktop path)
-    /// exactly as before.
+    /// the band does; the anchors keep the desktop path as before.
     /// </summary>
     public static float TermsBlockBottom(float viewportHeight, bool passwordRequired, float bandTop)
         => MathF.Min(viewportHeight - (passwordRequired ? TermsRequirementInset : TermsDesktopInset),
             bandTop - TermsBandGap);
+
+    /// <summary>BR3 — the sentence's lines, cut with "..." when they would leave no room for one
+    /// row of the server list above them.</summary>
+    public static IReadOnlyList<string> FitTermsLines(IReadOnlyList<string> lines, float blockBottom, float lineSpacing)
+    {
+        float room = blockBottom - TermsPadding - (ConnectScreenLayout.ListTop + ConnectScreenLayout.RowH);
+        int fits = Math.Max(1, (int)(room / lineSpacing));
+        if (lines.Count <= fits) return lines;
+        var cut = lines.Take(fits).ToList();
+        cut[^1] = cut[^1][..Math.Max(0, cut[^1].Length - 3)].TrimEnd() + "...";
+        return cut;
+    }
 
     /// <summary>
     /// BR2 — every details-panel line that is wider than the panel wraps

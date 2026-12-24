@@ -238,15 +238,12 @@ public sealed partial class Game1
                 continue;
             var p = t.Position;
 
-            for (int i = 0; i < _visibleRows.Count; i++)
+            int row = _listWindow.RowAt(p.X, p.Y);
+            if (row >= 0 && row < _visibleRows.Count)
             {
-                var r = ConnectScreenLayout.RowRect(i, vp.Width);
-                if (r.Contains(p.X, p.Y))
-                {
-                    _selectedIndex = i;
-                    Console.WriteLine($"[monogame] connect: tapped row {_selectedIndex}");
-                    return;
-                }
+                _selectedIndex = row;
+                Console.WriteLine($"[monogame] connect: tapped row {_selectedIndex}");
+                return;
             }
 
             foreach (var (kind, rect) in ConnectScreenLayout.ComputeButtons(vp.Width, vp.Height))

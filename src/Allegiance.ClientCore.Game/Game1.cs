@@ -1536,6 +1536,7 @@ public sealed partial class Game1 : Game
         _fdLeftWasDown, _fdRightWasDown, _fdSpaceWasDown, _fdEnterWasDown, _fdEscWasDown;
 
     private int _selectedIndex;
+    private ConnectScreenLayout.ListWindow _listWindow;   // BR3 — the rows drawn last frame
     private string? _lobbyError;
     private double _lastLobbyFetch = double.NegativeInfinity;
     private volatile bool _lobbyFetchInFlight;   // read on the main thread, set on the fetch continuation

@@ -53,20 +53,21 @@ public class ConnectScreenLayoutTests
     [Fact]
     public void Row_rects_step_downward_and_match_row_height()
     {
-        float w = 1280f;
-        var r0 = ConnectScreenLayout.RowRect(0, w);
-        var r1 = ConnectScreenLayout.RowRect(1, w);
-        var r5 = ConnectScreenLayout.RowRect(5, w);
+        var list = ConnectScreenLayout.Window(6, 0, 0, 600f, 946f);
+        var r0 = list.RowRect(0);
+        var r1 = list.RowRect(1);
+        var r5 = list.RowRect(5);
         Assert.Equal(r0.Y + ConnectScreenLayout.RowH, r1.Y);
         Assert.Equal(r0.Y + 5 * ConnectScreenLayout.RowH, r5.Y);
-        Assert.Equal(w * ConnectScreenLayout.RowWidthFactor, r0.W);
+        Assert.Equal(946f, r0.X + r0.W);
     }
 
     [Fact]
     public void Row_contains_point_inside_but_not_adjacent_row()
     {
-        var r0 = ConnectScreenLayout.RowRect(0, 1280f);
-        var r1 = ConnectScreenLayout.RowRect(1, 1280f);
+        var list = ConnectScreenLayout.Window(6, 0, 0, 600f, 946f);
+        var r0 = list.RowRect(0);
+        var r1 = list.RowRect(1);
         float midX = r0.X + 10f;
         float inY = r0.Y + r0.H / 2f;      // inside row 0
         float below = r1.Y + r1.H / 2f;    // inside row 1

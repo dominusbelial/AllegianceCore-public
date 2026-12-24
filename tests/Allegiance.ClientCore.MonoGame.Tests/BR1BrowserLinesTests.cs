@@ -358,13 +358,15 @@ public sealed class BR1BrowserLinesTests
             Assert.Equal(connect ? ConnectFooter : filter ? FilterFooter : DefaultFooter, band.FooterLines[0]);
             Assert.Equal(connect ? h - ConnectScreenLayout.SafeBottom(h) + 6f : h - 40f, band.FooterBottomY, 3);
             Assert.False(band.RememberWrapped, ctx);
-            Assert.Equal(h - 66f, band.PasswordBottomY, 3);
-            if (pw) Assert.Equal(h - 96f, band.RequirementY, 3);
+            // BR3 — on the connect screen both stand above the button row instead.
+            float password = connect ? ConnectScreenLayout.ButtonsTop(h) - spacing : h - 66f;
+            Assert.Equal(password, band.PasswordBottomY, 3);
+            if (pw) Assert.Equal(Math.Min(h - 96f, password - spacing), band.RequirementY, 3);
             else Assert.True(float.IsNaN(band.RequirementY), ctx);
 
-            // The grown top never changes the effective band top at 1920 (the
+            // The grown top never changes the desktop's band top at 1920 (the
             // pre-BR1 formula already wins wherever it is higher).
-            Assert.Equal(ConnectScreenLayout.DetailsBandTop(h, connect, pw),
+            if (!connect) Assert.Equal(ConnectScreenLayout.DetailsBandTop(h, connect, pw),
                 ConnectScreenLayout.DetailsBandTop(h, connect, pw, band.Top), 3);
 
             // The header is one line, byte-identical.

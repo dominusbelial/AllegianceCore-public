@@ -118,6 +118,8 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         Show("details_end", () => Set("_detailsScroll", 999));   // GD1: the last page, where the panel has more than one
         Show("connect", () => Connect(details: false));           // BR2: the start screen of Android, with its buttons
         Show("connect_details", () => Connect(details: true));
+        Show("connect_many", () => Connect(details: false, servers: 9, selected: 5));   // BR3: a list longer than its place
+        Show("connect_many_details", () => Set("_detailsActive", true));
         _steps.Enqueue(() => Set("_connectStore", null));
         Show("findserver", FindServer);
         Show("joinlink", JoinLinkPage);
@@ -182,11 +184,13 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         EnumField("_state", "Lobby");
     }
 
-    private void Connect(bool details)
+    private void Connect(bool details, int servers = 4, int selected = 0)
     {
         Browser(details);
-        Set("_lobbyResultData", Listings().Select(l => l with { PasswordRequired = true }).ToList());
+        Set("_lobbyResultData", Enumerable.Range(0, servers).Select(i => (Listing: Listings()[i % 4], Number: i))
+            .Select(x => x.Listing with { PasswordRequired = true, Id = $"{x.Listing.Id}{x.Number}", Port = 6073 + x.Number }).ToList());
         Set("_connectStore", new NoStore());
+        Set("_selectedIndex", selected);
     }
 
     private sealed class NoStore : IConnectStore

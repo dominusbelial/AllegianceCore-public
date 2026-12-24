@@ -53,8 +53,35 @@ public static class ConnectScreenLayout
         (Button.Lobby, "LOBBY"),
     };
 
-    public static FRect RowRect(int visibleIndex, float viewportWidth)
-        => new(RowX, ListTop + visibleIndex * RowH, viewportWidth * RowWidthFactor, RowH);
+    /// <summary>BR3 — the part of the server list on the screen: rows
+    /// <see cref="First"/> up to First + <see cref="Rows"/>, ending at x <see cref="Right"/>.
+    /// The drawing and the tap both read it, so a tap hits the row drawn there.</summary>
+    public readonly record struct ListWindow(int First, int Rows, int Total, float Right)
+    {
+        /// <summary>"4-6 of 9", or null when every row is shown.</summary>
+        public string? Note => Rows >= Total ? null
+            : Rows == 1 ? $"{First + 1} of {Total}" : $"{First + 1}-{First + Rows} of {Total}";
+
+        public FRect RowRect(int index) => new(RowX, ListTop + (index - First) * RowH, Right - RowX, RowH);
+
+        /// <summary>The row at a point, or -1.</summary>
+        public int RowAt(float x, float y)
+        {
+            for (int i = First; i < First + Rows; i++)
+                if (RowRect(i).Contains(x, y)) return i;
+            return -1;
+        }
+    }
+
+    /// <summary>BR3 — the rows that fit above <paramref name="bottom"/> (at least one). The list
+    /// moves from <paramref name="previousFirst"/> only as far as the selected row needs.</summary>
+    public static ListWindow Window(int total, int selected, int previousFirst, float bottom, float right)
+    {
+        if (total == 0) return new ListWindow(0, 0, 0, right);
+        int rows = Math.Min(total, Math.Max(1, (int)((bottom - ListTop) / RowH)));
+        int first = Math.Clamp(previousFirst, Math.Max(0, selected - rows + 1), Math.Max(0, selected));
+        return new ListWindow(Math.Clamp(first, 0, total - rows), rows, total, right);
+    }
 
     /// <summary>
     /// GD1 — the top of the connect screen's bottom band: the highest y any
