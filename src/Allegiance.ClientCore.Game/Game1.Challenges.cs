@@ -18,7 +18,7 @@ public sealed partial class Game1
     private readonly ChallengeScreenModel _challenges = new();
     private Dictionary<string, ChallengeResult>? _challengeBest;
     private double _challengeDecidedAt = -1;
-    /// <summary>The sizes the screen was last drawn with; zero means no pointer yet.</summary>
+    /// <summary>The sizes the screen was last drawn with; zero means no mouseAt yet.</summary>
     private (float W, float H) _challengeWindow;
 
     /// <summary>Desktop only: the browser has no local match and the Quest panel its own menu.</summary>
@@ -119,7 +119,7 @@ public sealed partial class Game1
     private string? ChallengeMatchLine() => _skirmish is { Options.Challenge: { } challenge, ChallengeStatus: { } status }
         ? ChallengeScreenModel.MatchLine(challenge, status) + (status.Decided ? "" : "   Ctrl+P Pause   Ctrl+F10 End") : null;
 
-    // ── pointer and gamepad on the intro ────────────────────────────────────
+    // ── mouseAt and gamepad on the intro ────────────────────────────────────
 
     private Point _introPointer;
     private bool _introPointerMoved, _introClick, _introMouseDown = true;

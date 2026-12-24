@@ -1330,6 +1330,7 @@ plnt99.png
 plnt99bmp.mdl
 plockbmp.mdl
 pointer.mdl
+pointer.x
 powerupdevelopment.ogg
 powerupshield.ogg
 probe.ogg

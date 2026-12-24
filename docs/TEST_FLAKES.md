@@ -699,6 +699,10 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-sixth sweep (2026-12-24, `cda35ba52`, MA037, AL2, HM1):** 20,693 tests in 827 s, 3 failures; 19 over the 10 s limit on a busy machine, two of them `MA037ChallengeStartTests` (11 to 12 s); all 310 tool projects built.
+`PackagingManifestTests.Artwork_manifest_matches…` was the batch's own: MA037's variable in `pointer.X` read as the artwork file `pointer.x`; renamed. `CrossSideCombatVisibilityLiveTests.Fire_is_not_relayed_to_peers_in_other_sectors`:
+3 of 3 alone. `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` ("first station must be destroyed") failed once in 3 alone too; TF10 did not cover this case, cause open.
+
 **Forty-fifth sweep (2026-12-24, `5b6c0520c`, MA044B, TF9, MA018, MP1, MA003, MA010):** 20,614 tests in 846 s, 2 failures, both listed before; 15 over the 10 s limit on a busy machine; all 307 tool
 projects built. `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine") passes 17 of 18 alone; the one failure alone says "the pursuer never took wake-mine damage (hull=1)", cause not
 looked for. `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element", line 471) passes 3 of 3 alone. TF9's two Live sky sweeps pass.
