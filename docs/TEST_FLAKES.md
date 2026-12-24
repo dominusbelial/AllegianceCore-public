@@ -35,6 +35,17 @@ One Fast sweep, 20,460 cases, 1580.0 s, on a machine shared with other sessions:
 | `MA018ReconnectScreenTests.Back_in_the_same_ship_returns_the_game_but_not_the_keys_held_meanwhile` Classic and Modern | Fast: Space was still passed on | **MA-018's own, a real bug**: keys pressed while the world loaded were not ignored; fixed, pass 3/3 |
 | `P918TrainingOrderTests.Real_server_chat_reorder_uses_canonical_slots_and_retires_all_old_buoy_holds` Modern | Training run: command target is still the old buoy | pass 3/3; **new**; the test waits for `AcceptedShipTarget` and then reads `CommandTarget`, which the host thread may set later |
 
+## MA010 — "What is this for?" in the shop (2026-12-24)
+
+One Fast sweep, 20,454 cases, 1366.9 s, on a machine shared with other sessions (load 30 to 80): 4 failed, 9 not executed, 59 over the 10 s limit
+(of those, only the shop's own `P1015LoadoutInputTests` and `LoadoutV2LayoutTests` were rerun: pass 3/3).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `NpcDodgeLiveTests.Traveling_npc_does_not_dodge_an_enemy_side_ship_on_its_path` | `maxLineDeviation=227.0`, 20 s | pass 3/3; ledgered family |
+| `P865StationDockTechTests.Dock_restock_upgrades_the_successor_even_on_an_empty_wallet` | `NullReferenceException`, 59 s | pass 3/3; **new**, cause not looked for |
+
 ## AL1 — aleph looks (2026-12-24)
 
 One Fast sweep, 20,164 cases, 1574.9 s, on a machine shared with other sessions (load 40 to 110 on 16 cores): 9 failed, 9 not executed, 50 over the 19.845 s limit,

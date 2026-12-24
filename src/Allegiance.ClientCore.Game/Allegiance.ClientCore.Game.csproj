@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Rendering/Skins/*.skin.json" />
+    <EmbeddedResource Include="Rendering/ShopTexts/*.tsv" LogicalName="ShopTexts.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

@@ -39,11 +39,12 @@ public sealed class VisualFlagsTests
         // NG4B — `engine.glowFromThrust` is default OFF: native's glow follows the throttle only.
         // NG4C — `engine.glowFade` and `engine.nozzleGlow` are default OFF: native changes the glow at once and draws its decal.
         // FX1 — `explosions.ejecta` is default OFF: native explosions throw nothing out.
+        // MA010 — `hangar.itemPurpose` is default OFF: native shows only its own item description.
         // MA027 — `cockpit-interior` is default OFF: native draws nothing in the internal view.
         // MA028 — `cockpit-displays` is default OFF: it needs that cabin.
         // AS2 — `asteroids.remodel` is default OFF: native draws its own rocks.
         // AL1 — `aleph.look` is `classic` by default: the P562 picture of native's one aleph.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=classic trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=classic trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be

@@ -428,6 +428,7 @@ public sealed partial class Game1
     {
         var router = _loadoutV2InputState ??= new LoadoutV2Input();
         hangar.Prepare(world, own);
+        hangar.ItemPurpose = _visuals.IsOn(VisualFlags.ItemPurposeKey);
         bool live = !hangar.LaunchSent && !hangar.LaunchPending && !hangar.QuitConfirm;
         bool control = _hangarKeys.IsKeyDown(Keys.LeftControl) || _hangarKeys.IsKeyDown(Keys.RightControl);
         var keys = LoadoutV2Input.Keys(action => ActionDown(_hangarKeys, action), control);

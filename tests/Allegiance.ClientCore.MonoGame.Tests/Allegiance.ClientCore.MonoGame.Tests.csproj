@@ -30,6 +30,7 @@
     <Using Include="Xunit" />
     <!-- P1158: the live crystal test builds its own core and artwork overlay. -->
     <ProjectReference Include="../../tools/core2txt/core2txt.csproj" />
+    <ProjectReference Include="../../tools/shop-texts/shop-texts.csproj" />
     <ProjectReference Include="../../tools/mdl-to-glb/mdl-to-glb.csproj" />
     <Compile Include="../_shared/P1132AutoLaunchLoadoutTests.cs" Link="_shared/P1132AutoLaunchLoadoutTests.cs" />
     <Compile Include="../_shared/P1131CommandViewFixture.cs" Link="_shared/P1131CommandViewFixture.cs" />

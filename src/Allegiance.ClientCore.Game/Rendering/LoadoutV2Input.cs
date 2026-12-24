@@ -119,6 +119,10 @@ public sealed class LoadoutV2Input
     /// <summary>The interactive element under the pointer (null while gated).</summary>
     public LoadoutV2Layout.Element? Hover { get; private set; }
 
+    /// <summary>MA-010: the pointer moved, clicked or scrolled after the last key, button or tap. A mouse that only rests on a
+    /// row must not keep that row's sentence on screen while the keyboard or the pad moves the focus.</summary>
+    public bool PointerLeads { get; private set; } = true;
+
     /// <summary>The hover re-resolved against the layout being drawn (a scroll or
     /// an opened picker moves rows after the step); null while gated.</summary>
     public LoadoutV2Layout.Element? HoverIn(LoadoutV2Layout layout) =>
@@ -170,6 +174,7 @@ public sealed class LoadoutV2Input
         // ── pointer: hover, wheel, click ────────────────────────────────────
         if (pointer is { } p && layout is not null)
         {
+            if (p.X != _pointerX || p.Y != _pointerY || click || wheelDelta != 0) PointerLeads = true;
             (_pointerX, _pointerY) = (p.X, p.Y);
             var hit = Interactive(layout.HitTest(p.X, p.Y));
             var key = hit is { } h ? (h.Kind, h.Index) : ((LoadoutV2Layout.Kind, int)?)null;
@@ -186,7 +191,11 @@ public sealed class LoadoutV2Input
         }
 
         // ── keys / pad ──────────────────────────────────────────────────────
-        bool Edge(bool now, bool then) => now && !then;
+        bool Edge(bool now, bool then)
+        {
+            if (now && !then) PointerLeads = false;
+            return now && !then;
+        }
         if (Edge(keys.FocusHulls, was.FocusHulls)) Focus(model, LoadoutV2Column.Hulls);
         if (Edge(keys.FocusSlots, was.FocusSlots)) Focus(model, LoadoutV2Column.Slots);
         if (Edge(keys.CycleFocus, was.CycleFocus))
@@ -234,6 +243,7 @@ public sealed class LoadoutV2Input
     public LoadoutV2Request Tap(LoadoutV2Model model, LoadoutV2Layout layout, float x, float y)
     {
         Sync(model);
+        PointerLeads = false;
         var request = Interactive(DockedTouchZones.LoadoutV2HitTest(layout, x, y)) is { } target
             ? Activate(model, layout, target) : LoadoutV2Request.None;
         Sync(model);

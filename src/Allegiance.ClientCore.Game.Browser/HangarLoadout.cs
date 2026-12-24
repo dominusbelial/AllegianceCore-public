@@ -204,6 +204,9 @@ public sealed class BrowserHangarModel
     /// filtered catalogue, never a browser list.</summary>
     public ShopCatalog Catalog { get; set; } = ShopCatalog.Empty;
 
+    /// <summary>MA-010: <c>visuals.hangar.itemPurpose</c>.</summary>
+    public bool ItemPurpose { get; set; }
+
     private ShopCatalog? _viewCatalog;
     private TechTreeBitMask? _viewTechs;
     private byte[]? _viewLocal;
@@ -486,7 +489,8 @@ public sealed class BrowserHangarModel
         }
         Frame = LoadoutV2Presentation.Build(model,
             Sheet(shop.CurrentHullId, shop.CurrentParts), Sheet(shop.EffectiveHullId, shop.ChosenParts),
-            input, LoadoutV2Input.Hint(action => KeyLabel?.Invoke(action) ?? action));
+            input, LoadoutV2Input.Hint(action => KeyLabel?.Invoke(action) ?? action),
+            texts: ItemPurpose ? ShopTexts.For(Catalog.Core) : null);
         return Frame;
     }
 

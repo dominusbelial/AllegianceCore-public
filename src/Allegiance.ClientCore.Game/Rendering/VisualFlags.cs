@@ -133,6 +133,10 @@ public static class VisualFlags
     /// i think they should be the default"); OFF restores the native-layout loadout.</summary>
     public const string LoadoutV2Key = "hangar.loadoutV2";
 
+    /// <summary>MA-010, MA-011 — one sentence in the loadout screen that says what the ship or part under the pointer or the
+    /// focus is for (<see cref="ShopTexts"/>). OFF = as before: native shows only its own item description.</summary>
+    public const string ItemPurposeKey = "hangar.itemPurpose";
+
     /// <summary>P1035 — the Jet military vector HUD skin (P972 §4). Default OFF
     /// while Jet is built story by story (P1035–P1043): with the flag off Jet is
     /// not in the Shift+F12 cycle and <c>Request("jet")</c> refuses; a persisted
@@ -321,6 +325,13 @@ public static class VisualFlags
             "hulls, ship and inline equipment offers",
             VisualFlagKind.Toggle,
             DefaultOn: true),
+        // MA-010 — shown by the Loadout V2 screen only.
+        new VisualFlag(
+            ItemPurposeKey,
+            "What is this for?",
+            "one sentence in the shop: when to pick this ship or part (Iron Coalition)",
+            VisualFlagKind.Toggle,
+            RequiresKey: LoadoutV2Key),
         // P1035 — the Jet skin itself; OFF until the Jet epic's release gate.
         new VisualFlag(
             JetSkinKey,

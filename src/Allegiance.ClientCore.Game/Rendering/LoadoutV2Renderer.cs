@@ -125,12 +125,22 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
             // P1017: the status line, under the key hint in the footer band.
             if (frame.Status.Text.Length > 0)
                 Text(frame.Status, new(16, footer.Y + 28, footer.Width - 32, 22), style, .95f * layout.Scale);
+            // MA-010: "what is this for?" in the empty rest of the same band, so nothing else moves.
+            if (frame.PurposeFor(hover) is { } purpose)
+                Text(new(purpose), PurposeBounds(layout), style, PurposeScale * layout.Scale);
             Overflow(layout.HullList, layout.HullScroll, layout.HullCapacity, frame.Hulls.Count, style, layout.Scale);
             Overflow(layout.SlotList, layout.SlotScroll, layout.SlotCapacity - layout.OfferCapacity, frame.Slots.Count, style, layout.Scale);
         }
         finally { batch.End(); }
         if (hardpoint is not null) DrawHardpoint(hardpoint, layout, style);
     }
+
+    /// <summary>MA-010: so that <see cref="ShopTexts.MaxLength"/> characters fit from 640x480 up.</summary>
+    public const float PurposeScale = .9f;
+
+    /// <summary>MA-010: the line under the status line, still inside the footer reservation.</summary>
+    public static TouchRect PurposeBounds(LoadoutV2Layout layout)
+        => new(16, layout.Footer.Y + 50, layout.Footer.Width - 32, 22);
 
     private readonly RasterizerState _previewClip = new() { CullMode = CullMode.None, ScissorTestEnable = true };
 

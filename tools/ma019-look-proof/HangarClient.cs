@@ -21,7 +21,7 @@ internal sealed class HangarClient : IDisposable
     private readonly int[] _window;
     private readonly string _hud;
 
-    public HangarClient(string work, int[] window, string hud)
+    public HangarClient(string work, int[] window, string hud, int civ = 1)
     {
         (_window, _hud) = (window, hud);
         foreach (string name in new[] { "GRAPHICS", "HUD" }) Environment.SetEnvironmentVariable($"ALLEGIANCE_{name}_SETTINGS", Path.Combine(work, name + ".json"));
@@ -30,7 +30,7 @@ internal sealed class HangarClient : IDisposable
         Server.Boot(new Allegiance.Server.ServerConfig
         {
             ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0, SideSelectAutoSeatSeconds = 30,
-            Games = [new() { Name = "Hangar", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff }],
+            Games = [new() { Name = "Hangar", Map = "XXV_simple.igc", Teams = 2, CivIds = [civ, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff }],
         });
         Server.Missions[0].Stage = MissionStage.Started;
         string content = Path.Combine(work, "Content");

@@ -1,0 +1,320 @@
+# MA-010, MA-011: "what is this for?" - one sentence per item that the Iron Coalition can own. Guide: docs/shop-texts/README.md
+# Tab-separated: kind, item, sentence (at most 90 characters), the claims it makes, rule in the original's code (Allegiance/src/...), what is unsure.
+# An empty sentence means "known to be missing"; the last column says why. After a change run: tools/shop-texts write
+Ship	Scout	For exploring: sees far, lays probes and mines, repairs friends. Breaks easily.	scan > scan@Enh Fighter; fits:EWS Probe 1 = 1; fits:Prox Mine 1 = 1; fits:ER Nanite 1 = 1; hull < hull@Enh Fighter		
+Ship	Adv Scout	Better version of Scout: sees farther, flies faster and carries more.	scan > scan@Scout; speed > speed@Scout; missiles > missiles@Scout; packs >= packs@Scout		
+Ship	Hvy Scout	Better version of Adv Scout: tougher, and it takes the quick-loading (QL) missiles.	hull > hull@Adv Scout; fits:SRM Dumb 1 QL = 1; fits:SRM Dumb 1 QL@Adv Scout = 0		
+Ship	Enh Fighter	For dogfights: three guns, missiles and a shield. It cannot hurt big stations.	guns = 3; missiles; fits:Sm Shield 1 = 1; fits:MRM Seeker 1 = 1; fits:SRM Anti-Base 1 = 0; fits:EW Galv Blstr = 0		
+Ship	Adv Fighter	Better version of Enh Fighter: faster, tougher, and it can take the Galv Blstr.	speed > speed@Enh Fighter; hull > hull@Enh Fighter; fits:EW Galv Blstr = 1		
+Ship	Fighter/Bomber	Attacks stations like a bomber but turns like a fighter; slow without a booster.	fits:SRM Anti-Base 1 = 1; turn = turn@Enh Fighter; turn > turn@Bomber; speed < speed@Enh Fighter; hull < hull@Bomber; fits:Lt Booster 1 = 1; fits:Crs Booster = 1		
+Ship	Lt Interceptor	Defends near home against fighters and bombers. Sees little and cannot teleport.	scan = min(scan); cannotteleport = 1; hull > hull@Enh Fighter; fits:PW Mini-Gun 1 = 1; fits:Sm Shield 1 = 0	Igc/common.cpp:752, 796-798	"When to use it" is my reading of the numbers.
+Ship	Interceptor	Better version of Lt Interceptor: faster, tougher and with fuel for longer boosts.	speed > speed@Lt Interceptor; hull > hull@Lt Interceptor; fuel > fuel@Lt Interceptor		
+Ship	Hvy Interceptor	Better version of Interceptor: a third gun, faster and tougher.	guns > guns@Interceptor; speed > speed@Interceptor; hull > hull@Interceptor		
+Ship	Stealth Fighter	For ambushes: hard to see, can cloak, and has the gun for miners and builders.	signature = min(signature); fits:Sig Cloak 1 = 1; fits:EW Utl Can 1 = 1; hull = min(hull)	Igc/shipIGC.h:268-271	
+Ship	Adv Stl Fighter	Better version of Stealth Fighter: faster, tougher and with more missiles.	speed > speed@Stealth Fighter; hull > hull@Stealth Fighter; missiles > missiles@Stealth Fighter		
+Ship	Stealth Bomber	Sneaks up on stations with a cloak and anti-base missiles; its hull is very weak.	fits:Sig Cloak 1 = 1; fits:SRM Anti-Base 1 = 1; signature < signature@Bomber; hull = min(hull)	Igc/shipIGC.h:268-271	
+Ship	Stealth Bomber [NG]	Captures a station with nerve gas once its shield is down; a cloak helps to get close.	fits:SRM Nerve Gas = 1; fits:SRM Anti-Base 1 = 0; fits:Sig Cloak 1 = 1	Igc/missileigc.cpp:480-495	
+Ship	Bomber	Destroys stations with anti-base missiles. Slow, so bring gunners and an escort.	fits:SRM Anti-Base 1 = 1; turrets = 2; speed = min(speed); turn < turn@Enh Fighter		
+Ship	Hvy Bomber	Better version of Bomber: faster, tougher, and takes long-range anti-base missiles.	speed > speed@Bomber; hull > hull@Bomber; fits:XRM Anti-Base 1 = 1; fits:XRM Anti-Base 1@Bomber = 0		
+Ship	Gunship	Escort for bombers: two strong turrets for gunners. It has no missiles for stations.	turrets = 2; fits:PW SkyCap 1 = 1; fits:PW SkyCap 1@Bomber = 0; speed > speed@Bomber; fits:SRM Anti-Base 1 = 0		"When to use it" is my reading of the numbers.
+Ship	Troop Transport	Captures an enemy station: dock with it once its shield is down. It has no guns.	captures = 1; guns = 0; turrets = 0	Igc/shipIGC.cpp:849-858	
+Ship	Hvy Troop Transport	Better version of Troop Transport: faster, tougher and with more EMP missiles.	speed > speed@Troop Transport; hull > hull@Troop Transport; missiles > missiles@Troop Transport; fits:SRM EMP = 1		
+Ship	Corvette	The cheapest capital ship: guards the others against fighters with guns and turrets.	price < price@Attack Carrier [SR]; price < price@Frigate; price < price@Assault Ship; guns = 2; turrets = 2; fits:PW Mini-AC 1 = 1		"When to use it" is my reading of the numbers.
+Ship	Frigate	Capital ship against stations from far away. It can cloak, but turns very slowly.	fits:XRM Cruise 1 = 1; fits:Hvy Cloak 1 = 1; turn < turn@Bomber	Igc/shipIGC.h:268-271	
+Ship	Cruiser	The strongest hull for attacks on stations from far away; everybody sees it coming.	hull = max(hull); fits:XRM Cruise 1 = 1; signature = max(signature); fits:Hvy Cloak 1 = 0		
+Ship	Devastator	Fires the SkyRip gun, which hurts ships and stations alike. It has no missiles.	fits:EW SkyRip = 1; missiles = 0; turrets = 4		
+Ship	Assault Ship	Brings a team to the front: friends can teleport to it, and it can cloak on the way.	allteleporttoit = 1; speed > speed@Frigate; fits:Hvy Cloak 1 = 1	Igc/common.cpp:752, 796-798	
+Ship	Attack Carrier [SR]	A flying base: small ships dock to rearm, scouts and fighters can teleport to it.	carrier = 1; smallteleporttoit = 1; teleportstosmall@Scout = 1; teleportstosmall@Enh Fighter = 1; teleportstosmall@Bomber = 0; landsoncarrier@Bomber = 1	Igc/shipIGC.cpp:1046-1052; Igc/common.cpp:752, 796-798	The original text says that its shield must be off while others dock.
+Ship	Carrier [SR]	A flying base without guns: small ships dock to rearm, scouts and fighters teleport to it.	carrier = 1; smallteleporttoit = 1; guns = 0; turrets = 0	Igc/shipIGC.cpp:1046-1052; Igc/common.cpp:752, 796-798	
+Ship	Enh Carrier [SR]	Better version of Carrier [SR]: faster, tougher and harder to see.	speed > speed@Carrier [SR]; hull > hull@Carrier [SR]; signature < signature@Carrier [SR]		
+Ship	Miner	Collects Helium-3, which pays your team. It has no guns, so protect it.	miner = 1; guns = 0; turrets = 0	Igc/shipIGC.h:442	
+Ship	Enh Miner	Better version of Miner: faster, tougher and harder to see.	speed > speed@Miner; hull > hull@Miner; signature < signature@Miner		
+Ship	Adv Miner	Better version of Enh Miner: faster, tougher and harder to see.	speed > speed@Enh Miner; hull > hull@Enh Miner; signature < signature@Enh Miner		
+Ship	Sm Std Constructor	Flies to a rock and builds there. No guns and slow, so protect it on the way.	builder = 1; guns = 0; speed < speed@Miner		
+Ship	Sm Enh Constructor	Better version of Sm Std Constructor: faster, tougher and harder to see.	speed > speed@Sm Std Constructor; hull > hull@Sm Std Constructor; signature < signature@Sm Std Constructor		
+Ship	Sm Adv Constructor	Better version of Sm Enh Constructor: faster, tougher and harder to see.	speed > speed@Sm Enh Constructor; hull > hull@Sm Enh Constructor; signature < signature@Sm Enh Constructor		
+Ship	Lg Std Constructor	Builds like the small constructor with twice the hull. No guns, so protect it.	builder = 1; guns = 0; hull = 2 * hull@Sm Std Constructor		
+Ship	Lg Enh Constructor	Better version of Lg Std Constructor: faster, tougher and harder to see.	speed > speed@Lg Std Constructor; hull > hull@Lg Std Constructor; signature < signature@Lg Std Constructor		
+Ship	Lg Adv Constructor	Better version of Lg Enh Constructor: faster, tougher and harder to see.	speed > speed@Lg Enh Constructor; hull > hull@Lg Enh Constructor; signature < signature@Lg Enh Constructor		
+Ship	Lifepod	Your escape pod when your ship is lost. It has no guns: let a friend pick you up.	pod = 1; guns = 0; rescues@Scout = 1	Igc/shipIGC.cpp:1033-1042	
+Part	PW Gat Gun 1	Everyday gun against scouts and fighters. Weak against shields and capital ships.	dmg.light > dmg.medium; dmg.light = 2 * dmg.shield; dmg.light = 2 * dmg.superheavy; energy = 0		
+Part	PW Gat Gun 2	Better version of PW Gat Gun 1: more damage.	dps > dps@PW Gat Gun 1		
+Part	PW Gat Gun 3	Better version of PW Gat Gun 2: more damage and a little more range.	dps > dps@PW Gat Gun 2; range > range@PW Gat Gun 2		
+Part	EW Disruptor 1	Breaks shields and hurts capital ships. Weak against fighters, miners and builders.	dmg.shield = 3 * dmg.light; dmg.heavy = 4 * dmg.light; dmg.light < dmg.light@PW Gat Gun 1; dmg.utility < dmg.light		
+Part	EW Disruptor 2	Better version of EW Disruptor 1: more damage.	dps > dps@EW Disruptor 1		
+Part	EW Disruptor 3	Better version of EW Disruptor 2: more damage.	dps > dps@EW Disruptor 2; blast		The original text promises a 5 m blast; the core has none.
+Part	EW Galv Blstr	For small stations, shields and capital ships. It cannot hurt big stations.	dmg.smallbase = 10 * dmg.light; dmg.shield = 3 * dmg.light; dmg.heavy = 4 * dmg.light; dmg.bigbase = 0; dmg.bigbaseshield = 0		Small stations are outposts, refineries and teleports of other factions; are they known by that name?
+Part	PW Mini-Gun 1	Strong against fighters and bombers when you are close. Weak against miners.	dps > dps@PW Gat Gun 1; range < range@PW Gat Gun 1; dmg.medium > dmg.medium@PW Gat Gun 1; dmg.utility < dmg.utility@PW Gat Gun 1		
+Part	PW Mini-Gun 2	Better version of PW Mini-Gun 1: more damage.	dps > dps@PW Mini-Gun 1		
+Part	PW Mini-Gun 3	Better version of PW Mini-Gun 2: more damage.	dps > dps@PW Mini-Gun 2		
+Part	PW EMP Can 1	Breaks shields but never hurts a hull, so use it together with another gun.	dmg.shield > dmg.shield@EW Disruptor 1; dmg.light = 0; dmg.medium = 0; dmg.heavy = 0; dmg.utility = 0		
+Part	PW EMP Can 2	Better version of PW EMP Can 1: more damage to shields.	dmg.shield > dmg.shield@PW EMP Can 1		
+Part	EW Utl Can 1	The gun for miners and builders. Weak against bombers and capital ships.	dmg.utility = 2 * dmg.light; dmg.utility > dmg.utility@PW Gat Gun 1; dmg.utility > dmg.utility@EW Sniper 1; dmg.medium < dmg.light; dmg.superheavy < dmg.light		
+Part	EW Utl Can 2	Better version of EW Utl Can 1: more damage and a little more range.	dps > dps@EW Utl Can 1; range > range@EW Utl Can 1		
+Part	EW Utl Can 3	Better version of EW Utl Can 2: more damage.	dps > dps@EW Utl Can 2		
+Part	EW Sniper 1	Hits from far away and hardly gives you away. Weak against miners and builders.	range > range@EW Utl Can 1; range > range@PW Gat Gun 1; signature < signature@EW Utl Can 1; dmg.utility < dmg.light		
+Part	EW Sniper 2	Better version of EW Sniper 1: more damage and less energy per shot.	dps > dps@EW Sniper 1; energy < energy@EW Sniper 1		
+Part	ER Nanite 1	Repairs: shoot at a damaged friend or station. It mends the hull, not the shield.	dmg.light < 0; dmg.utility < 0; dmg.bigbase < 0; range < range@PW Gat Gun 1	Igc/shipIGC.cpp:1244-1251; Igc/stationIGC.cpp:147-156	
+Part	ER Nanite 2	Better version of ER Nanite 1: repairs faster.	dmg.light < dmg.light@ER Nanite 1		
+Part	ER Nanite 3	Better version of ER Nanite 2: repairs faster.	dmg.light < dmg.light@ER Nanite 2		
+Part	PW Mini-AC 1	Against fighters, from farther away than a Gat Gun. Weak against capital ships.	dmg.light > dmg.light@PW Gat Gun 1; range > range@PW Gat Gun 1; dmg.heavy < dmg.light; dmg.superheavy < dmg.light		
+Part	PW Mini-AC 2	Better version of PW Mini-AC 1: more damage.	dps > dps@PW Mini-AC 1		
+Part	PW Mini-AC 3	Better version of PW Mini-AC 2: more damage.	dps > dps@PW Mini-AC 2		
+Part	PW AutoCan 1	Turret gun against fighters and bombers. It uses less ammo than the SkyCap.	dmg.light > dmg.heavy; dmg.medium > dmg.heavy; ammo < ammo@PW SkyCap 1; range < range@PW SkyCap 1		
+Part	PW AutoCan 2	Better version of PW AutoCan 1: more damage.	dps > dps@PW AutoCan 1		
+Part	PW AutoCan 3	Better version of PW AutoCan 2: more damage.	dps > dps@PW AutoCan 2		
+Part	PW SkyCap 1	Turret gun that reaches farthest: hits fighters early, also with a near miss.	range = 2000; range > range@PW AutoCan 1; range > range@EW SkyRip; blast > 0; dmg.light > dmg.heavy		
+Part	PW SkyCap 2	Better version of PW SkyCap 1: more damage.	dps > dps@PW SkyCap 1		
+Part	PW SkyCap 3	Better version of PW SkyCap 2: more damage.	dps > dps@PW SkyCap 2		
+Part	EW SkyRip	Hurts everything, even big stations. Best against capital ships and base shields.	dmg.bigbase > 0; dmg.smallbase > 0; dmg.light > 0; dmg.heavy = max(dmg.heavy); dmg.bigbaseshield = 2 * dmg.light		
+Part	MRM Quickfire 1	For fighters close by: locks and reloads very fast, but each hit is small.	lock < lock@MRM Seeker 1; reload = min(reload); dmg.light < dmg.light@MRM Seeker 1; reach < reach@MRM Seeker 1; turn > turn@MRM Seeker 1		
+Part	MRM Quickfire 2	Better version of MRM Quickfire 1: more damage, a faster lock and tighter turns.	dmg.light > dmg.light@MRM Quickfire 1; lock < lock@MRM Quickfire 1; turn > turn@MRM Quickfire 1		
+Part	MRM Quickfire 3	Better version of MRM Quickfire 2: more damage, a faster lock and tighter turns.	dmg.light > dmg.light@MRM Quickfire 2; lock < lock@MRM Quickfire 2; turn > turn@MRM Quickfire 2		
+Part	MRM Seeker 1	Against fighters and bombers at medium range: wait for the lock, and it follows them.	lock > 0; leads > 0; reach > reach@SRM Dumbfire 1; reach < reach@LRM Hunter 1; dmg.utility < dmg.light	Igc/magazineigc.cpp:148-172; Igc/missileigc.cpp:386	
+Part	MRM Seeker 2	Better version of MRM Seeker 1: a faster lock and tighter turns.	lock < lock@MRM Seeker 1; turn > turn@MRM Seeker 1		
+Part	MRM Seeker 3	Better version of MRM Seeker 2: more damage, more range and a faster lock.	dmg.light > dmg.light@MRM Seeker 2; reach > reach@MRM Seeker 2; lock < lock@MRM Seeker 2		
+Part	MRM Seek 1 QL	MRM Seeker 1 that reloads twice as fast.	reload@MRM Seeker 1 = 2 * reload; dmg.light = dmg.light@MRM Seeker 1; reach = reach@MRM Seeker 1		
+Part	MRM Seek 2 QL	MRM Seeker 2 that reloads twice as fast.	reload@MRM Seeker 2 = 2 * reload; dmg.light = dmg.light@MRM Seeker 2; reach = reach@MRM Seeker 2		
+Part	MRM Seek 3 QL	MRM Seeker 3 that reloads twice as fast.	reload@MRM Seeker 3 = 2 * reload; dmg.light = dmg.light@MRM Seeker 3; reach = reach@MRM Seeker 3		
+Part	SRM Dumbfire 1	A hard hit at close range, and no waiting for a lock: fire when the enemy is near.	lock = 0; leads = 0; dmg.light > dmg.light@MRM Seeker 1; reach < reach@MRM Seeker 1	Igc/magazineigc.cpp:148-172; Igc/missileigc.cpp:386	
+Part	SRM Dumbfire 2	Better version of SRM Dumbfire 1: more damage and more range.	dmg.light > dmg.light@SRM Dumbfire 1; reach > reach@SRM Dumbfire 1		
+Part	SRM Dumbfire 3	Better version of SRM Dumbfire 2: more damage and tighter turns.	dmg.light > dmg.light@SRM Dumbfire 2; turn > turn@SRM Dumbfire 2		
+Part	SRM Dumb 1 QL	SRM Dumbfire 1 that reloads twice as fast.	reload@SRM Dumbfire 1 = 2 * reload; dmg.light = dmg.light@SRM Dumbfire 1; reach = reach@SRM Dumbfire 1		
+Part	SRM Dumb 2 QL	SRM Dumbfire 2 that reloads twice as fast.	reload@SRM Dumbfire 2 = 2 * reload; dmg.light = dmg.light@SRM Dumbfire 2; reach = reach@SRM Dumbfire 2		
+Part	SRM Dumb 3 QL	SRM Dumbfire 3 that reloads twice as fast.	reload@SRM Dumbfire 3 = 2 * reload; dmg.light = dmg.light@SRM Dumbfire 3; reach = reach@SRM Dumbfire 3		
+Part	LRM Hunter 1	Opens a fight from long range: it follows its target. Weak against miners.	lock > 0; reach > reach@MRM Seeker 1; dmg.light > dmg.light@MRM Seeker 1; dmg.utility < dmg.light	Igc/magazineigc.cpp:148-172; Igc/missileigc.cpp:386	"When to use it" is my reading of the numbers.
+Part	LRM Hunter 2	Better version of LRM Hunter 1: more range, a faster lock and tighter turns.	reach > reach@LRM Hunter 1; lock < lock@LRM Hunter 1; turn > turn@LRM Hunter 1		
+Part	LRM Hunter 3	Better version of LRM Hunter 2: more damage and range, but only two in a load.	dmg.light > dmg.light@LRM Hunter 2; reach > reach@LRM Hunter 2; amount = 2; amount < amount@LRM Hunter 2		"Load" is the launcher amount in the core.
+Part	LRM Killer 1	Against capital ships from long range: four times the damage a fighter would take.	dmg.heavy = 4 * dmg.light; dmg.superheavy = 4 * dmg.light; lock = 0; reach > reach@LRM Hunter 1		
+Part	LRM Killer 2	Better version of LRM Killer 1: more damage and more range.	dmg.heavy > dmg.heavy@LRM Killer 1; reach > reach@LRM Killer 1		
+Part	LRM Killer Swarm 1	Five missiles at once against capital ships; they spread out, so pick a big target.	salvo = 5; dmg.heavy = 4 * dmg.light; spread > spread@LRM Killer 1		
+Part	LRM Killer Swarm 2	Better version of LRM Killer Swarm 1: more damage and more range.	dmg.heavy > dmg.heavy@LRM Killer Swarm 1; reach > reach@LRM Killer Swarm 1		
+Part	XRM Torpedo 1	One very hard hit on a capital ship from far away; there is only one in a load.	amount = 1; dmg.heavy > 2 * dmg.heavy@LRM Killer 1; reach > reach@LRM Killer 1; dmg.heavy > dmg.light		
+Part	XRM Torpedo 2	Better version of XRM Torpedo 1: more range, and decoys fool it less often.	reach > reach@XRM Torpedo 1; decoyproof > decoyproof@XRM Torpedo 1	clintlib/clintlib.cpp:3287-3306	
+Part	XRM Hunter Klr 1	Lets a capital ship hit fighters and bombers from very far away; it follows them.	reach = max(reach); lock > 0; dmg.light > dmg.light@LRM Hunter 1; on:Frigate = 1; on:Cruiser = 1	Igc/magazineigc.cpp:148-172; Igc/missileigc.cpp:386	
+Part	XRM Hunter Klr 2	Better version of XRM Hunter Klr 1: more damage and a faster reload.	dmg.light > dmg.light@XRM Hunter Klr 1; reload < reload@XRM Hunter Klr 1		
+Part	XRM Hunter Klr 3	Better version of XRM Hunter Klr 2: more damage and a faster lock, but fewer in a load.	dmg.light > dmg.light@XRM Hunter Klr 2; lock < lock@XRM Hunter Klr 2; amount < amount@XRM Hunter Klr 2		
+Part	SRM Anti-Base 1	For destroying stations. It turns too slowly to follow small ships.	dmg.bigbase = 10 * dmg.light; dmg.smallbase = 15 * dmg.light; turn < turn@SRM Dumbfire 1; lock = 0		
+Part	SRM Anti-Base 2	Better version of SRM Anti-Base 1: more damage.	dmg.bigbase > dmg.bigbase@SRM Anti-Base 1		
+Part	SRM Anti-Base 3	Better version of SRM Anti-Base 2: reloads faster, but fewer in a load.	reload < reload@SRM Anti-Base 2; dmg.bigbase = dmg.bigbase@SRM Anti-Base 2; amount < amount@SRM Anti-Base 2		
+Part	XRM Anti-Base 1	Hits stations from three times as far as the SRM Anti-Base, but much more weakly.	reach > 3 * reach@SRM Anti-Base 1; dmg.bigbase < dmg.bigbase@SRM Anti-Base 1		
+Part	XRM Anti-Base 2	Better version of XRM Anti-Base 1: more damage and a faster reload.	dmg.bigbase > dmg.bigbase@XRM Anti-Base 1; reload < reload@XRM Anti-Base 1		
+Part	XRM Cruise 1	Lets a capital ship hit stations from very far away; it picks up speed slowly.	dmg.bigbase = 10 * dmg.light; reach > 3 * reach@SRM Anti-Base 1; acceleration < acceleration@SRM Anti-Base 1; on:Frigate = 1		
+Part	XRM Cruise 2	Better version of XRM Cruise 1: more damage.	dmg.bigbase > dmg.bigbase@XRM Cruise 1		
+Part	SRM Tactical Nuke 1	Hits stations twice as hard as the XRM Cruise 1, but you must get much closer.	dmg.bigbase = 2 * dmg.bigbase@XRM Cruise 1; reach < reach@XRM Cruise 1		
+Part	SRM Tactical Nuke 2	Better version of SRM Tactical Nuke 1: more damage and more range.	dmg.bigbase > dmg.bigbase@SRM Tactical Nuke 1; reach > reach@SRM Tactical Nuke 1		
+Part	SRM EMP	Breaks a station's shield so that troops can capture it. It never hurts the hull.	dmg.bigbaseshield > dmg.bigbaseshield@SRM Anti-Base 1; dmg.bigbase = 0; dmg.light = 0; on:Troop Transport = 1	Igc/shipIGC.cpp:849-858	
+Part	SRM Nerve Gas	Captures a station whose shield is down. Fire it from very close: it hardly flies.	captures = 1; reach = min(reach); acceleration = min(acceleration); amount = 1	Igc/missileigc.cpp:480-495	
+Part	SRM Seismic	Destroys asteroids, so that nobody can mine or build there. Get very close.	dmg.rock = 15 * dmg.light; reach < reach@SRM Dumbfire 1		Is this what players use it for?
+Part	MRM Seismic	Destroys asteroids like the SRM Seismic, but from farther away and with more damage.	reach > reach@SRM Seismic; dmg.rock > dmg.rock@SRM Seismic		
+Part	LRM Aleph Res 1	Fire it at an aleph: soon after, all ships near both ends are hit, friends too.	alephbomb = 1; blast = 1000; dmg.light > 0; dmg.heavy > 0	Igc/warpIGC.h:56-90; Igc/missileigc.cpp:460-466	Friends too: the explosion has no owner (NULL), so the friendly-fire rule of Igc/shipIGC.cpp:1222 does not apply.
+Part	LRM Aleph Res 2	Better version of LRM Aleph Res 1: reaches twice as far around both ends.	blast = 2 * blast@LRM Aleph Res 1; alephbomb = 1	Igc/warpIGC.h:56-90; Igc/missileigc.cpp:460-466	
+Part	LRM Aleph Res 3	Better version of LRM Aleph Res 1: reaches three times as far around both ends.	blast = 3 * blast@LRM Aleph Res 1; alephbomb = 1	Igc/warpIGC.h:56-90; Igc/missileigc.cpp:460-466	
+Part	Prox Mine 1	Drop it where enemies are about to pass: it lasts seconds and hurts fast ships most.	life; dmg.light > dmg.utility; life > life@Mine Pack 1; radius > radius@Mine Pack 1	Igc/mineigc.h:115-124	"When to use it" is my reading of the numbers.
+Part	Prox Mine 2	Better version of Prox Mine 1: more damage, and it lasts longer.	power > power@Prox Mine 1; life > life@Prox Mine 1		
+Part	Prox Mine 3	Better version of Prox Mine 2: more damage, larger, and it lasts longer.	power > power@Prox Mine 2; radius > radius@Prox Mine 2; life > life@Prox Mine 2		
+Part	Mine Pack 1	Drop it in front of someone who chases you: small and short-lived, but it hits hard.	power > power@Prox Mine 1; radius < radius@Prox Mine 1; life < life@Prox Mine 1	Igc/mineigc.h:115-124	"When to use it" is my reading of the numbers.
+Part	Mine Pack 2	Better version of Mine Pack 1: more damage.	power > power@Mine Pack 1		
+Part	EMP Mine 1	A large field that breaks shields, never a hull. Drop it on enemies: it lasts seconds.	life; radius > radius@Prox Mine 1; dmg.shield > 0; dmg.light = 0; dmg.heavy = 0	Igc/mineigc.h:115-124	"When to use it" is my reading of the numbers.
+Part	EMP Mine 2	Better version of EMP Mine 1: more damage to shields, larger, and it lasts longer.	power > power@EMP Mine 1; radius > radius@EMP Mine 1; life > life@EMP Mine 1		
+Part	EWS Probe 1	Leave it at an aleph to see who comes through while you are away.	life = 3600; scan = 500; hull		"When to use it" is my reading of the numbers.
+Part	EWS Probe 2	Better version of EWS Probe 1: sees farther and is harder to find.	scan > scan@EWS Probe 1; probesignature < probesignature@EWS Probe 1		
+Part	EWS Probe 3	Better version of EWS Probe 2: sees farther and is harder to find.	scan > scan@EWS Probe 2; probesignature < probesignature@EWS Probe 2		
+Part	Pulse Probe	Shows everything in a wide area for a few seconds: use it to look for hidden ships.	scan = max(scan); life = min(life); life		"Everything" still depends on the signature: a cloaked ship may stay hidden.
+Part	Rescue	Leave it near a fight: friends in escape pods can fly to it and are rescued.	rescues = 1; life	Igc/shipIGC.cpp:893-905	
+Part	Teleport Probe 1	Opens a way for an attack: friends can teleport to it for a short time.	teleport = 1; life = 60; opensafter < life	Igc/shipIGC.cpp:4318-4330; Igc/probeigc.cpp:340-347	
+Part	Teleport Probe 2	Better version of Teleport Probe 1: opens in half the time, but only one in a load.	opensafter@Teleport Probe 1 = 2 * opensafter; amount = 1; amount < amount@Teleport Probe 1	Igc/probeigc.cpp:340-347	
+Part	Tower AC Drone	A tower that guards a place: it shoots at enemy ships and missiles by itself.	shootsships = 1; shootsmissiles = 1; range	Igc/probeigc.cpp:390-435	
+Part	Tower SC Drone	A tower like the Tower AC Drone that shoots farther and also hits with near misses.	range > range@Tower AC Drone; blast > 0; shootsships = 1	Igc/probeigc.cpp:390-435	
+Part	Counter 1	Decoy: drop it when a missile follows you, and the missile may go for it instead.	strength	clintlib/clintlib.cpp:3287-3306	
+Part	Counter 2	Better version of Counter 1: fools missiles more often.	strength > strength@Counter 1	clintlib/clintlib.cpp:3287-3306	
+Part	Counter 3	Better version of Counter 2: fools missiles more often.	strength > strength@Counter 2	clintlib/clintlib.cpp:3287-3306	
+Part	Hvy Counter 1	Decoy for capital ships: drop it when a missile follows you.	on:Frigate = 1; on:Cruiser = 1; on:Bomber = 0; strength > strength@Counter 1	clintlib/clintlib.cpp:3287-3306	
+Part	Hvy Counter 2	Better version of Hvy Counter 1: fools missiles more often.	strength > strength@Hvy Counter 1	clintlib/clintlib.cpp:3287-3306	
+Part	Hvy Counter 3	Better version of Hvy Counter 2: fools missiles more often.	strength > strength@Hvy Counter 2	clintlib/clintlib.cpp:3287-3306	
+Part	Sm Shield 1	Takes the first hits and refills by itself, so pull out of a fight to recover.	strength; refill > 0; on:Scout = 1; on:Enh Fighter = 1	Igc/shipIGC.cpp:1282-1291	
+Part	Sm Shield 2	Better version of Sm Shield 1: takes more hits and refills faster.	strength > strength@Sm Shield 1; refill > refill@Sm Shield 1		
+Part	Sm Shield 3	Better version of Sm Shield 2: takes more hits and refills faster.	strength > strength@Sm Shield 2; refill > refill@Sm Shield 2		
+Part	Med Shield 1	For bombers, gunships and transports: takes the first hits and refills by itself.	on:Bomber = 1; on:Gunship = 1; on:Troop Transport = 1; strength > strength@Sm Shield 1; refill > 0	Igc/shipIGC.cpp:1282-1291	
+Part	Med Shield 2	Better version of Med Shield 1: takes more hits and refills faster.	strength > strength@Med Shield 1; refill > refill@Med Shield 1		
+Part	Med Shield 3	Better version of Med Shield 2: takes more hits and refills faster.	strength > strength@Med Shield 2; refill > refill@Med Shield 2		
+Part	Lrg Shield 1	For capital ships: takes the first hits and refills by itself.	on:Corvette = 1; on:Cruiser = 1; on:Bomber = 0; strength > strength@Med Shield 1; refill > 0	Igc/shipIGC.cpp:1282-1291	
+Part	Lrg Shield 2	Better version of Lrg Shield 1: takes more hits and refills faster.	strength > strength@Lrg Shield 1; refill > refill@Lrg Shield 1		
+Part	Lrg Shield 3	Better version of Lrg Shield 2: takes more hits and refills faster.	strength > strength@Lrg Shield 2; refill > refill@Lrg Shield 2		
+Part	Sig Cloak 1	Makes you harder to see for a sneak attack or an escape. It drains your energy.	hides > 0; energy	Igc/shipIGC.h:268-271; Igc/cloakigc.cpp:95-122	
+Part	Sig Cloak 2	Better version of Sig Cloak 1: hides you better and uses less energy.	hides > hides@Sig Cloak 1; energy < energy@Sig Cloak 1		
+Part	Sig Cloak 3	Better version of Sig Cloak 2: hides you better and uses less energy.	hides > hides@Sig Cloak 2; energy < energy@Sig Cloak 2		
+Part	Hvy Cloak 1	Hides even a capital ship almost completely, but drains its energy very fast.	hides = max(hides); hides; energy = max(energy); on:Frigate = 1; on:Assault Ship = 1; on:Stealth Fighter = 1	Igc/shipIGC.h:268-271; Igc/cloakigc.cpp:95-122	
+Part	Hvy Cloak 2	Better version of Hvy Cloak 1: uses less energy.	energy < energy@Hvy Cloak 1; hides = hides@Hvy Cloak 1		
+Part	Ammo	Spare ammo for your guns: take it when you will fight for long, far from a station.	packtype = 0; amount		
+Part	Fuel	Spare fuel for your booster: take it for long trips and chases.	packtype = 1; amount		
+Part	Booster 1	Extra speed to catch an enemy or to get away. It uses up fuel.	push > 0; fuel	Igc/shipIGC.cpp:2939-2957; Igc/afterburnerIGC.cpp:150	
+Part	Booster 2	Better version of Booster 1: the same push for less fuel.	push = push@Booster 1; fuel < fuel@Booster 1		
+Part	Booster 3	Better version of Booster 2: the same push for less fuel.	push = push@Booster 2; fuel < fuel@Booster 2		
+Part	Lt Booster 1	For long trips: pushes half as hard as Booster 1, but the fuel lasts three times longer.	push@Booster 1 = 2 * push; fuel@Booster 1 > 3 * fuel	Igc/shipIGC.cpp:2939-2957; Igc/afterburnerIGC.cpp:150	
+Part	Lt Booster 2	Better version of Lt Booster 1: more push, and the fuel lasts a little longer.	push > push@Lt Booster 1; fuel < fuel@Lt Booster 1		
+Part	Crs Booster	For long trips: pushes like Booster 1 for less fuel, but builds up slowly.	push = push@Booster 1; fuel < fuel@Booster 1; ramp < ramp@Booster 1	Igc/shipIGC.cpp:2939-2957; Igc/afterburnerIGC.cpp:150	"When to use it" is my reading of the numbers.
+Part	Hvy Booster	The strongest and fastest push, to catch or to escape anyone. It burns a lot of fuel.	push = max(push); ramp = max(ramp); fuel > fuel@Booster 1	Igc/shipIGC.cpp:2939-2957; Igc/afterburnerIGC.cpp:150	
+Part	Afterburner 1	Gets an interceptor to a fight near home fast. Uses more fuel than the Lt Booster.	on:Interceptor = 1; push > push@Lt Booster 1; fuel > fuel@Lt Booster 1	Igc/shipIGC.cpp:2939-2957; Igc/afterburnerIGC.cpp:150	"When to use it" is my reading of the numbers.
+Part	Afterburner 2	Better version of Afterburner 1: more push, and harder to see.	push > push@Afterburner 1; signature < signature@Afterburner 1		
+Part	Afterburner 3	Better version of Afterburner 2: more push.	push > push@Afterburner 2		
+Part	Retro Booster	Pushes you backwards, so you can move away while your guns still face the enemy.	push < 0; on:Scout = 1	Igc/shipIGC.cpp:2939-2957; Igc/afterburnerIGC.cpp:150	Is this how it is used?
+Part	Retro Booster #2	Better version of the first Retro Booster: more push.	push < push@Retro Booster		
+Tech	Upgrade Garrison	Turns the Garrison into the tougher Garrison (Str), which opens more research.	opens:Garrison (Str) = 1		
+Tech	Upgrade Expansion	Leads to Expansion (Adv): for Hvy Interceptors and Troop Transports.	opens:Expansion (Adv) = 1		
+Tech	Upgrade Supremacy	Leads to Supremacy (Adv): for the Adv Fighter.	opens:Supremacy (Adv) = 1		
+Tech	Upgrade Tactical Lab	Leads to Tactical (Adv): for better stealth fighters and the Stealth Bomber.	opens:Tactical (Adv) = 1		
+Tech	Upgrade Medium Class	First step to the biggest ships: gives you the Frigate and the Assault Ship.	opens:Frigate = 1; opens:Assault Ship = 1; opens:Upgrade Heavy Class = 1; opens:Cruiser = 0		
+Tech	Upgrade Heavy Class	Second step to the biggest ships: gives you the Cruiser and the Devastator.	opens:Cruiser = 1; opens:Devastator = 1; opens:Shipyard (Dry) = 1		
+Tech	Adv Scout	Gives you the Adv Scout, which sees farther. Good when your team needs to find bases.	opens:Adv Scout = 1		"To find bases" is my reading.
+Tech	Hvy Scout	Gives you Hvy Scout, the better version of Adv Scout.	opens:Hvy Scout = 1		
+Tech	Bomber	Gives you the Bomber: research it when your team wants to destroy stations.	opens:Bomber = 1		
+Tech	Hvy Bomber	Gives you Hvy Bomber, the better version of Bomber.	opens:Hvy Bomber = 1		
+Tech	Fighter/Bomber	Gives you the Fighter/Bomber: many small ships that can attack stations together.	opens:Fighter/Bomber = 1		"Together" follows the original text, not a number.
+Tech	Gunship	Gives you the Gunship: research it when your bombers need an escort.	opens:Gunship = 1		"When to use it" is my reading of the numbers.
+Tech	Stealth Bomber	Gives you the Stealth Bomber: for attacks on stations that nobody should see coming.	opens:Stealth Bomber = 1		
+Tech	Troop Transport	Gives you the Troop Transport: research it to capture stations, not destroy them.	opens:Troop Transport = 1	Igc/shipIGC.cpp:849-858	
+Tech	Hvy Troop Transport	Gives you Hvy Troop Transport, the better version of Troop Transport.	opens:Hvy Troop Transport = 1		
+Tech	Enh Miner	Gives you Enh Miner, the better version of Miner. Good when miners get killed.	opens:Enh Miner = 1		
+Tech	Adv Miner	Gives you Adv Miner, the better version of Enh Miner.	opens:Adv Miner = 1		
+Tech	Enh Constructor	Gives you faster and tougher constructors, for building farther from home.	opens:Sm Enh Constructor = 1; opens:Lg Enh Constructor = 1		
+Tech	Adv Constructor	Gives you better versions of the Enh Constructors: faster and tougher again.	opens:Sm Adv Constructor = 1; opens:Lg Adv Constructor = 1		
+Tech	Enh Carrier Drone	Gives you Enh Carrier [SR], the better version of Carrier [SR].	opens:Enh Carrier [SR] = 1		
+Tech	PW Gattling Gun 2	Gives you PW Gat Gun 2, the better version of PW Gat Gun 1.	opens:PW Gat Gun 2 = 1		
+Tech	PW Gattling Gun 3	Gives you PW Gat Gun 3, the better version of PW Gat Gun 2.	opens:PW Gat Gun 3 = 1		
+Tech	EW Disruptor 2	Gives you EW Disruptor 2, the better version of EW Disruptor 1.	opens:EW Disruptor 2 = 1		
+Tech	EW Disruptor 3	Gives you EW Disruptor 3, the better version of EW Disruptor 2.	opens:EW Disruptor 3 = 1		
+Tech	PW Mini-Gun 2	Gives you PW Mini-Gun 2, the better version of PW Mini-Gun 1.	opens:PW Mini-Gun 2 = 1		
+Tech	PW Mini-Gun 3	Gives you PW Mini-Gun 3, the better version of PW Mini-Gun 2.	opens:PW Mini-Gun 3 = 1		
+Tech	PW EMP Cannon 2	Gives you PW EMP Can 2, the better version of PW EMP Can 1.	opens:PW EMP Can 2 = 1		
+Tech	PW SkyCap 2	Gives you PW SkyCap 2, the better version of PW SkyCap 1.	opens:PW SkyCap 2 = 1		
+Tech	PW SkyCap 3	Gives you PW SkyCap 3, the better version of PW SkyCap 2.	opens:PW SkyCap 3 = 1		
+Tech	EW Utl Cannon 2	Gives you EW Utl Can 2, the better version of EW Utl Can 1.	opens:EW Utl Can 2 = 1		
+Tech	EW Utl Cannon 3	Gives you EW Utl Can 3, the better version of EW Utl Can 2.	opens:EW Utl Can 3 = 1		
+Tech	EW Sniper Rifle 2	Gives you EW Sniper 2, the better version of EW Sniper 1.	opens:EW Sniper 2 = 1		
+Tech	ER Nanite 2	Gives you ER Nanite 2, the better version of ER Nanite 1.	opens:ER Nanite 2 = 1		
+Tech	ER Nanite 3	Gives you ER Nanite 3, the better version of ER Nanite 2.	opens:ER Nanite 3 = 1		
+Tech	LRM Hunter 2	Gives you LRM Hunter 2, the better version of LRM Hunter 1.	opens:LRM Hunter 2 = 1		
+Tech	LRM Hunter 3	Gives you LRM Hunter 3, the better version of LRM Hunter 2.	opens:LRM Hunter 3 = 1		
+Tech	LRM Killer 2	Gives you LRM Killer 2, the better version of LRM Killer 1.	opens:LRM Killer 2 = 1		
+Tech	LRM Killer Swarm 2	Gives you LRM Killer Swarm 2, the better version of LRM Killer Swarm 1.	opens:LRM Killer Swarm 2 = 1		
+Tech	XRM Torpedo 2	Gives you XRM Torpedo 2, the better version of XRM Torpedo 1.	opens:XRM Torpedo 2 = 1		
+Tech	XRM Hunter Killer 2	Gives you XRM Hunter Klr 2, the better version of XRM Hunter Klr 1.	opens:XRM Hunter Klr 2 = 1		
+Tech	XRM Hunter Killer 3	Gives you XRM Hunter Klr 3, the better version of XRM Hunter Klr 2.	opens:XRM Hunter Klr 3 = 1		
+Tech	SRM Anti-Base 2	Gives you SRM Anti-Base 2, the better version of SRM Anti-Base 1.	opens:SRM Anti-Base 2 = 1		
+Tech	SRM Anti-Base 3	Gives you SRM Anti-Base 3, the better version of SRM Anti-Base 2.	opens:SRM Anti-Base 3 = 1		
+Tech	XRM Anti-Base 2	Gives you XRM Anti-Base 2, the better version of XRM Anti-Base 1.	opens:XRM Anti-Base 2 = 1		
+Tech	XRM Cruise 2	Gives you XRM Cruise 2, the better version of XRM Cruise 1.	opens:XRM Cruise 2 = 1		
+Tech	SRM Tactical Nuke 2	Gives you SRM Tactical Nuke 2, the better version of SRM Tactical Nuke 1.	opens:SRM Tactical Nuke 2 = 1		
+Tech	LRM Aleph Res 2	Gives you LRM Aleph Res 2, the better version of LRM Aleph Res 1.	opens:LRM Aleph Res 2 = 1		
+Tech	LRM Aleph Res 3	Gives you LRM Aleph Res 3, the better version of LRM Aleph Res 2.	opens:LRM Aleph Res 3 = 1		
+Tech	MRM Quickfire 2	Gives you MRM Quickfire 2, the better version of MRM Quickfire 1.	opens:MRM Quickfire 2 = 1		
+Tech	MRM Quickfire 3	Gives you MRM Quickfire 3, the better version of MRM Quickfire 2.	opens:MRM Quickfire 3 = 1		
+Tech	Prox Mine 2	Gives you Prox Mine 2, the better version of Prox Mine 1.	opens:Prox Mine 2 = 1		
+Tech	Prox Mine 3	Gives you Prox Mine 3, the better version of Prox Mine 2.	opens:Prox Mine 3 = 1		
+Tech	Mine Pack 2	Gives you Mine Pack 2, the better version of Mine Pack 1.	opens:Mine Pack 2 = 1		
+Tech	EMP Mine 2	Gives you EMP Mine 2, the better version of EMP Mine 1.	opens:EMP Mine 2 = 1		
+Tech	EWS Probe 2	Gives you EWS Probe 2, the better version of EWS Probe 1.	opens:EWS Probe 2 = 1		
+Tech	EWS Probe 3	Gives you EWS Probe 3, the better version of EWS Probe 2.	opens:EWS Probe 3 = 1		
+Tech	Teleport Probe 2	Gives you Teleport Probe 2, the better version of Teleport Probe 1.	opens:Teleport Probe 2 = 1		
+Tech	Counter 2	Gives you Counter 2, the better version of Counter 1.	opens:Counter 2 = 1		
+Tech	Counter 3	Gives you Counter 3, the better version of Counter 2.	opens:Counter 3 = 1		
+Tech	Hvy Counter 2	Gives you Hvy Counter 2, the better version of Hvy Counter 1.	opens:Hvy Counter 2 = 1		
+Tech	Hvy Counter 3	Gives you Hvy Counter 3, the better version of Hvy Counter 2.	opens:Hvy Counter 3 = 1		
+Tech	Sm Shield 2	Gives you Sm Shield 2, the better version of Sm Shield 1.	opens:Sm Shield 2 = 1		
+Tech	Sm Shield 3	Gives you Sm Shield 3, the better version of Sm Shield 2.	opens:Sm Shield 3 = 1		
+Tech	Med Shield 2	Gives you Med Shield 2, the better version of Med Shield 1.	opens:Med Shield 2 = 1		
+Tech	Med Shield 3	Gives you Med Shield 3, the better version of Med Shield 2.	opens:Med Shield 3 = 1		
+Tech	Large Shield 2	Gives you Lrg Shield 2, the better version of Lrg Shield 1.	opens:Lrg Shield 2 = 1		
+Tech	Large Shield 3	Gives you Lrg Shield 3, the better version of Lrg Shield 2.	opens:Lrg Shield 3 = 1		
+Tech	Booster 2	Gives you Booster 2, the better version of Booster 1.	opens:Booster 2 = 1		
+Tech	Booster 3	Gives you Booster 3, the better version of Booster 2.	opens:Booster 3 = 1		
+Tech	Lt Booster 2	Gives you Lt Booster 2, the better version of Lt Booster 1.	opens:Lt Booster 2 = 1		
+Tech	Afterburner 2	Gives you Afterburner 2, the better version of Afterburner 1.	opens:Afterburner 2 = 1		
+Tech	Afterburner 3	Gives you Afterburner 3, the better version of Afterburner 2.	opens:Afterburner 3 = 1		
+Tech	Sig Cloak 2	Gives you Sig Cloak 2, the better version of Sig Cloak 1.	opens:Sig Cloak 2 = 1		
+Tech	Sig Cloak 3	Gives you Sig Cloak 3, the better version of Sig Cloak 2.	opens:Sig Cloak 3 = 1		
+Tech	Hvy Sig Cloak 2	Gives you Hvy Cloak 2, the better version of Hvy Cloak 1.	opens:Hvy Cloak 2 = 1		
+Tech	PW Auto-Cannon 2	Gives you PW AutoCan 2 and PW Mini-AC 2, better versions of the ones before.	opens:PW AutoCan 2 = 1; opens:PW Mini-AC 2 = 1		
+Tech	PW Auto-Cannon 3	Gives you PW AutoCan 3 and PW Mini-AC 3, better versions of the ones before.	opens:PW AutoCan 3 = 1; opens:PW Mini-AC 3 = 1		
+Tech	SRM Dumbfire 2	Gives you SRM Dumbfire 2 and SRM Dumb 2 QL, better versions of the ones before.	opens:SRM Dumbfire 2 = 1; opens:SRM Dumb 2 QL = 1		
+Tech	SRM Dumbfire 3	Gives you SRM Dumbfire 3 and SRM Dumb 3 QL, better versions of the ones before.	opens:SRM Dumbfire 3 = 1; opens:SRM Dumb 3 QL = 1		
+Tech	MRM Seeker 2	Gives you MRM Seeker 2 and MRM Seek 2 QL, better versions of the ones before.	opens:MRM Seeker 2 = 1; opens:MRM Seek 2 QL = 1		
+Tech	MRM Seeker 3	Gives you MRM Seeker 3 and MRM Seek 3 QL, better versions of the ones before.	opens:MRM Seeker 3 = 1; opens:MRM Seek 3 QL = 1		
+Tech	EW Galvonic Blaster	Gives you the EW Galv Blstr: Adv Fighters can then attack small stations.	opens:EW Galv Blstr = 1		
+Tech	PW EMP Cannon 1	Gives you the PW EMP Can 1: interceptors can then break shields.	opens:PW EMP Can 1 = 1		
+Tech	EW Sniper Rifle 1	Gives you the EW Sniper 1: stealth fighters can then shoot from farther away.	opens:EW Sniper 1 = 1		
+Tech	LRM Killer 1	Gives you the LRM Killer 1: research it when the enemy has capital ships.	opens:LRM Killer 1 = 1		"When to use it" is my reading of the numbers.
+Tech	LRM Killer Swarm 1	Gives you the LRM Killer Swarm 1, for your capital ships against theirs.	opens:LRM Killer Swarm 1 = 1		
+Tech	XRM Torpedo 1	Gives you the XRM Torpedo 1, for your capital ships against theirs.	opens:XRM Torpedo 1 = 1		
+Tech	XRM Anti-Base 1	Gives you the XRM Anti-Base 1: Hvy Bombers can then hit stations from far away.	opens:XRM Anti-Base 1 = 1		
+Tech	XRM Cruise 1	Gives you the XRM Cruise 1: capital ships can then hit stations from far away.	opens:XRM Cruise 1 = 1		
+Tech	SRM Seismic	Gives you the SRM Seismic: bombers can then destroy asteroids.	opens:SRM Seismic = 1		
+Tech	MRM Seismic	Gives you the MRM Seismic: capital ships can then destroy asteroids.	opens:MRM Seismic = 1		
+Tech	SRM EMP Missile	Gives you the SRM EMP: research it with Troop Transports, to break station shields.	opens:SRM EMP = 1		
+Tech	SRM Nerve Gas	Gives you nerve gas and a Stealth Bomber for it, to capture stations by surprise.	opens:SRM Nerve Gas = 1; opens:Stealth Bomber [NG] = 1		
+Tech	LRM Aleph Res 1	Gives you the LRM Aleph Res 1, to clear both ends of an aleph before an attack.	opens:LRM Aleph Res 1 = 1		"When to use it" is my reading of the numbers.
+Tech	Mine Pack 1	Gives you the Mine Pack 1, which fighters and scouts drop on ships that chase them.	opens:Mine Pack 1 = 1		
+Tech	EMP Mine 1	Gives you the EMP Mine 1, which breaks the shields of enemies that fly through it.	opens:EMP Mine 1 = 1		
+Tech	Pulse Probe	Gives you the Pulse Probe: interceptors can then look over a wide area.	opens:Pulse Probe = 1		
+Tech	Teleport Probe 1	Gives you the Teleport Probe 1: scouts can then open a way for an attack.	opens:Teleport Probe 1 = 1		
+Tech	Tower SC Drone	Gives you the Tower SC Drone, a tower that shoots farther than the Tower AC Drone.	opens:Tower SC Drone = 1		
+Tech	Lt Booster 1	Gives you the Lt Booster 1, for ships that fly far and need to save fuel.	opens:Lt Booster 1 = 1		
+Tech	Cruise Booster	Gives you the Crs Booster: fighters can then boost for longer on the same fuel.	opens:Crs Booster = 1		
+Tech	Retro Booster	Gives you the Retro Booster: scouts can then back away while they shoot.	opens:Retro Booster = 1		
+Tech	Hvy Booster	Gives you the Hvy Booster, the strongest push for Adv Fighters.	opens:Hvy Booster = 1		
+Tech	Hvy Sig Cloak 1	Gives you the Hvy Cloak 1: Frigates and Assault Ships can then hide.	opens:Hvy Cloak 1 = 1		
+Tech	GA: Ship Acceleration 1	Your ships reach full speed sooner: helps in dogfights.	bonus.thrust > 1		
+Tech	GA: Ship Acceleration 2	The next step of GA: Ship Acceleration 1: as much again.	bonus.thrust = bonus.thrust@GA: Ship Acceleration 1		
+Tech	GA: Ship Agility 1	Your ships turn faster: helps in dogfights, and slow bombers too.	bonus.turn > 1; bonus.torque > 1		
+Tech	GA: Ship Agility 2	The next step of GA: Ship Agility 1: as much again.	bonus.turn = bonus.turn@GA: Ship Agility 1		
+Tech	GA: Ship Energy 1	Your ships hold more energy: for energy guns, cloaks and teleporting.	bonus.energy > 1		
+Tech	GA: Ship Energy 2	The next step of GA: Ship Energy 1: as much again.	bonus.energy = bonus.energy@GA: Ship Energy 1		
+Tech	GA: EW Range 1	Your energy guns (EW) shoot farther. Good if you use Disruptors or Snipers.	bonus.energygunrange > 1		
+Tech	GA: EW Range 2	The next step of GA: EW Range 1: as much again.	bonus.energygunrange = bonus.energygunrange@GA: EW Range 1		
+Tech	GA: PW&EW Damage 1	All your guns do more damage: useful for every kind of ship with guns.	bonus.gundamage > 1		
+Tech	GA: PW&EW Damage 2	The next step of GA: PW&EW Damage 1: as much again.	bonus.gundamage = bonus.gundamage@GA: PW&EW Damage 1		
+Tech	GA: Faster He3 1	Your miners fill up faster, so money comes in sooner.	bonus.miningspeed > 1		
+Tech	GA: Faster He3 2	The next step of GA: Faster He3 1: as much again.	bonus.miningspeed = bonus.miningspeed@GA: Faster He3 1		
+Tech	GA: He3 Yield 1	You get more money from the same Helium-3.	bonus.miningyield > 1		
+Tech	GA: He3 Yield 2	The next step of GA: He3 Yield 1: as much again.	bonus.miningyield = bonus.miningyield@GA: He3 Yield 1		
+Tech	GA: Missile Damage 1	All your missiles do more damage, also those against stations.	bonus.missiledamage > 1		
+Tech	GA: Missile Damage 2	The next step of GA: Missile Damage 1: as much again.	bonus.missiledamage = bonus.missiledamage@GA: Missile Damage 1		
+Tech	GA: Missile Track 1	Your missiles turn faster, so agile ships find it harder to dodge them.	bonus.missileturn > 1		
+Tech	GA: Missile Track 2	The next step of GA: Missile Track 1: as much again.	bonus.missileturn = bonus.missileturn@GA: Missile Track 1		
+Tech	GA: PW Range 1	Your guns that use ammo (PW) shoot farther. Good if you use Gat Guns or SkyCaps.	bonus.gunrange > 1		
+Tech	GA: PW Range 2	The next step of GA: PW Range 1: as much again.	bonus.gunrange = bonus.gunrange@GA: PW Range 1		
+Tech	GA: Ripcord 1	Your ships teleport faster: helps to defend stations far away.	bonus.teleport > 1	Igc/shipIGC.cpp:4665	
+Tech	GA: Ripcord 2	The next step of GA: Ripcord 1: as much again.	bonus.teleport = bonus.teleport@GA: Ripcord 1	Igc/shipIGC.cpp:4665	
+Tech	GA: Ship Sensors 1	Your ships see farther, so you find enemies earlier.	bonus.scan > 1		
+Tech	GA: Ship Sensors 2	The next step of GA: Ship Sensors 1: as much again.	bonus.scan = bonus.scan@GA: Ship Sensors 1		
+Tech	GA: Ship Hull 1	Your ships survive more hits, also those without a shield.	bonus.shiphull > 1		
+Tech	GA: Ship Hull 2	The next step of GA: Ship Hull 1: as much again.	bonus.shiphull = bonus.shiphull@GA: Ship Hull 1		
+Tech	GA: Ship Shield 1	Your ship shields take more hits and refill faster.	bonus.shipshield > 1; bonus.shieldrefill > 1		
+Tech	GA: Ship Shield 2	The next step of GA: Ship Shield 1: as much again.	bonus.shipshield = bonus.shipshield@GA: Ship Shield 1		
+Tech	GA: Ship Signature 1	Your ships are harder to see: good for stealth fighters, miners and builders.	bonus.signature > 1	Igc/shipIGC.h:353-358	
+Tech	GA: Ship Signature 2	The next step of GA: Ship Signature 1: as much again.	bonus.signature = bonus.signature@GA: Ship Signature 1	Igc/shipIGC.h:353-358	
+Tech	GA: Ship Speed 1	All your ships fly faster: helps to attack, to escape and to defend.	bonus.speed > 1		
+Tech	GA: Ship Speed 2	The next step of GA: Ship Speed 1: as much again.	bonus.speed = bonus.speed@GA: Ship Speed 1		
+Tech	GA: Station Hull 1	Your stations survive more hits: good against bombers.	bonus.stationhull > 1; bonus.stationrepair > 1		
+Tech	GA: Station Hull 2	The next step of GA: Station Hull 1: as much again.	bonus.stationhull = bonus.stationhull@GA: Station Hull 1		
+Tech	GA: Station Shield 1	Your station shields hold longer: good against bombers and troops.	bonus.stationshield > 1; bonus.stationshieldrefill > 1	Igc/shipIGC.cpp:849-858	
+Tech	GA: Station Shield 2	The next step of GA: Station Shield 1: as much again.	bonus.stationshield = bonus.stationshield@GA: Station Shield 1	Igc/shipIGC.cpp:849-858	
+Tech	Weedcore 03				A note of the core authors about their changes; it gives nothing.
+Station	Garrison	Your first base: launch, repair, unload miners. It counts for victory, so defend it.	start = 1; restart = 1; repair = 1; unload = 1; victory = 1; hull	Igc/igc.h:744-758	
+Station	Garrison (Str)	Better version of Garrison: tougher and sees farther.	hull > hull@Garrison; shield > shield@Garrison; scan > scan@Garrison		
+Station	Outpost (Hvy)	A small base near the enemy to launch, repair and unload miners. It opens no research.	land = 1; repair = 1; unload = 1; victory = 0; hull < hull@Garrison; opens:Enh Fighter = 0; opens:Interceptor = 0; opens:Stealth Fighter = 0	Igc/igc.h:744-758	"When to use it" is my reading of the numbers.
+Station	Teleport (Hvy)	Build it where you want to arrive fast: ships can teleport to it, but not dock there.	teleport = 1; land = 0; rescues = 1	Igc/common.cpp:783; Igc/igc.h:744-758	"When to use it" is my reading of the numbers.
+Station	Supremacy	For fighters, their guns, shields and boosters. Needs a carbonaceous rock.	opens:Enh Fighter = 1; opens:PW Gat Gun 2 = 1; opens:Sm Shield 2 = 1; opens:Booster 2 = 1; rock.carbon = 1	Igc/asteroidigc.cpp:134-136	
+Station	Supremacy (Adv)	Better version of Supremacy: tougher, and it opens the Adv Fighter.	hull > hull@Supremacy; opens:Adv Fighter = 1		
+Station	Expansion	For interceptors, their guns and afterburners, and for mines. Needs a uranium rock.	opens:Interceptor = 1; opens:PW Mini-Gun 2 = 1; opens:Afterburner 2 = 1; opens:Prox Mine 2 = 1; rock.uranium = 1	Igc/asteroidigc.cpp:134-136	
+Station	Expansion (Adv)	Better version of Expansion: tougher, for Hvy Interceptors and troops.	hull > hull@Expansion; opens:Hvy Interceptor = 1; opens:Troop Transport = 1		
+Station	Tactical	For stealth fighters, cloaks and long-range missiles. Needs a silicon rock.	opens:Stealth Fighter = 1; opens:Sig Cloak 2 = 1; opens:LRM Hunter 2 = 1; rock.silicon = 1	Igc/asteroidigc.cpp:134-136	
+Station	Tactical (Adv)	Better version of Tactical: tougher, and it opens the Stealth Bomber.	hull > hull@Tactical; opens:Stealth Bomber = 1; opens:Adv Stl Fighter = 1		
+Station	Shipyard	For capital ships: they are bought here, and only here can they dock.	landbigships = 1; landbigships@Garrison = 0; opens:Corvette = 1; opens:Lrg Shield 1 = 1	Igc/shipIGC.h:2127	Can a capital ship be bought at another station in play?
+Station	Shipyard (Dry)	Better version of Shipyard: tougher and sees farther.	hull > hull@Shipyard; shield > shield@Shipyard; scan > scan@Shipyard		
+Drone	.Miner	Buy more of these for more income, and replace the ones you lose.	miner = 1; price		
+Drone	.Carrier	Gives you a Carrier [SR]: small ships can rearm near the enemy without a station.	carrier = 1; price	Igc/shipIGC.cpp:1046-1052	
+Drone	.TowerAC	Puts a gun tower where you want it, to guard a station or an aleph.	lays = 1; range; price	Igc/probeigc.cpp:390-435	"When to use it" is my reading of the numbers.
+Drone	.TowerSC	Better version of .TowerAC: shoots farther.	lays = 1; range > range@.TowerAC	Igc/probeigc.cpp:390-435	
+Drone	.Caltrop	Lays a large mine field that stays for minutes: put it where enemies must pass.	lays = 1; radius; life	Igc/mineigc.h:115-124	

@@ -79,7 +79,8 @@ public partial class Game1
         }
         _loadoutV2Frame = LoadoutV2Presentation.Build(_loadoutV2Model,
             Sheet(shop.CurrentHullId, shop.CurrentParts), Sheet(shop.EffectiveHullId, shop.ChosenParts),
-            LoadoutV2InputRouter, LoadoutV2Input.Hint(action => KeyOf(action).Label), Comparison);
+            LoadoutV2InputRouter, LoadoutV2Input.Hint(action => KeyOf(action).Label), Comparison,
+            _visuals.IsOn(VisualFlags.ItemPurposeKey) ? ShopTexts.For(catalog.Core) : null);
     }
 
     private void DrawLoadoutV2(GameTime gameTime, ShopModel shop)

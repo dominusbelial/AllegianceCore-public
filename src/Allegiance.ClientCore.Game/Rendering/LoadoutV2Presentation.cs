@@ -9,9 +9,10 @@ public enum LoadoutV2Ink { Normal, Muted, Accent, Better, Worse }
 
 public readonly record struct LoadoutV2Text(string Text, LoadoutV2Ink Ink = LoadoutV2Ink.Normal);
 
-/// <summary>One two-line display row. All text is built without a graphics device.</summary>
+/// <summary>One two-line display row. All text is built without a graphics device.
+/// <paramref name="Purpose"/> is MA-010's "what is this for?" sentence, null without one.</summary>
 public sealed record LoadoutV2DisplayRow(LoadoutV2Text Main, IReadOnlyList<LoadoutV2Text> Detail,
-    bool Selected = false, bool Focused = false);
+    bool Selected = false, bool Focused = false, string? Purpose = null);
 
 /// <summary>
 /// P1014: presentation snapshot over P1010/P1011. No purchases, mounting or input
@@ -48,6 +49,24 @@ public sealed class LoadoutV2Presentation
     public LoadoutV2Text? Compare { get; init; }
     /// <summary>MA-022 — the preview is drawn as two halves, so the renderer labels them.</summary>
     public bool Comparing { get; init; }
+    /// <summary>MA-010 — the pointer moved after the last key, so its row wins over the focused one.</summary>
+    public bool PointerLeads { get; init; } = true;
+
+    /// <summary>MA-010 — the sentence of the item the player is looking at: the row under the pointer, else the focused
+    /// offer, slot or hull (keyboard, gamepad and touch move that focus). Whichever moved last wins. Null when that item has none.</summary>
+    public string? PurposeFor(LoadoutV2Layout.Element? hover)
+    {
+        static string? Of(IReadOnlyList<LoadoutV2DisplayRow> rows, int index)
+            => index >= 0 && index < rows.Count ? rows[index].Purpose : null;
+        if (PointerLeads && hover is { } at)
+            switch (at.Kind)
+            {
+                case LoadoutV2Layout.Kind.Hull: return Of(Hulls, at.Index);
+                case LoadoutV2Layout.Kind.Slot: return Of(Slots, at.Index);
+                case LoadoutV2Layout.Kind.Offer: return Of(Offers, at.Index);
+            }
+        return OfferFocus >= 0 ? Of(Offers, OfferFocus) : SlotFocus >= 0 ? Of(Slots, SlotFocus) : Of(Hulls, HullFocus);
+    }
 
     /// <summary>The production draw gate. Other docked panes keep their own routing.</summary>
     public static bool UseV2(VisualOptions visuals, bool dockedLoadoutView)
@@ -61,9 +80,10 @@ public sealed class LoadoutV2Presentation
     /// <param name="input">P1015: the V2 input router. When given, it owns the
     /// focus and the open picker is the view-model's; when null (P1014 callers)
     /// the old shop cursor is mirrored as before.</param>
+    /// <param name="texts">MA-010: the sentences to show, null while <c>visuals.hangar.itemPurpose</c> is off.</param>
     public static LoadoutV2Presentation Build(LoadoutV2Model model,
         ShipStatSheet? current, ShipStatSheet? pending, LoadoutV2Input? input = null, string? hint = null,
-        LookComparison? comparison = null)
+        LookComparison? comparison = null, ShopTexts? texts = null)
     {
         var shop = model.Shop;
         var hulls = model.HullRows;
@@ -80,8 +100,8 @@ public sealed class LoadoutV2Presentation
             : shop.Page == ShopPage.HullList ? shop.HullCursor : -1;
         int offerFocus = input is not null ? (openIndex >= 0 ? input.OfferFocus : -1)
             : shop.SlotOpen ? shop.Cursor : -1;
-        var hullRows = hulls.Select((h, i) => HullRow(h, i == hullFocus)).ToArray();
-        var slotRows = slots.Select((s, i) => SlotRow(s, i == openIndex, i == slotFocus)).ToArray();
+        var hullRows = hulls.Select((h, i) => HullRow(h, i == hullFocus) with { Purpose = texts?.Ship(h.HullId) }).ToArray();
+        var slotRows = slots.Select((s, i) => SlotRow(s, i == openIndex, i == slotFocus) with { Purpose = texts?.Part(s.ChosenPartId) }).ToArray();
         var offers = new List<LoadoutV2DisplayRow>();
         if (openIndex >= 0 && pending is not null && open is { } slot)
         {
@@ -93,7 +113,7 @@ public sealed class LoadoutV2Presentation
             {
                 offers.Add(OfferRow(offer.Name + (offer.AlreadyMounted ? " [current]" : ""),
                     offer.Price, offer.IsChosen, cursor == i++, pending,
-                    pending.WithPart(slot.Type, slot.Mount, offer.Part)));
+                    pending.WithPart(slot.Type, slot.Mount, offer.Part)) with { Purpose = texts?.Part(offer.PartId) });
             }
         }
         var stats = new List<LoadoutV2DisplayRow>();
@@ -134,6 +154,7 @@ public sealed class LoadoutV2Presentation
             SlotFocus = slotFocus, OfferFocus = offerFocus,
             ActionFocus = openIndex < 0 ? input?.FocusedAction : null, Hint = hint,
             Compare = comparison?.Label, Comparing = comparison is { State: LookComparisonState.Open },
+            PointerLeads = input?.PointerLeads ?? true,
             Price = [new("Loadout " + Dollars(shop.NewLoadoutValue)),
                 new("Refund " + Dollars(shop.CurrentShipValue), LoadoutV2Ink.Muted),
                 new("Net " + Dollars(shop.Cost), shortfall ? LoadoutV2Ink.Worse : LoadoutV2Ink.Normal),

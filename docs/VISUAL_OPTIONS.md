@@ -177,6 +177,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | --- | --- | --- | --- | --- |
 | Instant build hand-off (`constructionHandoff`) | The shrinking build shell disappears as soon as the finished station exists. | off | not measured | — |
 | Loadout V2 (`hangar.loadoutV2`) | A three-column hangar loadout screen; off restores the original layout. | on | not measured | — |
+| What is this for? (`hangar.itemPurpose`) | One sentence at the bottom of the Loadout V2 screen: when to pick the ship or part you point at (Iron Coalition). Shows nothing while Loadout V2 is off. | off | not measured | — |
 | Jet HUD (`hud.jetSkin`) | Puts the in-development military-vector "Jet" HUD skin into the skin cycle (Shift+F12). | off | not measured | — |
 | Aleph look (`aleph.look`) | Another shape for the alephs: `classic` is the original, `a` a deep funnel, `b` a spiral of gas and dust, `c` a black hole that bends the sky. Alt+Y changes it in flight. A ship behind an aleph is harder to see with the new looks. | classic | not measured on a graphics card | — |
 | Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
@@ -211,10 +212,10 @@ are listed.
 
 ### Like the original
 
-Everything back to the 2001 look, plus the original's effect and sky tiers:
+Everything back to the 2000 look, plus the original's effect and sky tiers:
 
 ```
---visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,constructionHandoff=off,hangar.loadoutV2=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
+--visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
 ```
 
 Restart needed: yes, if HDR scene was on (the float scene target is built at

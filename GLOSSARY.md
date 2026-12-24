@@ -4352,6 +4352,14 @@ list in **reverse**.
   real-window proof: `tools/p1014-ui-proof/`. Native: `WinTrek/load.cpp:176-205,
   785-820,877-887,986-1054,1497-1531`; report:
   `docs/reports/LOADOUT_V2_RENDERER_P1014.md`.
+- **"What is this for?" (MA-010, MA-011, default off)** — `visuals.hangar.itemPurpose`: one sentence of at most 90
+  characters in the footer of Loadout V2, for the ship or part under the pointer or the focus, in every HUD style.
+  Sentences: `src/Allegiance.ClientCore.Game/Rendering/ShopTexts/iron-coalition.tsv`, keyed by item name among what the
+  faction can own. Each line carries the claims it makes; `src/Allegiance.ClientCore.Game/Rendering/ShopTexts/ShopFacts.cs`
+  checks them against the loaded core, and an unsupported sentence is not shown. `tools/shop-texts/` writes the check
+  table `docs/shop-texts/iron-coalition.tsv`; how to edit: `docs/shop-texts/README.md`. Technologies and stations have
+  sentences too, but no screen shows them yet. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/MA010ShopTextTests.cs`;
+  proof: `tools/ma010-shop-text-proof/`; report: `SHOP_TEXTS_MA010.md`.
 - **Loadout V2 hardpoint highlight (P1016)** — pure CVH frame projection and
   convex-hull occlusion in `src/Allegiance.ClientCore.Game/Rendering/LoadoutV2Hardpoints.cs`,
   using the preview's returned matrices and existing slot hover/focus. Both HUD

@@ -88,5 +88,6 @@
     <EmbeddedResource Include="../Allegiance.ClientCore.MonoGame/Content/quickchat.mdl" LogicalName="FlightChat.quickchat.mdl" />
     <EmbeddedResource Include="../Allegiance.ClientCore.MonoGame/Content/sounddef.mdl" LogicalName="FlightChat.sounddef.mdl" />
     <EmbeddedResource Include="../Allegiance.ClientCore.Game/Rendering/Skins/*.skin.json" Link="Rendering/Skins/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Allegiance.ClientCore.Game/Rendering/ShopTexts/*.tsv" LogicalName="ShopTexts.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
