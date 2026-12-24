@@ -84,6 +84,7 @@ public sealed partial class Game1
             UpdateWarpSounds();
             UpdateStationSounds();
             UpdateAsteroidSounds();
+            UpdateMissileWarning();
         }
         finally { _worldAmbientMuted = false; }
     }
@@ -304,7 +305,9 @@ public sealed partial class Game1
         if (_sound is not { } snd) return;
 
         var track = world.MissileTrack;   // plain-data snapshot; no Gate needed
-        var cmd = _missileWarningController.Plan(track.IsTracked, track.BestLock);
+        // Without an own ship in flight nothing else would stop the lock tone (2026-12-24: it went on after the match, until the next launch).
+        if (_worldAmbientMuted || !world.MissileToneOn) snd.StopMissileTone();
+        var cmd = _missileWarningController.Plan(track.IsTracked && !_worldAmbientMuted, track.BestLock);
         if (cmd.Action == Audio.MissileWarningAction.None) return;
 
         snd.UpdateMissileWarning(cmd);

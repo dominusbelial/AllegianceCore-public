@@ -118,4 +118,21 @@ public class MissileLockFeedbackTests
              "Missile lock lost."],
             Tips(stepped));
     }
+
+    /// <summary>Regression (2026-12-24): the server stops sending the lock when the ship has no missiles any more (escape pod, match over),
+    /// so the tone at full lock went on until the next launch.</summary>
+    [Fact]
+    public void The_lock_tone_ends_when_the_server_stops_sending_the_lock()
+    {
+        double now = 100;
+        var world = new ClientWorld { NowSeconds = () => now };
+        world.Apply(Allegiance.Core.Wire.MissileLockUpdate.From(1, 42, 1f, Allegiance.Core.Collision.Vector3.Zero, "Hunter"));
+        Assert.True(world.MissileToneOn);
+        now += .5;
+        Assert.True(world.MissileToneOn);
+        now += 1;
+        Assert.False(world.MissileToneOn);
+        world.Apply(Allegiance.Core.Wire.MissileLockUpdate.From(1, 42, .5f, Allegiance.Core.Collision.Vector3.Zero, "Hunter"));
+        Assert.False(world.MissileToneOn);
+    }
 }

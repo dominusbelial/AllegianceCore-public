@@ -26,6 +26,10 @@ public static class LockBracketStyle
     /// renders them at a readable 68px span around the projected target).</summary>
     public const float BaseHalfSize = 34f;
 
+    /// <summary>The original draws its 64-pixel marker unscaled on the screens of its time (1024x768). A bigger screen gets it
+    /// as much bigger, so that it fills the same share of the picture; at 4K it was a third of that (Domingo 2026-12-24).</summary>
+    public static float SpriteScale(int viewportHeight) => MathF.Max(1f, viewportHeight / 768f);
+
     /// <summary>
     /// HUD-4 — native continuous lock sizing (radarimage.cpp:325-332): a partial
     /// lock draws the partial surface at <c>radiusBracket + 40×(1−lock)</c> so the
@@ -39,7 +43,7 @@ public static class LockBracketStyle
     /// radius is clipped to <c>distanceToEdge + BorderSide</c> exactly like
     /// native's <c>radiusBracket</c> clamp (radarimage.cpp:308-319).</param>
     public static float HalfSizeForFraction(
-        MissileLockFeedback.LockState state, float fraction, float? screenRadius, float distanceToEdge)
+        MissileLockFeedback.LockState state, float fraction, float? screenRadius, float distanceToEdge, float scale = 1f)
     {
         // Native radiusBracket = 1.05 × radiusObject, then clipped to the screen
         // edge so the bracket is always entirely on screen (radarimage.cpp:308-319).
@@ -51,7 +55,7 @@ public static class LockBracketStyle
         return state switch
         {
             MissileLockFeedback.LockState.None => 0f,
-            MissileLockFeedback.LockState.Partial => baseRadius + 40f * Math.Clamp(1f - fraction, 0f, 1f),
+            MissileLockFeedback.LockState.Partial => baseRadius + 40f * scale * Math.Clamp(1f - fraction, 0f, 1f),
             _ => baseRadius,
         };
     }

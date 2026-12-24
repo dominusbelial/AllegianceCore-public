@@ -2134,6 +2134,12 @@ public sealed partial class ClientWorld
     /// the lock tone, draw the target box, and reflect the three lock states.</summary>
     public MissileLockState MissileLock => _missileLock;
 
+    private double _missileLockAt;
+
+    /// <summary>Whether the lock tone may sound: full lock, and the server still says so. It sends the lock every tick, but only
+    /// while the ship has missiles, so in a pod or after the match the last value would stay for good.</summary>
+    public bool MissileToneOn => _missileLock.IsFullLock && NowSeconds() - _missileLockAt < 1;
+
     /// <summary>P264 — whether an in-sector enemy missile's target is the local
     /// ship (and the best lock among them), streamed on the owner-only
     /// <c>MissileTrackWarningUpdate(208)</c>. Read each frame by Game1 to drive
@@ -6346,6 +6352,7 @@ public sealed partial class ClientWorld
     private void Apply(MissileLockUpdate m)
     {
         MissileLockUpdates++;
+        _missileLockAt = NowSeconds();
         _missileLock = new MissileLockState(
             m.LockFraction, m.TargetShipId, m.TargetPosition, m.MissileTypeName, m.TargetType, m.IsReady);
 

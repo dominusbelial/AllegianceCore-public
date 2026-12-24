@@ -2466,6 +2466,12 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         }
     }
 
+    /// <summary>Stop the lock tone; <see cref="Update"/> starts it, but only runs with an own ship in flight.</summary>
+    public void StopMissileTone()
+    {
+        if (_missileTone is { State: SoundState.Playing } tone) Safe(tone.Stop);
+    }
+
     /// <summary>P264 — apply a frame's directive for the incoming-missile warning
     /// loop (<c>missilelockonme</c>), from the pure
     /// <see cref="MissileWarningController"/>. <see cref="MissileWarningAction.Arm"/>

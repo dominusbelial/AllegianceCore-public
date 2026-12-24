@@ -31,6 +31,20 @@ public sealed class SettingsPanelFlightTests
         Assert.Contains(planner.Plan([]), c => c.Action == MissileSoundAction.AmbientStop && c.MissileId == 7);
     }
 
+    /// <summary>The lock tone and the missile warning are started by the flight frame only, so the hangar has to end them.</summary>
+    [Fact]
+    public void Leaving_flight_ends_both_lock_sounds()
+    {
+        string source = File.ReadAllText(Path.Combine(RepoRoot(), "src/Allegiance.ClientCore.Game/Game1.Audio.cs"));
+        int silence = source.IndexOf("private void SilenceWorldAmbientLoops()", StringComparison.Ordinal);
+        Assert.Contains("UpdateMissileWarning();", source[silence..source.IndexOf("finally", silence, StringComparison.Ordinal)]);
+        int warning = source.IndexOf("private void UpdateMissileWarning()", StringComparison.Ordinal);
+        Assert.Contains("if (_worldAmbientMuted || !world.MissileToneOn) snd.StopMissileTone();", source[warning..]);
+        var controller = new MissileWarningController();
+        controller.Plan(true, 1);
+        Assert.Equal(MissileWarningAction.Disarm, controller.Plan(false, 1).Action);
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

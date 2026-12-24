@@ -346,7 +346,8 @@ public sealed partial class Game1
         // mutates this same instance).
         _modernHudRenderer = new ModernHudRenderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig, _hudSettings,
             Content.Load<SpriteFont>("HUDModern"), nativeArt: _statusTextures, nativeHudTextures: _hudNativeTextures,
-            displayScale: _displayScale, visuals: _visuals);
+            displayScale: _displayScale, visuals: _visuals,
+            lockTextures: _polishedLockTextures = Rendering.LockTextures.Polished(GraphicsDevice));
         _chatRenderer = new ChatRenderer(_spriteBatch, _whitePixel, _hudSmall, _hudNativeTextures, nativeFonts);
 
         // P217 — the quick-chat voice-macro data, parsed once at runtime from

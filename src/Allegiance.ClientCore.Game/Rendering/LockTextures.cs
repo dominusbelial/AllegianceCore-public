@@ -95,6 +95,9 @@ public sealed class LockTextures : IDisposable
         _locked = null;
     }
 
+    /// <summary>The marker drawn again without pixels (<see cref="LockArt"/>), for the Modern HUD.</summary>
+    public static LockTextures Polished(GraphicsDevice gd) => new() { _partial = LockArt.Create(gd, false), _locked = LockArt.Create(gd, true) };
+
     /// <summary>Back-compat convenience: load from an on-disk artwork directory.</summary>
     public static LockTextures Load(GraphicsDevice gd, string artworkDir) =>
         Load(gd, new DirectoryAssetSource(artworkDir));

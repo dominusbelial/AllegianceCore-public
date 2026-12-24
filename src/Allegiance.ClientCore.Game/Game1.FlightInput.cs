@@ -2741,7 +2741,7 @@ public sealed partial class Game1
                         cockpitMode: cockpitAudio.EngineAudible,
                         afterburner: afterburnerLoop,
                         deltaSeconds: (float)gameTime.ElapsedGameTime.TotalSeconds,
-                        missileLocked: world.MissileLock.IsFullLock,   // P230 — lock beep at full lock
+                        missileLocked: world.MissileToneOn,   // P230 — lock beep at full lock
                         capitalHull: capitalHull,
                         sidethrustActive: sidethrustActive,
                         pilotInterior: cockpitAudio.PilotInterior);

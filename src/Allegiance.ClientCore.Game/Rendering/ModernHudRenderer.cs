@@ -50,9 +50,10 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
 
     public ModernHudRenderer(SpriteBatch batch, Texture2D white, SpriteFont small, SpriteFont big, HudSettings settings,
         SpriteFont? outlineSource = null, StatusTextures? nativeArt = null, HudNativeTextures? nativeHudTextures = null,
-        RadarIconTextures? radarIcons = null, float displayScale = 1f, VisualOptions? visuals = null)
+        RadarIconTextures? radarIcons = null, float displayScale = 1f, VisualOptions? visuals = null,
+        LockTextures? lockTextures = null)
         : base(batch, white, outlineSource is null ? small : Metrics(outlineSource, .25f), outlineSource is null ? big : Metrics(outlineSource, 30f / 56),
-            nativeHudTextures: nativeHudTextures)
+            lockTextures: lockTextures, nativeHudTextures: nativeHudTextures)
     {
         _settings = settings;
         _visuals = visuals;
@@ -404,9 +405,11 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
     }
     protected override void DrawLockBracket(in LockBracketView targetLock)
     {
+        // The original's marker, the flower included, drawn smooth (Domingo 2026-12-24: "like in native, but polished").
+        if (HasLockSprite(targetLock)) { base.DrawLockBracket(targetLock); return; }
         float toEdge = MathF.Min(MathF.Min(targetLock.Center.X, targetLock.Center.Y),
             MathF.Min(_viewportWidth - targetLock.Center.X, _viewportHeight - targetLock.Center.Y));
-        float radius = LockBracketStyle.HalfSizeForFraction(targetLock.State, targetLock.Fraction, targetLock.ScreenRadius, toEdge);
+        float radius = LockBracketStyle.HalfSizeForFraction(targetLock.State, targetLock.Fraction, targetLock.ScreenRadius, toEdge, LockBracketStyle.SpriteScale(_viewportHeight));
         var color = targetLock.State == Allegiance.ClientCore.State.MissileLockFeedback.LockState.Partial ? new Color(255, 190, 84) : Alert;
         for (int i = 0; i < 4; i++) Arc(targetLock.Center, radius, i * MathF.PI / 2 + .12f, .85f, color, 2 * _scale);
     }

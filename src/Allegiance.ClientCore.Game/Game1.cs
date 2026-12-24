@@ -83,6 +83,7 @@ public sealed partial class Game1 : Game
     private Dictionary<RockTextureFactory.AsteroidResourceType, Texture2D> _asteroidTextures = null!;
     private Rendering.RockTextures _rockTextures = null!;   // P421 — real original surface bitmaps
     private Rendering.LockTextures _lockTextures = null!;    // P428 — real missile-lock sprites
+    private Rendering.LockTextures _polishedLockTextures = null!;   // The same marker drawn smooth, for the Modern HUD
     private Rendering.IndicatorTextures _indicatorTextures = null!;   // HUD-8 — flight indicator bitmaps
     private Rendering.TargetPaneTextures _targetPaneTextures = null!;   // HUD-3 — native target-pane bitmaps
     private Rendering.FeedbackTextures _feedbackTextures = null!;   // P578 — eject-pod panel + death banner art
@@ -2189,6 +2190,7 @@ public sealed partial class Game1 : Game
             foreach (var t in _asteroidTextures.Values) t.Dispose();
         _rockTextures?.Dispose();   // P421 — release the real original surface bitmaps
         _lockTextures?.Dispose();   // P428 — release the real missile-lock sprites
+        _polishedLockTextures?.Dispose();
         _indicatorTextures?.Dispose();   // HUD-8 — release the flight indicator bitmaps
         _targetPaneTextures?.Dispose();   // HUD-3 — release the native target-pane bitmaps
         _feedbackTextures?.Dispose();   // P578 — release the eject-pod panel / death banner art

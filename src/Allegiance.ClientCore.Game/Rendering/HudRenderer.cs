@@ -2717,6 +2717,8 @@ public partial class HudRenderer
 
     // ── Primitive helpers ─────────────────────────────────────────────────
 
+    protected bool HasLockSprite(LockBracketView v) => _lockTextures?.For(v.State) is not null;
+
     /// <summary>
     /// P230/P428 — draw the missile-lock indicator around a projected on-screen
     /// centre. Since P428 this is the REAL original-game sprite swap native
@@ -2725,9 +2727,8 @@ public partial class HudRenderer
     /// <c>lockedbmp.mdl</c> (the same brackets plus the green 4-petal
     /// flower-burst — <see cref="LockTextures"/>). No lock is drawn at all —
     /// native shows nothing for <c>lock == 0</c> (radarimage.cpp:330). The
-    /// sprite is scaled by <see cref="LockBracketStyle.HalfSizeFor"/>'s gentle
-    /// pulse (the P230 animation kept so a live lock reads as working, not a
-    /// frozen sticker); its own fixed orange/green colours are preserved
+    /// sprite is as large as its share of the original's screen
+    /// (<see cref="LockBracketStyle.SpriteScale"/>); its own fixed orange/green colours are preserved
     /// (drawn untinted). If the real asset is unavailable the old procedural
     /// corner-L brackets remain as the graceful fallback.
     /// Must be called inside an active <see cref="SpriteBatch"/> session (i.e.
@@ -2744,7 +2745,8 @@ public partial class HudRenderer
         // the native 1.05× radiusBracket clipped to the screen edge (308-319).
         float toEdge = MathF.Min(MathF.Min(v.Center.X, v.Center.Y),
             MathF.Min(_viewportWidth - v.Center.X, _viewportHeight - v.Center.Y));
-        float radius = LockBracketStyle.HalfSizeForFraction(v.State, v.Fraction, v.ScreenRadius, toEdge);
+        float k = LockBracketStyle.SpriteScale(_viewportHeight);
+        float radius = LockBracketStyle.HalfSizeForFraction(v.State, v.Fraction, v.ScreenRadius, toEdge, k);
 
         Texture2D? tex = _lockTextures?.For(v.State);
         if (tex is { } t)
@@ -2755,10 +2757,11 @@ public partial class HudRenderer
             // radius grows — they never scale (the old code squashed the whole
             // 64px sprite to a 2·s span). White, alpha blend (native forces
             // BlendModeSourceAlpha, radarimage.cpp:271).
-            float delta = RadarBracketRenderer.ExpandedBlipDelta(t.Width, t.Height, radius);
+            int w = (int)MathF.Round(LockArt.NativeSize * k), h = w;
+            float delta = RadarBracketRenderer.ExpandedBlipDelta(w, h, radius);
             for (int q = 0; q < 4; q++)
             {
-                _sb.Draw(t, ExpandedBlipQuadrantDest(q, t.Width, t.Height, v.Center, delta),
+                _sb.Draw(t, ExpandedBlipQuadrantDest(q, w, h, v.Center, delta),
                     RadarBracketRenderer.ExpandedBlipQuadrant(q, t.Width, t.Height), Color.White);
             }
             return;

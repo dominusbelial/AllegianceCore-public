@@ -84,4 +84,37 @@ public class LockBracketStyleTests
         Assert.Null(typeof(LockBracketStyle).GetMethod("HalfSizeFor"));
         Assert.NotNull(typeof(LockBracketStyle).GetMethod(nameof(LockBracketStyle.HalfSizeForFraction)));
     }
+
+    /// <summary>The marker keeps the share of the screen it had in the original: 64 of 768 lines (it stayed 64 pixels at 4K).</summary>
+    [Theory]
+    [InlineData(600, 1)]
+    [InlineData(768, 1)]
+    [InlineData(1080, 1.40625)]
+    [InlineData(2160, 2.8125)]
+    public void The_marker_grows_with_the_screen(int height, float scale)
+    {
+        Assert.Equal(scale, LockBracketStyle.SpriteScale(height));
+        Assert.Equal(34f * 1.05f + 40f * scale, LockBracketStyle.HalfSizeForFraction(
+            MissileLockFeedback.LockState.Partial, 0f, 34f, 1000f, scale));
+    }
+
+    /// <summary>The marker drawn for the Modern HUD: four equal corners, an open middle for the target, and green and petals only at full lock.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_smooth_marker_has_the_originals_parts(bool full)
+    {
+        const int size = 128;
+        var pixels = LockArt.Draw(full, size);
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                Assert.Equal(pixels[y * size + x], pixels[(size - 1 - y) * size + size - 1 - x]);
+                Assert.Equal(pixels[y * size + x], pixels[x * size + y]);
+            }
+        Assert.Equal(0, pixels[size / 2 * size + size / 2].A);
+        Assert.Equal(full, pixels.Any(c => c.A == 255 && c.G > 150 && c.R < 100));
+        Assert.Equal(full, pixels[42 * size + 42].A == 255);   // (21,21) in the original: a petal
+        for (int small = size; small > 0; small /= 2) Assert.Equal(small * small, LockArt.Draw(full, small).Length);
+    }
 }
