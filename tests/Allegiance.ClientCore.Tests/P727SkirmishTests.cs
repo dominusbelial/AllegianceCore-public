@@ -172,6 +172,27 @@ public sealed class P727SkirmishOptionsTests
         Assert.Equal(new WorkerPartition(0, 1), DriverOptions.Parse(["127.0.0.1", "1234", "--worker", "1/1"]).Worker);
         Assert.Equal(new BotDifficulty(1, 0, 1), BotDifficulty.FromEnvironment());
     }
+
+    private sealed class StartOnlyObserver : ISkirmishBotsObserver
+    {
+        public Task ReadyAsync(int[] processIds, JsonElement scenario, CancellationToken ct) => Task.CompletedTask;
+        public Task HealthAsync(SkirmishBotsHealth health, JsonElement stats, int[] processIds, CancellationToken ct) => Task.CompletedTask;
+    }
+
+    /// <summary>SW2 — a start over workers that are alive but stay silent says so, never "fleet incomplete".</summary>
+    [Fact]
+    public async Task A_start_that_meets_silent_living_workers_says_they_did_not_answer()
+    {
+        var silent = new SpawnStandinWorker(0) { StateDelay = TimeSpan.FromSeconds(30) };
+        using var supervisor = new WorkerSupervisor([silent], coordinate: false, spawnAnswerLimit: TimeSpan.FromMilliseconds(300));
+        var watch = Stopwatch.StartNew();
+        var error = await Assert.ThrowsAsync<IOException>(async () =>
+            await SkirmishBotsHost.SpawnForTestsAsync(supervisor, new StartOnlyObserver(), [1, 1], default));
+        Assert.True(watch.Elapsed.TotalSeconds < 10, $"the start held for {watch.Elapsed}");
+        Assert.StartsWith("The bots did not answer in ", error.Message);
+        Assert.EndsWith("Exit and start a new skirmish.", error.Message);
+        Assert.DoesNotContain("incomplete", error.Message);
+    }
 }
 
 [Collection("LiveNetwork")]

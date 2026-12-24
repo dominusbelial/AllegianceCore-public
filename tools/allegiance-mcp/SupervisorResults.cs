@@ -12,6 +12,10 @@ internal static class SupervisorResults
         .SelectMany(d => d.GetProperty(key).EnumerateArray()).Select(d => JsonNode.Parse(d.GetRawText())).ToArray());
     private static int Int(JsonElement data, string key) => data.TryGetProperty(key, out var value) ? value.GetInt32() : 0;
 
+    /// <summary>SW2 — the supervisor's own reply for a worker that stayed alive past the limit.</summary>
+    private static bool NoAnswer(WorkerReply reply) => reply.IsError && reply.Data.ValueKind == JsonValueKind.Object
+        && reply.Data.TryGetProperty("noAnswer", out var flag) && flag.ValueKind == JsonValueKind.True;
+
     internal static JsonElement[] SideRows(JsonElement data) => data.TryGetProperty("sides", out var sides)
         ? sides.EnumerateArray().ToArray() : [data.GetProperty("sideA"), data.GetProperty("sideB")];
 
@@ -20,6 +24,9 @@ internal static class SupervisorResults
         var first = replies.FirstOrDefault(r => r.Data.TryGetProperty("sideA", out _) || r.Data.TryGetProperty("sides", out _));
         var merged = first is null ? new JsonObject() : Object(first.Data);
         var failures = Rows(replies.Select(r => r.Data), "failures");
+        // SW2 — living workers that gave no list at all; the start names silence, not missing bots.
+        var unanswered = states.Select((reply, index) => (reply, index)).Where(p => NoAnswer(p.reply))
+            .Select(p => p.index + 1).ToArray();
         var grants = new JsonArray();
         var counts = new Dictionary<short, (int Requested, int Spawned, int Refilled)>();
         for (int i = 0; i < replies.Length; i++)
@@ -50,7 +57,8 @@ internal static class SupervisorResults
             }
             foreach (var bot in workerGrants)
                 if (liveNames.Contains(bot.GetProperty("name").GetString())) grants.Add(JsonNode.Parse(bot.GetRawText()));
-                else failures.Add(JsonSerializer.SerializeToNode(new { worker = i + 1, name = bot.GetProperty("name").GetString(), side = Int(bot, "side"), error = states[i].IsError ? "worker lost or unresponsive at spawn completion" : "bot disconnected during parallel spawning" }));
+                else failures.Add(JsonSerializer.SerializeToNode(new { worker = i + 1, name = bot.GetProperty("name").GetString(), side = Int(bot, "side"),
+                    error = states[i].IsError ? NoAnswer(states[i]) ? "worker did not answer at spawn completion" : "worker lost or unresponsive at spawn completion" : "bot disconnected during parallel spawning" }));
             if (reply.IsError && !reply.Data.TryGetProperty("failures", out _)) failures.Add(JsonSerializer.SerializeToNode(new { worker = i + 1, error = reply.Data }));
         }
         var sideReports = new JsonArray();
@@ -69,6 +77,8 @@ internal static class SupervisorResults
         if (plans[0].Data.TryGetProperty("sides", out _)) merged["sides"] = sideReports;
         merged["grants"] = grants;
         merged["failures"] = failures;
+        // SW2 — never present when every worker answered, so an all-quick merge is unchanged.
+        if (unanswered.Length > 0) merged["unanswered"] = JsonSerializer.SerializeToNode(unanswered);
         merged["warnings"] = replies.Sum(r => r.Data.TryGetProperty("warnings", out var w) ? w.GetInt32() : 0);
         merged["minefields"] = Rows(replies.Select(r => r.Data), "minefields");
         merged["workers"] = JsonSerializer.SerializeToNode(workers);

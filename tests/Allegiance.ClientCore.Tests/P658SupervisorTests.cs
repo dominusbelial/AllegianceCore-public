@@ -168,6 +168,25 @@ public sealed class P658SupervisorTests
         Assert.Contains("disconnected", result.GetProperty("failures")[0].GetProperty("error").GetString());
     }
 
+    /// <summary>SW2 — a living worker's silence is named as silence; only an ended worker is "lost".</summary>
+    [Fact]
+    public void MergeSaysALivingWorkerDidNotAnswerInsteadOfBotsMissing()
+    {
+        var spawn = Reply(new { sideA = Counts(0, 2, 2), sideB = Counts(1, 0, 0), grants = new[] { Grant("a1", 0), Grant("a2", 0) }, failures = Array.Empty<object>() });
+        // The supervisor's own reply for a worker that stayed alive past the limit.
+        var silent = Reply(new { worker = 1, noAnswer = true, error = "worker did not answer" }, error: true);
+        var body = SupervisorResults.MergeScenario([Plan(2, 0)], [spawn], [silent], []);
+        Assert.Equal(new[] { 1 }, body.GetProperty("unanswered").EnumerateArray().Select(w => w.GetInt32()));
+        Assert.Equal(0, body.GetProperty("sideA").GetProperty("spawned").GetInt32());
+        Assert.All(body.GetProperty("failures").EnumerateArray(), f => Assert.Contains("did not answer", f.GetProperty("error").GetString()));
+
+        // A worker whose process ended keeps the old wording and is not reported as silence.
+        var ended = Reply(new { worker = 1, error = "worker exited" }, error: true);
+        var lost = SupervisorResults.MergeScenario([Plan(2, 0)], [spawn], [ended], []);
+        Assert.False(lost.TryGetProperty("unanswered", out _));
+        Assert.Contains("worker lost", lost.GetProperty("failures")[0].GetProperty("error").GetString());
+    }
+
     [Fact]
     public void RefilledBotLostDuringParallelSpawnDoesNotInflateRefillCount()
     {

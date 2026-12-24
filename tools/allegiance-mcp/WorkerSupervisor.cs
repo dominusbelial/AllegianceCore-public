@@ -21,9 +21,19 @@ internal sealed partial class WorkerSupervisor : IDisposable
     private static readonly HashSet<string> ToolNames = McpTools.Definitions(supervisor: true).Select(t => t.Name).ToHashSet();
     private static readonly JsonElement EmptyArgs = JsonSerializer.SerializeToElement(new { });
 
-    internal WorkerSupervisor(IEnumerable<IWorker> workers, bool coordinate = true, Func<int, IWorker>? recoveryFactory = null)
+    /// <summary>
+    /// SW2 — how long a living worker may take to list its bots after the spawn tool call.
+    /// The bots run at idle priority, and SW1 measured a healthy worker needing up to 45.8 s for
+    /// one answer on a busy machine, so the start uses the same limit as SW1's heartbeat
+    /// (<see cref="SkirmishBotsHost.AnswerLimit"/>). Tests pass a short one.
+    /// </summary>
+    private readonly TimeSpan _spawnAnswerLimit;
+    internal TimeSpan SpawnAnswerLimit => _spawnAnswerLimit;
+
+    internal WorkerSupervisor(IEnumerable<IWorker> workers, bool coordinate = true, Func<int, IWorker>? recoveryFactory = null, TimeSpan? spawnAnswerLimit = null)
     {
         _workers = workers.ToArray();
+        _spawnAnswerLimit = spawnAnswerLimit ?? SkirmishBotsHost.AnswerLimit;
         (_workerFactory, _recoveryEnabled) = (recoveryFactory, recoveryFactory is not null);
         _coordinator = new(BotManager.DefenseSettings.Read(DriverEnvironment.Get),
             string.Equals(DriverEnvironment.Get("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase));
@@ -322,11 +332,25 @@ internal sealed partial class WorkerSupervisor : IDisposable
             var replies = await FanOut("spawn_scenario", args, ct);
             // Refresh inventories to catch disconnects during the other children's
             // slower spawns, and record bots for crash reporting between tool calls.
+            // SW2 — late is not dead. The spawn tool call may still be finishing inside the
+            // worker and the bots run at idle priority, so a living worker gets the same limit
+            // as SW1's heartbeat to list its bots; the wait ends as soon as every worker has
+            // answered. A worker whose process ended is lost at once, and a cancelled start
+            // ends with the cancel.
+            using var stateWait = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            stateWait.CancelAfter(_spawnAnswerLimit);
             var states = await Task.WhenAll(_workers.Select(async w =>
             {
-                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct); timeout.CancelAfter(2000);
-                try { return await SafeCall(w, "__state", EmptyArgs, timeout.Token); }
-                catch (OperationCanceledException) { return new WorkerReply(true, JsonSerializer.SerializeToElement(new { error = "worker state timed out" })); }
+                try { return await w.CallAsync("__state", EmptyArgs, stateWait.Token); }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+                catch (OperationCanceledException)
+                {
+                    if (!w.Alive)
+                        return new WorkerReply(true, JsonSerializer.SerializeToElement(new { worker = w.Index + 1, error = w.Failure ?? "worker lost at spawn completion" }));
+                    return new WorkerReply(true, JsonSerializer.SerializeToElement(
+                        new { worker = w.Index + 1, noAnswer = true, error = $"worker did not answer in {_spawnAnswerLimit.TotalSeconds:0.#} s" }));
+                }
+                catch (Exception ex) { return new WorkerReply(true, JsonSerializer.SerializeToElement(new { worker = w.Index + 1, error = ex.Message })); }
             }));
             if (Interlocked.Read(ref _fleetEpoch) != spawnEpoch)
                 return Result(JsonSerializer.SerializeToElement(new { error = "fleet epoch ended during spawn", fleet = FleetStatus() }), true);

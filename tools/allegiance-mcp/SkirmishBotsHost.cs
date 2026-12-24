@@ -138,14 +138,35 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             args["meeting_engagement"] = JsonSerializer.SerializeToElement(counts.Sum() <= 12);
         }
         var result = WorkerReply.FromTool(await _supervisor.HandleAsync("spawn_scenario", args, ct));
+        bool incomplete = Incomplete(result.Data);
+        // SW2 — a start that met living workers that stayed silent names the silence: the bots
+        // were there, their list was not. A worker whose process ended still means missing bots.
+        if (incomplete && DidNotAnswer(result.Data)) throw new IOException(NotAnsweringStart(_supervisor.SpawnAnswerLimit));
         if (result.IsError) throw new IOException(result.Data.ToString());
         // Partial spawns must be visible as startup failures too.
-        foreach (var side in SupervisorResults.SideRows(result.Data))
-            if (side.GetProperty("failed").GetInt32() != 0)
-                throw new IOException("Skirmish fleet incomplete: " + result.Data);
+        if (incomplete) throw new IOException("Skirmish fleet incomplete: " + result.Data);
         _playerSide = counts[0] == counts[1] ? null : (short)0;
         await _observer.ReadyAsync(ProcessIds, result.Data, ct);
     }
+
+    /// <summary>SW2 — what the player is told when a start met living workers that stayed silent.</summary>
+    internal static string NotAnsweringStart(TimeSpan limit) =>
+        $"The bots did not answer in {limit.TotalSeconds:0.#} seconds. Exit and start a new skirmish.";
+
+    /// <summary>SW2 — merged spawn counts with a slot that could not be confirmed.</summary>
+    private static bool Incomplete(JsonElement data)
+    {
+        if (data.ValueKind != JsonValueKind.Object) return false;
+        if (!data.TryGetProperty("sideA", out _) && !data.TryGetProperty("sides", out _)) return false;
+        return SupervisorResults.SideRows(data).Any(side => side.GetProperty("failed").GetInt32() != 0);
+    }
+
+    /// <summary>SW2 — living workers that gave no list, and no worker whose process ended.</summary>
+    private static bool DidNotAnswer(JsonElement data) =>
+        data.ValueKind == JsonValueKind.Object
+        && data.TryGetProperty("unanswered", out var unanswered) && unanswered.ValueKind == JsonValueKind.Array && unanswered.GetArrayLength() > 0
+        && !(data.TryGetProperty("workers", out var workers) && workers.ValueKind == JsonValueKind.Array
+            && workers.EnumerateArray().Any(w => w.TryGetProperty("status", out var status) && status.GetString() == "lost"));
 
     /// <summary>The heartbeat alone, over a supervisor the caller owns until it is handed in here.</summary>
     internal static SkirmishBotsHost Watch(WorkerSupervisor supervisor, ISkirmishBotsObserver observer, TimeSpan patience, TimeSpan answerLimit, TimeSpan pause)
@@ -153,6 +174,17 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         var host = new SkirmishBotsHost(supervisor, observer, null, null);
         host.StartHealth(patience, answerLimit, pause);
         return host;
+    }
+
+    /// <summary>
+    /// SW2 — the spawn step alone, over a supervisor the caller built: stand-in workers and the
+    /// short answer limit they choose, so a test never waits <see cref="AnswerLimit"/>.
+    /// </summary>
+    internal static async Task<SkirmishBotsHost> SpawnForTestsAsync(WorkerSupervisor supervisor, ISkirmishBotsObserver observer, int[] counts, CancellationToken ct)
+    {
+        var host = new SkirmishBotsHost(supervisor, observer, null, null);
+        try { await host.SpawnAsync(counts, paceHome: false, ct); return host; }
+        catch { await host.DisposeAsync().ConfigureAwait(false); throw; }
     }
 
     private void StartHealth(TimeSpan patience, TimeSpan answerLimit, TimeSpan pause)

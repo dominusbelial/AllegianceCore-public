@@ -226,6 +226,113 @@ public sealed class SW1BotHealthTests
         }
         finally { File.Delete(file + ".lines"); File.Delete(file + ".log"); }
     }
+
+    // SW2 — a start whose bot lists are late on a busy machine must not read as missing bots.
+
+    /// <summary>The fleet is there; only the list of it is late. The old 2 s limit failed this start.</summary>
+    [Fact]
+    public async Task A_living_worker_that_lists_its_bots_after_five_seconds_still_spawns_the_fleet()
+    {
+        var slow = new SpawnStandinWorker(0) { StateDelay = TimeSpan.FromSeconds(5) };
+        using var supervisor = new WorkerSupervisor([slow, new SpawnStandinWorker(1)], coordinate: false);
+        var watch = Stopwatch.StartNew();
+        var result = WorkerReply.FromTool(await supervisor.HandleAsync("spawn_scenario",
+            new Dictionary<string, JsonElement> { ["size"] = Json(3) }, default));
+        Assert.True(watch.Elapsed.TotalSeconds > 4, $"the start did not wait for the late list ({watch.Elapsed})");
+        Assert.False(result.IsError);
+        Assert.Equal(2, result.Data.GetProperty("sideA").GetProperty("spawned").GetInt32());
+        Assert.Equal(0, result.Data.GetProperty("sideA").GetProperty("failed").GetInt32());
+        Assert.Empty(result.Data.GetProperty("failures").EnumerateArray());
+        Assert.False(result.Data.TryGetProperty("unanswered", out _));
+    }
+
+    /// <summary>A worker whose process ended is lost at once, not after the limit.</summary>
+    [Fact]
+    public async Task A_worker_whose_process_ended_is_lost_at_once_during_the_spawn()
+    {
+        var lost = new SpawnStandinWorker(0);
+        using var supervisor = new WorkerSupervisor([lost, new SpawnStandinWorker(1)], coordinate: false);
+        lost.Dispose();                                  // the process ended before the bot list
+        var watch = Stopwatch.StartNew();
+        var result = WorkerReply.FromTool(await supervisor.HandleAsync("spawn_scenario",
+            new Dictionary<string, JsonElement> { ["size"] = Json(3) }, default));
+        Assert.True(watch.Elapsed.TotalSeconds < 3, $"the lost worker held the start for {watch.Elapsed}");
+        Assert.Equal(1, result.Data.GetProperty("sideA").GetProperty("spawned").GetInt32());
+        Assert.Equal(1, result.Data.GetProperty("sideA").GetProperty("failed").GetInt32());
+        Assert.False(result.Data.TryGetProperty("unanswered", out _));
+        // The lost worker is named as such; it is never reported as a worker that was only late.
+        Assert.Contains("worker exited", result.Data.GetProperty("failures")[0].GetRawText());
+    }
+
+    /// <summary>A cancelled start ends at once (the old per-worker timeout swallowed the cancel).</summary>
+    [Fact]
+    public async Task A_cancelled_start_ends_at_once()
+    {
+        var silent = new SpawnStandinWorker(0) { StateDelay = TimeSpan.FromSeconds(30) };
+        using var supervisor = new WorkerSupervisor([silent, new SpawnStandinWorker(1)], coordinate: false);
+        using var cancel = new CancellationTokenSource(200);
+        var watch = Stopwatch.StartNew();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => supervisor.HandleAsync("spawn_scenario",
+            new Dictionary<string, JsonElement> { ["size"] = Json(3) }, cancel.Token));
+        Assert.True(watch.Elapsed.TotalSeconds < 2, $"the cancelled start took {watch.Elapsed}");
+    }
+
+    /// <summary>Other users of the spawn (bots on their own server) keep their speed: no fixed wait.</summary>
+    [Fact]
+    public async Task A_quick_start_goes_on_as_soon_as_every_worker_has_answered()
+    {
+        var workers = new[] { new SpawnStandinWorker(0), new SpawnStandinWorker(1) };
+        using var supervisor = new WorkerSupervisor(workers, coordinate: false);
+        var watch = Stopwatch.StartNew();
+        var result = WorkerReply.FromTool(await supervisor.HandleAsync("spawn_scenario",
+            new Dictionary<string, JsonElement> { ["size"] = Json(3) }, default));
+        Assert.True(watch.Elapsed.TotalSeconds < 3, $"a quick start took {watch.Elapsed}");
+        Assert.False(result.IsError);
+        Assert.Equal(2, result.Data.GetProperty("sideA").GetProperty("spawned").GetInt32());
+        Assert.False(result.Data.TryGetProperty("unanswered", out _));
+    }
+}
+
+/// <summary>
+/// SW2 — a stand-in bot worker for a start: alive, quick to plan and spawn, and late (or silent)
+/// only at the <c>__state</c> list that follows the spawn. Its one bot is a real fleet slot, so the
+/// merged counts are the real ones.
+/// </summary>
+internal sealed class SpawnStandinWorker(int index) : IWorker
+{
+    private static JsonElement Json(object value) => JsonSerializer.SerializeToElement(value);
+    private volatile bool _dead;
+    private FleetSlot[] _fleet = [];
+    /// <summary>How long the bot list takes: a busy machine, bots at idle priority.</summary>
+    internal TimeSpan StateDelay { get; set; }
+    public int Index => index;
+    public int Pid => 810 + index;
+    public bool Alive => !_dead;
+    public string? Failure => _dead ? "worker exited" : null;
+
+    public async Task<WorkerReply> CallAsync(string method, JsonElement parameters, CancellationToken ct)
+    {
+        if (_dead) throw new IOException("worker exited");
+        switch (method)
+        {
+            case "__plan":
+                long id = parameters.GetProperty("__fleet_id").GetInt64();
+                _fleet = [new FleetSlot(id, $"a:{index}", 0, $"bot-{index}", "active")];
+                return new(false, Json(new { sideA = Side(0, 1, 0), sideB = Side(1, 0, 0), slots = _fleet,
+                    totals = new[] { new { side = 0, requested = 1 }, new { side = 1, requested = 0 } } }));
+            case "spawn_scenario":
+                return new(false, Json(new { sideA = Side(0, 1, 1), sideB = Side(1, 0, 0),
+                    grants = new[] { new { name = $"bot-{index}", side = 0 } }, failures = Array.Empty<object>() }));
+            case "__state":
+                if (StateDelay > TimeSpan.Zero) await Task.Delay(StateDelay, ct);
+                return new(false, Json(new WorkerState(CoordinationState.Empty,
+                    Json(_fleet.Select(s => new { name = s.Name, side = s.Side, status = s.Status, shipId = 7 })), Fleet: _fleet)));
+            default: return new(false, Json(true));
+        }
+    }
+    private static object Side(short side, int requested, int spawned) =>
+        new { side, requested, spawned, failed = requested - spawned, refilled = 0 };
+    public void Dispose() => _dead = true;
 }
 
 [Collection("LiveNetwork")]
