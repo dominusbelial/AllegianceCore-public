@@ -56,6 +56,26 @@ def read_glb(path, scratch):
     return meshes, scratch
 
 
+def orient_winding(position, normal, tris):
+    """Return (tris, flipped, unclear) with native clockwise-seen-from-outside winding.
+
+    The input order is the glb's: glTF defines the front as counter-clockwise, and nothing in this
+    script mirrors positions, so the input winding is never mirrored here. Native wants the opposite,
+    clockwise seen from outside, so a triangle is flipped when its geometric normal (cross product of
+    two edges) agrees with the outward side. The old rule looked at the first corner's normal only,
+    which misjudges triangles on sharp edges where that one normal points the wrong way; now the sum
+    of the three corner normals decides. When the sum is close to zero (or the triangle degenerate)
+    the input's own front counts, so that triangle is turned as well: left alone it would be a hole.
+    """
+    cross = np.cross(position[tris[:, 1]] - position[tris[:, 0]], position[tris[:, 2]] - position[tris[:, 0]])
+    total = normal[tris[:, 0]] + normal[tris[:, 1]] + normal[tris[:, 2]]
+    dot = (cross * total).sum(1)
+    scale = np.linalg.norm(cross, axis=1) * np.linalg.norm(total, axis=1)
+    unclear = (scale <= 0.0) | (np.abs(dot) <= 1e-6 * scale)
+    flip = unclear | (dot > 0)
+    return np.where(flip[:, None], tris[:, ::-1], tris), int(flip.sum()), int(unclear.sum())
+
+
 def write_mdl(path, meshes, stem):
     """GroupGeo([TextureGeo(stem, MeshGeo) ...]), the shape native hull files use. Indices are 16-bit."""
     text = lambda s: (s.encode() + b"\0").ljust((len(s) + 4) & ~3, b"\0")
@@ -65,11 +85,12 @@ def write_mdl(path, meshes, stem):
     out += [u(ns) + text(label) for ns, label in imports]
     out += [text("object"), u(0)]
     chunks = []
+    flipped = unclear = total_tris = 0
     for position, normal, uv, tris in meshes:
-        # Native winding is clockwise seen from outside.
-        cross = np.cross(position[tris[:, 1]] - position[tris[:, 0]], position[tris[:, 2]] - position[tris[:, 0]])
-        flip = (cross * normal[tris[:, 0]]).sum(1) > 0
-        tris = np.where(flip[:, None], tris[:, ::-1], tris)
+        tris, n_flip, n_unclear = orient_winding(position, normal, tris)
+        flipped += n_flip
+        unclear += n_unclear
+        total_tris += len(tris)
         vertices = np.concatenate([position, uv, normal], 1).astype("<f4")
         for start in range(0, len(tris), 21000):
             used, index = np.unique(tris[start:start + 21000], return_inverse=True)
@@ -79,6 +100,7 @@ def write_mdl(path, meshes, stem):
         out += [u(TOKEN_IMPORT, 2, TOKEN_IMPORT, 0, TOKEN_BINARY, len(vertices), len(index)), vertices.tobytes(), index.tobytes(),
                 u(TOKEN_IMPORT, 1, TOKEN_APPLY, TOKEN_END)]
     out += [u(TOKEN_IMPORT, 3, TOKEN_APPLY, TOKEN_END)]
+    print(f"{stem}: {total_tris} triangles, flipped {flipped} to clockwise, {unclear} of them on the input's word (no clear normal)", flush=True)
     path.write_bytes(b"".join(out))
 
 
