@@ -151,6 +151,23 @@ public class MissileBroadcastTests
             Assert.True(shooter.Velocity.LengthSquared() > 0);
             shooter.Orientation.Set(shooter.Velocity);
 
+            // TF15 — the home sector's asteroid field is DRAWN per boot: native
+            // GenerateMission populates every cluster that has no rocks with
+            // nPlayerSectorAsteroids/nNeutralSectorAsteroids random ones
+            // (Igc/missionigc.cpp:4048 -> Igc/common.cpp:2803-2893 placement;
+            // the port's PopulateFileMapAsteroids), and XXV_simple.igc authors
+            // none. A large rock (r 313-367 m in the observed failures) can
+            // therefore sit on the launch line, and a missile that flies into one
+            // legitimately ends there (Igc/missileigc.cpp:468-473,512; port:
+            // asteroid branch Sector.cs:2778-2806, MISSILE_DESTROYED raised at
+            // :2851-2852): TF15 saw destroys at 831-1,664 m of the 1,848 m
+            // lifespan leg, each traced to a real asteroid hit ("hit", not
+            // "expired"). This test measures the expiry broadcast, so give it an
+            // unobstructed corridor by clearing this sector's rocks. Nothing
+            // asserted here changes.
+            var sector = shooter.Sector!;
+            foreach (var rock in sector.Mineable.ToArray()) sector.RemoveAsteroid(rock);
+
             // Fire TWO missiles directly at the current sim time. Distinct ids
             // (NextObjectId increments per call) and, since both share `now`, both
             // expire together — yielding two distinct destroys, proving no cache.

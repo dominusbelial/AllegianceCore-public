@@ -9,6 +9,7 @@ using Cfg = global::Allegiance.Server.ServerConfig;
 using Gm = global::Allegiance.Server.GameConfig;
 using FltBot = global::Allegiance.Bot.Bot;
 using PlayerScore = global::Allegiance.Server.PlayerScore;
+using LiveShip = global::Allegiance.Server.Server.LiveShip;
 using Allegiance.TestInfra;
 
 namespace Allegiance.Core.Tests;
@@ -81,8 +82,23 @@ public sealed class GameOverPlayersWireTests
         return n;
     }
 
+    /// <summary>
+    /// The seat the SERVER holds for <paramref name="shipId"/>. A client's
+    /// assignment message can reach the bot ahead of the server's live-ship table
+    /// (<c>Srv.Ships</c>, <c>_peerShips.Values</c>, Server.cs:1019), which the
+    /// transport drain fills on the server's own thread. Every read of that table
+    /// therefore waits for the server's own state; the client-side pump above
+    /// never implies the server finished too.
+    /// </summary>
+    private static LiveShip ServerSeat(Srv server, short shipId, int max = 4000)
+    {
+        int n = PumpUntil(server, () => server.Ships.Any(s => s.Ship.Id == shipId), max);
+        Assert.True(n < max, $"the server must hold ship {shipId} before the test reads it");
+        return server.Ships.Single(s => s.Ship.Id == shipId);
+    }
+
     private static PlayerScore PlayerScoreOf(Srv server, FltBot bot) =>
-        server.Ships.First(s => s.Ship.Id == bot.ShipAssignment!.Ship.ShipId).PlayerScore;
+        ServerSeat(server, bot.ShipAssignment!.Ship.ShipId).PlayerScore;
 
     // ── codec ──────────────────────────────────────────────────────────────
 
@@ -231,7 +247,7 @@ public sealed class GameOverPlayersWireTests
         var mission0 = server.Missions[0];
 
         // Rotation replaces the survivor's ship assignment asynchronously; retain the old match identity.
-        short aceSide = server.Ships.First(s => s.Ship.Id == a.ShipAssignment!.Ship.ShipId).Ship.SideId!.Value;
+        short aceSide = ServerSeat(server, a.ShipAssignment!.Ship.ShipId).Ship.SideId!.Value;
         b.Dispose();                                    // empties Bee's side → Ace's side wins
         int seen = PumpUntil(server, () => mission0.Stage == MissionStage.Over
                                            && a.GameOvers.Count > 0 && a.GameOverPlayerBroadcasts.Count > 0, 900);
@@ -391,13 +407,21 @@ public sealed class GameOverPlayersWireTests
             int got = PumpUntil(server, () => bots.All(b => b.ShipAssignment is not null), 4000);
             Assert.True(got < 4000, "no assignments");
             // Spawn sequence routes peers to missions; socket drain order may differ.
-            var peersA = bots.Where(b => ReferenceEquals(server.Ships.Single(s =>
-                s.Ship.Id == b.ShipAssignment!.Ship.ShipId).Ship.Mission, server.Missions[0])).ToArray();
+            // The server's live-ship table fills in that same drain, so wait for
+            // all three seats before reading it.
+            Assert.True(PumpUntil(server, () => bots.All(b => server.Ships.Any(
+                s => s.Ship.Id == b.ShipAssignment!.Ship.ShipId)), 4000) < 4000,
+                "the server must hold every seat it assigned");
+            var peersA = bots.Where(b => ReferenceEquals(ServerSeat(server,
+                b.ShipAssignment!.Ship.ShipId).Ship.Mission, server.Missions[0])).ToArray();
             Assert.Equal(2, peersA.Length);
             var peerB = Assert.Single(bots.Except(peersA));
             foreach (var s in server.Ships) s.Ship.Velocity = Vector3.Zero;
 
             var missionA = server.Missions[0];
+            int held = PumpUntil(server, () => server.Ships.Any(s => ReferenceEquals(s.Ship.Mission, missionA)
+                && s.Ship.HullType.HasCapability(DataHullTypeIGC.HabmBoard)), 4000);
+            Assert.True(held < 4000, "the server must hold the mission-A capturer");
             var capturer = server.Ships.First(s => ReferenceEquals(s.Ship.Mission, missionA)
                                                    && s.Ship.HullType.HasCapability(DataHullTypeIGC.HabmBoard)).Ship;
             var target = missionA.Sectors[0].StationRuntimes.First(st => st.SideId != capturer.SideId);
@@ -467,12 +491,12 @@ public sealed class GameOverPlayersWireTests
         short side0 = mission.Sides[0].Id, side1 = mission.Sides[1].Id;
 
         short aShip = a.ShipAssignment!.Ship.ShipId;
-        Assert.True(server.TryJoinSide(server.Ships.First(s => s.Ship.Id == aShip).Ship, side0));
-        Assert.True(server.TryJoinSide(server.Ships.First(s => s.Ship.Id == b.ShipAssignment!.Ship.ShipId).Ship, side1));
-        Assert.True(server.TryJoinSide(server.Ships.First(s => s.Ship.Id == c.ShipAssignment!.Ship.ShipId).Ship, side0));
+        Assert.True(server.TryJoinSide(ServerSeat(server, aShip).Ship, side0));
+        Assert.True(server.TryJoinSide(ServerSeat(server, b.ShipAssignment!.Ship.ShipId).Ship, side1));
+        Assert.True(server.TryJoinSide(ServerSeat(server, c.ShipAssignment!.Ship.ShipId).Ship, side0));
         Assert.NotEqual(side0, side1);
 
-        var firstSeat = server.Ships.Single(s => s.Ship.Id == aShip);
+        var firstSeat = ServerSeat(server, aShip);
         // P1142 E-05 — the score object Connects at the seat itself
         // (CompleteSideSelection's AddPlayerToSide, fsmission.cpp:800-801). An
         // explicit TryJoinSide that actually CHANGES side folds the pre-switch
@@ -510,12 +534,12 @@ public sealed class GameOverPlayersWireTests
         a2.SendLogonRequest(Request("Ace"));
         int re = PumpUntil(server, () => a2.ShipAssignment is not null, 4000);
         Assert.True(re < 4000, "Ace must re-seat");
-        Assert.True(server.TryJoinSide(server.Ships.First(s => s.Ship.Id == a2.ShipAssignment!.Ship.ShipId).Ship, side0),
+        Assert.True(server.TryJoinSide(ServerSeat(server, a2.ShipAssignment!.Ship.ShipId).Ship, side0),
             "rejoined Ace must sit back on side 0");
         a2.ResetGameOvers();
         a2.ResetGameOverPlayerBroadcasts();
 
-        var secondSeat = server.Ships.Single(s => s.Ship.Id == a2.ShipAssignment!.Ship.ShipId);
+        var secondSeat = ServerSeat(server, a2.ShipAssignment!.Ship.ShipId);
         Assert.Equal(firstStint, secondSeat.PlayerScore.TimePlayed);
         // P1142 E-05 — stint 2 runs from the rejoin's Connect: the score
         // object Connects at the re-seat (CompleteSideSelection,

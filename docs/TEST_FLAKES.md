@@ -4,6 +4,29 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## TF15 — a missile ended by a drawn asteroid, and reads of a table the server had not filled (2026-12-24)
+
+Report: [FLAKY_TESTS_TF15.md](../FLAKY_TESTS_TF15.md). No sweep (the brief replaces the gate): only
+`Allegiance.Core.Tests` built (0 warnings, 0 errors); the named tests 3 times alone, plus one company batch
+(`MissileBroadcast + ProjectileBroadcast + MissileLifetimeQueue + MissileCombat + GameOverPlayers`) run 80 times
+before and 80 times after the change, four copies side by side, load average 3.9-5.7.
+
+| Method | Before | After |
+| --- | --- | --- |
+| `MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` | 1 fail in 80 (1,386 m of 1,848 m); 3 more in an earlier 80-run trace batch (1,155 / 1,294 / 1,664 m) | 80 of 80 pass, 0 asteroid contacts; 3 of 3 alone |
+| `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` (and the other five in the class) | 0 fail in 80 (not reproduced; TF14 did not either) | 0 fail in 80; 3 of 3 alone |
+
+The missile's early end is a **hit on an asteroid**, not its lifespan, not a clock and not a wrong message
+(server destroy line: `hit`; the id matches the launch). The map file authors no rocks and every boot *draws* a
+per-cluster field (`map file seed=N (drawn)`); a big rock (r 313-367 m here) sometimes sits on the station's
+launch line. Native behaviour, not a game fault. The test now clears its sector's rocks before firing (the
+assertions are untouched). This is the cause of every old "earlier-destruction signature" row for that method
+above, in the history below.
+
+The game-over test read `server.Ships` (`_peerShips.Values`) right after a client-side assignment pump; every
+read in the file now waits for the server's own table (`ServerSeat`). The wait cost 0 ticks over ~480 reads, so
+the window did not open here — the change removes the dependence and asserts loudly if it ever does.
+
 ## OS3 — a missile no longer flies through a station (2026-12-24)
 
 **Cured: the station cases of `SideEliminationLiveTests`** ("lethal cross-side hit must destroy the station", "first station must be destroyed" and the like).
