@@ -767,6 +767,8 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-ninth sweep (2026-12-24, `b855f3bef`, MA018B, OS1, OS2):** 21,020 tests in 761 s, one failure: the known `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine"), 3 of 3 alone. 14 over the 10 s limit on a busy machine; all 315 tool projects built.
+
 **Forty-eighth sweep (2026-12-24, `6378cfa3e`, SK3B, MA045A):** 20,857 tests in 779 s, one failure: `PackagingManifestTests` took MA-045A's constant `NoMount` for the artwork file `nomountbmp.mdl`; renamed to `NoneOffline` in `ca62ea2f2`, 41 tests pass. All 312 tool projects built.
 
 **Forty-seventh sweep (2026-12-24, `6e3b68e5d`, RM1, SK4, LM1, MA054, TF11):** 20,756 tests in 787 s, 11 failures; 14 over the 10 s limit on a busy machine; all 311 tool projects built.
