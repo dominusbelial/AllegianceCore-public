@@ -29,6 +29,12 @@ public sealed class P1047BrowserPreferencesTests
             Assert.DoesNotContain("password", document, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain("token", document, StringComparison.OrdinalIgnoreCase);
         }
+        // AL2 — the browser's own profile reader: nothing chosen is look a, a stored classic stays.
+        Assert.Equal(AlephLook.Well, AlephLookShape.Of(IntroPreferences.Load("player.json", restored).Visuals));
+        var chosen = new IntroPreferences { Visuals = new() };
+        chosen.Visuals.SetChoice(VisualFlags.AlephLookKey, (int)AlephLook.Classic);
+        chosen.Save("player.json", restored);
+        Assert.Equal(AlephLook.Classic, AlephLookShape.Of(IntroPreferences.Load("player.json", restored).Visuals));
         Assert.Null(typeof(ResidentProfileStorage).Assembly.GetType("Allegiance.ClientCore.MonoGame.Platform.FileProfileStorage"));
     }
 }

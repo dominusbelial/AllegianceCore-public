@@ -52,7 +52,7 @@ public sealed partial class Game1
         sky.SetCluster(current);
         for (int i = 0; i < 6; i++) sky.PromoteResidentLayers(true, BattlePackReady?.Invoke("scene-giants") == true);
         using var glimpse = new AlephGlimpseRenderer(GraphicsDevice, () => sky) { Visuals = _visuals };
-        using var funnel = new WarpRenderer(GraphicsDevice, _assets);
+        using var funnel = new WarpRenderer(GraphicsDevice, _assets) { Visuals = _visuals };
         var planet = NativeSkyMath.PlanetDirection(current.PlanetSinLatitude, current.PlanetLongitude);
         var direction = new Vector3(planet.X, planet.Y, planet.Z);
         var up = Math.Abs(Vector3.Dot(direction, Vector3.Up)) > .99f ? Vector3.Forward : Vector3.Up;

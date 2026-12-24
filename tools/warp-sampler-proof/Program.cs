@@ -123,7 +123,7 @@ sealed class WarpSamplerRunner : Game
 
     private void RunProof(GraphicsDevice gd)
     {
-        _warpRenderer = new WarpRenderer(gd, AssetSources.Artwork);
+        _warpRenderer = new WarpRenderer(gd, AssetSources.Artwork) { Visuals = VisualOptions.Parse("aleph.look=classic", out _) };   // AL2 — the native funnel, by name
         gd.DepthStencilState = DepthStencilState.Default;
 
         // Prime the backbuffer: MonoGame returns zeros from GetBackBufferData on

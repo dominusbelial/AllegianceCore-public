@@ -41,6 +41,10 @@ internal static class SkyFrames
         // frames (frames.txt) pin the sky + HUD composition, not the HUD layout, so it keeps
         // the pre-P1107 Modern layout explicitly.
         Program.Field<VisualOptions>(game, "_visuals").SetToggle(VisualFlags.CompactHudKey, false);
+        // AL2: the recorded frames hold the glimpse of the classic aleph; look a, the default since 2026-12-24, has a smaller
+        // one. The game hands its options over with the scene, which is not drawn here: the frames were recorded without the
+        // star options, so those stay off.
+        glimpse.Visuals = VisualOptions.Parse("aleph.look=classic,simStars=off,simGlare=off,starStreaks=off", out _);
         for (int stage = 0; stage < 4; stage++)
         {
             short id = stage == 0 ? (short)1 : (short)2;
@@ -113,7 +117,7 @@ internal static class SkyFrames
                 _ => throw new ArgumentOutOfRangeException(nameof(tier))
             };
             using var freshDestination = FreshSky();
-            using var referenceGlimpse = new AlephGlimpseRenderer(gd, () => freshDestination);
+            using var referenceGlimpse = new AlephGlimpseRenderer(gd, () => freshDestination) { Visuals = glimpse.Visuals };
             start = gd.Metrics.DrawCount;
             referenceGlimpse.Warm(dest.ClusterId, dest, Program.Sector(id), dir);
             Program.Check(gd.Metrics.DrawCount - start == postcardDraws, "cold destination draw count differs");

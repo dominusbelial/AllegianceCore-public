@@ -22,7 +22,7 @@ using Srv = Allegiance.Server.Server;
 //     shots=front:900,...     camera angle : distance, or a named scene (see Aim)
 //     sheet=name              also put the pictures on one sheet, one row per look (or per shot with rows=shot)
 //     tile=480x270            size of a picture on the sheet
-//     sky=black|native|hd     type=aleph|homealeph|neutralaleph     hud=off|classic|modern     detail=Low|Medium|High
+//     sky=black|native|hd|procedural     type=aleph|homealeph|neutralaleph     hud=off|classic|modern     detail=Low|Medium|High
 //     visuals=aleph.glimpse=on+...   more visual flags, joined with +
 //     clip=tour|chase|cockpit        tour: an animated GIF of 8 seconds (rest, round to the side, fly in, arrive);
 //                                    chase, cockpit: a strip of 8 pictures of the way in and the arrival
@@ -31,11 +31,13 @@ using Srv = Allegiance.Server.Server;
 //     perf=on                 frame times of every look in turn, interleaved, with one aleph filling the screen and six in view
 //
 //   al1-aleph-proof check   the looks alone on a graphics device (AL1AlephLookTests runs it): see Check.cs
+//   al1-aleph-proof join    saved pictures side by side on one sheet: see Join.cs
 //
 // Run from the repository root under xvfb-run. ALLEGIANCE_PLAYER_SETTINGS and XDG_CONFIG_HOME point into a temporary folder.
 string Option(string key, string otherwise) =>
     args.FirstOrDefault(a => a.StartsWith(key + "=", StringComparison.Ordinal))?[(key.Length + 1)..] ?? otherwise;
 if (args[0] == "check") return Check.RunAll();
+if (args[0] == "join") return Join.Run(args);
 string output = Path.GetFullPath(args[0]);
 var size = (args.FirstOrDefault(a => a.Length > 2 && char.IsDigit(a[0]) && a.Contains('x')) ?? "1920x1080").Split('x').Select(int.Parse).ToArray();
 Directory.CreateDirectory(output);
@@ -124,11 +126,12 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         }
     }
 
-    private float Clock => _clip != "" ? 40f + _frames / _fps : F(option("time", "40"));
+    private float Clock => _clip != "" ? 40f + _frames / _fps
+        : F(_shots[_shot].Split(':').FirstOrDefault(p => p.StartsWith("t=", StringComparison.Ordinal))?[2..] ?? option("time", "40"));
 
     /// <summary>Puts the aleph, the camera and the props in place. A shot is angle:distance[:prop...], where angle is front, 45,
     /// side, behind, back45 or above; props are ship (a fighter flying out), beyond (a fighter 260 u behind the aleph),
-    /// station and rock (behind it), rockfront (before it), bomb=share of the countdown, six (six alephs).</summary>
+    /// station and rock (behind it), rockfront (before it), bomb=share of the countdown, six (six alephs), t=clock in seconds.</summary>
     private void Aim(ClientWorld world, Dictionary<short, DataWarpIGC> warps, ShipEntity own)
     {
         // The server stands still, so the client would show "connection lost" after 20 seconds.

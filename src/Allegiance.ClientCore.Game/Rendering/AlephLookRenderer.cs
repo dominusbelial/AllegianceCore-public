@@ -57,11 +57,30 @@ public sealed class AlephLookRenderer : IDisposable
     /// itself: its thin arms average out with the dark between them. The new looks have more matter, so they fade on purpose,
     /// down to a share at which the whole aleph is no brighter than the classic one (ALEPH_LOOK_AL1.md, "Fair play"). The
     /// star is not part of this: it is the same in every look.</summary>
-    public static float Fade(AlephLook look, float pixels)
+    /// <param name="rims">Distance in drawn rim radii; 0 where there is no distance. AL2 — the well, as the default, fades by
+    /// distance: as a 1080p window with the 50 degree view shows it. By pixels it was nearly gone at 5,000 units in a small
+    /// window, and a large screen saw more of it than others.</param>
+    public static float Fade(AlephLook look, float pixels, float rims)
     {
+        if (look == AlephLook.Well && rims > 0f) pixels = StandardPixels / rims;
         float far = look switch { AlephLook.Well => 0.055f, AlephLook.Spiral => 0.075f, _ => 0.070f };
         return MathHelper.Lerp(far, 1f, Smooth(MathF.Log(24f), MathF.Log(170f), MathF.Log(MathF.Max(pixels, 1f))));
     }
+
+    /// <summary>The drawn radius in pixels of an aleph one rim away, at 1080p with the 50 degree view: 540 / tan(25°).</summary>
+    public const float StandardPixels = 1158f;
+
+    /// <summary>AL2 — the share of the well's light from 6 rims on (1,500 units for the usual warp radius of 100). Chosen so
+    /// that its light is close to the classic funnel's average over that funnel's ten-second cycle (ALEPH_DEFAULT_AL2.md).</summary>
+    public const float WellAway = 0.50f;
+
+    /// <summary>AL2 — a gain on top of <see cref="Fade"/> that holds the well's light down to <see cref="WellAway"/> beyond the
+    /// near view; 1 up to 4 rims (1,000 units), and 1 for the other looks. Only the light: its matter hides as much as before,
+    /// or a nebula behind it would wash its blue out to grey. By distance, like the well's fade.</summary>
+    public static float Light(AlephLook look, float rims)
+        => look != AlephLook.Well ? 1f
+            // Far out Fade alone already brings it down to classic; the two do not multiply.
+            : MathF.Min(1f, MathHelper.Lerp(1f, WellAway, Smooth(4f, 6f, rims)) / Fade(look, StandardPixels, rims));
 
     /// <summary>How much the matter hides, 0..1. A camera behind the disc and inside the throat is the arrival view: the own
     /// ship flies ahead of it, so there the matter only glows.</summary>
@@ -81,9 +100,10 @@ public sealed class AlephLookRenderer : IDisposable
 
     /// <param name="sky">Set only for the first of the two passes of <see cref="AlephLook.Bent"/>: draw this sector's sky bent
     /// around the aleph, and nothing else. It belongs to the background, before anything solid.</param>
-    /// <param name="gain">Light of an optional transit pulse; 1 at rest.</param>
+    /// <param name="gain">Light of an optional transit pulse, 1 at rest, times <see cref="Light"/>.</param>
+    /// <param name="fade">What <see cref="Fade"/> leaves of the look.</param>
     public void Draw(AlephLook look, in Matrix world, in Matrix view, in Matrix projection, float worldRadius, double seconds,
-        in AlephPalette palette, float gain, float destabilise, TextureCube? sky, float pixels)
+        in AlephPalette palette, float gain, float destabilise, TextureCube? sky, float pixels, float fade)
     {
         var centre = world.Translation;
         // The world is camera-relative; an eye of a headset sits a little beside its origin.
@@ -103,7 +123,7 @@ public sealed class AlephLookRenderer : IDisposable
         _mid.SetValue(new Vector4(palette.Mid, Math.Clamp(destabilise, 0f, 1f)));
         _edge.SetValue(new Vector4(palette.Edge, Detail(pixels)));
         _flow.SetValue(AlephFlow.Offsets(seconds));
-        _turn.SetValue(new Vector4(AlephFlow.Arms(seconds), sky is null ? 0f : 1f, 0.22f, Fade(look, pixels)));
+        _turn.SetValue(new Vector4(AlephFlow.Arms(seconds), sky is null ? 0f : 1f, 0.22f, fade));
         _noiseTexture.SetValue(_noise);
         _skyTexture.SetValue(sky);
         _effect.CurrentTechnique = sky is not null ? _bentSky : (pixels < FarPixels ? _far : _near)[(int)look - 1];

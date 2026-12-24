@@ -47,7 +47,9 @@ public enum VisualFlagKind
 /// itself is always parsed/persisted; when its dependency resolves off (or the
 /// device refused it) the enhancement is a no-op at its use site and the
 /// options row says so. Table data, so no per-flag plumbing.</param>
-/// <param name="Choices">AL1 — the names of a <see cref="VisualFlagKind.Choice"/>; the first is the default.</param>
+/// <param name="Choices">AL1 — the names of a <see cref="VisualFlagKind.Choice"/>, in the order the options row and the flight
+/// key step through.</param>
+/// <param name="DefaultChoice">AL2 — the name a player gets who never chose one; null means the first.</param>
 /// <param name="NeedsRockPack">AS2 — the options row is hidden unless a remodel pack with rocks is installed.</param>
 public sealed record VisualFlag(
     string Key,
@@ -62,7 +64,12 @@ public sealed record VisualFlag(
     char Hotkey = '\0',
     string? RequiresKey = null,
     bool NeedsRockPack = false,
-    string[]? Choices = null);
+    string[]? Choices = null,
+    string? DefaultChoice = null)
+{
+    /// <summary>AL2 — the place of <see cref="DefaultChoice"/> in <see cref="Choices"/>.</summary>
+    public int DefaultChoiceIndex { get; } = DefaultChoice is null ? 0 : Array.IndexOf(Choices!, DefaultChoice);
+}
 
 /// <summary>
 /// P979 — the table of visual-enhancement flags. Keep it a TABLE: every future
@@ -163,8 +170,8 @@ public static class VisualFlags
     public const string AlephTransitSwellKey = "aleph.transitSwell";
     public const string AlephBombPulseKey = "aleph.bombPulse";
 
-    /// <summary>AL1 — the shape of the alephs: <see cref="AlephLook"/>. The first choice is the P562 funnel, unchanged; a, b
-    /// and c are studies for a new look. Looks only: place, size, direction and the area that takes a ship through do not
+    /// <summary>AL1 — the shape of the alephs: <see cref="AlephLook"/>. <c>classic</c> is the P562 funnel, unchanged; a, b
+    /// and c are the port's own. Default <c>a</c> since 2026-12-24 (AL2: the owner chose it). Looks only: place, size, direction and the area that takes a ship through do not
     /// read it. The bomb countdown (<c>effect/alephgeo.cpp:157-186</c>) runs in all of them.</summary>
     public const string AlephLookKey = "aleph.look";
 
@@ -344,7 +351,7 @@ public static class VisualFlags
             "never swap distant ships for sprites or simpler meshes",
             VisualFlagKind.Toggle,
             DefaultOn: true),
-        // P1123 — independent enhancements; native aleph behavior stays the default.
+        // P1123 — independent enhancements, all off by default.
         new VisualFlag(AlephGlimpseKey, "Aleph glimpse", "destination sky, transit flare and funnel boost",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'L'),
         new VisualFlag(AlephTransitSwellKey, "Aleph transit swell", "swell the star when a visible ship crosses",
@@ -352,8 +359,9 @@ public static class VisualFlags
         new VisualFlag(AlephBombPulseKey, "Aleph bomb pulse", "red funnel pulse alongside native bomb star swell",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
         // AL1 — native has one aleph (effect/alephgeo.cpp); the classic choice is the port's P562 picture of it.
+        // AL2 — a is the default. The order stays: it is the order of AlephLook, of the options row and of Alt+Y.
         new VisualFlag(AlephLookKey, "Aleph look", "a deep well, b spiral, c bent space; Alt+Y in flight",
-            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"]),
+            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a"),
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,
@@ -526,19 +534,25 @@ public sealed class VisualOptions
     public float Value(string key)
         => _numbers.TryGetValue(key, out float value) ? value : VisualFlags.Find(key)?.DefaultValue ?? 0f;
 
-    /// <summary>AL1 — which of a choice's names is live, as an index; an unset or unknown key reads the first.</summary>
-    public int Choice(string key) => _numbers.TryGetValue(key, out float value) ? (int)value : 0;
+    /// <summary>AL1 — which of a choice's names is live, as an index; an unset key reads the
+    /// table default (AL2).</summary>
+    public int Choice(string key)
+        => _numbers.TryGetValue(key, out float value) ? (int)value : VisualFlags.Find(key)?.DefaultChoiceIndex ?? 0;
 
-    /// <summary>AL1 — pick a choice by index; an index outside the list picks the first (unknown keys ignored).</summary>
+    /// <summary>AL2 — true when this choice was made (or stored) and is not just the default.</summary>
+    internal bool HasChoice(string key) => _numbers.ContainsKey(key);
+
+    /// <summary>AL1 — pick a choice by index; an index outside the list goes back to "never chosen" (unknown keys ignored).</summary>
     public void SetChoice(string key, int index)
     {
         if (VisualFlags.Find(key) is not { Kind: VisualFlagKind.Choice, Choices: { } names } definition) return;
-        _numbers[definition.Key] = index >= 0 && index < names.Length ? index : 0;
+        if (index >= 0 && index < names.Length) _numbers[definition.Key] = index;
+        else _numbers.Remove(definition.Key);
     }
 
     /// <summary>AL1 — the name of a live choice.</summary>
     private static string ChoiceName(VisualFlag definition, VisualOptions? options)
-        => definition.Choices![options?.Choice(definition.Key) ?? 0];
+        => definition.Choices![options?.Choice(definition.Key) ?? definition.DefaultChoiceIndex];
 
     private static int ChoiceIndex(VisualFlag definition, string? name)
         => Array.FindIndex(definition.Choices!, n => string.Equals(n, name?.Trim(), StringComparison.OrdinalIgnoreCase));
@@ -716,7 +730,7 @@ public sealed class VisualOptions
 /// <c>{ "radialVisibility": true, "viewRange": 12000 }</c> object. Unknown keys
 /// are ignored on read (a profile written by a newer build loads here), and the
 /// writer emits every table key with its resolved value so the group documents
-/// itself.
+/// itself. AL2 — except a choice nobody made: a written default could not be told from a chosen one later.
 /// </summary>
 public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
 {
@@ -742,7 +756,10 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
             if (definition.Kind == VisualFlagKind.Toggle)
                 writer.WriteBoolean(definition.Key, value.IsOn(definition.Key));
             else if (definition.Kind == VisualFlagKind.Choice)
-                writer.WriteString(definition.Key, VisualOptions.DescribeValue(definition, value));
+            {
+                if (value.HasChoice(definition.Key))
+                    writer.WriteString(definition.Key, VisualOptions.DescribeValue(definition, value));
+            }
             else
                 writer.WriteNumber(definition.Key, value.Value(definition.Key));
         }

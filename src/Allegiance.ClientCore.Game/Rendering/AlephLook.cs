@@ -11,7 +11,7 @@ public enum AlephLook
 {
     /// <summary>The textured double funnel of P562, unchanged.</summary>
     Classic,
-    /// <summary>A — native's single funnel (<c>effect/alephgeo.cpp:83-108</c>) as a deep gravity well.</summary>
+    /// <summary>A — native's single funnel (<c>effect/alephgeo.cpp:83-108</c>) as a deep gravity well. The default (AL2).</summary>
     Well,
     /// <summary>B — arms of gas and dust that bend into the throat.</summary>
     Spiral,
@@ -43,8 +43,10 @@ public static class AlephLookShape
     public static float GlimpseRadiusFactor(AlephLook look) => look == AlephLook.Classic
         ? AlephGlimpseRenderer.RestingDiscRadiusFactor : 0.92f;
 
+    /// <summary>The look to draw. Without options it is the default look, as for a player who never chose; who needs the
+    /// native picture asks for <c>classic</c> by name.</summary>
     public static AlephLook Of(VisualOptions? options)
-        => (AlephLook)Math.Clamp(options?.Choice(VisualFlags.AlephLookKey) ?? 0, 0, (int)AlephLook.Bent);
+        => (AlephLook)(options?.Choice(VisualFlags.AlephLookKey) ?? VisualFlags.Find(VisualFlags.AlephLookKey)!.DefaultChoiceIndex);
 }
 
 /// <summary>AL1 — the three lights of an aleph, taken from its own native texture, so <c>aleph</c>, <c>homealeph</c> and

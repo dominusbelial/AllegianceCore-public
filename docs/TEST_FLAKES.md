@@ -4,6 +4,17 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## AL2 — look A is the default aleph (2026-12-24)
+
+One Fast sweep, 20,522 cases, 1,350.2 s, on a machine shared with other sessions: 7 failed, 9 not executed, 61 over the 14.4 s limit (not rerun).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | recorded frames differ | AL2's own: the glimpse follows the look; the proof asks for `classic`, pass 3/3 with the same values |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail; ledgered golden mismatch, same hashes |
+| `TeammatePositionBroadcastTests.Teammates_commanded_movement_is_broadcast_to_observers_but_enemy_movement_is_not` | failed | pass 3/3; ledgered |
+| `NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines` | failed, 61 s | pass 3/3; ledgered |
+
 ## MA-037 — weekly challenge (2026-12-24)
 
 One Fast sweep, 20,498 cases, 1,197.8 s, on a machine shared with other sessions (load 55 to 105 on 16 cores): 8 failed, 9 not executed, 58 over the

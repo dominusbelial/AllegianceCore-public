@@ -129,7 +129,7 @@ public sealed class IntroPreferences
     /// <summary>P979 — the <c>visuals</c> group: this profile's visual-enhancement
     /// flags (flat <c>{ "radialVisibility": true, "viewRange": 12000 }</c>, see
     /// <see cref="Rendering.VisualOptions"/>). Missing on a legacy profile and
-    /// unknown keys ignored — every flag defaults OFF, keeping the native look.
+    /// unknown keys ignored — then the defaults of the flag table hold.
     /// The in-flight render reads the EFFECTIVE options (this group plus the
     /// client-only <c>--visuals</c> launch override), which is why the group is
     /// stored rather than the resolved object.</summary>

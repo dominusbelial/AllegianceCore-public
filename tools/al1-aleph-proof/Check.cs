@@ -31,7 +31,7 @@ sealed class Check : Game
     protected override void Draw(GameTime gameTime)
     {
         if (_done) return;
-        string? art = Environment.GetEnvironmentVariable("ALLEGIANCE_ARTWORK_PATH") is { Length: > 0 } set && Directory.Exists(set) ? set : null;
+        string? art = ExternalPaths.IsAvailable(ExternalResourceKind.Artwork) ? ExternalPaths.Resolve(ExternalResourceKind.Artwork) : null;
         var assets = new DirectoryAssetSource(art ?? AppContext.BaseDirectory);
         _target = new RenderTarget2D(GraphicsDevice, Side, Side, false, SurfaceFormat.Color, DepthFormat.Depth24);
         _warp = new WarpRenderer(GraphicsDevice, assets) { Visuals = _visuals, BombCountdowns = _bombs, LookShader = () => new Effect(GraphicsDevice,
@@ -47,6 +47,7 @@ sealed class Check : Game
                 Far(look, name);
                 Bomb(name);
                 if (art is not null) Colours(look, name);
+                if (art is not null && look == AlephLook.Well) Bright(look, name);
                 Expect(_warp.LookWasSimple == simple, name + " used the wrong form");
                 Memory(name);
             }
@@ -60,16 +61,16 @@ sealed class Check : Game
     private static void Say(FormattableString line) => Console.WriteLine("[al1] " + line.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>One aleph seen from an angle to its front, from a distance in units. The look has 30 degrees to each side.</summary>
-    private void One(float angle, float distance, string texture = "aleph", bool read = true)
+    private void One(float angle, float distance, string texture = "aleph", bool read = true, double seconds = 40, double step = 0, Matrix? lens = null)
     {
         var out_ = new Vector3(MathF.Sin(angle), 0.05f, -MathF.Cos(angle));   // +z is backward, so the front is seen from -z
         var eye = Vector3.Normalize(out_) * distance;
         var view = Matrix.CreateLookAt(Vector3.Zero, -eye, Vector3.Up);
-        var projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.Pi / 3f, 1f, 1f, 50000f);
+        var projection = lens ?? Matrix.CreatePerspectiveFieldOfView(MathHelper.Pi / 3f, 1f, 1f, 50000f);
         GraphicsDevice.SetRenderTarget(_target);
         GraphicsDevice.Clear(Color.Black);
-        _warp.LookSeconds = 40;
-        _warp.Draw(Matrix.CreateScale(Rim) * Matrix.CreateTranslation(-eye), view, projection, 0, Rim, texture, 1);
+        _warp.LookSeconds = seconds;
+        _warp.Draw(Matrix.CreateScale(Rim) * Matrix.CreateTranslation(-eye), view, projection, step, Rim, texture, 1);
         GraphicsDevice.SetRenderTarget(null);
         if (read) _target.GetData(_pixels);
     }
@@ -147,6 +148,31 @@ sealed class Check : Game
             Say($"colour {name} {type}: blue/red {drawn:0.00}, classic {classic:0.00}");
             Expect(drawn > 1.25f == classic > 1.25f, $"{name} {type} lost its colour");
         }
+    }
+
+    /// <summary>AL2 — the well against classic at the size a 1080p window with the 50 degree view gives them. Classic's light
+    /// swings by a factor of nine over its ten-second cycle, so its average counts.</summary>
+    private void Bright(AlephLook look, string name)
+    {
+        var lens = Matrix.CreatePerspectiveFieldOfView(2f * MathF.Atan(MathF.Tan(MathHelper.ToRadians(25f)) * Side / 1080f), 1f, 1f, 50000f);
+        double Average(int choice, float distance)
+        {
+            _visuals.SetChoice(VisualFlags.AlephLookKey, choice);
+            double sum = 0;
+            for (int second = 0; second < 10; second++)
+            {
+                One(0.10f, distance, seconds: 40 + second, step: 1, lens: lens);
+                foreach (var c in _pixels) sum += c.R + c.G + c.B;
+            }
+            return sum;
+        }
+        foreach (float distance in new[] { 1500f, 3000f, 5000f })
+        {
+            double share = Average((int)look, distance) / Average(0, distance);
+            Say($"bright {name}: {share:0.00} of classic at {distance:0}");
+            Expect(share is > 0.8 and < 1.4, $"{name} has {share:0.00} of classic's light at {distance:0}");
+        }
+        _visuals.SetChoice(VisualFlags.AlephLookKey, (int)look);
     }
 
     private void Memory(string name)

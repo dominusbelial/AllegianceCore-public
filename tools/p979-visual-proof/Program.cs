@@ -157,7 +157,7 @@ sealed class SceneRunner : Game
     private void RunProof(GraphicsDevice gd)
     {
         var assets = new DirectoryAssetSource(_options.ArtRoot);
-        using var warp = new WarpRenderer(gd, assets);
+        using var warp = new WarpRenderer(gd, assets) { Visuals = VisualOptions.Parse("aleph.look=classic", out _) };   // AL2 — the native funnel, by name
         using var stations = new NativeStationRenderer(gd, assets);
         var light = SectorLighting.FromCluster(new[] { 0.707f, 0f, 0.707f }, 0x00FFAAAA);
 

@@ -3792,14 +3792,16 @@ list in **reverse**.
   - Grain at the output, the only place that adds any: `src/Allegiance.ClientCore.Game/Shaders/TonemapGrain.fx`.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/ProceduralSkyTests.cs`. Measuring and captures (`measure`, `four`,
     `views`, `turn`, `battle`, `check`, `cost`): `tools/sk1-sky-proof/Program.cs`. Report: `PROCEDURAL_SKY_SK1.md`.
-- **Aleph looks (AL1)** — `visuals.aleph.look`: `classic` (default, today's pictures), `a` deep well, `b` spiral,
+- **Aleph looks (AL1)** — `visuals.aleph.look`: `a` deep well (default since AL2), `classic` (the picture of native's funnel), `b` spiral,
   `c` bent space; Alt+Y switches in flight. Shapes, palette and flow: `src/Allegiance.ClientCore.Game/Rendering/AlephLook.cs`;
   shader form: `src/Allegiance.ClientCore.Game/Rendering/AlephLookRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/AlephLook.fx`;
   *simple form* (Low effects, browser, no shader): `src/Allegiance.ClientCore.Game/Rendering/AlephLookSimple.cs`; the *sky cube* that look C
   bends: `src/Allegiance.ClientCore.Game/Rendering/AlephSkyCube.cs`; draw order: `src/Allegiance.ClientCore.Game/Game1.AlephLook.cs`.
   The *entrance* is the disc that takes a ship through: 0.4 of the drawn rim, where every look's wall crosses the aleph's plane
   (native `Igc/modelIGC.cpp:127-130`). Star and bomb countdown are the classic ones (`effect/alephgeo.cpp:157-208`).
-  Proof: `tools/al1-aleph-proof/Program.cs`. Report `ALEPH_LOOK_AL1.md`.
+  Beyond 1,000 units the well's light is held near classic's average (`AlephLookRenderer.Light`). A *named default*
+  (`VisualFlag.DefaultChoice`) is not written to the profile until the player chooses. What compares with native asks for `aleph.look=classic`.
+  Proof: `tools/al1-aleph-proof/Program.cs`. Reports `ALEPH_LOOK_AL1.md`, `ALEPH_DEFAULT_AL2.md`.
 - **New sun (SU1)** — `visuals.space.sun`, default OFF, for the procedural and the black sky. Replaces SK1's simple sun and, on the
   black sky, the native flare (native `effect/efimage.cpp:600-613,704-749`). Drawing only.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunLook.cs`: **sun look** (kind, size and glow, from the sector look alone), its

@@ -100,7 +100,7 @@ sealed class ProofRunner : Game
         // It resolves the alephbmp funnel + f02 star textures from the artwork
         // tree via AssetSources.Artwork (the same DirectoryAssetSource the game uses).
         _warpRenderer = new WarpRenderer(GraphicsDevice, AssetSources.Artwork)
-        { Visuals = VisualOptions.Parse("aleph.transitSwell=on", out _) }; // Explicit port enhancement for the swell strip.
+        { Visuals = VisualOptions.Parse("aleph.look=classic,aleph.transitSwell=on", out _) }; // The native funnel, by name (AL2), and an explicit port enhancement for the swell strip.
         _batch = new SpriteBatch(GraphicsDevice);
         try { _font = Content.Load<SpriteFont>("HUD"); } catch { _font = null!; }
         try

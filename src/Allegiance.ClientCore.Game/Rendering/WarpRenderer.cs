@@ -15,6 +15,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// now TEXTURED with the original game's flowing <c>alephbmp</c> vortex and
 /// driven by native's animated UVs instead of a rigid whole-mesh spin — the
 /// "water draining" look.
+/// <para>AL2 — all of this is the <c>classic</c> look. The default is look a, drawn by <see cref="AlephLookRenderer"/> or
+/// <see cref="AlephLookSimple"/> with the same star core.</para>
 /// </summary>
 /// <remarks>
 /// <para><b>Funnel (textured).</b> A shared double-horn mesh (built per LOD
@@ -271,6 +273,9 @@ public sealed class WarpRenderer : IDisposable
         LookWasSimple = SimpleLooks || _look is null;
         // An orthographic picture has no distance to fade with.
         float pixels = perspective ? PixelRadius(world, projection, worldRadius) : 1000f;
+        float rims = perspective ? world.Translation.Length() / worldRadius : 0f;
+        float fade = AlephLookRenderer.Fade(look, pixels, rims);
+        gain *= AlephLookRenderer.Light(look, rims);
         if (LookWasSimple)
         {
             float distance = world.Translation.Length();
@@ -278,11 +283,11 @@ public sealed class WarpRenderer : IDisposable
             float opacity = perspective
                 ? AlephLookRenderer.Opacity(new Vector3(MathF.Sqrt(MathF.Max(0f, distance * distance / (worldRadius * worldRadius)
                     - MathF.Pow(Vector3.Dot(world.Translation, axis), 2))), 0f, -Vector3.Dot(world.Translation, axis))) : 1f;
-            (_simple ??= new AlephLookSimple(_gd)).Draw(look, world, view, projection, LookSeconds, known.Palette, gain, destabilise, opacity, AlephLookRenderer.Fade(look, pixels));
+            (_simple ??= new AlephLookSimple(_gd)).Draw(look, world, view, projection, LookSeconds, known.Palette, gain, destabilise, opacity, fade);
         }
         else
             _look!.Draw(look, world, view, projection, worldRadius, LookSeconds, known.Palette, gain, destabilise,
-                null, pixels);
+                null, pixels, fade);
 
         DrawStarCore(world, view, projection, worldRadius, warpId);
         _gd.BlendState = BlendState.Opaque;
@@ -295,8 +300,9 @@ public sealed class WarpRenderer : IDisposable
     public void DrawBentSky(in Matrix world, in Matrix view, in Matrix projection, float worldRadius)
     {
         if (LookSky is null || SimpleLooks || AlephLookShape.Of(Visuals) != AlephLook.Bent || LoadedLook() is not { } renderer) return;
+        float pixels = PixelRadius(world, projection, worldRadius);
         renderer.Draw(AlephLook.Bent, world, view, projection, worldRadius, LookSeconds, AlephPalette.Default, 1f, 0f,
-            LookSky, PixelRadius(world, projection, worldRadius));
+            LookSky, pixels, AlephLookRenderer.Fade(AlephLook.Bent, pixels, 0f));
         _gd.BlendState = BlendState.Opaque;
         _gd.DepthStencilState = DepthStencilState.Default;
         _gd.RasterizerState = RasterizerState.CullCounterClockwise;

@@ -29,17 +29,24 @@ public sealed class AL1AlephLookTests
     // ── the setting ─────────────────────────────────────────────────────
 
     [Fact]
-    public void Classic_is_the_default_and_every_unknown_value_falls_back_to_it()
+    public void The_well_is_the_default_and_every_unknown_value_falls_back_to_it()
     {
-        Assert.Equal(AlephLook.Classic, AlephLookShape.Of(null));
+        // AL2 — the owner chose look A on 2026-12-24.
+        Assert.Equal(AlephLook.Well, AlephLookShape.Of(null));
+        Assert.Equal("a", VisualOptions.DescribeValue(VisualFlags.Find(VisualFlags.AlephLookKey)!, null));
         var options = new VisualOptions();
-        Assert.Equal(AlephLook.Classic, AlephLookShape.Of(options));
+        Assert.Equal(AlephLook.Well, AlephLookShape.Of(options));
         foreach (int index in new[] { -1, 4, 99 })
         {
-            options.SetChoice(VisualFlags.AlephLookKey, 1);
-            options.SetChoice(VisualFlags.AlephLookKey, index);
+            options.SetChoice(VisualFlags.AlephLookKey, 0);
             Assert.Equal(AlephLook.Classic, AlephLookShape.Of(options));
+            options.SetChoice(VisualFlags.AlephLookKey, index);
+            Assert.Equal(AlephLook.Well, AlephLookShape.Of(options));
         }
+        // An unknown name at the start is refused with a warning and leaves the stored choice.
+        var stored = JsonSerializer.Deserialize<VisualOptions>("""{"aleph.look":"classic"}""");
+        Assert.Equal(AlephLook.Classic, AlephLookShape.Of(VisualOptions.Resolve(stored, "aleph.look=d", out var warnings)));
+        Assert.Single(warnings);
         // The names and the enum are the same list in the same order.
         Assert.Equal(Enum.GetValues<AlephLook>().Length, VisualFlags.Find(VisualFlags.AlephLookKey)!.Choices!.Length);
     }
@@ -56,9 +63,47 @@ public sealed class AL1AlephLookTests
         string saved = JsonSerializer.Serialize(profile);
         Assert.Contains($"\"aleph.look\":\"{name.ToLowerInvariant()}\"", saved);
         Assert.Equal(look, AlephLookShape.Of(JsonSerializer.Deserialize<VisualOptions>(saved)));
-        // A word or a type the setting does not know leaves classic, and does not break the rest of the profile.
+        // A word or a type the setting does not know counts as never chosen, and does not break the rest of the profile.
         foreach (string bad in new[] { "\"d\"", "7", "true", "null" })
-            Assert.Equal(AlephLook.Classic, AlephLookShape.Of(JsonSerializer.Deserialize<VisualOptions>($$"""{"aleph.look":{{bad}}}""")));
+        {
+            var read = JsonSerializer.Deserialize<VisualOptions>($$"""{"aleph.look":{{bad}},"viewRange":12000}""")!;
+            Assert.Equal(AlephLook.Well, AlephLookShape.Of(read));
+            Assert.Equal(12000f, read.ViewRange);
+        }
+    }
+
+    [Fact]
+    public void A_profile_keeps_a_choice_and_never_writes_one_nobody_made()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "al2-" + Guid.NewGuid().ToString("N"), "player.json");
+        try
+        {
+            // An old profile: other visuals were saved before the looks existed.
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, """{"visuals":{"radialVisibility":true,"viewRange":12000,"aleph.glimpse":true}}""");
+            var profile = IntroPreferences.Load(path);
+            Assert.Equal(AlephLook.Well, AlephLookShape.Of(profile.Visuals));
+            // Changing something else must not turn the default into a choice.
+            profile.Visuals!.SetToggle(VisualFlags.AlephGlimpseKey, false);
+            profile.Save(path);
+            Assert.DoesNotContain(VisualFlags.AlephLookKey, File.ReadAllText(path));
+            Assert.Contains("\"viewRange\": 12000", File.ReadAllText(path));
+
+            // classic, chosen, survives loading, the launch override and later saves; so does the default's own name.
+            foreach (var look in new[] { AlephLook.Classic, AlephLook.Well })
+            {
+                profile = IntroPreferences.Load(path);
+                profile.Visuals!.SetChoice(VisualFlags.AlephLookKey, (int)look);
+                profile.Save(path);
+                profile = IntroPreferences.Load(path);
+                Assert.Equal(AlephLook.Spiral, AlephLookShape.Of(VisualOptions.Resolve(profile.Visuals, "aleph.look=b", out _)));
+                profile.Visuals!.SetToggle(VisualFlags.SubtleDustKey, false);
+                profile.Save(path);
+                Assert.Equal(look, AlephLookShape.Of(IntroPreferences.Load(path).Visuals));
+                Assert.Contains($"\"aleph.look\": \"{(look == AlephLook.Well ? "a" : "classic")}\"", File.ReadAllText(path));
+            }
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(path)!, true); }
     }
 
     [Theory]
@@ -72,6 +117,7 @@ public sealed class AL1AlephLookTests
         var menu = new OptionsMenuModel();
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
+        Assert.Contains(menu.Rows(state), r => r.Label.StartsWith("Aleph look: a - "));   // nothing chosen yet
         foreach (string name in new[] { "classic", "a", "b", "c" })
         {
             options.SetChoice(VisualFlags.AlephLookKey, Array.IndexOf(["classic", "a", "b", "c"], name));
@@ -207,15 +253,34 @@ public sealed class AL1AlephLookTests
     {
         foreach (var look in New)
         {
-            Assert.Equal(1f, AlephLookRenderer.Fade(look, 170f), 3);
-            Assert.InRange(AlephLookRenderer.Fade(look, 10f), 0.02f, 0.1f);
+            Assert.Equal(1f, AlephLookRenderer.Fade(look, 170f, 0f), 3);
+            Assert.InRange(AlephLookRenderer.Fade(look, 10f, 0f), 0.02f, 0.1f);
             for (float px = 5f; px < 400f; px *= 1.02f)
             {
-                Assert.InRange(AlephLookRenderer.Fade(look, px * 1.02f) - AlephLookRenderer.Fade(look, px), 0f, 0.03f);
+                Assert.InRange(AlephLookRenderer.Fade(look, px * 1.02f, 0f) - AlephLookRenderer.Fade(look, px, 0f), 0f, 0.03f);
                 Assert.InRange(AlephLookRenderer.Detail(px * 1.02f) - AlephLookRenderer.Detail(px), 0f, 0.05f);
             }
         }
         Assert.InRange(AlephLookRenderer.Detail(AlephLookRenderer.FarPixels), 0f, 0.06f);   // the cheaper shader starts there
+    }
+
+    [Fact]
+    public void Only_the_wells_light_is_turned_down_and_only_away_from_the_near_view()
+    {
+        static float Left(float pixels, float rims) => AlephLookRenderer.Light(AlephLook.Well, rims) * AlephLookRenderer.Fade(AlephLook.Well, pixels, rims);
+        for (float rims = 0.1f; rims <= 40f; rims += 0.1f)
+        {
+            foreach (var other in new[] { AlephLook.Spiral, AlephLook.Bent }) Assert.Equal(1f, AlephLookRenderer.Light(other, rims));
+            float left = Left(100f, rims);
+            if (rims <= 4f) Assert.Equal(1f, left, 4);          // up to 1,000 units as the owner saw it
+            if (rims >= 6f) Assert.InRange(left, 0f, AlephLookRenderer.WellAway + 0.001f);
+            if (rims <= 20f) Assert.True(left > 0.4f);          // still there at 5,000 units
+            // No visible step on the way in, no light added, and the same in every window.
+            Assert.InRange(left - Left(100f, rims + 0.1f), -0.0001f, 0.05f);
+            Assert.InRange(AlephLookRenderer.Light(AlephLook.Well, rims), 0f, 1f);
+            Assert.Equal(left, Left(20f, rims));
+        }
+        Assert.Equal(1f, Left(1000f, 0f));                      // the target pane has no distance
     }
 
     [Fact]
@@ -248,7 +313,8 @@ public sealed class AL1AlephLookTests
 
     /// <summary>The real WarpRenderer on a graphics device, shader and simple form: the outline contains the entrance and ends
     /// inside the drawn rim, the side view has a depth and a height, the bomb star grows and collapses, the type colours stay
-    /// (with artwork), far away it is dim, and a draw allocates nothing.</summary>
+    /// (with artwork), far away it is dim, the well is about as bright as classic at 1,500, 3,000 and 5,000 units (with artwork),
+    /// and a draw allocates nothing.</summary>
     [Trait("Requires", "Gpu")]
     [SkippableFact]
     public async Task Every_look_keeps_the_rules_when_drawn()

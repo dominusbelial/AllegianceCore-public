@@ -35,7 +35,7 @@ using var game = new Game1(new Game1.LaunchOptions
     DirectHost = "127.0.0.1", DirectPort = host.Port, PlayerName = "Aleph proof pilot",
     WindowWidth = 1280, WindowHeight = 800, EffectsRequested = EffectsQuality.Native,
     AutoProof = new AutoProofPlan { AutoSide = 0, AutoReady = true, AutoLaunchRequested = true, Camera = "chase" },
-    VisualsOverride = "aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off",
+    VisualsOverride = "aleph.look=classic,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off",
 });
 game.Content.RootDirectory = content;
 var proof = new Proof(game, host, output, style);

@@ -132,7 +132,7 @@ sealed class AtlasProof : Game
                 break;
             case "aleph":
             case "aleph_png":
-                using (var renderer = new WarpRenderer(GraphicsDevice, assets, hd))
+                using (var renderer = new WarpRenderer(GraphicsDevice, assets, hd) { Visuals = VisualOptions.Parse("aleph.look=classic", out _) })   // AL2 — the native funnel, by name
                     renderer.Draw(Matrix.Identity, view, proj, 0, 1, "aleph", 1);
                 break;
         }
