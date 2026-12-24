@@ -15,7 +15,7 @@ public sealed partial class Game1
     }
     private bool ChatInTeamLobby => _state == ClientState.ReadyCheck;
     private bool ChatDocked => _dockedActive;
-    private bool ChatTextBlocked => _mainMenuVisible || _menuConsumedFrame || WingMenu.OwnsKeys;
+    private bool ChatTextBlocked => _mainMenuVisible || _menuConsumedFrame || WingMenu.OwnsKeys || ReconnectBlocksInput;
     private bool ChatInputBlocked => _mainMenuVisible || _menuConsumedFrame || _keyBindVisible;
     private bool ChatHelpVisible => _helpVisible;
     private bool ChatBriefingVisible => IsBriefingVisible(out _);

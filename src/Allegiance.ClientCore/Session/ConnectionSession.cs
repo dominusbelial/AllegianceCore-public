@@ -506,14 +506,22 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     private void ResetConnectionState(bool preserveMission)
     {
         _ack = null;
-        _world.LogonShipId = null;
+        if (!_worldHeld || !preserveMission) _world.LogonShipId = null;
         _sentLogon = null;
         _termsAnswered = false;
         LossReason = null;
         _lastPositionRefusal = null;
         _lost = false;
-        if (preserveMission) _world.ResetPreservingMissionIdentity();
-        else _world.Reset();
+        if (!preserveMission)
+        {
+            _worldHeld = false;
+            _reconnectPending = false;
+            _ending = null;
+            _serverClockMs = null;
+        }
+        // MA-018 — a held world stays until the server accepts the new logon (LogonAck below).
+        if (preserveMission && !_worldHeld) _world.ResetPreservingMissionIdentity();
+        else if (!preserveMission) _world.Reset();
         _pingEchoes.Clear();
         _connectionGeneration = Interlocked.Increment(ref s_lastConnectionGeneration);
     }
@@ -1396,7 +1404,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         Send(FedPacket.Pack(new[] { msg.Encode() }));
     }
 
-    private void Send(byte[] packet)
+    private void Send(byte[] packet) => Send(packet, logon: false);
+
+    private void Send(byte[] packet, bool logon)
     {
         // P320 — once the session is lost there is no socket to send to (the
         // transport's Send throws "not connected" after its client sender is
@@ -1405,6 +1415,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         lock (_gate)
         {
             if (_disposed || _lost || (_owner is not null && !Owns(_owner)) || _transport?.IsConnected != true) return;
+            if (_worldHeld && !logon) return;   // MA-018 — nothing about the frozen game reaches the server
             _transport.Send(ConnectionId.Server, packet, guaranteed: true);
         }
     }
@@ -1481,10 +1492,13 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         {
             if (_disposed || _reconnecting) return;
             _resumeShipId = _world.MyShipId;
+            BeginReconnectRound();
+            int firstDelay = FirstDialDelayMs, retryDelay = firstDelay > 0 ? LongestRetryDelayMs : FirstRetryDelayMs;
             var work = StartOwned(async owner =>
             {
                 Console.WriteLine($"[reconnect] session lost — auto-reconnect armed, re-dialing "
                     + $"{_resumeHost}:{_resumePort} as '{_resumeName}' for up to {_reconnectWindowSeconds:0.##}s ({TokenTag(_resumeToken)})");
+                if (firstDelay > 0) await Task.Delay(firstDelay, owner.Token).ConfigureAwait(false);
                 while (true)
                 {
                     lock (_gate)
@@ -1499,6 +1513,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                         lock (_gate)
                         {
                             RequireOwner(owner);
+                            _unreachable = false;
                             var req = _resumeRequest ?? new LogonRequest
                             {
                                 CharacterName = _resumeName,
@@ -1520,11 +1535,16 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                         // MA-042: the player lacks something the server needs. Another dial cannot change that.
                         if (ack is { FValidated: false, Terms: not null })
                             throw new TermsRefusedException(ack.CharNameOrFailureReason ?? "");
+                        if (ack?.FValidated != true) NoteLogonRefusal(ack);
                         if (ack?.FValidated != true)
                             throw new IOException(ack?.CharNameOrFailureReason ?? "timed out waiting for LOGONACK");
+                        var ending = ReconnectForPlayer ? await ReadWelcomeAsync(owner, ack, _resumeShipId).ConfigureAwait(false)
+                            : ack.ShipID == _resumeShipId ? ReconnectEnding.SameShip : ReconnectEnding.ShipLost;
                         lock (_gate)
                         {
                             RequireOwner(owner);
+                            Volatile.Write(ref _lastRestoredTick, Environment.TickCount64);
+                            EndReconnect(ending);
                             if (_resumeShipId is { } held && ack.ShipID != held)
                                 Interlocked.Increment(ref _resumeShipMismatches);
                             Interlocked.Increment(ref _resumeSuccesses);
@@ -1537,16 +1557,24 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                     catch (OperationCanceledException) { throw; }
                     catch (TermsRefusedException e)
                     {
-                        lock (_gate) { RequireOwner(owner); LossReason = e.Message; }
+                        lock (_gate) { RequireOwner(owner); LossReason = e.Message; _ending = ReconnectEnding.Refused; _endingReason = e.Message; }
+                        await RetireTransportAsync(owner).ConfigureAwait(false);
+                        throw;
+                    }
+                    catch (ReconnectRefusedException e)
+                    {
+                        lock (_gate) { RequireOwner(owner); _ending = e.Ending; _endingReason = e.Reason; }
+                        Console.WriteLine($"[reconnect] the server refused the return: {e.Ending} ({e.Message})");
                         await RetireTransportAsync(owner).ConfigureAwait(false);
                         throw;
                     }
                     catch (Exception e)
                     {
-                        lock (_gate) RequireOwner(owner);
+                        lock (_gate) { RequireOwner(owner); if (Refuses(e)) _unreachable = true; }
                         Console.WriteLine($"[reconnect] attempt {ResumeAttempts} failed: {e.GetType().Name}: {e.Message}");
                         await RetireTransportAsync(owner).ConfigureAwait(false);
-                        await Task.Delay(250, owner.Token).ConfigureAwait(false);
+                        await Task.Delay(retryDelay, owner.Token).ConfigureAwait(false);
+                        retryDelay = Math.Min(retryDelay * 2, LongestRetryDelayMs);
                     }
                 }
             }, TimeSpan.FromSeconds(_reconnectWindowSeconds), CancellationToken.None, reconnect: true);
@@ -1579,6 +1607,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                 if (_disposed || !ReferenceEquals(_owner, owner) || owner.ExplicitlyCancelled) return;
                 _reconnecting = false;
                 _reconnectExhausted = true;
+                EndReconnect(_nameInUse ? ReconnectEnding.SeatTaken : _unreachable ? ReconnectEnding.ServerGone : ReconnectEnding.TooLate);
                 if (_lost) return;
                 _lost = true;
                 notification = SessionLost;
@@ -1681,6 +1710,12 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                             answer.CharNameOrFailureReason = Allegiance.Core.Content.ExpansionPack.Explain(answer.CharNameOrFailureReason, needs);
                         }
                     }
+                    if (_worldHeld && answer.FValidated)
+                    {
+                        // MA-018 — let back in: what follows rebuilds the world, so the frozen one goes now.
+                        _worldHeld = false;
+                        _world.ResetPreservingMissionIdentity();
+                    }
                     _ack = answer;
                     _world.LogonShipId = _ack.ShipID;
                     // Native keeps the accepted name as its own (clintlib/appmsg.cpp:39-40):
@@ -1713,6 +1748,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                     // sim-time stamp (timeServer, ms) + the local receive time for
                     // the own-ship server clock.
                     var ping = Ping.Decode(m);
+                    _serverClockMs = ping.TimeServer;
                     _pingEchoes.Add((ping.TimeServer, ReplayMilliseconds ?? Environment.TickCount64));
                     _world.Apply(ping);
                     if (_scriptedWarpHandshake.Clock(ping.TimeServer) is { } handshake)

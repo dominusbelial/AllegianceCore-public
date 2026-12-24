@@ -1438,16 +1438,7 @@ public sealed partial class Game1
         Console.WriteLine($"[monogame] connecting to {host}:{port} as '{_playerName}' ...");
         try
         {
-            // P813c (EXPERIMENTAL) — opt into the reconnect grace only when the
-            // operator asks for it. The window must match the SERVER's
-            // reconnect.graceSeconds (the server also needs reconnect.enabled=true);
-            // with the variable unset nothing changes (today's session-lost path).
-            if (ReconnectGraceSecondsFromEnvironment() is { } reconnectWindow)
-            {
-                _session.EnableAutoReconnect(reconnectWindow);
-                Console.WriteLine($"[monogame] P813c reconnect grace armed: window {reconnectWindow:0.##}s "
-                    + "(auto-reconnect + resume token; server needs reconnect.enabled=true)");
-            }
+            ArmReconnect(training);   // MA-018 — every join decides anew; the session may be a reused one
             var setup = CaptureTransportSetup(host, port, missionCookie, discovered);
             var logon = Request(_playerName);
             logon.DwCookie = missionCookie;

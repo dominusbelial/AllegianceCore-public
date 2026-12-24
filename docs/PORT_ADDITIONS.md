@@ -276,6 +276,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Discovery multicast group | infra | `server.discovery.multicastGroup` | source default omitted | `src/Allegiance.Server/ServerConfig.cs:1567` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Reconnect grace | infra | `server.reconnect.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1499` | `docs/reports/P813C_RECONNECT_GRACE.md` |
 | Reconnect grace length | infra | `server.reconnect.graceSeconds` | 5 | `src/Allegiance.Server/ServerConfig.cs:1504` | `docs/reports/P813C_RECONNECT_GRACE.md` |
+| Lost connection message, tries and endings (Classic, Modern, Jet, browser page) | presentation | desktop: `ALLEGIANCE_RECONNECT_GRACE_SECONDS`; browser: always (it already retried) | desktop: off unless the variable is set; browser: on | `src/Allegiance.ClientCore.Game/Game1.Reconnect.cs:32` | `RECONNECT_MA018.md` |
+| A kick never holds the seat | infra | `server.reconnect.enabled` | off with the grace | `src/Allegiance.Server/Server.Lifecycle.cs:2580` | `RECONNECT_MA018.md` |
 | Server self-update | infra | `server.updates.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1520` | `docs/reports/P810_AUTO_UPDATE.md` |
 | Update feed URL | infra | `server.updates.feedUrl` | empty | `src/Allegiance.Server/ServerConfig.cs:1523` | `docs/reports/P810_AUTO_UPDATE.md` |
 | Update public key | infra | `server.updates.publicKeyPem` | empty | `src/Allegiance.Server/ServerConfig.cs:1528` | `docs/reports/P810_AUTO_UPDATE.md` |

@@ -284,9 +284,9 @@ public sealed partial class Game1
             _proceduralSky?.Pump();   // SK1 — at most one slice of a finished sky per update
             UpdateHdUploads();   // after the sector warm-up: both share one frame budget
             if (_hudSkins is not null)
-                UpdateHudSkinInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);
-            if (HasShipLooks) UpdateShipLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);
-            UpdateAlephLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);   // AL1
+                UpdateHudSkinInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);
+            if (HasShipLooks) UpdateShipLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);
+            UpdateAlephLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // AL1
             CommitHudSkinChange();
             SyncMouseCapture();
         } // includes every menu/dock/observer early return
@@ -326,6 +326,7 @@ public sealed partial class Game1
             base.Update(gameTime);
             return;
         }
+        if (UpdateReconnect(gameTime.ElapsedGameTime.TotalSeconds)) { base.Update(gameTime); return; }   // MA-018
         // TR-2 — pump the active training mission every frame (native TrainingMission::Frame).
         UpdateTraining(gameTime.ElapsedGameTime.TotalSeconds);
         // P785 — real-window proof hook: ALLEGIANCE_TRAINING_OVERLAY=<id> forces the
@@ -423,7 +424,7 @@ public sealed partial class Game1
             _state = ClientState.SideSelect;
             Console.WriteLine("[monogame] team lobby: local ship is on no side (-2) — team screen (pick a side)");
         }
-        var ks = _benchmark is null ? ReadProofKeyboard() : new KeyboardState();
+        var ks = _benchmark is null ? WithoutReconnectKeys(ReadProofKeyboard()) : new KeyboardState();
         // CB2 — the open wing menu has the mouse and the keyboard to itself (engine/popup.cpp).
         StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
         StepWingMenuKeys(ref ks);

@@ -248,6 +248,7 @@ public sealed partial class ConnectionSession
             var transport = _transport;
             _transport = null;
             _reconnecting = false;
+            _reconnectPending = false;
             var work = RunBackground(async () =>
             {
                 if (previous is not null)
@@ -270,6 +271,7 @@ public sealed partial class ConnectionSession
     {
         var owner = _owner;
         _lost = true;
+        _reconnectPending = false;
         _ = NotifyMissionEndAsync(owner, ShutdownAsync());
     }
 

@@ -25,7 +25,7 @@ public sealed partial class ConnectionSession
     private void SendLogon(LogonRequest request)
     {
         lock (_gate) _sentLogon = request;
-        Send(FedPacket.Pack([request.Encode()]));
+        Send(FedPacket.Pack([request.Encode()]), logon: true);
     }
 
     /// <summary>The server refused and named what it needs: say once, on the same connection, what is installed. False
@@ -48,7 +48,7 @@ public sealed partial class ConnectionSession
             {
                 if (_disposed || _lost || !ReferenceEquals(_transport, transport) || !ReferenceEquals(_sentLogon, request)) return;
                 request.Terms = has;
-                try { Send(FedPacket.Pack([request.Encode()])); }
+                try { Send(FedPacket.Pack([request.Encode()]), logon: true); }
                 finally { request.Terms = null; }   // the next server is told only when it asks
             }
         });

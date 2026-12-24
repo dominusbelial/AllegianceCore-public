@@ -53,3 +53,6 @@ footer { height: 18px; padding: 2px 6px; font-size: 9px; }
 #guest-disclosure { border: 1px solid #385458; padding: 12px; margin: 10px 0; }
 #guest-disclosure input { max-width: 100%; }
 #online-panel .primary { background: #124e4c; border-color: #40d7cc; font-weight: bold; }
+/* MA-018 — over the frozen game and the toolbar. */
+#reconnect-panel { z-index:6; }
+.spoken { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

@@ -1,0 +1,2 @@
+area,native_item,native_cite,port_status,port_cite_or_reason,weight,classification,evidence
+client,Lost server connection ends the session with a message and no way back,clintlib/clintlib.cpp:2063-2068; FedSrv/FedSrv.CPP:4549-4566,n/a,Modern addition on the opt-in grace of Server.ReconnectGrace.cs: Game1.Reconnect.cs shows the wait and the ending; without an offered time the old screen is unchanged,1,era constraint: modern port addition,MA018ReconnectTests and MA018ReconnectScreenTests

@@ -29,6 +29,18 @@
     }
 </div>
 
+@if (_online && _reconnectNotice is { } reconnect)
+{
+    @* Outside the live region below: the seconds change, the spoken text does not. *@
+    <section id="reconnect-panel" class="panel">
+        <p class="spoken" role="alert">@reconnect.Announcement</p>
+        <div aria-hidden="true"><h2>@reconnect.Title</h2><p>@reconnect.Message</p></div>
+        @foreach (var action in reconnect.Actions)
+        {
+            <button id="reconnect-@action.ToString().ToLowerInvariant()" @onclick="() => ReconnectActionAsync(action)">@Allegiance.ClientCore.State.ReconnectNotice.Label(action)</button>
+        }
+    </section>
+}
 @if (_online)
 {
     <section id="online-panel" class="@(_onlineState == "Flight" ? "flight-toolbar" : "panel")" aria-live="polite" data-state="@_onlineState">

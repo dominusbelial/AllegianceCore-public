@@ -343,6 +343,13 @@ public sealed partial class Game1
             return;
         }
 
+        if (DrawReconnect())   // MA-018
+        {
+            FlushFrameCaptures();
+            base.Draw(gameTime);
+            return;
+        }
+
         _drawRadarContacts.Clear();
         _drawShipTags.Clear();
         _lockBracket = null;   // P230 — recomputed only when a lock target projects into view this frame
@@ -1904,6 +1911,7 @@ public sealed partial class Game1
 
         // A stereo frame has its HUD image bound here; its captures wait for the
         // window's own picture, the mirror of the left eye (EndDraw).
+        KeepReconnectPicture();   // MA-018
         DrawQuickPlayNotice();
         DrawInfectionNotice();   // P1170
         if (!_vrEyesDrawn) FlushFrameCaptures();

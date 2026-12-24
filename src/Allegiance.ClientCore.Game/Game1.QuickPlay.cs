@@ -217,7 +217,7 @@ public sealed partial class Game1
     private void DrawQuickPlayNotice()
     {
         _quickPlayNoticeBox = Rectangle.Empty;
-        if (_quickPlayNotice is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
+        if ((_quickPlayNotice ?? _reconnectToast) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
         var vp = GraphicsDevice.Viewport;
         var lines = WrapText(text, vp.Width - 72f);
         float y = 36f;

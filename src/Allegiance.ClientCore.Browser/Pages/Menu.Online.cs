@@ -285,6 +285,8 @@ public partial class Menu
             };
             _playerActivity = new(); _ownReady = false;
             session.EnableAutoReconnect();
+            session.ReconnectForPlayer = true;   // MA-018
+            ResetReconnect(session);
             session.World.MissionCoreResolver = name => string.Equals(Path.GetFileNameWithoutExtension(name), Path.GetFileNameWithoutExtension(server.CoreFile), StringComparison.OrdinalIgnoreCase) ? core : null;
             // The complete verified starter snapshot already exists. Fetch a fresh
             // ticket now; keep it only inside the owned LOGONREQ, never in storage/URLs.
@@ -505,8 +507,10 @@ public partial class Menu
         // P1070 — the hangar in the game window asked for the launch this page owns
         // (ready -> STAGE_STARTED -> DOCKED). One request per click.
         if (_game?.TakeHangarLaunchRequest() == true) _ = LaunchFromGameWindowAsync();
+        if (_session is null) ResetReconnect(null);
         if (_session is { } session)
         {
+            RefreshReconnect(session);
             string next = BrowserSeatNavigation.Next(_onlineState, _onlineBusy, session.Reconnecting,
                 session.World.MySideId, session.World.MyShipId is not null);
             if (next != _onlineState)
@@ -525,7 +529,7 @@ public partial class Menu
                 _onlineState = "Flight";
                 _ = JsRuntime.InvokeVoidAsync("gameFlight.activate");
             }
-            if (session.Lost) _onlineError = session.LossReason ?? "The server connection was lost. Return to the list to request a fresh join.";
+            if (session.Lost && _reconnectNotice is null) _onlineError = session.LossReason ?? "The server connection was lost. Return to the list to request a fresh join.";
             if (session.World.MyShipId is { } id && session.World.Ships.TryGetValue(id, out var ship))
                 _pose = $"Ship {id} · sector {ship.SectorId} · position {ship.Latest?.Position} · {session.DecodedBytes:N0} bytes received";
         }

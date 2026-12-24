@@ -365,7 +365,10 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
             bool panelFamily = family == ScreenActions.PanelSideSelect
                 || family == ScreenActions.PanelReadyCheck
                 || family == ScreenActions.PanelQuickChat
-                || family == ScreenActions.PanelKeyBind;
+                || family == ScreenActions.PanelKeyBind
+                || family == Screens.ReconnectScreenFrames.Family;
+            // MA-018 — this panel stands over a picture of the game, so it needs a plate of its own.
+            if (family == Screens.ReconnectScreenFrames.Family) painter.FillPlate(panel, 0.96f);
             int controlIndex = 0;
             var rows = frame.Rows;
             for (int i = 0; i < rows.Count; i++)

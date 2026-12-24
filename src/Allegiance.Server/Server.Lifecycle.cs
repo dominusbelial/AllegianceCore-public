@@ -2591,7 +2591,8 @@ public sealed partial class Server
         // removal below (the expiry behaviour) is deferred. A requested quit
         // (LOGOFF) never parks, and with the flag off this is a plain false, so
         // the path is the pre-P813c one byte-for-byte.
-        if (!requested && TryParkLiveShip(id, live, reason, parkedIdentity, computerPilot, botLogin))
+        // MA-018 — a kick (admin, moderator, owner, rank limits) names its own reason and is no lost connection.
+        if (!requested && reason == QuitSideReason.LinkDead && TryParkLiveShip(id, live, reason, parkedIdentity, computerPilot, botLogin))
         {
             _peerNames.Remove(id);   // the RESUME re-registers both; the parked
             _playerReady.Remove(id); // lobby state comes back with the join burst

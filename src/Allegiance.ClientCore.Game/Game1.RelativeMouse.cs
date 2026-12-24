@@ -17,7 +17,7 @@ public sealed partial class Game1
                 || _mainMenuVisible || _keyBindVisible || _graphicsSettingsVisible
                 || _helpVisible || _creditsVisible || _playerPingsVisible || _pilotProfile.Editing
                 || IsBriefingVisible(out _)
-                || _investActive || _teleportActive || _skirmish?.Paused == true,
+                || _investActive || _teleportActive || _skirmish?.Paused == true || ReconnectBlocksInput,
             _mouseFlightEnabled, _minimapExpanded, CommandCameraActive, SpectatorCameraActive, _freeCamActive,
             _menuConsumedFrame);
         if (_relativeMouse.SetOwner(owner))

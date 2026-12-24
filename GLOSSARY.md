@@ -2965,7 +2965,19 @@ list in **reverse**.
   `src/Allegiance.ClientCore/Session/ConnectionSession.cs`
   (`EnableAutoReconnect`), `tools/reconnect-fault/`,
   `docs/reports/P813C_RECONNECT_GRACE.md`. Client opt-in:
-  `$ALLEGIANCE_RECONNECT_GRACE_SECONDS`.
+  `$ALLEGIANCE_RECONNECT_GRACE_SECONDS`. Only a dead link is held; a kick
+  removes the ship at once (MA-018).
+- **Lost connection message (MA-018)** — while a player's client tries to come
+  back, the world stays as it was, nothing but the logon is sent, and a panel
+  shows the time left; one of the `ReconnectEnding` values then says how it
+  ended and what to do. Words: `src/Allegiance.ClientCore/State/ReconnectNotice.cs`;
+  tries and endings: `src/Allegiance.ClientCore/Session/ConnectionSession.Reconnect.cs`
+  (`ReconnectForPlayer`; bots leave it off); desktop panel for every HUD style:
+  `src/Allegiance.ClientCore.Game/Game1.Reconnect.cs` and
+  `src/Allegiance.ClientCore.Game/Rendering/Screens/ReconnectScreenFrames.cs`;
+  browser page: `src/Allegiance.ClientCore.Browser/Pages/Menu.Reconnect.cs`.
+  No server message says that a grace time is offered. Pictures:
+  `tools/ma018-reconnect-proof/`; report: `RECONNECT_MA018.md`.
 
 - **Client connection ownership (P974)** — explicit connect, initial join and
   reconnect share a cancellable owner in
