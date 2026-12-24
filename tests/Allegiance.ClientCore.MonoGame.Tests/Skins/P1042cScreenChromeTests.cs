@@ -20,6 +20,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests.Skins;
 /// The frames are built by hand here (the production builders' equality with the classic
 /// painters is the proof tool's decoded-pixel gate, §3 of the report).
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1042cScreenChromeTests
 {
     public static TheoryData<int, int> Resolutions => new()
@@ -171,9 +172,14 @@ public sealed class P1042cScreenChromeTests
             new HudSettings { Skin = HudSkinIds.Jet }, null);
         var frame = SideSelectFrame(1920, 1080);
         for (int i = 0; i < 16; i++) chrome.DrawPanel(frame);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 240; i++) chrome.DrawPanel(frame);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long used;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 240; i++) chrome.DrawPanel(frame);
+            used = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, used);
     }
 
     // ── item 0b: title vs tab row ────────────────────────────────────────────

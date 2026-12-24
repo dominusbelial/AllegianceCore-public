@@ -466,6 +466,11 @@ tests in 737.6 s, four failures, all listed before and 3/3 alone: `CrossSideComb
 `MissionRotationLiveTests.Finished_mission_rotates…`, `LiveShieldRegenBroadcastTests.Stationary_ship_streams…` and
 `LiveRelaunchTests.Depleted_lander…`. MA022 changes the hangar screen only.
 
+**2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
+against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
+`P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
+none of them is listed here as failing for this reason today, so they stay as they are until one does.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 

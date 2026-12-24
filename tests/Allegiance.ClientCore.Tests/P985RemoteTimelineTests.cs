@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.Flight;
 using Allegiance.ClientCore.State;
 using Allegiance.Core.Collision;
@@ -8,6 +9,7 @@ namespace Allegiance.ClientCore.Tests;
 
 /// <summary>P985 — sender-time ordering, bounded storage, hard cuts, clock
 /// mapping, allocation and the unchanged flag-off reckoner path.</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P985RemoteTimelineTests
 {
     private static readonly Orientation Identity = new();
@@ -86,9 +88,13 @@ public sealed class P985RemoteTimelineTests
         timeline.Feed(P(0), V(), Identity, 1, 1);
         timeline.Feed(P(10), V(), Identity, 1.1, 1.1);
         for (int i = 0; i < 100; i++) Assert.True(timeline.TryGetPose(1.15, out _, out _));
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10000; i++) Assert.True(timeline.TryGetPose(1.15, out _, out _));
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++) Assert.True(timeline.TryGetPose(1.15, out _, out _));
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, allocated);
     }
 

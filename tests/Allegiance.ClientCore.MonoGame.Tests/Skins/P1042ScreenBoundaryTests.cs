@@ -21,6 +21,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests.Skins;
 /// <item>a Jet screen frame draws with 0 bytes of allocation.</item>
 /// </list>
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1042ScreenBoundaryTests
 {
     public static TheoryData<int, int> Resolutions => new()
@@ -306,9 +307,13 @@ public sealed class P1042ScreenBoundaryTests
         var intro = Frame(1920, 1080, selected: 5);
         var hangar = Hangar(1920, 1080, developments: true, hover: HangarAction.Launch);
         for (int i = 0; i < 8; i++) { chrome.DrawIntro(intro); chrome.DrawHangar(hangar); }  // warm statics
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 240; i++) { chrome.DrawIntro(intro); chrome.DrawHangar(hangar); }
-        long used = GC.GetAllocatedBytesForCurrentThread() - before;
+        long used;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 240; i++) { chrome.DrawIntro(intro); chrome.DrawHangar(hangar); }
+            used = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, used);
     }
 

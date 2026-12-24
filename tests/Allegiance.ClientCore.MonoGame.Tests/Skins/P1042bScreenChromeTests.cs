@@ -17,6 +17,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests.Skins;
 /// measured geometric overlap that the content-suppression flag removes.</item>
 /// </list>
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1042bScreenChromeTests
 {
     public static TheoryData<int, int> Resolutions => new()
@@ -153,9 +154,14 @@ public sealed class P1042bScreenChromeTests
         var view = View(1920, 1080, selected: 2);
         var career = Career(1920, 1080);
         for (int i = 0; i < 16; i++) { chrome.DrawIntroView(view); chrome.DrawCareer(career); }  // warm statics
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 240; i++) { chrome.DrawIntroView(view); chrome.DrawCareer(career); }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long used;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 240; i++) { chrome.DrawIntroView(view); chrome.DrawCareer(career); }
+            used = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, used);
     }
 
     [Theory]
