@@ -22,7 +22,9 @@ namespace Allegiance.ClientCore.Tests;
 [Collection("LiveNetwork"), Trait("Tier", "Live")]
 public sealed class P1000CivStrategyLoopbackTests(ITestOutputHelper output)
 {
-    private const string BaseDigest = "06BAB376D13E480CFAECDC83A2D4CB38F28F400588FE705D186CED0C7FCD4611";
+    // Every change to combat, research or the wire changes this value. Renewed on 2026-12-24 (first pinned with P1000), after
+    // two machines gave the same one. A difference right after a change to the civ strategy itself is a real fault.
+    private const string BaseDigest = "EFDC6CC4588AED7A02E060FAD67EC9BAA2B31745D1481EDAA2F59FCC9A3AE313";
     private static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
     private sealed record ReplayResult(string Digest, int Frames, long Bytes, string Plans, string Log, int Hits);
 
@@ -45,8 +47,11 @@ public sealed class P1000CivStrategyLoopbackTests(ITestOutputHelper output)
                     MapGen = new() { Type = "SingleRing", Seed = 1000 },
                     ResearchPlans = new() { [0] = "generated", [1] = "generated" } }]
             };
-            // This reflection keeps the OFF replay source executable on the base revision.
-            var bots = typeof(ServerConfig).GetProperty("Bots")?.GetValue(config);
+            // TF6: a missing member must fail loudly, not skip quietly. ServerConfig.Bots
+            // exists on this revision; if it ever moves, this line tells you where.
+            var botsProp = typeof(ServerConfig).GetProperty("Bots")
+                ?? throw new MissingMemberException(typeof(ServerConfig).FullName, "Bots");
+            var bots = botsProp.GetValue(config);
             if (enabled) { Assert.NotNull(bots); bots.GetType().GetProperty("CivStrategy")!.SetValue(bots, true); }
             double now = 0; server.TestUpdateCadenceClock = () => now;
             server.Boot(config);
@@ -122,10 +127,14 @@ public sealed class P1000CivStrategyLoopbackTests(ITestOutputHelper output)
                     foreach (var (_, ship, _) in population)
                     { ship.SetFraction(1); ship.SetShieldFraction(1); ship.Ammo = ship.HullType.MaxAmmo; ship.Energy = ship.EffectiveMaxEnergy(); }
                     server.TestProjectRecordedTick(tick, true, surge: () => mission.Update(now));
-                    typeof(Srv).GetMethod("FlushCivStrategy", Private)?.Invoke(server, [mission, now, false]);
+                    var flush = typeof(Srv).GetMethod("FlushCivStrategy", Private)
+                        ?? throw new MissingMethodException(typeof(Srv).FullName, "FlushCivStrategy");
+                    flush.Invoke(server, [mission, now, false]);
                     server.FlushBroadcastSnapshots();
                 }
-                typeof(Srv).GetMethod("FlushCivStrategy", Private)?.Invoke(server, [mission, now, true]);
+                var flushFinal = typeof(Srv).GetMethod("FlushCivStrategy", Private)
+                    ?? throw new MissingMethodException(typeof(Srv).FullName, "FlushCivStrategy");
+                flushFinal.Invoke(server, [mission, now, true]);
             }
             finally { server.TestPublicationCapture = null; }
             Assert.True(a.Connected && b.Connected);

@@ -105,8 +105,11 @@ public sealed class P778ABomberPushLiveTests(ITestOutputHelper output)
         if (Field<short?>(bomberBot, "WeaponPartId") is { } gun)
         {
             object?[] args = [gun, 0f, 0f, 0f, false];
-            var reach = typeof(BotManager).GetMethod("TryWeaponBallistics", Fields);
-            if (reach is not null && (bool)reach.Invoke(null, args)!)
+            // TF6: a renamed or removed member must fail loudly here, not silently
+            // degrade the reach estimate to zero.
+            var reach = typeof(BotManager).GetMethod("TryWeaponBallistics", BindingFlags.Static | BindingFlags.NonPublic)
+                ?? throw new MissingMethodException(typeof(BotManager).FullName, "TryWeaponBallistics");
+            if ((bool)reach.Invoke(null, args)!)
                 return (float)args[2]!;
         }
         return 0;
