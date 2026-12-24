@@ -62,4 +62,12 @@ public interface IOrdnance
     /// <summary>The type's decoded blast radius (<c>m_projectileType->GetBlastRadius()</c>),
     /// paired with <see cref="BlastPower"/> into a <see cref="Explosion"/>'s <c>Radius</c>.</summary>
     float BlastRadius { get; }
+
+    /// <summary>Where this ordnance came into being.</summary>
+    Vector3 LaunchPosition { get; }
+
+    /// <summary>OS3 — the sector's <see cref="Sector.UpdateCount"/> when this ordnance was made, then of each step that
+    /// still found it inside the station it was launched in. A missed step means that it has been outside
+    /// (<c>Sector.InsideSinceLaunch</c>).</summary>
+    long InsideStationTick { get; set; }
 }

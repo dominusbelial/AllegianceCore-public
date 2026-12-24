@@ -2652,21 +2652,19 @@ public sealed partial class Sector : IClusterIgc
                 if (station.Dead) return;            // already destroyed this step
                 if (ReferenceEquals(ord.Launcher, station)) return; // symmetric self-guard (never fires: a station is never a launcher)
 
-                // Spawned-inside guard (P125): a round whose collision the swept
-                // detector reports at tCollision ≤ 0 began this step ALREADY inside
-                // the station's (large) collision sphere — it spawned embedded in a
-                // base, not flown into it. Such a round does not damage the station
-                // it emerged from; it passes through to its real target, mirroring
-                // the friendly-ship pass-through above. This is the degenerate case
-                // the pre-existing ship/missile combat tests hit: the map's starting
-                // Garrison occupies the sector origin with a ~423-unit collision
-                // radius, and synthetic fire spawning within it (a shooter at the
-                // garrison centre, a launcher-less missile created in the sector)
-                // would otherwise self-destruct against the base at t=0. Native never
-                // sees this — a ship inside a station is docked and does not fire.
+                // Spawned-inside guard (P125): a round launched inside the station's
+                // (large) collision sphere has not flown into it. It passes through to
+                // its real target, mirroring the friendly-ship pass-through above: a
+                // shooter at the garrison centre or a launcher-less missile created in
+                // the sector would otherwise destroy itself against the base at t=0.
+                // Port-only: native has no such exemption (missileigc.cpp:423-513,
+                // projectileIGC.cpp:161-230 take a contact at t=0 like any other).
+                // OS3: t=0 alone does not show that. A missile gains speed between the
+                // step that swept its path and the step that flies it, so it can also
+                // start a step just inside a station it flew into; that is a hit.
                 // It precedes the B-06 warp-bomb gate for the same reason: a round
                 // embedded in a base has not "hit" it, so it must not be consumed.
-                if (ev.TCollision <= 0f)
+                if (ev.TCollision <= 0f && InsideSinceLaunch(ord, station))
                     return;
 
                 // B-06 — a warp-bomb missile does no damage to any non-warp body
@@ -2853,6 +2851,19 @@ public sealed partial class Sector : IClusterIgc
             if (ord is Missile struckMissile && struckMissile.Launcher is Ship launcherShip)
                 launcherShip.Mission?.Site.MissileDestroyedEvent(struckMissile);
 
+    }
+
+    /// <summary>OS3 — true while <paramref name="ord"/> has not yet been outside <paramref name="station"/>'s sphere since
+    /// it was launched in it. Asked at every step that starts inside, so a round that got out and came back has missed at
+    /// least one.</summary>
+    private bool InsideSinceLaunch(IOrdnance ord, Station station)
+    {
+        if (UpdateCount - ord.InsideStationTick > 1) return false;
+        var away = ord.LaunchPosition - station.Center;
+        float reach = station.Radius + ord.Radius;
+        if ((double)(away * away) >= (double)(reach * reach)) return false;     // the sphere test of NarrowPhase
+        ord.InsideStationTick = UpdateCount;
+        return true;
     }
 
     /// <summary>

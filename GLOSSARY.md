@@ -2257,6 +2257,12 @@ list in **reverse**.
   (one noise for each bounce). The server leaves out a pose sent before the bounce: `Ship.PredatesBounce` in
   `src/Allegiance.Core/Sim/Ship.cs`. Measuring: `tools/os2-bounce-lab/`, real window `tools/os2-window-proof/`.
   Tests: `tests/Allegiance.Core.Tests/OS2OwnShipBounceTests.cs`. Report: `CLIENT_BOUNCE_OS2.md`.
+- **Rounds that start a step inside a station (OS3)** — the ordinary combat pass sweeps the next step at today's speed, so an
+  accelerating missile can start a step just inside a station it flew into; that is a hit. Only a round launched inside the
+  station and never outside it since passes (P125): `InsideSinceLaunch` in `src/Allegiance.Core/Model/Sector.cs`. Native
+  sweeps the stretch it then flies (`Igc/clusterIGC.cpp:239-346`). Measuring: `tools/os3-missile-lab/`, real window
+  `tools/os3-window-proof/`. Tests: `tests/Allegiance.Core.Tests/OS3MissileThroughStationTests.cs`. Report:
+  `MISSILE_THROUGH_STATION_OS3.md`.
 - **Treasure / loot** — dropped items and pod rescue.
   `src/Allegiance.Core/Sim/Treasure.cs`,
   `src/Allegiance.Core/TreasureMountPicker.cs`. *Native:* `treasureigc.cpp`.

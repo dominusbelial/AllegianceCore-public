@@ -48,6 +48,8 @@ public sealed class Missile : Model, IOrdnance, IMissileIgc
         Velocity = velocity;
         _orientation.Set(forward);                      // missileigc.cpp:79 Orientation o(dataMissile->forward)
         Launcher = launcher;
+        LaunchPosition = position;
+        InsideStationTick = _sector.UpdateCount;
         Target = target;
         LockFraction = lockFraction;
         IsDud = dud;
@@ -233,6 +235,12 @@ public sealed class Missile : Model, IOrdnance, IMissileIgc
     /// expiry path uses to raise the destruction event. Optional (a directly
     /// constructed missile has no launcher and raises nothing).</summary>
     public Model? Launcher { get; }
+
+    /// <inheritdoc/>
+    public Vector3 LaunchPosition { get; }
+
+    /// <inheritdoc/>
+    public long InsideStationTick { get; set; }
 
     /// <inheritdoc/>
     public override Vector3 CollisionVelocity => Velocity;

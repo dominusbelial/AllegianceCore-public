@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## OS3 — a missile no longer flies through a station (2026-12-24)
+
+**Cured: the station cases of `SideEliminationLiveTests`** ("lethal cross-side hit must destroy the station", "first station must be destroyed" and the like).
+The test's station is a plain ball, and a missile could start a step just inside it and fly on. 20 runs alone: 4 failed before, none since. A new failure
+there is a new fault. `Eliminating_side2_sends_side_only_gameover_to_it_alone` keeps its quarantine mark until a person takes it off.
+
+One Fast sweep, 21,037 cases, 23 min, factor 1.760, load 37 to 112 around it: 6 failed, 9 not executed, 72 over the 17.6 s limit (not rerun), none of them OS3's own.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `MissileTrackWarningLiveTests.EnemyMissileHomingOnLocalShip_ArmsWarning_ThenClearsOnDestruction_OverTheWire` | the warning did not arm, 27.5 s | pass 3/3; ledgered |
+| `P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification` | 8096 vs null | pass 3/3; ledgered |
+| `P909TrainingBindingsTests.Key_gate_commander_messages_quick_chat_ack_and_eliminated_target_use_real_client` Classic | 990 expected, -1 actual | pass 3/3; ledgered |
+| `P1100RenderSnapshotTests.Receive_transitions_between_pose_gather_and_Draw_discard_geometry_and_HUD_contacts` | `TaskCanceledException`, 41 s | pass 3/3; listed as slow before, the failure is new for this method |
+
 ## MA-018B — the server says how long it holds a ship (2026-12-24)
 
 One Fast sweep, 20,744 cases, 975 s, on a machine shared with another session: 10 failed, 9 not executed, 37 over the 12.85 s limit (not rerun, none of them MA-018B's own).
@@ -775,11 +791,11 @@ assigned, before the stage message had to be there. **Fixed:** it now waits for 
 Seven were the batch's own: `P1189ModeOffPinTests` (2), `P1168bReturnPinTests` (4) and `MA042RecordedTrafficTests`. RM1 puts the map's name in a fixed-width field of the match settings. With only that name switched off all seven old
 values match, so they were taken again; 3 of 3. `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` took a variable called `view` in the sky proof tool for a camera; renamed. Alone:
 `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` and `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` 3 of 3; `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner`
-failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in the test: an accelerating missile can pass through a station between two checks (`FLAKY_TESTS_TF12.md`).
+failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in the test: an accelerating missile can pass through a station between two checks (`FLAKY_TESTS_TF12.md`). **Cured by OS3**, see its section at the top.
 
 **Forty-sixth sweep (2026-12-24, `cda35ba52`, MA037, AL2, HM1):** 20,693 tests in 827 s, 3 failures; 19 over the 10 s limit on a busy machine, two of them `MA037ChallengeStartTests` (11 to 12 s); all 310 tool projects built.
 `PackagingManifestTests.Artwork_manifest_matches…` was the batch's own: MA037's `_introPointer.X` ends like the artwork file `pointer.x`, and the list tool matches word ends; field renamed. `CrossSideCombatVisibilityLiveTests.Fire_is_not_relayed_to_peers_in_other_sectors`:
-3 of 3 alone. `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` ("first station must be destroyed") failed once in 3 alone too; TF10 did not cover this case, cause open.
+3 of 3 alone. `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` ("first station must be destroyed") failed once in 3 alone too; TF10 did not cover this case. Cause found by TF12, **cured by OS3**.
 
 **Forty-fifth sweep (2026-12-24, `5b6c0520c`, MA044B, TF9, MA018, MP1, MA003, MA010):** 20,614 tests in 846 s, 2 failures, both listed before; 15 over the 10 s limit on a busy machine; all 307 tool
 projects built. `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine") passes 17 of 18 alone; the one failure alone says "the pursuer never took wake-mine damage (hull=1)", cause not

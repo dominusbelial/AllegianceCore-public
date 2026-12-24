@@ -46,6 +46,8 @@ public sealed class Projectile : Model, IOrdnance
         Velocity = velocity;
         Forward = forward.Normalize();
         Launcher = launcher;
+        LaunchPosition = position;
+        InsideStationTick = _sector.UpdateCount;
         // Expiry defaults to the decoded lifespan; a weapon may override it to
         // intercept a target (native CweaponIGC::FireWeapon rewrites
         // dataProjectile.lifespan with the target-intercept time for blast
@@ -124,6 +126,12 @@ public sealed class Projectile : Model, IOrdnance
     /// through its own body to the real target — the faithful self-exclusion,
     /// relocated from the launcher field to this tag.</summary>
     public Model? OriginProbe { get; set; }
+
+    /// <inheritdoc/>
+    public Vector3 LaunchPosition { get; }
+
+    /// <inheritdoc/>
+    public long InsideStationTick { get; set; }
 
     /// <inheritdoc/>
     public override Vector3 CollisionVelocity => Velocity;
