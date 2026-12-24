@@ -827,6 +827,7 @@ public sealed partial class Game1
             _flightRocks.Draw(mesh, surface, rotation * Matrix.CreateTranslation(V(rock.Position) - eye), view, projection,
                 mesh.ScaleForRadius(rock.Radius), _sceneLighting, rock.ModelName, texture);
         }
+        _flightWarps!.LookSeconds = _nowSeconds;   // AL1 — the browser has no AlephLook.fx: the looks are simple meshes here
         foreach (var warp in _sceneEffects.Warps)
         {
             var facing = _warpFacing; facing.Set(Vec(warp.Forward));

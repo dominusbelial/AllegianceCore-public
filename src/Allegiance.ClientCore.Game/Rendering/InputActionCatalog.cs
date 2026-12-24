@@ -628,8 +628,16 @@ public static class InputActionCatalog
     /// <summary>MA-020 — the ship look key. A port addition: native has one look and no such command.</summary>
     public const string SwitchShipLook = "SwitchShipLook";
 
+    /// <summary>AL1 — steps through the aleph looks (<c>visuals.aleph.look</c>) in flight. A port addition: native has one
+    /// aleph and no such command.</summary>
+    public const string CycleAlephLook = "CycleAlephLook";
+
     /// <summary>The action set with or without a remodel pack. Without one the look key does not exist, so it is not
     /// listed, cannot clash, and Alt+L still counts as L.</summary>
     internal static IReadOnlyList<InputActionDef> For(bool remodelPack) => remodelPack
-        ? [.. D, new(SwitchShipLook, "CAMERA / VIEW", "Switch all ships: classic / remodelled look", A(Keys.L), null)] : D;
+        ? [.. D, AlephLookAction, new(SwitchShipLook, "CAMERA / VIEW", "Switch all ships: classic / remodelled look", A(Keys.L), null)]
+        : [.. D, AlephLookAction];
+
+    private static InputActionDef AlephLookAction
+        => new(CycleAlephLook, "CAMERA / VIEW", "Next aleph look: classic / a / b / c", A(Keys.Y), null);
 }

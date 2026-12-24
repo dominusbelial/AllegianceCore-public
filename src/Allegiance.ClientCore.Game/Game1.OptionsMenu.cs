@@ -244,6 +244,7 @@ public sealed partial class Game1
     /// </summary>
     private void ToggleVisualFlag(string? key)
     {
+        if (key is not null && Rendering.VisualFlags.Find(key) is { Kind: Rendering.VisualFlagKind.Choice } choice) { StepVisualChoice(choice); return; }
         if (key is null || Rendering.VisualFlags.Find(key) is not { Kind: Rendering.VisualFlagKind.Toggle }) return;
         EnsureOptionsPrefs();
         bool on = !_visuals.IsOn(key);
@@ -252,6 +253,18 @@ public sealed partial class Game1
         (_optionsPrefs.Visuals ??= new Rendering.VisualOptions()).SetToggle(key, on);
         _optionsPrefs.Save(_playerPrefsPath);
         Console.WriteLine($"[intro] visuals: {key} -> {(on ? "on" : "off")} (saved)");
+    }
+
+    /// <summary>AL1 — move a named choice on to its next name, live and saved like the toggles. The Visuals page and the
+    /// flight key share it.</summary>
+    private void StepVisualChoice(Rendering.VisualFlag definition)
+    {
+        EnsureOptionsPrefs();
+        int next = (_visuals.Choice(definition.Key) + 1) % definition.Choices!.Length;
+        _visuals.SetChoice(definition.Key, next);
+        (_optionsPrefs.Visuals ??= new Rendering.VisualOptions()).SetChoice(definition.Key, next);
+        _optionsPrefs.Save(_playerPrefsPath);
+        Console.WriteLine($"[intro] visuals: {definition.Key} -> {definition.Choices[next]} (saved)");
     }
 
     /// <summary>P979 — step a Visuals-page numeric flag by the table's step,

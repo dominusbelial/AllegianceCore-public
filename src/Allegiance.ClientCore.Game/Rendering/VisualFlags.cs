@@ -16,6 +16,9 @@ public enum VisualFlagKind
 
     /// <summary>A numeric setting in world units (profile value a number).</summary>
     Range,
+
+    /// <summary>AL1 — one of a few named pictures (profile value the name). The options row steps through them.</summary>
+    Choice,
 }
 
 /// <summary>
@@ -44,6 +47,7 @@ public enum VisualFlagKind
 /// itself is always parsed/persisted; when its dependency resolves off (or the
 /// device refused it) the enhancement is a no-op at its use site and the
 /// options row says so. Table data, so no per-flag plumbing.</param>
+/// <param name="Choices">AL1 — the names of a <see cref="VisualFlagKind.Choice"/>; the first is the default.</param>
 /// <param name="NeedsRockPack">AS2 — the options row is hidden unless a remodel pack with rocks is installed.</param>
 public sealed record VisualFlag(
     string Key,
@@ -57,7 +61,8 @@ public sealed record VisualFlag(
     float Step = 0f,
     char Hotkey = '\0',
     string? RequiresKey = null,
-    bool NeedsRockPack = false);
+    bool NeedsRockPack = false,
+    string[]? Choices = null);
 
 /// <summary>
 /// P979 — the table of visual-enhancement flags. Keep it a TABLE: every future
@@ -143,6 +148,11 @@ public static class VisualFlags
     public const string AlephGlimpseKey = "aleph.glimpse";
     public const string AlephTransitSwellKey = "aleph.transitSwell";
     public const string AlephBombPulseKey = "aleph.bombPulse";
+
+    /// <summary>AL1 — the shape of the alephs: <see cref="AlephLook"/>. The first choice is the P562 funnel, unchanged; a, b
+    /// and c are studies for a new look. Looks only: place, size, direction and the area that takes a ship through do not
+    /// read it. The bomb countdown (<c>effect/alephgeo.cpp:157-186</c>) runs in all of them.</summary>
+    public const string AlephLookKey = "aleph.look";
 
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
@@ -303,6 +313,9 @@ public static class VisualFlags
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'W'),
         new VisualFlag(AlephBombPulseKey, "Aleph bomb pulse", "red funnel pulse alongside native bomb star swell",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
+        // AL1 — native has one aleph (effect/alephgeo.cpp); the classic choice is the port's P562 picture of it.
+        new VisualFlag(AlephLookKey, "Aleph look", "a deep well, b spiral, c bent space; Alt+Y in flight",
+            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"]),
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,
@@ -469,6 +482,23 @@ public sealed class VisualOptions
     public float Value(string key)
         => _numbers.TryGetValue(key, out float value) ? value : VisualFlags.Find(key)?.DefaultValue ?? 0f;
 
+    /// <summary>AL1 — which of a choice's names is live, as an index; an unset or unknown key reads the first.</summary>
+    public int Choice(string key) => _numbers.TryGetValue(key, out float value) ? (int)value : 0;
+
+    /// <summary>AL1 — pick a choice by index; an index outside the list picks the first (unknown keys ignored).</summary>
+    public void SetChoice(string key, int index)
+    {
+        if (VisualFlags.Find(key) is not { Kind: VisualFlagKind.Choice, Choices: { } names } definition) return;
+        _numbers[definition.Key] = index >= 0 && index < names.Length ? index : 0;
+    }
+
+    /// <summary>AL1 — the name of a live choice.</summary>
+    private static string ChoiceName(VisualFlag definition, VisualOptions? options)
+        => definition.Choices![options?.Choice(definition.Key) ?? 0];
+
+    private static int ChoiceIndex(VisualFlag definition, string? name)
+        => Array.FindIndex(definition.Choices!, n => string.Equals(n, name?.Trim(), StringComparison.OrdinalIgnoreCase));
+
     /// <summary>Set a toggle (unknown keys are ignored).</summary>
     public void SetToggle(string key, bool on)
     {
@@ -525,6 +555,12 @@ public sealed class VisualOptions
                 else
                     warnings.Add($"--visuals: '{key}={value}' is not on/off (ignored)");
             }
+            else if (definition.Kind == VisualFlagKind.Choice)
+            {
+                int index = ChoiceIndex(definition, value);
+                if (index >= 0) SetChoice(definition.Key, index);
+                else warnings.Add($"--visuals: '{key}={value}' is not one of {string.Join('/', definition.Choices!)} (ignored)");
+            }
             else
             {
                 if (!float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float number)
@@ -571,6 +607,7 @@ public sealed class VisualOptions
         foreach (var definition in VisualFlags.Definitions)
             parts.Add(definition.Kind == VisualFlagKind.Toggle
                 ? $"{definition.Key}={(IsOn(definition.Key) ? "on" : "off")}"
+                : definition.Kind == VisualFlagKind.Choice ? $"{definition.Key}={ChoiceName(definition, this)}"
                 : $"{definition.Key}={Format(Value(definition.Key))}");
         return string.Join(' ', parts);
     }
@@ -581,6 +618,7 @@ public sealed class VisualOptions
     {
         if (definition.Kind == VisualFlagKind.Toggle)
             return (options?.IsOn(definition.Key) ?? definition.DefaultOn) ? "on" : "off";
+        if (definition.Kind == VisualFlagKind.Choice) return ChoiceName(definition, options);
         return Format(options?.Value(definition.Key) ?? definition.DefaultValue) + " m";
     }
 
@@ -612,6 +650,11 @@ public sealed class VisualOptions
                     if (TryParseToggle(value.GetString() ?? "", out bool on)) SetToggle(definition.Key, on);
                     break;
             }
+            return;
+        }
+        if (definition.Kind == VisualFlagKind.Choice)
+        {
+            if (value.ValueKind == JsonValueKind.String) SetChoice(definition.Key, ChoiceIndex(definition, value.GetString()));
             return;
         }
         double number;
@@ -654,6 +697,8 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
         {
             if (definition.Kind == VisualFlagKind.Toggle)
                 writer.WriteBoolean(definition.Key, value.IsOn(definition.Key));
+            else if (definition.Kind == VisualFlagKind.Choice)
+                writer.WriteString(definition.Key, VisualOptions.DescribeValue(definition, value));
             else
                 writer.WriteNumber(definition.Key, value.Value(definition.Key));
         }

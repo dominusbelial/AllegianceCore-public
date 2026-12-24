@@ -75,6 +75,23 @@ public sealed class WarpRenderer : IDisposable
     public VisualOptions? Visuals { get; set; }
     public IReadOnlyDictionary<short, WarpBombVisual.Countdown>? BombCountdowns { get; set; }
 
+    // AL1 — the looks of visuals.aleph.look. Classic touches none of this.
+    /// <summary>Supplies AlephLook.fx when a look is first drawn; null or a null result means the simple meshes.</summary>
+    public Func<Effect?>? LookShader { get; set; }
+    /// <summary>The Low effects setting: draw the looks as simple meshes.</summary>
+    public bool SimpleLooks { get; set; }
+    /// <summary>This sector's sky for <see cref="AlephLook.Bent"/>; null while it is being prepared.</summary>
+    public TextureCube? LookSky { get; set; }
+    /// <summary>The clock of the looks, in seconds. The classic funnel keeps its own, which every draw advances.</summary>
+    public double LookSeconds { get; set; }
+    /// <summary>True when the last look was drawn as simple meshes (for tests and proofs).</summary>
+    public bool LookWasSimple { get; private set; }
+    private AlephLookRenderer? _look;
+    private AlephLookSimple? _simple;
+    private bool _lookTried;
+    private readonly Dictionary<string, (Texture2D Texture, AlephPalette Palette)> _palettes = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ParticleBillboard[] _starPair = new ParticleBillboard[2], _starOne = new ParticleBillboard[1];
+
     private readonly GraphicsDevice _gd;
     private readonly Assets.IAssetSource _assets;
     private readonly AssetContentRevision _contentRevision;
@@ -188,6 +205,13 @@ public sealed class WarpRenderer : IDisposable
         // animation clock a second time in the frame; the scene pass owns it.
         if (advanceClock) _time += (float)Math.Max(0.0, deltaSeconds);
 
+        var look = AlephLookShape.Of(Visuals);
+        if (look != AlephLook.Classic)
+        {
+            DrawLook(look, world, view, projection, worldRadius, textureName, warpId, funnelBoost, destabilize);
+            return;
+        }
+
         // --- Funnel: textured double-horn vortex ---------------------------------
         int tier = SelectLodTier(world, projection, worldRadius);
         var nativeTexture = FunnelTexture(textureName);
@@ -233,6 +257,71 @@ public sealed class WarpRenderer : IDisposable
         _gd.RasterizerState = RasterizerState.CullCounterClockwise;
     }
 
+    /// <summary>AL1 — one aleph in a new look, with native's star (and its bomb countdown) at the same place and size as in
+    /// the classic look.</summary>
+    private void DrawLook(AlephLook look, in Matrix world, in Matrix view, in Matrix projection, float worldRadius,
+        string textureName, short warpId, float gain, float destabilise)
+    {
+        LoadedLook();
+        var texture = FunnelTexture(textureName);
+        if (!_palettes.TryGetValue(textureName, out var known) || !ReferenceEquals(known.Texture, texture))
+            _palettes[textureName] = known = (texture, PaletteOf(texture));
+        // The preview pane has an orthographic camera and no eye to be inside.
+        bool perspective = projection.M44 == 0f;
+        LookWasSimple = SimpleLooks || _look is null;
+        // An orthographic picture has no distance to fade with.
+        float pixels = perspective ? PixelRadius(world, projection, worldRadius) : 1000f;
+        if (LookWasSimple)
+        {
+            float distance = world.Translation.Length();
+            var axis = new Vector3(world.M31, world.M32, world.M33) / (worldRadius * worldRadius);
+            float opacity = perspective
+                ? AlephLookRenderer.Opacity(new Vector3(MathF.Sqrt(MathF.Max(0f, distance * distance / (worldRadius * worldRadius)
+                    - MathF.Pow(Vector3.Dot(world.Translation, axis), 2))), 0f, -Vector3.Dot(world.Translation, axis))) : 1f;
+            (_simple ??= new AlephLookSimple(_gd)).Draw(look, world, view, projection, LookSeconds, known.Palette, gain, destabilise, opacity, AlephLookRenderer.Fade(look, pixels));
+        }
+        else
+            _look!.Draw(look, world, view, projection, worldRadius, LookSeconds, known.Palette, gain, destabilise,
+                null, pixels);
+
+        DrawStarCore(world, view, projection, worldRadius, warpId);
+        _gd.BlendState = BlendState.Opaque;
+        _gd.DepthStencilState = DepthStencilState.Default;
+        _gd.RasterizerState = RasterizerState.CullCounterClockwise;
+    }
+
+    /// <summary>AL1 — the background half of the bent look: the sector's sky, bent around this aleph. Drawn right after the sky.
+    /// Nothing to do for the other looks, for the cheap form, or before the sky is known.</summary>
+    public void DrawBentSky(in Matrix world, in Matrix view, in Matrix projection, float worldRadius)
+    {
+        if (LookSky is null || SimpleLooks || AlephLookShape.Of(Visuals) != AlephLook.Bent || LoadedLook() is not { } renderer) return;
+        renderer.Draw(AlephLook.Bent, world, view, projection, worldRadius, LookSeconds, AlephPalette.Default, 1f, 0f,
+            LookSky, PixelRadius(world, projection, worldRadius));
+        _gd.BlendState = BlendState.Opaque;
+        _gd.DepthStencilState = DepthStencilState.Default;
+        _gd.RasterizerState = RasterizerState.CullCounterClockwise;
+    }
+
+    private AlephLookRenderer? LoadedLook()
+    {
+        if (!_lookTried)
+        {
+            _lookTried = true;
+            if (LookShader?.Invoke() is { } effect) _look = new AlephLookRenderer(effect);
+        }
+        return _look;
+    }
+
+    private AlephPalette PaletteOf(Texture2D texture)
+    {
+        // Without artwork the funnel texture is a white dot, which says nothing about the colour.
+        if (ReferenceEquals(texture, _native.SoftFallback) || texture.Format != SurfaceFormat.Color) return AlephPalette.Default;
+        var pixels = new Color[texture.Width * texture.Height];
+        try { texture.GetData(pixels); }
+        catch (Exception ex) when (ex is InvalidOperationException or NotSupportedException or ArgumentException) { return AlephPalette.Default; }
+        return AlephPalette.FromPixels(pixels);
+    }
+
     private void DrawStarCore(Matrix world, Matrix view, Matrix projection, float worldRadius, short warpId)
     {
         var relPos = new Vector3(world.M41, world.M42, world.M43);   // camera-relative centre
@@ -248,19 +337,15 @@ public sealed class WarpRenderer : IDisposable
         if (_starTexture is null)
         {
             // Fallback: one symmetric soft star (no rotation needed).
-            _batcher.Draw(
-                new[] { new ParticleBillboard(relPos, starSize * 0.5f, Color.White, 0f) },
-                tex, view, projection);
+            _starOne[0] = new ParticleBillboard(relPos, starSize * 0.5f, Color.White, 0f);
+            _batcher.Draw(_starOne, tex, view, projection);
             return;
         }
 
         // Two counter-rotating decals (native alephgeo.cpp:190-208).
-        var items = new[]
-        {
-            new ParticleBillboard(relPos, starSize * 0.5f, Color.White, WarpVortex.StarRateA * _time),
-            new ParticleBillboard(relPos, starSize * 0.5f, Color.White, WarpVortex.StarRateB * _time),
-        };
-        _batcher.Draw(items, tex, view, projection);
+        _starPair[0] = new ParticleBillboard(relPos, starSize * 0.5f, Color.White, WarpVortex.StarRateA * _time);
+        _starPair[1] = new ParticleBillboard(relPos, starSize * 0.5f, Color.White, WarpVortex.StarRateB * _time);
+        _batcher.Draw(_starPair, tex, view, projection);
     }
 
     private void UpdateFunnelVertices(int tier, float time, float funnelBoost, float destabilize = 0f, bool reverseV = false)
@@ -346,16 +431,20 @@ public sealed class WarpRenderer : IDisposable
     /// </summary>
     private int SelectLodTier(Matrix world, Matrix projection, float worldRadius)
     {
-        var relPos = new Vector3(world.M41, world.M42, world.M43);
-        float dist = relPos.Length();
-        float tanHalfFov = 1f / MathF.Max(projection.M22, 1e-5f);
-        int vpHeight = Math.Max(_gd.Viewport.Height, 1);
-        float px = (worldRadius / MathF.Max(dist, 1e-5f)) * (vpHeight * 0.5f) / tanHalfFov;
-
+        float px = PixelRadius(world, projection, worldRadius);
         if (px > 64f) return 0;   // finest (8×32)
         if (px > 32f) return 1;   // 4×16
         if (px > 16f) return 2;   // 2×16
         return 3;                 // 2×8
+    }
+
+    private float PixelRadius(in Matrix world, in Matrix projection, float worldRadius)
+    {
+        var relPos = new Vector3(world.M41, world.M42, world.M43);
+        float dist = relPos.Length();
+        float tanHalfFov = 1f / MathF.Max(projection.M22, 1e-5f);
+        int vpHeight = Math.Max(_gd.Viewport.Height, 1);
+        return (worldRadius / MathF.Max(dist, 1e-5f)) * (vpHeight * 0.5f) / tanHalfFov;
     }
 
     /// <summary>
@@ -503,6 +592,8 @@ public sealed class WarpRenderer : IDisposable
         foreach (var i in _lodIndices) i?.Dispose();
         foreach (var t in _funnelTexture.Values) t?.Dispose();
         if (_ownsHd) _hd.Dispose();
+        _look?.Dispose();   // the shader itself belongs to the shader cache
+        _simple?.Dispose();
         _effect.Dispose();
         _cullNone.Dispose();
         _additive.Dispose();

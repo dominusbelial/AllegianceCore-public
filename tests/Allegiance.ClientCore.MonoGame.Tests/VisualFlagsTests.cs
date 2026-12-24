@@ -30,7 +30,8 @@ public sealed class VisualFlagsTests
             Assert.False(string.IsNullOrWhiteSpace(definition.Key));
             Assert.False(string.IsNullOrWhiteSpace(definition.Label));
             Assert.False(string.IsNullOrWhiteSpace(definition.Description));
-            if (definition.Kind != VisualFlagKind.Toggle) Assert.True(definition.MaxValue > definition.MinValue);
+            if (definition.Kind == VisualFlagKind.Range) Assert.True(definition.MaxValue > definition.MinValue);
+            if (definition.Kind == VisualFlagKind.Choice) Assert.True(definition.Choices!.Distinct().Count() > 1);
         }
         // P1107 — `compactHud` is the newest row (default ON since 2026-11-28, Modern only).
         // P1154 — `trail.perEngine` is default OFF: native draws one ribbon.
@@ -41,7 +42,8 @@ public sealed class VisualFlagsTests
         // MA027 — `cockpit-interior` is default OFF: native draws nothing in the internal view.
         // MA028 — `cockpit-displays` is default OFF: it needs that cabin.
         // AS2 — `asteroids.remodel` is default OFF: native draws its own rocks.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off compactHud=on", options.Describe());
+        // AL1 — `aleph.look` is `classic` by default: the P562 picture of native's one aleph.
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off constructionHandoff=off hangar.loadoutV2=on hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=classic trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off compactHud=on", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be

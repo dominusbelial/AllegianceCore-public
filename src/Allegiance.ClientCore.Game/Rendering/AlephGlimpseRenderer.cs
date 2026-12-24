@@ -158,6 +158,8 @@ public sealed class AlephGlimpseRenderer : IDisposable
     // each destination sky target once, so the report can show exactly which
     // sector's sky the glimpse prepared.
     private readonly string _dumpDir = Environment.GetEnvironmentVariable("ALLEGIANCE_GLIMPSE_DUMP") ?? "";
+    private const int DiscSections = 40;
+    private readonly VertexPositionColorTexture[] _disc = new VertexPositionColorTexture[DiscSections * 12];
     private BasicEffect? _quadEffect;
     private BasicEffect? _flareEffect;
     private long _frame;
@@ -379,7 +381,15 @@ public sealed class AlephGlimpseRenderer : IDisposable
                 if (s <= 0.001f && RestingCentreOpacity * fade <= 0.001f) continue;
 
                 float opacity = Mix(RestingCentreOpacity * fade, PulseCentreOpacity, s);
-                float radiusFactor = Mix(RestingDiscRadiusFactor, PulseDiscRadiusFactor, s);
+                var look = AlephLookShape.Of(Visuals);
+                float radiusFactor = Mix(AlephLookShape.GlimpseRadiusFactor(look), PulseDiscRadiusFactor, s);
+                // AL1 — the disc fills the throat. Seen from the side there is no throat to look into.
+                if (look != AlephLook.Classic)
+                {
+                    var facing = new Vector3(t.Warp.Forward[0], t.Warp.Forward[1], t.Warp.Forward[2]);
+                    float turned = facing.LengthSquared() > 1e-6f ? -Vector3.Dot(Vector3.Normalize(facing), dir) : 1f;
+                    opacity *= Mix(MathHelper.SmoothStep(0f, 1f, Math.Clamp((turned - 0.25f) / 0.45f, 0f, 1f)), 1f, s);
+                }
 
                 // P862b — a disc the CAMERA is inside (or nearly inside) is not a
                 // glimpse, it is a full-screen sky wash: the ship comes out of a
@@ -422,8 +432,10 @@ public sealed class AlephGlimpseRenderer : IDisposable
 
         try
         {
-            _gd.DepthStencilState = DepthStencilState.None;
-            _gd.RasterizerState = RasterizerState.CullCounterClockwise;
+            // AL1 — with a new look this runs inside the scene, so ships in front of the throat cover the disc.
+            bool inScene = AlephLookShape.Of(Visuals) != AlephLook.Classic;
+            _gd.DepthStencilState = inScene ? DepthStencilState.DepthRead : DepthStencilState.None;
+            _gd.RasterizerState = inScene ? RasterizerState.CullNone : RasterizerState.CullCounterClockwise;
             _gd.SamplerStates[0] = SamplerState.LinearClamp;
             _gd.BlendState = BlendState.AlphaBlend;
 
@@ -438,10 +450,14 @@ public sealed class AlephGlimpseRenderer : IDisposable
                 var center = v.Direction * v.Dist;        // camera-relative (eye at origin)
 
                 // Per-vertex alpha: radial edge-fade × the (approach/pulse) opacity.
-                FillQuad(center, right, upv, half, v.Opacity);
-                // SK1 — a round picture is added at its strength; the blend ignores the alpha above.
+                if (inScene) FillDisc(center, right, upv, half, v.Opacity);
+                else FillQuad(center, right, upv, half, v.Opacity);
+                // SK1 — a round picture is added at its strength: without alpha it covers nothing.
                 if (sky?.FillsGlimpse == true)
-                    for (int k = 0; k < _quad.Length; k++) _quad[k].Color = new Color(v.Opacity, v.Opacity, v.Opacity, 0f);
+                {
+                    if (inScene) for (int k = 0; k < _disc.Length; k++) _disc[k].Color.A = 0;
+                    else for (int k = 0; k < _quad.Length; k++) _quad[k].Color = new Color(v.Opacity, v.Opacity, v.Opacity, 0f);
+                }
                 var effect = QuadEffect(v.Target, view, projection);
 #if BROWSER
                 for (int passIndex = 0; passIndex < effect.CurrentTechnique.Passes.Count; passIndex++)
@@ -452,7 +468,8 @@ public sealed class AlephGlimpseRenderer : IDisposable
                 {
 #endif
                     pass.Apply();
-                    _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _quad, 0, _quad.Length, QuadIndices, 0, 2);
+                    if (inScene) _gd.DrawUserPrimitives(PrimitiveType.TriangleList, _disc, 0, _disc.Length / 3);
+                    else _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _quad, 0, _quad.Length, QuadIndices, 0, 2);
                 }
 
                 // P585 — lens-flare burst at the funnel centre while the pulse is
@@ -625,6 +642,36 @@ public sealed class AlephGlimpseRenderer : IDisposable
         effect.Projection = projection;
         effect.World = Matrix.Identity;
         return effect;
+    }
+
+    /// <summary>AL1 — a round, soft-edged disc for the new looks. The classic quad below has its four corners as its only
+    /// vertices, and <see cref="EdgeFade"/> is 0 at each of them.</summary>
+    private void FillDisc(Vector3 center, Vector3 right, Vector3 up, float half, float opacity)
+    {
+        const int sections = DiscSections;
+        int at = 0;
+        for (int band = 0; band < 2; band++)
+        {
+            // Even up to 70 % of the radius, then a soft edge.
+            float r0 = band == 0 ? 0f : 0.7f, r1 = band == 0 ? 0.7f : 1f;
+            var inner = Premultiplied(opacity);
+            var outer = Premultiplied(band == 0 ? opacity : 0f);
+            for (int j = 0; j < sections; j++)
+            {
+                var a = Corner(j, r0, inner); var b = Corner(j, r1, outer);
+                var c = Corner(j + 1, r1, outer); var d = Corner(j + 1, r0, inner);
+                _disc[at++] = a; _disc[at++] = b; _disc[at++] = c;
+                _disc[at++] = a; _disc[at++] = c; _disc[at++] = d;
+            }
+        }
+
+        VertexPositionColorTexture Corner(int j, float r, Color colour)
+        {
+            float x = MathF.Cos(MathF.Tau * j / sections) * r, y = MathF.Sin(MathF.Tau * j / sections) * r;
+            return new(center + right * (half * x) + up * (half * y), colour, new Vector2(0.5f + 0.5f * x, 0.5f - 0.5f * y));
+        }
+
+        static Color Premultiplied(float a) => new(a, a, a, a);
     }
 
     /// <summary>Fill <see cref="_quad"/> with the disc corners (centre ± right/up

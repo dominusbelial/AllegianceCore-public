@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## AL1 — aleph looks (2026-12-24)
+
+One Fast sweep, 20,164 cases, 1574.9 s, on a machine shared with other sessions (load 40 to 110 on 16 cores): 9 failed, 9 not executed, 50 over the 19.845 s limit,
+one of them AL1's own (`AL1AlephLookTests.Every_look_keeps_the_rules_when_drawn`, 25 s; 7 to 11 s alone).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | empty collection | pass 3/3; ledgered |
+| `LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire` | kill credit not decoded, 32 s | pass 3/3; ledgered |
+| `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` | new aleph renderer | AL1's own; fixed, pass 3/3 |
+| `P1124HudInfoTests.Warm_C1_builders_map_and_measured_geometry_allocate_zero_bytes` | failed, though every printed count is 0 | pass 3/3; **new** |
+| `ShipAsteroidCollisionTests.Loopback_collision_event_reaches_the_wire_as_collision_event_216` | connect `TimeoutException`, 11 s | pass 3/3; **new** |
+| `P899PublisherTests.Encode_send_and_after_publish_failures_do_not_skip_packet_cleanup` indexed | "publication must keep draining", 12 s | pass 3/3; **new** |
+| `MA043HitLocationTests.Tick_hashes_and_published_packets_are_identical_with_the_log_on` | tick hash differs, packet hash equal | pass 3/3; **new**; may be a real race, cause not looked for |
+
 ## P1189 — the Cure Lance (2026-12-23)
 
 One Fast sweep, 19,875 cases, 987.6 s, on a machine shared with other sessions: 6 failed, 9 not executed, 27 over the 10 s limit (all 27 pass 3/3 alone).

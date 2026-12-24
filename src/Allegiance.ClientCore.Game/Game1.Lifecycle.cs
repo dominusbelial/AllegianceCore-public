@@ -591,7 +591,10 @@ public sealed partial class Game1
         // P805b — created before the target preview so the pane can draw the SAME
         // funnel art an aleph target shows in the world.
         _warpRenderer = new WarpRenderer(GraphicsDevice, _assets, _hdMaterials)
-        { Visuals = _visuals, BombCountdowns = _warpBombCountdowns };
+        {
+            Visuals = _visuals, BombCountdowns = _warpBombCountdowns,
+            LookShader = () => _shaders?.Load(AlephLookRenderer.ShaderPath),   // AL1
+        };
 
         _targetModelPreviewRenderer = new Rendering.TargetModelPreviewRenderer(
             GraphicsDevice, _nativeShipRenderer, _nativeStationRenderer, _nativeAsteroidRenderer,

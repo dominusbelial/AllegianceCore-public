@@ -502,6 +502,9 @@ public sealed partial class Game1
                 RenderTarget2D? colourTarget = sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : null);
                 if (!VrRepeatPass) _hudTargetModelPreview = RenderTargetModelPreview(cameraEye, view, colourTarget)
                     ? _targetModelPreviewRenderer.Target : null;
+                // AL1 — both may leave another render target bound.
+                if (!VrRepeatPass && (UpdateAlephSky() | DrawAlephGlimpsesInScene(view, proj, cameraEye, prepareOnly: true)))
+                    GraphicsDevice.SetRenderTarget(colourTarget);
                 GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Black, 1f, 0);
                 GraphicsDevice.BlendState = BlendState.Opaque;
                 GraphicsDevice.DepthStencilState = DepthStencilState.Default;
@@ -559,6 +562,7 @@ public sealed partial class Game1
                 _sceneAntialiasing.LogBoundSamples();
 
                 DrawSkyP576(view, proj, cameraEye);
+                DrawBentSkies(cameraEye, view, proj);   // AL1
 
                 // P449a — ambient space dust (native DebrisGeo). Step the field
                 // with the ACTIVE camera's eye + orientation basis + focal length
@@ -802,25 +806,9 @@ public sealed partial class Game1
                 }
                 double dt = VrRepeatPass ? 0 : gameTime.ElapsedGameTime.TotalSeconds;
                 _flightEffects.Advance((float)dt);
-                foreach (var (wId, wPos, wOri, wRadius, wTex) in _drawWarps)
-                {
-                    var wXnaPos = PoseConverter.ToXna(wPos);
-                    if (OutsideRadialView(wXnaPos, cameraEye, wRadius)) continue;   // P979 — alephs
-                    var wRot = PoseConverter.ToXnaRotation(wOri);
-                    // P562 — the whole-mesh rigid spin is gone; the vortex now
-                    // flows from the native animated UVs inside WarpRenderer.
-                    var wWorld = wRot * Matrix.CreateScale(wRadius * Rendering.WarpRenderer.VisualScaleMultiplier)
-                                 * Matrix.CreateTranslation(wXnaPos - cameraEye);
-                    // P585 — an active transit pulse on this warp brightens its
-                    // funnel (1.0 idle, no change when the glimpse/opt-in is off).
-                    float funnelBoost = 1f + (Rendering.WarpRenderer.PeakFunnelBoost - 1f)
-                                        * (_alephGlimpse ? _warpPulses.Strength(wId, _gameSeconds) : 0f);
-                    // Native bomb star swell is unconditional; red funnel is optional.
-                    bool bombed = _warpBombCountdowns.TryGetValue(wId, out var countdown);
-                    float destabilize = bombed ? WarpBombVisual.OptionalPulse(_visuals, countdown, _gameSeconds) : 0f;
-                    _warpRenderer.Draw(wWorld, view, proj, dt,
-                        wRadius * Rendering.WarpRenderer.VisualScaleMultiplier, wTex, wId, funnelBoost, destabilize);
-                }
+                // AL1 — the new looks hide what is behind them, so they follow the last solid hull (below).
+                bool alephsLast = PrepareAlephLook();
+                if (!alephsLast) DrawAlephs(cameraEye, view, proj, dt);
 
                 // P289 — stations. Same sector-filter discipline as the P218
                 // asteroids / P227 warps above: ClientWorld.Stations is keyed
@@ -877,6 +865,11 @@ public sealed partial class Game1
                 }
 
                 DrawSceneBuildings(cameraEye, view, proj);
+                if (alephsLast)   // AL1
+                {
+                    DrawAlephs(cameraEye, view, proj, dt);
+                    if (!VrEyePass) DrawAlephGlimpsesInScene(view, proj, cameraEye, prepareOnly: false);
+                }
 
                 // P231 + P465b — projectiles. Unlike asteroids/warps a projectile
                 // carries no ClusterId/sector on the wire, so the "sector filter"
@@ -1569,7 +1562,7 @@ public sealed partial class Game1
                 // centre rather than being hidden behind the funnel geometry.
                 // Drawn here, inside the camera block, so view/proj/cameraEye are
                 // live; default OFF (--aleph-glimpse on).
-                if (_alephGlimpse && !_vrEyesDrawn && _frame.Sky is { } gdc)
+                if (_alephGlimpse && AlephLookShape.Of(_visuals) == AlephLook.Classic && !_vrEyesDrawn && _frame.Sky is { } gdc)
                 {
                     DrawAlephGlimpses(view, proj, cameraEye, gdc);
                 }

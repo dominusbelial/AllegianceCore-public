@@ -11,6 +11,7 @@ never needs a shader compiler.
 | `SoftParticle.fx` | Depth-fade for the ENHANCED smoke (P546): fade each puff where it meets the scene's linear depth. |
 | `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
 | `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
+| `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |
 
 Sources: `src/Allegiance.ClientCore.Game/Shaders/*.fx` (documentation / the
@@ -55,6 +56,8 @@ techniques yet, so the browser draws no damage wear.
 
 `TonemapGrain.ogl.mgfxo` (SK1) is `Tonemap.ogl.mgfxo` with the grain added to its GLSL by
 `tools/sk1-grain-shader/derive.py` (`--check` confirms the file).
+`AlephLook.ogl.mgfxo` (AL1) was not compiled from its `.fx`. `tools/al1-aleph-shader/derive.py` translates the source to GLSL
+and writes the container; `--check` confirms the file. There is no browser form: the browser draws the simple meshes.
 
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.

@@ -3739,6 +3739,14 @@ list in **reverse**.
   - Grain at the output, the only place that adds any: `src/Allegiance.ClientCore.Game/Shaders/TonemapGrain.fx`.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/ProceduralSkyTests.cs`. Measuring and captures (`measure`, `four`,
     `views`, `turn`, `battle`, `check`, `cost`): `tools/sk1-sky-proof/Program.cs`. Report: `PROCEDURAL_SKY_SK1.md`.
+- **Aleph looks (AL1)** — `visuals.aleph.look`: `classic` (default, today's pictures), `a` deep well, `b` spiral,
+  `c` bent space; Alt+Y switches in flight. Shapes, palette and flow: `src/Allegiance.ClientCore.Game/Rendering/AlephLook.cs`;
+  shader form: `src/Allegiance.ClientCore.Game/Rendering/AlephLookRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/AlephLook.fx`;
+  *simple form* (Low effects, browser, no shader): `src/Allegiance.ClientCore.Game/Rendering/AlephLookSimple.cs`; the *sky cube* that look C
+  bends: `src/Allegiance.ClientCore.Game/Rendering/AlephSkyCube.cs`; draw order: `src/Allegiance.ClientCore.Game/Game1.AlephLook.cs`.
+  The *entrance* is the disc that takes a ship through: 0.4 of the drawn rim, where every look's wall crosses the aleph's plane
+  (native `Igc/modelIGC.cpp:127-130`). Star and bomb countdown are the classic ones (`effect/alephgeo.cpp:157-208`).
+  Proof: `tools/al1-aleph-proof/Program.cs`. Report `ALEPH_LOOK_AL1.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse

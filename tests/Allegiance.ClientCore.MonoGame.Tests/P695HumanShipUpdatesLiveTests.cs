@@ -27,7 +27,11 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
     private static void Set(object target, string name, object value)
         => target.GetType().GetField(name, Private)!.SetValue(target, value);
     private static object? Call(object target, string name, params object[] args)
-        => target.GetType().GetMethod(name, Private)!.Invoke(target, args);
+    {
+        // Parameters added later with a default value take that default, as in a normal call.
+        var method = target.GetType().GetMethod(name, Private)!;
+        return method.Invoke(target, [.. args, .. method.GetParameters().Skip(args.Length).Select(p => p.DefaultValue)]);
+    }
     private static object Counters(Srv server)
         => ((IDictionary)typeof(Srv).GetField("_peerShipUpdate", Private)!.GetValue(server)!).Values.Cast<object>().Single();
     private static long Count(object counters, string name)

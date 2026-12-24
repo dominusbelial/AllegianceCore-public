@@ -2194,6 +2194,7 @@ public sealed partial class Game1 : Game
         _preloader?.Dispose();           // P871 — release the preloaded core-type surfaces
         _inventoryTextures?.Dispose();   // HUD-7 — release the inventory-pane art
         _warpRenderer?.Dispose();
+        _alephSky?.Dispose();   // AL1
         _projectileRenderer?.Dispose();
         _projectileSpriteRenderer?.Dispose();
         _projectileModelRenderer?.Dispose();

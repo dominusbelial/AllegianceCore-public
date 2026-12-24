@@ -286,6 +286,7 @@ public sealed partial class Game1
             if (_hudSkins is not null)
                 UpdateHudSkinInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);
             if (HasShipLooks) UpdateShipLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);
+            UpdateAlephLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive);   // AL1
             CommitHudSkinChange();
             SyncMouseCapture();
         } // includes every menu/dock/observer early return
