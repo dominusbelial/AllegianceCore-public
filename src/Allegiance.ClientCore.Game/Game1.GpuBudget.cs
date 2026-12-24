@@ -305,8 +305,8 @@ public sealed partial class Game1
             SyncHdrState();
         }
         // P984 — the FSR targets follow the scene target's format (RGBA16F on the
-        // HDR path), so the upscale cannot clip the float scene.
-        if (enabled) _fsr!.SetSize(width, height, scale, HdrScene);
+        // HDR path and with the procedural sky), so the upscale cannot clip the float scene.
+        if (enabled) _fsr!.SetSize(width, height, scale, FloatScene);
         _scaledThisFrame = enabled;
         return enabled;
     }

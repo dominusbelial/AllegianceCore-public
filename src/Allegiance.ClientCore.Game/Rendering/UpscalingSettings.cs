@@ -10,6 +10,8 @@ public enum FsrPreset { UltraQuality, Quality, Balanced, Performance }
 public sealed class UpscalingSettings
 {
     public Antialiasing Antialiasing { get; set; }
+    /// <summary>SK1 — the sky: black, native, hd or procedural. <c>--sky</c> wins for one start.</summary>
+    public string Sky { get; set; } = "black";
     public UpscalingMode Upscaling { get; set; }
     public FsrPreset Preset { get; set; } = FsrPreset.Quality;
     /// <summary>0 = no sharpening, 1 = strongest RCAS lobe.</summary>
@@ -41,6 +43,7 @@ public sealed class UpscalingSettings
     public void Normalize()
     {
         Antialiasing = AntialiasingOptions.Normalize(Antialiasing);
+        Sky = Game1.LaunchOptions.EffectiveSkyTier(Sky);
         if (!Enum.IsDefined(Effects)) Effects = Allegiance.ClientCore.State.EffectsDetail.Medium;
         if (!Enum.IsDefined(Upscaling)) Upscaling = UpscalingMode.Off;
         if (!Enum.IsDefined(Preset)) Preset = FsrPreset.Quality;

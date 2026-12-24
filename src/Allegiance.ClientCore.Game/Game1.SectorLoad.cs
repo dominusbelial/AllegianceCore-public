@@ -162,7 +162,8 @@ public sealed partial class Game1
         if (_nativeAsteroidRenderer is null || _nativeStationRenderer is null || _nativeShipRenderer is null)
             return default;
         // The planet poster is owned by the ACTIVE sky tier (see DrawSkyP576).
-        int planets = string.Equals(_skyTier, "hd", StringComparison.OrdinalIgnoreCase) ? _hdSky.LoadedPlanetTextures
+        // The procedural sky has no planet and loads no art.
+        int planets = ProceduralSkyOn ? 0 : string.Equals(_skyTier, "hd", StringComparison.OrdinalIgnoreCase) ? _hdSky.LoadedPlanetTextures
             : string.Equals(_skyTier, "black", StringComparison.OrdinalIgnoreCase) ? _blackSky.LoadedPlanetTextures
             : _nativeSky.LoadedPlanetTextures;
         return new LoadCounters(
@@ -190,7 +191,7 @@ public sealed partial class Game1
         }
         _sectorTextures = new SectorTexturePreparation(_assets);
         _nativeAsteroidRenderer.Preparation = _sectorTextures;
-        _hdSky.Planet.Preparation = _nativeSky.Planet.Preparation = _blackSky.Planet.Preparation = _sectorTextures;
+        PrepareOldPlanets();
         _warmQueue = new SectorWarmupQueue();
         _warmBudget = new WarmupBudget(WarmupFlightFrameMs);
         Console.WriteLine($"[sector-warm] enabled: own-sector at mission data, aleph approach within {AlephPromoteRadius:0} u, "
@@ -248,6 +249,8 @@ public sealed partial class Game1
         //    the whole match).
         if (ready && ownSector >= 0 && _shopCatalog is not null && _warmSectorsSeeded.Add(ownSector))
             SeedSectorWarmup(ownSector, includeShips: true);
+
+        PrepareProceduralSkies(ready, ownSector);
 
         // 2) An aleph the own ship is approaching: its destination sector becomes
         //    the most likely next scene, so warm it and put it first in the queue.
@@ -376,7 +379,9 @@ public sealed partial class Game1
 
             if (world.Clusters.TryGetValue(sectorId, out var cluster))
             {
-                var sky = SectorWarmupPlanner.Sky(sectorId, cluster.PlanetName, cluster.PosterName);
+                // SK1 — the procedural sky needs no picture, only a head start.
+                if (ProceduralSkyOn) _proceduralSky!.Expect(cluster);
+                var sky = ProceduralSkyOn ? default : SectorWarmupPlanner.Sky(sectorId, cluster.PlanetName, cluster.PosterName);
                 if (SectorWarmupPlanner.HasSky(sky) && _warmQueue.Enqueue(sky)) added++;
             }
 
@@ -486,6 +491,7 @@ public sealed partial class Game1
 
     private SectorTexture? ColdSectorTexture(in WarmAsset asset)
     {
+        if (asset.Kind == WarmAssetKind.Sky && ProceduralSkyOn) return null;
         if (asset.Kind == WarmAssetKind.Sky && asset.Stem.Length > 0)
             return ActivePlanet.ColdTexture(asset.Stem);
         if (asset.Kind == WarmAssetKind.Rock && _asteroidsNative
@@ -539,6 +545,7 @@ public sealed partial class Game1
             }
             case WarmAssetKind.Sky:
             {
+                if (ProceduralSkyOn) return 0;   // SK1 — queued before the tier was switched
                 int created = 0;
                 // Planet poster: each tier owns one PlanetPoster, so warm the
                 // ACTIVE tier's instance (the one that will draw it).

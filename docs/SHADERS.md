@@ -10,6 +10,7 @@ never needs a shader compiler.
 | `Bloom.fx` | Thresholded bloom: bright-pass → separable Gaussian → additive composite. |
 | `SoftParticle.fx` | Depth-fade for the ENHANCED smoke (P546): fade each puff where it meets the scene's linear depth. |
 | `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
+| `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |
 
 Sources: `src/Allegiance.ClientCore.Game/Shaders/*.fx` (documentation / the
@@ -51,6 +52,9 @@ The worn techniques of `NativePbr.ogl.mgfxo` (DW1) were not compiled from `Nativ
 `tools/dw1-worn-shader/derive.py` translates that section to GLSL and appends it; the stock techniques stay
 byte-identical, and `--check` confirms the file. The browser's `NativePbr.xnb` does not have the worn
 techniques yet, so the browser draws no damage wear.
+
+`TonemapGrain.ogl.mgfxo` (SK1) is `Tonemap.ogl.mgfxo` with the grain added to its GLSL by
+`tools/sk1-grain-shader/derive.py` (`--check` confirms the file).
 
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.

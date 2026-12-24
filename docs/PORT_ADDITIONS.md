@@ -52,13 +52,14 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Thresholded bloom | presentation | `--bloom` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:205` | `docs/reports/P547_SHADERS_SOFT_PARTICLES_BLOOM.md` |
 | Native ship meshes | presentation | `--ships` | native | `src/Allegiance.ClientCore.Game/Game1.Session.cs:213` | `docs/reports/P566_NATIVE_SHIP_MESHES.md` |
 | Native asteroid meshes | presentation | `--asteroids` | native | `src/Allegiance.ClientCore.Game/Game1.Session.cs:222` | `docs/reports/P567_NATIVE_ASTEROIDS.md` |
-| Sky tier | presentation | `--sky black,native,hd` | black | `src/Allegiance.ClientCore.Game/Game1.Session.cs:231` | `docs/reports/P588_BLACK_SKY_DEFAULT.md` |
-| HD sky intensity | presentation | `--sky-intensity` | 1.0 | `src/Allegiance.ClientCore.Game/Game1.Session.cs:257` | `docs/reports/P577_HD_SKY_TIER.md` |
-| Low-resolution sky set | presentation | `--sky-lowres` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:263` | `docs/reports/P577_HD_SKY_TIER.md` |
-| Black-sky moons | presentation | `--moons off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:268` | `docs/reports/P589_SUN_FLARE_MOONS_DISTANT_OBJECTS.md` |
-| Distant sky objects | presentation | `--distant-objects off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:273` | `docs/reports/P589_SUN_FLARE_MOONS_DISTANT_OBJECTS.md` |
-| Deep-field galaxy field | presentation | `--galaxies off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:279` | `docs/reports/P589b_GALAXY_FIELD_FIX.md` |
-| Giant sky object | presentation | `--giant-objects off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:285` | `docs/reports/P592_GIANT_MILKY_WAY_TERRA.md` |
+| Sky tier | presentation | `--sky black,native,hd,procedural`; "Sky" row on the Visuals page (saved in `graphics.json`) | black | `src/Allegiance.ClientCore.Game/Game1.Session.cs:232` | `docs/reports/P588_BLACK_SKY_DEFAULT.md` |
+| Procedural sky per sector, with a simple sun, tinted dust and grain at the output | presentation | `--sky procedural` (native shows a picture dome per sector: `Allegiance/src/Igc/clusterIGC.cpp:42-43`) | off | `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSky.cs:51` | `PROCEDURAL_SKY_SK1.md` |
+| HD sky intensity | presentation | `--sky-intensity` | 1.0 | `src/Allegiance.ClientCore.Game/Game1.Session.cs:270` | `docs/reports/P577_HD_SKY_TIER.md` |
+| Low-resolution sky set | presentation | `--sky-lowres` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:276` | `docs/reports/P577_HD_SKY_TIER.md` |
+| Black-sky moons | presentation | `--moons off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:281` | `docs/reports/P589_SUN_FLARE_MOONS_DISTANT_OBJECTS.md` |
+| Distant sky objects | presentation | `--distant-objects off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:286` | `docs/reports/P589_SUN_FLARE_MOONS_DISTANT_OBJECTS.md` |
+| Deep-field galaxy field | presentation | `--galaxies off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:292` | `docs/reports/P589b_GALAXY_FIELD_FIX.md` |
+| Giant sky object | presentation | `--giant-objects off` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:298` | `docs/reports/P592_GIANT_MILKY_WAY_TERRA.md` |
 | Remote dead reckoning | presentation | `--noDeadReckon` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:120` | `docs/reports/P448B_REMOTE_SHIP_DEAD_RECKONING.md` |
 | Remote Hermite interpolation | presentation | `--remoteHermite` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:129` | `docs/reports/P813B_REMOTE_SHIP_SMOOTHING.md` |
 | Own-ship prediction view | presentation | `--noPrediction` | on | `src/Allegiance.ClientCore.Game/Game1.Session.cs:138` | `docs/reports/P508_NATIVE_OWN_SHIP_CLIENT.md` |

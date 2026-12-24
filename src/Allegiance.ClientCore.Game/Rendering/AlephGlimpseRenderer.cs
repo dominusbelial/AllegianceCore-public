@@ -439,6 +439,9 @@ public sealed class AlephGlimpseRenderer : IDisposable
 
                 // Per-vertex alpha: radial edge-fade × the (approach/pulse) opacity.
                 FillQuad(center, right, upv, half, v.Opacity);
+                // SK1 — a round picture is added at its strength; the blend ignores the alpha above.
+                if (sky?.FillsGlimpse == true)
+                    for (int k = 0; k < _quad.Length; k++) _quad[k].Color = new Color(v.Opacity, v.Opacity, v.Opacity, 0f);
                 var effect = QuadEffect(v.Target, view, projection);
 #if BROWSER
                 for (int passIndex = 0; passIndex < effect.CurrentTechnique.Passes.Count; passIndex++)
@@ -494,6 +497,8 @@ public sealed class AlephGlimpseRenderer : IDisposable
             return false;
         }
 
+        if (!sky.Ready(destCluster)) return false;   // SK1 — still being computed; the next frame asks again
+
         if (e is null)
         {
             e = new Entry
@@ -520,6 +525,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
         // sky renderer). Transparent clear + the colorkeyed dome/planet let the
         // empty sky show as transparent for the composite.
         sky.Draw(view, proj, Vector3.Zero, new SpaceVisualFrame(Visuals, 0, true, AdvanceHistory: false));
+        if (sky.FillsGlimpse) RoundOff();
         _gd.SetRenderTargets(savedTargets);
 
         e.Cluster = destCluster;
@@ -528,6 +534,40 @@ public sealed class AlephGlimpseRenderer : IDisposable
         Evict();
         if (_dumpDir.Length > 0) DumpTarget(destSector, destCluster, e.Target);
         return true;
+    }
+
+    private static readonly BlendState MultiplyBlend = new()
+    {
+        ColorSourceBlend = Blend.Zero, ColorDestinationBlend = Blend.SourceColor,
+        AlphaSourceBlend = Blend.Zero, AlphaDestinationBlend = Blend.One,
+    };
+    private Texture2D? _roundMask;
+
+    /// <summary>SK1 — fade the picture in the bound target out toward a circle, so no square edge shows in the funnel.</summary>
+    private void RoundOff()
+    {
+        if (_roundMask is null)
+        {
+            const int n = 64;
+            var texels = new Color[n * n];
+            for (int i = 0; i < texels.Length; i++)
+            {
+                float x = (2f * (i % n) + 1f) / n - 1f, y = (2f * (i / n) + 1f) / n - 1f;
+                float s = Math.Clamp((0.97f - MathF.Sqrt(x * x + y * y)) / 0.55f, 0f, 1f);
+                s = s * s * (3f - 2f * s);
+                texels[i] = new Color(s, s, s, 1f);
+            }
+            _roundMask = new Texture2D(_gd, n, n, false, SurfaceFormat.Color);
+            _roundMask.SetData(texels);
+        }
+        var (blend, sampler, depth, raster) = (_gd.BlendState, _gd.SamplerStates[0], _gd.DepthStencilState, _gd.RasterizerState);
+        for (int i = 0; i < 4; i++)
+            _quad[i] = new VertexPositionColorTexture(new Vector3((i & 1) * 2 - 1, (i >> 1) * 2 - 1, 0f), Color.White, new Vector2(i & 1, i >> 1));
+        QuadEffect(_roundMask, Matrix.Identity, Matrix.Identity).CurrentTechnique.Passes[0].Apply();
+        (_gd.BlendState, _gd.SamplerStates[0]) = (MultiplyBlend, SamplerState.LinearClamp);
+        (_gd.DepthStencilState, _gd.RasterizerState) = (DepthStencilState.None, RasterizerState.CullNone);
+        _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _quad, 0, _quad.Length, QuadIndices, 0, 2);
+        (_gd.BlendState, _gd.SamplerStates[0], _gd.DepthStencilState, _gd.RasterizerState) = (blend, sampler, depth, raster);
     }
 
     /// <summary>P862b proof aid — write a destination sky target to a PNG once, so
@@ -730,6 +770,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
         _gd.DeviceReset -= OnDeviceReset;
         ClearTargets();
         _flareTexture.Dispose();
+        _roundMask?.Dispose();
         _quadEffect?.Dispose();
         _flareEffect?.Dispose();
         // The sky tiers are owned by Game1 (see SkySource) — never disposed here.

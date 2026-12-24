@@ -1003,7 +1003,7 @@ public sealed partial class Game1
         // P984 — the showcase/inspector path runs the SAME pass list as flight:
         // float scene target, bloom/FSR, then the one output transform before the
         // HUD, so a capture taken here matches the live pipeline.
-        bool hdr = HdrScene;
+        bool hdr = FloatScene;
         // P989 — the showcase resolves the same grade as flight.
         SyncHdrGrade();
         bool bloom = _inspectBloom && _post is { BloomReady: true };
@@ -1057,9 +1057,13 @@ public sealed partial class Game1
 
         _sectorLighting = InspectSectorLighting();
 
-        _starFar.Draw(view, proj, cameraEye);
-        _starMid.Draw(view, proj, cameraEye);
-        _starNear.Draw(view, proj, cameraEye);
+        // SK1 — the showcase has no sector, so the procedural sky leaves it black and the old stars are not made.
+        if (!ProceduralSkyOn)
+        {
+            _starFar.Draw(view, proj, cameraEye);
+            _starMid.Draw(view, proj, cameraEye);
+            _starNear.Draw(view, proj, cameraEye);
+        }
 
         if (_inspectStations) DrawInspectStations(view, proj, cameraEye);
         else DrawInspectHulls(view, proj, cameraEye);
@@ -1088,7 +1092,7 @@ public sealed partial class Game1
             _fsr!.Render(upscaleSource!, null, _upscaling.Sharpness, hdr);
             if (hdr) upscaleSource = _fsr!.HdrUpscaled;
         }
-        if (hdr) _post!.Output!.Render(upscaleSource!, null, _grade);
+        if (hdr) _post!.Final!.Render(upscaleSource!, null, _grade);
         _frameTelemetry?.EndPost();
         _gpuTimer?.Stop();
 

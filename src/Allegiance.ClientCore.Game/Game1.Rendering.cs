@@ -447,7 +447,8 @@ public sealed partial class Game1
                 // P984 — the HDR scene path is active only when the flag is on AND
                 // the float target + output transform really exist (VfxPostProcessor
                 // falls back to the native 8-bit path otherwise).
-                bool hdr = !VrEyePass && HdrScene;
+                // SK1 — the procedural sky takes the same path for its finer steps, without the HDR look.
+                bool hdr = !VrEyePass && FloatScene;
                 // P989 — resolve the grade (curve/exposure/saturation + the bloom
                 // threshold/contribution) BEFORE the passes below read it.
                 SyncHdrGrade();
@@ -570,6 +571,7 @@ public sealed partial class Game1
                 // native rule), so the field never smears across a transit.
                 NativeScene.GatherDust(_visuals, _subtleDust, _debrisGeo, _spaceVisualFrame,
                     cameraEye, view, proj, _gameSeconds, _drawDustViews, advance: !VrRepeatPass);
+                TintDust();
                 _debrisRenderer.Draw(_drawDustViews, cameraEye, view, proj);
 
                 // P628 — per-frame LOD bookkeeping reset (counts + far sprite list).
@@ -1542,7 +1544,7 @@ public sealed partial class Game1
                     _fsr!.Render(upscaleSource!, hdr ? null : finalTarget, _upscaling.Sharpness, hdr);
                     if (hdr) upscaleSource = _fsr!.HdrUpscaled;
                 }
-                if (outputTransform) _post!.Output!.Render(upscaleSource!, finalTarget, _grade);
+                if (outputTransform) _post!.Final!.Render(upscaleSource!, finalTarget, _grade);
                 if (!VrRepeatPass) _frameTelemetry?.EndPost();
                 if (!VrRepeatPass) _gpuTimer?.Stop();
                 }
@@ -2005,7 +2007,8 @@ public sealed partial class Game1
     /// renders its destination skies through the SAME instance so the art it shows is
     /// the art the sector already has resident (no second 2048² planet decode).</summary>
     private Rendering.ISkyRenderer ActiveSkyTier()
-        => string.Equals(_skyTier, "hd", StringComparison.OrdinalIgnoreCase) ? _hdSky
+        => ProceduralSkyOn ? _proceduralSky! :
+           string.Equals(_skyTier, "hd", StringComparison.OrdinalIgnoreCase) ? _hdSky
          : string.Equals(_skyTier, "black", StringComparison.OrdinalIgnoreCase) ? _blackSky
          : _nativeSky;
 

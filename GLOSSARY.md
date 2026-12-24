@@ -3724,6 +3724,21 @@ list in **reverse**.
   Native transits animate no aleph. Compatibility `--aleph-glimpse` overrides the
   profile and `--visuals` for the session. Report:
   `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md`.
+- **Procedural sky (SK1)** — the fourth sky tier, `--sky procedural` or the **Sky** row on the Visuals page; black stays the
+  default. A sky is a function of direction, computed once per sector on a background thread from the map's data alone and drawn
+  as six bordered pictures plus separate stars. It uses no art, and with it on the three older tiers, their planets, moons and
+  galaxies and the old star shells are not created.
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/SectorLook.cs`: **sector look**, the one description of how a sector looks
+    (sun direction and colour, cloud colours, brightness, family). SU1, SK2 and SK3B read it.
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs`: the clouds in three **sky families** (emission, wisps, dust).
+    `SkyNoise.cs` and `SkyMath.cs` keep the arithmetic the same on every processor.
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSky.cs`: the finished sky, its stars, **SkyLight** (average light per
+    direction, without the sun) and **SkyLimits** (the **readability budget**).
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSkyRenderer.cs`: worker, upload in slices, cross-fade and the draw
+    slots `SunDisc`, `Planet`, `SunGlow`. `src/Allegiance.ClientCore.Game/Game1.Sky.cs`: which tier exists, live switching, dust tint.
+  - Grain at the output, the only place that adds any: `src/Allegiance.ClientCore.Game/Shaders/TonemapGrain.fx`.
+  - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/ProceduralSkyTests.cs`. Measuring and captures (`measure`, `four`,
+    `views`, `turn`, `battle`, `check`, `cost`): `tools/sk1-sky-proof/Program.cs`. Report: `PROCEDURAL_SKY_SK1.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse
@@ -3974,7 +3989,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/HdStarSamples.cs` anchors HD tails
   to actual baked stars; `src/Allegiance.ClientCore.Game/Rendering/SimGlare.cs`
   limits sun size and ghosts. Height-aware table rows use
-  `src/Allegiance.ClientCore.Game/OptionsMenuModel.cs`. All three sky tiers share the choices, including
+  `src/Allegiance.ClientCore.Game/OptionsMenuModel.cs`. All sky tiers share the choices, including
   aleph postcards without advancing flight history. Proof:
   `tools/p982-space-proof/`; tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/P982SimSpaceTests.cs`; report:

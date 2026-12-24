@@ -130,6 +130,8 @@ public class P547ShaderTests
                 Path.Combine(outDir, "LinearDepth.ogl.mgfxo"), Path.Combine(outDir, "LinearDepth.fx.sha256")),
             ("SoftParticle", Path.Combine(shaderDir, "SoftParticle.fx"),
                 Path.Combine(outDir, "SoftParticle.ogl.mgfxo"), Path.Combine(outDir, "SoftParticle.fx.sha256")),
+            ("TonemapGrain", Path.Combine(shaderDir, "TonemapGrain.fx"),   // SK1
+                Path.Combine(outDir, "TonemapGrain.ogl.mgfxo"), Path.Combine(outDir, "TonemapGrain.fx.sha256")),
         };
         foreach (var (stem, fx, mgfxo, sha) in expected)
         {
@@ -155,6 +157,7 @@ public class P547ShaderTests
         AssertParametersEqual("SoftParticle", "SoftParticle.fx", SoftParticleRenderer.RequiredParameters);
         AssertParametersEqual("Bloom", "Bloom.fx", BloomPostProcessor.RequiredParameters);
         AssertParametersEqual("LinearDepth", "LinearDepth.fx", LinearDepth.DepthPassParameters);
+        AssertParametersEqual("TonemapGrain", "TonemapGrain.fx", HdrOutputTransform.RequiredParameters);   // SK1
     }
 
     private static void AssertParametersEqual(string label, string fxFileName, IEnumerable<string> required)

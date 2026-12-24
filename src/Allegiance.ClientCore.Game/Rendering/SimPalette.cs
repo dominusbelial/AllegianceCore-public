@@ -18,12 +18,15 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// stored domain (see <see cref="SimPalette.BloomThresholdStored"/>).</param>
 /// <param name="BloomContribution">Glow contribution: the bright-pass scale the
 /// existing bloom pass already applies (1 = the P547 look).</param>
+/// <param name="Shoulder">SK1 — false: the neutral pass leaves bright values alone and only clips, as an 8-bit target
+/// does. Used when the float target is there for the procedural sky and not for the HDR look.</param>
 public readonly record struct HdrGrade(
     HdrCurve Curve,
     float Exposure,
     float Saturation,
     float BloomThreshold,
-    float BloomContribution)
+    float BloomContribution,
+    bool Shoulder = true)
 {
     /// <summary>The sim grade is in force (anything other than P547/P984's look).</summary>
     public bool IsSim => Saturation != 1f || Exposure != HdrOutput.DefaultExposure;

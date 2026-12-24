@@ -19,6 +19,14 @@ public interface ISkyRenderer : IDisposable
     /// <summary>Draw the sky behind everything for the flight camera.</summary>
     void Draw(Matrix view, Matrix projection, Vector3 cameraEye, SpaceVisualFrame frame = default);
 
+    /// <summary>SK1 — this sector's sky can be drawn now. A sky that is still being computed answers false and gets
+    /// ready in the background; the tiers made of pictures always answer true.</summary>
+    bool Ready(DataClusterIGC cluster) => true;
+
+    /// <summary>SK1 — the sky has clouds right up to the edge of a glimpse picture, so the glimpse must round them off.
+    /// The tiers with a black background need no edge.</summary>
+    bool FillsGlimpse => false;
+
     /// <summary>P1073 — a verified pack was promoted: forget cached "missing"
     /// answers so a texture that arrived after the first frame is loaded instead
     /// of staying absent for the sector visit.</summary>

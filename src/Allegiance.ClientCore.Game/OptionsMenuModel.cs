@@ -109,6 +109,8 @@ public sealed class OptionsMenuModel
         /// <summary>P979 — step the numeric flag down (−).</summary>
         LowerVisualRange,
         CycleAntialiasing,
+        /// <summary>SK1 — the next sky tier.</summary>
+        CycleSkyTier,
         /// <summary>MA-039 — port additions: record my matches, and how much the folder may hold.</summary>
         ToggleRecordMatches,
         CycleRecordingLimit,
@@ -148,6 +150,8 @@ public sealed class OptionsMenuModel
         // known yet (e.g. the intro menu before a flight session), which shows the
         // row's dependency in its description but claims nothing about activity.
         bool? HdrSceneActive = null,
+        // SK1 — the sky tier; null hides the row (the browser has one sky).
+        string? SkyTier = null,
         Antialiasing? Antialiasing = null,
         // MA-016 — voice captions; null where the client has none (browser), which
         // leaves the row out.
@@ -311,6 +315,14 @@ public sealed class OptionsMenuModel
                     OptionsCommand.ToggleVisualFlag, definition.Hotkey), definition.Key));
             }
         }
+        if (state.SkyTier is { } sky)   // SK1 — absent where a head has only one sky
+            rows.Add((new Row("Sky: " + sky switch
+            {
+                "native" => "native - the original nebula pictures",
+                "hd" => "hd - telescope pictures",
+                "procedural" => "new - a computed sky for each sector",
+                _ => "black - stars and planets",
+            }, OptionsCommand.CycleSkyTier, 'Y'), null));
         if (state.Antialiasing is { } aa)
             // Native GetAAString uses this parenthesized menu form
             // (WinTrek/WinTrek.cpp:5964-5967). P1057 limits choices to 0/2/4/8.

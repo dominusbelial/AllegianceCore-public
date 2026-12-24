@@ -227,24 +227,37 @@ public sealed partial class Game1
         /// dome). <b>Native</b> (P576-A) adds the per-sector environment dome
         /// (seeded stars + dome + planet poster). <b>HD</b> (P577) swaps in
         /// real telescope data (NASA star map + Hubble nebula domes + native
-        /// planets). Client-only launch setting; never sent on the wire.</summary>
+        /// planets). <b>Procedural</b> (SK1) computes a sky per sector from the map data and uses no art.
+        /// Client-only launch setting; never sent on the wire.</summary>
         public string SkyTier = "black";
 
+        /// <summary>SK1 — <c>--sky</c> was on the command line, so it wins over the saved graphics setting even when it
+        /// asks for the default.</summary>
+        public bool SkyTierGiven;
+
+        /// <summary>SK1 — every sky tier, in the order of the graphics setting.</summary>
+        public static readonly string[] SkyTiers = ["black", "native", "hd", "procedural"];
+
+        /// <summary>SK1 — the tier after this one, round and round.</summary>
+        public static string NextSkyTier(string tier) => SkyTiers[(Array.IndexOf(SkyTiers, EffectiveSkyTier(tier)) + 1) % SkyTiers.Length];
+
         /// <summary>P588 — resolve a requested sky-tier string to the canonical
-        /// tier name: <c>black</c> (default) | <c>native</c> | <c>hd</c>.
+        /// tier name: <c>black</c> (default) | <c>native</c> | <c>hd</c> | <c>procedural</c>.
         /// Unknown/empty values fall back to the default (black). Pure and
         /// unit-tested (the default must resolve to black).</summary>
         public static string EffectiveSkyTier(string? requested)
             => string.Equals(requested, "hd", StringComparison.OrdinalIgnoreCase) ? "hd"
              : string.Equals(requested, "native", StringComparison.OrdinalIgnoreCase) ? "native"
+             : string.Equals(requested, "procedural", StringComparison.OrdinalIgnoreCase) ? "procedural"
              : "black";
 
         /// <summary>P588 — whether a canonical sky tier draws an environment
-        /// (nebula) dome. Only <c>black</c> does not — it draws point stars +
+        /// (nebula) dome. <c>procedural</c> has none, and neither has <c>black</c> — it draws point stars +
         /// the native planet poster and no dome (Domingo disliked the dome's
         /// "stitched fabric" seams). Pure and unit-tested.</summary>
         public static bool SkyTierDrawsDome(string tier)
-            => !string.Equals(tier, "black", StringComparison.OrdinalIgnoreCase);
+            => !string.Equals(tier, "black", StringComparison.OrdinalIgnoreCase)
+             && !string.Equals(tier, "procedural", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>Compatibility launch override for visuals.aleph.glimpse.
         /// Null preserves profile/--visuals; explicit on/off wins at startup only.</summary>

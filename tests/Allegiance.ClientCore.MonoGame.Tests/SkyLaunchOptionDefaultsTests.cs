@@ -82,6 +82,7 @@ public class SkyLaunchOptionDefaultsTests
         // case-insensitive input yields the canonical lowercase tier
         Assert.Equal("hd", Game1.LaunchOptions.EffectiveSkyTier("HD"));
         Assert.Equal("black", Game1.LaunchOptions.EffectiveSkyTier("BLACK"));
+        Assert.Equal("procedural", Game1.LaunchOptions.EffectiveSkyTier("Procedural"));   // SK1
     }
 
     [Fact]
@@ -92,5 +93,6 @@ public class SkyLaunchOptionDefaultsTests
         Assert.False(Game1.LaunchOptions.SkyTierDrawsDome("black"));
         Assert.True(Game1.LaunchOptions.SkyTierDrawsDome("native"));
         Assert.True(Game1.LaunchOptions.SkyTierDrawsDome("hd"));
+        Assert.False(Game1.LaunchOptions.SkyTierDrawsDome("procedural"));   // SK1
     }
 }

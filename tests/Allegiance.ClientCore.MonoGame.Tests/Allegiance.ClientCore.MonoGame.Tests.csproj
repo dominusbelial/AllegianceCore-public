@@ -95,6 +95,8 @@
     <ProjectReference Include="../../tools/ma047-pack-proof/ma047-pack-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/as2-rock-proof/as2-rock-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/fsr-proof/fsr-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/sk1-sky-proof/sk1-sky-proof.csproj" ReferenceOutputAssembly="false" />
+    <Compile Include="../../tools/sk1-sky-proof/Measure.cs" Link="Sky/Measure.cs" />
     <ProjectReference Include="../Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../src/Allegiance.ClientCore.Game/Allegiance.ClientCore.Game.csproj" />
     <ProjectReference Include="../../src/Allegiance.ClientCore.Vr/Allegiance.ClientCore.Vr.csproj" />

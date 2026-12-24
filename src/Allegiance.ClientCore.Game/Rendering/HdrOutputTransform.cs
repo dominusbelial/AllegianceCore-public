@@ -64,7 +64,7 @@ public sealed class HdrOutputTransform : IDisposable
         _gd.SetRenderTarget(destination);
         _pTexture!.SetValue(source);
         _pExposure!.SetValue(grade.Exposure);
-        _pThreshold!.SetValue(HdrOutput.NeutralThreshold);
+        _pThreshold!.SetValue(grade.Shoulder ? HdrOutput.NeutralThreshold : 1e6f);
         _pSlope!.SetValue(HdrOutput.NeutralSlope);
         _pSaturation!.SetValue(grade.Saturation);
         _effect.Techniques["Output"].Passes[grade.Curve == HdrCurve.Aces ? "Aces" : "Neutral"].Apply();

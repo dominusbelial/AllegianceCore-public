@@ -191,7 +191,7 @@ in the in-flight Ctrl+F6 panel.
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
 | `--fx` | `native`, `enhanced`, `volumetric`, `displaced` | Volumetric on desktop, Enhanced on Android | Explosion and smoke budget. The heavier tiers put more smoke on screen; a player with smoke on can see less of a fight than one with it off. Measured: the raymarched tier costs about +1.5 ms scene time over native on software rendering. |
-| `--sky` | `black`, `native`, `hd` | `black` | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. |
+| `--sky` | `black`, `native`, `hd`, `procedural` | `black` | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. `procedural` replaces all of that with one computed cloud, stars and a sun per sector; it can also be chosen in the menu (Visuals → Sky, key Y) and is then saved. |
 | `--sky-intensity` | 0–2 | 1.0 | Brightness of the whole HD backdrop. |
 | `--bloom` | `on`, `off` | `off` | Thresholded glow over bright areas; never adds detail. |
 | `--soft` | `on`, `off` | `on` | Smoke fades where it meets opaque geometry instead of hard edges; Enhanced tiers only. |
@@ -234,7 +234,7 @@ Notes:
   `explosions.ejecta=off` if that bothers you.
 - In very large battles, `ships.fullDetail=off` draws distant ships in a
   simpler way.
-- Add `--sky hd` if you have the HD sky.
+- Add `--sky procedural` for the computed sky, or `--sky hd` if you have the HD sky.
 
 ### Slower computer
 

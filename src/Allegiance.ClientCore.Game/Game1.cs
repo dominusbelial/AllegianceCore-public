@@ -456,6 +456,7 @@ public sealed partial class Game1 : Game
     {
         bool hdr = HdrScene;
         _grade = Rendering.SimPalette.Grade(_visuals.SimPalette, hdr, _visuals.HdrAces);
+        if (!hdr && FloatScene) _grade = _grade with { Shoulder = false };   // SK1 — finer steps, same picture
         _hdrCurve = _grade.Curve;
         if (_post?.Bloom is { } bloom)
         {
@@ -468,6 +469,9 @@ public sealed partial class Game1 : Game
     /// downstream reads this one property (never the raw flag), so a backend that
     /// refuses RGBA16F transparently keeps the native 8-bit path.</summary>
     private bool HdrScene => _post is { HdrActive: true } && _post.Output is { IsUsable: true };
+    /// <summary>SK1 — the scene renders into a float target this frame, for the HDR look, for the procedural sky or for
+    /// both, and ends with the output pass. Only <see cref="HdrScene"/> changes the look.</summary>
+    private bool FloatScene => _post is { FloatActive: true, Final.IsUsable: true };
     /// <summary>P984 — keep the shared HD-material renderer on the same lighting
     /// domain as the scene target (it is shared by every PBR user: ships,
     /// stations, asteroids, missiles, probes, projectiles, treasure, warps).</summary>
@@ -568,7 +572,10 @@ public sealed partial class Game1 : Game
     // change re-resolving the current sector. (Replaces the single `_skySector`
     // latch, which existed only for the tell-all-three block.)
     private DataClusterIGC? _skySectorBlack, _skySectorNative, _skySectorHd;
-    // P576 — the sky tier (default black; --sky black|native|hd) and the
+    // SK1 — the procedural sky; null in the other tiers, as those are in this one.
+    private Rendering.Sky.ProceduralSkyRenderer? _proceduralSky;
+    private DataClusterIGC? _skySectorProcedural;
+    // P576 — the sky tier (default black; --sky black|native|hd|procedural) and the
     // optional aleph destination-glimpse (default OFF). Client-only launch
     // settings, never on the wire.
     private string _skyTier = "black";
@@ -1733,8 +1740,9 @@ public sealed partial class Game1 : Game
         _bloomOverride = opts.BloomOverride ?? (opts.Bloom ? true : null);
         _allowSoft = opts.SoftParticles;
         ApplyEffectsDetail(opts.EffectsDetail ?? _upscaling.Effects);
-        // P576 — sky tier + aleph glimpse (client-only; --sky black|native|hd, --aleph-glimpse on|off).
-        _skyTier = LaunchOptions.EffectiveSkyTier(opts.SkyTier);
+        // P576 — sky tier + aleph glimpse (client-only; --sky black|native|hd|procedural, --aleph-glimpse on|off).
+        // SK1 — the launch flag wins over the saved graphics setting.
+        _skyTier = LaunchOptions.EffectiveSkyTier(opts.SkyTierGiven || opts.SkyTier != "black" ? opts.SkyTier : _upscaling.Sky);
         // P577 — HD sky global intensity + low-res asset set (client-only).
         _skyIntensity = Math.Clamp(opts.SkyIntensity, 0f, 2f);
         _skyLowRes = opts.SkyLowRes;
@@ -2153,13 +2161,14 @@ public sealed partial class Game1 : Game
         DisposeBenchmark();
         DisposeSkirmish();
         _alephGlimpseRenderer?.Dispose(); // borrows the active tier for destination skies
+        _proceduralSky?.Dispose();
         _blackSky?.Dispose();
         _nativeSky?.Dispose();
         _hdSky?.Dispose();
         _starFar?.Dispose();
         _starMid?.Dispose();
         _starNear?.Dispose();
-        _skySectorBlack = _skySectorNative = _skySectorHd = null;
+        _skySectorBlack = _skySectorNative = _skySectorHd = _skySectorProcedural = null;
         _sound?.Dispose();
         _music?.Dispose();   // P304 — release the two music beds
         if (_asteroidRenderers != null)

@@ -60,6 +60,7 @@ public sealed partial class Game1
     /// </summary>
     private void DrawSkyP576(Matrix view, Matrix projection, Vector3 cameraEye)
     {
+        if (ProceduralSkyOn) { DrawProceduralSky(view, projection, cameraEye); return; }
         var sky = _frame.Sky;
         short skySectorId = sky?.ClusterId ?? -1;
 

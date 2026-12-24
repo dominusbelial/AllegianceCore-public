@@ -57,6 +57,22 @@ public sealed class VfxPostProcessor : IDisposable
     /// the pipeline then runs the native 8-bit path unchanged.</summary>
     public bool HdrActive { get; private set; }
 
+    /// <summary>SK1 — the procedural sky asked for a scene target finer than 8 bits and for the grain at the output,
+    /// with or without the HDR look.</summary>
+    public bool SmoothRequested { get; private set; }
+
+    /// <summary>SK1 — the scene target is a float target (HDR look, procedural sky, or both), so the frame ends with
+    /// <see cref="Final"/>.</summary>
+    public bool FloatActive { get; private set; }
+
+    /// <summary>SK1 — the output pass of this frame: with grain for the procedural sky, P984's own otherwise.</summary>
+    public HdrOutputTransform? Final => SmoothRequested && _grain is { IsUsable: true } ? _grain : Output;
+
+    /// <summary>SK1 — <see cref="Final"/> adds the grain.</summary>
+    public bool Grainy => SmoothRequested && _grain is { IsUsable: true };
+
+    private HdrOutputTransform? _grain;
+
     /// <summary>P984 — the single output transform every HDR frame ends with
     /// (neutral or ACES). Null when <c>Tonemap.ogl.mgfxo</c> failed to load, which
     /// also disables <see cref="HdrActive"/>.</summary>
@@ -89,6 +105,17 @@ public sealed class VfxPostProcessor : IDisposable
     {
         if (requested == HdrRequested) return;
         HdrRequested = requested;
+        SetSize(_width, _height);
+    }
+
+    /// <summary>SK1 — ask for (or give back) the float scene target and the grain of the procedural sky. The shader is
+    /// loaded on the first request, so the other tiers never touch it.</summary>
+    public void SetSmooth(bool requested)
+    {
+        if (requested == SmoothRequested) return;
+        if (requested && _grain is null && _shaders.Load("Content/Shaders/TonemapGrain.ogl.mgfxo") is { } effect)
+            _grain = new HdrOutputTransform(_gd, effect);
+        SmoothRequested = requested;
         SetSize(_width, _height);
     }
 
@@ -130,13 +157,13 @@ public sealed class VfxPostProcessor : IDisposable
         // P582b — SceneRT (bloom's colour target) must PRESERVE contents across
         // the P579 volumetric half-res excursion mid-frame, else the bloom'd
         // opaque scene is wiped by a near+large blast (the black-world bug).
-        HdrActive = false;
+        HdrActive = FloatActive = false;
         HdrFallbackReason = null;
         bool transformUsable = Output is { IsUsable: true };
         // The float target is used ONLY when the transform can grade it: a float
         // scene with no output transform would display washed-out/over-bright, so
         // that case falls back to the native 8-bit path instead.
-        bool hdrFormat = HdrRequested && transformUsable;
+        bool hdrFormat = (HdrRequested && transformUsable) || (SmoothRequested && Final is { IsUsable: true });
         SurfaceFormat format = HdrOutput.SceneFormat(hdrFormat);
         if (HdrRequested && !transformUsable)
         {
@@ -155,7 +182,8 @@ public sealed class VfxPostProcessor : IDisposable
             {
                 HdrCompositeRT = new RenderTarget2D(_gd, w, h, false, format, DepthFormat.None,
                     0, RenderTargetUsage.PreserveContents);
-                HdrActive = true;
+                FloatActive = true;
+                HdrActive = HdrRequested && transformUsable;
             }
         }
         catch (Exception exception) when (hdrFormat)
@@ -168,10 +196,10 @@ public sealed class VfxPostProcessor : IDisposable
             SceneRT = new RenderTarget2D(_gd, w, h, false, SurfaceFormat.Color, DepthFormat.Depth24,
                 0, RenderTargetUsage.PreserveContents);
             HdrFallbackReason = $"{exception.GetType().Name}: {exception.Message}";
-            Console.WriteLine($"[client] visuals.space.hdrPipeline: {format} render target unavailable "
+            Console.WriteLine($"[client] {(HdrRequested ? "visuals.space.hdrPipeline" : "procedural sky")}: {format} render target unavailable "
                 + $"({HdrFallbackReason}) - falling back to the native 8-bit scene path");
         }
-        Bloom?.SetSize(w, h, HdrActive);
+        Bloom?.SetSize(w, h, FloatActive);
     }
 
     public void Dispose()
@@ -179,6 +207,7 @@ public sealed class VfxPostProcessor : IDisposable
         Soft?.Dispose();
         Bloom?.Dispose();
         Output?.Dispose();
+        _grain?.Dispose();
         DepthRT?.Dispose();
         SceneRT?.Dispose();
         HdrCompositeRT?.Dispose();

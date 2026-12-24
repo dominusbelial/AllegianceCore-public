@@ -78,6 +78,8 @@ included moon/galaxy/giant layers. Artwork and sky must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).
 About 30 optional visual effects (main menu Options -> Visuals, or --visuals) are
 described in docs/VISUAL_OPTIONS.md in the source distribution.
+A new computed sky for each sector: Options, Visuals, Sky (key Y), or
+--sky procedural. It needs no sky files.
 Music stays silent when real flight/station beds are absent; no generated tones.
 
 Troubleshooting:

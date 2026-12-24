@@ -139,6 +139,7 @@ bool asteroidsNative = true;
 // P576 — sky tier: --sky black (default, P588) | native | hd + the aleph
 // Compatibility override for visuals.aleph.glimpse (default off).
 string skyTier = "black";
+bool skyTierGiven = false;   // SK1 — wins over the saved graphics setting
 bool? alephGlimpse = null;
 // P577 — HD sky global intensity (--sky-intensity F, default 1.0) and the
 // low-res asset set (--sky-lowres, for Android).
@@ -386,17 +387,20 @@ for (int i = 0; i < args.Length; i++)
     }
     else if (a == "--sky" || a.StartsWith("--sky=", StringComparison.Ordinal))
     {
-        // P576/P588 — sky tier: --sky black (default) | native | hd.
+        // P576/P588 — sky tier: --sky black (default) | native | hd | procedural (SK1).
         string? v = a == "--sky" ? (i + 1 < args.Length ? args[++i] : null)
                                  : a.Substring("--sky=".Length);
+        skyTierGiven = true;
         if (string.Equals(v, "black", StringComparison.OrdinalIgnoreCase))
             skyTier = "black";
         else if (string.Equals(v, "native", StringComparison.OrdinalIgnoreCase))
             skyTier = "native";
         else if (string.Equals(v, "hd", StringComparison.OrdinalIgnoreCase))
             skyTier = "hd";
+        else if (string.Equals(v, "procedural", StringComparison.OrdinalIgnoreCase))
+            skyTier = "procedural";
         else
-            Console.Error.WriteLine($"[monogame] --sky: expected 'black', 'native' or 'hd', got '{v}' - using the default (black)");
+            Console.Error.WriteLine($"[monogame] --sky: expected 'black', 'native', 'hd' or 'procedural', got '{v}' - using the default (black)");
     }
     else if (a == "--aleph-glimpse" || a.StartsWith("--aleph-glimpse=", StringComparison.Ordinal))
     {
@@ -684,6 +688,7 @@ var opts = new Game1.LaunchOptions
     AsteroidsNative = asteroidsNative,
     // P576/P588 — sky tier (default black; --sky black|native|hd) + aleph glimpse override (default off, P1123).
     SkyTier = skyTier,
+    SkyTierGiven = skyTierGiven,
     AlephGlimpse = alephGlimpse,
     // P577 — global HD-sky intensity (default 1.0) + low-res asset set.
     SkyIntensity = skyIntensity,

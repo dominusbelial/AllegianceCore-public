@@ -496,21 +496,7 @@ public sealed partial class Game1
         // brighter and sparser (fast, sharp parallax); farther layers are
         // dimmer and denser (slow, backdrop-like) — real depth cues on top
         // of the parallax-rate difference itself.
-        _starNear = new Starfield(GraphicsDevice, center: Vector3.Zero, innerRadius: 1200f, outerRadius: 2200f,
-            count: 500, seed: 111, minBrightness: 220, maxBrightness: 255);
-        _starMid = new Starfield(GraphicsDevice, center: Vector3.Zero, innerRadius: 2200f, outerRadius: 3800f,
-            count: 1200, seed: 222, minBrightness: 160, maxBrightness: 220);
-        _starFar = new Starfield(GraphicsDevice, center: Vector3.Zero, innerRadius: 3800f, outerRadius: 6000f,
-            count: 2500, seed: 333, minBrightness: 90, maxBrightness: 160);
-        // P576 — the native per-sector sky (seeded stars + environment dome +
-        // planet poster) and P588 — the BLACK sky (point stars + native planet,
-        // no dome), the new DEFAULT. The three generic parallax starfields above
-        // are retained as the pre-cluster fallback backdrop (drawn before any
-        // cluster's sky is known — identical to the black sky minus the planet).
-        _blackSky = new Rendering.BlackSkyRenderer(GraphicsDevice, _assets,
-            moonsOn: _moonsOn, distantObjectsOn: _distantObjectsOn, galaxiesOn: _galaxiesOn,
-            giantObjectsOn: _giantObjectsOn);
-        _nativeSky = new Rendering.NativeSkyRenderer(GraphicsDevice, _assets);
+        CreateSkyTier();   // SK1 — Game1.Sky.cs
         // P862b — the glimpse renders its destination skies through the SAME sky-tier
         // renderer the sector uses (shared art caches: the sector you just left is
         // already resident, so a glimpse costs one 256² pass and no decode).
@@ -519,14 +505,6 @@ public sealed partial class Game1
         // attribution ONLY when the HD tier's real data is actually in use;
         // otherwise (black/native, P588) it notes no external sky assets apply.
         _creditsOverlayRenderer.ShowHdCredits = string.Equals(_skyTier, "hd", StringComparison.OrdinalIgnoreCase);
-        // P577 — the HD sky tier (real telescope data). lowRes selects the
-        // Android asset set (see HdSkyRenderer). SkyIntensity is the global
-        // readability guard multiplier.
-        _hdSky = new Rendering.HdSkyRenderer(GraphicsDevice, _assets, lowRes: _skyLowRes)
-        {
-            SkyIntensity = _skyIntensity,
-        };
-
         // P218 — the asteroid rock meshes. P286 upgraded this from one fully
         // procedural mesh to FOUR shared variants: the three genuine native
         // rock meshes (drgrock/tacrock/bgrnd05, loaded through the content
@@ -875,6 +853,7 @@ public sealed partial class Game1
             // still gives the float scene + one output transform.
             _post = new Rendering.VfxPostProcessor(GraphicsDevice, _shaders);
         }
+        SyncSkyOutput();
         InitializeFlareOcclusion();
         if (_post is not null)
         {

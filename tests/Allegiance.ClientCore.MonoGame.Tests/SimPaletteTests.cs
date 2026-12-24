@@ -265,7 +265,7 @@ public sealed class SimPaletteTests
         Assert.Contains("pass RcasAcesGraded", rcas);
         Assert.Contains("float Exposure", rcas);
         string render = File.ReadAllText(Path.Combine(RepoRoot(), "src/Allegiance.ClientCore.Game/Game1.Rendering.cs"));
-        Assert.Contains("if (outputTransform) _post!.Output!.Render(upscaleSource!, finalTarget, _grade);", render);
+        Assert.Contains("if (outputTransform) _post!.Final!.Render(upscaleSource!, finalTarget, _grade);", render);
         Assert.DoesNotContain("foldGrade", render);
         // FSR still writes its float upscale target and the transform reads it.
         Assert.Contains("_fsr!.Render(upscaleSource!, hdr ? null : finalTarget, _upscaling.Sharpness, hdr);", render);
