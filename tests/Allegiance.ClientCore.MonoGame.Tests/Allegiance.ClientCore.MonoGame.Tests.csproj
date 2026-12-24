@@ -72,6 +72,7 @@
     <Compile Include="../Allegiance.ClientCore.Tests/TrainingTestCollection.cs" Link="_shared/TrainingTestCollection.cs" />
     <Compile Include="../_shared/P911ArenaFiringRange.cs" Link="_shared/P911ArenaFiringRange.cs" />
     <Compile Include="../_shared/EconomyLoadoutTestSetup.cs" Link="_shared/EconomyLoadoutTestSetup.cs" />
+    <Compile Include="../_shared/OwnCoreArtRoot.cs" Link="_shared/OwnCoreArtRoot.cs" />
     <Compile Include="../_shared/DockTestPlacement.cs" Link="_shared/DockTestPlacement.cs" />
   </ItemGroup>
 

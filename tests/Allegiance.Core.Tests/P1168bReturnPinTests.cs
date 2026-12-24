@@ -5,6 +5,7 @@ using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
 using Allegiance.Server;
 using Srv = Allegiance.Server.Server;
+using Allegiance.TestInfra;
 using World = Allegiance.Core.Tests.P1166InfectionMeterTests.World;
 
 namespace Allegiance.Core.Tests;
@@ -34,7 +35,7 @@ public sealed class P1168bReturnPinTests
     {
         using var w = new World(null, configure: c =>
         {
-            c.ArtPath = PinnedTraffic.OwnCoreArtPath();
+            c.ArtPath = OwnCoreArtRoot.Path();
             c.Reconnect = new() { Enabled = game != "plain", GraceSeconds = 2 };
             c.Games[0].AllowDefections = game != "no defections";
             if (game != "humans vs ai") return;

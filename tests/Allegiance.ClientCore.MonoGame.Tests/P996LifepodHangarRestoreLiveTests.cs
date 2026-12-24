@@ -47,7 +47,7 @@ public sealed class P996LifepodHangarRestoreLiveTests
         using var server = new Srv();
         server.Boot(new ServerConfig
         {
-            ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork),
+            ArtPath = OwnCoreArtRoot.Path(),
             StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
             SideSelectAutoSeatSeconds = 30,   // P763: this client never sends POSITIONREQ
             Games = [new GameConfig { Name = "P996", Map = "XXV_simple.igc", Teams = 2,

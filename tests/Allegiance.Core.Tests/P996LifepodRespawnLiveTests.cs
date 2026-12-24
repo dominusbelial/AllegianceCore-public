@@ -43,7 +43,7 @@ namespace Allegiance.Core.Tests;
 [Collection("LiveNetwork")]
 public class P996LifepodRespawnLiveTests
 {
-    private static readonly string ArtRoot = TestArtRoot.Value;
+    private static readonly string ArtRoot = OwnCoreArtRoot.Path();
 
     private static Cfg Config() => new()
     {

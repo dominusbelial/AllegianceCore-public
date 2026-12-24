@@ -16,7 +16,7 @@ public sealed class P651EquipmentLiveTests
 {
     private static Allegiance.Server.ServerConfig Config() => new()
     {
-        ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0,
+        ArtPath = OwnCoreArtRoot.Path(), StaticCore = "PCore001.igc", Port = 0,
         UpdatesPerSecond = 20,
         SideSelectAutoSeatSeconds = 30,   // P763: preserve the pre-flag 30 s auto-seat (these peers never send POSITIONREQ)
         Games = [new() { Name = "P651 local battle", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["A", "B"] }]

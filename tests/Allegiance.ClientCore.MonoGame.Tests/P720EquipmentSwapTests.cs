@@ -9,6 +9,7 @@ using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
+using Allegiance.TestInfra;
 using Microsoft.Xna.Framework.Input;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
@@ -272,7 +273,7 @@ public class P720EquipmentSwapTests
         }));
         server.Boot(new Allegiance.Server.ServerConfig
         {
-            ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork),
+            ArtPath = OwnCoreArtRoot.Path(),
             StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
             SideSelectAutoSeatSeconds = 30,   // P763: these clients never send POSITIONREQ
             Games = [new() { Name = "P720", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["A", "B"] }]

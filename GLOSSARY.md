@@ -5824,6 +5824,11 @@ list in **reverse**.
   client has read all the server sent so far: a marker behind the last message, no extra tick, no sleep.
   `tests/Allegiance.Core.Tests/EmptySpace.cs` removes the rocks the server adds at random to a file map's empty sectors
   (`src/Allegiance.Core/Model/Mission.FileMap.cs`). Causes and numbers: `FLAKY_TESTS_TF1.md`.
+- **Private core per test class (TF16)** — `StaticCoreCache.Shared` keeps one core per path, so every server a test
+  started with the plain artwork path read the same instance; a test that put its own hull, part or station type into
+  it changed what later tests in that process saw. `tests/_shared/OwnCoreArtRoot.cs` names the same folder under its own
+  name for `ServerConfig.ArtPath`; `tests/Allegiance.Core.Tests/SharedCoreWriteGuardTests.cs` compares the shared stock
+  core with a fresh parse. Table of every writing test: `SHARED_CORE_TF16.md`.
 - **Allocation and wire observation boundaries (P1060)** —
   `tests/Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs` protects
   strict per-thread zero-byte measurements from GC allocation-context retirement;

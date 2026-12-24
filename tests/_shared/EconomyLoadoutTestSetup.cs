@@ -6,7 +6,11 @@ namespace Allegiance.TestInfra;
 
 /// <summary>Explicit shop fixtures for tests of mechanics other than tech research.
 /// H-06 still requires a real dock; H-07 still checks the actual hardpoint.
-/// Native purchase: shipIGC.h:992-1034.</summary>
+/// Native purchase: shipIGC.h:992-1034.
+/// <para>These write into a mission's core, so that mission's server must have booted with
+/// <c>OwnCoreArtRoot.Path()</c> as its art path; otherwise the types land in the core every other test in the
+/// process shares (<c>StaticCoreCache.Shared</c>).</para>
+/// </summary>
 internal static class EconomyLoadoutTestSetup
 {
     public static DataHullTypeIGC WeaponHull(StaticCore core)

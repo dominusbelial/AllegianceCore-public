@@ -36,6 +36,7 @@
     <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs" Link="NoGcAllocationWindow.cs" />
     <Compile Include="../_shared/P911ArenaFiringRange.cs" Link="_shared/P911ArenaFiringRange.cs" />
     <Compile Include="../_shared/EconomyLoadoutTestSetup.cs" Link="_shared/EconomyLoadoutTestSetup.cs" />
+    <Compile Include="../_shared/OwnCoreArtRoot.cs" Link="_shared/OwnCoreArtRoot.cs" />
     <Compile Include="../_shared/DockTestPlacement.cs" Link="_shared/DockTestPlacement.cs" />
     <!-- P744 — hardware-relative perf-budget calibration (PerfCalibration). -->
     <Compile Include="../_shared/PerfCalibration.cs" Link="_shared/PerfCalibration.cs" />

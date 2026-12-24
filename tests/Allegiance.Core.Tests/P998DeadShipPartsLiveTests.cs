@@ -41,7 +41,7 @@ namespace Allegiance.Core.Tests;
 [Collection("LiveNetwork")]
 public class P998DeadShipPartsLiveTests
 {
-    private static readonly string ArtRoot = TestArtRoot.Value;
+    private static readonly string ArtRoot = OwnCoreArtRoot.Path();
 
     private static Cfg Config(int? seed = null) => new()
     {

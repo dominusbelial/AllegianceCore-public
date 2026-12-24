@@ -7,6 +7,7 @@ using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
 using Allegiance.Server;
+using Allegiance.TestInfra;
 using World = Allegiance.Core.Tests.P1166InfectionMeterTests.World;
 
 namespace Allegiance.Core.Tests;
@@ -45,7 +46,7 @@ public sealed class MA042RecordedTrafficTests
     {
         using var w = new World(null, configure: c =>
         {
-            c.ArtPath = PinnedTraffic.OwnCoreArtPath();
+            c.ArtPath = OwnCoreArtRoot.Path();
             c.Reconnect = new ReconnectConfig { Enabled = true, GraceSeconds = 30 };
         });
         var (human, hive, _) = w.Fight();

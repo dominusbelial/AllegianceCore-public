@@ -45,7 +45,7 @@ public sealed class P1189ModeOffPinTests
         Require.Artwork();
         using var w = new World(new ZombieModeConfig { Enabled = false }, configure: c =>
         {
-            c.ArtPath = PinnedTraffic.OwnCoreArtPath();
+            c.ArtPath = OwnCoreArtRoot.Path();
             if (core == "stock") return;
             c.StaticCore = CrystalCore.Value;
             c.Games[0].CivIds = [1, 150];

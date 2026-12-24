@@ -53,7 +53,7 @@ public sealed class ShopLauncherMountNumberingLiveTests
 
     private static Cfg Config() => new()
     {
-        ArtPath = ArtRoot,
+        ArtPath = OwnCoreArtRoot.Path(),
         StaticCore = "PCore001.igc",
         Port = 0,
         UpdatesPerSecond = 20,

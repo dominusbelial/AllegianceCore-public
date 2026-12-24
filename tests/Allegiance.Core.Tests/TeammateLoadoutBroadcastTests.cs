@@ -45,7 +45,7 @@ public class TeammateLoadoutBroadcastTests
 
     private static Cfg Config(int port = 0) => new()
     {
-        ArtPath = ArtRoot,
+        ArtPath = OwnCoreArtRoot.Path(),
         StaticCore = "PCore001.igc",
         Port = port,
         UpdatesPerSecond = 20,
