@@ -76,7 +76,7 @@ About `kills`: with `options.killsToWin` the match itself ends at that number.
 ## What is the same for everybody
 
 The same file gives the same map, races, money, research orders of both commanders, bot settings and random numbers on every
-computer. The game sums the start up in a **start code** such as `48D3-BEA5-7994-886E`, shown on the result screen. Two
+computer. The game sums the start up in a **start code** such as `7280-972A-E6D6-EE67`, shown on the result screen. Two
 computers with the same code had the same start. This needs the same game version and the same artwork and core files.
 
 **After the start nothing is promised.** The bots answer to you and to the clock of your computer. Two tries on the same

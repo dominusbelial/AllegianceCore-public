@@ -699,6 +699,10 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-fifth sweep (2026-12-24, `5b6c0520c`, MA044B, TF9, MA018, MP1, MA003, MA010):** 20,614 tests in 846 s, 2 failures, both listed before; 15 over the 10 s limit on a busy machine; all 307 tool
+projects built. `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine") passes 17 of 18 alone; the one failure alone says "the pursuer never took wake-mine damage (hull=1)", cause not
+looked for. `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element", line 471) passes 3 of 3 alone. TF9's two Live sky sweeps pass.
+
 **Forty-fourth sweep (2026-12-24, `efe3e21d2`, P1156B2, TF10, SC1):** 20,562 tests in 791 s, 2 failures, both listed before and 3 of 3 alone; 14 over the 10 s limit on a busy machine; all 303 tool
 projects built. `P467E2eGunDamageDevLiveTests.Completing_dev_143…` (its only round missed; the test does not clear the random rocks, a suspect) and `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines…` (ore 0 after 35 s).
 

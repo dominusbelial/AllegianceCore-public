@@ -345,7 +345,7 @@ public sealed class MA037ChallengeStartTests(ITestOutputHelper output)
     private static readonly Dictionary<string, string> Codes = new()
     {
         ["hold-the-line.json"] = "126A-E59E-6827-269F",
-        ["short-fuse.json"] = "48D3-BEA5-7994-886E",
+        ["short-fuse.json"] = "7280-972A-E6D6-EE67",
         ["outnumbered.json"] = "2983-2A19-4390-24CD",
     };
 

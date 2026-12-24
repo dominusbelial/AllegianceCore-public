@@ -65,8 +65,11 @@ this up, so two players can compare it:
 | Challenge | Start code |
 | --- | --- |
 | Hold the Line | `126A-E59E-6827-269F` |
-| Short Fuse | `48D3-BEA5-7994-886E` |
+| Short Fuse | `7280-972A-E6D6-EE67` |
 | Outnumbered | `2983-2A19-4390-24CD` |
+
+Short Fuse has a new code since the merge: warps now move at the start of a generated map too (WP1), and the rocks follow them. The
+matches below were played before that. The other two maps have one sector and no warp.
 
 The codes were equal in separate processes, once with German number formats, and in the real matches. **A second computer was
 not tried.** The code needs the same game version and the same artwork and core files.
@@ -132,4 +135,3 @@ the recorded matches again (one sample every 5 seconds), not from new matches.
 2. **Try a real gamepad** on the menu, the page and the result screen.
 3. **Compare the start codes on a second computer,** best on Windows:
    `dotnet run --project tools/challenge -- start`.
-4. **Leave `MA037_BRIEF.md` out of the commit.** The publish guard refuses briefs.
