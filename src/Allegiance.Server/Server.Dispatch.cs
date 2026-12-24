@@ -400,6 +400,7 @@ public sealed partial class Server
                         // a player who mistyped earlier is never slowed afterwards.
                         RecordCredentialGuessSuccess(from);
                         if (joinMission is not null) BeginPlaySession(from, req.CharacterName ?? "", joinMission);
+                        SendBotLoginsAtLogon(from);
                         SendSideRoster(from);
                     }
                     else

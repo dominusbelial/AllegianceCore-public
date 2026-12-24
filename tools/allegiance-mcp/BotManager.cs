@@ -219,11 +219,13 @@ internal sealed partial class BotManager : IDisposable
         LoadoutVariety.Configure(seed);
     }
 
-    public BotManager(string host, ushort port, WorkerPartition? partition = null, bool backfill = false, string? clientVersion = null, BotTransportOptions? transport = null)
+    public BotManager(string host, ushort port, WorkerPartition? partition = null, bool backfill = false, string? clientVersion = null, BotTransportOptions? transport = null,
+        HumansVsAiMode? humansVsAi = null)
     {
         DecisionParallelOptions = new() { MaxDegreeOfParallelism = ComputeParallelism(DriverEnvironment.Get, Environment.ProcessorCount) };
         _botTransport = (transport ?? BotTransportOptions.Read(DriverEnvironment.Get)).Validate();
         _backfill = backfill;
+        _humansVsAi = humansVsAi;
         _backfillClientVersion = clientVersion ?? "0.0.0";
         Partition = partition;
         _host = host;
@@ -241,7 +243,7 @@ internal sealed partial class BotManager : IDisposable
             ProbeSide = ConnectProbe(Probe);
             _probeReadyShipId = Probe.World.MyShipId!.Value;
         }
-        catch (Exception ex) when (_backfill)
+        catch (Exception ex) when (_backfill && ex is not BotSetupException)
         {
             // Backfill is a perpetual driver, including when its first logon
             // cannot validate. All later attempts use the same recovery budget.
@@ -325,6 +327,7 @@ internal sealed partial class BotManager : IDisposable
                 lock (probe.Gate) return probe.World.SideRoster is { Sides.Length: > 0 } || probe.Lost;
             }, 12000))
             throw new InvalidOperationException("startup probe: no side roster after logon");
+        if (_humansVsAi is not null) CheckHumansVsAi(probe);
         short side = ProbeSidePref(probe);
         probe.SendPositionReq(side);
         if (!WaitUntil(() => probe.World.MyShipId is not null && probe.World.MySideId is not null || probe.LastPositionRefusal is not null || probe.Lost, 15000))
@@ -394,6 +397,7 @@ internal sealed partial class BotManager : IDisposable
 
     private short ProbeSidePref(ConnectionSession probe)
     {
+        if (_humansVsAi is { } mode) return mode.AiSide;   // P1156b: the probe is the AI side's commander
         lock (probe.Gate)
             if (probe.World.SideRoster is { Sides.Length: > 0 } sr)
             {

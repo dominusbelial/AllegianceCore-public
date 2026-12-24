@@ -20,7 +20,7 @@ internal sealed partial class BotManager
         internal readonly Dictionary<ActiveBot, long> InitialKills = bots.ToDictionary(b => b, b => b.Kills);
         internal readonly ShowcaseFinale.Settings Settings = settings;
         internal readonly double Created = created;
-        internal readonly ActiveBot[] Bots = bots;
+        internal ActiveBot[] Bots = bots;   // P1156b: replaced, never resized in place, when the team grows
         internal readonly Dictionary<short, FinalePlan> Plans = plans;
         internal readonly Queue<(double At, short Side)> Kills = new();
         internal ShowcaseFinale.Maturity[] Maturity = [];
@@ -225,6 +225,12 @@ internal sealed partial class BotManager
         }
         return false;
     }
+
+    /// <summary>A side below <c>MinFleetForExploration</c> scouts and fights when a finale needs its sightings, and
+    /// always in a Humans vs AI game (P1156b): one or two wingmen beside a human have no finale, and without this
+    /// they would never leave their base.</summary>
+    private bool SmallFleetFlies(IEnumerable<ActiveBot> group) =>
+        _humansVsAi is not null || FinalePendingFor(group) || FinaleAwaitingRearm(group);
 
     private void RegisterPendingFinales(double now)
     {
@@ -690,7 +696,7 @@ internal sealed partial class BotManager
                     : run.TriggeredAt is not null ? "strike" : "armed",
                 elapsedSeconds = now - run.Created,
                 minimumTimeMet = now - run.Created >= config.AfterMinutes * 60,
-                relaunchMature = run.Maturity.Length >= 2 && run.Maturity.All(m => m.RelaunchShare >= config.MinRelaunchShare),
+                relaunchMature = run.Maturity.Length >= (config.OneSided ? 1 : 2) && run.Maturity.All(m => m.RelaunchShare >= config.MinRelaunchShare),
                 killsLastFiveMinutes = run.Kills.Count(k => now - k.At < 300),
                 killsRequired = config.MinKillsLastFiveMinutes,
                 combatSustained = run.Kills.Count(k => now - k.At < 300) >= config.MinKillsLastFiveMinutes,

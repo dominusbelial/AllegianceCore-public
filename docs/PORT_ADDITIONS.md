@@ -318,6 +318,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Native ship phases experiment | ruleset | `server.sim.nativeShipPhases` | false | `src/Allegiance.Server/SimConfig.cs:24` | `docs/reports/P906_REPORT.md` |
 | Native collision queue experiment | ruleset | `server.sim.nativeCollisionQueue` | false | `src/Allegiance.Server/SimConfig.cs:27` | `docs/reports/P906_REPORT.md` |
 | Humans vs AI mode | ruleset | `games[].humansVsAi` (`humanSide`, `aiSide`); needs `botAuthenticationSecret`, which the bot driver sends from `ALLEGIANCE_BOT_SECRET` | absent (off) | `src/Allegiance.Server/HumansVsAiConfig.cs:6` | `HUMANS_VS_AI_P1156.md` |
+| Humans vs AI: AI side sized by the humans | tooling | bot driver `--humans-vs-ai H:A`, `--min-ai` (5), `--ai-ratio` (1.5), `--min-human-side` (3); message `BOT_LOGINS(224)` to logged-in bots of a `humansVsAi` game | off | `tools/allegiance-mcp/HumansVsAiMode.cs:8` | `HUMANS_VS_AI_BOTS_P1156B1.md` |
 | Zombie mode: infection meter | ruleset | `games[].zombieMode.enabled` (`infectingPartIds`, `fullAtHullShare`, `holdAtLevel`, `fadeDelaySeconds`, `fadeSeconds`, `immuneClasses`) | off | `src/Allegiance.Server/ZombieModeConfig.cs:8` | `INFECTION_METER_P1166.md` |
 | Zombie mode: conversion | ruleset | `games[].zombieMode.enabled` | off | `src/Allegiance.Server/Server.Conversion.cs:12` | `CONVERSION_P1168.md` |
 | Zombie mode: leaving is no cure, next match human again | ruleset | `games[].zombieMode.enabled` | off | `src/Allegiance.Server/Server.InfectionReturn.cs:10` | `ZOMBIE_RECONNECT_P1168B.md` |

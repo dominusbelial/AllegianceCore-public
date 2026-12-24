@@ -75,7 +75,8 @@ public sealed partial class Server
         QuitSideReason Reason,
         bool Ready,
         Allegiance.Core.Identity.JoinIdentity? Identity = null,
-        bool ComputerPilot = false);   // P1168b: known in zombie games only
+        bool ComputerPilot = false,   // P1168b: known in zombie games only
+        bool BotLogin = false);
 
     /// <summary>P813c test seam — whether the experimental grace is armed.</summary>
     internal bool ReconnectGraceEnabled => _reconnectGraceEnabled;
@@ -127,7 +128,7 @@ public sealed partial class Server
     /// one of those cases the caller falls through to the native removal.
     /// </summary>
     private bool TryParkLiveShip(ConnectionId id, LiveShip live, QuitSideReason reason,
-        Allegiance.Core.Identity.JoinIdentity? identity = null, bool computerPilot = false)
+        Allegiance.Core.Identity.JoinIdentity? identity = null, bool computerPilot = false, bool botLogin = false)
     {
         if (!_reconnectGraceEnabled) return false;
         if (live.ResumeToken == 0)
@@ -174,7 +175,7 @@ public sealed partial class Server
                 return false;
             }
             _parkedShips[key] = new ParkedPeer(live, name, live.ResumeToken, now + _reconnectGraceSeconds, id, reason,
-                _playerReady.TryGetValue(id, out var ready) && ready, identity, computerPilot);
+                _playerReady.TryGetValue(id, out var ready) && ready, identity, computerPilot, botLogin);
         }
         Interlocked.Increment(ref _reconnectParkedTotal);
         Console.WriteLine($"[reconnect] peer {id} '{ConsoleLog.Sanitize(name)}' ship {live.Ship.Id} dropped UNREQUESTED — "

@@ -7,13 +7,20 @@ internal sealed record BackfillDecision(short Side, int Humans, int Bots, string
 /// reconnect grace independent of simulation acceleration and intermissions.</summary>
 internal sealed class BackfillSeats(int seats, double graceSeconds = 30)
 {
+    private readonly int _seats = seats;
     private readonly Dictionary<short, double> _deficitSince = new();
     private readonly HashSet<short> _seen = new();
     private readonly Dictionary<short, int> _humans = new();
+    private readonly Dictionary<short, int> _targets = new();
 
     internal void NewMatch() { _deficitSince.Clear(); _seen.Clear(); }
-    internal BackfillDecision? Decide(short side, IReadOnlyList<BackfillPilot> roster, double now)
+    /// <param name="target">P1156b — this side's own number of seats. A raised target is no vacant seat somebody may
+    /// return to, so it is filled without the grace.</param>
+    internal BackfillDecision? Decide(short side, IReadOnlyList<BackfillPilot> roster, double now, int? target = null)
     {
+        int seats = target ?? _seats;
+        bool raised = _targets.TryGetValue(side, out int before) && seats > before;
+        _targets[side] = seats;
         var pilots = roster.Where(p => p.Side == side).ToArray();
         int humans = pilots.Count(p => !p.Bot && p.Ready), bots = pilots.Count(p => p.Bot);
         bool first = _seen.Add(side);
@@ -30,6 +37,7 @@ internal sealed class BackfillSeats(int seats, double graceSeconds = 30)
         // Human counts intentionally survive NewMatch: a departure during the
         // two-second roster settling window is not a cold-start vacant seat.
         if (humanLeft) _deficitSince[side] = now;
+        else if (raised) _deficitSince[side] = now - graceSeconds;
         if (!_deficitSince.TryGetValue(side, out double since))
             _deficitSince[side] = since = first && !humanLeft ? now - graceSeconds : now;
         return now - since >= graceSeconds ? new(side, humans, bots, "join") : null;

@@ -10,6 +10,7 @@ internal sealed partial class BotManager
 {
     private readonly bool _backfill;
     private readonly string _backfillClientVersion;
+    private readonly HumansVsAiMode? _humansVsAi;
     private readonly Dictionary<string, ActiveBot> _backfillFinaleMembers = new(StringComparer.OrdinalIgnoreCase);
     private readonly BackfillRetry _probeRetry = new();
     private readonly Dictionary<short, BackfillRetry> _commanderRetries = new();
@@ -21,7 +22,27 @@ internal sealed partial class BotManager
     {
         if (!_backfill) throw new InvalidOperationException("Backfill was not enabled at startup");
         // Same existing small-battle preset used by the owned skirmish driver.
-        ConfigureMeetingEngagement(seats <= 6);
+        // It judges each side by its present size, so a team that grows leaves it by itself.
+        ConfigureMeetingEngagement(_humansVsAi is not null || seats <= 6);
+    }
+
+    /// <summary>P1156b — the server sends its bots BOT_LOGINS before SIDE_ROSTER, so its absence is an answer.</summary>
+    private void CheckHumansVsAi(ConnectionSession probe)
+    {
+        lock (probe.Gate)
+        {
+            if (probe.World.BotLoginShips is null)
+                throw new BotSetupException($"--humans-vs-ai: {_host}:{_port} did not accept this driver as a bot. Check that "
+                    + $"{BotLogonSecret.BotVariable} is the server's botAuthenticationSecret, that the game has humansVsAi, "
+                    + "and that the server is new enough (P1156b).");
+        }
+    }
+
+    /// <summary>The server's present <c>maxPlayersPerTeam</c>, from the mission definition.</summary>
+    internal int MaxPlayersPerTeam()
+    {
+        var probe = Probe;
+        lock (probe.Gate) return probe.World.Mission?.Params is { } p ? p.NMaxPlayersPerTeam : int.MaxValue;
     }
 
     private static string? ProbeFailure(ConnectionSession probe)
@@ -79,7 +100,7 @@ internal sealed partial class BotManager
                 Console.WriteLine($"[backfill] probe restored side={side} ship={fresh.World.MyShipId}");
             }
             catch (OperationCanceledException) when (_loopCts.IsCancellationRequested) { return; }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not BotSetupException)
             {
                 double delay = _probeRetry.Failed(BackfillNow, Random.Shared.NextDouble());
                 Console.WriteLine($"[backfill] probe retry in {delay:F1}s: {ex.Message}");
@@ -116,6 +137,19 @@ internal sealed partial class BotManager
             string? reason = ProbeFailure(probe) ?? (probe.Reconnecting ? "probe reconnecting"
                 : world.Mission?.Stage == Allegiance.Core.Wire.MissionStageMessage.StageOver ? "stage over"
                 : !world.WorldReady || world.MySideId is not >= 0 ? "world not ready" : null);
+            // P1156b — with the server's own list of bot logins, a name decides nothing.
+            if (_humansVsAi is not null)
+                return (world.MissionGeneration, reason is null,
+                    world.SideRoster?.Sides.Where(s => s.SideId >= 0).Select(s => s.SideId).ToArray() ?? [],
+                    world.Ships.Values.Where(s => s.Player is { IsHuman: true, ISide: >= 0 }).Select(s =>
+                    {
+                        var (name, side) = (s.Player!.CharacterName, s.Player.ISide);
+                        bool bot = world.BotLoginShips?.Contains(s.ShipId) == true;
+                        bool ours = owned.TryGetValue(name, out var local) && bot;
+                        return new BackfillPilot(name, side, bot, !ours || local.Protected || world.TeamLeaderShipIdFor(side) == s.ShipId,
+                            ours ? local.Role : bot ? "commander/external" : "human", ours,
+                            !world.Roster.ReadyByShipId.TryGetValue(s.ShipId, out bool ready) || ready);
+                    }).ToArray(), reason);
             var names = world.Ships.Values.Where(s => s.Player is { IsHuman: true })
                 .ToDictionary(s => s.Player!.CharacterName, s => s.ShipId, StringComparer.OrdinalIgnoreCase);
             return (world.MissionGeneration, reason is null,
@@ -140,13 +174,15 @@ internal sealed partial class BotManager
         lock (_pauseGate)
         lock (_gate)
         {
-            foreach (var bot in _bots.Where(b => IsParticipating(b) && b.Behavior == "combat"))
+            foreach (var bot in _bots.Where(b => IsParticipating(b) && b.Behavior == "combat"
+                && (_humansVsAi is null || b.Side == _humansVsAi.AiSide)))
                 _backfillFinaleMembers[bot.Name] = bot;
             names = _backfillFinaleMembers.Keys.ToArray();
         }
         // Use the existing showcase controller, including pending map discovery
         // and its automatic re-arm across rotations. No timer/strategy is ported.
-        ConfigureFinale(new ShowcaseFinale.Settings(), names);
+        // P1156b — only the AI side ends a Humans vs AI match by itself; for the humans that is their decision.
+        ConfigureFinale(_humansVsAi is null ? new ShowcaseFinale.Settings() : ShowcaseFinale.HumansVsAi, names);
     }
 
     internal string[] BackfillFinaleCoverage()
@@ -170,7 +206,11 @@ internal sealed partial class BotManager
             if (_backfillFinaleMembers.Count == 0) return; // initial fleet not armed yet
             var fresh = _bots.Single(b => b.Name == name);
             var departed = _backfillFinaleMembers.Values.FirstOrDefault(b => b.Side == fresh.Side && !IsParticipating(b));
-            if (departed is null) return;
+            if (departed is null)
+            {
+                if (fresh.Side == _humansVsAi?.AiSide) JoinBackfillFinale(fresh);
+                return;
+            }
             if (_pendingFinales is { } pending)
                 for (int i = 0; i < pending.Count; i++)
                 {
@@ -186,19 +226,40 @@ internal sealed partial class BotManager
                     run.Generations.Remove(departed);
                     run.InitialKills.Remove(departed);
                     run.RearmBlockedSince.Remove(departed);
-                    // A new connection starts its own generation counter even
-                    // when joining a later server match. If re-arm is waiting,
-                    // this launched fresh seat already belongs to that new world.
-                    bool afterRotation = run.Rotated && !run.NextRunCreated;
-                    run.Generations[fresh] = fresh.LifeGeneration - (afterRotation ? 1 : 0);
-                    run.InitialKills[fresh] = fresh.Kills;
-                    fresh.FinaleResetObserved = afterRotation;
-                    fresh.Finale = run;
+                    SeatInFinale(run, fresh);
                 }
             departed.Finale = null;
             _backfillFinaleMembers.Remove(departed.Name);
             _backfillFinaleMembers[fresh.Name] = fresh;
         }
+    }
+
+    private static void SeatInFinale(FinaleRun run, ActiveBot fresh)
+    {
+        // A new connection starts its own generation counter even
+        // when joining a later server match. If re-arm is waiting,
+        // this launched fresh seat already belongs to that new world.
+        bool afterRotation = run.Rotated && !run.NextRunCreated;
+        run.Generations[fresh] = fresh.LifeGeneration - (afterRotation ? 1 : 0);
+        run.InitialKills[fresh] = fresh.Kills;
+        fresh.FinaleResetObserved = afterRotation;
+        fresh.Finale = run;
+    }
+
+    /// <summary>P1156b — the AI side grew past the team the finale was armed with: the new pilot gets a slot of its
+    /// own. The caller holds the three gates of <see cref="InheritBackfillFinale"/>.</summary>
+    private void JoinBackfillFinale(ActiveBot fresh)
+    {
+        _backfillFinaleMembers[fresh.Name] = fresh;
+        if (_pendingFinales is { } pending)
+            for (int i = 0; i < pending.Count; i++) pending[i] = pending[i] with { Names = [.. pending[i].Names, fresh.Name] };
+        foreach (var run in _finales ?? [])
+            lock (run.Sync)
+            {
+                if (run.NextRunCreated) continue;   // a finished match's report
+                SeatInFinale(run, fresh);           // before anybody can find the pilot in the array
+                run.Bots = [.. run.Bots, fresh];
+            }
     }
 
     internal bool QuitBackfillCombat(string name)
@@ -227,6 +288,7 @@ internal sealed partial class BotManager
         lock (_gate) ordinal = _bots.Count(b => IsParticipating(b) && b.Side == side);
         var role = ordinal % 4 == 0 ? Showcase.HullRole.Scout
             : ordinal % 4 == 3 ? Showcase.HullRole.Bomber : Showcase.HullRole.Fighter;
+        if (_humansVsAi is { } mode && side != mode.AiSide) role = Showcase.HullRole.Fighter;   // P1156b: wingmen
         var core = Catalog.RepresentativeCore();
         var hull = Showcase.RepresentativeHullOfRole(core, role)
             ?? Showcase.RepresentativeHullOfRole(core, Showcase.HullRole.Fighter)

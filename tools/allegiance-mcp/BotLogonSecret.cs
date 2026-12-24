@@ -10,6 +10,13 @@ internal static class BotLogonSecret
     internal const string PrivilegeVariable = "ALLEGIANCE_PRIVILEGE_SECRET";
     private const string None = "ABCDEFGHIJKL";   // the placeholder every ordinary client sends
 
+    /// <summary>P1156b — without a secret the AI side can only stay empty: say so before connecting.</summary>
+    internal static void RequireBotLogin(Func<string, string?> environment)
+    {
+        if (Resolve(environment) == None)
+            throw new BotSetupException($"--humans-vs-ai needs {BotVariable}: the value of the server's botAuthenticationSecret");
+    }
+
     internal static string Resolve(Func<string, string?> environment)
     {
         string? bot = environment(BotVariable), privilege = environment(PrivilegeVariable);

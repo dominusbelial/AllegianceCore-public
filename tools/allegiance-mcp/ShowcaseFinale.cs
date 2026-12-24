@@ -19,7 +19,9 @@ internal static class ShowcaseFinale
         double DeadlineSeconds = 900,
         // P961 experimental requirement/plateau/retarget policy; rig A/B decides defaults.
         bool ReachableStrike = false, double PlateauSeconds = 45, float EngagementRange = 2500,
-        bool WeaponEnvelope = false)
+        bool WeaponEnvelope = false,
+        // P1156b — only one side of the match is this driver's; the other side's readiness is not its business.
+        bool OneSided = false)
     {
         public bool Enabled => AfterMinutes > 0;
         internal void Validate()
@@ -27,7 +29,7 @@ internal static class ShowcaseFinale
             if (!double.IsFinite(AfterMinutes) || AfterMinutes < 0
                 || (Side is not ("leader" or "both" or "all") && (!short.TryParse(Side, out short id) || id is < 0 or > 5))
                 || !double.IsFinite(MinRelaunchShare) || MinRelaunchShare < 0 || MinRelaunchShare > 1
-                || MinKillsLastFiveMinutes < 1 || Bombers < 1 || Bombers > 200
+                || MinKillsLastFiveMinutes < (OneSided ? 0 : 1) || Bombers < 1 || Bombers > 200
                 || !double.IsFinite(EscortShare) || EscortShare < 0 || EscortShare > 1
                 || EscortCap < 0 || EscortCap > 200 || !float.IsFinite(EscortRadius) || EscortRadius <= 0
                 || !float.IsFinite(Leash) || Leash < EscortRadius
@@ -51,6 +53,10 @@ internal static class ShowcaseFinale
         internal int EscortBudget(int fighters) => Math.Min(EscortCap, (int)Math.Floor(fighters * EscortShare));
     }
 
+    /// <summary>P1156b — the AI side's finale. No kill floor: only this driver's own kills are counted, and four pilots
+    /// against one human and a wingman stayed below the usual five in five minutes for whole matches.</summary>
+    internal static readonly Settings HumansVsAi = new(OneSided: true, MinKillsLastFiveMinutes: 0);
+
     internal sealed record Maturity(short Side, int CombatBots, int Relaunched, long Kills)
     {
         public double RelaunchShare => CombatBots == 0 ? 0 : (double)Relaunched / CombatBots;
@@ -71,7 +77,7 @@ internal static class ShowcaseFinale
         IReadOnlyList<Maturity> sides, int recentKills)
     {
         short[] selected;
-        if (!settings.Enabled || elapsedSeconds < settings.AfterMinutes * 60 || sides.Count < 2
+        if (!settings.Enabled || elapsedSeconds < settings.AfterMinutes * 60 || sides.Count < (settings.OneSided ? 1 : 2)
             || sides.Any(s => s.CombatBots == 0 || s.RelaunchShare < settings.MinRelaunchShare)
             || recentKills < settings.MinKillsLastFiveMinutes) selected = [];
         else selected = settings.Side switch
@@ -81,7 +87,7 @@ internal static class ShowcaseFinale
             var token when short.TryParse(token, out short id) => sides.Where(s => s.Side == id).Select(s => s.Side).ToArray(),
             _ => [sides.OrderByDescending(s => s.Kills).ThenBy(s => s.Side).First().Side],
         };
-        if (BotDecisionRecorder.IsEnabled)
+        if (BotDecisionRecorder.IsEnabled && !settings.OneSided)   // the replay corpus knows two-sided runs only
             BotDecisionRecorder.Record("Finale", "TriggerSides",
                 new
                 {

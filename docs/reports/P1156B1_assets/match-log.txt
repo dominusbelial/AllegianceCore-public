@@ -1,0 +1,34 @@
+# Full-length match, 2026-12-23. Driver lines, shortened
+[humans-vs-ai] humans 0 ai target 5 ai now 1 filler 1
+[humans-vs-ai] humans 0 ai target 5 ai now 2 filler 1
+[humans-vs-ai] humans 0 ai target 5 ai now 2 filler 2
+[humans-vs-ai] humans 0 ai target 5 ai now 3 filler 2
+[humans-vs-ai] humans 0 ai target 5 ai now 3 filler 3
+[humans-vs-ai] humans 0 ai target 5 ai now 4 filler 3
+[humans-vs-ai] humans 0 ai target 5 ai now 5 filler 3
+[humans-vs-ai] humans 1 ai target 5 ai now 5 filler 3
+[humans-vs-ai] humans 1 ai target 5 ai now 5 filler 2
+[finale] registered: every side has observed an enemy station
+[finale] trigger sides=[1] at t=1800s: side 1 combat=4 relaunched=4 share=1.00 kills=17 recentKills=1
+[strike] side=1 finale commit required=10 assembled=4 visible=2 loneWolves=2 target=station#0 sector=0 goIn=5s wait=661.3s stationHull=1.000 stationShield=1.000 reason=deadline-forced plannerKill=5 shotsNeeded=9 wing=12 landing=1.00 reachable=0 minimum=0 engaging=1 sectorDefenders=3 t=2660.7  survival=4(margin=1.00,losses=1,defenders=4)
+[strike] side=1 finale release ship=8100 role=lone-wolf delta=0.0s cloak=true nearestEnemy=27 undetected=false
+[strike] side=1 finale release ship=8102 role=visible delta=0.0s cloak=false nearestEnemy=390 undetected=false
+[strike] side=1 finale release ship=8104 role=lone-wolf delta=0.0s cloak=true nearestEnemy=195 undetected=false
+[strike] side=1 finale release ship=8105 role=visible delta=0.0s cloak=false nearestEnemy=477 undetected=false
+[strike] side=1 finale wave end target=station#0 sector=0 required=10 committed=4 released=4 killedBeforeRelease=0 hits=5 rounds=5.2/8 shield=1.000->0.000 hull=1.000->0.488 defenders=4 engaging=1 sectorDefenders=3 releaseLosses=0 plannerKill=5 shotsNeeded=9 landing=0.58 wing=12
+# Server lines up to the end of the match
+[build] building effect started on asteroid 52 (station Teleport (Hvy))
+[build] building effect started on asteroid 12 (station Outpost)
+[build] building effect started on asteroid 89 (station Tactical)
+[build] building effect started on asteroid 11 (station Supremacy)
+[build] building effect started on asteroid 53 (station Outpost (Hvy))
+[build] building effect started on asteroid 50 (station Supremacy)
+[build] building effect started on asteroid 51 (station Expansion)
+[build] building effect started on asteroid 80 (station Expansion)
+[build] building effect started on asteroid 54 (station Shipyard)
+[build] building effect started on asteroid 10 (station Tactical)
+[finale] deadline winner side=0 by=kills values=0:kills=27/deaths=12,1:kills=14/deaths=10 epoch=356ee9a97a6a4fb78bb1135490536261 armedBy=1
+[finale] Station kills: Humans=0, AI=0
+# Driver with a wrong secret, and with none
+allegiance-mcp: startup/transport failed: --humans-vs-ai: SERVER:16074 did not accept this driver as a bot. Check that ALLEGIANCE_BOT_SECRET is the server's botAuthenticationSecret, that the game has humansVsAi, and that the server is new enough (P1156b).
+allegiance-mcp: startup/transport failed: --humans-vs-ai needs ALLEGIANCE_BOT_SECRET: the value of the server's botAuthenticationSecret

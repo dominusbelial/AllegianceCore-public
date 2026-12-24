@@ -33,6 +33,22 @@ above 100). Allegiance.Core.Tests alone took 1602.7 s.
 | `LiveSuicideShipDeleteTests.Combat_death_produces_ship_delete_to_same_audience` | no SHIP_DELETE within 900 ticks | pass 3/3; ledgered |
 | `MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts` | empty collection | pass 3/3; ledgered |
 
+## P1156B1 — Humans vs AI, bot side (2026-12-23)
+
+One Fast sweep, 19,648 cases, 1,321.0 s, on a shared machine (load 40 to 80): 19,634 passed, 5 failed, 9 not executed; 28 over the time
+limit (14.392 s), none of them this task's tests. All five failures were listed before.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; the known hashes |
+| `BotAcceptsAndEngagesOrderLiveTests.Mcp_debug_bot_buys_relaunches_and_fights` (pod, 3 bots) | "Collection was modified" | 3/3 |
+| `P1129PodNavigationTests.Warm_routes_allocate_zero_even_when_the_pod_moves` (destination) | allocation count | 3/3 |
+| `P994GunfireBatchTests.Record_build_has_no_steady_path_allocations` | allocation count | 3/3 |
+
+**New entry, Live:** `MA039LiveMatchRecordingTests.A_whole_match_against_bots_replays_to_the_same_final_state_and_the_next_match_too`. The
+recording is sometimes 28 to 29.6 s long and the test wants at least 30. Run alternately, the unchanged base `4e51f5e91` failed 2 of 5
+and this tree 2 of 5. Good runs are 42 to 46 s.
+
 ## MA-039b — recordings of other game versions (2026-12-23)
 
 One Fast sweep, 19,511 cases, 1573.3 s, on a machine shared with other sessions (load around 150): 19,497 passed, 5 failed, 9 not

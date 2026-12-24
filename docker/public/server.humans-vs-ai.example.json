@@ -1,5 +1,5 @@
 // The perpetual public battle as Humans vs AI: people play side 0, bots play side 1.
-// Fill the placeholders locally, as for server.perpetual.example.json.
+// Fill the placeholders locally, as for server.perpetual.example.json. Start the bot driver with `--humans-vs-ai 0:1`.
 {
   "artPath": "/artwork",
   "staticCore": "PCore001.igc",

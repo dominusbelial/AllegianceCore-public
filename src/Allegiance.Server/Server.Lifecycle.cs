@@ -2439,7 +2439,7 @@ public sealed partial class Server
         _peerIdentities.Remove(id);
         _peerRequests.Remove(id);   // P480 — forget the retained LogonRequest with the peer
         RetireViewerUpdateCadence(id);
-        _botAuthenticated.Remove(id);
+        bool botLogin = _botAuthenticated.Remove(id);
         _peerStandaloneIds.Remove(id);
         _adminAuthenticated.Remove(id);
         _harnessAuthenticated.Remove(id);
@@ -2564,7 +2564,7 @@ public sealed partial class Server
         // removal below (the expiry behaviour) is deferred. A requested quit
         // (LOGOFF) never parks, and with the flag off this is a plain false, so
         // the path is the pre-P813c one byte-for-byte.
-        if (!requested && TryParkLiveShip(id, live, reason, parkedIdentity, computerPilot))
+        if (!requested && TryParkLiveShip(id, live, reason, parkedIdentity, computerPilot, botLogin))
         {
             _peerNames.Remove(id);   // the RESUME re-registers both; the parked
             _playerReady.Remove(id); // lobby state comes back with the join burst

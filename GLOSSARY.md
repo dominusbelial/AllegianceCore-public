@@ -2967,6 +2967,14 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.Tests/P1156BotLogonTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1156FirstPickRefusalTests.cs` (a player without a seat reads the reason
   too: `ClientWorld.OwnRequestShipId`); report: `HUMANS_VS_AI_P1156.md`.
+- **Humans vs AI, bot side (P1156b)** — driver mode `--humans-vs-ai H:A` (`tools/allegiance-mcp/HumansVsAiMode.cs`,
+  `tools/allegiance-mcp/BackfillDriver.cs`): the AI side has `max(minAi, ceil(humans x ratio))` seats up to
+  `maxPlayersPerTeam`, the human side a **filler** of bots up to `minHumanSide`. `SteadyHumanCount` delays rises by 5 s and
+  falls by the 30 s grace. Humans are told from bots by **`BOT_LOGINS(224)`** (`src/Allegiance.Core/Wire/BotLogins.cs`), the
+  ships of logged-in bots, which `src/Allegiance.Server/Server.HumansVsAi.cs` sends only to such bots, before SIDE_ROSTER at
+  logon and on every change. The finale is one-sided (`ShowcaseFinale.Settings.OneSided`). Tests:
+  `tests/Allegiance.Core.Tests/P1156BBotLoginsTests.cs`, `tests/Allegiance.ClientCore.Tests/P1156BHumansVsAiDriverTests.cs`;
+  scripted human for an unattended match: `tools/p1156b-human-pilot/Program.cs`; report: `HUMANS_VS_AI_BOTS_P1156B1.md`.
 - **Infection meter / zombie mode (P1166)** — port-only ruleset, off by default
   (`games[].zombieMode`, `src/Allegiance.Server/ZombieModeConfig.cs`). `Ship.ReceiveDamage` raises
   `IIgcSite.HullDamagedEvent` (`src/Allegiance.Core/Sim/IIgcSite.cs`) with the gun part id and the share of

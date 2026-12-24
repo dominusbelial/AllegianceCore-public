@@ -23,6 +23,11 @@ internal sealed class BackfillDriver
     private readonly int _seats;
     private long _generation = -1;
     private double _generationAt;
+    private readonly HumansVsAiMode? _humansVsAi;
+    private readonly SteadyHumanCount _humans = new();
+    private (int, int, int, int) _reported = (-1, 0, 0, 0);
+
+    internal BackfillDriver(BotManager manager, HumansVsAiMode humansVsAi) : this(manager, humansVsAi.MinAi) => _humansVsAi = humansVsAi;
 
     internal BackfillDriver(BotManager manager, int seats, string[]? patterns = null)
     {
@@ -93,14 +98,16 @@ internal sealed class BackfillDriver
             _generation = roster.Generation;
             _generationAt = now;
             _policy.NewMatch();
+            _humans.NewMatch();
             _protectedLogged.Clear();
             Console.WriteLine($"[backfill] generation={_generation} roster settling");
         }
         if (!roster.Ready || now - _generationAt < 2 || _probeRecoveryPending) return;
+        var targets = _humansVsAi is null ? null : HumansVsAiTargets(roster.Pilots, now);
         foreach (short side in roster.Sides)
         {
             if (_pending.ContainsKey(side) || _settle.GetValueOrDefault(side) > now) continue;
-            var decision = _policy.Decide(side, roster.Pilots, now);
+            var decision = _policy.Decide(side, roster.Pilots, now, targets?.GetValueOrDefault(side, 1));
             if (decision is null) { _protectedLogged.Remove(side); continue; }
             if (decision.Action == "protected")
             {
@@ -134,12 +141,29 @@ internal sealed class BackfillDriver
             }));
         }
         if (!_finaleArmed && _pending.Count == 0 && roster.Sides.Length >= 2 && roster.Sides.All(side =>
-            roster.Pilots.Count(p => p.Side == side) >= _seats
+            _humansVsAi is not null && side != _humansVsAi.AiSide
+            || roster.Pilots.Count(p => p.Side == side) >= (targets?.GetValueOrDefault(side) ?? _seats)
             && roster.Pilots.Any(p => p.Side == side && p.Owned && !p.Protected)))
         {
             _manager.ArmBackfillFinale();
             _finaleArmed = true;
         }
+    }
+
+    /// <summary>P1156b — the seats of each side for the humans present, reported when any number changes.</summary>
+    private Dictionary<short, int> HumansVsAiTargets(BackfillPilot[] pilots, double now)
+    {
+        var mode = _humansVsAi!;
+        int cap = _manager.MaxPlayersPerTeam();
+        int humans = pilots.Count(p => p.Side == mode.HumanSide && !p.Bot && p.Ready);
+        int target = mode.AiSeats(_humans.Update(humans, now), cap);
+        var state = (humans, target, pilots.Count(p => p.Side == mode.AiSide), pilots.Count(p => p.Side == mode.HumanSide && p.Bot));
+        if (state != _reported)
+        {
+            _reported = state;
+            Console.WriteLine($"[humans-vs-ai] humans {state.humans} ai target {state.target} ai now {state.Item3} filler {state.Item4}");
+        }
+        return new() { [mode.AiSide] = target, [mode.HumanSide] = mode.HumanSideSeats(cap) };
     }
 
     private static void Log(BackfillDecision d, string action) =>

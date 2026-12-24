@@ -89,12 +89,51 @@ from the perpetual example only in names and in two settings:
   send the bots over the WebSocket route (`--ws-fraction 1 --ws-url wss://…`) when they cross the internet.
 - **Humans** who ask for the AI side read "Only bots are allowed on this team". "Any side", quick play and the 30-second
   auto-seat give them the human side. A bot-like name does not help.
-- **Bots** may join both sides. A bot without the right secret counts as a human and ends up on the human side or is refused.
+- **Bots** may join both sides: the driver keeps a few beside the humans. A bot without the right secret counts as a human and ends up on the human side or is refused.
 - **Balance:** `maxTeamImbalance` and `quickPlayBalance` do nothing for humans here. `maxPlayersPerTeam` still limits both sides.
 - **Game list:** the name appears as "Humans vs AI: Public Battle".
-- **The driver** still fills both sides to `--backfill-seats` as described above. Filling only the AI side and scaling it is P1156b.
 
 Boot prints `[boot] humansVsAi human=0 ai=1`, and each refusal prints `[sideselect] refused … BotsOnTeam0Only`.
+
+### The driver: an AI side that grows with the humans (P1156b)
+
+Start the driver with `--humans-vs-ai HUMAN_SIDE:AI_SIDE` instead of `--backfill-seats` (with the start script: instead of
+`--seats`). Without it the driver fills both sides to the same number, as before.
+
+```sh
+ALLEGIANCE_BOT_SECRET=... tools/allegiance-mcp/scripts/bots-spawn-perpetual.sh SERVER PORT CLIENT_VERSION --humans-vs-ai 0:1
+```
+
+| Option | Default | Meaning |
+| --- | --- | --- |
+| `--humans-vs-ai H:A` | off | `0:1` or `1:0`, the same sides as in the server's `humansVsAi` |
+| `--min-ai N` | 5 | the AI side never has fewer seats |
+| `--ai-ratio R` | 1.5 | AI seats per human, rounded up |
+| `--min-human-side N` | 3 | bots fill the human side up to this many seats, humans included |
+
+- **Sizes are seats and include the commander**, which stays docked and runs research, building and miners. So 5 AI seats are
+  a commander and four pilots. Neither side's commander is ever removed: from three humans on, one bot stays beside them.
+- **The limit** is the server's `maxPlayersPerTeam`. The filler also leaves one seat free, so a human can always get in.
+- **Humans** are the ready players on the human side. A player who is away (AFK) does not count, as in the ordinary backfill.
+- **When it changes:** more humans count after 5 seconds, fewer after 30 seconds, and then only as many fewer as stayed away all
+  that time. Somebody who drops and returns, or looks in for a moment, moves nobody.
+- **Who is a human** is decided by login, never by name. The server tells its logged-in bots which ships are bots
+  (`BOT_LOGINS`, message 224; nobody else receives it). `--bot-names` is refused in this mode. The play log still goes by name.
+- **Finale:** only the AI side gets one, from 30 minutes on. It waits neither for a ready human side nor for a number of kills.
+- **A wrong or missing secret stops the driver** and says what to check; so does a server without the mode or older than this
+  one. Under systemd it is started again every 30 seconds and repeats the message until it is fixed.
+
+The driver prints a line whenever a number changes:
+
+```
+[humans-vs-ai] humans 8 ai target 12 ai now 5 filler 1
+```
+
+`ai now` is everybody on the AI side, converted humans included. `filler` is the bots on the human side. Each join and quit
+still prints its `[backfill]` line.
+
+Update the server before the driver. `transport.maxConnectionsPerIp` must cover all bots of one host: at most
+`maxPlayersPerTeam` + `--min-human-side`, plus a few for reconnects.
 
 ## Operating notes (live host, 2026-11)
 

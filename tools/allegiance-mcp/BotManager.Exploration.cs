@@ -328,7 +328,7 @@ internal sealed partial class BotManager
             // station and the re-arm sits out P831's whole grace (live test P682b
             // timed out at 240 s while its bombers idled in mid-space).
             if (group.Count(b => !b.IsPod && !b.PodDocked && b.Behavior == "combat") < ScoutOpening.MinFleetForExploration
-                && !FinalePendingFor(group) && !FinaleAwaitingRearm(group))
+                && !SmallFleetFlies(group))
                 continue;
             var cs = group.First().Cs!;
             ClusterGraph? graph;
@@ -619,7 +619,7 @@ internal sealed partial class BotManager
                 if (meetingEngagement) b.UseStaging = false;
             }
             if (combatBots < ScoutOpening.MinFleetForExploration
-                && !FinalePendingFor(group) && !FinaleAwaitingRearm(group))
+                && !SmallFleetFlies(group))
                 continue;
             var cs = group.First().Cs!;
             ClusterGraph? graph;

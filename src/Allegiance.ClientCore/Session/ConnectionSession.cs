@@ -2133,6 +2133,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                 case InfectionUpdate.Fmid:
                     _world.Apply(InfectionUpdate.Decode(m));   // P1170 — how infected our own ship is
                     break;
+                case BotLogins.Fmid:
+                    _world.Apply(BotLogins.Decode(m));   // P1156b — sent only to logged-in bots
+                    break;
                 case VictimDamaged.Fmid:
                     // P623 — the local ship just took damage from a ship; the
                     // world buffers the attribution (attacker id + damage) for

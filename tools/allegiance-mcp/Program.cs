@@ -8,7 +8,7 @@ using ModelContextProtocol.Server;
 
 namespace Allegiance.Tools.McpSpawner;
 
-internal sealed record DriverOptions(string Host, ushort Port, int Workers, WorkerPartition? Worker, int? Parent, string? Skirmish = null, double RecoveryDeadlineSeconds = 900, string? LogonFile = null, int? BackfillSeats = null, string[]? BotNames = null, string? ClientVersion = null, BotTransportOptions? Transport = null, bool SustainableRaid = false, bool PaceHome = false)
+internal sealed record DriverOptions(string Host, ushort Port, int Workers, WorkerPartition? Worker, int? Parent, string? Skirmish = null, double RecoveryDeadlineSeconds = 900, string? LogonFile = null, int? BackfillSeats = null, string[]? BotNames = null, string? ClientVersion = null, BotTransportOptions? Transport = null, bool SustainableRaid = false, bool PaceHome = false, HumansVsAiMode? HumansVsAi = null)
 {
     internal static DriverOptions Parse(string[] args)
     {
@@ -23,6 +23,9 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         bool sustainableRaid = false;
         bool explicitWorkers = false, paceHome = false;
         int? backfillSeats = null;
+        (short Human, short Ai)? humansVsAi = null;
+        int? minAi = null, minHumanSide = null;
+        double? aiRatio = null;
         string[]? botNames = null;
         string? clientVersion = null;
         var transport = BotTransportOptions.Read(Environment.GetEnvironmentVariable);
@@ -45,6 +48,15 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
                     if (backfillSeats is not null || !int.TryParse(args[i + 1], out int seats) || seats is < 1 or > 200)
                         throw new ArgumentException("--backfill-seats requires 1..200");
                     backfillSeats = seats;
+                    break;
+                case "--humans-vs-ai": humansVsAi = HumansVsAiMode.ParseSides(args[i + 1]); break;
+                case "--min-ai": minAi = Seats(args[i], args[i + 1]); break;
+                case "--min-human-side": minHumanSide = Seats(args[i], args[i + 1]); break;
+                case "--ai-ratio":
+                    if (!double.TryParse(args[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double ratio)
+                        || !(ratio > 0 && ratio <= 10))
+                        throw new ArgumentException("--ai-ratio requires a number greater than 0 and at most 10");
+                    aiRatio = ratio;
                     break;
                 case "--client-version":
                     clientVersion = args[i + 1];
@@ -85,17 +97,31 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         if (logonFile is not null && !args[0].Equals("localhost", StringComparison.OrdinalIgnoreCase) &&
             !(System.Net.IPAddress.TryParse(args[0], out var address) && System.Net.IPAddress.IsLoopback(address)))
             throw new ArgumentException("--logon-file is a loopback identity fixture only.");
-        if (backfillSeats is not null && (worker is not null || skirmish is not null || workers != 1))
-            throw new ArgumentException("--backfill-seats owns one driver; cannot combine with worker/skirmish modes");
-        if (sustainableRaid && backfillSeats is null) throw new ArgumentException("--sustainable-raid requires --backfill-seats");
-        if (clientVersion is not null && backfillSeats is null) throw new ArgumentException("--client-version requires --backfill-seats");
+        HumansVsAiMode? mode = null;
+        if (humansVsAi is { } sides)
+        {
+            if (backfillSeats is not null) throw new ArgumentException("--humans-vs-ai sizes the sides itself; use --min-ai, --ai-ratio and --min-human-side instead of --backfill-seats");
+            if (botNames is not null) throw new ArgumentException("--humans-vs-ai tells bots by their login; --bot-names does not apply");
+            mode = new(sides.Human, sides.Ai);
+            mode = mode with { MinAi = minAi ?? mode.MinAi, Ratio = aiRatio ?? mode.Ratio, MinHumanSide = minHumanSide ?? mode.MinHumanSide };
+        }
+        else if (minAi is not null || aiRatio is not null || minHumanSide is not null)
+            throw new ArgumentException("--min-ai, --ai-ratio and --min-human-side require --humans-vs-ai");
+        bool fills = backfillSeats is not null || mode is not null;
+        if (fills && (worker is not null || skirmish is not null || workers != 1))
+            throw new ArgumentException("--backfill-seats and --humans-vs-ai own one driver; cannot combine with worker/skirmish modes");
+        if (sustainableRaid && !fills) throw new ArgumentException("--sustainable-raid requires --backfill-seats or --humans-vs-ai");
+        if (clientVersion is not null && !fills) throw new ArgumentException("--client-version requires --backfill-seats or --humans-vs-ai");
         if (botNames is not null && backfillSeats is null) throw new ArgumentException("--bot-names requires --backfill-seats");
         if (paceHome && skirmish is null) throw new ArgumentException("--pace-home requires --skirmish; use pace_home with spawn_scenario");
         transport.Validate();
         if (logonFile is not null && (transport.Protocol == "ws" || transport.Fraction is > 0)
             && !Allegiance.Core.Transport.WebSocketEndpoint.FromConfiguration(transport.Url!).Uri.IsLoopback)
             throw new ArgumentException("--logon-file requires a loopback WebSocket endpoint too");
-        return new(args[0], port, workers, worker, parent, skirmish, recoveryDeadline, logonFile, backfillSeats, botNames, clientVersion, transport, sustainableRaid, paceHome);
+        return new(args[0], port, workers, worker, parent, skirmish, recoveryDeadline, logonFile, backfillSeats, botNames, clientVersion, transport, sustainableRaid, paceHome, mode);
+
+        static int Seats(string option, string value) => int.TryParse(value, out int n) && n is >= 1 and <= 200
+            ? n : throw new ArgumentException($"{option} requires 1..200");
     }
 }
 
@@ -119,11 +145,13 @@ internal static class Program
         {
             if (options.Parent is { } ownerPid && options.Worker is null)
                 ProcessLifetime.WatchOwner(ownerPid, stop.Token);
-            if (options.BackfillSeats is { } seats)
+            if (options.BackfillSeats is not null || options.HumansVsAi is not null)
             {
-                using var manager = new BotManager(options.Host, options.Port, backfill: true, clientVersion: options.ClientVersion, transport: options.Transport);
+                if (options.HumansVsAi is not null) BotLogonSecret.RequireBotLogin(Environment.GetEnvironmentVariable);
+                using var manager = new BotManager(options.Host, options.Port, backfill: true, clientVersion: options.ClientVersion, transport: options.Transport, humansVsAi: options.HumansVsAi);
                 manager.SustainableRaidEnabled = options.SustainableRaid;
-                var driver = new BackfillDriver(manager, seats, options.BotNames);
+                var driver = options.HumansVsAi is { } mode ? new BackfillDriver(manager, mode)
+                    : new BackfillDriver(manager, options.BackfillSeats!.Value, options.BotNames);
                 await driver.RunAsync(stop.Token);
             }
             else if (options.Skirmish is not null)

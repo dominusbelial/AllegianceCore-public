@@ -19,6 +19,9 @@
 #
 # Humans vs AI (P1156): the bots must log in as bots. Put ALLEGIANCE_BOT_SECRET=<the server's botAuthenticationSecret>
 # in a file only root can read and uncomment EnvironmentFile below; systemctl show prints Environment= to everybody.
+# Then replace `--backfill-seats 5` in ExecStart by `--humans-vs-ai 0:1` (P1156b: human side, AI side) so that the AI side
+# grows with the humans. Optional: --min-ai 5 --ai-ratio 1.5 --min-human-side 3. With a wrong secret the driver stops
+# with a message in backfill.log, and Restart= tries again every 30 seconds.
 #
 # Do not set ALLEGIANCE_PRIVILEGE_SECRET here unless the target server is configured with that
 # same bot secret. A rig's secret must never be sent to a public host. An empty game password

@@ -3,18 +3,26 @@
 bot_extra=()
 bot_approved=()
 bot_ws_url=${ALLEGIANCE_BOT_WS_URL:-}
-bot_seats=5
+bot_seats=
+bot_mode=()
 while (( $# )); do
   if (( $# < 2 )); then echo "missing value for $1" >&2; exit 2; fi
   case "$1" in
     --i-mean-it-host) bot_approved+=("$2");;
     --seats) bot_seats=$2;;
+    --humans-vs-ai|--min-ai|--ai-ratio|--min-human-side) bot_mode+=("$1" "$2");;
     --transport|--ws-origin|--ws-ca-file|--ws-fraction) bot_extra+=("$1" "$2");;
     --ws-url) bot_ws_url=$2; bot_extra+=("$1" "$2");;
     *) echo "unknown spawner option: $1" >&2; exit 2;;
   esac
   shift 2
 done
+# The driver checks these values; a side sized by the humans cannot have a fixed size too.
+if (( ${#bot_mode[@]} )); then
+  if [[ -n $bot_seats ]]; then echo '--seats and --humans-vs-ai exclude each other; use --min-ai' >&2; exit 2; fi
+else
+  bot_mode=(--backfill-seats "${bot_seats:-5}")
+fi
 python3 - "$bot_server" "$bot_ws_url" "${bot_approved[@]}" <<'PY'
 import ipaddress
 import sys

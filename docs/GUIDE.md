@@ -378,7 +378,8 @@ Off by default. People play one side, bots play the other:
 Only a connection that logs in with `botAuthenticationSecret` may ask for the AI side; anybody else is told "Only bots are
 allowed on this team", whatever their name. "Any side", quick play and the auto-seat timer give humans the human side.
 Bots may join both sides. `maxTeamImbalance` is not applied; `maxPlayersPerTeam` is. The game list shows
-"Humans vs AI: <name>". Start the bot driver with `ALLEGIANCE_BOT_SECRET` set to the same value. A new secret needs a
+"Humans vs AI: <name>". Start the bot driver with `ALLEGIANCE_BOT_SECRET` set to the same value and `--humans-vs-ai 0:1`: the
+AI side then has 1.5 seats per human, at least 5, and a lone human gets a small filler of bots. A new secret needs a
 restart of the server and of the driver. See [the perpetual battle page](PUBLIC_PERPETUAL_BATTLE.md#humans-vs-ai).
 
 ### Zombie mode (P1166, P1168, experimental)

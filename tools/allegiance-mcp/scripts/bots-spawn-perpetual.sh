@@ -2,7 +2,7 @@
 # Run on the bot host. Explicitly acknowledge every non-loopback target.
 set -euo pipefail
 if (( $# < 1 )); then
-  echo 'usage: bots-spawn-perpetual.sh SERVER [PORT] [CLIENT_VERSION] [--seats N] [--transport tcp|udp|ws] [--ws-url URL] [--ws-origin ORIGIN] [--ws-ca-file PEM] [--ws-fraction 0..1] [--i-mean-it-host HOST]' >&2
+  echo 'usage: bots-spawn-perpetual.sh SERVER [PORT] [CLIENT_VERSION] [--seats N | --humans-vs-ai HUMAN_SIDE:AI_SIDE [--min-ai N] [--ai-ratio R] [--min-human-side N]] [--transport tcp|udp|ws] [--ws-url URL] [--ws-origin ORIGIN] [--ws-ca-file PEM] [--ws-fraction 0..1] [--i-mean-it-host HOST]' >&2
   exit 2
 fi
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
@@ -14,4 +14,4 @@ if (( $# )) && [[ $1 != --* ]]; then bot_version=(--client-version "$1"); shift;
 # shellcheck source=bots-transport-options.sh
 source "$script_dir/bots-transport-options.sh"
 dotnet_bin="${DOTNET:-$HOME/.dotnet/dotnet}"
-exec "$dotnet_bin" "$script_dir/../bin/Release/net10.0/allegiance-mcp.dll" "$bot_server" "$bot_port" --backfill-seats "$bot_seats" "${bot_version[@]}" "${bot_extra[@]}"
+exec "$dotnet_bin" "$script_dir/../bin/Release/net10.0/allegiance-mcp.dll" "$bot_server" "$bot_port" "${bot_mode[@]}" "${bot_version[@]}" "${bot_extra[@]}"

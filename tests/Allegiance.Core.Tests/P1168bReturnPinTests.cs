@@ -89,7 +89,19 @@ public sealed class P1168bReturnPinTests
         Logon(22, "BEN", token: 13); Ask(22, -1);
         Seats();
         var bytes = new List<byte>();
-        foreach (var p in w.Wire.OrderBy(p => p.Conn)) bytes.AddRange(Convert.FromHexString(p.Hex));
+        foreach (var p in w.Wire.OrderBy(p => p.Conn))
+        {
+            byte[] packet = Convert.FromHexString(p.Hex);
+            // P1156b came after the pins: its list goes to logged-in bots only, in a packet of its own. All the rest must stay.
+            if (packet.Length >= 4 && BitConverter.ToUInt16(packet, 2) == 224)
+            {
+                Assert.Equal(packet.Length - FedPacket.CrcWidth, BitConverter.ToUInt16(packet, 0));
+                Assert.True(p.Conn is 3 or 4);
+                Assert.Equal("humans vs ai", game);
+                continue;
+            }
+            bytes.AddRange(packet);
+        }
         return $"{seats}{bytes.Count} {Convert.ToHexString(SHA256.HashData(bytes.ToArray()))[..16]}";
     }
 }
