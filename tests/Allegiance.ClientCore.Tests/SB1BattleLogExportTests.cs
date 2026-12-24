@@ -82,6 +82,8 @@ public sealed class SB1BattleLogExportTests : IDisposable
                 ref var b = ref Moment(BattleLogEventKind.Blast, 1480, 2);
                 (b.Other, b.OtherId, b.Position, b.Value) = (BattleLogThing.Missile, 77, new(294, 0, 0), 12);
             }
+            if (tick is 30 or 70) { ref var e = ref Moment(BattleLogEventKind.ShipMining, tick * 50, 1); if (tick == 30) (e.Other, e.OtherId) = (BattleLogThing.Rock, 50); }
+            if (tick == 185) { ref var e = ref Moment(BattleLogEventKind.ShipMining, 9250, 1); (e.Other, e.OtherId) = (BattleLogThing.Rock, 51); }
             if (tick == 140)
             {
                 ref var e = ref Moment(BattleLogEventKind.StationGone, 7000, 40);
@@ -104,6 +106,19 @@ public sealed class SB1BattleLogExportTests : IDisposable
     {
         Source = LogFile, OutputFolder = Path.Combine(_dir, name), FromSeconds = from, ToSeconds = to, SectorId = sector, Rate = rate, CoreResolver = _ => null,
     });
+
+    [Fact]
+    public void Mining_has_its_times_and_its_rock_and_ends_with_the_window()
+    {
+        WriteLog();
+        string Mining(string name, double from, double? to)
+        {
+            Export(name, from, to);
+            return string.Join(' ', Lines(Path.Combine(_dir, name, "ships.ndjson.gz")).Where(l => l.GetProperty("id").GetInt32() == 1).Select(l => l.GetProperty("mining").GetRawText()));
+        }
+        Assert.Equal("[[1500,3500,50],[9250,10000,51]]", Mining("whole", 0, null));
+        Assert.Equal("[[2000,3000,50]]", Mining("part", 2, 3));
+    }
 
     private static List<JsonElement> Lines(string path)
     {

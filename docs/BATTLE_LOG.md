@@ -84,6 +84,7 @@ value, value 2 (1/1000).
 | 12 MissileStart, 13 MissileEnd | a missile | start: value = launcher, `other` = target. End: 1 hit, 2 ran out, 3 shot down, 4 removed. Its poses carry the serial |
 | 14 MineSet, 15 MineGone, 16 ProbeSet, 17 ProbeGone | placed things | launcher in `other`, value = radius |
 | 18 Blast | an explosion | id = native explosion type, `other` = what blew up, value = size |
+| 19 ShipMining | a miner starts on a rock or stops | `other` = the rock; nothing when it stops |
 | 20 StationNew, 24 StationGone | built, destroyed | |
 | 21 StationHealth, 22 StationSide, 23 StationType | only when changed | value hull, value 2 shield; 22 with ending 9 = captured by `other` |
 | 25 RockNew, 26 RockOre, 27 RockGone | rocks | ore once a second when changed; Gone: 5 destroyed, 8 became the station in `other` |

@@ -39,6 +39,7 @@ internal sealed class BattleLogExport : IDisposable
     private readonly List<Moment> _moments = [];
     private readonly List<BattleLogEvent> _ejects = [];
     private readonly Dictionary<int, List<BattleLogEvent>> _shipEnds = [];
+    private readonly Dictionary<int, List<(double From, double To, int Rock)>> _mining = [];
     private readonly Dictionary<short, StationLife> _stations = [];
     private readonly List<StationLife> _allStations = [];
     private readonly Dictionary<short, RockLife> _rocks = [];
@@ -215,6 +216,11 @@ internal sealed class BattleLogExport : IDisposable
                 break;
             case BattleLogEventKind.ShipSector:
                 if (shown) _moments.Add(new(e.TimeMs, e.Sector, "sector change", .3f, e.Position, e.Side, e.Id) { FromSector = e.OtherId });
+                break;
+            case BattleLogEventKind.ShipMining:
+                if (!_mining.TryGetValue(e.Id, out var turns)) _mining[e.Id] = turns = [];
+                if (turns.Count > 0 && double.IsPositiveInfinity(turns[^1].To)) turns[^1] = turns[^1] with { To = e.TimeMs };
+                if (e.Other == BattleLogThing.Rock) turns.Add((e.TimeMs, double.PositiveInfinity, e.OtherId));
                 break;
             case BattleLogEventKind.ShipHull or BattleLogEventKind.ShipGone or BattleLogEventKind.ShipBoard:
                 EndOf(e);
@@ -631,6 +637,14 @@ internal sealed class BattleLogExport : IDisposable
                 json.WriteEndArray();
                 json.WriteStartArray("shield");
                 foreach (var (ms, share) in life.Shield) { json.WriteStartArray(); json.WriteNumberValue(ms); json.WriteNumberValue(share / 100m); json.WriteEndArray(); }
+                json.WriteEndArray();
+                json.WriteStartArray("mining");
+                foreach (var (from, to, rock) in _mining.GetValueOrDefault(life.Id) ?? [])
+                {
+                    int start = (int)Math.Max(from, life.StartMs), stop = (int)Math.Min(to, life.EndMs);
+                    if (stop <= start) continue;
+                    json.WriteStartArray(); json.WriteNumberValue(start); json.WriteNumberValue(stop); json.WriteNumberValue(rock); json.WriteEndArray();
+                }
                 json.WriteEndArray();
                 if (life.Lost is { } lost)
                 {

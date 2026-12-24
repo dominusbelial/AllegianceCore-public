@@ -103,3 +103,5 @@ A 4-minute bot match, 30 a side, was written by the server and recorded by a cli
   log and the player's recording agree as above (typically 0.25 units at the same tick). Reading the file while the match ran worked too.
 - `battle2tfly.py` of the Tumblefly project reads the export and makes a song that loads. The Blender side does not exist yet.
 - Merged onto `1e569928a`: builds clean, the new tests pass 3 out of 3. Still open: the real server, and Docker.
+- Added in review: `ShipMining` (19) and `mining` in the export, so that a film scene can draw the mining beam. Compared with the falling ore in a
+  bot match of 2 minutes.

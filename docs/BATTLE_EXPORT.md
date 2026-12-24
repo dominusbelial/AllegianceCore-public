@@ -303,6 +303,7 @@ in every sector. `sector change`, `launch` and `dock` are there for every ship, 
 | asteroids | `endMs`, `ended`, `station`, `ore` | when and how it went, the station it became, `[ms, share]` of ore |
 | alephs | `targetSector` | the sector at the other end |
 | `ships` | `shield` | `[ms, share]` at each change |
+| | `mining` | `[from ms, to ms, asteroid]` for each time the ship mined; the game draws the mining beam then |
 | | `ejected`, `endSector`, `endPosition`, `killedBy` | how the life ended; `killedBy` is `{kind, id, side}` |
 | `shots` | `hit` | `{kind, id, side}` of what it hit |
 | `missiles` | `flyingAtFrom`, `hit`, `shotDown` | as for shots; `shotDown` when it was shot |

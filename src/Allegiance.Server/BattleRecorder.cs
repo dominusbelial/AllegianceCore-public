@@ -31,6 +31,8 @@ internal sealed class BattleRecorder : IBattleObserver
     private readonly Dictionary<Asteroid, RockState> _rocks = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ResolvedWarp, short> _alephs = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<short> _exploded = [];
+    private readonly Dictionary<short, (short Rock, int Tick)> _mining = new(64);
+    private readonly List<short> _doneMining = new(16);
     private readonly List<int> _dead = new(16);       // killed in this tick
     private object? _round, _target;
     private Vector3 _point;
@@ -139,7 +141,10 @@ internal sealed class BattleRecorder : IBattleObserver
             row.Shield = ship.ShieldFraction;
             if ((ship.StateM & ShipControlState.AfterburnerButton) != 0) row.Flags |= BattleLogPose.Booster;
             if (ship.LastStaticBounce.Time > _lastTime) row.Flags |= BattleLogPose.Kicked;
+            // The state bit every client draws the mining beam from (WinTrek.cpp:8008-8013).
+            if ((ship.StateM & ShipControlState.MiningMask) != 0 && ship.MiningAsteroid is { } rock) Mines(ship, rock.Data.AsteroidId, ms);
         }
+        StopMining(ms);
         foreach (var (missile, serial) in _missiles)
         {
             ref var row = ref frame.AddPose();
@@ -159,6 +164,29 @@ internal sealed class BattleRecorder : IBattleObserver
         _lastTime = now;
         _dead.Clear();
         _writer.Commit();
+    }
+
+    private void Mines(Ship ship, short rock, double ms)
+    {
+        if (!_mining.TryGetValue(ship.Id, out var was) || was.Rock != rock)
+        {
+            ref var e = ref _writer.Current.AddEvent(BattleLogEventKind.ShipMining, ms);
+            (e.Id, e.Side, e.Sector, e.Position) = (ship.Id, ship.SideId ?? -1, ship.Sector!.Id, ship.Position);
+            (e.Other, e.OtherId) = (BattleLogThing.Rock, rock);
+        }
+        _mining[ship.Id] = (rock, _tick);
+    }
+
+    /// <summary>Whoever did not mine in this tick has stopped, or is gone.</summary>
+    private void StopMining(double ms)
+    {
+        foreach (var (id, was) in _mining) if (was.Tick != _tick) _doneMining.Add(id);
+        foreach (short id in _doneMining)
+        {
+            _mining.Remove(id);
+            _writer.Current.AddEvent(BattleLogEventKind.ShipMining, ms).Id = id;
+        }
+        _doneMining.Clear();
     }
 
     /// <summary>The match is over: note who won and close the file in the background.</summary>

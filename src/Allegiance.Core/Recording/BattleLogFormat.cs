@@ -14,6 +14,7 @@ public enum BattleLogEventKind : byte
     ShipBoard = 9,
     ShotStart = 10, ShotEnd = 11, MissileStart = 12, MissileEnd = 13,
     MineSet = 14, MineGone = 15, ProbeSet = 16, ProbeGone = 17, Blast = 18,
+    ShipMining = 19,
     StationNew = 20, StationHealth = 21, StationSide = 22, StationType = 23, StationGone = 24,
     RockNew = 25, RockOre = 26, RockGone = 27, AlephNew = 28, AlephGone = 29,
     TicksMissed = 40, MatchEnd = 41,

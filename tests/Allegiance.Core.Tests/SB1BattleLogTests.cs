@@ -319,6 +319,45 @@ public sealed class SB1BattleLogTests : IDisposable
 
     [Trait("Requires", "Artwork")]
     [SkippableFact]
+    public void Mining_is_noted_when_it_starts_changes_rock_and_stops()
+    {
+        Require.Artwork();
+        using var server = new Srv { SpawnInitialMinersAtBoot = false, SimulationRandom = new Random(1) };
+        server.Boot(StateHashScenario.Config());
+        var mission = server.TestMission!;
+        var hull = mission.Core.HullTypes.Values.Where(h => h.HitPoints > 0).OrderBy(h => h.HullId).First();
+        var sector = mission.Sectors.First(s => s.Mineable.Count > 1);
+        var miner = new Ship(1000, hull, new(7, 8, 9), Vector3.Zero, Orientation.Identity) { SideId = 1 };
+        mission.PlaceShip(miner, sector);
+        mission.Stage = MissionStage.Started;
+        string path = Path.Combine(_dir, "mining.albl");
+        double now = 0;
+        var battle = new BattleRecorder(mission, map => new(() => File.Create(path), map, long.MaxValue, Say, 300), new(), () => now);
+        var (first, second) = (sector.Mineable[0], sector.Mineable[1]);
+        uint tick = 0;
+        foreach (var rock in new[] { null, first, first, second, null, null, first })
+        {
+            miner.MiningAsteroid = rock;
+            miner.StateM = rock is null ? 0 : ShipControlState.MiningMask;
+            now += .05;
+            battle.EndTick(++tick, 1);
+        }
+        mission.DeleteShip(miner);      // gone while its state bit is still set
+        now += .05;
+        battle.EndTick(++tick, 1);
+        battle.Finish(null);
+        battle.Writer.Dispose();
+        using var log = new BattleLogReader(path);
+        var events = new List<BattleLogEvent>();
+        foreach (var block in log.Blocks.Where(b => b.Kind == BattleLogBlockKind.Events)) log.ReadEvents(block, events);
+        int a = first.Data.AsteroidId, b = second.Data.AsteroidId;
+        Assert.Equal([(100, a), (200, b), (250, -1), (350, a), (400, -1)],
+            events.Where(e => e.Kind == BattleLogEventKind.ShipMining)
+                .Select(e => ((int)Math.Round(e.TimeMs), e.Other == BattleLogThing.Rock ? e.OtherId : -1)));
+    }
+
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
     public void A_warm_tick_allocates_nothing()
     {
         Require.Artwork();
