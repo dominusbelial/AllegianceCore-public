@@ -583,6 +583,9 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Thirty-sixth sweep (2026-12-24, `4b32dbc26`, TC1 core table check, GD1 page keys, SK1 computed sky):** 20,233 tests in 770 s, no failures.
+8 executions passed the time limit. All 298 tool project builds pass.
+
 **MT1 (2026-12-24), the mining family** (`MINER_TEST_MT1.md`): `…Idle_npc_autonomously_mines…` passed 20 of 20 alone and 40 of 40 with four copies at once. Its
 neighbour `P817NativeMinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle…` failed 2 of 12 when four copies of the whole file ran at once ("miner should
 have docked and sold"). Likely cause, seen in a good run only: the full miner flies to a landing point about 400 from the station's centre, stops, and docks when it
