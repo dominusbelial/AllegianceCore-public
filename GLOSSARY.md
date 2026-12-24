@@ -3812,6 +3812,9 @@ list in **reverse**.
     keep the plain sector light.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/HullLightTests.cs`. Captures, contrast, cost and the check on a graphics card:
     `tools/sk1-sky-proof/SkyLit.cs` (`light ...`). Report: `SKY_LIGHT_SK2.md`.
+  - TF9: `tests/Allegiance.ClientCore.MonoGame.Tests/ShippedSkyCache.cs` computes each shipped sector's small sky once
+    (64 a side, up to 4 threads) and shares it between the SU1 and SK2 sector tests; the quick set (every sky family plus
+    the most extreme sectors) runs in the fast tier, the full 38-sector sweep in the Live tier.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse

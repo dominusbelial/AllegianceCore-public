@@ -13,8 +13,6 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// <summary>SK2 — the sky's light on ships, stations and asteroids: the same for every model, never darker than native's, and absent with the flag off.</summary>
 public sealed class HullLightTests
 {
-    private static readonly string[] Shipped = ["m2xspiderw", "XXV_simple", "training_1", "training_3", "training_5", "training_6", "training_nan"];
-
     /// <summary>A sky with one patch of light in a direction.</summary>
     private static SkyLight Sky(Vector3 toward, Vector3 colour, float rest = 0.05f)
     {
@@ -119,31 +117,50 @@ public sealed class HullLightTests
         Assert.Equal(new Vector3(hd.X, hd.Y, hd.Z), V(ship));
     }
 
+    /// <summary>The lower limit: in no direction darker than native's light, so nothing can hide in the sky's; and not so much brighter that it gives a ship away.
+    /// TF9: the quick set — every sky family plus the most extreme sectors — stays in the fast tier; the sweep of all
+    /// 38 shipped sectors is the Live test below. Both read the one small sky per sector from <see cref="ShippedSkyCache"/>.</summary>
+    [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Fast")]
+    [SkippableFact]
+    public void In_the_quick_sectors_no_side_is_darker_than_with_natives_light()
+    {
+        Require.Artwork();
+        var quick = ShippedSkyCache.Quick;
+        Assert.True(quick.Count >= 3, "the quick set has sectors");
+        foreach (SkyFamily family in Enum.GetValues<SkyFamily>())
+            Assert.True(quick.Any(s => SectorLook.From(s.Cluster).Family == family), $"the quick set covers the {family} family");
+        var bad = NoSideIsDarker(quick);
+        Assert.True(bad.Length == 0, bad.Length + " " + string.Join("\n", bad.Take(5)));
+    }
+
     /// <summary>The lower limit: in no direction darker than native's light, so nothing can hide in the sky's; and not so much brighter that it gives a ship away.</summary>
     [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Live")]
     [SkippableFact]
     public void In_every_shipped_sector_no_side_is_darker_than_with_natives_light()
     {
         Require.Artwork();
-        string art = ExternalPaths.Require(ExternalResourceKind.Artwork);
-        var sectors = Shipped.SelectMany(map => MissionMap.Load(IgcReader.ParseFile(Path.Combine(art, map + ".igc"))).Clusters.Select(c => (map, c))).ToArray();
-        Assert.True(sectors.Length >= 38);
-        var bad = sectors.AsParallel().WithDegreeOfParallelism(4).SelectMany(s =>
-        {
-            var native = NativeScene.Light(s.c);
-            var lit = HullLight.For(native, ProceduralSky.Create(SectorLook.From(s.c), 64, 1)!.Light);
-            var wrong = new List<string>();
-            foreach (bool raised in new[] { false, true })
-                foreach (var n in Directions())
-                {
-                    float before = Brightness(HullLight.Fill(native, n, raised)), after = Brightness(HullLight.Fill(lit, n, raised));
-                    float allowed = Brightness(HullLight.Fill(native, n, raised) + new Vector3(HullLight.CloudMost)) * 1.2f;
-                    if (after < before * 0.97f || after > allowed) wrong.Add($"{s.map} {s.c.ClusterId} {n} {raised}: {before:0.000} -> {after:0.000}");
-                }
-            return wrong;
-        }).ToArray();
+        var sectors = ShippedSkyCache.All;
+        Assert.True(sectors.Count >= 38);
+        var bad = NoSideIsDarker(sectors);
         Assert.True(bad.Length == 0, bad.Length + " " + string.Join("\n", bad.Take(5)));
     }
+
+    private static string[] NoSideIsDarker(IEnumerable<(string Map, DataClusterIGC Cluster)> sectors) => sectors.AsParallel().WithDegreeOfParallelism(4).SelectMany(s =>
+    {
+        var native = NativeScene.Light(s.Cluster);
+        var lit = HullLight.For(native, ShippedSkyCache.Sky(s.Map, s.Cluster).Light);
+        var wrong = new List<string>();
+        foreach (bool raised in new[] { false, true })
+            foreach (var n in Directions())
+            {
+                float before = Brightness(HullLight.Fill(native, n, raised)), after = Brightness(HullLight.Fill(lit, n, raised));
+                float allowed = Brightness(HullLight.Fill(native, n, raised) + new Vector3(HullLight.CloudMost)) * 1.2f;
+                if (after < before * 0.97f || after > allowed) wrong.Add($"{s.Map} {s.Cluster.ClusterId} {n} {raised}: {before:0.000} -> {after:0.000}");
+            }
+        return wrong;
+    }).ToArray();
 
     [Fact]
     public void The_steady_state_allocates_nothing()

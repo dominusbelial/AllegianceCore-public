@@ -12,11 +12,6 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// <summary>SU1 — the glowing sun: the same for everybody, chosen by the map, hidden by what covers it, and never in the way.</summary>
 public sealed class SunTests
 {
-    private static readonly string[] Shipped = ["m2xspiderw", "XXV_simple", "training_1", "training_3", "training_5", "training_6", "training_nan"];
-
-    private static IReadOnlyList<DataClusterIGC> Sectors(string map)
-        => [.. MissionMap.Load(IgcReader.ParseFile(Path.Combine(ExternalPaths.Require(ExternalResourceKind.Artwork), map + ".igc"))).Clusters];
-
     private static SectorLook Look(uint seed, Vector3 light, Vector3 cloud) => new(1, seed, Vector3.UnitX, true, light * light, cloud, cloud, 1f, SkyFamily.Wisps, -Vector3.UnitX);
 
     // ── which sun ───────────────────────────────────────────────────────
@@ -149,25 +144,47 @@ public sealed class SunTests
 
     // ── fair play ───────────────────────────────────────────────────────
 
+    /// <summary>TF9: the quick set — every sky family plus the most extreme sectors — stays in the fast tier;
+    /// the sweep of all 38 shipped sectors is the Live test below. Both read the one small sky per sector from
+    /// <see cref="ShippedSkyCache"/> and measure it with the same shared rule 5 loop.</summary>
     [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Fast")]
+    [SkippableFact]
+    public void Sky_and_sun_in_the_quick_sectors_keep_the_limits()
+    {
+        Require.Artwork();
+        var quick = ShippedSkyCache.Quick;
+        Assert.True(quick.Count >= 3, "the quick set has sectors");
+        foreach (SkyFamily family in Enum.GetValues<SkyFamily>())
+            Assert.True(quick.Any(s => SectorLook.From(s.Cluster).Family == family), $"the quick set covers the {family} family");
+        var kinds = new HashSet<SunKind>();
+        foreach (var (map, cluster) in quick) kinds.Add(CheckSector(map, cluster, kinds));
+    }
+
+    [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Live")]
     [SkippableFact]
     public void Sky_and_sun_together_keep_the_limits_in_every_shipped_sector()
     {
         Require.Artwork();
         var kinds = new HashSet<SunKind>();
-        foreach (string map in Shipped)
-            foreach (var cluster in Sectors(map))
-            {
-                var sun = SectorLook.From(cluster).Sun;
-                kinds.Add(sun.Kind);
-                var (bright, red, hull, marker, worst) = Measure.WithSun(cluster, SunGlare.Normal);
-                Assert.True(bright <= SkyLimits.MaxLuminance && red <= SkyLimits.MaxRedLead && hull >= SkyLimits.MinHullContrast && marker >= SkyLimits.MinMarkerDistance,
-                    $"{map} {cluster.ClusterId} {sun}: {bright:0.000} {red:0.00} {hull:0.00} {marker:0.00} {worst}");
-                Assert.True(SunLimits.Veil(sun) <= SunLimits.MaxVeil);
-                // The burnt-out part: every channel at white.
-                Assert.True(Vector3.Min(sun.Shown(SunLimits.MaxCoreDegrees * 1.3f, SunGlare.Normal), Vector3.One) != Vector3.One, $"{map} {cluster.ClusterId}: too large");
-            }
+        foreach (var (map, cluster) in ShippedSkyCache.All)
+            kinds.Add(CheckSector(map, cluster, kinds));
         Assert.True(kinds.Count >= 4, string.Join(' ', kinds));
+    }
+
+    /// <summary>One sector's limits, as before TF9; returns its sun kind.</summary>
+    private static SunKind CheckSector(string map, DataClusterIGC cluster, HashSet<SunKind> kinds)
+    {
+        var sun = SectorLook.From(cluster).Sun;
+        kinds.Add(sun.Kind);
+        var (bright, red, hull, marker, worst) = Measure.WithSun(ShippedSkyCache.Sky(map, cluster), SunGlare.Normal);
+        Assert.True(bright <= SkyLimits.MaxLuminance && red <= SkyLimits.MaxRedLead && hull >= SkyLimits.MinHullContrast && marker >= SkyLimits.MinMarkerDistance,
+            $"{map} {cluster.ClusterId} {sun}: {bright:0.000} {red:0.00} {hull:0.00} {marker:0.00} {worst}");
+        Assert.True(SunLimits.Veil(sun) <= SunLimits.MaxVeil);
+        // The burnt-out part: every channel at white.
+        Assert.True(Vector3.Min(sun.Shown(SunLimits.MaxCoreDegrees * 1.3f, SunGlare.Normal), Vector3.One) != Vector3.One, $"{map} {cluster.ClusterId}: too large");
+        return sun.Kind;
     }
 
     /// <summary>No sudden flash: with the sun in the middle of the picture, the mean brightness rises by less than the limit.</summary>

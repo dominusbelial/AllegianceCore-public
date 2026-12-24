@@ -4,6 +4,7 @@ using Allegiance.ClientCore.MonoGame.Rendering.Sky;
 using Allegiance.Core;
 using Allegiance.Core.Model;
 
+
 /// <summary>The readability budget (shared rule 5), measured on finished skies. Luminance and contrast as in WCAG 2: sRGB decoded,
 /// contrast = (brighter + 0.05) / (darker + 0.05).</summary>
 internal static class Measure
@@ -103,9 +104,15 @@ internal static class Measure
     /// <summary>SU1 — sky, sun and the light over the scene together, from <see cref="SunLimits.ClearDegrees"/> on: the same limits as for the sky alone
     /// (shared rule 5). Every place of the sky counts, so the cloud next to the sun is in it.</summary>
     public static (float Bright, float Red, float Hull, float Marker, string Worst) WithSun(DataClusterIGC cluster, SunGlare glare, int size = 64)
+        => WithSun(ProceduralSky.Create(SectorLook.From(cluster), size, 1, cloudsOnly: true)!, glare);
+
+    /// <summary>The same measurement over a sky that is already computed (TF9: the tests share one small sky
+    /// per sector). The faces do not depend on the star field or the thread count, so this gives the numbers
+    /// <see cref="WithSun(DataClusterIGC, SunGlare, int)"/> gives for the same sector.</summary>
+    public static (float Bright, float Red, float Hull, float Marker, string Worst) WithSun(ProceduralSky sky, SunGlare glare)
     {
-        var look = SectorLook.From(cluster);
-        var sky = ProceduralSky.Create(look, size, 1, cloudsOnly: true)!;
+        var look = sky.Look;
+        int size = sky.Size;
         var lums = new List<float>(); var broad = new List<float>(); var seen = new HashSet<int>(); float red = 0;
         var field = new SkyField(look);
         float usual = field.ShoulderAt(-look.CloudDirection);
