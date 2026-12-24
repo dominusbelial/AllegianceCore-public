@@ -2448,6 +2448,15 @@ list in **reverse**.
   the table per hull; `tools/ma043-hit-location-proof/Program.cs` runs a local match and draws the
   coloured parts. Report: `HIT_LOCATION_LOG_MA043.md`.
 
+- **Battle log (SB1)** — a server option, off by default (`battleLog` in server.json or `ALLEGIANCE_BATTLE_LOG`): one
+  `.albl` file per match with every ship, shot, missile, mine, probe, explosion, station, rock and aleph of every sector,
+  each tick, and no names. `src/Allegiance.Server/BattleRecorder.cs` copies after the tick
+  (`src/Allegiance.Server/Server.BattleLog.cs` opens and closes the files), `src/Allegiance.Core/Recording/` holds the
+  format, the writer thread and the reader. `tools/battle-export` reads it
+  (`src/Allegiance.ClientCore/Replay/BattleLogExport.cs`). Format: `docs/BATTLE_LOG.md`; report: `BATTLE_LOG_SB1.md`;
+  cost and proof: `tools/sb1-battle-log-proof/Program.cs`. Tests: `tests/Allegiance.Core.Tests/SB1BattleLogTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/SB1BattleLogExportTests.cs`.
+
 - **Hull part names (MA044)** — engine, weapon, body or unknown for a convex collision part. "Engine point" is a
   model frame with `thrust` in its name, "weapon mount" a core hardpoint with a frame in the `.cvh`. The rule is
   `tools/hull-parts/HullPartRule.cs`, the agreed list for three ships `data/hull-parts/ma044-parts.json`; nothing in
@@ -5218,7 +5227,9 @@ list in **reverse**.
   messages the world applies through the optional `ClientWorld.Applied` tap, so an explosion's claimed ship and a
   missile's end are the client's own, not a second rule. The writer is
   `src/Allegiance.ClientCore/Replay/BattleExport.cs`; format, units and axes: `docs/BATTLE_EXPORT.md`. Part 3 (the
-  Blender import) reads these; the format stays `version: 1`. A recording or an export of one is never committed.
+  Blender import) reads these; the format stays `version: 1`. From a server's battle log (SB1) the same tool writes the
+  same six files for the whole battle, and `--pair` finds the time offset between a log and a recording
+  (`src/Allegiance.ClientCore/Replay/BattlePair.cs`). A recording or an export of one is never committed.
   Tests: `tests/Allegiance.ClientCore.Tests/TR4ABattleExportTests.cs`, `TR4BBattleExportTests.cs`.
 - **Recording layout number (MA-039b)** — recordings of other game versions play. Each recorded message has a layout
   number in `src/Allegiance.ClientCore/Replay/MatchRecordingLayout.cs` (1 unless listed); a file keeps the numbers of the

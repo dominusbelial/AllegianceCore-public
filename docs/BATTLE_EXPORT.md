@@ -3,7 +3,7 @@
 TR4A (ships and places) and TR4B (shots, missiles, explosions and the battle's events). `tools/battle-export` plays a
 match recording with no window and no graphics and writes six files:
 
-    battle-export <file.alrec> <out folder> [--from s] [--to s] [--sector id] [--rate 30]
+    battle-export <file.alrec | file.albl> <out folder> [--from s] [--to s] [--sector id] [--rate 30]
 
     battle.json             the places of the match: sectors, stations, asteroids, alephs, sides, rate and times
     ships.ndjson.gz         one line per ship and life: its hull, its model, and a pose at the fixed rate
@@ -14,6 +14,11 @@ match recording with no window and no graphics and writes six files:
 
 **Never commit a recording or an export of it.** A recording holds what real players did; an export repeats their
 positions. Ship names in the data are `ship <id>` and nothing else.
+
+**Two sources, the same six files.** A player's recording (`.alrec`) shows what that player's client received. A
+server's battle log (`.albl`, `docs/BATTLE_LOG.md`) holds the whole battle. `source` in `battle.json` says which one was
+used: `player recording` or `server log`. This page describes the export of a player's recording; what is different with
+a server's log is in ["From a server's battle log"](#from-a-servers-battle-log-sb1) below.
 
 ## How the export is made
 
@@ -93,6 +98,7 @@ Top level:
 | --- | --- | --- |
 | `format`, `version` | — | `"allegiance-battle-export"`, `1` |
 | `map`, `madeByVersion` | — | what the recording's own header says, verbatim |
+| `source` | — | `player recording` or `server log` (SB1) |
 | `rate` | samples/s | the fixed rate used (default 30) |
 | `times.from`, `times.to` | s | the window exported |
 | `times.duration` | s | the whole recording |
@@ -112,7 +118,7 @@ Top level:
   `spin.axis` by `rate × (T − atMs)`. The client does exactly that: `Angle = rate × elapsed`
   (`src/Allegiance.ClientCore.Game/Rendering/AsteroidSpin.cs:26-37`, used at `Game.Browser/BrowserRockSpins.cs:19,31-34`),
   with elapsed from `ClientWorld.AsteroidSpinSeconds` (`State/ClientWorld.RockSpin.cs:55-60`).
-- `alephs[]`: `id`, `target` (the destination sector id), `position`, `radius`
+- `alephs[]`: `id`, `target` (the map's own destination id, usually the aleph at the other end), `position`, `radius`
   (`src/Allegiance.Core/Data/DataWarpIGC.cs:22-33`).
 
 ## ships.ndjson.gz
@@ -266,6 +272,54 @@ as everywhere else.
   the music hears it, the trailer has no place for it.
 - `sector change` (`SET_CLUSTER(7)`), `launch` (`RELAUNCH_SHIP(192)`) and `dock` (`DOCKED(61)`) reach only the peer
   they concern, so in a recording they are the **recording player's own** moves.
+
+## From a server's battle log (SB1)
+
+`battle-export match.albl out` writes the same files with the same old fields in the same order, so a reader of a
+player's export reads these too. New facts are in new fields after the old ones.
+
+**No gaps.** The log has every ship at every tick (20 a second), so `gaps` is empty unless ticks were left out. A frame
+between two ticks lies on the straight line between the two known places, the attitude on the shortest turn between them;
+over left-out ticks a curve with the known speed at both ends. Nothing is guessed forward. A jump stays a jump: when the
+sector, the hull or the life changes, or the way between two ticks does not fit the ship's speed (a push off a rock, a
+ripcord), the ship stands at the last tick's place until the next one. The last frames of a life lead to the place of the
+death.
+
+**Exact instead of guessed.** Every shot says what it hit, every death has its place and, where there was one, its killer,
+in every sector. `sector change`, `launch` and `dock` are there for every ship, not only the recording player.
+
+| where | new field | meaning |
+| --- | --- | --- |
+| `battle.json` | `core`, `startedUtc` | core file name; start of the match, UTC |
+| | `log` | `status`: `whole`, `cut off`, `ended by a disk error`, `ended at its size limit`; `ticksMissed` in the window |
+| | `clock[]` | every 10 s: match time `timeMs`, real time `wallMs`, the wire's `tick` |
+| | `timeScale[]` | `[ms, scale]` at each change (1 = normal speed) |
+| | `matchEnd` | `timeMs`, `winner` (side or -1), when the end is in the file |
+| | `mines[]`, `probes[]` | id, side, type, place, `setBy`, `startMs`, `endMs`, `ended` |
+| `sides[]` | `name` | `Team 1`…, never a typed name |
+| `sectors[]` | `removedStations[]`, `removedAsteroids[]` | those gone by the window's end; `stations[]` and `asteroids[]` hold the rest, as before |
+| stations | `builtMs`, `endMs`, `ended`, `by` | when built in the match; when and how it went, and by whom |
+| | `health[]`, `owners[]` | `[ms, hull, shield]` and `[ms, side, ship]` at each change |
+| asteroids | `endMs`, `ended`, `station`, `ore` | when and how it went, the station it became, `[ms, share]` of ore |
+| alephs | `targetSector` | the sector at the other end |
+| `ships` | `shield` | `[ms, share]` at each change |
+| | `ejected`, `endSector`, `endPosition`, `killedBy` | how the life ended; `killedBy` is `{kind, id, side}` |
+| `shots` | `hit` | `{kind, id, side}` of what it hit |
+| `missiles` | `flyingAtFrom`, `hit`, `shotDown` | as for shots; `shotDown` when it was shot |
+| `explosions` | `aleph`, `velocity`, `radius` | the aleph that was bombed; the speed of what blew up; the size the server gave. `blewUp` can also be `probe` |
+| `events.json` | `ship`, `fromSector`, `by` | the docking ship, the sector it came from, the killer |
+| | `ejects[]` | a ship lost whose pilot flew on in a pod; `ship destroyed` holds only real deaths, as before |
+
+When a match ends, the server destroys the losing side's ships in the last tick. They are in the export, many of them
+without a killer, all at the same moment.
+
+**Time and size.** The samples go through a temporary file (`samples.tmp`) in the output folder. For 45 minutes with 400
+ships it grows to about 1.7 GB or more and is removed at the end. Measured numbers: `BATTLE_LOG_SB1.md`.
+
+**A recording and a log of the same match.** `battle-export --pair match.albl match.alrec` prints what to add to a time in
+the recording to get the time in the log, for every five seconds, and how well the two agree. Every ship update carries
+the server's tick, and the log knows the match time of each tick, so nothing is matched by eye. Use the table, not one
+number: the match clock and the real clock run apart when the server hurries or lags.
 
 ## Version
 

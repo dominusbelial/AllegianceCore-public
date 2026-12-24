@@ -675,6 +675,14 @@ in both compose files, with no new service or port. Bot processes run on a separ
 host, never on the public server. Review deployment separately; the example alone
 changes no running service.
 
+### Battle log (SB1)
+
+`ALLEGIANCE_BATTLE_LOG=/server-identity/battles` makes the server write one file per match with every ship, shot and
+explosion, for the trailer tools; empty (the default) is off. The files lie in the `server-identity` volume; fetch them
+with `docker compose cp server:/server-identity/battles ./battles`. They hold no names, but they show both sides without
+fog. The same switch in the server JSON is `"battleLog": { "enabled": true, "folder": "/server-identity/battles" }`.
+Details: [`docs/BATTLE_LOG.md`](../docs/BATTLE_LOG.md).
+
 ### WebSocket bot load experiment (P1072)
 
 The experiment-only `docker/rig/compose.websocket-experiment.yml` adds Caddy TLS

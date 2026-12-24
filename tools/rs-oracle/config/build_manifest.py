@@ -15,7 +15,7 @@ PREFIX = {
  'AdminCheatsConfig':'liveSettings.adminCheats','TransportConfig':'transport','BroadcastConfig':'broadcast',
  'ProfilerConfig':'profiler','SimConfig':'sim','ReceiveConfig':'receive','DiscoveryConfig':'discovery',
  'ReconnectConfig':'reconnect','CredentialGuessLimitsConfig':'credentialGuessLimits','UpdatesConfig':'updates',
- 'WebSocketConfig':'webSocket','PlayLogConfig':'playLog','ServerIdentityConfig':'identity','JournalConfig':'journal',
+ 'WebSocketConfig':'webSocket','PlayLogConfig':'playLog','ServerIdentityConfig':'identity','JournalConfig':'journal','BattleLogConfig':'battleLog',
  'TechBitOverrideConfig':'games[].techBitOverrides[]','GoalRotationConfig':'showcase.goalRotation',
  'GoalRotationEntry':'showcase.goalRotation.entries[]','MapRotationConfig':'showcase.mapRotation',
  'MapRotationEntry':'showcase.mapRotation.entries[]',

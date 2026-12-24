@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>sb1-battle-log-proof</AssemblyName>
+    <RootNamespace>Sb1BattleLogProof</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Allegiance.SinglePlayer\Allegiance.SinglePlayer.csproj" />
+    <ProjectReference Include="..\..\src\Allegiance.ClientCore\Allegiance.ClientCore.csproj" />
+    <ProjectReference Include="..\..\src\Allegiance.Server\Allegiance.Server.csproj" />
+  </ItemGroup>
+</Project>

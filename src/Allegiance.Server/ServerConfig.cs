@@ -1206,6 +1206,22 @@ public sealed class JournalConfig
 }
 
 /// <summary>
+/// SB1 — the battle log, default off: every ship, shot, missile, mine, probe, explosion, station, rock and aleph of a
+/// match, every tick, in one file per match, for <c>tools/battle-export</c>. Holds no names, no chat and no addresses.
+/// Nothing in the game and nothing on the wire changes. <c>ALLEGIANCE_BATTLE_LOG</c> overrides it at boot:
+/// <c>1</c>/<c>true</c>/<c>on</c> turns it on, <c>0</c>/<c>false</c>/<c>off</c> turns it off, any other value is the folder.
+/// See <c>docs/BATTLE_LOG.md</c>.
+/// </summary>
+public sealed class BattleLogConfig
+{
+    public bool Enabled { get; set; }
+    /// <summary>Folder for the files; null uses <c>battle-logs</c> in the working directory.</summary>
+    public string? Folder { get; set; }
+    /// <summary>A file that would grow past this ends there; the match goes on.</summary>
+    public int MaxFileMegabytes { get; set; } = 2048;
+}
+
+/// <summary>
 /// Top-level server configuration. Shape is decided (see task): a JSON file at
 /// <c>--config</c> (default <c>server.json</c>), with scalar fields overridable
 /// on the command line (<c>--port</c>, <c>--artpath</c>, <c>--staticcore</c>,
@@ -1221,6 +1237,9 @@ public sealed class ServerConfig
     /// line per hit, appended. Null or empty (the default) is off. Changes nothing in the game and
     /// nothing on the wire. See <c>HIT_LOCATION_LOG_MA043.md</c>.</summary>
     public string? HitLocationLog { get; set; }
+
+    /// <summary>SB1 — write every match into a battle log, one file each (default off; see <see cref="BattleLogConfig"/>).</summary>
+    public BattleLogConfig? BattleLog { get; set; }
 
     /// <summary>MA041 — count position corrections per player and, at the end of a match, write one
     /// console line for each player whose movement was unusual. Default off. Changes nothing in the

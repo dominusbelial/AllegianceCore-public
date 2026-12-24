@@ -323,6 +323,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Server capture stream | tooling | `server.capturePath`, `--capture` | null | `src/Allegiance.Server/ServerConfig.cs:1349` | not found |
 | Console verbosity | tooling | `server.consoleVerbose`, `--verbose` | false | `src/Allegiance.Server/ServerConfig.cs:1360` | `docs/reports/P318_CONSOLE_VERBOSITY.md` |
 | Hit-location log | tooling | `server.hitLocationLog` (a file path) | off | `src/Allegiance.Server/ServerConfig.cs:1172` | `HIT_LOCATION_LOG_MA043.md` |
+| Battle log | tooling | `server.battleLog` (`enabled`, `folder`, `maxFileMegabytes`), `ALLEGIANCE_BATTLE_LOG` | off; `battle-logs`, 2048 | `src/Allegiance.Server/ServerConfig.cs:1216` | `BATTLE_LOG_SB1.md` |
 | Movement report | tooling | `server.movementReport` | false | `src/Allegiance.Server/ServerConfig.cs:1186` | `MOVEMENT_REPORT_MA041.md` |
 | Server lobby heartbeat | infra | `server.lobby` | null | `src/Allegiance.Server/ServerConfig.cs:1365` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Lobby enrollment file | infra | `server.lobby.enrollmentFile` | empty | `src/Allegiance.Server/ServerConfig.cs:426` | `docs/reports/P871_REPORT.md` |
@@ -391,6 +392,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Map viewer | tooling | `mapview <map.igc>` (`--out`, `--json`, `--core`, `--teams`) | none (run by hand; the game does not use it) | `tools/mapview/Program.cs:18` | `MAP_VIEWER_MA052.md` |
 | Early bot strikes | infra | `SkirmishOptions.EarlyBotStrikes`; `early_strikes` in `spawn_scenario`; `--early-strikes` for the skirmish driver | off: bots decide as before | `tools/allegiance-mcp/BotManager.EarlyStrike.cs:36` | `EARLIER_STRIKES_MA034.md` |
 | Deathmatch without an economy: fighters only, nobody scouts or mines | infra | only when the kill goal is the only goal and the map was made with 0 helium-3 rocks (`mapGen.*MineableAsteroids`) | on | `tools/allegiance-mcp/BotManager.Deathmatch.cs:87` | `docs/reports/P1133_REPORT.md`; `LONG_MATCH_LM1.md` |
+| Battle log proof | tooling | `tools/sb1-battle-log-proof` (`cost`, `long`, `match`, `check`) | none (run by hand) | `tools/sb1-battle-log-proof/Program.cs:1` | `BATTLE_LOG_SB1.md` |
 | Bot match runner | tooling | `tools/lm1-bot-match` (`--minutes`, `--bots`, `--kills`, `--seed`, `--out`) | none (run by hand) | `tools/lm1-bot-match/Program.cs:18` | `LONG_MATCH_LM1.md` |
 | A pose from before the last bounce is left out | server | none; native takes it when it is within 20 m (`Allegiance/src/Igc/shipIGC.cpp:3177-3185`) and may bounce the ship twice | always on, for a pose at most 0.15 s younger than the contact that still flies at the wall | `src/Allegiance.Core/Sim/Ship.cs:854` | approved 2026-12-24; `CLIENT_BOUNCE_OS2.md` |
 | Own-ship bounce only where the client is sure | client | none; native's client tests everything it knows | always on: no bounce off a rock being built on, a station it may board or be rescued by, or below 0.05 m/s closing speed | `src/Allegiance.ClientCore/Flight/OwnShipContacts.cs:21` | not yet approved; `CLIENT_BOUNCE_OS2.md` |

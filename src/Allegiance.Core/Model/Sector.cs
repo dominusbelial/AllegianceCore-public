@@ -574,6 +574,7 @@ public sealed partial class Sector : IClusterIgc
             (addedProbe.ProbeType.EabmCapabilities & (DataProbeTypeIGC.EabmRescue | DataProbeTypeIGC.EabmRescueAny)) != 0)
             _rescueProbeCount++;
         _memberVersion++;                       // P324 (M3): invalidate the in-tick candidate cache
+        Mission?.Battle?.ModelAdded(this, model);
     }
 
     /// <summary>Remove a model from this sector; returns whether it was present.
@@ -602,6 +603,7 @@ public sealed partial class Sector : IClusterIgc
             probe.OnRemoved();
         }
         _memberVersion++;                       // P324 (M3): invalidate the in-tick candidate cache
+        Mission?.Battle?.ModelRemoved(this, model);
         return true;
     }
 
@@ -2418,7 +2420,20 @@ public sealed partial class Sector : IClusterIgc
     private static void NoteHitContact(Ship ship, in CollisionEvent ev, string? against)
         => ship.Mission?.HitContacts?.Touch(ship, ev, against);
 
+    /// <summary>SB1 — one null test in front of the contact itself, so the battle log can say what a shot hit.</summary>
     private void ResolveCombatCollision(double now, CollisionEvent ev, HashSet<IOrdnance> spent)
+    {
+        if (Mission?.Battle is not { } battle) { ResolveCombatContact(now, ev, spent); return; }
+        var (ord, other) = ev.A.Data is IOrdnance ? (ev.A, ev.B) : (ev.B, ev.A);
+        if (ord.Data is not Sim.Model round) { ResolveCombatContact(now, ev, spent); return; }
+        // position1 of the contact below: HandleCollision (projectileIGC.cpp:174-175).
+        var point = (DefersMovement ? ord.Position : round.Position) + ((IOrdnance)round).Velocity * ev.TCollision;
+        battle.Contact(round, other.Data!, point, DefersMovement ? now : now + ev.TCollision);
+        try { ResolveCombatContact(now, ev, spent); }
+        finally { battle.ContactOver(); }
+    }
+
+    private void ResolveCombatContact(double now, CollisionEvent ev, HashSet<IOrdnance> spent)
     {
             // Identify the ordnance and the non-ordnance target in whatever
             // registration order the detector returned them. A combat event is
@@ -4784,6 +4799,14 @@ public sealed partial class Sector : IClusterIgc
     }
 
     private void ResolveAlephMissileContact(Missile missile, ResolvedWarp warp, Vector3 contact, double now)
+    {
+        if (Mission?.Battle is not { } battle) { ResolveAlephMissile(missile, warp, contact, now); return; }
+        battle.Contact(missile, warp, contact, now);
+        try { ResolveAlephMissile(missile, warp, contact, now); }
+        finally { battle.ContactOver(); }
+    }
+
+    private void ResolveAlephMissile(Missile missile, ResolvedWarp warp, Vector3 contact, double now)
     {
         if (missile.MissileType.HasWarpBombCapability)
         {

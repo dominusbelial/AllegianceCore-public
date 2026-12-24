@@ -259,6 +259,7 @@ public sealed partial class Server
         if (_config.PlayLog.Enabled) _playLog = new PlayLogWriter(_config.PlayLog);
         _hitLocationLog = HitLocationLog.Open(_config.HitLocationLog, () => TickIndex);
         OpenMovementReport();
+        OpenBattleLog();                             // SB1 — opt-in (off by default)
         var missions = InstantiateGames(core);       // checklist item 8
         _missions = missions;
         // P382 — spawn each side's initial miner drones (docked at home) once
@@ -2942,6 +2943,7 @@ public sealed partial class Server
         _host?.Journal?.Dispose();   // RS-H02 — final flush + close of the tick-input tape
         ShutdownPlayLog();
         ShutdownMovementReport();
+        ShutdownBattleLogs();
         _hitLocationLog?.Dispose();
         _hitLocationLog = null;
         if (_missions is not null) foreach (var mission in _missions) mission.Dispose();

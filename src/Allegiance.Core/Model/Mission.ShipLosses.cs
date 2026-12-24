@@ -11,6 +11,10 @@ public sealed partial class Mission
     /// costs one null test per hit. Observation only; never hashed and never sent.</summary>
     public HitLocationRecorder? HitLocations { get; set; }
 
+    /// <summary>SB1 — the battle log (server option <c>battleLog</c>). Null, the default, costs one null test per model
+    /// added or removed and per contact. Observation only; never hashed and never sent.</summary>
+    public Recording.IBattleObserver? Battle { get; set; }
+
     /// <summary>MA-045 — engines and guns take damage by where a shot lands (ruleset <c>modern-1</c>). Null, the default:
     /// native's one hull value.</summary>
     public PartDamage? PartDamage { get; set; }

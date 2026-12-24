@@ -173,6 +173,9 @@ services:
       # the tape path; the tape is diagnostic only (no wire/admission change) and is
       # replayed by tools/rs-oracle/journal-replay.csproj. Mount a volume to keep it.
       ALLEGIANCE_INBOUND_JOURNAL: "${ALLEGIANCE_INBOUND_JOURNAL:-}"
+      # SB1 — the battle log: one file per match with every ship and shot (default off). Use a
+      # folder on a volume, e.g. /server-identity/battles. See docs/BATTLE_LOG.md.
+      ALLEGIANCE_BATTLE_LOG: "${ALLEGIANCE_BATTLE_LOG:-}"
     restart: unless-stopped
 
 volumes:

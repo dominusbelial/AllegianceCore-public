@@ -5,6 +5,7 @@ using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Determinism;
 using Allegiance.Core.Model;
+using Allegiance.Core.Recording;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
@@ -797,6 +798,8 @@ public sealed partial class Server
     /// </summary>
     private void BroadcastMineHit(Mine m, Vector3 p1, Vector3 p2)
     {
+        BattleIn(m.OwnerSector)?.Blast(ExplosionType.Mine, m.OwnerSector.Id, p2, Vector3.Zero, 1.5f,
+            BattleLogThing.Mine, m.Id, m.MineType.ExpendableTypeId);
         var targets = _peerShips
             .Where(kv => ReferenceEquals(kv.Value.Ship.Sector, m.OwnerSector))
             .Select(kv => kv.Key)
@@ -995,6 +998,8 @@ public sealed partial class Server
     /// during the blast still sees the rest of it, as in native.</para></summary>
     private void BroadcastWarpBombExplosion(ResolvedWarp bombed, Sector sector, Vector3 position, float blastRadius)
     {
+        BattleIn(sector)?.Blast(ExplosionType.BigShip, sector.Id, position, Vector3.Zero, blastRadius,
+            BattleLogThing.Aleph, bombed.Warp.WarpId, 0);
         var targets = RealSideAudience(MissionOfSector(sector))
             .Where(peer => bombed.SeenBySide(_peerShips[peer].Ship.SideId!.Value)
                 || HasAdminView(peer) && PeerInSector(peer, sector));
@@ -1009,6 +1014,8 @@ public sealed partial class Server
     /// sent that round and are still in its sector.</para></summary>
     private void BroadcastBlastRoundExplosion(Projectile round, Vector3 position, float blastRadius)
     {
+        BattleIn(round.OwnerSector)?.Blast(ExplosionType.Missile, round.OwnerSector.Id, position, Vector3.Zero, blastRadius,
+            BattleLogThing.None, 0, round.ProjectileType.ProjectileTypeId);
         if (!_blastRoundViewers.Remove(round, out var viewers)) return;
         byte[]? packet = null;
         foreach (var peer in viewers)
@@ -1053,6 +1060,7 @@ public sealed partial class Server
 
     private void BroadcastAsteroidDestroyed(Asteroid a, bool explodeF)
     {
+        if (explodeF) (a.Mission?.Battle as BattleRecorder)?.RockExploded(a);
         var msg = new AsteroidDestroyed
         {
             ClusterId = a.Data.ClusterId,
@@ -1103,6 +1111,8 @@ public sealed partial class Server
     private void BroadcastStationDestroyed(Station station, Model? launcher)
     {
         RecordStrategyStation(station, launcher);
+        (station.Mission?.Battle as BattleRecorder)?.StationDestroyed(station, launcher,
+            station.Type.HasCapability(DataStationTypeIGC.SabmFlag) ? ExplosionType.LargeStation : ExplosionType.SmallStation);
         TrainingStationDeath?.Invoke(station, launcher);
         using var scope = TickProfiler.Enter("combat.stationEvents");
         short launcherId = -1;                     // NA
@@ -1595,6 +1605,7 @@ public sealed partial class Server
     /// </summary>
     private void BroadcastStationCapture(Ship ship, Station station)
     {
+        (station.Mission?.Battle as BattleRecorder)?.StationCaptured(station, ship);
         // P583 — the capturing pilot's base capture (native CaptureBase(true),
         // fsship.cpp:600, inside CFSShip::CaptureStation). Child +0.5 credits
         // N/A (no child ships). Only a live peer is credited.
@@ -1933,6 +1944,7 @@ public sealed partial class Server
             || ejectMission.Sides.FirstOrDefault(s => s.Id == victim.SideId) is not { } ejectSide
             || !ejectMission.Core.HullTypes.ContainsKey(ejectSide.Civilization.Lifepod)))
             bKilled = true;
+        (victim.Mission?.Battle as BattleRecorder)?.ShipLost(victim, launcher as Model, bKilled, quiet: amount == 0);
 
         // ── P278: reset the dying ship's own Kill Bonus on a REAL death ──
         // Native FedSrv.CPP:11783-11787: `if (bKilled) pship->SetExperience(0.0f)`.

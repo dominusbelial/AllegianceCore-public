@@ -12,6 +12,9 @@ Absent `hitLocationLog` is off (MA043). Set it to a file path on a developer's o
 `"hitLocationLog": "logs/hits.jsonl"`: the server appends one JSON line per hit on a ship, stops at 256 MiB
 and never logs names or addresses. Read it with `tools/hit-location-table.py`.
 
+Absent `battleLog` is off (SB1). `"battleLog": { "enabled": true, "folder": "battle-logs" }` writes one file per match
+with every ship, shot and explosion and no names; `ALLEGIANCE_BATTLE_LOG` overrides it. See `docs/BATTLE_LOG.md`.
+
 Absent `movementReport` is false (MA041). With `"movementReport": true` the server counts position corrections per
 player and writes, at the end of each match, one `[movement]` console line per player whose movement was unusual. It
 holds the player name and no address. It punishes nobody; a bad connection can look unusual too. How to read it:

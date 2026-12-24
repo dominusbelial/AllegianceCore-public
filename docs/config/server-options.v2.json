@@ -27,6 +27,54 @@
       "reason": "Developer hit log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
     },
     {
+      "id": "ServerConfig.BattleLog",
+      "kind": "property",
+      "path": "battleLog",
+      "default": null,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "SB1 (C# only)",
+      "reason": "Battle log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
+    },
+    {
+      "id": "BattleLogConfig.Enabled",
+      "kind": "property",
+      "path": "battleLog.enabled",
+      "default": false,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "SB1 (C# only)",
+      "reason": "Battle log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
+    },
+    {
+      "id": "BattleLogConfig.Folder",
+      "kind": "property",
+      "path": "battleLog.folder",
+      "default": null,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "SB1 (C# only)",
+      "reason": "Battle log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
+    },
+    {
+      "id": "BattleLogConfig.MaxFileMegabytes",
+      "kind": "property",
+      "path": "battleLog.maxFileMegabytes",
+      "default": 2048,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "SB1 (C# only)",
+      "reason": "Battle log on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
+    },
+    {
       "id": "ServerConfig.MovementReport",
       "kind": "property",
       "path": "movementReport",

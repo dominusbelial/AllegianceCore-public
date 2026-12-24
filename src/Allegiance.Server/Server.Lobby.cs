@@ -568,6 +568,7 @@ public sealed partial class Server
         EndInfectionMatch(mission);   // P1166
         EndPlayMatch(mission, winnerId == GameOver.NA ? null : winnerId);
         EndMovementMatch(mission);   // MA041
+        EndBattle(mission, winnerId == GameOver.NA ? null : winnerId);   // SB1
         MarkLobbyDirty("stage-over");   // P866 — SetStage → SetLobbyIsDirty (fsmission.cpp:1766)
 
         // P765 — per-part timing of the game-over tick. Gated behind the same

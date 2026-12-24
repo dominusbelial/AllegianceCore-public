@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 372,
+  "ledgerRows": 377,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -1059,6 +1059,21 @@
       "effectivePaths": [
         "journal.enabled",
         "journal.path"
+      ]
+    },
+    {
+      "id": "environment.ALLEGIANCE_BATTLE_LOG",
+      "kind": "environment",
+      "path": "environment.ALLEGIANCE_BATTLE_LOG",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/Server.BattleLog.cs:44",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17",
+      "effectivePaths": [
+        "battleLog.enabled",
+        "battleLog.folder"
       ]
     },
     {
@@ -4039,6 +4054,50 @@
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:1223",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "ServerConfig.BattleLog",
+      "kind": "property",
+      "path": "battleLog",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1242",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "BattleLogConfig.Enabled",
+      "kind": "property",
+      "path": "battleLog.enabled",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1217",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "BattleLogConfig.Folder",
+      "kind": "property",
+      "path": "battleLog.folder",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1219",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "BattleLogConfig.MaxFileMegabytes",
+      "kind": "property",
+      "path": "battleLog.maxFileMegabytes",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:1221",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },

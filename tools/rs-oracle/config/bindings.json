@@ -36,6 +36,7 @@
   "ALLEGIANCE_TRANSPORT_PROTOCOL": ["transport.protocol"],
   "ALLEGIANCE_TRANSPORT_UDP_PORT": ["transport.udpPort"],
   "ALLEGIANCE_INBOUND_JOURNAL": ["journal.enabled", "journal.path"],
+  "ALLEGIANCE_BATTLE_LOG": ["battleLog.enabled", "battleLog.folder"],
   "ALLEGIANCE_TICK_PROFILER": ["profiler.enabled", "profiler.csvPath"],
   "ALLEGIANCE_TICK_PROFILER_INTERVAL": ["profiler.reportIntervalSeconds"],
   "ALLEGIANCE_SLOW_TICK_MS": ["profiler.slowTickCapture", "profiler.slowTickMs"],

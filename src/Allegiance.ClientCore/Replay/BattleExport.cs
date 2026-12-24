@@ -65,6 +65,7 @@ public static class BattleExport
         if (options.Rate is < 1 or > 240) throw new ArgumentOutOfRangeException(nameof(options), "rate must be 1..240");
         if (options.FromSeconds < 0) throw new ArgumentOutOfRangeException(nameof(options), "from must not be negative");
         Directory.CreateDirectory(options.OutputFolder);
+        if (Allegiance.Core.Recording.BattleLogReader.IsBattleLog(options.Source)) return BattleLogExport.Write(options);   // SB1
 
         using var replay = new MatchReplay(options.Source, options.GameVersion);
         using var session = new ConnectionSession();
@@ -118,7 +119,7 @@ public static class BattleExport
     /// <summary>The <see cref="ClientWorld.RemoteShipHullResolver"/> body: the hull record from the recording's own
     /// core, times the side's global attributes — the client's own rule (<c>Game1.Prediction.cs:365-395</c>). The
     /// afterburner is absent for a ship whose parts are unknown, as it is for the client.</summary>
-    private static (Flight.ShipDeadReckoner.HullStats Stats, float AfterburnerMaxThrust)? HullStats(ClientWorld world, short side, short hullId)
+    internal static (Flight.ShipDeadReckoner.HullStats Stats, float AfterburnerMaxThrust)? HullStats(ClientWorld world, short side, short hullId)
     {
         if (world.MissionCore is not { } core || !core.HullTypes.TryGetValue(hullId, out var hull)) return null;
         var gas = world.GlobalAttributesFor(side);
@@ -126,6 +127,81 @@ public static class BattleExport
             gas.Get(GlobalAttributeSet.Thrust), gas.Get(GlobalAttributeSet.MaxSpeed),
             gas.Get(GlobalAttributeSet.TurnRate), gas.Get(GlobalAttributeSet.TurnTorque)), 0f);
     }
+
+    // ── what both sources write the same way (SB1) ──────────────────────────
+
+    /// <summary><c>source</c> in <c>battle.json</c>.</summary>
+    internal const string FromPlayer = "player recording", FromServer = "server log";
+
+    internal static readonly string[] EventKinds =
+        ["shot", "missile launch", "missile hit", "ship destroyed", "station destroyed", "station captured", "sector change", "launch", "dock"];
+
+    /// <summary><c>battle.json</c> up to its sides; times in seconds.</summary>
+    internal static void WriteBattleHead(Utf8JsonWriter json, string map, string madeByVersion, int rate, double from, double to, double duration)
+    {
+        json.WriteString("format", Format);
+        json.WriteNumber("version", Version);
+        json.WriteString("map", map);
+        json.WriteString("madeByVersion", madeByVersion);
+        json.WriteNumber("rate", rate);
+        json.WriteStartObject("times");
+        json.WriteNumber("from", from);
+        json.WriteNumber("to", to);
+        json.WriteNumber("duration", duration);
+        json.WriteEndObject();
+        json.WriteStartObject("axes");
+        json.WriteString("forward", "-Z");
+        json.WriteString("up", "+Y");
+        json.WriteString("right", "+X");
+        // Right x up = backward = -forward is the ordinary right-handed rule (X x Y = Z), so the exported frame
+        // is right-handed. The sim's own frame (forward, up, right) is the other way round — see the docs.
+        json.WriteString("handedness", "right-handed (right x up = backward = -forward)");
+        json.WriteString("position", "world units, metres");
+        json.WriteString("orientation", "quaternion [w,x,y,z], model local axes to world; the model's nose points -Z");
+        json.WriteString("spin", "axis is unit length, rate in radians a second");
+        json.WriteEndObject();
+        json.WriteStartArray("shipSampleFields");
+        foreach (string field in new[]
+            { "timeMs", "sector", "x", "y", "z", "qw", "qx", "qy", "qz", "vx", "vy", "vz", "throttle", "booster", "hullShare" })
+            json.WriteStringValue(field);
+        json.WriteEndArray();
+    }
+
+    /// <summary><c>events.json</c> up to its events; times in seconds.</summary>
+    internal static void WriteEventsHead(Utf8JsonWriter json, int rate, double from, double to)
+    {
+        json.WriteString("format", Format);
+        json.WriteNumber("version", Version);
+        json.WriteNumber("rate", rate);
+        json.WriteStartObject("times");
+        json.WriteNumber("from", from);
+        json.WriteNumber("to", to);
+        json.WriteEndObject();
+        json.WriteStartObject("strength");
+        json.WriteString("shot", "min(1, rounds in the burst / 15)");
+        json.WriteString("missileLaunch", "0.35, a fixed launch");
+        json.WriteString("missileHit", "0.6, a fixed hit");
+        json.WriteString("shipDestroyed", "0.7, a fixed death; the size of its blast is in explosions.ndjson.gz");
+        json.WriteString("stationDestroyed", "1.0, the largest blast in the preset table");
+        json.WriteString("stationCaptured", "0.5, a fixed event");
+        json.WriteString("sectorChange", "0.3, a fixed event");
+        json.WriteString("launch", "0.35, a fixed event");
+        json.WriteString("dock", "0.25, the quietest event");
+        json.WriteEndObject();
+    }
+
+    /// <summary>The preset's own name for the category (<c>trekigc.cpp:95-177</c>).</summary>
+    internal static string Category(int type) => type switch
+    {
+        ExplosionType.Mine => "mine",
+        ExplosionType.Missile => "missile",
+        ExplosionType.SmallShip => "small ship",
+        ExplosionType.BigShip => "big ship",
+        ExplosionType.SmallStation => "small station",
+        ExplosionType.LargeStation => "large station",
+        ExplosionType.Asteroid => "asteroid",
+        _ => "unknown",
+    };
 
     // ── the frame sampler ───────────────────────────────────────────────────
 
@@ -748,32 +824,7 @@ public static class BattleExport
             var (from, to) = Window(replay, options);
             var core = world.MissionCore;
             json.WriteStartObject();
-            json.WriteString("format", Format);
-            json.WriteNumber("version", Version);
-            json.WriteString("map", replay.Header.Map);
-            json.WriteString("madeByVersion", replay.Header.GameVersion);
-            json.WriteNumber("rate", rate);
-            json.WriteStartObject("times");
-            json.WriteNumber("from", from / 1e6);
-            json.WriteNumber("to", to / 1e6);
-            json.WriteNumber("duration", replay.DurationMicroseconds / 1e6);
-            json.WriteEndObject();
-            json.WriteStartObject("axes");
-            json.WriteString("forward", "-Z");
-            json.WriteString("up", "+Y");
-            json.WriteString("right", "+X");
-            // Right x up = backward = -forward is the ordinary right-handed rule (X x Y = Z), so the exported frame
-            // is right-handed. The sim's own frame (forward, up, right) is the other way round — see the docs.
-            json.WriteString("handedness", "right-handed (right x up = backward = -forward)");
-            json.WriteString("position", "world units, metres");
-            json.WriteString("orientation", "quaternion [w,x,y,z], model local axes to world; the model's nose points -Z");
-            json.WriteString("spin", "axis is unit length, rate in radians a second");
-            json.WriteEndObject();
-            json.WriteStartArray("shipSampleFields");
-            foreach (string field in new[]
-                { "timeMs", "sector", "x", "y", "z", "qw", "qx", "qy", "qz", "vx", "vy", "vz", "throttle", "booster", "hullShare" })
-                json.WriteStringValue(field);
-            json.WriteEndArray();
+            WriteBattleHead(json, replay.Header.Map, replay.Header.GameVersion, rate, from / 1e6, to / 1e6, replay.DurationMicroseconds / 1e6);
 
             json.WriteStartArray("sides");
             foreach (var side in Sides(world, core))
@@ -841,6 +892,7 @@ public static class BattleExport
                 json.WriteEndObject();
             }
             json.WriteEndArray();
+            json.WriteString("source", FromPlayer);
             json.WriteEndObject();
         }
 
@@ -1060,19 +1112,6 @@ public static class BattleExport
             }
         }
 
-        /// <summary>The preset's own name for the category (<c>trekigc.cpp:95-177</c>).</summary>
-        private static string Category(int type) => type switch
-        {
-            ExplosionType.Mine => "mine",
-            ExplosionType.Missile => "missile",
-            ExplosionType.SmallShip => "small ship",
-            ExplosionType.BigShip => "big ship",
-            ExplosionType.SmallStation => "small station",
-            ExplosionType.LargeStation => "large station",
-            ExplosionType.Asteroid => "asteroid",
-            _ => "unknown",
-        };
-
         // ── TR4B: events.json ──────────────────────────────────────────────
 
         /// <summary>A shot burst: one shooter's rounds with less than <see cref="BurstGapMs"/> between them are one
@@ -1135,24 +1174,7 @@ public static class BattleExport
             using var file = File.Create(path);
             using var json = new Utf8JsonWriter(file, new JsonWriterOptions { Indented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
             json.WriteStartObject();
-            json.WriteString("format", Format);
-            json.WriteNumber("version", Version);
-            json.WriteNumber("rate", rate);
-            json.WriteStartObject("times");
-            json.WriteNumber("from", FromMs / 1000.0);
-            json.WriteNumber("to", ToMs / 1000.0);
-            json.WriteEndObject();
-            json.WriteStartObject("strength");
-            json.WriteString("shot", "min(1, rounds in the burst / 15)");
-            json.WriteString("missileLaunch", "0.35, a fixed launch");
-            json.WriteString("missileHit", "0.6, a fixed hit");
-            json.WriteString("shipDestroyed", "0.7, a fixed death; the size of its blast is in explosions.ndjson.gz");
-            json.WriteString("stationDestroyed", "1.0, the largest blast in the preset table");
-            json.WriteString("stationCaptured", "0.5, a fixed event");
-            json.WriteString("sectorChange", "0.3, a fixed event");
-            json.WriteString("launch", "0.35, a fixed event");
-            json.WriteString("dock", "0.25, the quietest event");
-            json.WriteEndObject();
+            WriteEventsHead(json, rate, FromMs / 1000.0, ToMs / 1000.0);
             json.WriteStartArray("events");
             foreach (var e in events)
             {
@@ -1179,7 +1201,7 @@ public static class BattleExport
                 json.WriteNumber("second", second);
                 json.WriteStartObject("counts");
                 var row = kinds.GetValueOrDefault(second);
-                foreach (string kind in new[] { "shot", "missile launch", "missile hit", "ship destroyed", "station destroyed", "station captured", "sector change", "launch", "dock" })
+                foreach (string kind in EventKinds)
                     json.WriteNumber(kind.Replace(' ', '_'), row?.GetValueOrDefault(kind) ?? 0);
                 json.WriteEndObject();
                 json.WriteStartArray("shipsInSector");

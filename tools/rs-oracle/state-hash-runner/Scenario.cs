@@ -48,6 +48,8 @@ public static class StateHashScenario
         public bool Journal { get; init; } = true;
         /// <summary>MA043 — write the developer hit log here; it must change nothing.</summary>
         public string? HitLocationLog { get; init; }
+        /// <summary>SB1 — write the battle log into this folder; it must change nothing.</summary>
+        public string? BattleLogFolder { get; init; }
         /// <summary>TF14 — wait for the publisher after every tick before the next one is
         /// simulated. The publisher sheds superseded keyed streams and coalesces snapshots
         /// when it falls behind (P608/P788c latest-wins), so without this the set of
@@ -138,6 +140,7 @@ public static class StateHashScenario
             var config = Config();
             config.HitLocationLog = options.HitLocationLog;
             config.MovementReport = options.MovementReport;
+            if (options.BattleLogFolder is { } battles) config.BattleLog = new() { Enabled = true, Folder = battles };
             server.Boot(config);
             var mission = server.TestMission ?? throw new InvalidOperationException("no mission booted");
             var sector = server.TestSectors[0];

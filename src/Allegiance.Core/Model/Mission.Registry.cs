@@ -68,6 +68,12 @@ internal sealed class MissionRegistry<T> where T : class
         return null;
     }
     internal bool Contains(T value) => _members.ContainsKey(value);
+    /// <summary>SB1 — the members in order into a reused list; the view's enumerator allocates.</summary>
+    internal void CopyTo(List<T> into)
+    {
+        into.Clear();
+        for (var node = _first; node is not null; node = node.Next) into.Add(node.Value);
+    }
     internal void Clear() { _first = _last = null; _members.Clear(); _count = 0; }
 }
 
@@ -261,6 +267,8 @@ public sealed partial class Mission
     }
     public Ship? GetShip(short id) => _shipRegistry.Get(id);
     public IReadOnlyList<Ship> GetShips() => _shipRegistry.View;
+    internal void CopyShips(List<Ship> into) => _shipRegistry.CopyTo(into);
+    internal void CopyStations(List<Station> into) => _stationRegistry.CopyTo(into);
 
     public void AddBuoy(Buoy value)
     {

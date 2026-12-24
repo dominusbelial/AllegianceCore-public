@@ -574,6 +574,7 @@ public sealed partial class Server
         // RS-H04 — phase "encode": every shared record and per-viewer packet was built
         // and the snapshot handed to the publisher.
         HashAfterEncode();
+        RecordBattles();   // SB1 — the tick is complete; reads only
         // Snapshot/encode workers now own detached data, and every mission,
         // sector and victory callback on this tick's stack has returned.
         DisposeRetiredMissions();
