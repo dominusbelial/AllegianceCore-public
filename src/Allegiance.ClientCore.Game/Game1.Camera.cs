@@ -74,7 +74,7 @@ public sealed partial class Game1
     {
         lock (_session.Gate)
         {
-            if (_session.World.MyShipId is { } me && MissileCameraFrame(_session.World, me, out var missile, out var focus))
+            if (_session.World.MyShipId is { } me && MissileCameraFrame(_session.World, me, out var missile, out var focus, _poses))
             {
                 missileXna = PoseConverter.ToXna(missile); focusXna = PoseConverter.ToXna(focus); return true;
             }
@@ -84,20 +84,21 @@ public sealed partial class Game1
 
     // WinTrek.cpp:7237-7268: source ship's LAST missile; track its live target,
     // otherwise its launcher. A gunner uses the parent carrier as source.
-    internal static bool MissileCameraFrame(ClientWorld world, short me, out SimVec missilePosition, out SimVec focus)
+    internal static bool MissileCameraFrame(ClientWorld world, short me, out SimVec missilePosition, out SimVec focus,
+        IReadOnlyDictionary<short, Flight.PredictedPose>? drawn = null)
     {
         missilePosition = focus = default;
         if (!world.Ships.TryGetValue(me, out var own)) return false;
         short sourceId = own.ParentId >= 0 ? own.ParentId : me;
         if (!world.Ships.TryGetValue(sourceId, out var source) || source.Latest is not { } pose
             || world.LastMissileFiredBy(sourceId) is not { } missile || missile.ClusterId != source.SectorId) return false;
-        missilePosition = missile.Position; focus = pose.Position;
+        missilePosition = missile.Position; focus = Drawn(sourceId, pose);
         if (missile.SpoofTargetPosition is { } spoof) { focus = spoof; return true; }
         switch (missile.TargetType)
         {
             case IgcObjectType.Ship when world.Ships.TryGetValue(missile.TargetId, out var ship)
                 && ship.Visible && ship.SectorId == missile.ClusterId && ship.Latest is { } target:
-                focus = target.Position; break;
+                focus = Drawn(missile.TargetId, target); break;
             case IgcObjectType.Station when world.Stations.TryGetValue(missile.TargetId, out var station) && station.ClusterId == missile.ClusterId:
                 focus = Vec(station.Position); break;
             case IgcObjectType.Asteroid when world.Asteroids.TryGetValue(missile.TargetId, out var asteroid) && asteroid.ClusterId == missile.ClusterId:
@@ -106,5 +107,8 @@ public sealed partial class Game1
                 focus = probe.Position; break;
         }
         return true;
+
+        // SC1 — the ship as it is drawn, or the camera looks beside it.
+        SimVec Drawn(short id, ServerShipUpdate last) => drawn is not null && drawn.TryGetValue(id, out var at) ? at.Position : last.Position;
     }
 }

@@ -241,7 +241,7 @@ public sealed class P985RemoteTimelineTests
         return new SingleShipUpdate { OidTarget = id, Ship = ServerShipUpdate.FromModel(id, ship, tick) };
     }
 
-    private static readonly Allegiance.Core.DataHullTypeIGC Hull = new(
+    internal static readonly Allegiance.Core.DataHullTypeIGC Hull = new(
         Price: 0, TimeToBuild: 0, ModelName: "mdl", IconName: "ico", Name: "test",
         Description: "", GroupId: 0, TtbmRequired: [], TtbmEffects: [],
         Mass: 335f, Signature: 0f, Speed: 120f,

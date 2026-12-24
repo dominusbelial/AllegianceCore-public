@@ -2,6 +2,8 @@
 //
 //   ma038-delay-comparison compare [--out <dir>] [--flights 12] [--ships 6] [--seconds 40] [--jitter 20] [--threads 6]
 //        Every setting, flag off and on, over the same flights: runs.csv, summary.csv and one short table.
+//        "arrival" is the default before SC1 and "nativeClock" the default with an exact clock.
+//        --uneven compares lines that are slower one way than the other.
 //   ma038-delay-comparison cadence              how often the server sends each ship, by the number of ships
 //   ma038-delay-comparison clips <dir> ...      the blind clips for the pilots, see Clips.cs
 //
@@ -45,7 +47,11 @@ var settings = (from transport in new[] { Transport.Tcp, Transport.Udp }
                 from delay in new[] { 0, 60, 120, 200 }
                 from loss in new[] { 0, 1, 5 }
                 select new Setting(delay / 1000d, loss / 100d, jitter, transport)).ToArray();
-var methods = new[] { Method.Off, Method.On, Method.NativeClock };
+if (args.Contains("--uneven"))
+    settings = [.. from transport in new[] { Transport.Tcp, Transport.Udp }
+                   from way in new[] { (60, 60), (30, 90), (90, 30), (40, 160), (160, 40) }
+                   select new Setting(way.Item1 / 1000d, 0, jitter, transport, way.Item2 / 1000d)];
+var methods = new[] { Method.Off, Method.On, Method.NativeClock, Method.Arrival };
 var groups = new[] { "all", "target", "others" };     // the server sends the player's target every tick, the others unevenly
 var results = new Result[groups.Length, settings.Length, methods.Length, flights];
 int done = 0;
@@ -65,7 +71,12 @@ Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(work, loadBala
     {
         var (frames, delay) = Comparison.Draw(tape, settings[job.Setting], methods[m], tape.Seed * 100 + job.Setting);
         for (int g = 0; g < groups.Length; g++)
-            results[g, job.Setting, m, job.Flight] = Comparison.Measure(tape, frames, members[g]) with { TimelineDelayMs = delay };
+            results[g, job.Setting, m, job.Flight] = Comparison.Measure(tape, frames, members[g]) with
+            {
+                TimelineDelayMs = delay,
+                HitPercent = g == 0 ? Comparison.HitPercent(tape, settings[job.Setting], frames, lastUpdate: methods[m] == Method.Arrival) : double.NaN,
+                HitDrawnPercent = g == 0 ? Comparison.HitPercent(tape, settings[job.Setting], frames, lastUpdate: false) : double.NaN,
+            };
     }
     Interlocked.Increment(ref done);
 });
@@ -77,13 +88,14 @@ var columns = new (string Name, Func<Result, double> Of)[]
     ("turnsSeen", r => r.TurnsSeen), ("turnsMissed", r => r.TurnsMissed), ("behindMs", r => r.BehindMs),
     ("offPathMedianM", r => r.OffPathMedian), ("offPathP95M", r => r.OffPathP95),
     ("timelinePercent", r => r.TimelinePercent), ("timelineDelayMs", r => r.TimelineDelayMs), ("hiddenPercent", r => r.HiddenPercent),
+    ("hitPercent", r => r.HitPercent), ("hitDrawnPercent", r => r.HitDrawnPercent),
 };
-string Key(int s) => $"{settings[s].Transport},{settings[s].Delay * 1000:0},{settings[s].Loss * 100:0.#},{jitter * 1000:0}";
+string Key(int s) => $"{settings[s].Transport},{settings[s].Delay * 1000:0},{settings[s].UpDelay * 1000:0},{settings[s].Loss * 100:0.#},{jitter * 1000:0}";
 double[] Values(int g, int s, int m, Func<Result, double> of) => [.. Enumerable.Range(0, flights).Select(f => of(results[g, s, m, f]))];
 double Middle(double[] v) { var o = v.Where(double.IsFinite).Order().ToArray(); return o.Length == 0 ? double.NaN : (o[(o.Length - 1) / 2] + o[o.Length / 2]) / 2; }
 
-var runs = new List<string> { "transport,delayOneWayMs,lossPercent,jitterMs,ships,flightSeed,method," + string.Join(',', columns.Select(c => c.Name)) };
-var summary = new List<string> { "transport,delayOneWayMs,lossPercent,jitterMs,ships,measure,offMedian,offMin,offMax,onMedian,onMin,onMax,nativeClockMedian,nativeClockMin,nativeClockMax,onMinusOffMedian,onMinusOffMin,onMinusOffMax,flightsWhereOnIsLower" };
+var runs = new List<string> { "transport,delayOneWayMs,delayUpMs,lossPercent,jitterMs,ships,flightSeed,method," + string.Join(',', columns.Select(c => c.Name)) };
+var summary = new List<string> { "transport,delayOneWayMs,delayUpMs,lossPercent,jitterMs,ships,measure,offMedian,offMin,offMax,onMedian,onMin,onMax,nativeClockMedian,nativeClockMin,nativeClockMax,arrivalMedian,arrivalMin,arrivalMax,onMinusOffMedian,onMinusOffMin,onMinusOffMax,flightsWhereOnIsLower" };
 for (int s = 0; s < settings.Length; s++)
     for (int g = 0; g < groups.Length; g++)
     {
@@ -117,6 +129,19 @@ string[] Table(int g) =>
 for (int g = 0; g < groups.Length; g++) File.WriteAllLines(Path.Combine(output, $"table-{groups[g]}.md"), Table(g));
 Console.SetOut(console);
 foreach (string line in Table(0)) Console.WriteLine(line);
+Console.WriteLine();
+string[] clockTable =
+[
+    "| Line | Error, median m: arrival | now | exact clock | Error, 95 % m: arrival | now | Largest step m: arrival | now | Hits %: arrival | now | exact clock |",
+    "|---|---|---|---|---|---|---|---|---|---|---|",
+    .. settings.Select((setting, s) => $"| {setting} | " + string.Join(" | ",
+        Cell(0, s, 3, r => r.ErrorMedian, "0.0"), Cell(0, s, 0, r => r.ErrorMedian, "0.0"), Cell(0, s, 2, r => r.ErrorMedian, "0.0"),
+        Cell(0, s, 3, r => r.ErrorP95, "0.0"), Cell(0, s, 0, r => r.ErrorP95, "0.0"),
+        Cell(0, s, 3, r => r.LargestStep, "0.0"), Cell(0, s, 0, r => r.LargestStep, "0.0"),
+        Cell(0, s, 3, r => r.HitPercent, "0"), Cell(0, s, 0, r => r.HitPercent, "0"), Cell(0, s, 2, r => r.HitPercent, "0")) + " |"),
+];
+File.WriteAllLines(Path.Combine(output, "table-clock.md"), clockTable);
+foreach (string line in clockTable) Console.WriteLine(line);
 Console.WriteLine();
 Console.WriteLine($"{flights} flights of {seconds:0} s with {ships} ships, {Values(0, 0, 0, r => r.TurnsSeen).Sum():0} turns timed, jitter up to {jitter * 1000:0} ms, "
     + $"{done * methods.Length} runs in {clock.Elapsed.TotalSeconds:0} s. In {output}: runs.csv, summary.csv, table-*.md.");

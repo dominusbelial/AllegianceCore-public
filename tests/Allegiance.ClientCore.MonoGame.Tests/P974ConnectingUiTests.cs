@@ -29,6 +29,7 @@ public sealed class P974ConnectingUiTests
         Set(game, "_session", session);
         Set(game, "_moderation", new ModerationModel());
         Set(game, "_hudSettings", new HudSettings { Style = style });
+        Set(game, "_visuals", new Allegiance.ClientCore.MonoGame.Rendering.VisualOptions());
         Set(game, "_lanJoinPassword", new StringBuilder());
         Set(game, "_lobbyUrl", "");
         Set(game, "_playerName", "P974");

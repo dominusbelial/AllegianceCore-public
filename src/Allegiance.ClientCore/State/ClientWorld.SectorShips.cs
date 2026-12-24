@@ -43,7 +43,7 @@ public sealed partial class ClientWorld
         var e = Upsert(update.OidTarget);
         // Shared bot world: another bot in this sector may already know a newer pose.
         if (_botWorld is not null && e.Latest is { } previous && previous.Time > update.Ship.Time && !e.IsNotVisible) return;
-        ShowInSector(e, ViewedSector(), update.Ship);
+        ShowInSector(e, ViewedSector(), update.Ship, arrival: true);
         e.WireRipcording = update.BIsRipcording;             // appmsg.cpp:1154
     }
 }

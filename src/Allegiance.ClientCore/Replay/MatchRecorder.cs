@@ -49,6 +49,7 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
     private readonly MatchRecorderOptions _options;
     private readonly MatchRecordingPrivacy _privacy;
     private readonly long _start = Stopwatch.GetTimestamp();
+    private readonly long _startTick = Environment.TickCount64;
     private readonly Lock _sync = new();
     private readonly AutoResetEvent _wake = new(false);
     private readonly Thread _thread;
@@ -305,6 +306,7 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
     private void Append(long time, ReadOnlySpan<byte> messages)
     {
         if (_file is null) return;
+        long arrived = time;
         time = Math.Max(_lastTime, time - _timeBase);
         int need = _blockLength + 20 + messages.Length;
         if (need > _block.Length) Array.Resize(ref _block, need);
@@ -313,9 +315,27 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
         for (int at = 0; at < messages.Length; at += BinaryPrimitives.ReadUInt16LittleEndian(messages[at..]))
             _held.Add(BinaryPrimitives.ReadUInt16LittleEndian(messages[(at + 2)..]));
         messages.CopyTo(_block.AsSpan(_blockLength));
+        RebasePings(_block.AsSpan(_blockLength, messages.Length), arrived, time);
         _blockLength += messages.Length;
         _lastTime = time;
         if (_blockLength >= BlockBytes) FlushBlock();
+    }
+
+    /// <summary>SC1 — our own time in the answer to our ping counts from the start of this computer, and playback has
+    /// another clock. Write it on the recording's clock, so playback finds the same round trip.</summary>
+    private void RebasePings(Span<byte> messages, long arrived, long time)
+    {
+        for (int at = 0; at < messages.Length; at += BinaryPrimitives.ReadUInt16LittleEndian(messages[at..]))
+        {
+            var message = messages[at..];
+            if (BinaryPrimitives.ReadUInt16LittleEndian(message[2..]) != Ping.Fmid) continue;
+            uint sent = BinaryPrimitives.ReadUInt32LittleEndian(message[4..]);
+            if (sent == 0) continue;                 // the server's own clock broadcast
+            uint trip = unchecked((uint)(_startTick + arrived / 1000) - sent);
+            if (trip > int.MaxValue) trip = 0;       // two clocks, a millisecond apart
+            uint rebased = unchecked((uint)(time / 1000) - trip);
+            BinaryPrimitives.WriteUInt32LittleEndian(message[4..], rebased == 0 ? uint.MaxValue : rebased);
+        }
     }
 
     private void WriteVarint(long value)

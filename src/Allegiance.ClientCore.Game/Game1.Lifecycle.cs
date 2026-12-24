@@ -1139,5 +1139,9 @@ public sealed partial class Game1
         // c_tcPart ACQUIRE_TREASURE offer with the native HitTreasure mount
         // pick (shipIGC.h:1239-1305), resolved through the loaded shop catalogue.
         session.TreasureMountSource = new ShopCatalogMountSource(_shopCatalog);
+        // SC1 — the two drawing options that live in the world. Every new session starts without them.
+        session.World.RemoteTimelineRemotes = _visuals.RemoteTimeline;
+        session.World.HermiteRemotes = _remoteShipHermite;
+        session.World.RenderNowSeconds = _remoteShipHermite ? () => _nowSeconds : null;
     }
 }

@@ -127,11 +127,17 @@ public sealed class ShipDeadReckoner
     private Vector3 _seedUp;           // authoritative up, copied at Seed
     private readonly float[] _seedTurnRates = new float[3];
 
+    /// <summary>The server tick of the seed pose; 0 when the message had none.</summary>
+    public uint SeedTick { get; private set; }
+
+    /// <summary>The ship's velocity at the last <see cref="PoseAt"/>.</summary>
+    public Vector3 Velocity { get; private set; }
+
     /// <summary>Whether <see cref="Seed"/> has been called (false ⇒ <see cref="PoseAt"/>
     /// returns the seed's zero/default pose).</summary>
     public bool Seeded => _seeded;
 
-    /// <summary>The local arrival time of the last seed (seconds).</summary>
+    /// <summary>When the seed pose was true, on the clock <see cref="PoseAt"/> is asked on (seconds).</summary>
     public double ArrivalTime => _arrivalTime;
 
     /// <summary>
@@ -158,20 +164,21 @@ public sealed class ShipDeadReckoner
 
     /// <summary>
     /// Store the authoritative state from a received update, anchored at the
-    /// <b>local arrival time</b> <paramref name="arrivalTime"/>.
-    /// <c>ServerShipUpdate.Time</c> is the server <b>tick index</b>
-    /// (<c>Server.Broadcast.cs:422</c>), not seconds, and the client doesn't
-    /// know the tick period — so replay anchors on local arrival time.
+    /// moment it was true, <paramref name="arrivalTime"/>. <c>ServerShipUpdate.Time</c> is the server's
+    /// <b>tick index</b>, not seconds; <see cref="ServerTickClock"/> and <see cref="OwnShipServerClock"/>
+    /// turn it into client time (<c>ClientWorld.TryPoseAge</c>, SC1).
     /// </summary>
     /// <param name="update">The received heavy ship update (controls, stateM,
     /// position, orientation, velocity, turn rates, power).</param>
     /// <param name="hull">The ship's already-effective hull stats.</param>
     /// <param name="afterburnerMaxThrust">The mounted afterburner's max thrust;
     /// 0 means no afterburner (treated as absent).</param>
-    /// <param name="arrivalTime">Local wall-clock time the update arrived.</param>
+    /// <param name="arrivalTime">When the pose was true, on the caller's clock.</param>
     public void Seed(ServerShipUpdate update, in HullStats hull, float afterburnerMaxThrust, double arrivalTime)
     {
         _arrivalTime = arrivalTime;
+        if (update.Time != 0) SeedTick = update.Time;
+        Velocity = update.Velocity;
         _seedPosition = update.Position;
         _seedVelocity = update.Velocity;
         _seedForward = update.Orientation.GetForward();
@@ -256,6 +263,7 @@ public sealed class ShipDeadReckoner
             // (shipIGC.cpp:3249-3266), using the turn rates (backing out a full
             // integration would be hard, exactly native's reasoning).
             position += velocity * deltaT;
+            Velocity = velocity;
             orientation.Roll(-turnRates[ControlData.AxisRoll] * deltaT);
             orientation.Pitch(turnRates[ControlData.AxisPitch] * deltaT);
             orientation.Yaw(-turnRates[ControlData.AxisYaw] * deltaT);
@@ -278,5 +286,6 @@ public sealed class ShipDeadReckoner
             position += velocity * dt;
             elapsed = nextTime;
         }
+        Velocity = velocity;
     }
 }

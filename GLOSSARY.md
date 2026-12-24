@@ -2877,7 +2877,8 @@ list in **reverse**.
   and turret exporters; `src/Allegiance.Core/Sim/IgcTime.cs` encodes native
   millisecond rounding (`zlib/ztime.h:144-159`). Object imports live in
   `src/Allegiance.ClientCore/State/ClientWorld.cs`. Construction/chaff use original
-  creation times; server pose tick indices stay unchanged. Native:
+  creation times; server pose tick indices stay unchanged. Since SC1 this is the one server clock of a session
+  (`ClientWorld.ServerClock`), see *Server clock*. Native:
   `clintlib/clintlib.h:860-869`, `Igc/buildingeffectigc.h:50,142`.
   `src/Allegiance.Core/Model/TechBitOverrides.cs` holds lazy per-side altered/value
   masks; `src/Allegiance.Core/Model/Mission.TechOverrides.cs` applies them before
@@ -3826,6 +3827,13 @@ list in **reverse**.
   Reports `docs/reports/P862B_REPORT.md`, `FLARE_OCCLUSION_ASYNC_FO1.md`.
 - **Flight prediction / dead reckoning** — `src/Allegiance.ClientCore/Flight/`
   (`KinematicsDeadReckoner` etc.), reports `P447*/P448*`.
+- **Server clock (SC1)** — other ships are flown forward from the moment the *server* took their pose, not from its
+  arrival (native `Igc/shipIGC.cpp:3104-3137`). `src/Allegiance.ClientCore/Flight/OwnShipServerClock.cs` is the
+  session's one clock: server stamp plus half the *round trip*, native's weights (`clintlib/appmsg.cpp:393-441`);
+  *measured* means an echo of our own PING has set it. `src/Allegiance.ClientCore/Flight/ServerTickClock.cs` gives the
+  time of a server *tick*, because this port stamps poses with the tick number. *When true* is
+  `ShipDeadReckoner.ArrivalTime` (client simulation time), *when it came* is `ShipEntity.LatestArrivalTime` (staleness).
+  Tests `tests/Allegiance.ClientCore.Tests/SC1ServerClockTests.cs`; report `SERVER_CLOCK_SC1.md`.
 - **Own-ship pose authority (P890)** — `src/Allegiance.ClientCore/Flight/OwnShipSimulator.cs`
   supplies the camera and timed client poses; `src/Allegiance.Server/Server.Dispatch.cs`
   validates those poses and retains their replayed turn rates. Time-zero commands

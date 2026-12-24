@@ -78,7 +78,7 @@ public sealed partial class ClientWorld
         parent.State = ShipStatusMessage.StateTurret;
         parent.Loadout = null;
         parent.Cargo = null;
-        ReseedRemoteReckoner(promoted);
+        ReseedRemoteReckoner(promoted, placed: true);
         // P508 resets the local simulation on the next update before reading
         // the new HUD gauges or sending flight controls from the promoted hull.
         if (promoted.IsMine) promoted.HasPendingReset = true;

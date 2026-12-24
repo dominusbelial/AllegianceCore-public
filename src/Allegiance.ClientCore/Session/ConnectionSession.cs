@@ -638,7 +638,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     /// </summary>
     public void SendPing()
     {
-        var msg = new Ping { TimeClient = 0u, TimeServer = 0u, Fmg = 0 };
+        // Native sends its own time and gets it back with the answer (clintlib/clintlib.cpp:2072, appmsg.cpp:402).
+        // Zero means "no client time" to ClientWorld.
+        var msg = new Ping { TimeClient = Math.Max(1u, unchecked((uint)Environment.TickCount64)), TimeServer = 0u, Fmg = 0 };
         Send(FedPacket.Pack(new[] { msg.Encode() }));
     }
 

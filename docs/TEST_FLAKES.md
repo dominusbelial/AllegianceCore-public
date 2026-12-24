@@ -182,6 +182,24 @@ server behaviour.
 | `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | empty collection | pass 3/3 | Ledgered |
 | `P974SessionOwnershipTests.Explicit_connect_drains_late_reconnect_before_publishing_a_replacement` | "replacement published while the old connector still runs" (6 s) | pass 3/3 | **New entry**, probably load; the code is not touched by MA038 |
 
+## SC1 — other ships by the server's clock (2026-12-24)
+
+One Fast sweep on a machine shared with another session: 8 failed (infrastructure checks passed; factor 1.738; limit 17.375 s;
+36 lines over the limit).
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P974ConnectingUiTests.Joining_after_logoff_creates_a_fresh_session_owner` Classic and Modern | NullReferenceException | pass 3/3 after the fix | **SC1's own**: the bare `Game1` of the test had no visual options, which the session wiring now reads. Test setup fixed |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun, same hashes | Ledgered host software-GL signature |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | expected `Muted`, actual `Worse` | pass 3/3 | Ledgered |
+| `P761bCommandRelayTests.AcceptedOrder_OnOnePlayer_ReachesTheTeammate_WithItsCommandText` | timed out joining the server | pass 3/3 | Ledgered family |
+| `BotFlightTests.Bot_trajectory_matches_independent_ExecuteMove_rollout` | pose drift 1.9 at tick 76 | pass 3/3 | Ledgered |
+| `P1142MatchRulesLiveTests.Leader_succession_puts_the_successor_on_wing_zero` | empty collection | pass 3/3 | Ledgered |
+
+Outside the sweep: `P1093SkirmishStopTests` (Live, 4 cases) had the same gap as P974 and is fixed, 5/5. `P922TargetMaterialTests`
+(Live, `withoutPack: True`) fails 3/3 here and also on the unchanged base: its helper program looks for a constructor of
+`Game1.AutopilotTarget` that is gone. Four `P900FleetRecoveryLiveTests` fail with the known `driver output closed`.
+
 ## MA041 — unusual movement report (2026-12-23)
 
 One Fast sweep: **19,400 cases, 4 failed, 9 not executed, 1203.5 s, FAIL** (infrastructure checks PASS; calibrated limit

@@ -15,21 +15,25 @@ public enum Transport { Tcp, Udp }
 /// <summary>How a remote ship's drawn position is found.</summary>
 public enum Method
 {
-    /// <summary>Flag off, today's default: the last update flown forward from the moment it arrived.</summary>
+    /// <summary>Flag off, today's default: the last update flown forward from the moment the server took it, by the
+    /// client's own estimate of the server's clock (SC1).</summary>
     Off,
     /// <summary>Flag on: <c>visuals.remoteTimeline</c>.</summary>
     On,
-    /// <summary>Not in the game. The default, but flown forward from the moment the server sent the update, as native
-    /// does (<c>Igc/shipIGC.cpp:3110-3134</c>, clock from <c>clintlib/appmsg.cpp:405-429</c>). The clock is exact
-    /// here, so this is the best case.</summary>
+    /// <summary>Not in the game. The default with an exact clock, so the best case.</summary>
     NativeClock,
+    /// <summary>The default before SC1: flown forward from the moment the update arrived.</summary>
+    Arrival,
 }
 
 /// <param name="Delay">Seconds one way, server to player.</param>
 /// <param name="Jitter">Up to this many seconds more, a new draw for each packet.</param>
-public sealed record Setting(double Delay, double Loss, double Jitter, Transport Transport)
+/// <param name="Up">Seconds one way, player to server. Left out: the same as <paramref name="Delay"/>.</param>
+public sealed record Setting(double Delay, double Loss, double Jitter, Transport Transport, double? Up = null)
 {
-    public override string ToString() => string.Create(CultureInfo.InvariantCulture, $"{Transport} {Delay * 1000:0} ms {Loss * 100:0.#} %");
+    public double UpDelay => Up ?? Delay;
+    public override string ToString() => string.Create(CultureInfo.InvariantCulture,
+        $"{Transport} {Delay * 1000:0} ms{(Up is { } up ? $" down, {up * 1000:0} up," : "")} {Loss * 100:0.#} %");
 }
 
 /// <summary>One packet the server published to the watching player.</summary>
@@ -226,6 +230,35 @@ public sealed class FlightTape
 /// <summary>When each packet of a tape reaches the player.</summary>
 public static class Link
 {
+    /// <summary>The session's keep-alive: one ping when it joins, then one every six seconds
+    /// (<c>ConnectionSession.KeepAliveIntervalMs</c>).</summary>
+    public const double PingEvery = 6;
+
+    /// <summary>The tape and the server's answers to the player's pings. The server answers while it reads its input, so
+    /// before the poses of that tick and with the clock of the tick before (<c>Server.Dispatch.cs</c>).</summary>
+    private static List<TapePacket> WithEchoes(FlightTape tape, Setting setting, int seed)
+    {
+        var up = new LabLink(setting.UpDelay, setting.Jitter, setting.Loss, seed + 77);
+        var packets = new List<TapePacket>(tape.Packets.Count + 16);
+        // Not on a tick, or every flight would wait equally long for the server's answer.
+        double send = tape.Start + new Random(seed + 78).NextDouble() * MovementLab.Tick, atServer = up.Arrival(send);
+        double tick = double.NaN;
+        foreach (var packet in tape.Packets)
+        {
+            if (packet.Sent >= tape.Start && packet.Sent != tick)
+            {
+                tick = packet.Sent;
+                for (; atServer <= tick; send += PingEvery, atServer = up.Arrival(send))
+                    packets.Add(new(tick, FedPacket.Pack([new Ping
+                    {
+                        TimeClient = (uint)Math.Floor(send * 1000 + 1e-6), TimeServer = (uint)((tick - MovementLab.Tick) * 1000.0),
+                    }.Encode()]), 0, true));
+            }
+            packets.Add(packet);
+        }
+        return packets;
+    }
+
     /// <summary>TCP is MA041's <see cref="LabLink"/>: nothing is lost, but a lost packet is sent again and everything
     /// behind it waits. UDP follows <c>UdpTransport</c>: a lost pose packet is gone, and one overtaken by a newer packet
     /// of its key is dropped (<c>UdpTransport.ReceiveData</c>). What a tick sends shares one datagram.</summary>
@@ -236,7 +269,7 @@ public static class Link
         var random = new Random(seed);
         double tick = double.NaN, at = 0, ordered = 0;
         bool lost = false;
-        foreach (var packet in tape.Packets)
+        foreach (var packet in WithEchoes(tape, setting, seed))
         {
             if (packet.Sent < tape.Start) { arrivals.Add((tape.Start - FlightTape.Lead, packet)); continue; }
             if (packet.Sent != tick)
@@ -285,11 +318,16 @@ public sealed record Result
     public double TimelinePercent, TimelineDelayMs;
     /// <summary>Frames in which a ship was out of scanner range. They count for nothing.</summary>
     public double HiddenPercent;
+    /// <summary>Shots that hit with the lead indicator of this method, and when aiming at the drawn ship.</summary>
+    public double HitPercent, HitDrawnPercent;
 }
 
 /// <summary>One drawn frame of one ship. The time is the client's, on the server's scale.</summary>
 /// <param name="Seen">False while the ship is out of scanner range: the game does not draw it then.</param>
-public readonly record struct Drawn(double Time, Vector3 Position, Vector3 Nose, bool Timeline, bool Seen);
+/// <param name="Velocity">Of the drawn ship.</param>
+/// <param name="Last">The last update as it came, which the lead indicator used before SC1.</param>
+public readonly record struct Drawn(double Time, Vector3 Position, Vector3 Nose, bool Timeline, bool Seen,
+    Vector3 Velocity = default, Vector3 Last = default, Vector3 LastVelocity = default);
 
 public static class Comparison
 {
@@ -316,7 +354,9 @@ public static class Comparison
         double phase = new Random(seed).NextDouble() / 60, first = tape.Start + FlightTape.WarmUp / 2, delay = 0;
         int count = at?.Length ?? (int)((tape.End - first) * 60) - 1, next = 0, asked = 0;
         var frames = tape.Ids.Select(_ => new Drawn[count]).ToArray();
-        var sent = new Dictionary<short, (ServerShipUpdate Update, double Sent)>();
+        // The two methods that are not in the game fly the same updates with the same model from another moment.
+        var others = method is Method.NativeClock or Method.Arrival ? tape.Ids.ToDictionary(id => id, _ => new ShipDeadReckoner()) : null;
+        var newest = new Dictionary<short, ServerShipUpdate>();
         for (int f = 0; f < count; f++)
         {
             double now = at is null ? first + phase + f / 60d : tape.Start + at[f];
@@ -324,10 +364,14 @@ public static class Comparison
             {
                 var (arrived, packet) = arrivals[next];
                 session.ReplayPacket(packet.Bytes, Milliseconds(arrived));
-                if (method == Method.NativeClock)
+                if (others is not null)
                     foreach (short id in tape.Ids)
-                        if (world.Ships.TryGetValue(id, out var ship) && ship.Latest is { } update && (!sent.TryGetValue(id, out var last) || last.Update != update))
-                            sent[id] = (update, packet.Sent);
+                        if (world.Ships.TryGetValue(id, out var ship) && ship.Latest is { } update && (!newest.TryGetValue(id, out var last) || last != update))
+                        {
+                            newest[id] = update;
+                            if (world.RemoteShipHullResolver(ship.SideId, ship.HullId) is { } hull)
+                                others[id].Seed(update, hull.Stats, hull.AfterburnerMaxThrust, method == Method.Arrival ? ship.LatestArrivalTime : packet.Sent);
+                        }
             }
             long ms = Milliseconds(now);                       // Environment.TickCount64 in the game
             world.NowSeconds = () => ms / 1000.0;
@@ -338,10 +382,21 @@ public static class Comparison
                     throw new InvalidOperationException($"ship {id} was never sent");
                 bool seen = ship.CanDrawInSector(world.Ships[tape.Observer].SectorId);   // the gate of Game1.GatherRenderPoses
                 double ask = ms / 1000.0;
-                if (method == Method.NativeClock && sent.ContainsKey(id)) ask += ship.LatestArrivalTime - sent[id].Sent;   // later than arrival by its age
-                bool timeline = world.TryGetTimelineRenderPose(id, ask, out var position, out var nose);
-                if (!timeline && !world.TryGetRenderPose(id, ask, out position, out nose)) (position, nose) = (latest.Position, latest.Orientation);
-                frames[i][f] = new(now, position, nose.GetForward(), timeline, seen);
+                bool timeline = false;
+                var velocity = latest.Velocity;
+                Vector3 position;
+                Orientation nose;
+                if (others is not null && others[id].Seeded)
+                {
+                    others[id].PoseAt(ask, out position, out nose);
+                    velocity = others[id].Velocity;
+                }
+                else if (!(timeline = world.TryGetTimelineRenderPose(id, ask, out position, out nose)))
+                {
+                    if (world.TryGetRenderPose(id, ask, out position, out nose)) world.TryGetRenderVelocity(id, out velocity);
+                    else (position, nose) = (latest.Position, latest.Orientation);
+                }
+                frames[i][f] = new(now, position, nose.GetForward(), timeline, seen, velocity, latest.Position, latest.Velocity);
             }
             if (method == Method.On && now >= tape.Start + FlightTape.WarmUp) { delay += world.TakeTimelineStats().MeanDelay * 1000; asked++; }
         }
@@ -405,6 +460,42 @@ public static class Comparison
             TimelinePercent = 100d * timeline / total,
             HiddenPercent = 100 - 100d * total / all.Where((_, i) => ships is null || ships.Contains(i)).Sum(ship => ship.Count(f => f.Time >= from)),
         };
+    }
+
+    /// <summary>Of a hundred shots at the ships, how many hit. The player stands still and shoots exactly where the lead
+    /// indicator points, once every 0.2 s at each ship in range. The shot leaves the gun when the server hears of the
+    /// trigger: after the way up, the 0.15 s rhythm of the ship reports (<c>c_dsecUpdateClient</c>) and the next tick.
+    /// Hits are counted on the server's own path, without any help for lag.</summary>
+    /// <param name="lastUpdate">Aim at the last update as it came, as the indicator did before SC1.</param>
+    public static double HitPercent(FlightTape tape, Setting setting, Drawn[][] all, bool lastUpdate, double boltSpeed = 600, double boltLife = 1.5)
+    {
+        var eye = new Vector3(0, 0, 3000);
+        double from = tape.Start + FlightTape.WarmUp;
+        float radius = tape.Core.HullTypes.Values.Where(h => h.Name == "Adv Fighter").MinBy(h => h.HullId).Length / 2;
+        int shots = 0, hits = 0;
+        for (int i = 0; i < all.Length; i++)
+            for (int f = 0; f < all[i].Length; f += 12)
+            {
+                var frame = all[i][f];
+                if (frame.Time < from || !frame.Seen || frame.Time > tape.End - 3) continue;
+                var way = (lastUpdate ? frame.Last : frame.Position) - eye;
+                var velocity = lastUpdate ? frame.LastVelocity : frame.Velocity;
+                double a = velocity * velocity - boltSpeed * boltSpeed, b = 2 * (way * velocity), c = way * way;
+                double root = b * b - 4 * a * c;
+                if (root < 0) continue;
+                double flight = (-b - Math.Sqrt(root)) / (2 * a);
+                if (!(flight > 0 && flight < boltLife)) continue;
+                var aim = way + velocity * (float)flight;
+                aim *= 1 / aim.Length();
+                double heard = Math.Ceiling(frame.Time / 0.15) * 0.15 + setting.UpDelay;
+                double fired = tape.Start + Math.Ceiling((heard - tape.Start) / MovementLab.Tick) * MovementLab.Tick;
+                double nearest = double.MaxValue;
+                for (double t = 0; t < boltLife; t += 0.005)
+                    nearest = Math.Min(nearest, (tape.PositionAt(i, fired + t) - (eye + aim * (float)(boltSpeed * t))).Length());
+                shots++;
+                if (nearest <= radius) hits++;
+            }
+        return shots == 0 ? double.NaN : 100d * hits / shots;
     }
 
     /// <summary>When the server's own ship had swung its nose by the angle.</summary>

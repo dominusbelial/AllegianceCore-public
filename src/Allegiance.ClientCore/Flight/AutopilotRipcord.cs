@@ -331,7 +331,8 @@ public static class AutopilotRipcord
         {
             if (id == me.ShipId || ship.SectorId != ownCluster || ship.Latest is not { } pose) continue;
             bool friendly = ship.SideId == mySide || world.AreAllied(mySide, ship.SideId);
-            hazards.Add(new(pose.Position, pose.Velocity,
+            world.CurrentMotion(ship, pose, out var at, out var moving);
+            hazards.Add(new(at, moving,
                 0.5f * (tables.HullLength(ship.HullId) ?? 30f),   // 30 u ≈ a small fighter when unresolvable
                 friendly && couldCollide(ship.HullId)));
         }

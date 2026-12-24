@@ -3,8 +3,9 @@
 // which; that is only in the key file.
 //
 //   DISPLAY=:N ma038-delay-comparison clips <dir> --ffmpeg <program with VP9> [--size 1280x720] [--seconds 8]
-//        [--crf 54] [--style Classic|Modern] [--parallel 3] [--pairs 6] [--check]
+//        [--crf 54] [--style Classic|Modern] [--parallel 3] [--pairs 6] [--check] [--look]
 //
+// --look takes 0, 60 and 200 ms with two and six ships instead (SC1).
 // --check also keeps pictures and drawn positions, and compares the positions with the ones the lab measures.
 // Writes <dir>/pair-N-A.webm and pair-N-B.webm, and <dir>/key/KEY.csv.
 using System.Buffers.Binary;
@@ -34,6 +35,9 @@ public static class Clips
         (new(0.200, 0.05, 0.020, Transport.Tcp), 2, 3855), (new(0.200, 0.01, 0.020, Transport.Tcp), 6, 3856),
     ];
 
+    private static readonly (Setting Setting, int Ships, int Seed)[] Look =
+        [.. from delay in new[] { 0.0, 0.060, 0.200 } from ships in new[] { 2, 6 } select (new Setting(delay, 0, 0.020, Transport.Tcp), ships, 3860 + ships)];
+
     private static string Option(string[] args, string name, string fallback) => Array.IndexOf(args, name) is >= 0 and var i ? args[i + 1] : fallback;
 
     public static int Make(string[] args)
@@ -47,7 +51,7 @@ public static class Clips
             var rows = new List<string> { "pair,clipWithTheFlagOn,delayOneWayMs,lossPercent,jitterMs,ships,transport,flightSeed" };
             var jobs = new List<string[]>();
             var tapes = new List<(FlightTape Tape, Setting Setting)>();
-            var scenes = Scenes.Take(int.Parse(Option(args, "--pairs", "6"))).ToArray();
+            var scenes = (args.Contains("--look") ? Look : Scenes).Take(int.Parse(Option(args, "--pairs", "6"))).ToArray();
             RandomNumberGenerator.Shuffle(scenes.AsSpan());
             // Half of the pairs have the flag on in A: a coin for each pair can fall the same way every time.
             var aOn = scenes.Select((_, i) => i % 2 == 0).ToArray();
@@ -119,6 +123,16 @@ public static class Clips
         }
     }
 
+    /// <summary>The player's own time in the answer to a ping counts from the start of the recording, as
+    /// <see cref="MatchRecorder"/> writes it.</summary>
+    private static byte[] OnTheRecordingsClock(byte[] packet, FlightTape tape)
+    {
+        var messages = FedPacket.Unpack(packet).ToArray();
+        if (messages.Length != 1 || BitConverter.ToUInt16(messages[0], 2) != Ping.Fmid || Ping.Decode(messages[0]) is not { TimeClient: not 0 } ping) return packet;
+        ping.TimeClient -= (uint)((tape.Start - FlightTape.Lead) * 1000);
+        return FedPacket.Pack([ping.Encode()]);
+    }
+
     /// <summary>A match recording (<see cref="MatchRecordingHeader"/>) with every packet at the moment the link delivers it.</summary>
     private static void Write(string path, FlightTape tape, List<(double At, TapePacket Packet)> arrivals)
     {
@@ -132,9 +146,10 @@ public static class Clips
         foreach (var (at, packet) in arrivals)
         {
             long time = Math.Max(last, (long)((at - tape.Start + FlightTape.Lead) * 1e6));
+            var bytes = OnTheRecordingsClock(packet.Bytes, tape);
             Number(time - last);
-            Number(packet.Bytes.Length - FedPacket.CrcWidth);
-            body.Write(packet.Bytes.AsSpan(0, packet.Bytes.Length - FedPacket.CrcWidth));
+            Number(bytes.Length - FedPacket.CrcWidth);
+            body.Write(bytes.AsSpan(0, bytes.Length - FedPacket.CrcWidth));
             last = time;
         }
         var raw = body.ToArray();
@@ -219,7 +234,7 @@ public static class Clips
             {
                 case 0 when _watch.Elapsed.TotalSeconds > 3:
                     typeof(Game1).GetMethod("StartRewatch", Hidden)!.Invoke(game, [replay]);
-                    // A replaced session does not get the flag from the game (see the report), so it is set here.
+                    // The profile has the flag off, and the clip may want it on.
                     var world = Get<ConnectionSession>("_session").World;
                     world.RemoteTimelineRemotes = on;
                     // One step of a sixtieth for every picture, however long the picture takes.

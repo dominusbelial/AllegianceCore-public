@@ -1,4 +1,5 @@
 using Allegiance.Core.Collision;
+using Allegiance.Core.Wire;
 using Allegiance.TestInfra;
 using MA038DelayComparison;
 
@@ -36,7 +37,10 @@ public sealed class MA038DelayComparisonTests
         Require.Artwork();
         var tape = Flight.Value;
         var tcp = Link.Deliver(tape, Line(0.06, 0.05, Carrier.Tcp), 7);
-        Assert.Equal(tape.Packets, tcp.Select(a => a.Packet));
+        static bool Echo(TapePacket p) => BitConverter.ToUInt16(FedPacket.Unpack(p.Bytes).First(), 2) == Ping.Fmid
+            && Ping.Decode(FedPacket.Unpack(p.Bytes).First()).TimeClient != 0;
+        Assert.Equal(tape.Packets, tcp.Select(a => a.Packet).Where(p => !Echo(p)));
+        Assert.InRange(tcp.Count(a => Echo(a.Packet)), 2, 4);          // 18 s, one ping every 6
         Assert.Equal(tcp.Select(a => a.At).Order(), tcp.Select(a => a.At));
         Assert.All(tcp.Where(a => a.Packet.Sent >= tape.Start), a => Assert.True(a.At >= a.Packet.Sent + 0.06));
         Assert.Contains(tcp, a => a.Packet.Sent >= tape.Start && a.At > a.Packet.Sent + 0.06 + 0.02 + 0.1);      // one was sent again
@@ -47,7 +51,7 @@ public sealed class MA038DelayComparisonTests
         foreach (var key in udp.Where(a => a.Packet.Key != 0).GroupBy(a => a.Packet.Key))
             Assert.Equal(key.Select(a => a.Packet.Sent).Order(), key.Select(a => a.Packet.Sent));
         int Reliable(IEnumerable<TapePacket> packets) => packets.Count(p => p.Key == 0 || p.Guaranteed);
-        Assert.Equal(Reliable(tape.Packets), Reliable(udp.Select(a => a.Packet)));
+        Assert.Equal(Reliable(tape.Packets), Reliable(udp.Select(a => a.Packet).Where(p => !Echo(p))));
     }
 
     [Trait("Requires", "Artwork")]
@@ -66,8 +70,12 @@ public sealed class MA038DelayComparisonTests
         var on = Of(Method.On, perfect, [0]);
         Assert.True(on.TimelinePercent > 90, $"{on.TimelinePercent}");
         Assert.InRange(on.BehindMs, 50, 150);
-        // The line's delay adds to both.
-        Assert.InRange(Of(Method.Off, new(0.2, 0, 0, Carrier.Tcp)).BehindMs - off.BehindMs, 180, 220);
+        // The line's delay shows in the old way only (SC1).
+        var slow = new Setting(0.2, 0, 0, Carrier.Tcp);
+        Assert.InRange(Of(Method.Arrival, slow).BehindMs - Of(Method.Arrival, perfect).BehindMs, 180, 220);
+        Assert.InRange(Of(Method.Off, slow).BehindMs, -40, 40);
+        // Half of what the two ways differ stays (native's "assume lag evenly split").
+        Assert.InRange(Of(Method.Off, new(0.2, 0, 0, Carrier.Tcp, Up: 0.04)).BehindMs, 40, 120);
     }
 
     [Trait("Requires", "Artwork")]

@@ -214,12 +214,12 @@ internal sealed partial class BotManager
         float remaining = GunnerPolicy.SlewToward(bot.TurretOrientation, aim, TurretControlDt, GunnerTuneFor(bot));
         var controls = GunnerPolicy.AimControls(bot.TurretOrientation, aim);
 
-        uint serverMs = GunnerServerTimeMs(bot, cs);
+        uint serverMs = GunnerServerTimeMs(cs);
         bool fire = GunnerPolicy.FireGate(remaining, dist, weaponRange, GunnerTuneFor(bot)) && serverMs != 0u;
         if (fire)
         {
-            var update = ClientActiveTurretUpdate.FromLocalTime(bot.ServerClock,
-                bot.ServerClock.ClientTimeSeconds(Environment.TickCount64), controls, bot.TurretOrientation);
+            var update = ClientActiveTurretUpdate.FromLocalTime(cs.World.ServerClock,
+                cs.World.ServerClock.ClientTimeSeconds(Environment.TickCount64), controls, bot.TurretOrientation);
             cs.SendActiveTurret(update.Time, update);
             bot.GunnerShots++;
             SampleGunnerTargetHealth(bot, cs, targetId);   // hit/kill bookkeeping
@@ -232,15 +232,13 @@ internal sealed partial class BotManager
         }
     }
 
-    /// <summary>Feed the bot's server-clock from the PING echoes and return the
+    /// <summary>The session clock's (SC1)
     /// estimated server sim-ms to stamp ACTIVE_TURRET_UPDATE (within the
     /// server's ±1.5 s window, shipIGC.cpp:3353-3354).</summary>
-    private static uint GunnerServerTimeMs(ActiveBot bot, ConnectionSession cs)
+    private static uint GunnerServerTimeMs(ConnectionSession cs)
     {
-        foreach (var (serverMs, localMs) in cs.TakePingEchoes())
-            bot.ServerClock.AddSample(serverMs, localMs);
-        bot.ServerClock.SetTimeScale(cs.World.TimeScale, Environment.TickCount64);
-        return bot.ServerClock.ServerTimeMs(Environment.TickCount64);
+        cs.TakePingEchoes();
+        return cs.World.ServerClock.ServerTimeMs(Environment.TickCount64);
     }
 
     /// <summary>The ballistics of the weapon the gunner crews — the carrier's

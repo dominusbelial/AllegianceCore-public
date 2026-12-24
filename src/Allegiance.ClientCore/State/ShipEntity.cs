@@ -189,12 +189,10 @@ public sealed class ShipEntity
     /// <c>Environment.TickCount64 / 1000.0</c>) of the most recent
     /// <see cref="Latest"/> payload. This is purely LOCAL client meta, not wire
     /// truth — the wire's own <c>Time</c> field is the server tick index and is
-    /// kept separately in <see cref="LastUpdateTick"/>. It anchors the P448b
-    /// per-remote-ship dead-reckoner (<c>Flight.ShipDeadReckoner</c>) at the
-    /// moment the update was received, so the replay's "now" is measured in the
-    /// same monotonic clock as the seed. Stamped in <c>ClientWorld</c> at each
-    /// of the three pose-arrival sites (SetCluster / SingleShipUpdate /
-    /// HeavyShipsUpdate).</summary>
+    /// kept separately in <see cref="LastUpdateTick"/>. It says WHEN THE UPDATE CAME, for
+    /// staleness. The drawn ship counts from when the update was true
+    /// (<c>Flight.ShipDeadReckoner.ArrivalTime</c>, SC1). Stamped in <c>ClientWorld</c> at each
+    /// site that stores a pose.</summary>
     public double LatestArrivalTime { get; internal set; }
     // P788 — the authoritative bIsRipcording flag from the last
     // SINGLE_SHIP_UPDATE (native appmsg.cpp:1154 SetRipcordModel). Null until

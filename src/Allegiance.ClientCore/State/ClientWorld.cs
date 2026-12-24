@@ -348,6 +348,7 @@ public sealed partial class ClientWorld
                 _countdownClockServerMs += (now - last) * _timeScale;
             if (_countdownClockLocalMs is not null) _countdownClockLocalMs = now;
             _importClock.SetTimeScale(value, now);
+            _ticks.SetTimeScale(value);
             _missileClockSeconds = MissileClockSeconds;
             _missileClockLocalSeconds = NowSeconds();
             _timeScale = value;
@@ -1338,9 +1339,9 @@ public sealed partial class ClientWorld
     {
         if (_remoteReckoners.TryGetValue((short)shipId, out var r) && r.Seeded)
         {
-            r.TimeScale = TimeScale;      // P612 — extrapolate in scaled sim time
             r.Ripcording = ripcording;    // P781 — frozen flight for a ripcording remote ship
-            r.PoseAt(now, out position, out orientation);
+            // P612 — client simulation time, which already runs at the server's rate.
+            r.PoseAt(_importClock.ClientTimeAt(now), out position, out orientation);
             return true;
         }
         position = default;
@@ -1348,13 +1349,39 @@ public sealed partial class ClientWorld
         return false;
     }
 
+    /// <summary>SC1 — the velocity that belongs to the last pose <see cref="TryGetRenderPose"/> gave for this ship.
+    /// Native aims with the velocity of the ship it draws (<c>WinTrek/indicator.cpp:219-224</c>).</summary>
+    public bool TryGetRenderVelocity(int shipId, out Vector3 velocity)
+    {
+        velocity = default;
+        if (!_remoteReckoners.TryGetValue((short)shipId, out var r) || !r.Seeded) return false;
+        velocity = r.Velocity;
+        return true;
+    }
+
+    /// <summary>SC1 — where a ship is and how it moves now: the drawn ship, or its last update for a client that draws
+    /// none (<see cref="ReckonRemotes"/> off) and while its hull is unknown.</summary>
+    public void CurrentMotion(ShipEntity ship, Allegiance.Core.Wire.ServerShipUpdate last, out Vector3 position, out Vector3 velocity)
+    {
+        if (_remoteReckoners.TryGetValue(ship.ShipId, out var r) && r.Seeded)
+        {
+            r.PoseAt(_importClock.ClientTimeAt(NowSeconds()), out position, out _);   // ripcording as last drawn
+            velocity = r.Velocity;
+            return;
+        }
+        (position, velocity) = (last.Position, last.Velocity);
+    }
+
     /// <summary>P448b — (re-)seed the dead-reckoner for a remote ship from its just-
-    /// written <see cref="ShipEntity.Latest"/>, anchored at that update's local arrival
-    /// time. Called under the world gate from each of the three pose-arrival Apply sites
-    /// right after they stamp <c>Latest</c>/<c>LatestArrivalTime</c>. Only REMOTE ships
+    /// written <see cref="ShipEntity.Latest"/>, anchored at the moment the server took that pose
+    /// (SC1, native <c>Igc/shipIGC.cpp:3110-3134</c>). Called under the world gate wherever a pose is stored,
+    /// right after <c>Latest</c>/<c>LatestArrivalTime</c>. Only REMOTE ships
     /// are reckoned (own-ship prediction is P447, out of scope); the local ship's
     /// reckoner is dropped so a recycled id never reuses stale extrapolation.</summary>
-    private void ReseedRemoteReckoner(ShipEntity e)
+    /// <param name="placed">The message puts the ship somewhere (launch, arrival, sector change, reset): the pose
+    /// counts even when its time is out of range or older than the last one.</param>
+    /// <param name="stream">The message is the batch, whose poses native drops when they are out of range.</param>
+    private void ReseedRemoteReckoner(ShipEntity e, bool placed = false, bool stream = false)
     {
         // P633 — headless consumers (the bot harness) never render remote ships,
         // so skip maintaining a dead-reckoner per remote ship per heavy update
@@ -1372,22 +1399,52 @@ public sealed partial class ClientWorld
         if (resolve(e.SideId, e.HullId) is not { } rs) return; // hull not resolvable yet → keep prior seed / raw
 
         var r = GetReckoner(e.ShipId);
+        // SC1 — a pose overtaken by a newer one (UDP) is history: it must not pull the ship back.
+        if (r.Seeded && !placed && up.Time != 0 && up.Time < r.SeedTick) return;
+        double now = _importClock.ClientTimeAt(NowSeconds());
+        if (!TryPoseAge(up.Time, now, out double age))
+        {
+            // Out of range. Native drops a batch record and lets the ship fly on (shipIGC.cpp:3114,3132-3133), and takes a
+            // single update as it stands (:3223-3233).
+            if (stream && r.Seeded) return;
+            age = 0;
+        }
 
         // Item 4 — measure the re-seed correction: how far the PREVIOUS seed's
         // extrapolation stood from this new authoritative seed at the moment it
         // arrived. Only meaningful once a seed exists (skip the very first seed,
         // which has nothing to correct against).
-        if (r.Seeded && e.LatestArrivalTime > r.ArrivalTime)
+        if (r.Seeded && now - age > r.ArrivalTime)
         {
-            r.PoseAt(e.LatestArrivalTime, out var prevPos, out _);
+            r.PoseAt(now - age, out var prevPos, out _);
             float corr = (prevPos - up.Position).Length();
             _shipCaches.CorrectionCount++;
             _shipCaches.CorrectionSum += corr;
             if (corr > _shipCaches.CorrectionMax) _shipCaches.CorrectionMax = corr;
         }
 
-        r.Seed(up, rs.Stats, rs.AfterburnerMaxThrust, e.LatestArrivalTime);
+        r.Seed(up, rs.Stats, rs.AfterburnerMaxThrust, now - age);
     }
+
+    /// <summary>SC1 — how old, in simulation seconds, what the server stamped with <paramref name="tick"/> is now: native's
+    /// <c>GetMyLastUpdate() - ClientTimeFromServerTime(timeUpdate)</c> (<c>Igc/shipIGC.cpp:3110-3114</c>). Zero while the
+    /// clock is not known yet: then the moment of arrival is all there is. False outside native's 1.5 s.</summary>
+    private bool TryPoseAge(uint tick, double clientNow, out double age)
+    {
+        age = 0;
+        if (tick == 0 || !_importClock.Measured || !_ticks.Ready) return true;
+        age = clientNow - _importClock.ClientTimeFromServerTime(_ticks.Seconds(tick));
+        if (age is < Flight.ShipDeadReckoner.ExtrapolationCap and > -Flight.ShipDeadReckoner.ExtrapolationCap) return true;
+        if (_ticks.Confirmed) return false;
+        age = 0;                       // the tick rate itself is still a guess
+        return true;
+    }
+
+    /// <summary>The same for an effect that starts now: never negative, and zero when it cannot be told.</summary>
+    private double EffectAge(uint tick) =>
+        TryPoseAge(tick, _importClock.ClientTimeAt(NowSeconds()), out double age) ? Math.Max(0, age) : 0;
+
+    private void NoteTick(uint tick) => _ticks.Tick(tick, NowSeconds());
 
     private Flight.ShipDeadReckoner GetReckoner(short shipId)
     {
@@ -2229,7 +2286,10 @@ public sealed partial class ClientWorld
     public int? MissionCountdownSoundSeconds(long? localMs = null)
     {
         if (_missionTimeStartMs is not { } start || _countdownClockLocalMs is not { } anchor) return null;
-        double now = _countdownClockServerMs + ((localMs ?? (long)(NowSeconds() * 1000)) - anchor) * TimeScale;
+        long local = localMs ?? (long)(NowSeconds() * 1000);
+        // SC1 — the session's clock (native ClientTimeFromServerTime, clintlib/appmsg.cpp:2707) once it is measured.
+        double now = _importClock.Measured ? _importClock.ServerTimeMs(local)
+            : _countdownClockServerMs + (local - anchor) * TimeScale;
         double untilStart = (start - now) / 1000.0;
         if (_mission?.Stage == MissionStageMessage.StageStarting)
             return Math.Max(0, (int)untilStart + 1);
@@ -2242,7 +2302,10 @@ public sealed partial class ClientWorld
         && _mission?.Stage == MissionStageMessage.StageNotStarted;
 
     private readonly Allegiance.ClientCore.Flight.OwnShipServerClock _importClock = new();
+    private readonly Allegiance.ClientCore.Flight.ServerTickClock _ticks = new();
     public Allegiance.Core.Sim.IIgcSite TimeSite => _importClock;
+    /// <summary>SC1 — the session's only server clock.</summary>
+    public Allegiance.ClientCore.Flight.OwnShipServerClock ServerClock => _importClock;
     public double ClientSimulationTimeSeconds => ClientSimulationTimeAt((long)(NowSeconds() * 1000));
     private double ClientSimulationTimeAt(long localMs) => _importClock.ClientTimeSeconds(localMs);
 
@@ -2261,10 +2324,28 @@ public sealed partial class ClientWorld
     /// would make lifetime fills garbage — callers gate on this).</summary>
     public bool ServerClockSeeded => _treasureClockSeeded;
 
-    public void ObserveServerTime(uint serverMs, long localMs)
+    /// <summary>SC1 — a PING: the echo of our own, or the server's unasked clock broadcast, which has no client time.</summary>
+    private void Apply(Ping ping)
+    {
+        long local = (long)(NowSeconds() * 1000);
+        if (ping.TimeClient == 0) { ObserveServerTime(ping.TimeServer, local); return; }
+        uint trip = unchecked((uint)local - ping.TimeClient);
+        _ticks.Echo(ping.TimeServer / 1000.0, NowSeconds(), trip / 1000.0);
+        ObserveServerTime(ping.TimeServer, local, trip);
+    }
+
+    /// <param name="roundTripMs">For the echo of our own ping: how long ago we sent it.</param>
+    public void ObserveServerTime(uint serverMs, long localMs, double? roundTripMs = null)
     {
         bool firstSample = !_importClock.Ready;
-        _importClock.AddSample(serverMs, (long)(NowSeconds() * 1000));
+        // The server stamps an echo before the tick that answers it has advanced the clock (Server.Broadcast.cs SimPass),
+        // so at the moment it answers its clock is one period further.
+        // It also answers only once a tick, so a ping waits half a period there on average, and that is no travel time.
+        // Native's server answers from its message loop with the clock of that moment (FedSrv/FedSrv.CPP:4897-4911).
+        if (roundTripMs is { } trip)
+            _importClock.AddEcho(serverMs + (uint)Math.Round(_ticks.Period * TimeScale * 1000), (long)(NowSeconds() * 1000),
+                Math.Max(0, trip - _ticks.Period * 500));
+        else _importClock.AddSample(serverMs, (long)(NowSeconds() * 1000));
         if (firstSample)
         {
             RebaseAsteroidStamps();
@@ -2428,6 +2509,7 @@ public sealed partial class ClientWorld
         _treasures.Clear();
         ClearCommandBuoys();
         _importClock.Reset();
+        _ticks.Reset();
         _treasureClockSeeded = false;
         _chaff.Clear();
         _explosions.Clear();
@@ -2677,7 +2759,7 @@ public sealed partial class ClientWorld
                 Apply(missionStage);
                 break;
             case Ping ping:
-                ObserveServerTime(ping.TimeServer, (long)(NowSeconds() * 1000));
+                Apply(ping);
                 break;
             case SetStartTime setStartTime:
                 Apply(setStartTime);
@@ -3012,7 +3094,8 @@ public sealed partial class ClientWorld
         // P448b — stamp the local arrival time and (re-)seed the dead-reckoner for a
         // remote ship (the local ship's own is dropped — own prediction is P447).
         e.LatestArrivalTime = NowSeconds();
-        ReseedRemoteReckoner(e);
+        NoteTick(set.Ship.Time);
+        ReseedRemoteReckoner(e, placed: true);
         // P369 — the converse ordering: if the own-ship dummy EXPORT (which
         // carried MySideId) arrived BEFORE this SET_CLUSTER assigned MyShipId,
         // this entity was just created without a side. Stamp its SideId from
@@ -3094,6 +3177,8 @@ public sealed partial class ClientWorld
         e.Latest = reset.Ship;         // store verbatim, don't re-flatten
         e.LastUpdateTick = reset.Ship.Time;
         e.LatestArrivalTime = NowSeconds();
+        NoteTick(reset.Ship.Time);
+        ReseedRemoteReckoner(e, placed: true);
         e.Cookie = reset.Cookie;       // the NEW cookie to echo
         e.IsGone = false;              // a reset is a presence-establishing update
         e.IsDead = false;              // P521 — the server actively re-engaged this ship's live pose: it is alive again
@@ -3191,6 +3276,7 @@ public sealed partial class ClientWorld
         ent.Latest = BuildEjectUpdate(e);
         ent.LastUpdateTick++;
         ent.LatestArrivalTime = NowSeconds();
+        ReseedRemoteReckoner(ent, placed: true);   // SC1 — the message has no time: native puts the pod there now (appmsg.cpp:222-227)
 
         // The pod is alive and present — it stays in flight. The server
         // sends KILL_SHIP with bDeathCredit=false, then EJECT.
@@ -3331,6 +3417,7 @@ public sealed partial class ClientWorld
         // set yet; ReseedRemoteReckoner then leaves any prior seed in place (raw pose
         // when there is none) and a later update re-seeds once identity is known.
         e.LatestArrivalTime = NowSeconds();
+        NoteTick(update.Ship.Time);
         ReseedRemoteReckoner(e);
         // NOTE (P370): do NOT clear IsGone here. This message is sent for the
         // own ship AND for same-side teammates in ANY sector (P85 teammate
@@ -3446,7 +3533,7 @@ public sealed partial class ClientWorld
 
     /// <summary>Show a ship flying in the viewer's sector at this pose: an arrival, or a position update for a ship
     /// that has arrived.</summary>
-    private void ShowInSector(ShipEntity e, short ownSector, ServerShipUpdate pose)
+    private void ShowInSector(ShipEntity e, short ownSector, ServerShipUpdate pose, bool arrival)
     {
         // P585/P599 — remember whether this ship was out of view (IsGone)
         // OR had never been posed in our sector (no Latest yet) so a
@@ -3473,7 +3560,8 @@ public sealed partial class ClientWorld
         e.LastUpdateTick = pose.Time;
         // P448b — stamp the local arrival time and (re-)seed the dead-reckoner.
         e.LatestArrivalTime = NowSeconds();
-        ReseedRemoteReckoner(e);
+        NoteTick(pose.Time);
+        ReseedRemoteReckoner(e, placed: arrival, stream: !arrival);
         // P370/P521 — the ship is flying in our sector: neither gone nor dead.
         e.IsGone = false;
         e.IsDead = false;
@@ -3514,7 +3602,7 @@ public sealed partial class ClientWorld
                 entry.Orientation, entry.Velocity, entry.TurnRates,
                 entry.HullFraction, entry.ShieldFraction,
                 entry.AmmoFraction, entry.FuelFraction,
-                entry.EnergyFraction, entry.OreFraction, entry.Power));
+                entry.EnergyFraction, entry.OreFraction, entry.Power), arrival: false);
         }
 
         // P803 (SIM-0470) — the active-turret relay (native client half,
@@ -4347,7 +4435,8 @@ public sealed partial class ClientWorld
             Forward = m.Forward,
             Velocity = m.Velocity,
             Lifespan = m.Lifespan,
-            ReceivedLocalMs = (long)(NowSeconds() * 1000),
+            // SC1 — the round left its muzzle at the server's tick, like the ship that fired it.
+            ReceivedLocalMs = (long)((NowSeconds() - EffectAge(m.TimeCreate)) * 1000),
         });
     }
 

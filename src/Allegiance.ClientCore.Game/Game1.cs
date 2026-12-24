@@ -752,7 +752,7 @@ public sealed partial class Game1 : Game
     // P508 — the own-ship server clock (ServerTimeFromClientTime): stamps the native
     // SHIP_UPDATE with server-converted milliseconds so the server's ±1.5 s gate
     // accepts the pose (see OwnShipServerClock's doc).
-    private readonly Allegiance.ClientCore.Flight.OwnShipServerClock _ownServerClock = new();
+    private Allegiance.ClientCore.Flight.OwnShipServerClock _ownServerClock => _session.World.ServerClock;
 
     // P508 — the native SHIP_UPDATE send cadence (c_dsecUpdateClient = 0.15 s).
     private readonly Allegiance.ClientCore.Flight.ShipUpdateCadence _shipSendCadence = new();

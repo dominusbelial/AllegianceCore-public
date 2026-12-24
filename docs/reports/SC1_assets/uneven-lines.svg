@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" width="640" height="390" font-family="system-ui,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="Median error in metres on uneven lines, before and now">
+<rect width="640" height="390" fill="#ffffff"/>
+<text x="24.0" y="30.0" font-size="16" fill="#191919" text-anchor="start" font-weight="600">Lines that are slower one way than the other</text>
+<text x="24.0" y="50.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Middle error in metres, 6 ships, TCP. Down = server to player, up = player to server</text>
+<rect x="24" y="64" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="42.0" y="75.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Before</text>
+<rect x="100" y="64" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="118.0" y="75.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">Now</text>
+<text x="190.0" y="119.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">60 ms down, 60 up</text>
+<path d="M200 94h139.9a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#f47230"/>
+<text x="351.9" y="108.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">4.2</text>
+<path d="M200 114h8.7a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#257de0"/>
+<text x="220.7" y="128.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">0.4</text>
+<text x="190.0" y="176.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">90 ms down, 30 up</text>
+<path d="M200 151h200.3a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#f47230"/>
+<text x="412.3" y="165.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">5.9</text>
+<path d="M200 171h60.5a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#257de0"/>
+<text x="272.5" y="185.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">1.9</text>
+<text x="190.0" y="233.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">160 ms down, 40 up</text>
+<path d="M200 208h346.2a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#f47230"/>
+<text x="558.2" y="222.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">10.1</text>
+<path d="M200 228h122.7a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#257de0"/>
+<text x="334.7" y="242.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">3.7</text>
+<text x="190.0" y="290.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">30 ms down, 90 up</text>
+<path d="M200 265h78.1a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#f47230"/>
+<text x="290.1" y="279.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">2.4</text>
+<path d="M200 285h52.2a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#257de0"/>
+<text x="264.2" y="299.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">1.6</text>
+<text x="190.0" y="347.0" font-size="13" fill="#191919" text-anchor="end" font-weight="400">40 ms down, 160 up</text>
+<path d="M200 322h98.8a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#f47230"/>
+<text x="310.8" y="336.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">3.0</text>
+<path d="M200 342h104.4a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H200z" fill="#257de0"/>
+<text x="316.4" y="356.0" font-size="12" fill="#666666" text-anchor="start" font-weight="400">3.1</text>
+<line x1="200" x2="200" y1="88" y2="368" stroke="#666666"/></svg>

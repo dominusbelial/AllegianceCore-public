@@ -248,8 +248,9 @@ public sealed partial class Game1
     private long _ownClockConnectionGeneration = -1;
     private bool _ownClockInitialPingSent;
 
-    /// <summary>Consume session PING echoes and follow the live simulation rate.
-    /// A new connection requires a new clock epoch; a rotated mission does not.</summary>
+    /// <summary>Ask a new connection for its clock at once. The world keeps the clock itself
+    /// (<c>ClientWorld.ServerClock</c>, SC1): it hears every PING and every change of rate, and a new connection
+    /// clears it.</summary>
     private void PumpServerClock()
     {
         lock (_session.Gate)
@@ -257,7 +258,6 @@ public sealed partial class Game1
             if (_ownClockConnectionGeneration != _session.ConnectionGeneration)
             {
                 _ownClockConnectionGeneration = _session.ConnectionGeneration;
-                _ownServerClock.Reset();
                 _ownClockInitialPingSent = false;
             }
             // Bootstrap immediately instead of waiting up to six seconds for the
@@ -267,9 +267,7 @@ public sealed partial class Game1
                 _session.SendPing();
                 _ownClockInitialPingSent = true;
             }
-            foreach (var (serverMs, localMs) in _session.TakePingEchoes())
-                _ownServerClock.AddSample(serverMs, localMs);
-            _ownServerClock.SetTimeScale(_session.World.TimeScale, ClientNowMilliseconds);
+            _session.TakePingEchoes();
         }
     }
 

@@ -40,14 +40,13 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
     // No graphics device is needed: run the actual Game1 clock pump, local flight
     // step and native send method, with the real session, clock, simulator and
     // cadence. Avoid the bot controls-only path and any test-side wire timestamp.
-    private static Game1 HeadlessFlight(ConnectionSession session, OwnShipSimulator sim, OwnShipServerClock clock)
+    private static Game1 HeadlessFlight(ConnectionSession session, OwnShipSimulator sim)
     {
         var game = (Game1)RuntimeHelpers.GetUninitializedObject(typeof(Game1));
         // No Game/graphics constructor ran, so its disposal finalizer cannot run.
         GC.SuppressFinalize(game);
         Set(game, "_session", session);
         Set(game, "_ownSim", sim);
-        Set(game, "_ownServerClock", clock);
         Set(game, "_shipSendCadence", new ShipUpdateCadence());
         Set(game, "_ownShipSendArmed", true);
         Set(game, "_ownClockConnectionGeneration", -1L);
@@ -97,7 +96,7 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
             SteamAuthTicket = new byte[16], CrcFileList = -1,
         });
         var sim = new OwnShipSimulator();
-        var game = HeadlessFlight(session, sim, new OwnShipServerClock());
+        var game = HeadlessFlight(session, sim);
         Set(game, "_shopCatalog", catalog);
         Set(game, "_flashTracker", new DamageFlashTracker());
         Set(game, "_ownSimLastSectorId", (short)-1);
@@ -244,8 +243,8 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
                 Time = 1, DwCookie = uint.MaxValue, CrcFileList = -1, SteamAuthTicket = new byte[16], SteamID = 69501,
             });
             var sim = new OwnShipSimulator();
-            var clock = new OwnShipServerClock();
-            var game = HeadlessFlight(session, sim, clock);
+            var clock = session.World.ServerClock;
+            var game = HeadlessFlight(session, sim);
             var startup = Stopwatch.StartNew();
             bool seated = false;
             while (startup.Elapsed.TotalSeconds < 2)
@@ -347,8 +346,8 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
         using var oldServer = Boot(5000);
         using var newServer = Boot(0);
         using var session = new ConnectionSession();
-        var clock = new OwnShipServerClock();
-        var game = HeadlessFlight(session, new OwnShipSimulator(), clock);
+        var clock = session.World.ServerClock;
+        var game = HeadlessFlight(session, new OwnShipSimulator());
         void Calibrate(Srv server)
         {
             var wait = Stopwatch.StartNew();
@@ -377,8 +376,8 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
         // server as "older", and the server marks every SHIP_UPDATE out of date
         // (the own ship never moves server-side; alephs and docking misfire).
         using var first = new ConnectionSession();
-        var clock2 = new OwnShipServerClock();
-        var game2 = HeadlessFlight(first, new OwnShipSimulator(), clock2);
+        var clock2 = first.World.ServerClock;
+        var game2 = HeadlessFlight(first, new OwnShipSimulator());
         void Calibrate2(Srv server)
         {
             var wait = Stopwatch.StartNew();
@@ -394,6 +393,7 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
         Assert.InRange(clock2.ServerTimeMs(Environment.TickCount64), 5_000_000u, 5_001_000u);
         using var replacement = new ConnectionSession();
         Set(game2, "_session", replacement);
+        clock2 = replacement.World.ServerClock;
         replacement.Connect(newServer.BoundPort, "second-skirmish");
         Assert.NotEqual(first.ConnectionGeneration, replacement.ConnectionGeneration);
         Call(game2, "PumpServerClock");

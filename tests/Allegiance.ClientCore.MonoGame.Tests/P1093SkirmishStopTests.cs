@@ -56,6 +56,7 @@ public sealed class P1093SkirmishStopTests(ITestOutputHelper output)
             using var session = new ConnectionSession();
             var cancel = new CancellationTokenSource();
             Set(game, "_session", session);
+            Set(game, "_visuals", new Allegiance.ClientCore.MonoGame.Rendering.VisualOptions());
             Set(game, "_skirmishStop", Task.CompletedTask);
             Set(game, "_skirmish", host);
             Set(game, "_skirmishCancel", cancel);

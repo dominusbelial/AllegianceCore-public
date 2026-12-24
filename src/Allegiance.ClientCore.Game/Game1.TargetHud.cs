@@ -178,8 +178,8 @@ public sealed partial class Game1
             {
                 var delta = targetPosition - ownUpdate.Position;
                 distance = delta.Length();
-                var targetVelocity = target.Kind == TargetKind.Ship && world.Ships.TryGetValue(target.Id, out var other) && other.Latest is { } otherUpdate
-                    ? otherUpdate.Velocity : default;
+                SimVec targetVelocity = default;
+                if (target.Kind == TargetKind.Ship) TryDrawnTargetPose(world, IgcObjectType.Ship, target.Id, out _, out targetVelocity);
                 // P1037 — the ONE shared closure derivation (positive = separation
                 // decreasing), also read by the bottom target pane so an off-screen
                 // target keeps the same reading.
@@ -362,6 +362,20 @@ public sealed partial class Game1
         float TargetSideSignatureGa,
         ShipEntity? TargetShip);
 
+    /// <summary>SC1 — where a target is drawn in this frame, and how it moves there. Native has one position for both
+    /// (<c>WinTrek/indicator.cpp:219-224</c> reads the model the renderer draws); the last update is older than that by
+    /// its way here. Ships that are not drawn, and everything that stands still, as before.</summary>
+    private bool TryDrawnTargetPose(ClientWorld world, IgcObjectType kind, short id, out SimVec position, out SimVec velocity)
+    {
+        if (!TargetPaneModel.TryTargetPose(world, kind, id, out position, out velocity)) return false;
+        if (kind == IgcObjectType.Ship && _poses.TryGetValue(id, out var drawn))
+        {
+            position = drawn.Position;
+            if (world.TryGetRenderVelocity(id, out var moving)) velocity = moving;
+        }
+        return true;
+    }
+
     private bool TryGatherLeadScene(IgcObjectType kind, short id, out LeadScene scene)
     {
         scene = default;
@@ -393,13 +407,17 @@ public sealed partial class Game1
 
         var spec = ResolveSelectedWeapon(shooter, weaponMount);
         if (!spec.Found) return false;
-        if (!TargetPaneModel.TryTargetPose(world, kind, id, out var targetPos, out var targetVelocity))
+        if (!TryDrawnTargetPose(world, kind, id, out var targetPos, out var targetVelocity))
             return false;
 
         // The shooter's streamed pose (the own-shot echo's pose when the local
         // ship IS the shooter; the carrier's server pose for a gunner — native
         // reads the parent IGC ship's position/orientation directly).
-        var pose = ReferenceEquals(shooter, mine) && _poses.TryGetValue(me, out var posed)
+        // SC1 — the carrier as it is drawn, like the target.
+        var shooterVelocity = shooterUp.Velocity;
+        bool carrierDrawn = !ReferenceEquals(shooter, mine)
+            && TryDrawnTargetPose(world, IgcObjectType.Ship, shooter.ShipId, out _, out shooterVelocity);
+        var pose = (ReferenceEquals(shooter, mine) || carrierDrawn) && _poses.TryGetValue(shooter.ShipId, out var posed)
             ? posed
             : new Flight.PredictedPose(shooterUp.Position, HudWireValues.ReadAttitude(shooterUp));
 
@@ -443,7 +461,7 @@ public sealed partial class Game1
                 LifespanEnergyGa: ga.Get(GlobalAttributeSet.LifespanEnergy),
                 MyPosition: pose.Position,
                 MyOrientation: pose.Orientation,
-                MyVelocity: shooterUp.Velocity,
+                MyVelocity: shooterVelocity,
                 MountPosition: spec.MuzzleOffset,
                 TargetRadius: radius,
                 TargetPosition: targetPos,

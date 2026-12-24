@@ -6571,10 +6571,6 @@ bool isThreat =
         public bool FinalePreparationRefitUsed;
         public double? FinaleProtectedSince;
         // ── P814 — bot turret gunners ──
-        // The gunner's own server-clock estimate (fed from FM_CS_PING echoes via
-        // ConnectionSession.TakePingEchoes), used to stamp ACTIVE_TURRET_UPDATE
-        // within the server's ±1.5 s replay window (shipIGC.cpp:3353-3354).
-        public readonly Allegiance.ClientCore.Flight.OwnShipServerClock ServerClock = new();
         // While this bot is a gunner (boarding / riding a teammate carrier):
         public short? GunnerCarrierId;          // the carrier it boarded / seeks
         public short TurretMount = -1;          // the turret slot it crews

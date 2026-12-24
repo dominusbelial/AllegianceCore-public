@@ -12,15 +12,10 @@ namespace Allegiance.ClientCore.State;
 /// after <see cref="ReceivedLocalMs"/> and is then pruned.
 /// </summary>
 /// <remarks>
-/// <para><b>Why local receipt time, not the wire <c>TimeCreate</c>.</b> The
-/// codec's <c>TimeCreate</c> is the server tick index (a uint in the server's
-/// epoch) which shares no clock with the client, so this port anchors both
-/// expiry and motion extrapolation to the local monotonic instant the message
-/// was received (<see cref="Environment.TickCount64"/>) — captured in
-/// <see cref="ClientWorld.Apply(ProjectileInstance)"/>. The server broadcasts
-/// the instance at projectile creation, so for a same-host client receipt ≈
-/// creation; anchoring on receipt is the honest client-side equivalent of
-/// native's creation-time tracking.</para>
+/// <para><b>Local time of the shot.</b> The codec's <c>TimeCreate</c> is the server tick index. Expiry and motion count
+/// from the local monotonic instant of that tick, by the session's server clock (SC1), so a round flies beside the ship
+/// that fired it. Until the clock is measured they count from the moment the message was received.
+/// <see cref="ClientWorld.Apply(ProjectileInstance)"/> sets it.</para>
 /// </remarks>
 public sealed class ProjectileEntity
 {

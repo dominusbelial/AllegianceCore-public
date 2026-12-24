@@ -233,6 +233,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | TCP gather writes | infra | `server.transport.tcpBatchWrites` | false | `src/Allegiance.Server/ServerConfig.cs:993` | `docs/reports/P898_REPORT.md` |
 | Transport protocol | infra | `server.transport.protocol` | null; TCP | `src/Allegiance.Server/ServerConfig.cs:996` | `docs/reports/P895_REPORT.md` |
 | Ship arrival mark | wire | none: `otTarget = -1` in SINGLE_SHIP_UPDATE | always sent | `src/Allegiance.Server/Server.Arrivals.cs`; `src/Allegiance.Core/Wire/SingleShipUpdate.cs` | `GHOST_SHIP_GH1.md` |
+| Server time of a tick | client clock | none; poses carry a tick number, native's carry the time | always on | `src/Allegiance.ClientCore/Flight/ServerTickClock.cs` | `SERVER_CLOCK_SC1.md` |
+| Server clock follows a server that fell behind | client clock | none; native's server clock is the wall clock and cannot | always on | `src/Allegiance.ClientCore/Flight/OwnShipServerClock.cs` | `SERVER_CLOCK_SC1.md` |
 | Positions show ships without arrivals | infra | none: until the first arrival of a connection | on for older servers and recordings | `src/Allegiance.ClientCore/State/ClientWorld.SectorShips.cs` | `GHOST_SHIP_GH1.md` |
 | Transport UDP port | infra | `server.transport.udpPort` | null | `src/Allegiance.Server/ServerConfig.cs:998` | `docs/reports/P895B_REPORT.md` |
 | Transport send mode | infra | `server.transport.mode` | null; pool | `src/Allegiance.Server/ServerConfig.cs:1007` | `docs/reports/P887_REPORT.md`; `docs/reports/P605_SEND_WORKER_POOL_TRANSPORT.md` |

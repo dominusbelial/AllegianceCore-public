@@ -190,7 +190,8 @@ public static class ClientAutopilotDodge
             if (id == myShipId || s.Latest is not { } lu) continue;             // never self
             if (s.SectorId != cur) continue;
             float sr = 0.5f * (hullLengthById(s.HullId) ?? UnknownHullLength);
-            yield return new ShipDodgeLaw.Obstacle(lu.Position, lu.Velocity, sr, false);
+            world.CurrentMotion(s, lu, out var at, out var moving);
+            yield return new ShipDodgeLaw.Obstacle(at, moving, sr, false);
         }
     }
 }

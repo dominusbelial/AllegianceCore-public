@@ -115,7 +115,6 @@ internal sealed partial class BotManager
         bot.GunnerKillsAtLaunch = 0;
         bot.LastGunnerKill = -1;
         bot.GunnerLastHull = 1f;
-        bot.ServerClock.Reset();
         bot.PurchaseScheduledAt = double.NegativeInfinity;
         bot.LoadoutRefused = false;
         bot.PendingTechLoadout = null;

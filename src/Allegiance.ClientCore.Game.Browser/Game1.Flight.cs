@@ -22,7 +22,7 @@ public sealed partial class Game1
     private ConnectionSession _session => _flightSession!;
     private ShopCatalog? _shopCatalog;
     private readonly OwnShipSimulator _ownSim = new();
-    private readonly OwnShipServerClock _ownServerClock = new();
+    private OwnShipServerClock _ownServerClock => _session.World.ServerClock;
     private readonly ShipUpdateCadence _shipSendCadence = new();
     private readonly DamageFlashTracker _flashTracker = new();
     private byte _ownShipCookie;
@@ -266,7 +266,7 @@ public sealed partial class Game1
         flying = Flying, frames = FlightFrames, drawnShips = DrawnShips,
         ships = VisibleShipNames, appliedResets = AppliedResets, position = _ownSim.Position.ToString(),
         selectedMount = _selectedMount, fixedMountCount = _flightSession is null ? 0 : FixedMountCount(),
-        shotLaunchers = _seenShotLaunchers.ToArray(), drawnProjectiles = _drawnProjectiles, receivedProjectiles = _flightSession?.World.Diag.TotalReceived, autopilot = BrowserAutopilotTarget?.Name, clockReady = _ownServerClock.Ready, seeded = _ownSimSeeded, pointerLocked = _pointerLocked };
+        shotLaunchers = _seenShotLaunchers.ToArray(), drawnProjectiles = _drawnProjectiles, receivedProjectiles = _flightSession?.World.Diag.TotalReceived, autopilot = BrowserAutopilotTarget?.Name, clockReady = _flightSession?.World.ServerClock.Ready == true, seeded = _ownSimSeeded, pointerLocked = _pointerLocked };
 
     public void AttachOnlineSession(ConnectionSession? session)
     {
@@ -310,7 +310,6 @@ public sealed partial class Game1
         _ownSimSeeded = false; _ownSimHullId = -1; _ownSimLastSectorId = -1;
         MaxShipPassMilliseconds = 0;
         _ownSim.Freeze();
-        _ownServerClock.Reset();
         _ownClockConnectionGeneration = -1; _ownClockInitialPingSent = false; _shipSendCadence.Reset();
         session.World.LifepodHullResolver = ResolveLifepodHull;
         session.World.RemoteShipHullResolver = ResolveRemoteHullStats;

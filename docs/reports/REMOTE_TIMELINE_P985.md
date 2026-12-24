@@ -29,8 +29,11 @@ enablement.
 
 Native maps an incoming heavy update's server time to client time
 (`Igc/shipIGC.cpp:3110-3112`) and forward-replays the ship in `CalculateShip`
-(`Igc/shipIGC.cpp:3244-3297`). The port's `ShipDeadReckoner` is that path and stays
-the default. Its existing 1.5 s extrapolation cap also remains the P985 fallback;
+(`Igc/shipIGC.cpp:3244-3297`). The port's `ShipDeadReckoner` stays the default. It is
+native's flight model, but at the time of this report it was not yet native's path: it
+flew forward from the moment the update arrived, so every other ship was late by the
+one-way delay. SC1 (`SERVER_CLOCK_SC1.md`) corrected that and changed the default way, so
+the "native reckoner" figures below are those of the old way. Its existing 1.5 s extrapolation cap also remains the P985 fallback;
 native's update acceptance bound is at `Igc/shipIGC.cpp:3114-3115`.
 `OwnShipServerClock` retains the native session offset conversion
 (`clintlib/clintlib.h:860-869`). No server, wire, send-rate or content file changed.

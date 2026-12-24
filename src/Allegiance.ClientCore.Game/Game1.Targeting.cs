@@ -88,6 +88,10 @@ public sealed partial class Game1
                 objs = GatherSectorCandidates(world.Ships, world.Warps, world.Stations,
                                               world.Asteroids, me, ownShip.SectorId,
                                               ShipRoleBits, StationRoleBits);
+            // SC1 — pick from the picture: the ships where they are drawn.
+            for (int i = 0; i < objs.Count; i++)
+                if (objs[i].Kind == TargetKind.Ship && _poses.TryGetValue(objs[i].Id, out var drawn))
+                    objs[i] = objs[i] with { Position = drawn.Position };
         }
 
         var ordered = SelectCandidates(objs, p => ProjectTargetCandidate(p, viewProj, eye), out int shipsInFrustum, out int warpsInFrustum, out int stationsInFrustum,
