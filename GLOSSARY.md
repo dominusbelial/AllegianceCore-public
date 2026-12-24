@@ -2144,6 +2144,16 @@ list in **reverse**.
   `docs/reports/P835_CLASH_PEAK_COST.md`; P1086 living-fleet guard, first-contact
   and sustained timings: `docs/reports/P835_LIVING_FLEET_P1086.md`; P858 flag removal:
   `docs/reports/P858_DROP_REJECTED_FLAGS.md`.
+- **Ship sight / own scanner (SI1)** — a ship as a scanner reaches a quarter as far astern
+  (`VisibilityMath.InDetectRange`, `shipBackward`; `Igc/shipIGC.h:341-378`); stations and probes are round.
+  The client asks native `CanSee` (`Igc/shipIGC.h:380-389`) itself, every frame, in
+  `src/Allegiance.ClientCore/State/ClientWorld.OwnSight.cs`; model, marker, radar, targeting, target pane
+  and new-contact sound all read `ShipEntity.Seen`/`Visible`, not `Unknown`. Optional marker fade
+  (`visuals.contacts.markerFade`): `src/Allegiance.ClientCore.Game/Rendering/ContactMarkerFade.cs`.
+  Tools: `tools/si1-sight-delay/Program.cs` (delay from "in range" to "drawn"),
+  `tools/si1-sight-proof/Program.cs` (real client frames). Tests:
+  `tests/Allegiance.Core.Tests/SI1ShipScannerRuleTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/SI1OwnSightTests.cs`. Report: `SHIP_SIGHT_SI1.md`.
 - **Spotting side effects (P851)** — what native books on the false→true edge of
   a side's own scanner: the first-sight score credits (`AddTargetSpot` for a
   high-value hull with its 50 s `RecentlySpotted` latch, `SpotWarp` /

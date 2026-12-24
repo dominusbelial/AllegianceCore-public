@@ -101,7 +101,9 @@ public sealed class RadarBracketRenderer
         // (native pmodel->GetIcon(), radarimage.cpp:591-593): the
         // '<iconName>bmp' stem resolved by RadarIconNameCache. Null keeps the
         // procedural shape (missing/blank art, or a kind with no native icon).
-        string? IconStem = null);
+        string? IconStem = null,
+        // SI1 — the optional fade of a new contact's whole marker.
+        float Fade = 1f);
 
     private readonly SpriteBatch _sb;
     // Round-radar mode for the native icon offset (radarimage.cpp:363-365); set per HUD frame.
@@ -331,7 +333,7 @@ public sealed class RadarBracketRenderer
                     c.Selected, c.BuildSpot,
                     c.IsEnemy, c.IsSelf, c.AcceptedOrder, c.QueuedOrder, c.Threat, c.ThreatFlash,
                     c.Subject, c.CarriedFlag, c.CarriedArtifact, c.Ripcord, c.Highlight, c.NearestEnemy,
-                    c.IsTech, c.ScreenRadius, c.DistanceToEdge, c.IconStem), viewport, highlightPulse);
+                    c.IsTech, c.ScreenRadius, c.DistanceToEdge, c.IconStem, c.Fade), viewport, highlightPulse);
             }
         }
         finally
@@ -364,7 +366,7 @@ public sealed class RadarBracketRenderer
     {
         Color col = SideColour(c.SideColor, colorBlindSafe)
             ?? ContactColour((RadarContactType)c.Kind, null);
-        float a = Math.Clamp(c.Opacity, 0f, 1f);
+        float a = Math.Clamp(c.Opacity * c.Fade, 0f, 1f);
         var p = new Vector2(c.Position.X, c.Position.Y);
         // 5x5 pip centred on the clamped edge point; slightly transparent so it
         // reads as a direction cue, not a ship.
@@ -438,7 +440,7 @@ public sealed class RadarBracketRenderer
     private void DrawContact(RadarContact c, Viewport viewport, float highlightPulse)
     {
         var pt = new Vector2(c.ScreenPoint.X, c.ScreenPoint.Y);
-        float a = Math.Clamp(c.Opacity, 0f, 1f);
+        float a = Math.Clamp(c.Opacity * c.Fade, 0f, 1f);
         // Native threat flash overrides a side colour with red while the damage
         // bucket's flash phase is lit (radarimage.cpp:682-684); neutral objects
         // keep their neutral white.
@@ -583,7 +585,7 @@ public sealed class RadarBracketRenderer
                     c.Selected, c.BuildSpot,
                     c.IsEnemy, c.IsSelf, c.AcceptedOrder, c.QueuedOrder, c.Threat, c.ThreatFlash,
                     c.Subject, c.CarriedFlag, c.CarriedArtifact, c.Ripcord, c.Highlight, c.NearestEnemy,
-                    c.IsTech, c.ScreenRadius, c.DistanceToEdge, c.IconStem), viewport, icons);
+                    c.IsTech, c.ScreenRadius, c.DistanceToEdge, c.IconStem, c.Fade), viewport, icons);
             }
         }
         finally
@@ -607,7 +609,7 @@ public sealed class RadarBracketRenderer
         // Scale RGB only: the Additive blend already multiplies by source alpha,
         // so scaling alpha too would dim the icon by opacity squared.
         var tint = NativeIconColour(c.SideColour, c.ThreatFlash);
-        float opacity = Math.Clamp(c.Opacity, 0f, 1f);
+        float opacity = Math.Clamp(c.Opacity * c.Fade, 0f, 1f);
         tint = new Color((byte)(tint.R * opacity), (byte)(tint.G * opacity), (byte)(tint.B * opacity), tint.A);
         _sb.Draw(texture, position, null, tint, 0f,
             new Vector2(texture.Width * 0.5f, texture.Height * 0.5f), 1f, SpriteEffects.None, 0f);
@@ -641,8 +643,8 @@ public sealed class RadarBracketRenderer
             importantMask: c.IsSelectedTarget || c.AcceptedOrder || c.Threat || c.ThreatFlash
                 || c.Highlight || c.CarriedFlag || c.CarriedArtifact,
             queued: c.QueuedOrder);
-        float ba = Math.Max(a, .9f) * brightness;
-        float iconAlpha = Math.Max(a, .9f);
+        float ba = Math.Max(a, .9f) * brightness * c.Fade;
+        float iconAlpha = Math.Max(a, .9f) * c.Fade;
         // HUD-13 — the selected target's native c_maskTarget surface
         // (targetedbmp, radarimage.cpp:352; artwork.h:70). Without the art the
         // P436 procedural highlight remains the fallback.

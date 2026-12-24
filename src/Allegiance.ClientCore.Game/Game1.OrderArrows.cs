@@ -96,7 +96,7 @@ public sealed partial class Game1
                     // P786 — native gates the turn arrows on
                     // pshipSource->CanSee(pmodelTarget) (indicator.cpp:417-419);
                     // for a ship target that is now the real client-side scanner
-                    // gate (TargetVisibility.CanSeeShip), not mere object presence.
+                    // answer (ShipEntity.Seen), not mere object presence.
                     if (!CanSeeOrderTarget(world, ship)) return false;
                     if (!ResolveShipAnchor(_poses, world.Ships, command.TargetId, out position)) return false;
                     clusterId = ship.SectorId;

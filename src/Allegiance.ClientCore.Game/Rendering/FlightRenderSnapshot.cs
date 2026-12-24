@@ -25,7 +25,7 @@ internal sealed class FlightRenderSnapshot
 
     internal readonly record struct Ship(short HullId, short SideId, short WingId, string CharacterName,
         short CarriedFlagSideId, ServerShipUpdate Latest, byte PilotType, bool DetectionEye,
-        bool RadarVisible, int? RipSeconds);
+        bool RadarVisible, int? RipSeconds, float MarkerFade = 1f);
 
     internal readonly record struct Missile(short MissileId, short TypeId, SimVec Position, SimVec Forward,
         short LauncherSide, bool TargetsOwnSide, double AgeSeconds);

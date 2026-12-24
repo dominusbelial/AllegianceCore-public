@@ -136,7 +136,7 @@ public sealed partial class Game1
             for (int i = candidates.Count - 1; i >= 0; i--)
                 if (candidates[i].Kind == TargetKind.Ship)
                 {
-                    if (_session.World.Ships.TryGetValue(candidates[i].Id, out var ship) && (ship.Unknown || ship.ParentId >= 0))
+                    if (_session.World.Ships.TryGetValue(candidates[i].Id, out var ship) && (!ship.Seen || ship.ParentId >= 0))
                         candidates.RemoveAt(i);
                     else if (_poses.TryGetValue(candidates[i].Id, out var pose))
                         candidates[i] = candidates[i] with { Position = pose.Position };

@@ -63,6 +63,42 @@ public sealed class ShipEntity
     /// where a dead ship already is.</summary>
     public bool IsNotVisible => IsDead || IsGone;
 
+    // ── SI1 — may I see it? ────────────────────────────────────────────────
+
+    /// <summary>The one answer to native <c>CshipIGC::CanSee</c> (<c>Igc/shipIGC.h:380-389</c>): my side sees it, or
+    /// my own scanner does right now. Model, HUD marker, radar, targeting, target pane and the new-contact sound all
+    /// read this. <see cref="Unknown"/> stays what the server last said.</summary>
+    public bool Seen => OwnSight || SideSees;
+
+    /// <summary>Seen, and neither dead nor gone from this sector.</summary>
+    public bool Visible => !IsNotVisible && Seen;
+
+    /// <summary>The first two legs of CanSee: own side or <c>SeenBySide</c>. The server only sends a status once a
+    /// side has spotted the ship, so an enemy without one was never spotted.</summary>
+    public bool SideSees => OwnSide || !Unknown
+        && (StatusSeen || Viewer is not { OwnSightActive: true } viewer || viewer.SeenWithoutStatus(this));
+
+    // Own side needs nothing else: after a change of sides every ship is Unknown until its next status.
+    private bool OwnSide => (HasRealIdentity || Player is not null) && Viewer?.MySideId is { } mine && SideId == mine;
+
+    /// <summary>The own scanner's answer from this frame's <c>ClientWorld.UpdateOwnSight</c>, with its short hold.</summary>
+    public bool OwnSight { get; internal set; }
+    /// <summary>When the ship last came into sight, on the world clock.</summary>
+    public double SeenSince { get; private set; }
+    private bool _wasVisible;
+    internal void NoteSight(double now)
+    {
+        if (Visible && !_wasVisible) SeenSince = now;
+        _wasVisible = Visible;
+    }
+    internal bool OwnInRange;
+    internal double OwnSightUntil;
+    internal bool StatusSeen;
+    internal ClientWorld? Viewer;
+    internal IReadOnlyList<ExpandedPartData>? SightLoadout;
+    internal object? SightCore;
+    internal (float Passive, float Guns, float Gun, float Booster) SightParts;
+
     /// <summary>The sector confirmed by in-view telemetry, separate from the
     /// last-known strategic SHIP_STATUS sector. Identity/loadout refreshes and
     /// cross-sector teammate poses cannot establish cluster membership.</summary>
@@ -72,7 +108,7 @@ public sealed class ShipEntity
     /// the null cluster (clintlib/appmsg.cpp:475-488) and renders only current
     /// scanner visibility (WinTrek/trekigc.cpp:2167-2169).</summary>
     public bool CanDrawInSector(short sectorId) =>
-        !IsNotVisible && !Unknown && State != ShipStatusMessage.StateDocked
+        Visible && State != ShipStatusMessage.StateDocked
         && ParentId < 0 && PoseSectorId == sectorId && SectorId == sectorId
         && Latest is not null;
 
@@ -234,7 +270,10 @@ public sealed class ShipEntity
     /// <summary>bit6 — true once the server hides this ship from our side
     /// (a cross-side SHIP_STATUS(90) hidden transition, P493): we no longer
     /// know where it is. Cleared again by the next spotted status.</summary>
-    public bool Unknown { get; internal set; }
+    /// <remarks>SI1 — writing it, either way, means somebody has said whether the ship is known
+    /// (<see cref="StatusSeen"/>); before that an enemy counts as never spotted.</remarks>
+    public bool Unknown { get => _unknown; internal set { _unknown = value; StatusSeen = true; } }
+    private bool _unknown;
 
     /// <summary>bit7 — the ship's own side was detected by an enemy (the
     /// <c>SetDetected</c> side of native ShipStatusSpotted/Hidden). Not meaningfully

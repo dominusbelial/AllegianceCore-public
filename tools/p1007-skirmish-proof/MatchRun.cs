@@ -95,6 +95,7 @@ internal static class MatchRun
             var wall = Stopwatch.StartNew();
             double cpuAtStart = 0, wallAtStart = 0, nextSnapshot = 0, decisionCpuMs = 0;
             string? lateReply = null;
+            var sight = new SightWatch();
             string end;
             while (true)
             {
@@ -116,6 +117,7 @@ internal static class MatchRun
                     if (stage == MissionStage.Started && started is null)
                     { started = server.SimNow; cpuAtStart = BotCpuSeconds(host); wallAtStart = wall.Elapsed.TotalSeconds; }
                     t = Now();
+                    if (started is not null) sight.Sample(mission, t);
                     if (t >= nextSnapshot || stage == MissionStage.Over || t >= cap)
                         sides = mission.Sides.Select(s => new { s.Id, s.Active, s.Kills, s.Deaths, s.Money, stations = StationCounts(mission).GetValueOrDefault(s.Id) }).ToArray();
                 }
@@ -132,7 +134,7 @@ internal static class MatchRun
                         // A game over with no eliminated side and no expired clock is some other win.
                         how = over ? watch.Eliminated ? "conquest" : watch.Deadline is not null ? "time limit" : "other win" : capped ? "time limit" : null,
                         rule = over ? watch.Eliminated ? "last restart base" : watch.Deadline is not null ? "clock, by " + watch.Deadline : "other" : capped ? "runner cap" : null,
-                        gameOver = watch.GameOver });
+                        gameOver = watch.GameOver, sight = sight.Totals() });
                     progress.WriteLine(FormattableString.Invariant($"{options.Map} seed={options.Seed} {options.Size} t={t:F0} wall={wall.Elapsed.TotalSeconds:F0} stage={stage}"));
                 }
                 if (over || capped) { end = over ? "over" : "capped"; break; }
@@ -155,6 +157,41 @@ internal static class MatchRun
             host?.Dispose();
             Console.SetOut(progress);
         }
+    }
+
+    /// <summary>SI1 — contacts (an enemy ship a side did not see and now does), how many enemies are in sight on average,
+    /// and stuck ships: flying for a minute without getting 100 m away. Read twice a second under the sim gate.</summary>
+    private sealed class SightWatch
+    {
+        private readonly HashSet<(short Side, short Ship)> _seen = [];
+        private readonly Dictionary<short, (Vector3 At, double Since, bool Counted)> _still = [];
+        private int _contacts, _stuck, _samples;
+        private long _inSight, _enemies;
+
+        public void Sample(Mission mission, double t)
+        {
+            _samples++;
+            foreach (var ship in mission.GetShips())
+            {
+                bool flying = ship.StationId is null && ship.ParentShip is null && ship.Sector is not null;
+                foreach (var side in mission.Sides)
+                {
+                    if (side.Id < 0 || side.Id == ship.SideId) continue;
+                    bool seen = flying && ship.SeenBySide(side.Id);
+                    if (flying) _enemies++;
+                    if (seen) _inSight++;
+                    if (!seen) _seen.Remove((side.Id, ship.Id));
+                    else if (_seen.Add((side.Id, ship.Id))) _contacts++;
+                }
+                if (!flying || ship.HullType.HasCapability(DataHullTypeIGC.HabmLifepod)) { _still.Remove(ship.Id); continue; }
+                if (!_still.TryGetValue(ship.Id, out var still) || (ship.Position - still.At).LengthSquared() > 100 * 100)
+                    _still[ship.Id] = (ship.Position, t, false);
+                else if (!still.Counted && t - still.Since >= 60) { _stuck++; _still[ship.Id] = still with { Counted = true }; }
+            }
+        }
+
+        public object Totals() => new { contacts = _contacts, stuck = _stuck, samples = _samples,
+            inSightShare = _enemies == 0 ? 0 : (double)_inSight / _enemies };
     }
 
     private static Dictionary<short, int> StationCounts(Mission mission) => mission.Sectors.SelectMany(s => s.StationRuntimes)

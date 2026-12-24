@@ -65,7 +65,7 @@ public sealed class FlightMinimapInputs
         foreach (var ship in new HudWorldValues<ShipEntity>(world.Ships))
         {
             if (world.MySideId is not { } side || !ship.HasRealIdentity || ship.SideId == side
-                || ship.Unknown || ship.SectorId == 0) continue;
+                || !ship.Seen || ship.SectorId == 0) continue;
             KnownEnemySectors[ship.SectorId] = KnownEnemySectors.GetValueOrDefault(ship.SectorId) + 1;
         }
         foreach (var station in new HudWorldValues<DataStationIGC>(world.Stations))

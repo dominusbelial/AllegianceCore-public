@@ -16,10 +16,10 @@ public sealed partial class Game1
 
     private string? _targetNoMatchTextNoun, _targetNoMatchText;
     private readonly List<ShipSideTagRenderer.ShipTag> _colourBlindShipTags = new();
-    private void CollectShipSideTag(RadarBracketLayout.RadarSite site, Color? sideColor)
+    private void CollectShipSideTag(RadarBracketLayout.RadarSite site, Color? sideColor, float fade)
     {
         if (site.Placement == RadarBracketLayout.RadarPlacement.OnScreen && sideColor is { } color)
-            _drawShipTags.Add(new(new(site.Point.X, site.Point.Y), color));
+            _drawShipTags.Add(new(new(site.Point.X, site.Point.Y), color, fade));
     }
     private void DrawHudShipTags(HudModel model, bool modern)
     {

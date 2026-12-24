@@ -2192,7 +2192,8 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
 
         // 3. In scanner range (shipIGC.h:384). Requires the observer to be flying
         //    in the same cluster as the target.
-        if (ship.Sector is { } observerSector && ModelSector(target) == observerSector.Id)
+        //    A boarded ship scans nothing itself (shipIGC.h:346).
+        if (ship.ParentShip is null && ship.Sector is { } observerSector && ModelSector(target) == observerSector.Id)
         {
             var observerRadius = 0.5f * ship.HullType.Length;
             var observerRange = ship.EffectiveScannerRange();
@@ -2210,7 +2211,7 @@ internal sealed class ServerHost : IIgcSite, ITransportSite
                 if (VisibilityMath.InScannerRange(
                         new VisibilityMath.SightBody(ship.Position, observerRadius), observerRange, observerSector.Id,
                         new VisibilityMath.SightBody(target.Position, sight.Radius), sight.Signature, observerSector.Id,
-                        asteroids))
+                        asteroids, target is Ship { Flag: not null }, ship.Orientation.GetBackward()))
                     return ClusterOf(target);
             }
         }

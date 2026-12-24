@@ -50,7 +50,7 @@ public sealed partial class Game1
                     if (src.Latest is not { } srcUp) return null;
                     targetSourceId = src.ShipId;
                     sameCluster = src.SectorId == ownSector;   // other cluster
-                    visible = !src.IsNotVisible;                // cannot see
+                    visible = src.Visible;                      // cannot see
                     kind = TargetPreviewKind.Ship;
                     hullId = src.HullId;
                     targetPos = PoseConverter.ToXna(srcUp.Position);

@@ -1042,7 +1042,7 @@ public partial class HudRenderer
             // contact slot and rebuilt only when the label inputs change.
             var view = _radarLabels.Resolve(i, contact, model.Context.RadarMode, model.Context.CommandView);
             if (view.Label is not { } label) continue;
-            DrawRadarLabelBlock(contact, label, view, centre, scale, _radarDeclutter.Alpha(i));
+            DrawRadarLabelBlock(contact, label, view, centre, scale, _radarDeclutter.Alpha(i) * contact.Fade);
         }
         if (!plan.Enabled) return;
         DrawRadarMergeTags(scale);

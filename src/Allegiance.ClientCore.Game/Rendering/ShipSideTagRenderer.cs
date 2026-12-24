@@ -32,7 +32,7 @@ public sealed class ShipSideTagRenderer
 {
     /// <summary>One placed tag: resolved viewport pixel (on-screen ship only)
     /// and the ship's real side colour.</summary>
-    public readonly record struct ShipTag(NumericsVec2 Point, Color Colour);
+    public readonly record struct ShipTag(NumericsVec2 Point, Color Colour, float Fade = 1f);
 
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
@@ -78,8 +78,8 @@ public sealed class ShipSideTagRenderer
         var apex = p;
         var leftArm = p + new Vector2(-TagHalfWidth, TagHalfWidth);
         var rightArm = p + new Vector2(TagHalfWidth, TagHalfWidth);
-        DrawLine(apex, leftArm, TagThickness, t.Colour);
-        DrawLine(apex, rightArm, TagThickness, t.Colour);
+        DrawLine(apex, leftArm, TagThickness, t.Colour * t.Fade);
+        DrawLine(apex, rightArm, TagThickness, t.Colour * t.Fade);
     }
 
     private void DrawLine(Vector2 a, Vector2 b, float thickness, Color colour)

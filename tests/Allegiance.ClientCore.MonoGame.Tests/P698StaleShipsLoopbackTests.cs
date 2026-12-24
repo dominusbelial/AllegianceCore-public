@@ -107,7 +107,11 @@ public class P698StaleShipsLoopbackTests
                 : scenario == "warp-and-die"
                     ? centre + direction * (viewer ? 2000 : 3 * (warp!.Warp.Radius + hull.Length / 2))
                     : centre + new Vector3(viewer ? 0 : 200, 0, 0);
-            var ship = new Ship(id, hull, spawn, Vector3.Zero, Orientation.Identity)
+            // SI1 — a ship scans a quarter as far astern, so the viewer looks at the subject.
+            var heading = Orientation.Identity;
+            if (viewer && scenario == "warp-and-die")
+                heading.Set(direction * -1f, MathF.Abs(direction.Y) > .9f ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0));
+            var ship = new Ship(id, hull, spawn, Vector3.Zero, heading)
             { SideId = viewer || dock ? ownSide : mission.Sides[1].Id };
             mission.PlaceShip(ship, origin);
             if (!viewer) subject = ship;

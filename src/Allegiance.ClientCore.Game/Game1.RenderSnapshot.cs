@@ -152,7 +152,7 @@ public sealed partial class Game1
             // applying the desktop art and camera-specific drawing filters.
             if (!_frame.Ships.ContainsKey(id)) continue;
             if (hidden != id && _shipArt.TryGetValue(id, out var art) && art.Hull == ship.HullId && art.Side == ship.SideId
-                && (LocalSpectating ? ship.CanDrawInSector(sector) : ship.ParentId < 0 && ship.SectorId == sector && !ship.Unknown))
+                && (LocalSpectating ? ship.CanDrawInSector(sector) : ship.ParentId < 0 && ship.SectorId == sector && ship.Seen))
                 _frame.DrawShips.Add(id);
         }
     }

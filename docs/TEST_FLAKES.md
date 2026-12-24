@@ -14056,3 +14056,26 @@ Outside the sweep: `P926MapRotationLiveTests.Showcase_marches_fights_and_complet
 | `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | **new signature**: "Sequence contains no matching element", 272 ms | pass 3/3 |
 
 48 executions passed the time limit; they were not rerun alone.
+
+## SI1 Fast sweep and Live checks (2026-12-24)
+
+20,110 cases, 4 failed, 1,592.4 s, tools build 0 failed, load average 75 to 130 because other tasks ran on the machine.
+73 executions went over the limit (15.9 s in this run).
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | the known host rasterisation difference |
+| `P698StaleShipsLoopbackTests.Departed_ship_leaves_hull_strobe_and_effect_gather_on_real_loopback(scenario: "warp-and-die")` | no detected pose in 10 s | **Not a flake:** SI1's scanner reaches a quarter as far astern and the viewer had its back to the subject. The fixture now faces it; pass 3/3 |
+| `P722InterfaceModelTests.Quit_side_clears_own_relation_until_authoritative_join_and_retains_other_pilot` | no pane for a new teammate | **Not a flake:** a fault in SI1, fixed; pass 3/3 |
+
+The Fast tests of the three client projects ran again after that fix. Two more fell there, both pass 3/3 alone: `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live`
+(ledgered) and `NaniteRepairLiveTests.NanRound_RepairsFriendlyHull_InRealWireData`.
+
+Live tests outside the Fast tier that also fail on the untouched base `b787c0ba5`:
+
+| Method | Seen | On the base |
+| --- | --- | --- |
+| `P682NextMatchCombatLiveTests.P682b_second_match_relaunches_mature_and_strike_then_third_match_starts` (4 cases) | `match 1 cycle 1 real server purchase and relaunch timed out`, every run | same message (port, pipeline off; the other cases were not run there) |
+| `P695HumanShipUpdatesLiveTests` (4 cases) | `Parameter count mismatch`: the test calls `MaybeSendOwnShipUpdate` by reflection without its newer argument | same |
+| `P922TargetMaterialTests.Selected_target_follows_live_material_mode_and_preserves_native_fallback(withoutPack: True)` | the proof tool cannot find the constructor of `AutopilotTarget` | same |
+| `MA027CockpitInteriorTests.No_pixel_of_a_contact_or_the_hud_changes`, `MA028CockpitDisplayTests.The_display_is_right_and_covers_nothing`, a different case each time | `the session was lost before the proof was done`: 1 case in 2 of 3 runs | 1 case in 2 of 3 runs; load |

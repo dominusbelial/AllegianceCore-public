@@ -95,10 +95,9 @@ public sealed partial class Ship
         // deltaP.z *= 4.0f`), so a target astern is only seen within a quarter
         // of the spherical range. Same rule as <see cref="NativeCanSee"/>
         // (Ship.NativeGotoPlan.cs:349-350).
-        float range = VisibilityMath.DetectionRadius(0.5f * HullType.Length, EffectiveScannerRange(), radius, signature);
-        Vector3 displacement = Orientation.TimesInverse(Position - target.Position);
-        if (displacement.Z < 0) displacement = displacement with { Z = displacement.Z * 4 };
-        if (displacement.LengthSquared() > range * range) return false;    // Range check first: most invisible targets are outside the scanner.
+        // Range check first: most invisible targets are outside the scanner.
+        if (!VisibilityMath.InDetectRange(new(Position, 0.5f * HullType.Length), EffectiveScannerRange(),
+            new(target.Position, radius), signature, Orientation.GetBackward())) return false;
         foreach (var rock in sector.Mineable)
         {
             if (rock.Dead || rock.Data.Position is not { Length: 3 } p) continue;

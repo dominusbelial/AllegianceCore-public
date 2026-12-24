@@ -87,7 +87,7 @@ public sealed class CommandCamera
     public static ShipEntity? FollowSubject(ClientWorld world, short id, short sector, bool sameSideOnly = true)
     {
         if (!world.Ships.TryGetValue(id, out var ship) || (sameSideOnly && ship.SideId != world.MySideId)
-            || ship.Unknown || ship.IsDead) return null;
+            || !ship.Seen || ship.IsDead) return null;
         // A boarded player's own hull is retired from the scene. Native
         // resolves GetSourceShip BEFORE testing cluster/visibility
         // (WinTrek.cpp:7506-7510); test the carrier's presence below.
@@ -96,6 +96,6 @@ public sealed class CommandCamera
             if (!world.Ships.TryGetValue(ship.ParentId, out var carrier)) return null;
             ship = carrier;
         }
-        return (!sameSideOnly || ship.SideId == world.MySideId) && ship.SectorId == sector && !ship.Unknown && !ship.IsNotVisible && ship.Latest is not null ? ship : null;
+        return (!sameSideOnly || ship.SideId == world.MySideId) && ship.SectorId == sector && ship.Visible && ship.Latest is not null ? ship : null;
     }
 }

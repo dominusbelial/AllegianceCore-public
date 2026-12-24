@@ -168,7 +168,10 @@ public readonly record struct HudContact(
     /// the renderer then falls back to the ordinary projected scope rather than inventing a
     /// direction.
     /// </summary>
-    float? RelativeBearingRadians = null);
+    float? RelativeBearingRadians = null,
+    /// <summary>SI1 — how much of this contact's marker is drawn: icon, brackets and label block together
+    /// (<see cref="ContactMarkerFade"/>). 1 unless the option is on and the ship has just come into sight.</summary>
+    float Fade = 1f);
 public sealed record HudChat(IReadOnlyList<string> Lines, int Offset, string Input,
     bool Composing, double NowSeconds, string Recipient, string? FilterLabel = null,
     NativeComposeState ComposeState = NativeComposeState.NotComposing,

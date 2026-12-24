@@ -1415,7 +1415,7 @@ public sealed partial class TrainingHost : ITrainingHost, IDisposable
                 new(a.Data.Position[0], a.Data.Position[1], a.Data.Position[2]), a.Radius)).ToArray();
             return VisibilityMath.InScannerRange(new(ship.Position, ship.Radius), ship.EffectiveScannerRange(), sector.Id,
                 new(ToCore(geometry.Position), geometry.Radius), signature, (short)geometry.SectorId, rocks,
-                model is Ship { Flag: not null });
+                model is Ship { Flag: not null }, ship.Orientation.GetBackward());
         }
     }
 

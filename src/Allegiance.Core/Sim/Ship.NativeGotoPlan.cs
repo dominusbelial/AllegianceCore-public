@@ -345,10 +345,8 @@ public sealed partial class Ship
                 if (scale > 0) signature /= scale;
                 break;
             }
-        float range = VisibilityMath.DetectionRadius(.5f * HullType.Length, EffectiveScannerRange(), radius, signature);
-        Vector3 displacement = Orientation.TimesInverse(Position - position);
-        if (displacement.Z < 0) displacement = displacement with { Z = displacement.Z * 4 };
-        return displacement.LengthSquared() <= range * range &&
+        return VisibilityMath.InDetectRange(new(Position, .5f * HullType.Length), EffectiveScannerRange(),
+                new(position, radius), signature, Orientation.GetBackward()) &&
             VisibilityMath.LineOfSightExist(Position, new(position, radius), _nativeSightRocks!);
     }
     private void FillNativeSightRocks(Sector sector)

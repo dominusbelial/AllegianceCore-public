@@ -16,7 +16,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <para><b>Seen</b> — <c>trekClient.GetShip()-&gt;CanSee(pship)</c>
 /// (<c>WinTrek/WinTrek.cpp:8011</c>: "Uneyed miners no bolties"), the client-side
 /// <c>IshipIGC::CanSee</c> (<c>Igc/shipIGC.h:380-389</c>). The port evaluates it
-/// with <see cref="TargetVisibility.CanSeeShip"/>.</para>
+/// with <see cref="Allegiance.ClientCore.State.ShipEntity.Seen"/>.</para>
 /// <para><b>Model visible</b> — <c>m_pmodel-&gt;GetVisibleF()</c> inside
 /// <c>ActivateBolt</c> (<c>WinTrek/trekigc.cpp:2269-2272</c>): the model must be in
 /// the frame's visible set, which in the port is the hull actually admitted to the

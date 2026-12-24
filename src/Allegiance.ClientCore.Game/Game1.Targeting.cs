@@ -148,7 +148,7 @@ public sealed partial class Game1
         // view). The self / dead / no-update filters match the original method.
         foreach (var (id, ship) in ships)
         {
-            if (id == me || ship.IsNotVisible || ship.Latest is not { } up) continue;
+            if (id == me || !ship.Visible || ship.Latest is not { } up) continue;
             if (ship.SectorId != mySector) continue;   // P371: same-sector only
             string nm = string.IsNullOrEmpty(ship.CharacterName) ? $"ship {id}" : ship.CharacterName;
             // P415 — the owning side is used only once a real EXPORT identity is
@@ -674,7 +674,7 @@ public sealed partial class Game1
             return true;
         }
         if (ships is not null && ships.TryGetValue(id, out var s)
-            && s.Latest is { } up && !s.IsNotVisible)
+            && s.Latest is { } up && s.Visible)
         {
             pos = up.Position;
             return true;
@@ -1613,7 +1613,7 @@ public sealed partial class Game1
 
             lock (_session.Gate)
             {
-                if (world.Ships.TryGetValue(top, out var ent) && !ent.IsNotVisible)
+                if (world.Ships.TryGetValue(top, out var ent) && ent.Visible)
                 {
                     string name = string.IsNullOrEmpty(ent.CharacterName) ? $"ship {top}" : ent.CharacterName;
                     CommitTargetForPlayer(new AutopilotTarget(TargetKind.Ship, top, name));

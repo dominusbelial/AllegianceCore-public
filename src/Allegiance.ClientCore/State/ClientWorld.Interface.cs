@@ -170,6 +170,7 @@ public sealed partial class ClientWorld
             ship.PoseSectorId = null;
             ship.SectorId = ship.StationId = -1;
             ship.Unknown = true;
+            ship.StatusSeen = ship.OwnSight = false;
             ship.Latest = null;
         }
         Graph = null;

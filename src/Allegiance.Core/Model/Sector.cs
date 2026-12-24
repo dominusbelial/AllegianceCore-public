@@ -5340,7 +5340,8 @@ public sealed partial class Sector : IClusterIgc
     /// <c>(-1,-1)</c> for a target-only participant (asteroid/warp/treasure).</summary>
     private readonly record struct VisibilityParticipant(
         ISideVisible Body, short? SideId, Vector3 Position,
-        float Radius, float ScannerRange, float Signature, short Ot = -1, short Oid = -1);
+        float Radius, float ScannerRange, float Signature, short Ot = -1, short Oid = -1,
+        Vector3? ShipBackward = null);   // SI1 — a ship scans a quarter as far astern
 
     /// <summary>
     /// P835 — index this sweep's scanner participants by (objectType, objectId)
@@ -5373,17 +5374,31 @@ public sealed partial class Sector : IClusterIgc
         in VisibilityParticipant scanner, in VisibilityParticipant target, short clusterId,
         IReadOnlyList<VisibilityMath.SightBody> occluders, bool targetCarriesFlag)
     {
+        // SI1 — nearly every pair is out of reach, so ask the sphere first: the same numbers as InDetectRange, and a
+        // target outside the sphere fails there whatever the ship's heading.
+        float dx = scanner.Position.X - target.Position.X, dy = scanner.Position.Y - target.Position.Y,
+            dz = scanner.Position.Z - target.Position.Z;
+        float reach = VisibilityMath.DetectionRadius(scanner.Radius, scanner.ScannerRange, target.Radius, target.Signature);
+        if (!targetCarriesFlag && dx * dx + dy * dy + dz * dz > reach * reach)
+        {
+            if (TickProfiler.Instance is not null)
+            {
+                TickProfiler.Count("vis.scannerTests");
+                TickProfiler.Count("vis.scannerMisses");
+            }
+            return false;
+        }
         var scannerBody = new VisibilityMath.SightBody(scanner.Position, scanner.Radius);
         var sight = new VisibilityMath.SightBody(target.Position, target.Radius);
         bool hit = VisibilityMath.InScannerRange(
             scannerBody, scanner.ScannerRange, clusterId, sight, target.Signature, clusterId,
-            occluders, targetCarriesFlag);
+            occluders, targetCarriesFlag, scanner.ShipBackward);
         if (TickProfiler.Instance is not null)
         {
             TickProfiler.Count("vis.scannerTests");
             if (!hit) TickProfiler.Count("vis.scannerMisses");
             if (!targetCarriesFlag
-                && VisibilityMath.InDetectRange(scannerBody, scanner.ScannerRange, sight, target.Signature))
+                && VisibilityMath.InDetectRange(scannerBody, scanner.ScannerRange, sight, target.Signature, scanner.ShipBackward))
                 TickProfiler.Count("vis.losTests");
         }
         return hit;
@@ -5414,11 +5429,11 @@ public sealed partial class Sector : IClusterIgc
     {
         var scannersBySide = new Dictionary<short, List<VisibilityParticipant>>();
         void AddScanner(ISideVisible body, short? sideId, Vector3 pos, float radius, float range, float sig,
-            short ot, short oid)
+            short ot, short oid, Vector3? shipBackward = null)
         {
             if (sideId is not { } sid) return;
             if (!scannersBySide.TryGetValue(sid, out var list)) scannersBySide[sid] = list = [];
-            list.Add(new VisibilityParticipant(body, sid, pos, radius, range, sig, ot, oid));
+            list.Add(new VisibilityParticipant(body, sid, pos, radius, range, sig, ot, oid, shipBackward));
         }
 
         foreach (var m in _models)
@@ -5433,7 +5448,7 @@ public sealed partial class Sector : IClusterIgc
                 case Ship s:
                     AddScanner(s, s.SideId, s.Position, 0.5f * s.HullType.Length,
                         s.EffectiveScannerRange(), s.EffectiveSignature,
-                        (short)IgcObjectType.Ship, s.Id);
+                        (short)IgcObjectType.Ship, s.Id, s.Orientation.GetBackward());
                     break;
                 case Probe p:
                     AddScanner(p, p.SideId, p.Position, p.ProbeType.Radius,
@@ -5465,7 +5480,8 @@ public sealed partial class Sector : IClusterIgc
             foreach (var scanner in scanners)
                 if (VisibilityMath.InScannerRange(
                         new VisibilityMath.SightBody(scanner.Position, scanner.Radius), scanner.ScannerRange, Id,
-                        new VisibilityMath.SightBody(treasure.Position, Treasure.PickupRadius), 1.0f, Id, occluders))
+                        new VisibilityMath.SightBody(treasure.Position, Treasure.PickupRadius), 1.0f, Id, occluders,
+                        shipBackward: scanner.ShipBackward))
                 {
                     results[si] = (true, scanner, false);
                     break;
@@ -5614,7 +5630,7 @@ public sealed partial class Sector : IClusterIgc
         }
 
         void Add(ISideVisible body, short? sideId, Vector3 pos, float radius, float scannerRange, float sig,
-                 bool isScanner = true, short ot = -1, short oid = -1)
+                 bool isScanner = true, short ot = -1, short oid = -1, Vector3? shipBackward = null)
         {
             // The participant's stored signature is consumed ONLY as a TARGET
             // signature in VisibilityMath.InScannerRange (the scanner role uses
@@ -5625,7 +5641,7 @@ public sealed partial class Sector : IClusterIgc
             // folded into <paramref name="scannerRange"/> via the models'
             // EffectiveScannerRange() accessors (Ship/Station/Probe).
             float detSig = sideId is { } ts ? sig / SideSignatureFactor(ts) : sig;
-            var p = new VisibilityParticipant(body, sideId, pos, radius, scannerRange, detSig, ot, oid);
+            var p = new VisibilityParticipant(body, sideId, pos, radius, scannerRange, detSig, ot, oid, shipBackward);
             targets.Add(p);
             // P453 — mines are targets with a side but NOT scanners (native
             // mines carry no c_mtScanner flag; they only take part in the
@@ -5668,7 +5684,7 @@ public sealed partial class Sector : IClusterIgc
                 case Ship s:
                     Add(s, s.SideId, s.Position, 0.5f * s.HullType.Length,
                         s.EffectiveScannerRange(), s.EffectiveSignature,
-                        ot: (short)IgcObjectType.Ship, oid: s.Id);
+                        ot: (short)IgcObjectType.Ship, oid: s.Id, shipBackward: s.Orientation.GetBackward());
                     break;
                 // Probe radius / range / signature from the probe type. The
                 // probe's scan range is the side-GA-boosted value
@@ -5855,9 +5871,9 @@ public sealed partial class Sector : IClusterIgc
                             }
                         }
                         if (!seen)
-                            foreach (var sc in scns)
+                            foreach (ref readonly var sc in System.Runtime.InteropServices.CollectionsMarshal.AsSpan(scns))
                             {
-                                if (VisibilityScan(sc, t, Id, occluders, carriesFlag))
+                                if (VisibilityScan(in sc, t, Id, occluders, carriesFlag))
                                 {
                                     seen = true;
                                     spotter = sc;
@@ -6306,15 +6322,16 @@ public sealed partial class Sector : IClusterIgc
         // flag/artifact carrier is seen by any side with a scanner in the sector,
         // range and occlusion bypassed. The port passes that flag through.
         bool builderCarriesFlag = builder.Flag is not null;
-        void Scan(short id, short? sideId, Vector3 position, float radius, float range)
+        void Scan(short id, short? sideId, Vector3 position, float radius, float range, Vector3? shipBackward = null)
         {
             if (id == builder.Id || sideId is not { } side || side == builder.SideId || !rock.SeenBySide(side)) return;
             if (VisibilityMath.InScannerRange(new(position, radius), range, Id,
-                target, builder.EffectiveSignature / resistance, Id, obstacles, builderCarriesFlag)) result[side] = true;
+                target, builder.EffectiveSignature / resistance, Id, obstacles, builderCarriesFlag, shipBackward)) result[side] = true;
         }
         foreach (var ship in _models.OfType<Ship>())
             if (ship.ParentShip is null && ship.StationId is null)
-                Scan(ship.Id, ship.SideId, ship.Position, ship.HullType.Length * .5f, ship.EffectiveScannerRange());
+                Scan(ship.Id, ship.SideId, ship.Position, ship.HullType.Length * .5f, ship.EffectiveScannerRange(),
+                    ship.Orientation.GetBackward());
         foreach (var probe in _models.OfType<Probe>())
             Scan(probe.Id, probe.SideId, probe.Position, probe.ProbeType.Radius, probe.EffectiveScannerRange());
         foreach (var station in _stationRuntimes)
@@ -6327,10 +6344,10 @@ public sealed partial class Sector : IClusterIgc
         var obstacles = _mineable.Select(a => new VisibilityMath.SightBody(
             new Vector3(a.Data.Position[0], a.Data.Position[1], a.Data.Position[2]), a.Radius)).ToArray();
         var target = new VisibilityMath.SightBody(position, radius);
-        bool Sees(short id, short? owner, Vector3 center, float size, float range) => owner == side && id != targetId
-            && VisibilityMath.InScannerRange(new(center, size), range, Id, target, signature, Id, obstacles);
+        bool Sees(short id, short? owner, Vector3 center, float size, float range, Vector3? shipBackward = null) => owner == side && id != targetId
+            && VisibilityMath.InScannerRange(new(center, size), range, Id, target, signature, Id, obstacles, shipBackward: shipBackward);
         return _models.OfType<Ship>().Any(s => s.ParentShip is null && s.StationId is null
-                && Sees(s.Id, s.SideId, s.Position, s.HullType.Length * .5f, s.EffectiveScannerRange()))
+                && Sees(s.Id, s.SideId, s.Position, s.HullType.Length * .5f, s.EffectiveScannerRange(), s.Orientation.GetBackward()))
             || _models.OfType<Probe>().Any(p => Sees(p.Id, p.SideId, p.Position, p.ProbeType.Radius, p.EffectiveScannerRange()))
             || _stationRuntimes.Any(s => Sees(s.StationId, s.SideId, s.Center, s.Radius, s.EffectiveScannerRange()));
     }
@@ -6351,7 +6368,8 @@ public sealed partial class Sector : IClusterIgc
             {
                 if (ship.ParentShip is not null || ship.StationId is not null || ship.SideId is not { } side
                     || side == station.SideId || station.SeenBySide(side) || !station.StaleRockSides.Contains(side)) continue;
-                // Native bSimpleEye applies ScanRange in addition to the hull's effective range.
+                // Native bSimpleEye applies ScanRange in addition to the hull's effective range. SI1 — it is
+                // round, unlike CshipIGC::InScannerRange (clusterIGC.h:493-545, last line), so no backward axis.
                 float scan = mission.Sides.Single(s => s.Id == side).GlobalAttributes.Get(GlobalAttributeSet.ScanRange);
                 float range = ship.EffectiveScannerRange() * scan;
                 if (!VisibilityMath.InScannerRange(new(ship.Position, ship.HullType.Length * .5f), range, Id,

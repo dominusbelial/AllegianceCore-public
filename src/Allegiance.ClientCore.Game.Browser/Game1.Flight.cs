@@ -647,6 +647,9 @@ public sealed partial class Game1
         LoadFlightRenderers();
         var world = _session.World;
         if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own)) return;
+        // SI1 — native asks CanSee of every model every frame (WinTrek.cpp:7969); the scene, the radar and the
+        // targeting below read the answer. Same call as the desktop's GatherRenderPoses.
+        world.UpdateOwnSight(_hullById, _ownSim.Position, _ownSim.Orientation.GetBackward());
         if (own.StationId >= 0 && !CommandCameraActive)
         {
             // P1070 — the docked screen is the desktop hangar / loadout screen inside

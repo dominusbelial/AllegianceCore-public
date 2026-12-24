@@ -2543,13 +2543,6 @@ public sealed partial class Game1
                 _ripcordSpeedByHull.Clear();     // P781 — re-resolve hull ripcord speeds per view
             }
 
-            // P373 — drain the one-shot "new contact" (first-sighting) cues
-            // into the audio manager. They were recorded on the wire-presence
-            // edge under this same gate, so each genuine new contact plays
-            // exactly once (enemy vs friendly each get their own real cue).
-            foreach (var cue in world.TakeNewContactCues())
-                _sound?.PlayNewContact(cue.IsEnemy);
-
             // P374 — drain the one-shot sector-threat cues (a warning increase
             // and/or a sector-secured/lost transition) into the audio manager.
             // Recorded on the real ClusterWarningUpdate edge under this same
@@ -2785,6 +2778,22 @@ public sealed partial class Game1
                     _sound?.SetStationInteriorAmbient(interiorSoundId);
                 }
             }
+            // SI1 — native asks CanSee of every model every frame (WinTrek.cpp:7969). The own pose above is this
+            // frame's, and everything below, the radar and the targeting read the answer.
+            if (!LocalSpectating)
+            {
+                var (scanFrom, scanBackward) = world.MyShipId is { } scanId && _poses.TryGetValue(scanId, out var scanPose)
+                    ? (scanPose.Position, scanPose.Orientation.GetBackward()) : default;
+                world.UpdateOwnSight(_hullById, scanFrom, scanBackward);
+            }
+
+            // P373 — drain the one-shot "new contact" (first-sighting) cues
+            // into the audio manager. They were recorded when a ship came into
+            // sight, under this same gate, so each genuine new contact plays
+            // exactly once (enemy vs friendly each get their own real cue).
+            foreach (var cue in world.TakeNewContactCues())
+                _sound?.PlayNewContact(cue.IsEnemy);
+
             foreach (var (id, ship) in world.Ships)
             {
                 // P344/P370 — exclude dead AND out-of-view ships from the render

@@ -47,9 +47,8 @@ public sealed class P1125TargetFixture : IDisposable
         Head.Set("_targetPressEdges", new ActionPressEdges());
         Head.Set("_hostileTracker", new Game1.HostileDamageTracker());
         Head.Set("_orderOccluders", new List<VisibilityMath.SightBody>());
-        Head.Set("_orderSideScanners", new List<TargetVisibility.SideScanner>());
-        Head.Set("_orderScannerFrame", uint.MaxValue);
         Head.Set("_hudSettings", new HudSettings { Style = Enum.Parse<HudStyle>(style) });
+        Head.Set("_visuals", new VisualOptions());
         Head.Set("_targetHudViewport", new Viewport(0, 0, width, height));
         Head.Set("_selectedMount", 0); Head.Set("_cameraMode", Enum.Parse<CameraMode>(camera));
         Head.Set("_ownShipPrediction", false);

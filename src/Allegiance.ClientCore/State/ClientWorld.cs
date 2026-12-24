@@ -3365,12 +3365,18 @@ public sealed partial class ClientWorld
         // carrier's passenger list (appmsg.cpp:2073).
         if (status.ParentId < 0) e.BoardTurretId = -1;
         e.State = status.State;
+        // SI1 — my own scanner may still have a ship my side just lost; keep it until this frame's or the next
+        // frame's UpdateOwnSight decides, so it never blinks.
+        if (OwnSightActive && status.Unknown && e.Seen) e.OwnSight = true;
         e.Unknown = status.Unknown;
         e.Detected = status.Detected;
         e.StateTime = status.StateTime;
         // SHIP_STATUS is strategic last-known information, not a pose. The
         // hidden/docked/other-sector transitions retire the old local object.
-        if (!e.IsMine && (status.Unknown || status.State == ShipStatusMessage.StateDocked
+        // SI1 — a hidden ship still flying here keeps its pose: Seen hides it, and it is back the moment a scanner has
+        // it instead of waiting for the next pose.
+        bool hiddenHere = OwnSightActive && status.State == ShipStatusMessage.StateFlying && e.PoseSectorId == status.SectorId;
+        if (!e.IsMine && ((status.Unknown && !hiddenHere) || status.State == ShipStatusMessage.StateDocked
             || status.State is ShipStatusMessage.StateObserver or ShipStatusMessage.StateTurret
             || (e.PoseSectorId is { } posedSector && posedSector != status.SectorId)))
             RetireSectorPose(e);
@@ -5498,6 +5504,8 @@ public sealed partial class ClientWorld
     {
         ship.PoseSectorId = null;
         ship.IsGone = true;
+        ship.OwnSight = ship.OwnInRange = false;
+        ship.OwnSightUntil = 0;
         ship.NewContactSounded = false;
         _remoteReckoners.Remove(ship.ShipId);
         DropRemoteHermite(ship.ShipId);   // P813b
@@ -6273,7 +6281,7 @@ public sealed partial class ClientWorld
     {
         if (_ships.TryGetValue(shipId, out var existing)) return existing;
         MarkSnapshotDirty();
-        var created = new ShipEntity { ShipId = shipId };
+        var created = new ShipEntity { ShipId = shipId, Viewer = this };
         _ships.Add(shipId, created);
         return created;
     }
@@ -6298,6 +6306,7 @@ public sealed partial class ClientWorld
     {
         if (e.IsMine || e.IsDead) return;        // not another ship / not a corpse
         if (e.NewContactSounded) return;         // already announced this episode
+        if (OwnSightActive && !e.Seen) return;   // SI1 — on the wire but not in sight; UpdateOwnSight sounds it later
         if (MySideId is not { } mySide) return;  // can't classify enemy/friendly yet
         e.NewContactSounded = true;
         bool enemy = e.SideId != mySide;

@@ -143,10 +143,8 @@ public sealed partial class TrainingHost
         if (owner == side || body.SeenBySide(side)) return true;
         if (body is Ship { Flag: not null }) return true;
         if (owner is { } sid) signature /= Mission.Sides.First(s => s.Id == sid).GlobalAttributes.Get(GlobalAttributeSet.Signature);
-        float range = VisibilityMath.DetectionRadius(observer.Radius, observer.EffectiveScannerRange(), radius, signature);
-        V displacement = observer.Orientation.TimesInverse(observer.Position - position);
-        if (displacement.Z < 0) displacement = displacement with { Z = displacement.Z * 4 };
-        if (displacement.LengthSquared() > range * range) return false;
+        if (!VisibilityMath.InDetectRange(new(observer.Position, observer.Radius), observer.EffectiveScannerRange(),
+            new(position, radius), signature, observer.Orientation.GetBackward())) return false;
         foreach (var rock in sector.Mineable)
             if (!rock.Dead && !VisibilityMath.LineOfSightExist(observer.Position, new(position, radius),
                 [new(new(rock.Data.Position[0], rock.Data.Position[1], rock.Data.Position[2]), rock.Radius)])) return false;

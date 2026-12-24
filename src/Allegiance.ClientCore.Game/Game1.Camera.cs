@@ -96,7 +96,7 @@ public sealed partial class Game1
         switch (missile.TargetType)
         {
             case IgcObjectType.Ship when world.Ships.TryGetValue(missile.TargetId, out var ship)
-                && !ship.IsNotVisible && ship.SectorId == missile.ClusterId && ship.Latest is { } target:
+                && ship.Visible && ship.SectorId == missile.ClusterId && ship.Latest is { } target:
                 focus = target.Position; break;
             case IgcObjectType.Station when world.Stations.TryGetValue(missile.TargetId, out var station) && station.ClusterId == missile.ClusterId:
                 focus = Vec(station.Position); break;

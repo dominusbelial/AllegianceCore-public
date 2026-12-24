@@ -71,7 +71,8 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   each switchable back to the native rendering in Options → Visuals
   (`--visuals key=off`). Volumetric explosions, bloom and flash lighting, an
   effects quality setting, desktop MSAA (Off/2×/4×/8×), full ship detail at
-  every distance, and an optional HD sky pack. Native asteroid models,
+  every distance, an optional HD sky pack, and an optional short fade-in for a
+  new contact's HUD marker (`contacts.markerFade`, default off). Native asteroid models,
   the native construction shell, aleph exit wobble, the ripcord spark ramp,
   a motion trail anchored at the model's authored `trail` point (native), and an
   optional one-ribbon-per-engine trail (`trail.perEngine`, default off).

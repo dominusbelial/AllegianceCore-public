@@ -45,7 +45,7 @@ public sealed partial class Game1
             // uses) — the brief's "ships in the player's sector".
             foreach (var (id, ship) in world.Ships)
             {
-                if (id == me || ship.IsNotVisible || ship.Unknown || ship.ParentId >= 0) continue;
+                if (id == me || !ship.Visible || ship.ParentId >= 0) continue;
                 if (ship.SectorId != mySector) continue;
                 ships++;
             }
@@ -100,9 +100,10 @@ public sealed partial class Game1
         var world = _session.World;
         frame.Ships.Clear(); frame.OwnLoadout.Clear();
         short side = frame.Identity.Side ?? -1;
+        bool fade = _visuals.IsOn(VisualFlags.ContactMarkerFadeKey);
         void Add(short id, ShipEntity ship)
         {
-            bool visible = !ship.IsNotVisible && !ship.Unknown && ship.ParentId < 0 && ship.SectorId == sector;
+            bool visible = ship.Visible && ship.ParentId < 0 && ship.SectorId == sector;
             if ((!visible && id != me) || ship.Latest is not { } up) return;
             if (id == me && ship.Loadout is { } loadout) frame.OwnLoadout.AddRange(loadout);
             int? rip = world.TryGetRemoteRipcord(id, out long start)
@@ -110,7 +111,8 @@ public sealed partial class Game1
                     (long)(world.NowSeconds() * 1000), RipcordDurationSecondsFor(world, ship)) : null;
             frame.Ships.Add(id, new(ship.HullId, ship.SideId, ship.WingId, ship.CharacterName,
                 ship.CarriedFlagSideId, up, RadarOverlayRules.PilotTypeOf(ship.Player),
-                RadarLabelModel.ShowDetectionEyeFor(ship, side, false), visible, rip));
+                RadarLabelModel.ShowDetectionEyeFor(ship, side, false), visible, rip,
+                fade ? ContactMarkerFade.At(world.NowSeconds() - ship.SeenSince) : 1f));
         }
         if (world.Ships is Dictionary<short, ShipEntity> ships)
             foreach (var (id, ship) in ships) Add(id, ship);
@@ -347,6 +349,8 @@ public sealed partial class Game1
             // null keeps the type-based teal fallback only while no roster
             // colour is known yet (TryGetSideColor returns false).
             Color? sideCol = SideColor(ship.SideId);
+            // SI1 — a target the pilot picked is never held back.
+            float fadeIn = isSel ? 1f : ship.MarkerFade;
             var shipCommand = CommandFor(IgcObjectType.Ship, id);
             bool carriedFlag = RadarOverlayRules.CarriedFlag(ship.CarriedFlagSideId);
             bool carriedArtifact = RadarOverlayRules.CarriedArtifact(ship.CarriedFlagSideId);
@@ -407,13 +411,14 @@ public sealed partial class Game1
                 ScreenRadius: shipBracket.ScreenRadius,
                 DistanceToEdge: shipBracket.DistanceToEdge,
                 IconStem: iconNames?.Ship(ship.HullId),
-                CameraDistance: CameraRange(shipXna), RelativeBearingRadians: Bearing(shipXna)));
+                CameraDistance: CameraRange(shipXna), RelativeBearingRadians: Bearing(shipXna),
+                Fade: fadeIn));
             // P372 — the in-world hull "team tag": drawn only for ON-SCREEN
             // ships (an off-screen ship's edge-clamped bracket already
             // carries its side colour), always in the contact's real side
             // colour, so the 3D-view hull itself carries the side indicator
             // without recolouring the real per-civ art.
-            CollectShipSideTag(site, sideCol);
+            CollectShipSideTag(site, sideCol, fadeIn);
         }
 
         // Stations in my sector.

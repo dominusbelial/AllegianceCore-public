@@ -165,7 +165,7 @@ public sealed partial class Game1
             short? best = null; float bestD = float.MaxValue;
             foreach (var (id, ship) in _session.World.Ships)
             {
-                if (id == me || ship.IsNotVisible || ship.Latest is not { } u) continue;
+                if (id == me || !ship.Visible || ship.Latest is not { } u) continue;
                 var d = u.Position - own;
                 float dsq = d.LengthSquared();
                 if (dsq < bestD) { bestD = dsq; best = id; }
@@ -209,7 +209,7 @@ public sealed partial class Game1
             var cands = new List<short>();
             foreach (var (id, ship) in world.Ships)
             {
-                if (id == me || ship.IsNotVisible || ship.Latest is not { }) continue;
+                if (id == me || !ship.Visible || ship.Latest is not { }) continue;
                 cands.Add(id);
             }
             if (cands.Count == 0) { _orbitSubjectId = -1; return; }
@@ -382,7 +382,7 @@ public sealed partial class Game1
             var acc = SimVec.Zero;
             foreach (var (id, ship) in world.Ships)
             {
-                if (id == me || ship.IsNotVisible || ship.Latest is not { } u) continue;
+                if (id == me || !ship.Visible || ship.Latest is not { } u) continue;
                 if (ship.SectorId != sector) continue;
                 acc += u.Position;
                 n++;

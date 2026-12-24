@@ -235,6 +235,11 @@ public static class VisualFlags
     /// that texture. OFF draws such a round as the plain tracer box. See <see cref="CrystalLanceBeams"/>.</summary>
     public const string CrystalLanceKey = "crystalLance";
 
+    /// <summary>SI1 — the HUD marker of a ship that comes into sight fades in over about 0.3 s. Native shows it at
+    /// full strength in its first frame (<c>WinTrek/WinTrek.cpp:7969,8047</c>), which is what OFF draws. Marker only:
+    /// the model, the sound and targeting are never held back. See <see cref="ContactMarkerFade"/>.</summary>
+    public const string ContactMarkerFadeKey = "contacts.markerFade";
+
     /// <summary>Every flag, in options-page order.</summary>
     public static IReadOnlyList<VisualFlag> Definitions { get; } = new[]
     {
@@ -417,6 +422,12 @@ public static class VisualFlags
             CrystalLanceKey,
             "Crystal Lance beam",
             "crystal race laser: red beam, one shot per press",
+            VisualFlagKind.Toggle),
+        // SI1 — native shows a new contact's marker at once.
+        new VisualFlag(
+            ContactMarkerFadeKey,
+            "Contact marker fade",
+            "a new ship's HUD marker fades in (model, sound and targeting do not wait)",
             VisualFlagKind.Toggle),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(

@@ -13,7 +13,7 @@ public static class SelectionPaneModel
     {
         if (kind == IgcObjectType.Ship)
         {
-            if (!world.Ships.TryGetValue(id, out var ship) || ship.IsNotVisible || ship.IsGone || ship.IsDead) return null;
+            if (!world.Ships.TryGetValue(id, out var ship) || !ship.Visible) return null;
             return new(HudStringCache.TargetNativeSafe(string.IsNullOrEmpty(ship.CharacterName) ? HudStringCache.TargetShipName(id) : ship.CharacterName),
                 ship.Latest?.HullFraction, ship.Latest?.ShieldFraction,
                 world.MySideId is { } mine ? ship.SideId != mine && !world.AreAllied(mine, ship.SideId) : null, null);

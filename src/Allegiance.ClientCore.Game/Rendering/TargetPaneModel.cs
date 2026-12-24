@@ -33,9 +33,6 @@ public static class TargetPaneModel
         string? fallbackName = null,
         IReadOnlyDictionary<short, DataHullTypeIGC>? hullTypes = null,
         IReadOnlyDictionary<short, DataStationTypeIGC>? stationTypes = null,
-        // P786B — the probe-type catalogue, for the SeenBySide leg's friendly
-        // probe scanners (probeigc.h:163-193). Null disables that scanner kind.
-        IReadOnlyDictionary<short, DataProbeTypeIGC>? probeTypes = null,
         // HUD-18 — the client-side in-range flag from TargetWeaponRange
         // (indicator.cpp:405). Game1.ComputeTargetPane supplies the local solve;
         // the server lead message is NOT used here any more.
@@ -103,16 +100,10 @@ public static class TargetPaneModel
                         sideName = SideName(world, sideId);
                         sideColor = SideColor(world, sideId);
                     }
-                    // P786 — the per-target scanner gate. Native gates the
-                    // hull/shield/speed readouts on trekClient.GetShip()->CanSee
-                    // (consoledata.cpp:202-212,252-270,136-150), which this
-                    // client now evaluates for real (TargetVisibility.CanSeeShip,
-                    // shipIGC.h:380-389) instead of approximating with the
-                    // cluster/visibility test. Without the hull catalogue the
-                    // scanner math cannot resolve, so the pane keeps its
-                    // conservative pre-P786 stand-in.
-                    bool canSee = CanSeeTargetShip(world, ship, hullTypes, probeTypes, stationTypes)
-                                  ?? (!ship.IsNotVisible && !ship.Unknown);
+                    // P786/SI1 — native gates the hull/shield/speed readouts on
+                    // trekClient.GetShip()->CanSee (consoledata.cpp:202-212,252-270,136-150);
+                    // the client has one answer to that for every reader, ShipEntity.Seen.
+                    bool canSee = ship.SideId == world.MySideId || ship.Visible;
                     if (!ship.IsNotVisible && ship.Latest is { } up)
                     {
                         // Hull is cluster-gated (consoledata.cpp:202-212); ship
@@ -246,7 +237,7 @@ public static class TargetPaneModel
     /// <summary>
     /// HUD-18 — <c>ModelData::GetSectorName</c> (<c>WinTrek/consoledata.cpp:70-87</c>):
     /// the target's cluster name when it can be seen, else a ship's last-known
-    /// status sector, else "unknown". The port's <c>CanSee</c> stand-in is the
+    /// status sector, else "unknown". <c>CanSee</c> is the
     /// same-cluster/visibility test <see cref="SameCluster"/>; a static model in
     /// another cluster is resolved from the cluster it was exported in
     /// (<c>DataStationIGC.ClusterId</c>/<c>DataAsteroidIGC.ClusterId</c>/
@@ -275,80 +266,13 @@ public static class TargetPaneModel
         return "unknown";
     }
 
-    /// Pooled per-frame occluder list for the scanner gate. P1049 — per thread
-    /// ([ThreadStatic]): xUnit runs independent collections on several threads, and
-    /// a shared scratch list let two concurrent pane builds interleave their
-    /// Clear/Add sequences. The frame path is still single-threaded per client, so
-    /// this adds no work to a frame.
-    [ThreadStatic] private static List<VisibilityMath.SightBody>? _occluderScratch;
-
-    /// <summary>Pooled per-frame friendly-scanner list for the SeenBySide leg
-    /// (trekigc.cpp:2098-2113). <see cref="Build"/> runs once per frame with a
-    /// single ship target, so the gather happens once per frame/cluster — not
-    /// per pane row — reusing this list, same conventions as the occluder list.</summary>
-    [ThreadStatic] private static List<TargetVisibility.SideScanner>? _scannerScratch;
-
-    private static List<VisibilityMath.SightBody> OccluderScratch => _occluderScratch ??= new();
-    private static List<TargetVisibility.SideScanner> ScannerScratch => _scannerScratch ??= new();
-
-    /// <summary>
-    /// P786 — the client-side <c>trekClient.GetShip()-&gt;CanSee(target)</c>
-    /// the target pane's hull/shield/speed readouts are gated on natively
-    /// (<c>consoledata.cpp:202-212,252-270,136-150</c>), evaluated for real by
-    /// <see cref="TargetVisibility.CanSeeShip"/> (shipIGC.h:380-389) instead
-    /// of the cluster/visibility approximation the pane used before. The
-    /// occluders are the target's sector's asteroids, the only occluders
-    /// native's <c>LineOfSightExist</c> considers (<c>common.cpp:2349</c>).
-    /// Radii use the port's established ship-sphere convention (0.5 × hull
-    /// length; <c>VisibilityMath</c> doc). Returns NULL when the hull
-    /// catalogue is missing/unresolvable — the caller then keeps its
-    /// conservative pre-P786 stand-in instead of guessing.
-    /// </summary>
-    private static bool? CanSeeTargetShip(
-        ClientWorld world, ShipEntity target, IReadOnlyDictionary<short, DataHullTypeIGC>? hullTypes,
-        IReadOnlyDictionary<short, DataProbeTypeIGC>? probeTypes,
-        IReadOnlyDictionary<short, DataStationTypeIGC>? stationTypes)
-    {
-        // shipIGC.h:383 — the same side is always seen (no hull data needed).
-        if (world.MySideId is { } mySide && target.SideId == mySide) return true;
-        if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own)
-            || own.Latest is null) return false;
-        if (hullTypes is null
-            || !hullTypes.TryGetValue(own.HullId, out var ownHull)
-            || !hullTypes.TryGetValue(target.HullId, out var targetHull)) return null;
-        // shipIGC.h:355-357 — the margin divides by the TARGET side's
-        // c_gaSignature global attribute.
-        float targetSideGa = target.SideId is { } ts and >= 0
-            ? world.GlobalAttributesFor(ts).Get(Allegiance.Core.Model.GlobalAttributeSet.Signature)
-            : 0f;
-        short sector = target.SectorId;
-        OccluderScratch.Clear();
-        foreach (var ast in new HudWorldValues<DataAsteroidIGC>(world.Asteroids))
-        {
-            if (ast.ClusterId != sector) continue;
-            OccluderScratch.Add(new VisibilityMath.SightBody(
-                new Vector3(ast.Position[0], ast.Position[1], ast.Position[2]), ast.Radius));
-        }
-        // P786B — the SeenBySide leg (trekigc.cpp:2057-2120): any friendly
-        // ship/probe/station of the client's side in the TARGET's cluster with
-        // the model in its own scanner range marks the side as seeing it.
-        TargetVisibility.FriendlyScanners(
-            world, world.MySideId ?? -1, sector, hullTypes, probeTypes, stationTypes, ScannerScratch);
-        return TargetVisibility.CanSeeShip(
-            own, target, ownHull, 0.5f * ownHull.Length,
-            targetHull, 0.5f * targetHull.Length,
-            world.MySideId ?? -1, targetSideGa, OccluderScratch, ScannerScratch);
-    }
-
     /// <summary>
     /// HUD-18 — the port's same-cluster/visible test, native
     /// <c>targetModel-&gt;GetCluster() == pcluster &amp;&amp; CanSee(targetModel)</c>
     /// (<c>WinTrek/indicator.cpp:188-192</c>, <c>consoledata.cpp:182-199</c>).
     /// A ship must be in the own sector and not hidden/dead; a static model is
-    /// in range of the sector test alone. The per-target scanner-range part of
-    /// native <c>CanSee</c> (<c>Igc/shipIGC.h:380-389</c>) is not modelled by the
-    /// port and is approximated by this cluster/visibility test, the same
-    /// stand-in the pane's hull/shield/range rules already use.
+    /// in range of the sector test alone. For a ship this is native <c>CanSee</c>
+    /// (<c>Igc/shipIGC.h:380-389</c>), own scanner included: <see cref="ShipEntity.Visible"/>.
     /// </summary>
     public static bool SameCluster(ClientWorld world, IgcObjectType kind, short id) =>
         SameCluster(world, kind, id, out _);
@@ -363,7 +287,7 @@ public static class TargetPaneModel
         return kind switch
         {
             IgcObjectType.Ship => world.Ships.TryGetValue(id, out var rShip)
-                && !rShip.IsNotVisible && rShip.SectorId == ownSector,
+                && rShip.Visible && rShip.SectorId == ownSector,
             IgcObjectType.Station => world.Stations.TryGetValue(id, out var rSt)
                 && rSt.ClusterId == ownSector,
             IgcObjectType.Asteroid => world.Asteroids.TryGetValue(id, out var rAst)

@@ -365,13 +365,13 @@ public sealed partial class Game1
             var enemyPts = new List<(SimVec pos, float hull)>();
             foreach (var (id, ship) in world.Ships)
             {
-                if (ship.IsNotVisible || ship.Latest is not { } u) continue;
+                if (!ship.Visible || ship.Latest is not { } u) continue;
                 if (ship.SectorId != mySector) continue;
                 if (ship.SideId != mySide) enemyPts.Add((u.Position, u.HullFraction));
             }
             foreach (var (id, ship) in world.Ships)
             {
-                if (ship.IsNotVisible || ship.Latest is not { } su) continue;
+                if (!ship.Visible || ship.Latest is not { } su) continue;
                 if (ship.SectorId != mySector) continue;
                 if (id == world.MyShipId) continue;
                 float hull = su.HullFraction;
@@ -540,7 +540,7 @@ public sealed partial class Game1
             short? best = null; float bestD = float.MaxValue;
             foreach (var (id, ship) in _session.World.Ships)
             {
-                if (id == me || ship.IsNotVisible || ship.Latest is not { } u) continue;
+                if (id == me || !ship.Visible || ship.Latest is not { } u) continue;
                 var d = u.Position - own;
                 float dsq = d.LengthSquared();
                 if (dsq < bestD) { bestD = dsq; best = id; }

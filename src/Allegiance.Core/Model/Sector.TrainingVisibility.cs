@@ -90,18 +90,8 @@ public sealed partial class Sector
     private bool InTrainingScannerRange(in VisibilityParticipant scanner, in VisibilityParticipant target,
         List<VisibilityMath.SightBody> occluders)
     {
-        if (target.Body is Ship { Flag: not null }) return true;
-        if (scanner.Body is Ship ship)
-        {
-            // Igc/shipIGC.h:351-369: ship scanners have a quarter rear range.
-            // Station/probe scanners use the spherical range instead.
-            Vector3 delta = ship.Orientation.TimesInverse(scanner.Position - target.Position);
-            if (delta.Z < 0) delta = delta with { Z = delta.Z * 4 };
-            float range = VisibilityMath.DetectionRadius(scanner.Radius, scanner.ScannerRange, target.Radius, target.Signature);
-            return delta.LengthSquared() <= range * range && VisibilityMath.LineOfSightExist(scanner.Position,
-                new(target.Position, target.Radius), occluders);
-        }
         return VisibilityMath.InScannerRange(new(scanner.Position, scanner.Radius), scanner.ScannerRange, Id,
-            new(target.Position, target.Radius), target.Signature, Id, occluders);
+            new(target.Position, target.Radius), target.Signature, Id, occluders,
+            target.Body is Ship { Flag: not null }, scanner.ShipBackward);
     }
 }

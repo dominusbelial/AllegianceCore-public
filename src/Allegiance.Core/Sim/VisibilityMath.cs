@@ -58,20 +58,35 @@ public static class VisibilityMath
     /// target centre within the pair's effective detection radius? Direct port
     /// of <c>(GetPosition() - pModel-&gt;GetPosition()).LengthSquared() &lt;=
     /// r*r</c> (<c>stationIGC.h:321</c>).
+    /// <para>SI1 — a SHIP does not scan alike in all directions. Native turns the
+    /// displacement into the scanner's local frame and multiplies its z by four
+    /// when it is negative, that is when the target is behind
+    /// (<c>shipIGC.h:361-364</c>; forward is −z, <c>zlib/orientation.h:83-86</c>), so a
+    /// ship reaches a quarter as far astern. Stations and probes are round
+    /// (<c>stationIGC.h:322</c>, <c>probeigc.h:181</c>). Pass the ship's backward axis
+    /// (<c>Orientation.GetBackward()</c>) as <paramref name="shipBackward"/>, or null
+    /// for a round scanner. Only z is stretched, so the local length is
+    /// <c>|d|² + 15·z²</c>, and a target outside the sphere needs no second test.</para>
     /// </summary>
     public static bool InDetectRange(
         SightBody scanner, float scannerRange,
-        SightBody target, float targetSignature)
+        SightBody target, float targetSignature, Vector3? shipBackward = null)
     {
         float r = DetectionRadius(scanner.Radius, scannerRange, target.Radius, targetSignature);
-        return (scanner.Position - target.Position).LengthSquared() <= r * r;
+        Vector3 delta = scanner.Position - target.Position;
+        float squared = delta.LengthSquared();
+        if (!(squared <= r * r)) return false;
+        if (shipBackward is not { } backward) return true;
+        float z = delta * backward;                            // shipIGC.h:362 — local z of scanner − target
+        return !(z < 0f) || squared + 15f * z * z <= r * r;    // shipIGC.h:363-366
     }
 
     /// <summary>
     /// The full native <c>InScannerRange</c> (<c>stationIGC.h:308-328</c>,
-    /// structurally identical at <c>shipIGC.h:341-364</c> and
-    /// <c>probeigc.h:163-180</c>): same cluster, in detection range, and with
-    /// line of sight. A flag/artifact carrier bypasses range, signature and
+    /// <c>shipIGC.h:341-378</c>, <c>probeigc.h:163-191</c>): same cluster, in
+    /// detection range, and with line of sight. The three differ in the range
+    /// test only: a ship scanner needs <paramref name="shipBackward"/> (see
+    /// <see cref="InDetectRange"/>). A flag/artifact carrier bypasses range, signature and
     /// occlusion after the same-sector check (shipIGC.h:351-369,
     /// stationIGC.h:316-331, probeigc.h:171-186).
     /// <paramref name="scannerCluster"/>/<paramref name="targetCluster"/>
@@ -83,12 +98,12 @@ public static class VisibilityMath
     public static bool InScannerRange(
         SightBody scanner, float scannerRange, short? scannerCluster,
         SightBody target, float targetSignature, short? targetCluster,
-        IReadOnlyList<SightBody> asteroids, bool targetCarriesFlag = false)
+        IReadOnlyList<SightBody> asteroids, bool targetCarriesFlag = false, Vector3? shipBackward = null)
     {
         if (scannerCluster is null || scannerCluster != targetCluster)
             return false;                                     // stationIGC.h:311-313
         if (targetCarriesFlag) return true;                    // shipIGC.h:351-369
-        if (!InDetectRange(scanner, scannerRange, target, targetSignature))
+        if (!InDetectRange(scanner, scannerRange, target, targetSignature, shipBackward))
             return false;
         return LineOfSightExist(scanner.Position, target, asteroids);  // stationIGC.h:322
     }

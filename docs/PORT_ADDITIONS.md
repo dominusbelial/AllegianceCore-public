@@ -47,6 +47,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Engine glow from thrust keys | presentation | `visuals.engine.glowFromThrust` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:347` | `ENGINE_GLOW_SIZE_NG4B.md`; `ENGINE_GLOW_OPTIONS_NG4C.md` |
 | Engine glow fade | presentation | `visuals.engine.glowFade` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:354` | `ENGINE_GLOW_OPTIONS_NG4C.md` |
 | Calm nozzle glow | presentation | `visuals.engine.nozzleGlow` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:360` | `ENGINE_GLOW_OPTIONS_NG4C.md` |
+| Contact marker fade | presentation | `visuals.contacts.markerFade` | off (native: full strength at once) | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:392` | `SHIP_SIGHT_SI1.md` |
+| Own-scanner sight kept half a second | client rule | none | 0.5 s after the own scanner last had the ship (native: its side sweep keeps it until the next sweep) | `src/Allegiance.ClientCore/State/ClientWorld.OwnSight.cs:21` | `SHIP_SIGHT_SI1.md` |
 | Enhanced explosion/smoke renderer | presentation | `--fx native,enhanced` | enhanced | `src/Allegiance.ClientCore.Game/Game1.Session.cs:172` | `docs/reports/P546_ENHANCED_EXPLOSIONS_AND_SMOKE.md` |
 | Effects quality tier | presentation | `--fx` requested tier | platform default | `src/Allegiance.ClientCore.Game/Game1.Session.cs:179` | `docs/reports/P579_ADOPT_VOLUMETRIC_EXPLOSIONS.md` |
 | Volumetric renderer choice | presentation | `--fx displaced` | RaymarchA | `src/Allegiance.ClientCore.Game/Game1.Session.cs:187` | `docs/reports/P582_VOLUMETRIC_BLACK_WORLD_AND_DISPLACED_EROSION.md` |
