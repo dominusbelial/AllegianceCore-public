@@ -204,9 +204,13 @@ public sealed class HudSkinSwitchingTests(ITestOutputHelper output)
             }
         }
         Frames(10_000);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Frames(100_000);
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        long bytes;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Frames(100_000);
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         output.WriteLine($"P988 {layout} input/selection/dispatch: {bytes} B / 100000 frames = {bytes / 100000d} B/frame");
         Assert.Equal(0, bytes);
     }

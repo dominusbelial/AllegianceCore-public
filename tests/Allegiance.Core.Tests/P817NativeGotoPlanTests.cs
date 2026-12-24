@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
@@ -10,6 +11,7 @@ using M = Allegiance.Core.Sim.DockApproach.Mask;
 namespace Allegiance.Core.Tests;
 
 /// <summary>Native rule tests; citations refer to the read-only Allegiance source.</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P817NativeGotoPlanTests
 {
     private static G.Mover Mover(Vector3 position = default, Vector3 velocity = default) => new(
@@ -236,9 +238,14 @@ public sealed class P817NativeGotoPlanTests
         G.Edge[] edges = [new(1, 2, 10, default, true)]; G.Cluster[] clusters = [new(1, true), new(2, false)];
         var queue = new G.Path[2]; var seen = new short[3];
         for (int i = 0; i < 100; i++) { G.Execute(mover, target, [], obstacles, .05f, .5f); G.FindPath(1, 2, default, true, edges, clusters, queue, seen); }
-        long start = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++) { G.Execute(mover, target, [], obstacles, .05f, .5f); G.FindPath(1, 2, default, true, edges, clusters, queue, seen); }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - start);
+        long allocated1;
+        using (new NoGcAllocationWindow())
+        {
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) { G.Execute(mover, target, [], obstacles, .05f, .5f); G.FindPath(1, 2, default, true, edges, clusters, queue, seen); }
+            allocated1 = GC.GetAllocatedBytesForCurrentThread() - start;
+        }
+        Assert.Equal(0, allocated1);
     }
 
     [Trait("Requires", "Artwork")]
@@ -256,16 +263,26 @@ public sealed class P817NativeGotoPlanTests
         mission.PlaceShip(ship, mission.Sectors[0]);
         ship.GotoWaypoint = new(GotoKind.Waypoint, 1, new(0, 0, -1000));
         for (int i = 0; i < 100; i++) Assert.True(ship.ApplyNativeNpcAutopilot(.05));
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++) ship.ApplyNativeNpcAutopilot(.05);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated2;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) ship.ApplyNativeNpcAutopilot(.05);
+            allocated2 = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated2);
         // An unreachable cross-cluster plan retries native FindPath every tick.
         // Territory, visibility and search workspaces must also stay allocation-free.
         ship.GotoWaypoint = new(GotoKind.Waypoint, 2, new(0, 0, -1000));
         for (int i = 0; i < 100; i++) ship.ApplyNativeNpcAutopilot(.05);
-        before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++) ship.ApplyNativeNpcAutopilot(.05);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated3;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) ship.ApplyNativeNpcAutopilot(.05);
+            allocated3 = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated3);
         var player = new Ship(2, hull, default, default, Orientation.Identity) { SideId = 0 };
         mission.PlaceShip(player, mission.Sectors[0]);
         Assert.False(player.ApplyNativeNpcAutopilot(.05));

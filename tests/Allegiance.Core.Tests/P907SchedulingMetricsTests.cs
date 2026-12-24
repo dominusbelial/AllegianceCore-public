@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Profiling;
 using Allegiance.Core.Transport;
 using Allegiance.Server;
@@ -16,9 +17,13 @@ public sealed class P907SchedulingMetricsTests
         var histogram = new DelayHistogram();
         for (int i = 0; i < 100; i++) histogram.Record(Stopwatch.Frequency / 1000);
         histogram.Drain();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 1; i <= 100; i++) histogram.Record(i * Stopwatch.Frequency / 1000);
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 1; i <= 100; i++) histogram.Record(i * Stopwatch.Frequency / 1000);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         var window = histogram.Drain();
         Assert.Equal(0, allocated);
         Assert.Equal(100, window.Samples);

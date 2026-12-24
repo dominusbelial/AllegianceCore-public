@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
@@ -156,15 +157,20 @@ public sealed class P990BroadcastLaneTelemetryTests
             telemetry.MarkSweep(peer, i);
             telemetry.Peer(peer).MarkPose((short)i, i);
         }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10000; i++)
+        long allocated;
+        using (new NoGcAllocationWindow())
         {
-            telemetry.RecordSendFrame(peer, 0, BroadcastCategory.Other, frame);
-            telemetry.RecordSendFrame(peer, 12, BroadcastCategory.Other, frame);
-            telemetry.MarkSweep(peer, i);
-            telemetry.Peer(peer).MarkPose((short)(i % 200), i);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++)
+            {
+                telemetry.RecordSendFrame(peer, 0, BroadcastCategory.Other, frame);
+                telemetry.RecordSendFrame(peer, 12, BroadcastCategory.Other, frame);
+                telemetry.MarkSweep(peer, i);
+                telemetry.Peer(peer).MarkPose((short)(i % 200), i);
+            }
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, allocated);
     }
 
     [Fact]

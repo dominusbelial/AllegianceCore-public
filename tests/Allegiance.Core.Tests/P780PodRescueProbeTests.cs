@@ -1,4 +1,5 @@
 using System.Reflection;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
@@ -374,9 +375,13 @@ public class P780PodRescueProbeTests
         // method's allocation behaviour after a few dozen calls — then measure.
         Assert.Equal(0, sector.RescueProbeCount);
         for (int i = 0; i < 300; i++) sector.ProbeRescuePass(0.05f);        // warm
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++) sector.ProbeRescuePass(0.05f);
-        long d0 = GC.GetAllocatedBytesForCurrentThread() - before;
+        long d0;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) sector.ProbeRescuePass(0.05f);
+            d0 = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, d0);                                                // no growth with N
 
         // Two rescue probes (far from every ship): the gather+scan runs, still free.
@@ -384,9 +389,13 @@ public class P780PodRescueProbeTests
         AddProbe(m, FlySector, 2, side: 0, new Vector3(3000, 0, 0), id: 6707);
         Assert.Equal(2, sector.RescueProbeCount);
         for (int i = 0; i < 300; i++) sector.ProbeRescuePass(0.05f);        // warm
-        before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++) sector.ProbeRescuePass(0.05f);
-        long d2 = GC.GetAllocatedBytesForCurrentThread() - before;
+        long d2;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) sector.ProbeRescuePass(0.05f);
+            d2 = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, d2);                                                // no growth with N
         Console.WriteLine($"P780-ALLOC: ProbeRescuePass over 200 ships: 0 probes -> {d0} B, 2 probes -> {d2} B per 100 calls (allocation-free)");
     }

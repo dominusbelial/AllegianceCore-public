@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using System.Text;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Transport;
 using Xunit.Abstractions;
 
@@ -262,9 +263,14 @@ public sealed class P670SendStallTests(ITestOutputHelper output)
                 host.DrainSendWindow(peers, workers);
             }
             for (int i = 0; i < 1000; i++) Exercise();
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) Exercise();
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            long allocated;
+            using (new NoGcAllocationWindow())
+            {
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++) Exercise();
+                allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            }
+            Assert.Equal(0, allocated);
         }
         finally { host.Shutdown(); }
     }

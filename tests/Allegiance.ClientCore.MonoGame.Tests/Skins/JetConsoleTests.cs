@@ -951,9 +951,13 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
         // P1049b — fixed inputs repeat a one-frame steady state; cache capacity
         // is not a frame cycle. Shared window and source audit: JetAllocationWindow.
         Draw(JetAllocationWindow.WarmupFrames);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Draw(JetAllocationWindow.MeasuredFrames);
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        long bytes;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Draw(JetAllocationWindow.MeasuredFrames);
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         output.WriteLine($"P1040 Jet console: {bytes} B / {JetAllocationWindow.MeasuredFrames} frames = {bytes / (double)JetAllocationWindow.MeasuredFrames} B/frame");
         Assert.Equal(0, bytes);
     }

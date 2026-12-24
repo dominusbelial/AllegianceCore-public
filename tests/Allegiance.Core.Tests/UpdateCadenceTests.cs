@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Profiling;
@@ -45,9 +46,14 @@ public sealed class UpdateAgeMetricsTests
     {
         var window = new PoseAgeWindow();
         for (int i = 0; i < 10000; i++) window.Record(i, i % 200 / 20d);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10000; i++) window.Record(i, i % 200 / 20d);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++) window.Record(i, i % 200 / 20d);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated);
     }
 }
 
@@ -205,9 +211,14 @@ public sealed class UpdateCadenceTests
         state.Begin(both, self, sector, false, 1.2, true);
         Assert.Equal(1, state.Window.Older1);
         for (int i = 0; i < 10000; i++) state.Begin(both, self, sector, false, 1.2, true);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10000; i++) state.Begin(both, self, sector, false, 1.2, true);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++) state.Begin(both, self, sector, false, 1.2, true);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated);
         subject.SideId = 1;
         state.Begin(both, self, sector, false, 9, false);
         Assert.Equal(1, state.TrackedCount); // uncloaked: same audience as ranked telemetry/fire

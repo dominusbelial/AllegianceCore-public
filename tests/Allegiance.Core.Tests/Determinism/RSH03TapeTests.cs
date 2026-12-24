@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Determinism;
@@ -25,6 +26,7 @@ namespace Allegiance.Core.Tests.Determinism;
 /// </summary>
 [Trait("Tier", "Fast")]
 [Trait("Requires", "Artwork")]
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class RSH03TapeTests
 {
     private const int Seed = 0x5EED;
@@ -366,9 +368,13 @@ public sealed class RSH03TapeTests
         var rng = new Random(Seed);
         double sink = 0;
         for (int i = 0; i < 64; i++) sink += Rng.NextDouble(rng, TapeSites.WeaponSpread);   // warm up
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 4096; i++) sink += Rng.NextDouble(rng, TapeSites.WeaponSpread);
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 4096; i++) sink += Rng.NextDouble(rng, TapeSites.WeaponSpread);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, allocated);
         Assert.True(sink > 0);
     }

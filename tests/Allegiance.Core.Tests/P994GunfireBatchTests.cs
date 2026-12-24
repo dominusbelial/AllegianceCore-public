@@ -1,4 +1,5 @@
 using System.Buffers.Binary;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
@@ -8,6 +9,7 @@ using Allegiance.Server;
 
 namespace Allegiance.Core.Tests;
 
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P994GunfireBatchTests
 {
     private static ProjectileInstance Shot(Vector3 velocity, Vector3? forward = null) => new()
@@ -218,9 +220,14 @@ public sealed class P994GunfireBatchTests
         var buffer = new byte[GunfireBatch.MaxRecordSize];
         var direction = new Vector3(1, -2, 3).Normalize();
         for (int i = 0; i < 1000; i++) Write();
-        long start = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10000; i++) Write();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - start);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++) Write();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        }
+        Assert.Equal(0, allocated);
         void Write()
         {
             GunfireBatch.WriteProjectile(buffer, 1, 2, IgcObjectType.Ship, new(50000, 0, 1), direction, new(10, -20, 1000), 3.125f);

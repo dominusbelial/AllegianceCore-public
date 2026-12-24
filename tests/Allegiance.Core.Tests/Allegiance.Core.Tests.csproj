@@ -40,6 +40,7 @@
          same code (the runner DLL is copied here by the project reference below). -->
     <Compile Include="../../tools/rs-oracle/state-hash-runner/Scenario.cs" Link="Oracle/StateHashScenario.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
+    <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs" Link="NoGcAllocationWindow.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Compile Include="../_shared/ClientReceipt.cs" Link="_shared/ClientReceipt.cs" />
     <Compile Include="../_shared/EconomyLoadoutTestSetup.cs" Link="_shared/EconomyLoadoutTestSetup.cs" />

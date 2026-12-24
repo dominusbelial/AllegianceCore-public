@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Transport;
@@ -98,13 +99,18 @@ public sealed class BroadcastTelemetryUnitTests
         var peer = new ConnectionId(9);
         for (int i = 0; i < 64; i++) telemetry.RecordSend(peer, i % 3, BroadcastCategory.ReliableKeyed, i, 0);
         for (int i = 0; i < 400; i++) telemetry.Peer(peer).MarkPose((short)i, i);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10000; i++)
+        long allocated;
+        using (new NoGcAllocationWindow())
         {
-            telemetry.RecordSend(peer, i % 3, BroadcastCategory.ReliableKeyed, i, 0);
-            telemetry.Peer(peer).MarkPose((short)(i % 400), i);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10000; i++)
+            {
+                telemetry.RecordSend(peer, i % 3, BroadcastCategory.ReliableKeyed, i, 0);
+                telemetry.Peer(peer).MarkPose((short)(i % 400), i);
+            }
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, allocated);
     }
 
     [Fact]

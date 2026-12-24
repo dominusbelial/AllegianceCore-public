@@ -14,6 +14,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// art/number (<c>dialog.mdl:4192-4214,4232</c>, <c>consoledata.cpp:831-843</c>),
 /// plus the per-frame allocation budgets of those paths.
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public class Hud20ArtGapsTests
 {
     private readonly Xunit.Abstractions.ITestOutputHelper _output;
@@ -203,9 +204,13 @@ public class Hud20ArtGapsTests
             _ = HudStringCache.KillBonusNumber(percent);
         }
         for (int warm = 0; warm < 50; warm++) Frame();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int frame = 0; frame < 1000; frame++) Frame();
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int frame = 0; frame < 1000; frame++) Frame();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         _output.WriteLine($"HUD-20 kill bonus allocation over 1000 frames: {allocated} B");
         Assert.Equal(0, allocated);
     }
@@ -224,9 +229,13 @@ public class Hud20ArtGapsTests
             _ = HudConsoleFormat.NameBelowLabel(HudConsoleFormat.SectorLabelTop, 23f);
         }
         for (int warm = 0; warm < 50; warm++) Frame();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int frame = 0; frame < 1000; frame++) Frame();
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int frame = 0; frame < 1000; frame++) Frame();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         _output.WriteLine($"HUD-20 currently-viewing allocation over 1000 frames: {allocated} B");
         Assert.Equal(0, allocated);
     }

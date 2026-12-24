@@ -1,7 +1,9 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Sim;
 namespace Allegiance.Core.Tests;
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1129PodNavigationTests
 {
     private static Dictionary<short,DataWarpIGC> Warps() => new()
@@ -32,8 +34,13 @@ public sealed class P1129PodNavigationTests
         var warps=Warps();var workspace=new PodReturnNavigation.Workspace();
         Vector3? home=destination?Vector3.Zero:null;
         for(int i=0;i<1000;i++)_ = PodReturnNavigation.NextWarp(warps,10,20,new(i,0,0),home,workspace);
-        long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++)_ = PodReturnNavigation.NextWarp(warps,10,20,new(i,0,0),home,workspace);
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++)_ = PodReturnNavigation.NextWarp(warps,10,20,new(i,0,0),home,workspace);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0,allocated);
     }
 }

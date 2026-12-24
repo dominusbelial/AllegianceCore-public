@@ -112,7 +112,12 @@ public sealed class P1130CommandsTests
             _=f.Arrows(f.Target.View,f.Target.Projection,f.Target.Eye);_=f.Leader(f.World);_=f.Ripcord();_=f.Commandee();_=f.Turret();
         }
         for(int i=0;i<1000;i++)Step();
-        long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)Step();
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)Step();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0,allocated);
     }
 }

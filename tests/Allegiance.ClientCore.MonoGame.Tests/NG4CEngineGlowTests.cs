@@ -12,6 +12,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 
 /// <summary>NG4C — the engine glow options: levels from the thrust keys, one ramp, the booster exception and
 /// the calmer nozzle look (<c>visuals.engine.glowFromThrust</c>, <c>glowFade</c>, <c>nozzleGlow</c>).</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class NG4CEngineGlowTests
 {
     private const int W = ShipControlState.ForwardButton, S = ShipControlState.BackwardButton, Boost = ShipControlState.AfterburnerButton;
@@ -251,9 +252,14 @@ public sealed class NG4CEngineGlowTests
             }
         }
         Frames(200);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Frames(200);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Frames(200);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated);
     }
 
     // ── visuals.engine.nozzleGlow ──────────────────────────────────────────

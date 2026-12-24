@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO.Compression;
 using System.Text;
 using System.Text.RegularExpressions;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.Replay;
 using Allegiance.ClientCore.Session;
 using Allegiance.Core.Transport;
@@ -13,6 +14,7 @@ namespace Allegiance.ClientCore.Tests;
 
 /// <summary>MA-039 — the match recording file: what enters it, what is refused, limits and failures. The live match
 /// against bots is in <see cref="MA039LiveMatchRecordingTests"/>.</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class MA039MatchRecordingTests(ITestOutputHelper output) : IDisposable
 {
     internal const string Version = "1.2.3";
@@ -433,9 +435,14 @@ public sealed class MA039MatchRecordingTests(ITestOutputHelper output) : IDispos
         for (int i = 0; i < 5000; i++) recorder.Write(packet);
         Thread.Sleep(700);                   // both buffers have been through a swap
         for (int i = 0; i < 100; i++) recorder.Write(packet);
-        long started = Stopwatch.GetTimestamp(), before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 2000; i++) recorder.Write(packet);
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        long started = Stopwatch.GetTimestamp();
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 2000; i++) recorder.Write(packet);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         double each = Stopwatch.GetElapsedTime(started).TotalMicroseconds / 2000;
         Assert.Equal(0, allocated);
         output.WriteLine($"{each:0.000} us per delivery");

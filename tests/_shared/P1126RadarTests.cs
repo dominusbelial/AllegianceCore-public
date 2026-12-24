@@ -47,9 +47,14 @@ public sealed class P1126RadarTests
         var radarMode=Enum.Parse<RadarMode>(mode);
         void WarmStep() { roster.Capture(); roster.Build(); for(int i=0;i<roster.Contacts.Count;i++) labels.Resolve(i,roster.Contacts[i],radarMode,false); }
         Step(); for(int i=0;i<200;i++) WarmStep();
-        long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++) WarmStep();
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++) WarmStep();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0,allocated);
     }
     [Fact]
     public void Snapshot_mutations_change_real_roster_and_remote_render_pose_is_used()
@@ -73,9 +78,14 @@ public sealed class P1126RadarTests
         Assert.Equal(new Microsoft.Xna.Framework.Color(86,180,233),HudPalette.Side(blue));
         Assert.Equal(new Microsoft.Xna.Framework.Color(230,159,0),HudPalette.Side(Microsoft.Xna.Framework.Color.Red));
         for(int i=0;i<100;i++) _=HudPalette.Side(blue);
-        long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++) _=HudPalette.Side(blue);
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++) _=HudPalette.Side(blue);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0,allocated);
     }
     [Fact]
     public void Saved_auto_density_uses_live_roster_while_manual_profile_values_are_respected()

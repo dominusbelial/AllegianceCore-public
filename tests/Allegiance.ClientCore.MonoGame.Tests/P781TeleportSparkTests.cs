@@ -14,6 +14,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// duration, and the zero-allocation steady state of the emit/age/gather path.
 /// Deterministic <see cref="ITrailRandom"/> throughout.
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public class P781TeleportSparkTests
 {
     private sealed class FixedRandom : ITrailRandom
@@ -254,11 +255,15 @@ public class P781TeleportSparkTests
         for (int i = 0; i < 60; i++) Frame(i);          // warm-up (capacities settle)
         Thread.Sleep(300);                              // let tiered JIT promote the hot path first
         for (int i = 0; i < 60; i++) Frame(i);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 60; i < 660; i++) Frame(i);
-        long after = GC.GetAllocatedBytesForCurrentThread();
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 60; i < 660; i++) Frame(i);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
 
-        Assert.Equal(0, after - before);
+        Assert.Equal(0, allocated);
         Assert.True(pool.ActiveCount > 0);              // the scene actually sprays
         Assert.True(pool.ActiveCount <= pool.Capacity);
     }
@@ -288,10 +293,15 @@ public class P781TeleportSparkTests
         Thread.Sleep(300);
         for (int k = 0; k < 200; k++)
             ParticleBillboardBatcher.FillBillboardArrays(items, 0, items.Count, view, verts, idx);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int k = 0; k < 100; k++)
-            ParticleBillboardBatcher.FillBillboardArrays(items, 0, items.Count, view, verts, idx);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int k = 0; k < 100; k++)
+                ParticleBillboardBatcher.FillBillboardArrays(items, 0, items.Count, view, verts, idx);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated);
         Assert.Equal(refVerts, verts);
         Assert.Equal(refIdx, idx);
 

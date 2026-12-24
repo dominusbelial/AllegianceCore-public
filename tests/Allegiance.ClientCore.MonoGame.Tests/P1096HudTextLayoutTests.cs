@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework;
 namespace Allegiance.ClientCore.MonoGame.Tests;
 
 [Trait("Tier", "Fast")]
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1096HudTextLayoutTests
 {
     [Fact]
@@ -121,8 +122,13 @@ public sealed class P1096HudTextLayoutTests
             for (int i = 0; i < 72; i++) layout.PlaceBlock("contact", new(460, 250, 72, 24));
         }
         for (int i = 0; i < 10; i++) Frame();
-        long start = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10; i++) Frame();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - start);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10; i++) Frame();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        }
+        Assert.Equal(0, allocated);
     }
 }

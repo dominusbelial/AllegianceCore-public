@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
@@ -16,6 +17,7 @@ namespace Allegiance.Core.Tests;
 /// (SIM-0119, <c>Igc/shipIGC.cpp:2802-2810</c>) and the model spin
 /// (SIM-0078, <c>Igc/modelIGC.cpp:73-96</c>).
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P766SimDrillSpinTests
 {
     private static readonly string ArtRoot = TestArtRoot.Value;
@@ -363,8 +365,13 @@ public sealed class P766SimDrillSpinTests
         // Allocation-free over the tick path (warmup first, then measure).
         var spinning = Rock(mission, sector, 7673, new Vector3(200, 0, 0), [0, 1, 0, 0.5f]);
         for (int i = 0; i < 100; i++) spinning.Turn(0.05f);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 100; i < 200; i++) spinning.Turn(0.05f);
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 100; i < 200; i++) spinning.Turn(0.05f);
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated);
     }
 }

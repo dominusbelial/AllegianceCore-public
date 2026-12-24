@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.TestInfra;
 using RsOracle.Journal;
 using Xunit;
@@ -243,15 +244,20 @@ public sealed class RSH05ReplayTests
         });
         Assert.Null(server.TestJournal);                 // no opt-in recorder
         Assert.False(server.TestSkipDrain);              // selected-only is off
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10_000; i++)
+        long allocated;
+        using (new NoGcAllocationWindow())
         {
-            server.TestWriteWriterProgress(1, 2, 3, false);
-            server.TestWriteCompletionBarrier(1);
-            server.TestWriteTimerFire(1, 2);
-            server.TestWriteCancellation(1, 1);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10_000; i++)
+            {
+                server.TestWriteWriterProgress(1, 2, 3, false);
+                server.TestWriteCompletionBarrier(1);
+                server.TestWriteTimerFire(1, 2);
+                server.TestWriteCancellation(1, 1);
+            }
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        Assert.Equal(0, allocated);
     }
 
     /// <summary>Bisect: a divergence past the last checkpoint interval is narrowed by

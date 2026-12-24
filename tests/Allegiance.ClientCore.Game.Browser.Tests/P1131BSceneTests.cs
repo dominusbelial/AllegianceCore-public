@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.MonoGame;
 using Allegiance.ClientCore.State;
 using Allegiance.TestInfra;
@@ -44,9 +45,14 @@ public sealed class P1131BSceneTests
         var camera = f.Compute(); head.Set("_rockFrustum", new BoundingFrustum(camera.View * camera.Projection));
         var collect = head.Bind<Action<ClientWorld, ShipEntity, Vector3>>("CollectSceneModels");
         for (int i = 0; i < 100; i++) { update(world, head.Own); collect(world, head.Own, camera.Eye); }
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++) { update(world, head.Own); collect(world, head.Own, camera.Eye); }
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) { update(world, head.Own); collect(world, head.Own, camera.Eye); }
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, allocated);
         Assert.Equal(2, uploads);
     }
 }

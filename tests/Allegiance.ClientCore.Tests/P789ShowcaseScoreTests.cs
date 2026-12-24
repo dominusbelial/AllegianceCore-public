@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.MonoGame.Diagnostics;
 using Allegiance.SinglePlayer.Benchmark;
 
@@ -10,6 +11,7 @@ namespace Allegiance.ClientCore.Tests;
 /// <c>smooth = clamp(fps_1pct_low / 60, 0, 1)</c> and
 /// <c>realtime = clamp(tidi_time_weighted_mean / 100, 0, 1)</c>.
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public class P789ShowcaseScoreTests
 {
     // ── score: worked examples from the brief ──────────────────────────────
@@ -130,13 +132,17 @@ public class P789ShowcaseScoreTests
         recorder.RecordFrame(16.667, 100f);   // prime (not measured) + warm the paths
         recorder.SampleWorld(120, 121);
         GC.Collect();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 10_000; i++)
+        long delta;
+        using (new NoGcAllocationWindow())
         {
-            recorder.RecordFrame(16.667, 100f);
-            recorder.SampleWorld(120, 121);
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 10_000; i++)
+            {
+                recorder.RecordFrame(16.667, 100f);
+                recorder.SampleWorld(120, 121);
+            }
+            delta = GC.GetAllocatedBytesForCurrentThread() - before;
         }
-        long delta = GC.GetAllocatedBytesForCurrentThread() - before;
         Assert.Equal(0, delta);
     }
 

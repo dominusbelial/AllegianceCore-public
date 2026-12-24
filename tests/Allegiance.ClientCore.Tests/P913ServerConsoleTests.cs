@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.Session;
 using Allegiance.Core;
 using Allegiance.Core.Model;
@@ -268,11 +269,16 @@ public sealed class P913ServerConsoleTests(ITestOutputHelper output)
             server.TestSeedPeers(peers);
             var chat = new ChatMessage { Message = "disabled ordinary chat", ChatTarget = (int)ChatTarget.Everyone };
             server.ObserveConsoleChat(mission, "sender", chat); // JIT warmup
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            long start = Stopwatch.GetTimestamp();
-            for (int i = 0; i < 394; i++) server.ObserveConsoleChat(mission, "sender", chat);
-            long elapsed = Stopwatch.GetTimestamp() - start;
-            long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            long allocated;
+            long elapsed;
+            using (new NoGcAllocationWindow())
+            {
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                long start = Stopwatch.GetTimestamp();
+                for (int i = 0; i < 394; i++) server.ObserveConsoleChat(mission, "sender", chat);
+                elapsed = Stopwatch.GetTimestamp() - start;
+                allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            }
             output.WriteLine($"394 peers / 394 disabled observations: {allocated} bytes, {elapsed * 1e9 / Stopwatch.Frequency / 394:F1} ns/call");
             Assert.Equal(0, allocated);
             Assert.Contains("retained=0", Command(server, log, "chat"));
