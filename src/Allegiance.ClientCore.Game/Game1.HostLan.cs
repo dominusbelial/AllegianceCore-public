@@ -56,8 +56,9 @@ public sealed partial class Game1
                 DiscoveredServer? target;
                 lock (_introFoundLock)
                 {
+                    // VP3 — the checkbox is about the SERVER the cursor is on.
                     var list = IntroFindServerList.FilterAndSort(_introFound);
-                    target = list.Count == 0 ? null : list[Math.Min(_introFoundIndex, list.Count - 1)];
+                    target = _introFindWindow.Server(list);
                 }
                 return target is null ? _joinPasswordKey : SavedGamePasswords.HostKey(target.Address, target.Port);
             }

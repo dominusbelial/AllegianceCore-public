@@ -75,6 +75,7 @@
                ../Allegiance.ClientCore.Game/BenchmarkSharing.cs;
                ../Allegiance.ClientCore.Game/LaunchOptions.cs;
                ../Allegiance.ClientCore.Game/IntroFindServerList.cs;
+               ../Allegiance.ClientCore.Game/IntroFindServerWindow.cs;
                ../Allegiance.ClientCore.Game/Training/**;
                ../Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs;
                ../Allegiance.ClientCore.Game/Rendering/FsrPostProcessor.cs;

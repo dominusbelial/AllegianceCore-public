@@ -213,7 +213,7 @@ public sealed class P970JoinPasswordUiTests
             {
                 new("Guarded", "127.0.0.1", 6073, DiscoverySource.Lobby, 0, "Guarded", 1, 16, "1", "", PasswordRequired: true),
             });
-            Set(game, "_introFoundIndex", 0);
+            Set(game, "_introFindWindow", new IntroFindServerWindow());   // VP3 — the cursor starts on the only row
 
             Call(game, "SyncFindServerPasswordFocus");
             Assert.True(Get<bool>(game, "_editingLanPassword"));

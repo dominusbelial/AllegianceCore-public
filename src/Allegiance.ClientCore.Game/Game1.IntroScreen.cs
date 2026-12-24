@@ -70,7 +70,10 @@ public sealed partial class Game1
     private Task? _introScanTask;
     private bool _introScanRunning;
     private string _introFindError = "";
-    private int _introFoundIndex;
+    // VP3 — the cursor is on a SERVER (its HostPort), not on a row number: the
+    // list is re-filtered and re-sorted every frame and the scan adds servers
+    // while the screen is open, so a number would slide onto another server.
+    private readonly IntroFindServerWindow _introFindWindow = new();
 
     // edge latches (main-thread key state)
     private bool _iUp, _iDown, _iEnter, _iEsc, _iTab;
@@ -326,16 +329,15 @@ public sealed partial class Game1
             }
 
             case IntroView.FindServer:
-                if (up && !_iUp)
+            {
+                // VP3 — up/down move the cursor over the FILTERED list (the rows
+                // that are drawn), wrapping as before, and the cursor keeps its
+                // server when the list changes under it.
+                if ((up && !_iUp) || (down && !_iDown))
                 {
-                    lock (_introFoundLock) if (_introFound.Count > 0)
-                        _introFoundIndex = (_introFoundIndex - 1 + _introFound.Count) % _introFound.Count;
-                    SyncFindServerPasswordFocus();
-                }
-                if (down && !_iDown)
-                {
-                    lock (_introFoundLock) if (_introFound.Count > 0)
-                        _introFoundIndex = (_introFoundIndex + 1) % _introFound.Count;
+                    List<DiscoveredServer> rows;
+                    lock (_introFoundLock) rows = IntroFindServerList.FilterAndSort(_introFound);
+                    _introFindWindow.Move(rows, up && !_iUp ? -1 : +1);
                     SyncFindServerPasswordFocus();
                 }
                 // P970 — the "remember for this server" checkbox (F8; the password
@@ -354,6 +356,7 @@ public sealed partial class Game1
                 if (IntroScreenModel.FindServerNewGameKey(findFocus)
                     && ks.IsKeyDown(XnaKeys.N) && !_iN) EnterCreateGame();
                 break;
+            }
 
             case IntroView.HostLan:
                 UpdateHostLan(ks, up, down, enter, esc);
@@ -630,7 +633,8 @@ public sealed partial class Game1
         _introFindError = "";
         _joinPasswordError = "";
         _findPasswordFocusTarget = null;   // P970 — re-sync the password focus on entry
-        lock (_introFoundLock) { _introFound.Clear(); _introFoundIndex = 0; }
+        lock (_introFoundLock) _introFound.Clear();
+        _introFindWindow.Reset();          // VP3 — a fresh scan starts with no server chosen
         _introEngine?.Dispose();
         _introEngine = new DiscoveryEngine();
         _introScanRunning = true;
@@ -742,8 +746,9 @@ public sealed partial class Game1
         DiscoveredServer? target;
         lock (_introFoundLock)
         {
+            // VP3 — follow the chosen SERVER (HostPort) through the new list.
             var list = IntroFindServerList.FilterAndSort(_introFound);
-            target = list.Count == 0 ? null : list[Math.Min(_introFoundIndex, list.Count - 1)];
+            target = _introFindWindow.Server(list);
         }
         if (target is null) return;
         string key = SavedGamePasswords.HostKey(target.Address, target.Port);
@@ -764,10 +769,12 @@ public sealed partial class Game1
         lock (_introFoundLock)
         {
             // P757 — join what the filtered, sorted list shows at this cursor.
+            // VP3 — the cursor is the SERVER it was on, whatever row it now has.
             var list = IntroFindServerList.FilterAndSort(_introFound);
             if (list.Count == 0) return;
-            target = list[Math.Min(_introFoundIndex, list.Count - 1)];
+            target = _introFindWindow.Server(list);
         }
+        if (target is null) return;
         JoinFromIntro(target.Address, target.Port, target.MissionCookie, target);
     }
 
@@ -872,8 +879,34 @@ public sealed partial class Game1
             // dedup + the max-player rule + sorted by game name
             // (introscreen.cpp:903-995).
             list = IntroFindServerList.FilterAndSort(_introFound);
-            if (_introFoundIndex >= list.Count) _introFoundIndex = list.Count > 0 ? list.Count - 1 : 0;
         }
+
+        // P946 — the password field's focus is visible (highlight + caret) and
+        // the hint names it, so neither the list keys nor the typed text is a
+        // surprise. Up/Down stay on the server list while it is open.
+        // P970 — the selected game's advertised requirement is said plainly, the
+        // edit line carries the character count, and the opt-in checkbox is shown.
+        // VP3 — the cursor is the SERVER it was put on (HostPort), so a refreshed
+        // or re-sorted list cannot slide another game under it; and the
+        // requirement line's own row decides how much room the list has.
+        bool passwordFocused = IntroScreenModel.FindServerFocus(_editingLanPassword) == IntroScreenModel.TextField.ServerPassword;
+        DiscoveredServer? selected = _introFindWindow.Server(list);
+        bool selectedRequiresPassword = selected?.PasswordRequired == true;
+        // MA-042 — the ruleset warning (wrapped, growing up from h - 82 / h - 110)
+        // and P970's refusal line (h - 132) draw ABOVE the password block, so the
+        // rows take their room out of the window as well (the way VP1's detail
+        // block takes its own room, Game1.OptionsMenu.cs).
+        float blockTop = h - (selectedRequiresPassword ? IntroFindServerWindow.RequirementLineTop
+                                                       : IntroFindServerWindow.PasswordLineTop);
+        string? lackingTerms = _joinPasswordError.Length == 0 ? _termsStatus.Problem(selected?.Terms) : null;
+        IReadOnlyList<string> termsSentence = lackingTerms is null or { Length: 0 }
+            ? Array.Empty<string>() : Wrapped(lackingTerms, w - 100f);
+        float bottomRoom = 0f;
+        if (termsSentence.Count > 0)
+            bottomRoom = MathF.Max(bottomRoom, blockTop - (h - (selectedRequiresPassword ? 110 : 82) - termsSentence.Count * _hudSmall.LineSpacing));
+        if (_joinPasswordError.Length > 0)
+            bottomRoom = MathF.Max(bottomRoom, blockTop - (h - 132));
+        var window = _introFindWindow.Scroll(list, h, selectedRequiresPassword, MathF.Max(0f, bottomRoom));
 
         var rows = new List<ScreenRow>();
         var lines = new List<ScreenTextRun>();
@@ -887,59 +920,48 @@ public sealed partial class Game1
         }
         else
         {
-            float y = 120f;
-            float rowH = 26f;
-            for (int i = 0; i < list.Count; i++)
+            // VP3 — only the rows that fit above the password block are drawn.
+            // A list that fits is drawn by this same loop at the old geometry
+            // (first row y 120, step 26, every row), so it looks as it did.
+            float y = window.FirstY;
+            for (int i = window.First; i < window.First + window.Count; i++)
             {
                 var s = list[i];
-                bool sel = i == _introFoundIndex;
+                bool sel = i == window.Selected;
                 // P970 — fit the row to the viewport (a long name + the password
                 // marker used to run past the right edge, and a wrapped row would
                 // collide with the next one).
                 string text = Rendering.TeamPaneRenderer.Fit((sel ? "> " : "  ") + s.FormatRow(), _hudSmall, w - 100f);
-                var band = new RectangleF(40, y - 3, w - 80f, rowH - 6);
+                var band = new RectangleF(IntroFindServerWindow.Margin, y + IntroFindServerWindow.BandTop,
+                    w - 2f * IntroFindServerWindow.Margin, IntroFindServerWindow.BandHeight);
                 rows.Add(new(s.FormatRow(), text, new Vector2(50f, y), band, 1f, sel,
                     sel ? ScreenInkRole.Title : ScreenInkRole.Body, sel ? titleCol : textCol));
                 if (sel)
                     plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
-                y += rowH;
+                y += window.RowStep;
             }
+            if (window.Scrolls && (window.MoreAbove || window.MoreBelow))
+                lines.Add(new(IntroFindServerWindow.Sign(window.MoreAbove, window.MoreBelow),
+                    new Vector2(50f, window.SignY), 1f, ScreenInkRole.Dim, dimCol));
         }
 
         if (_introFindError.Length > 0)
             lines.Add(new(_introFindError, new Vector2(50f, 96f), 1f, ScreenInkRole.Warning,
                 new Color(1f, 0.45f, 0.35f)));
 
-        // P946 — the password field's focus is visible (highlight + caret) and
-        // the hint names it, so neither the list keys nor the typed text is a
-        // surprise. Up/Down stay on the server list while it is open.
-        // P970 — the selected game's advertised requirement is said plainly, the
-        // edit line carries the character count, and the opt-in checkbox is shown.
-        bool passwordFocused = IntroScreenModel.FindServerFocus(_editingLanPassword) == IntroScreenModel.TextField.ServerPassword;
-        bool selectedRequiresPassword = false;
+        if (selectedRequiresPassword)
+            lines.Add(new(Rendering.JoinPasswordPrompt.RequirementLine(true),
+                new Vector2(50, h - IntroFindServerWindow.RequirementLineTop), 1f, ScreenInkRole.Warning, new Color(1f, 0.62f, 0.35f)));
+        // MA-042 — said before joining, in the words the server would use.
+        if (termsSentence.Count > 0)
         {
-            DiscoveredServer? selected;
-            lock (_introFoundLock)
-            {
-                var filtered = IntroFindServerList.FilterAndSort(_introFound);
-                selected = filtered.Count == 0 ? null : filtered[Math.Min(_introFoundIndex, filtered.Count - 1)];
-            }
-            selectedRequiresPassword = selected?.PasswordRequired == true;
-            if (selectedRequiresPassword)
-                lines.Add(new(Rendering.JoinPasswordPrompt.RequirementLine(true),
-                    new Vector2(50, h - 104), 1f, ScreenInkRole.Warning, new Color(1f, 0.62f, 0.35f)));
-            // MA-042 — said before joining, in the words the server would use.
-            if (_joinPasswordError.Length == 0 && _termsStatus.Problem(selected?.Terms) is { } lacking)
-            {
-                var sentence = Wrapped(lacking, w - 100f);
-                float top = h - (selectedRequiresPassword ? 110 : 82) - sentence.Count * _hudSmall.LineSpacing;
-                for (int i = 0; i < sentence.Count; i++)
-                    lines.Add(new(sentence[i], new Vector2(50, top + i * _hudSmall.LineSpacing), 1f, ScreenInkRole.Warning, new Color(1f, 0.62f, 0.35f)));
-            }
-            string key = selected is null ? "" : SavedGamePasswords.HostKey(selected.Address, selected.Port);
-            lines.Add(new(Rendering.JoinPasswordPrompt.RememberLine(_rememberGamePassword, key.Length > 0 && SavedPasswords.Has(key)),
-                new Vector2(50, h - 52), 1f, ScreenInkRole.Dim, dimCol));
+            float top = h - (selectedRequiresPassword ? 110 : 82) - termsSentence.Count * _hudSmall.LineSpacing;
+            for (int i = 0; i < termsSentence.Count; i++)
+                lines.Add(new(termsSentence[i], new Vector2(50, top + i * _hudSmall.LineSpacing), 1f, ScreenInkRole.Warning, new Color(1f, 0.62f, 0.35f)));
         }
+        string rememberKey = selected is null ? "" : SavedGamePasswords.HostKey(selected.Address, selected.Port);
+        lines.Add(new(Rendering.JoinPasswordPrompt.RememberLine(_rememberGamePassword, rememberKey.Length > 0 && SavedPasswords.Has(rememberKey)),
+            new Vector2(50, h - 52), 1f, ScreenInkRole.Dim, dimCol));
         string passwordLabel = Rendering.JoinPasswordPrompt.EditLine(selectedRequiresPassword,
             passwordFocused ? "Password" : "TAB password", _lanJoinPassword.Length, passwordFocused);
         var pwSize = _hudSmall.MeasureString(passwordLabel);

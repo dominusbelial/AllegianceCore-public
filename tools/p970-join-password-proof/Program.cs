@@ -5,6 +5,7 @@
 //
 //   SDL_VIDEODRIVER=offscreen dotnet run --project tools/p970-join-password-proof -- \
 //       --style classic|modern --width 800 --height 480 --out docs/reports/P970_assets
+//   --servers 60 --row 30: also Find Server with that many open games and the cursor on that row (VP3)
 using System.Reflection;
 using Allegiance.ClientCore.MonoGame;
 using Allegiance.ClientCore.MonoGame.Discovery;
@@ -25,8 +26,10 @@ int height = int.Parse(Arg("--height") ?? "720", System.Globalization.CultureInf
 
 using var game = new Game1(new Game1.LaunchOptions { Intro = true, PlayerName = "P970Pilot", WindowWidth = width, WindowHeight = height });
 game.Content.RootDirectory = content;
-game.Components.Add(new PasswordProof(game, style, width, height, output));
+game.Components.Add(new PasswordProof(game, style, width, height, output, Number("--servers"), Number("--row")));
 game.Run();
+
+int Number(string name) => int.Parse(Arg(name) ?? "0", System.Globalization.CultureInfo.InvariantCulture);
 
 string? Arg(string name)
 {
@@ -37,7 +40,7 @@ string? Arg(string name)
 }
 
 /// <summary>Injects the two join screens the task changes and captures each one.</summary>
-sealed class PasswordProof(Game1 game, HudStyle style, int width, int height, string output) : GameComponent(game)
+sealed class PasswordProof(Game1 game, HudStyle style, int width, int height, string output, int servers, int row) : GameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly System.Diagnostics.Stopwatch _watch = System.Diagnostics.Stopwatch.StartNew();
@@ -83,7 +86,9 @@ sealed class PasswordProof(Game1 game, HudStyle style, int width, int height, st
             case 3: Shot($"p970_findserver_{StyleTag()}"); break;
             case 4: SetupJoinLink(); Set("_joinLinkConfirmation", RefusedConfirmation()); break;
             case 5: Shot($"p970_joinlink_refused_{StyleTag()}"); break;
-            case 6: game.Exit(); return;
+            case 6: if (servers == 0) { game.Exit(); return; } SetupLongList(); break;
+            case 7: Shot($"vp3_{servers}servers_row{row}_{StyleTag()}"); break;
+            case 8: game.Exit(); return;
         }
         _step++;
         _next = _watch.Elapsed.TotalSeconds + 1.2;
@@ -142,7 +147,7 @@ sealed class PasswordProof(Game1 game, HudStyle style, int width, int height, st
                 MissionCookie: 7, PasswordRequired: true),
             new("Zzz open skirmish", "127.0.0.2", 6074, DiscoverySource.Lan, 3, "Open map", 1, 16, "0.1.5", ""),
         });
-        Set("_introFoundIndex", 0);
+        Set("_introFindWindow", new IntroFindServerWindow());
         Set("_lanJoinPassword", new System.Text.StringBuilder());
         EnumField("_introView", "FindServer");
         Set("_findPasswordFocusTarget", null);
@@ -150,6 +155,19 @@ sealed class PasswordProof(Game1 game, HudStyle style, int width, int height, st
         foreach (char c in "wing")
             typeof(Game1).GetMethod("OnTextInput", Hidden)!.Invoke(game,
                 [game, new TextInputEventArgs(c, Microsoft.Xna.Framework.Input.Keys.W)]);
+    }
+
+    private void SetupLongList()
+    {
+        var list = new List<DiscoveredServer>();
+        for (int i = 0; i < servers; i++)
+            list.Add(new($"Game {i:000}", "127.0.0.1", 6073 + i, DiscoverySource.Lan, 3, "Open map", 1, 16, "0.1.5", "", PasswordRequired: i == row));
+        var window = new IntroFindServerWindow();
+        window.Select(IntroFindServerList.FilterAndSort(list), row);
+        Set("_introFound", list);
+        Set("_introFindWindow", window);
+        EnumField("_introView", "FindServer");
+        Set("_editingLanPassword", false);
     }
 
     private static void Assert(bool condition)

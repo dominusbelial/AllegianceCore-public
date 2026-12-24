@@ -73,7 +73,7 @@ sealed class JoinProof(Game1 game, Srv server, string output) : GameComponent(ga
                     found.Add(new(mission.Name, "127.0.0.1", server.BoundPort, DiscoverySource.Lobby, 0,
                         mission.Name, mission.PlayerCount, 20, "P883", "", MissionCookie: mission.Cookie));
                 // The list sorts by name; Chosen second game sorts first.
-                Set("_introFoundIndex", 0); Style(HudStyle.Classic); break;
+                Set("_introFindWindow", new IntroFindServerWindow()); Style(HudStyle.Classic); break;
             case 1: Shot("games"); break;
             case 2: Style(HudStyle.Modern); break;
             case 3: break; // style-independent; keep only one game-list image

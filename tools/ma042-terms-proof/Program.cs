@@ -203,7 +203,7 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
     {
         var found = Listings().Select(l => new DiscoveredServer(l.Name, l.Address, l.Port, DiscoverySource.Lan, 3, "Map", l.PlayerCount, 32, "1", "", MissionCookie: l.Id[0], Terms: l.Terms)).ToList();
         Set("_introFound", found);
-        Set("_introFoundIndex", 0);
+        Set("_introFindWindow", new IntroFindServerWindow());
         EnumField("_state", "Intro");
         EnumField("_introView", "FindServer");
     }

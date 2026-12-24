@@ -4186,6 +4186,20 @@ list in **reverse**.
   `LayoutRows` pixels. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/VP1OptionsMenuScrollTests.cs`; report:
   `OPTIONS_SCROLL_VP1.md`.
+- **Find Server list window (VP3)** — the intro's Find Server list
+  (`src/Allegiance.ClientCore.Game/Game1.IntroScreen.cs` `DrawIntroFindServer`) draws only
+  the rows that fit above the bottom block (password edit line h - 74, F8 checkbox
+  h - 52, hint h - 26, plus the requirement line at h - 104) through
+  `src/Allegiance.ClientCore.Game/IntroFindServerWindow.cs`: first row y 120, step 26,
+  one row slot spent on a "^ more above / v more below" sign when it scrolls, the same
+  clamp as the challenge list / VP1 options pages (`effect/listpane.cpp:412-450` native's
+  <c>VerifyScrollPos</c>). The cursor is the chosen server's
+  `DiscoveredServer.HostPort` — the key `IntroFindServerList.FilterAndSort` de-duplicates
+  by — so a refreshed, re-sorted or shrunken list keeps the same game highlighted (native
+  matched items by session GUID, `WinTrek/introscreen.cpp:935-967`). A list that fits keeps
+  the pre-VP3 pixels. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/VP3FindServerListTests.cs`; report:
+  `SERVER_LIST_VP3.md`.
 - **Options-line cut (VP2)** — an options-menu row whose line runs out of the window is
   cut by `OptionsMenuModel.ClipLine` (`src/Allegiance.ClientCore.Game/OptionsMenuModel.cs`):
   the name and state stay whole, the row's `Detail` (the explanation after the " - ") is
