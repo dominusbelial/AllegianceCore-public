@@ -89,20 +89,16 @@ public class BallotVotingLiveTests
         return n;
     }
 
-    private static readonly FieldInfo PeerShipsField = typeof(Srv)
-        .GetField("_peerShips", BindingFlags.Instance | BindingFlags.NonPublic)!;
-    private static int _receiptMarker;
-
+    /// <summary>Wait until every reader has decoded everything the server has sent up to this point.
+    /// TF10 — the marker must leave on the same lanes as the broadcast it follows. A plain
+    /// <c>Host.Send</c> writes a packet of its own and can overtake a coalesced broadcast snapshot a peer's
+    /// sender is still building, so the caller then reads a ballot list the broadcast has not filled yet
+    /// (the ledger's "empty collection" at the accept-draw assertion). <see cref="ClientReceipt"/> sends the
+    /// marker on the stream lane AFTER <c>FlushBroadcastSnapshots</c>, so it is behind everything already
+    /// sent, and waits until each bot has decoded it.</summary>
     private static void ReceiveThroughCurrentTick(Srv server, params FltBot[] bots)
-    {
-        uint marker = 0x18700000u + unchecked((uint)Interlocked.Increment(ref _receiptMarker));
-        server.FlushBroadcastSnapshots();
-        var peers = (IDictionary)PeerShipsField.GetValue(server)!;
-        byte[] packet = FedPacket.Pack(new Ping { TimeClient = marker }.Encode());
-        foreach (ConnectionId peer in peers.Keys) server.Host.Send(peer, packet);
-        Assert.True(SpinWait.SpinUntil(() => bots.All(b => b.Pings.Any(p => p.TimeClient == marker)),
-            TimeSpan.FromSeconds(30)), "every ballot recipient must decode the ordered phase marker");
-    }
+        => ClientReceipt.Drain(server,
+            bots.Select(b => (Func<uint, bool>)(marker => b.Pings.Any(p => p.TimeServer == marker))).ToArray());
 
     /// <summary>Retain the setup ticks, then await every reader before resetting
     /// histories. A fixed number of ticks does not drain the TCP streams.</summary>

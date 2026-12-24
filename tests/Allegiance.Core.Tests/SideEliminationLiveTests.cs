@@ -665,6 +665,7 @@ public sealed class SideEliminationLiveTests
         h.Server.Boot(Config(debug: true));
         var mission = h.Server.Missions[0];
         foreach (var __m in h.Server.Missions) __m.Stage = MissionStage.Started;
+        EmptySpace.ClearRocks(h.Server);   // same as Seat
         h.Mission = mission;
         h.Sector = mission.Sectors[0];
         h.SideA = mission.Sides[0].Id;
