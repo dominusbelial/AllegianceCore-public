@@ -131,21 +131,30 @@ public sealed class ThreePeerSeed : IDisposable
                 new ConnectionSession(),
                 new ConnectionSession(),
             };
+            // Log on ONE peer at a time, waiting for its ship before the next logon.
+            // Three sockets posting FM_CS_LOGON together are drained in whatever order
+            // the server reaches them (nothing orders arrivals across connections), and
+            // the spawn counter above keys the sides off that drain order — so "which
+            // peer is cross-side" was decided by luck, not by connection order. One at a
+            // time makes the seat order the connection order, which is what this helper
+            // promises. (The side-select drain preserves logon order: Server.Lobby.cs
+            // AdvanceSideSelection orders pending peers by JoinSeq.)
+            static short Assigned(ConnectionSession s) => s.World.MyShipId!.Value;
             for (int i = 0; i < 3; i++)
             {
                 peers[i].Connect(server.BoundPort, names[i]);
                 peers[i].SendLogonRequest(Request(names[i]));
+                bool seated = false;
+                for (int n = 0; n < 4000 && !seated; n++)
+                {
+                    server.TickSim();
+                    Thread.Sleep(1);
+                    seated = peers[i].World.MyShipId is not null;
+                }
+                if (!seated) break;   // reported by the check below
             }
 
-            static short Assigned(ConnectionSession s) => s.World.MyShipId!.Value;
-
-            bool allAssigned = false;
-            for (int n = 0; n < 4000 && !allAssigned; n++)
-            {
-                server.TickSim();
-                Thread.Sleep(1);
-                allAssigned = peers.All(p => p.World.MyShipId is not null);
-            }
+            bool allAssigned = peers.All(p => p.World.MyShipId is not null);
             if (!allAssigned)
                 throw new InvalidOperationException($"server never assigned all three peers a ship ({string.Join(", ", names.Select((n, i) => $"{n}={peers[i].World.MyShipId?.ToString() ?? "null"}"))})");
 
@@ -249,7 +258,15 @@ public class ThreePeerSeededSessionTests
         //    whenever it does it must carry its OWN real cross-side side — never
         //    a same-side mislabel — so the render path resolves the correct
         //    alien civ, not the observer's own.
-        seed.PumpUntil(() => p0.World.Ships.Count > 0 && p1.World.Ships.Count > 0, 3200);
+        // A peer is exported to the others before its side is final: the mission roster
+        // carries PLAYERINFO with `SideId ?? SideTeamLobby` (Server.Lobby.cs:6217), so a
+        // ship that has not been seated yet appears labelled -2, and only the seat's
+        // JOIN_SIDE(125)/PLAYERINFO carries the side it landed on (Server.Lobby.cs:4405;
+        // ClientWorld.cs:6041-6052). So wait, with a limit, for the label each check below
+        // reads to be the final one; a missing entry stays legitimate (no visibility).
+        seed.PumpUntil(() =>
+            (!p0.World.Ships.TryGetValue(s2, out var a) || a.SideId == seed.Sides[2]) &&
+            (!p1.World.Ships.TryGetValue(s2, out var b) || b.SideId == seed.Sides[2]), 4000);
         if (p0.World.Ships.TryGetValue(s2, out var p0cross) && p0cross.SideId != 0)
         {
             Assert.Equal(seed.Sides[2], p0cross.SideId);
@@ -264,6 +281,12 @@ public class ThreePeerSeededSessionTests
         // 4. Symmetric scope integrity from every peer's perspective: a same-side
         //    teammate is seen (positive); a cross-side peer, when visible, carries
         //    the correct alien side, never a same-side label.
+        // Same wait for the cross-side peer's view, for the same reason (the pair it
+        // sees may still be parked in the side-select lobby when it first appears).
+        seed.PumpUntil(() =>
+            (!p2.World.Ships.TryGetValue(s0, out var a) || a.SideId == seed.Sides[0]) &&
+            (!p2.World.Ships.TryGetValue(s1, out var b) || b.SideId == seed.Sides[0]) &&
+            (!p0.World.Ships.TryGetValue(s2, out var c) || c.SideId == seed.Sides[2]), 4000);
         Assert.True(p1.World.Ships.ContainsKey(s0));
         if (p2.World.Ships.TryGetValue(s0, out var p2a) && p2a.SideId != 0)
             Assert.Equal(seed.Sides[0], p2a.SideId);

@@ -583,6 +583,11 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**TF3 (2026-12-24), four ledgered tests, 20 runs each alone before and after** (`TEST_ORDER_TF3.md`). **Fixed:** `ChaffTests.Live_firing_mounted_probe_launcher…`
+and its mine twin read the launch message as soon as the object's export had arrived, one frame too early; `ThreePeerSeededSessionTests.SeedThreePeers…` (6 of 20
+failed) logged three peers on at once and read a side label before it was final; `LivePositionRequestTests.Empty_side_request_auto_accepts` (3 of 20 failed) was
+right: the bot asked for a side twice, from two threads (`Bot.MaybeAutoSelectSide`). `BallotVotingLiveTests.Draw_end_to_end…` could not be made to fail.
+
 **2026-12-24, GitHub run on `31b8ccfc8`:** 13,704 tests, one failure, `JetStoresCautionTests.Draw_with_stores_caution_and_an_open_F4_pane…` (4,312 B
 against zero), listed before. **Fixed** with P1060's guard: a collection during the measurement can raise the thread's counter without any new object.
 

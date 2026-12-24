@@ -648,6 +648,9 @@ public sealed class ChaffTests
         Assert.Equal(2, shooter.Parts.First(p => p.EquipmentType == EquipmentType.Dispenser && p.MountId == 0).Amount);
 
         // FE(87) echo arrives same-side, carrying EquipmentType.Dispenser.
+        // It is sent after the mine's EXPORT, so wait for it (see the probe test below).
+        PumpUntil(seat.Server, () => observer.FireExpendables.Any(
+            fe => fe.LauncherId == shooter.Id && fe.EquipmentType == EquipmentType.Dispenser), 8000);
         Assert.Contains(observer.FireExpendables,
             fe => fe.LauncherId == shooter.Id && fe.EquipmentType == EquipmentType.Dispenser);
 
@@ -689,6 +692,15 @@ public sealed class ChaffTests
         Assert.Equal(2, shooter.Parts.First(p => p.EquipmentType == EquipmentType.Dispenser && p.MountId == 0).Amount);
 
         // FE(87) echo arrives same-side, carrying EquipmentType.Dispenser.
+        // The probe's EXPORT(26)/OT_probe leaves from ProbeCreatedEvent *inside*
+        // FireDispenser (Ship.Equipment.cs:184, wired to BroadcastExportProbe at
+        // Server.Lifecycle.cs:1022, sent at Server.Combat.cs:905); the FE(87) packet is
+        // packed and sent only after FireDispenser returns (Server.ShipCommands.cs:819,
+        // 833-856). Both ride the ordered lane, so the FE sits in a LATER frame than the
+        // EXPORT the wait above ends on — that EXPORT being read says nothing about the
+        // FE. Wait for the FE itself, with a limit; the check below stays as it was.
+        PumpUntil(seat.Server, () => observer.FireExpendables.Any(
+            fe => fe.LauncherId == shooter.Id && fe.EquipmentType == EquipmentType.Dispenser), 8000);
         Assert.Contains(observer.FireExpendables,
             fe => fe.LauncherId == shooter.Id && fe.EquipmentType == EquipmentType.Dispenser);
 

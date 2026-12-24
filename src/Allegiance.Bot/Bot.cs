@@ -1392,10 +1392,12 @@ public sealed class Bot : ITransportSite, IDisposable
     /// side-select screen.</summary>
     private void MaybeAutoSelectSide()
     {
-        if (!_autoSelectSideAfterLogon || _autoSideSelectSent) return;
-        var ack = Ack;
-        if (ack is not { FValidated: true }) return;
-        _autoSideSelectSent = true;
+        // TF3 — the receive thread asks too, under this gate: check and mark together, so only one of them sends.
+        lock (_gate)
+        {
+            if (!_autoSelectSideAfterLogon || _autoSideSelectSent || _ack is not { FValidated: true }) return;
+            _autoSideSelectSent = true;
+        }
         SendPositionReq(-1);   // NA = auto-pick arrival order
     }
 
