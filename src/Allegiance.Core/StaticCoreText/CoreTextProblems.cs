@@ -14,11 +14,16 @@ public sealed record CoreTextProblem(string File, int Line, int Column, string I
 /// first problem with an exception exactly as before. With a collector the reader notes the problem, uses native
 /// <c>atoi</c>/<c>atof</c> for the cell and goes on.
 /// </summary>
-public sealed class CoreTextProblems
+public sealed class CoreTextProblems(bool strict = false)
 {
     private readonly List<CoreTextProblem> _items = [];
     // A codec may read one cell many times (every ship scans every sound row).
     private readonly HashSet<(string, int, int)> _seen = [];
+
+    /// <summary>TC1: <c>Text2Core</c>'s check before it writes. A cell the reader reads whole must be nothing but a
+    /// number, because native <c>atoi</c>/<c>atof</c> stop at the first character they cannot use (<c>4,2</c> becomes
+    /// <c>4</c>). The game's own read and <c>corecheck</c> leave this off: they show what the game really reads.</summary>
+    public bool Strict { get; } = strict;
 
     public IReadOnlyList<CoreTextProblem> Items => _items;
 

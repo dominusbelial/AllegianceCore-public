@@ -32,6 +32,12 @@ masks from raw hex/decimal to the named form (and back).
 
 To find mistakes in an edited folder, or to see what changed, use `tools/corecheck` (`docs/CORE_CHECKER.md`).
 
+`Text2Core` itself reads every cell before it writes. A table saved with commas instead of tabs (or with quotes around its
+cells), a decimal comma (`4,2`), or a line with the wrong number of columns stops it: it names the file, the line, the
+column and a good value for up to ten faults, says how many more there are, and writes no file. A line may be one column
+short, as native's reader allows (a last column left empty ends its line with a tab, which `std::getline` drops). The
+game's own text-core read keeps its tolerant native rules.
+
 ## Expansion cores (P1157)
 
 `Expand` adds the rows of a folder such as `expansions/crystal/` to a stock core and writes a new core.

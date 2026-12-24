@@ -55,7 +55,17 @@ public static class Program
                 if (args.Length < 2) return Usage();
                 var dir = Path.GetFullPath(args[1]);
                 var outPath = args.Length > 2 ? Path.GetFullPath(args[2]) : dir.TrimEnd('\\', '/') + ".igc";
-                File.WriteAllBytes(outPath, StaticCoreRoundtrip.BuildIgc(dir));
+                // TC1: look at every cell before anything is written, so a damaged table gives a message and not a
+                // core the game reads as nonsense (commas instead of tabs, quotes, a decimal comma).
+                var faults = CoreTextCheck.Run(dir);
+                if (faults.Count > 0)
+                {
+                    foreach (string line in CoreTextCheck.Lines(faults)) Console.Error.WriteLine("error: " + line);
+                    Console.Error.WriteLine($"core not written: {faults.Count} fault{(faults.Count == 1 ? "" : "s")} in the tables of {dir}.");
+                    return 1;
+                }
+                var bytes = StaticCoreRoundtrip.BuildIgc(dir);
+                File.WriteAllBytes(outPath, bytes);
                 Console.WriteLine($"wrote {outPath}");
                 return 0;
             }

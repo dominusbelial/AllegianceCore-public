@@ -127,9 +127,19 @@ public sealed class CoreTable
 
     private static double ParseAtod(string s)
     {
+        int end = FloatPrefixLength(s);
+        if (end == 0) return 0;
+        return double.TryParse(s[..end], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
+    }
+
+    /// <summary>Length of the leading number in <paramref name="s"/> as native <c>atof</c>
+    /// reads it (0 when it does not start with a number): what <c>atoi</c>/<c>atof</c> takes
+    /// before it stops, so the rest of the cell is what the game silently does not use
+    /// (TC1: <c>4,2</c> is read as <c>4</c>).</summary>
+    public static int FloatPrefixLength(string s)
+    {
         int i = 0;
         while (i < s.Length && char.IsWhiteSpace(s[i])) i++;
-        int start = i;
         if (i < s.Length && (s[i] == '+' || s[i] == '-')) i++;
         int digits = 0;
         while (i < s.Length && char.IsAsciiDigit(s[i])) { i++; digits++; }
@@ -148,7 +158,7 @@ public sealed class CoreTable
             while (j < s.Length && char.IsAsciiDigit(s[j])) { j++; expDigits++; }
             if (expDigits > 0) end = j;
         }
-        return double.TryParse(s[start..end], NumberStyles.Float, CultureInfo.InvariantCulture, out var v) ? v : 0;
+        return end;
     }
 
     /// <summary>Length of the leading number in <paramref name="s"/> after optional

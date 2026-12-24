@@ -165,7 +165,7 @@ public sealed class TextCoreFiles
                         if (problems is null)
                             throw new InvalidDataException($"{path}:{i + 1}: expected {columns} tab-separated columns, got {r.Length}.");
                         problems.Add(new(name, i + 1, -1, r.Length > 0 ? r[0] : "",
-                            r.Length == 0 ? "the line is empty" : $"the line has {r.Length} columns", r.Length == 0
+                            r.Length == 0 ? "the line is empty" : $"the line has {r.Length} column{(r.Length == 1 ? "" : "s")}", r.Length == 0
                                 ? "delete the line" : $"{columns} columns with one tab between them"));
                         if (r.Length > 0) rows.Add(r);
                         continue;
@@ -244,6 +244,13 @@ public readonly struct TextRow
             S(column).Length == 0 ? "the cell is empty" : $"'{S(column)}' is not a number the game can read", good));
     }
 
+    /// <summary>TC1: native <c>atoi</c>/<c>atof</c> stop at the first character that cannot be part of the number, so
+    /// the rest of the cell is thrown away without a word. <paramref name="shown"/> is what was read
+    /// (a cell, or one token of a cell).</summary>
+    private void Leftover(int column, string shown, string read, string good)
+        => _problems!.Add(new(_file, _line, column, S(0),
+            $"'{shown}' is read as {read}, because the game stops at the first character it cannot use in a number", good));
+
     public int Count => _cells.Length;
 
     public string S(int i) => i < _cells.Length ? _cells[i] : "";
@@ -256,6 +263,8 @@ public readonly struct TextRow
             int n = CoreTable.NumericPrefixLength(S(i));
             if (n == 0 || !int.TryParse(S(i)[..n].Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
                 Invalid(i, "integer", "a whole number, for example 100");
+            else if (_problems is { Strict: true } && S(i)[n..].Trim().Length > 0)
+                Leftover(i, S(i), S(i)[..n].Trim(), "a whole number on its own, for example 100");
         }
         return CoreTable.ParseInt(S(i));
     }
@@ -264,13 +273,41 @@ public readonly struct TextRow
     public float F(int i) => FloatToken(i, S(i));
     internal float FloatToken(int i, string token)
     {
-        if (_location is not null && (!float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) || !float.IsFinite(value)))
-            Invalid(i, "finite number", "a number with a point, for example 1.5");
+        if (_location is not null)
+        {
+            int n = CoreTable.FloatPrefixLength(token);
+            float value = 0;
+            bool whole = n > 0 && float.TryParse(token, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
+                && float.IsFinite(value);
+            if (!whole)
+            {
+                if (n > 0 && _problems is { Strict: true })
+                    Leftover(i, token, CoreTable.FormatFloat(CoreTable.ParseFloat(token[..n])),
+                        token.Contains(',') ? "a point, not a comma: 4.2, not 4,2" : "a number with a point, for example 1.5");
+                else
+                    Invalid(i, "finite number", "a number with a point, for example 1.5");
+            }
+            else if (_problems is { Strict: true } && token[n..].Trim().Length > 0)
+                Leftover(i, token, CoreTable.FormatFloat(value), "a number with a point and nothing else, for example 1.5");
+        }
         return CoreTable.ParseFloat(token);
     }
 
-    /// <summary><c>atoi</c> of the first token, native <c>GetToken().GetInteger()</c>.</summary>
-    public int TokenInt(int i) => I(i);
+    /// <summary><c>atoi</c> of the first token, native <c>GetToken().GetInteger()</c>. The cell is a number and a
+    /// comment (<c>"6 (Gattling)"</c>), so only the token has to be whole (TC1).</summary>
+    public int TokenInt(int i)
+    {
+        if (_location is not null && _problems is { Strict: true })
+        {
+            string token = Token(i);
+            if (!int.TryParse(token, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+                _problems.Add(new(_file, _line, i, S(0),
+                    S(i).Length == 0 ? "the cell is empty" : $"'{S(i)}' does not start with a whole number",
+                    "a whole number, for example 6"));
+            return CoreTable.ParseInt(token);
+        }
+        return I(i);
+    }
 
     /// <summary>Native <c>ZString(bool)</c> output read back (<c>true</c>/<c>false</c>).</summary>
     public bool B(int i)

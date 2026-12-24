@@ -156,28 +156,34 @@ Start the game without the changed `ALLEGIANCE_ARTWORK_PATH`. Nothing else has t
 
 There is no `Shot` line, so the gun still does 3.2 damage. Follow `PROJECTILE TYPE ID` from the gun to the shot.
 
-**2. Saving the table from a spreadsheet.** A spreadsheet usually saves comma-separated text, or adds quotes. The tool
-does not stop: it reads each line as one wide column and writes a broken core. `compare` against the original then shows
-**893 changes**, and `check` warns 201 times instead of 104:
+**2. Saving the table from a spreadsheet.** A spreadsheet usually saves comma-separated text, or adds quotes. `Text2Core`
+now stops before it writes anything, and says what is wrong:
 
-    Shot (893)
-      Shot "Tower AC Drone" (number 32): POWER: 10 -> 0
-      Shot "Tower AC Drone" (number 32): SPEED: 500 -> 0
-      ...
-    comma.igc: no errors, 201 warnings.
+    dotnet run --project tools/core2txt -- Text2Core "$WORK/MyCore" "$WORK/MyCore.igc"
 
-Keep the tabs: edit in a plain text editor, or use a spreadsheet's "save as tab-separated" and check the result with
-`compare` before you play it.
+    error: TypesOfProjectiles.csv:2: the line has 1 column. Good: 17 columns with one tab between them
+    error: TypesOfProjectiles.csv:3: the line has 1 column. Good: 17 columns with one tab between them
+    ...
+    error: and 89 more.
+    core not written: 99 faults in the tables of .../MyCore.
 
-**3. A decimal comma.** If you type `4,2` instead of `4.2`, the tool takes the number up to the comma and the core
-gets 4:
+It shows the first ten faults, then how many more there are, and writes no file. Each line names the file, the line, and
+(for a fault in one cell) the column: a table saved with quotes around its cells reads
 
-    Shot (1)
-      Shot "PW Gat Gun 1" (number 39): POWER: 3.2 -> 4
+    error: TypesOfProjectiles.csv:2: column 'ID': '"32"' is not a number the game can read. Good: a whole number, for example 100
 
-    1 change from PCore001.igc to dec.igc.
+Keep the tabs and leave the quotes off: edit in a plain text editor, or use a spreadsheet's "save as tab-separated", then
+run the command again. A line may be one column short (a last column left empty ends its line with a tab, which the game
+drops), but a line with any other number of columns stops the build.
 
-Read the number back in `compare` every time; it shows what the game will really use.
+**3. A decimal comma.** If you type `4,2` instead of `4.2`, the tool no longer takes the number up to the comma. It stops,
+and it says what the game would have used:
+
+    error: TypesOfProjectiles.csv:8: column 'POWER': '4,2' is read as 4, because the game stops at the first character it cannot use in a number. Good: a point, not a comma: 4.2, not 4,2
+    core not written: 1 fault in the tables of .../MyCore.
+
+Write `4.2` and run it again. This check is `Text2Core`'s own: the game and the server read a table the way they always
+did, so a core made before this check still loads.
 
 ## Good to know
 
