@@ -545,7 +545,8 @@ public sealed class P1017BuyFlowLiveTests
         shop.CycleHullTo(LxyScout);
         long cost = shop.Cost;
         long need = cost - 100;
-        rig.Frame(buyer, shop, flow);
+        // The buyer still counts on the mate's starting money until the mate's empty purse has reached it.
+        Assert.True(rig.Pump(() => { rig.Frame(buyer, shop, flow); return !shop.BuyEnabled; }) < 8000, "the teammate's empty purse never reached the buyer");
 
         // Short, and nobody on the team can cover it: Buy is disabled (load.cpp:2152-2166, :2181).
         var screen = rig.Screen(shop);

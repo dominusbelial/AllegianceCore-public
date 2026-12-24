@@ -613,6 +613,10 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-first sweep (2026-12-24, `dca72b29d`, TF7, BR2, CB2):** 20,396 tests in 775 s, one failure, listed before and 3 of 3 alone:
+`P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` (`Worse` instead of `Muted`). **Fixed after the sweep:** the test looked at the button before
+the news of the teammate's empty purse had reached the buyer; it now waits for that. 16 executions passed the time limit. All 299 tool project builds pass.
+
 **Fortieth sweep (2026-12-24, `4e7c7da0f`, the batch with SU1):** 20,320 tests, 0 failures, 14 over the 10 s limit on a busy machine; all 299 tool projects built.
 
 **Thirty-ninth sweep (2026-12-24, `02c8d3fe6`, TF5 memory tests, TF6 calls by name, MT2):** 20,303 tests in 766 s, one failure, listed before and 3 of 3 alone:
