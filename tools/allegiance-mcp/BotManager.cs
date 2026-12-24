@@ -3109,6 +3109,15 @@ bool isThreat =
             return;
         }
 
+        if (InfectionVictim(bot, cs, myCluster) is { } victim)
+        {
+            bot.TargetId = victim;
+            int chasers = _tickEngagers.GetValueOrDefault(victim) + 1;
+            _tickEngagers[victim] = chasers;
+            EngageShipAt(bot, cs, victim, now, chasers, chasers);
+            return;
+        }
+
         // P622 measurement switch (DEFAULT OFF): when ALLEGIANCE_P622_LEGACY_NEAREST
         // is set, revert to the pre-P622 per-bot nearest-enemy pick so the P622
         // live harness can measure the swarm before/after with the same binary.
@@ -3229,6 +3238,7 @@ bool isThreat =
             && bot.TargetSector is { } destination && destination != myCluster)
             candidates = candidates.Where(c => bot.RecentAttackers.TryGetValue(c.Id, out var at)
                 && now - at < ThreatWindowSeconds).ToList();
+        candidates = LeaveCrowdedVictims(bot, candidates, now);
         var ctx = new BotSelectionContext(bot.ShipId, myCluster, 0, _tickEngagers);
         if (bot.DefendingInPlace && bot.DefenseTargets.Count > 0)
         {
@@ -3355,7 +3365,8 @@ bool isThreat =
         // The ballistics of the bot's LEAD weapon (first mounted gun) from the
         // REAL part/projectile data — never a literal.
         float projSpeed = 0f, weaponRange = 0f, lifespan = 0f; bool abs = false;
-        if (bot.WeaponPartId is { } wp) TryWeaponBallistics(wp, out projSpeed, out weaponRange, out lifespan, out abs);
+        var lances = stationTarget ? null : LancesAt(bot, cs, targetId, now);   // P1171b — hive bots only
+        if ((lances is { Only: true } lance ? lance.Part : bot.WeaponPartId) is { } wp) TryWeaponBallistics(wp, out projSpeed, out weaponRange, out lifespan, out abs);
         if (projSpeed <= 0f || lifespan <= 0f) { LoiterCombat(bot, now); return; }
 
         // P622 §4 — approach spacing: when several teammates engage the SAME
@@ -3385,6 +3396,7 @@ bool isThreat =
         float rawLen = rawAim.Length();
         if (rawLen > 1e-4f) rawAim /= rawLen; else rawAim = orient.GetForward();
         Vector3 aimDir = haveLead ? aim : rawAim;    // fall back to raw bearing when no intercept exists
+        if (lances is { AimError: > 0 } stray) aimDir = InfectionHunt.Wander(aimDir, rawLen, stray.AimError, now, bot.ShipId);
 
         // ── P558 — native wingman ATTACK branch (shipIGC.cpp:2356-2604) ─────
         // Dodge owns the tick: a dodging bot flies its dodge goal and fires
@@ -3484,13 +3496,14 @@ bool isThreat =
             var core = Catalog.RepresentativeCore();
             var weaponParts = (bot.Parts ?? []).Where(p => p.Amount > 0)
                 .Select(p => p.PartId).Where(id => TechLoadoutSelector.Part(core, id).Type is DataPartTypeIGC.Weapon).ToList();
+            if (lances is { Only: true }) weaponParts.RemoveAll(id => !bot.Zombie!.Options.InfectingParts.Contains(id));
             WeaponCoverage.Global.RecordGunTrigger(bot.ShipId, weaponParts);
         }
         else if (!fire) bot.FireTriggerHeld = false;
 
         if (boostOverride is { } boost)
             state = boost ? state | ShipControlState.AfterburnerButton : state & ~ShipControlState.AfterburnerButton;
-        int stateM = CloakApproach(bot, cs, state | (fire ? ShipControlState.AllWeapons : 0));
+        int stateM = CloakApproach(bot, cs, state | (fire ? lances?.Trigger ?? ShipControlState.AllWeapons : 0));
         bot.AttackAfterburnerHeld = (stateM & ShipControlState.AfterburnerButton) != 0;
 
         cs.CommandControls(new ControlData(yaw, pitch, 0f, throttle), stateM);
@@ -3498,7 +3511,9 @@ bool isThreat =
         // Missiles: native fires only while reasonably aimed at the target
         // (inside the `if (angleToLead < π/2)` block, shipIGC.cpp:2492/2573),
         // with the lock + evasion gate (shipIGC.cpp:2584-2596, P557).
-        MaybeFireMissile(bot, cs, now, aimOk: (stateM & ShipControlState.CloakActive) == 0 && reacted && angleToLead < MathF.PI * 0.5f);
+        // P1171b — a missile launched at a shield arrives after the first Lance hit and takes the hull the meter needs.
+        if (lances is not { HoldMissiles: true })
+            MaybeFireMissile(bot, cs, now, aimOk: (stateM & ShipControlState.CloakActive) == 0 && reacted && angleToLead < MathF.PI * 0.5f);
     }
 
     /// <summary>P558 — the native steer-toward law reduced to (yaw, pitch)
@@ -3644,6 +3659,7 @@ bool isThreat =
             if (drainedHits.Count > 0) WeaponCoverage.Global.RecordHullHits(drainedHits);   // P796 coverage reads the same drain
             foreach (var h in drainedHits)
             {
+                NoteLanceHit(bot, cs.World, h, now);
                 short? tgtSide = null;
                 if (h.TargetId != -1 && cs.World.Ships.TryGetValue(h.TargetId, out var tgt))
                     tgtSide = tgt.SideId;
@@ -5091,9 +5107,13 @@ bool isThreat =
         // and immediately erased by RefreshLife in this same pass.
         HandleOrders(bot, now);
 
+        RefreshZombieGame(bot, cs);   // P1171b — null, and nothing below changes, outside a zombie game
+
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
+        UpdateInfectionHunt(bot, cs, now);
+        if (HoldInfectionDock(bot, cs, now)) return;
 
         // P814 — a docked/boarding bot under the turret-gunner flow owns this
         // tick (driving a turret, holding a carrier launch for gunners, or
@@ -5107,6 +5127,7 @@ bool isThreat =
         // P539 — a lifepod stops fighting and flies home to dock.
         if (UpdatePodState(bot, cs, now))
         {
+            NoteInfectionDeath(bot);
             DrivePodHome(bot, cs, now);
             return;
         }
@@ -5116,6 +5137,8 @@ bool isThreat =
         _ = BotEconomyFree(bot, now);
 
         MaybeUseDispensers(bot, cs, now);
+
+        if (TryDriveInfectionRetreat(bot, cs, now)) return;
 
         // P1133 — an economy-free deathmatch runs no finale, siege, aleph-field or
         // research-refit duty: those target stations/alephs the match does not pay
@@ -5180,6 +5203,13 @@ bool isThreat =
             && HasVisibleAssetAttacker(bot, cs, defenseSector, now))
         {
             EngageCombat(bot, now, null);
+            bot.LastCluster = defenseSector;
+            return;
+        }
+        // P1171b — a hive bot on its way somewhere finishes the infection it met.
+        if (InfectionVictim(bot, cs, defenseSector) is not null)
+        {
+            EngageCombat(bot, now, prep);
             bot.LastCluster = defenseSector;
             return;
         }

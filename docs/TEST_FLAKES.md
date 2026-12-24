@@ -20,6 +20,20 @@ one of them AL1's own (`AL1AlephLookTests.Every_look_keeps_the_rules_when_drawn`
 | `P899PublisherTests.Encode_send_and_after_publish_failures_do_not_skip_packet_cleanup` indexed | "publication must keep draining", 12 s | pass 3/3; **new** |
 | `MA043HitLocationTests.Tick_hashes_and_published_packets_are_identical_with_the_log_on` | tick hash differs, packet hash equal | pass 3/3; **new**; may be a real race, cause not looked for |
 
+## P1171b — infection bots (2026-12-24)
+
+One Fast sweep, 20,273 cases, 1,203.8 s, on a machine shared with other sessions: 6 failed, 9 not executed, 29 over the 10 s limit (not rerun). Nothing under `src/` changed.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch, same hashes |
+| `Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state` | 6616 B over 10,000 frames | pass 3/3; ledgered |
+| `P477E2eMiningRateDevLiveTests.Completing_dev_145_raises_real_mining_accrual` | 0.0 after, 60.6 before | pass 3/3; ledgered |
+| `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | no matching element | pass 3/3; ledgered. In 9 runs together with the two rows around it, it failed twice |
+| `P970JoinPasswordTests.A_refusal_is_logged_once_with_the_pilot_and_no_password_text` | `chunkLength` | pass 3/3; ledgered |
+
+One of those 9 joint runs ended in "Test Run Aborted"; its output was not kept.
+
 ## P1189 — the Cure Lance (2026-12-23)
 
 One Fast sweep, 19,875 cases, 987.6 s, on a machine shared with other sessions: 6 failed, 9 not executed, 27 over the 10 s limit (all 27 pass 3/3 alone).

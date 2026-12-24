@@ -49,6 +49,8 @@
     <!-- P1133 — the deathmatch match runner drives the real server + bots. -->
     <InternalsVisibleTo Include="p1133-deathmatch" />
     <InternalsVisibleTo Include="ma043-hit-location-proof" />
+    <!-- P1171b — plays a zombie match with scripted humans. -->
+    <InternalsVisibleTo Include="p1171b-infection-match" />
     <!-- BB2 — counts where each blast's ring axes came from in a bot match. -->
     <InternalsVisibleTo Include="bb2-shock-ring-proof" />
   </ItemGroup>

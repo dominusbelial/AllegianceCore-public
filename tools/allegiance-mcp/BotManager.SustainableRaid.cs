@@ -48,7 +48,7 @@ internal sealed partial class BotManager
             return SustainableRaid.MemberState.Withdrawn;
         // The recovery driver sets this on its explicit damaged-hull return.
         // A low health sample or a homeward position alone cannot supply that cause.
-        return bot.KillRecovering ? SustainableRaid.MemberState.Lost : SustainableRaid.MemberState.Flying;
+        return bot.KillRecovering || bot.Zombie is { Retreating: true } ? SustainableRaid.MemberState.Lost : SustainableRaid.MemberState.Flying;
     }
 
     private static bool FreshRaidPicture(ClientWorld world)

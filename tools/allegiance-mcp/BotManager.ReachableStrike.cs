@@ -115,7 +115,7 @@ internal sealed partial class BotManager
     // promised. 65% of the hull's ordinary cruise speed budgets turning/dodge;
     // each transition gets another five seconds. This is a bot planning estimate.
     private static double FinaleTravelSeconds(StaticCore core, ClientWorld world, ShipEntity own,
-        short sector, Vector3 destination)
+        short sector, Vector3 destination, float stopShort = FinaleStrikeStandoff + ResearchTactics.RallyGatherRadius)
     {
         if (own.Latest is not { } pose || world.Graph?.FindShortestPath(own.SectorId, sector) is not { Count: > 0 } path
             || !core.HullTypes.TryGetValue(own.HullId, out var hull) || hull.Speed <= 0)
@@ -132,7 +132,7 @@ internal sealed partial class BotManager
             distance += (Vec3(exit.Position) - point).Length();
             point = Vec3(world.Warps[exit.DestinationId].Position);
         }
-        distance += Math.Max(0, (destination - point).Length() - FinaleStrikeStandoff - ResearchTactics.RallyGatherRadius);
+        distance += Math.Max(0, (destination - point).Length() - stopShort);
         return distance / (hull.Speed * .65) + (path.Count - 1) * 5;
     }
 

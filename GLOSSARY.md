@@ -3028,6 +3028,14 @@ list in **reverse**.
   `tools/allegiance-mcp/BotManager.Backfill.cs`), commander and economy never. A seat left by a change of side is filled
   without the grace, one hive seat stays free (`HiveSeats` in `tools/allegiance-mcp/HumansVsAiMode.cs`). Tests:
   `tests/Allegiance.ClientCore.Tests/P1172FairSidesTests.cs`; report: `FAIR_SIDES_P1172.md`.
+- **Infection bots (P1171b)** — the bot driver in a zombie game: a bot at half infection breaks off, docks and launches
+  again; a hive bot finishes a pilot whom its side began to infect, with Lances alone. Rules without a game around them in
+  `tools/allegiance-mcp/InfectionPolicy.cs` (`InfectionRetreat`, `InfectionSight`: the **estimate** a hive bot works out from the
+  hits and the hull it sees, never the true level, and `InfectionHunt`), the bot's side in
+  `tools/allegiance-mcp/BotManager.Infection.cs` (`ActiveBot.Zombie`, null in any other game). Off with
+  `ALLEGIANCE_BOT_INFECTION=0`; log lines `[infection-bot]`. Tests: `tests/Allegiance.ClientCore.Tests/P1171BInfectionPolicyTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/P1171BInfectionBotTests.cs`; matches: `tools/p1171b-infection-match/`; report:
+  `INFECTION_BOTS_P1171B.md`.
 - **Infection gauge (P1170)** — `src/Allegiance.Server/Server.InfectionGauge.cs` sends the port-only
   `INFECTION_UPDATE(223)` (`src/Allegiance.Core/Wire/InfectionUpdate.cs`: level, hold point, hive side, why it ended) to the
   infected pilot alone, at most five times a second while it changes; nothing outside zombie games. The client keeps

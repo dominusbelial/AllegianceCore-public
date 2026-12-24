@@ -163,6 +163,22 @@ internal sealed partial class BotManager
         return result.ToArray();
     }
 
+    /// <summary>The bot's own stations that take its present hull. The caller holds the gate.</summary>
+    private static DataStationIGC[] DockableHomes(ActiveBot bot, ConnectionSession cs)
+    {
+        var hull = Catalog.RepresentativeCore().HullTypes[ActualHullId(bot)];
+        short need = hull.HasCapability(DataHullTypeIGC.HabmFighter) ? DataStationTypeIGC.SabmLand : DataStationTypeIGC.SabmCapLand;
+        return cs.World.Stations.Values.Where(s => s.SideId == bot.Side && s.Position is { Length: 3 }
+            && Catalog.RepresentativeCore().StationTypes.TryGetValue(s.StationTypeId, out var type) && type.HasCapability(need)).ToArray();
+    }
+
+    private void FlyHomeToDock(ActiveBot bot, ConnectionSession cs, DataStationIGC home, double now)
+    {
+        if (FlagTravel(bot, cs, home.ClusterId, now)) return;
+        if (TryDockApproachControl(cs, bot, home.StationId, out var controls, out int movement)) cs.CommandControls(controls, movement);
+        else CombatFlyTo(bot, Vec3(home.Position), 0, 100, 0);
+    }
+
     private bool TryDriveKills(ActiveBot bot, ConnectionSession cs, double now)
     {
         if (!KillsGame(cs)
@@ -194,10 +210,7 @@ internal sealed partial class BotManager
                     TraceKills(bot, FlagDuty.Recover, me.StationId, now);
                     return true;
                 }
-                var hull = Catalog.RepresentativeCore().HullTypes[ActualHullId(bot)];
-                short need = hull.HasCapability(DataHullTypeIGC.HabmFighter) ? DataStationTypeIGC.SabmLand : DataStationTypeIGC.SabmCapLand;
-                homes = cs.World.Stations.Values.Where(s => s.SideId == bot.Side && s.Position is { Length: 3 }
-                    && Catalog.RepresentativeCore().StationTypes.TryGetValue(s.StationTypeId, out var type) && type.HasCapability(need)).ToArray();
+                homes = DockableHomes(bot, cs);
             }
             var home = homes.OrderBy(s => FlagDistance(bot, s.ClusterId, Vec3(s.Position))).FirstOrDefault();
             TraceKills(bot, FlagDuty.Recover, home.Position is null ? null : home.StationId, now);
@@ -217,9 +230,7 @@ internal sealed partial class BotManager
                     }
                 return true;
             }
-            if (FlagTravel(bot, cs, home.ClusterId, now)) return true;
-            if (TryDockApproachControl(cs, bot, home.StationId, out var controls, out int movement)) cs.CommandControls(controls, movement);
-            else CombatFlyTo(bot, Vec3(home.Position), 0, 100, 0);
+            FlyHomeToDock(bot, cs, home, now);
             return true;
         }
         bot.KillRecovering = false;

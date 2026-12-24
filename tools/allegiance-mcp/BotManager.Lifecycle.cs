@@ -74,6 +74,7 @@ internal sealed partial class BotManager
         bot.FlagAnchor = null;
         bot.FlagTrace = "";
         bot.KillRecovering = false;
+        bot.Zombie?.NewLife();
         bot.KillTrace = "";
         bot.ArtifactSearchRound = 0;
         bot.SupportRefitting = false;
@@ -320,6 +321,7 @@ internal sealed partial class BotManager
                 if (missionChanged)
                 {
                     bot.Departure?.Reset();
+                    bot.Zombie = null;   // other ships, other infections
                     RestoreFinaleForNextMission(bot, now, world.GameOverResult);
                     bot.CompletedPodCycles = 0;
                     bot.MissionLaunchPending = true;

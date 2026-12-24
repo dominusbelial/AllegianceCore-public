@@ -142,6 +142,11 @@ still prints its `[backfill]` line.
 - The line ends with the number of converted humans, who are part of `humans` and of `ai now`:
   `[humans-vs-ai] humans 8 ai target 12 ai now 12 filler 1 converted 3`
 
+**Bots know the infection** (P1171b). In a zombie game a bot that is half infected docks and comes back, and hive bots finish the
+pilots they began to infect. `ALLEGIANCE_BOT_INFECTION=0` in the driver's environment turns both off. The server does not tell the
+driver which guns infect: if you change `zombieMode.infectingPartIds`, set the same ids in `ALLEGIANCE_BOT_INFECTING_PARTS`
+(default `1010`). The log has one `[infection-bot]` line for each decision.
+
 Update the server before the driver. `transport.maxConnectionsPerIp` must cover all bots of one host: at most
 `maxPlayersPerTeam` + `--min-human-side`, plus a few for reconnects.
 
