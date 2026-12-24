@@ -18,7 +18,7 @@ public sealed partial class Game1
     private readonly ChallengeScreenModel _challenges = new();
     private Dictionary<string, ChallengeResult>? _challengeBest;
     private double _challengeDecidedAt = -1;
-    /// <summary>The sizes the screen was last drawn with; zero means no mouseAt yet.</summary>
+    /// <summary>The sizes the screen was last drawn with; zero means no pointer yet.</summary>
     private (float W, float H) _challengeWindow;
 
     /// <summary>Desktop only: the browser has no local match and the Quest panel its own menu.</summary>
@@ -53,7 +53,7 @@ public sealed partial class Game1
         if (ks.IsKeyDown(Keys.PageDown) && !_iPgDn) _challenges.Step(page);
         if (_introWheel != 0) _challenges.Step(-_introWheel);
         bool open = enter && !_iEnter;
-        int hit = w > 0 ? _challenges.Hit(_introPointer.X, _introPointer.Y, w, h) : -1;
+        int hit = w > 0 ? _challenges.Hit(_introMouseAt.X, _introMouseAt.Y, w, h) : -1;
         if (hit >= 0 && (_introPointerMoved || _introClick)) _challenges.Select(hit);
         if (hit >= 0 && _introClick) open = true;
         if (esc && !_iEsc)
@@ -119,9 +119,9 @@ public sealed partial class Game1
     private string? ChallengeMatchLine() => _skirmish is { Options.Challenge: { } challenge, ChallengeStatus: { } status }
         ? ChallengeScreenModel.MatchLine(challenge, status) + (status.Decided ? "" : "   Ctrl+P Pause   Ctrl+F10 End") : null;
 
-    // ── mouseAt and gamepad on the intro ────────────────────────────────────
+    // ── pointer and gamepad on the intro ────────────────────────────────────
 
-    private Point _introPointer;
+    private Point _introMouseAt;
     private bool _introPointerMoved, _introClick, _introMouseDown = true;
     private int _introWheel, _introWheelAt;
     private long _introPointerRead;
@@ -136,11 +136,11 @@ public sealed partial class Game1
         _introPointerRead = now;
         bool down = mouse.LeftButton == ButtonState.Pressed;
         var at = new Point(mouse.X, mouse.Y);
-        _introPointerMoved = !fresh && at != _introPointer;
+        _introPointerMoved = !fresh && at != _introMouseAt;
         // A click into another window that lies over this one is not ours.
         _introClick = !fresh && down && !_introMouseDown && (_quickPlayMouse is not null || IsActive);
         _introWheel = fresh ? 0 : Math.Sign(mouse.ScrollWheelValue - _introWheelAt);
-        _introPointer = at;
+        _introMouseAt = at;
         _introMouseDown = down;
         _introWheelAt = mouse.ScrollWheelValue;
     }
@@ -150,7 +150,7 @@ public sealed partial class Game1
     {
         var (w, h) = _quickPlayWindow;
         if (!_introClick || w <= 0) return false;
-        int hit = IntroScreenModel.HitRow(IntroLayout.Compute(w, h, IntroEntries.Length).Rows, _introPointer.X, _introPointer.Y);
+        int hit = IntroScreenModel.HitRow(IntroLayout.Compute(w, h, IntroEntries.Length).Rows, _introMouseAt.X, _introMouseAt.Y);
         if (hit < 0) return false;
         _introIndex = hit;
         ActivateIntroMain();
