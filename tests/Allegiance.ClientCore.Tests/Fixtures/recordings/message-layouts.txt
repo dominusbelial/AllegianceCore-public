@@ -1,6 +1,6 @@
 # MA-039b: real bytes of every message a match recording holds, and how this game reads them.
 # <id> <name> <layout number, MatchRecordingLayout> <sum>, then one sample a line. MA039BRecordedLayoutTests says what to do.
-2 LogonAck 1 28F827B23A5091D6
+2 LogonAck 1 A7CD8AFF6E66F7B0
   1A00020014000600443322112A0001000700000053636F757400
   1400020000000000010000000000000002000000
   2000020014000C0002000000AC1F0100000000006D613033392D70696C6F7400

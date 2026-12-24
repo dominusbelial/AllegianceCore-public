@@ -89,7 +89,8 @@ registration at the lobby, the lobby list and the LAN reply. This code must send
 
 **Tests** cover missing, wrong, older, newer and matching rulesets; missing, wrong and matching content; resume; and hostile
 blocks (too long, cut short, thousands of entries, control characters). MA039's `MatchRecordingPrivacy` test passes:
-nothing about terms reaches a recording.
+nothing about terms reaches a recording. `LogonAck` keeps recording layout 1: the block
+is only on refusals, and the recorder keeps accepted logons only (`MatchRecorder.cs:219`).
 
 **Real window**, software GL, 1920x1080 and 800x480, Classic and Modern: `docs/reports/MA042_assets/`. I looked at them and
 fixed five things because of it: text over the footer on the web-link screen, a sentence running out of the connection-lost
