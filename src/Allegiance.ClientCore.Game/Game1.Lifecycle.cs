@@ -210,6 +210,7 @@ public sealed partial class Game1
             if (remodel is not null) _rockRemodel = hd => new Rendering.RemodelledRocks(GraphicsDevice, remodel, hd, remodelHdPack);
             if (remodel is not null) Console.WriteLine("[look] remodel pack found; ships can be drawn in the classic or the remodelled look");
             LoadShipLook();   // MA-020
+            LoadLookPacks();   // MA-047
             // P628 — the far-tier sprite batcher (distant ships as lit, side-tinted
             // sprites/points, batched per hull type) + the env-configurable LOD
             // thresholds. Profile is parsed at construction (FromEnv) and kept.

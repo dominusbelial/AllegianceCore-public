@@ -43,6 +43,9 @@
                ../Allegiance.ClientCore.Game/Diagnostics/**;
                ../Allegiance.ClientCore.Game/Capture/**;
                ../Allegiance.ClientCore.Game/Audio/SoundManager.cs;
+               ../Allegiance.ClientCore.Game/Audio/SoundManager.LookPacks.cs;
+               ../Allegiance.ClientCore.Game/LookPacks/**;
+               ../Allegiance.ClientCore.Game/Rendering/LookPackArt.cs;
                ../Allegiance.ClientCore.Game/Audio/Music.cs;
                ../Allegiance.ClientCore.Game/Audio/AudioDevice.cs;
                ../Allegiance.ClientCore.Game/Audio/AsrSound.cs;

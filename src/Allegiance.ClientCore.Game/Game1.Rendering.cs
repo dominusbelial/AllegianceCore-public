@@ -705,7 +705,10 @@ public sealed partial class Game1
                         {
                             // MA-020 — the same texture name is another picture in another look.
                             lookKey = fnref.Look == Assets.ShipLook.Classic ? tstem : "remodelled/" + tstem;
-                            RegisterLodTexture(lookKey, ftex);   // one draw call per hull type
+                            // MA-047 — a look pack's texture; its texture object can be another one after a switch.
+                            if (fnref.Look == Assets.ShipLook.Classic && _hdMaterials.LookPacks?.Texture(tstem) is { } packTexture)
+                                _shipLodSpriteRenderer?.RegisterTexture(lookKey = "pack/" + tstem, packTexture);
+                            else RegisterLodTexture(lookKey, ftex);   // one draw call per hull type
                         }
                         var col = new Color(sr2, sg2, sb2, alpha);
                         _drawFarSprites.Add(new Rendering.FarSprite(lookKey, eyeRel, half, col, 0f));
@@ -2019,8 +2022,8 @@ public sealed partial class Game1
         if (depthEffect is null) return;
         foreach (var (model, world, scale) in _drawShipDepth)
             _shipRenderer.DrawDepth(model, world, view, projection, scale, depthEffect, near, far, trueDepth);
-        foreach (var (geo, world, scale) in _drawNativeShipDepth)   // P566
-            _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far, trueDepth);
+        foreach (var (geo, world, scale, modelStem) in _drawNativeShipDepth)   // P566
+            _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far, trueDepth, modelStem);
         foreach (var (world, variant, nativeWorld, nativeScale, modelStem, detail) in _drawRookDepth)
         {
             // P567 — the depth pass draws a rock from its native .mdl mesh with the
@@ -2040,7 +2043,7 @@ public sealed partial class Game1
             // procedural placeholder as the colour pass does, so the soft-particle
             // depth silhouette always matches what the player sees.
             if (!string.IsNullOrEmpty(modelStem) && _nativeStationRenderer.MeshFor(modelStem) is { } ng)
-                _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth);
+                _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem);
             else
                 _stationRenderer.DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
         }
@@ -2135,7 +2138,7 @@ public sealed partial class Game1
                 && _nativeShipRefById.TryGetValue(id, out var nref) && nref is not null
                 && _nativeShipRenderer.MeshFor(nref.ModelStem!, nref.Look) is { } ngeo)
             {
-                _drawNativeShipDepth.Add((ngeo, worldMat, nref.NativeScale));
+                _drawNativeShipDepth.Add((ngeo, worldMat, nref.NativeScale, nref.ModelStem));
             }
             else
             {

@@ -101,7 +101,8 @@ public sealed partial class HdMaterialRenderer
         var source = SourceFor(model, texture, look);
         bool unlit = Mode != HdDrawMode.Pbr;
         string lookup = unlit ? "" : model;   // as ClassicColor and TryDraw ask
-        if (Find(lookup, texture, source) is not { } material) return source.Pack.TryGetResolved(lookup, texture, out _);
+        // The pack's check may end between these two lines: a material found only now is not "there are none".
+        if (Find(lookup, texture, source) is not { } material) return source.Pack.TryGetResolved(lookup, texture, out var late) && late is null;
         if (!Streams(material)) return true;
         string key = material.Key + (unlit ? "|unlit" : "");
         if (_resident.ContainsKey(key) || _failed.Contains(key)
@@ -125,6 +126,11 @@ public sealed partial class HdMaterialRenderer
         _uploads.Add(job);
         return true;
     }
+
+#if !BROWSER
+    /// <summary>MA-047 — the player's look packs, or null. It is here because every renderer of native objects has this one.</summary>
+    public LookPackArt? LookPacks { get; set; }
+#endif
 
     /// <summary>AS2 — other art that shares the queue and its budget per frame (remodelled rocks and, since MA-020, ships).</summary>
     internal void AddUpload(IHdUploadJob job) => _uploads.Add(job);

@@ -1182,7 +1182,7 @@ public sealed partial class Game1
                 {
                     float nscale = Rendering.NativeStationResolver.ScaleForRadius(
                         s.Radius > 0f ? s.Radius : Rendering.StationRenderer.DefaultFallbackRadius, geo.MeshRadius);
-                    _nativeStationRenderer.DrawDepth(geo, world, view, proj, nscale, sDepth, LinearDepth.DefaultNear, LinearDepth.DefaultFar);
+                    _nativeStationRenderer.DrawDepth(geo, world, view, proj, nscale, sDepth, LinearDepth.DefaultNear, LinearDepth.DefaultFar, modelStem: s.ModelName);
                 }
                 else
                 {
@@ -1201,7 +1201,7 @@ public sealed partial class Game1
             {
                 var nref = ResolveNativeShip(h.HullId, ShipLook.Classic);
                 if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!, look) is { } geo)
-                    _nativeShipRenderer.DrawDepth(geo, worldRel, view, proj, nref.NativeScale, depthEffect, LinearDepth.DefaultNear, LinearDepth.DefaultFar);
+                    _nativeShipRenderer.DrawDepth(geo, worldRel, view, proj, nref.NativeScale, depthEffect, LinearDepth.DefaultNear, LinearDepth.DefaultFar, modelStem: nref.ModelStem);
             }
             else
             {

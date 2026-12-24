@@ -243,6 +243,10 @@ public sealed class NativeAsteroidRenderer : IDisposable
         _effect.Texture = texture;
         _effect.TextureEnabled = texture is not null;
 
+#if !BROWSER
+        // MA-047 — a look pack's rock is shown in place of the remodelled one too.
+        if (_hd.LookPacks?.DrawModel(modelStem, textureStem, texture, _effect, local, view, projection) == true) return;
+#endif
         if (detail != RockDetail.Classic && modelStem is not null
             && Remodel?.Draw(modelStem, detail, _effect, local, view, projection, lighting) == true) return;
 
@@ -268,6 +272,9 @@ public sealed class NativeAsteroidRenderer : IDisposable
         depthEffect.Parameters["Near"].SetValue(near);
         depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));
         depthEffect.CurrentTechnique.Passes[0].Apply();
+#if !BROWSER
+        if (_hd.LookPacks?.DrawDepth(modelStem, m, view, projection) == true) return;
+#endif
         if (detail != RockDetail.Classic && modelStem is not null && Remodel?.DrawDepth(modelStem, detail) == true) return;
         gd.SetVertexBuffer(geo.Vertices);
         gd.Indices = geo.Indices;

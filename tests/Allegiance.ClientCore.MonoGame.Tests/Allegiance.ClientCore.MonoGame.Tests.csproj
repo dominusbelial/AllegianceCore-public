@@ -30,6 +30,7 @@
     <Using Include="Xunit" />
     <!-- P1158: the live crystal test builds its own core and artwork overlay. -->
     <ProjectReference Include="../../tools/core2txt/core2txt.csproj" />
+    <ProjectReference Include="../../tools/mdl-to-glb/mdl-to-glb.csproj" />
     <Compile Include="../_shared/P1132AutoLaunchLoadoutTests.cs" Link="_shared/P1132AutoLaunchLoadoutTests.cs" />
     <Compile Include="../_shared/P1131CommandViewFixture.cs" Link="_shared/P1131CommandViewFixture.cs" />
     <Compile Include="../_shared/P1131BSceneFixture.cs" Link="_shared/P1131BSceneFixture.cs" />
@@ -55,6 +56,7 @@
   <!-- P597 — shared skip-helpers for corpus-backed tests (see TestRequire.cs). -->
   <ItemGroup>
     <Compile Include="../../tools/hud2-proof/ParticleOracle.cs" Link="ParticleOracle.cs" />
+    <Compile Include="../../tools/ma047-pack-proof/PackMaker.cs" Link="PackMaker.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.MonoGame/MacJoinLinkEvents.cs" Link="P944/MacJoinLinkEvents.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
     <Compile Include="../_shared/NG2BFlareShapeTests.cs" Link="_shared/NG2BFlareShapeTests.cs" />
@@ -90,6 +92,7 @@
     <ProjectReference Include="../../tools/hd2-proof/hd2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/dw1-wear-proof/dw1-wear-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma019-look-proof/ma019-look-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/ma047-pack-proof/ma047-pack-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/as2-rock-proof/as2-rock-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/fsr-proof/fsr-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../Allegiance.ClientCore.Game.Browser.Tests/Allegiance.ClientCore.Game.Browser.Tests.csproj" ReferenceOutputAssembly="false" />

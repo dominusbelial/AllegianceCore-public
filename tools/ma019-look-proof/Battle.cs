@@ -62,8 +62,15 @@ internal sealed class Battle(string work)
     }
 
     /// <summary>Everything a player acts on, once per frame, as text.</summary>
-    public void Parity(string recording, string output, int every)
+    public void Parity(string recording, string output, int every, string? packs = null)
     {
+        if (packs is not null)
+            foreach (string file in Directory.GetFiles(packs, "*", SearchOption.AllDirectories))
+            {
+                string to = Path.Combine(work, "look-packs", Path.GetRelativePath(packs, file));
+                Directory.CreateDirectory(Path.GetDirectoryName(to)!);
+                File.Copy(file, to);
+            }
         Open(recording, 640, 360, "pbr");
         using var game = _game;
         var replay = Field<BattleReplay>("_benchReplay");
@@ -73,14 +80,14 @@ internal sealed class Battle(string work)
         var radii = typeof(Game1).GetProperty("_shipRadiusById", Hidden)!;
         var frames = typeof(Game1).GetMethod("NativeShipFramesFor", Hidden)!;
         var target = typeof(Game1).GetField("_autoTarget", Hidden)!;
-        int last = (int)(replay.DurationMicroseconds * 60 / 1_000_000) - 10, switches = 0, mostShips = 0, gone = 0, arrived = 0, hits = 0, targets = 0, sectors = 0, remodelledFrames = 0;
+        int last = (int)(replay.DurationMicroseconds * 60 / 1_000_000) - 10, switches = 0, mostShips = 0, gone = 0, arrived = 0, hits = 0, targets = 0, sectors = 0, remodelledFrames = 0, packFrames = 0;
         var known = new HashSet<short>();
         short? sector = null;
         var shapes = new SortedDictionary<short, string>();
         using var text = new StreamWriter(output);
         while (replay.Frame < last)
         {
-            if (every > 0 && replay.Frame % every == 0) { Press(Keys.LeftAlt, Keys.L); switches++; }
+            if (every > 0 && replay.Frame % every == 0) { if (packs is null) Press(Keys.LeftAlt, Keys.L); else Call("ToggleLookPack", 0); switches++; }
             // Bots seldom fire in a short recording, so every tenth frame brings the server's own hit messages.
             if (replay.Frame % 10 == 0 && poses.Count > 0)
             {
@@ -121,9 +128,10 @@ internal sealed class Battle(string work)
             gone += known.Except(ids).Count(); arrived += ids.Except(known).Count();
             known = [.. ids];
             if (replay.ViewedSector != sector) { sector = replay.ViewedSector; sectors++; }
+            if (packs is not null && Field<LookPackArt?>("_lookPackArt") is { Ready: > 0 }) packFrames++;
             if (Field<IDictionary>("_nativeShipRefById").Values.Cast<object?>().Any(r => r?.ToString()?.Contains("Remodelled") == true)) remodelledFrames++;
         }
-        Console.WriteLine($"MA020_BATTLE frames={replay.Frame} switches={switches} framesWithRemodels={remodelledFrames} mostShips={mostShips} arrived={arrived} gone={gone} views={sectors} targets={targets} hits={hits} shieldShapes={shapes.Count} remodels={ships.LoadedFor(ShipLook.Remodelled)}");
+        Console.WriteLine($"MA020_BATTLE frames={replay.Frame} switches={switches} framesWithRemodels={remodelledFrames} framesWithPackArt={packFrames} mostShips={mostShips} arrived={arrived} gone={gone} views={sectors} targets={targets} hits={hits} shieldShapes={shapes.Count} remodels={ships.LoadedFor(ShipLook.Remodelled)}");
     }
 
     public void Fleet(string output, string size, string[] options)

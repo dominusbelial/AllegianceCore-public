@@ -483,7 +483,7 @@ public sealed partial class Game1 : Game
     // P566 — per-frame native-ship depth geometry (original .mdl, native scale),
     // gathered alongside _drawShipDepth so the depth pass silhouettes match the
     // color pass exactly in native mode.
-    private readonly List<(Rendering.NativeShipRenderer.NativeShipGeometry Geo, Matrix World, float Scale)> _drawNativeShipDepth = new();
+    private readonly List<(Rendering.NativeShipRenderer.NativeShipGeometry Geo, Matrix World, float Scale, string? ModelStem)> _drawNativeShipDepth = new();
     // Depth-pass asteroid/station world matrices, gathered alongside their
     // color draws so the depth pass re-renders the EXACT same geometry.
     // P567 — carries the native (no-radius-scale) world + native scale + model

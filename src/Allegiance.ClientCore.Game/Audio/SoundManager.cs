@@ -60,7 +60,7 @@ namespace Allegiance.ClientCore.MonoGame.Audio;
 /// <see cref="Sound3DEnabled"/> option (Sound Options) turns the whole path
 /// off, restoring the pre-P893 per-loop distance curves.</para>
 /// </remarks>
-public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink, IMenuSound
+public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink, IMenuSound
 {
     private readonly ContentManager _content;
     private readonly SerializedVoiceQueue _serializedVoices = new();
@@ -83,6 +83,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         string stem = asset[(asset.LastIndexOf('/') + 1)..];
         var cue = NativeVoiceCatalog.Definitions.Values.FirstOrDefault(c => c.Stem == stem && c.Mutex.Length > 0);
         if (cue is not null) _serializedTemplates.TryAdd(sound, cue);
+        _stems.TryAdd(sound, stem);
         if (stem.StartsWith("vo_", StringComparison.Ordinal)) _lineStems.TryAdd(sound, stem);
         return sound;
     }
@@ -586,11 +587,17 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
     }
     private AudioVoice AsrLoop(string stem, SoundTemplateSettings settings)
     {
+        var voice = Remember(new AudioVoice(AsrTemplate(stem, settings)), stem, settings);
+        voice.Pitch = new PitchSoundTemplate(settings.PitchFactor).Octaves();
+        return voice;
+    }
+    private AsrSoundTemplate AsrTemplate(string stem, SoundTemplateSettings settings)
+    {
+        if (_packSounds.TryGetValue(stem, out var pack)) return PackLoop(pack.Pcm, settings);
         var pcm = Pcm(stem);
-        var template = settings.RepeatSeconds > 0 ? _repeatFire.Get(pcm, settings.RepeatSeconds)
+        return settings.RepeatSeconds > 0 ? _repeatFire.Get(pcm, settings.RepeatSeconds)
             : new AsrSoundTemplate(pcm, settings.LoopSeconds > 0
                 ? AsrRegion.FromSeconds(pcm, settings.LoopStartSeconds, settings.LoopSeconds) : AsrRegion.Whole(pcm));
-        return new AudioVoice(template) { Pitch = new PitchSoundTemplate(settings.PitchFactor).Octaves() };
     }
     private AudioVoice? TryAsrLoop(string stem, SoundTemplateSettings settings)
     {
@@ -697,7 +704,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         AudioVoice? inst = null;
         try
         {
-            inst = new AudioVoice(sfx.CreateInstance());
+            inst = NewVoice(sfx);
             inst.Volume = Math.Clamp(volume * CategoryVolume(cat) * _masterVolume, 0f, 1f);
             inst.Play();
             Track(inst, cat, isLoop: false, essential: false,
@@ -2111,7 +2118,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         if (!WeaponSoundMap.TryResolveActivation(activateSoundId, out var stem)) return;
         var sfx = WeaponWaveByStem(stem);
         if (sfx is null) return;
-        var inst = new AudioVoice(sfx.CreateInstance());
+        var inst = NewVoice(sfx);
         inst.IsLooped = true;
         Safe(inst.Play);
         _weaponActivates[mount] = inst;
@@ -2167,7 +2174,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         if (!WeaponSoundMap.TryResolveTurn(turnSoundId, out var stem)) return;
         var sfx = WeaponWaveByStem(stem);
         if (sfx is null) return;
-        var loop = new AudioVoice(sfx.CreateInstance());
+        var loop = NewVoice(sfx);
         loop.IsLooped = true;
         Safe(loop.Play);
         _turretTurn = loop;
@@ -2292,7 +2299,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || _warpAmbients.ContainsKey(warpId)) return;
-        var inst = new AudioVoice(_warpAmbient.CreateInstance());
+        var inst = NewVoice(_warpAmbient);
         inst.IsLooped = true;
         SetLoopVolume(inst, volume);
         Safe(inst.Play);
@@ -2356,7 +2363,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || _missileAmbients.ContainsKey(missileId)) return;
-        var inst = new AudioVoice(_missileAmbient.CreateInstance());
+        var inst = NewVoice(_missileAmbient);
         inst.IsLooped = true;
         SetLoopVolume(inst, volume);
         Safe(inst.Play);
@@ -2595,7 +2602,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || _probeAmbients.ContainsKey(probeId)) return;
-        var inst = new AudioVoice(_probeAmbient.CreateInstance());
+        var inst = NewVoice(_probeAmbient);
         inst.IsLooped = true;
         SetLoopVolume(inst, volume);
         Safe(inst.Play);
@@ -2718,7 +2725,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || _stationAmbients.ContainsKey(stationId)) return;
-        var inst = new AudioVoice(_stationAmbient.CreateInstance());
+        var inst = NewVoice(_stationAmbient);
         inst.Pitch = new PitchSoundTemplate(0.5f).Octaves();
         inst.IsLooped = true;
         SetLoopVolume(inst, volume);
@@ -2772,7 +2779,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || _asteroidAmbients.ContainsKey(asteroidId)) return;
-        var inst = new AudioVoice(_stationAmbient.CreateInstance());   // same shipout wave
+        var inst = NewVoice(_stationAmbient);   // same shipout wave
         inst.IsLooped = true;
         Safe(() => inst.Pitch = new PitchSoundTemplate(0.35f).Octaves()); // native PitchSound(0.35)
         SetLoopVolume(inst, volume);
@@ -2954,7 +2961,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
             index = (index + 1) % _ambienceVariants.Length;
         _ambienceLastIndex = index;
 
-        var inst = new AudioVoice(_ambienceVariants[index].CreateInstance());
+        var inst = NewVoice(_ambienceVariants[index]);
         inst.Volume = 0.22f;   // low, unobtrusive background bed (native: GainSound(-7, ...))
         Safe(inst.Play);
         // M-3 — slot replacement disposes the previous (now-stopped) instance
@@ -2965,7 +2972,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
     private AudioVoice Loop(string asset)
     {
         var sfx = LoadSound(asset);
-        var inst = new AudioVoice(sfx.CreateInstance());
+        var inst = NewVoice(sfx);
         inst.IsLooped = true;
         return inst;
     }
@@ -3014,6 +3021,7 @@ public sealed class SoundManager : IDisposable, IUiSoundSink, ISoundIdEventSink,
         _disposed = true;
         IsLoaded = false;
         _repeatFire.Clear();
+        DisposePackSounds();
         _pcm.Clear();
         try
         {

@@ -9,6 +9,11 @@ at the end).
 One Fast sweep, 19,583 cases, on a machine shared with other sessions (load about 180 on 16 cores): 19,560 passed, 14 failed, 9 not
 executed; 42 over the time limit (15.216 s), none of them MA-042's.
 
+## MA047 — local look packs (2026-12-23)
+
+One Fast sweep: 19,719 cases, 19,702 passed, 8 failed, 9 not executed, FAIL (P744 factor 1.523, limit 15.232 s; 41 cases over it, none of
+them new tests), on a shared machine with a load average above 50.
+
 | Method | Sweep | Alone |
 | --- | --- | --- |
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
@@ -18,6 +23,20 @@ executed; 42 over the time limit (15.216 s), none of them MA-042's.
 
 The other nine were not flakes but MA-042's own: six `MA007QuickPlayLiveTests` and three `P1158CrystalFighterLiveTests`. Both causes
 were fixed after the sweep, and the nine pass 3/3. The sweep was not repeated.
+
+| `JetTargetLockTests.Draw_with_a_locked_leading_ordered_target_allocates_nothing` | 5,032 B against zero | pass 3/3; ledgered |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | `Assert.True`, 5 s | pass 3/3; ledgered |
+| `MissileTrackingLiveTests.FiredMissile_AppearsMovesAndDisappears_InClientWorld_OverTheWire` | missile never appeared | pass 3/3; ledgered |
+| `MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` | destroyed 1,247.8 m from launch, not 1,848.6 m | pass 2/3; ledgered earlier-destruction signature |
+| `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` | "first station must be destroyed", 38 s | pass 3/3; ledgered |
+| `MinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station` | ore 0 after 35 s | pass 3/3; ledgered |
+
+**New entry, seen outside the sweep:** `MA020LiveLookTests.The_switch_never_waits_mixes_or_leaks_on_real_gl` failed once and passed in five
+later runs. Its check, `ma019-look-proof live`, passed 25 of 25 runs one at a time and 47 of 48 in three parallel streams. The one failure
+there: `Pbr: first remodelled picture is 0000FF`. This is a real race in MA-020, not a slow test. In `HdMaterialRenderer.MapsSettled`, `Find`
+returns null while the pack is still being checked. If that check ends before the `TryGetResolved` call after it, a material that was
+found is read as "there are none", and the remodel is shown before its HD maps. **Fixed at the merge of MA-047:** it counts as settled only
+when the resolved material is null.
 
 ## LF1 — launcher rows in text cores (2026-12-23)
 

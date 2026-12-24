@@ -3821,6 +3821,18 @@ list in **reverse**.
   saved look and closes at launch. Not native: its pane shows one model (`WinTrek/load.cpp:860-935`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA022LookComparisonTests.cs`; GL check and captures (`compare-check`,
   `compare`): `tools/ma019-look-proof/Compare.cs`; report: `HANGAR_COMPARE_MA022.md`.
+- **Look packs (MA-047)** — a player's own models, textures and sounds: folders in `look-packs` beside `player.json`, each with a
+  `pack.json`. `src/Allegiance.ClientCore.Game/LookPacks/LookPack.cs` reads the manifest and refuses any file that is not allowed;
+  `src/Allegiance.ClientCore.Game/LookPacks/LookPackCheck.cs` decodes every file on a worker before use;
+  `src/Allegiance.ClientCore.Game/LookPacks/LookPackList.cs` holds what is on and in what order (the last one turned on wins; saved as
+  `LookPacks`); `src/Allegiance.ClientCore.Game/LookPacks/LookPackSet.cs` is the art source of the active packs, read through MA-019's
+  `LookAssetSource`. The game keeps reading the original art. Only `NativeMaterialParts.Draw` and the depth passes ask
+  `src/Allegiance.ClientCore.Game/Rendering/LookPackArt.cs` for other buffers, so scale, hardpoints, shields and hits cannot change.
+  Sounds: `src/Allegiance.ClientCore.Game/Audio/SoundManager.LookPacks.cs`; panel rows:
+  `src/Allegiance.ClientCore.Game/Game1.LookPacks.cs`. Desktop only. Native reads `Mods/*` at start, without a manifest or a list
+  (`WinTrek/WinTrek.cpp:2755-2784`). Guide: `docs/LOOK_PACKS.md`; tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA047LookPackTests.cs`; GL check, test packs and captures:
+  `tools/ma047-pack-proof/Program.cs`; report: `LOOK_PACKS_MA047.md`.
 - **Crystal Lance (P1164)** — the crystal race's laser; not native. Flag `visuals.crystalLance`, default off.
   A projectile type whose texture is named `laserstreak` (*Laser streak*,
   `src/Allegiance.Core/Visual/ProjectileVisual.cs`; no stock type uses it) is drawn as one red beam with a

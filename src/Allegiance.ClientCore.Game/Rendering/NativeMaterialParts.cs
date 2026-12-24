@@ -110,6 +110,20 @@ public sealed class NativeMaterialParts : IDisposable
         float opacity, SectorLighting? lighting, HdDrawMode? mode = null, HullWearLook wear = default,
         HdPackSource? packs = null)
     {
+#if !BROWSER
+        // MA-047 — a look pack's model takes the place of either ship look; only the picture changes, the caller's transform stays.
+        if (hd.LookPacks is { } looks)
+        {
+            if (looks.DrawModel(model, inheritedStem, inheritedTexture, native, world, view, projection)) return;
+            // A remodel's textures are painted for its own coordinates, so a pack's texture is not for them.
+            if (packs is null && ChangedByPack(looks, inheritedStem))
+            {
+                DrawHd(gd, hd, model, inheritedStem, inheritedTexture, textureFor, native,
+                    vertices, indices, world, view, projection, opacity, lighting, mode, wear, packs, looks);
+                return;
+            }
+        }
+#endif
         if ((mode ?? hd.Mode) == HdDrawMode.Off)
         {
             // The preview shares the native scene renderer. Keep the native
@@ -133,10 +147,23 @@ public sealed class NativeMaterialParts : IDisposable
             vertices, indices, world, view, projection, opacity, lighting, mode, wear, packs);
     }
 
+#if !BROWSER
+    private bool ChangedByPack(LookPackArt looks, string? inheritedStem)
+    {
+        bool changed = false;
+        foreach (var part in _parts) changed |= looks.Texture(part.TextureStem ?? inheritedStem) is not null;
+        return changed;
+    }
+#endif
+
     private void DrawHd(GraphicsDevice gd, HdMaterialRenderer hd, string? model, string? inheritedStem,
         Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
-        float opacity, SectorLighting? lighting, HdDrawMode? mode, HullWearLook wear, HdPackSource? packs)
+        float opacity, SectorLighting? lighting, HdDrawMode? mode, HullWearLook wear, HdPackSource? packs
+#if !BROWSER
+        , LookPackArt? looks = null
+#endif
+        )
     {
         var drawMode = mode ?? hd.Mode;
         // Classic HD mirrors the PBR path's screen-footprint mip selection so an
@@ -154,6 +181,17 @@ public sealed class NativeMaterialParts : IDisposable
         {
             string? stem = part.TextureStem ?? inheritedStem;
             hdStem = stem;
+#if !BROWSER
+            if (looks?.Texture(stem) is { } packTexture)
+            {
+                native.Texture = packTexture;
+                native.TextureEnabled = true;
+                native.CurrentTechnique.Passes[0].Apply();
+                gd.SetVertexBuffer(vertices); gd.Indices = indices;
+                gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, part.StartIndex, part.TriangleCount);
+                continue;
+            }
+#endif
             if (drawMode == HdDrawMode.Pbr && model is not null && hd.TryDraw(model, stem, Pbr, indices,
                 part.TriangleCount, world, view, projection, opacity, lighting, part.StartIndex, _radius, wear, packs)) continue;
             var texture = part.TextureStem is { } own &&

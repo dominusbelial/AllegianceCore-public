@@ -480,7 +480,8 @@ public sealed partial class NativeShipRenderer : IDisposable
     /// same native flip+scale+world transform as <see cref="Draw"/> and the same
     /// CullCounterClockwise winding fix. The caller owns <paramref name="depthEffect"/>.</summary>
     public void DrawDepth(NativeShipGeometry geo, Matrix world, Matrix view, Matrix projection,
-        float nativeScale, Effect depthEffect, float near, float far, bool trueDepth = false)
+        float nativeScale, Effect depthEffect, float near, float far, bool trueDepth = false,
+        string? modelStem = null)
     {
         var gd = _gd;
         gd.BlendState = BlendState.Opaque;
@@ -492,6 +493,9 @@ public sealed partial class NativeShipRenderer : IDisposable
         depthEffect.Parameters["Near"].SetValue(near);
         depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));
         depthEffect.CurrentTechnique.Passes[0].Apply();
+#if !BROWSER
+        if (_hd.LookPacks?.DrawDepth(modelStem, m, view, projection) == true) return;   // MA-047
+#endif
         gd.SetVertexBuffer(geo.Vertices);
         gd.Indices = geo.Indices;
         gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, geo.TriangleCount);

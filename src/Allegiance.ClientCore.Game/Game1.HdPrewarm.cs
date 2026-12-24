@@ -26,6 +26,7 @@ public sealed partial class Game1
         SyncRockRemodel();
         UpdateHdPrewarm();
         UpdateLookComparison();            // MA-022
+        UpdateLookPacks();   // MA-047
         _nativeShipRenderer.PumpLooks();   // MA-020
         if (HasShipLooks && _hdMaterials.Streaming)
             _hdMaterials.WarmShader(_nativeShipRenderer.HdSourceOf(ShipLook.Remodelled), _visuals.IsOn(VisualFlags.ShipDamageWearKey));

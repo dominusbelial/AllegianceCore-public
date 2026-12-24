@@ -145,6 +145,11 @@ public sealed class IntroPreferences
         set => ShipLook = value ? "remodelled" : null;
     }
 
+    /// <summary>MA-047 — the look packs that are on, by folder name, in the order they were turned on: the last one wins.
+    /// Absent when there are none. A pack that is away for now stays listed.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? LookPacks { get; set; }
+
     /// <summary>MA-039 — record every match this player joins into the <c>recordings</c> folder beside this
     /// file. Off by default; native has no recorder.</summary>
     public bool RecordMatches { get; set; }

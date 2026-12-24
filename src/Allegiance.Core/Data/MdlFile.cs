@@ -150,6 +150,10 @@ public sealed class MdlFile
 
     /// <summary>Parse a <c>.mdl</c> model file from its raw bytes.</summary>
     public static MdlFile Parse(byte[] data) => new MdlParser(data).Run();
+
+    /// <summary>MA-047 — the names at the start of a binary <c>.mdl</c>: the units it uses (for a model, its textures) and
+    /// what it imports from them. <paramref name="data"/> may be just the start of the file.</summary>
+    public static (IReadOnlyList<string> Namespaces, IReadOnlyList<string> Imports) ReadNames(byte[] data) => new MdlParser(data).Names();
 }
 
 /// <summary>
@@ -181,8 +185,15 @@ internal sealed class MdlParser
     private const uint ObjectImport = 9;
     private const uint ObjectPair = 10;
 
+    // MA-047 — a model can come from a stranger's look pack. Native trusts its own files; here a damaged or hostile one
+    // must fail with an exception, never use up the stack or the memory. The artwork stays far below these limits.
+    private const int MaxDepth = 256;
+    private const int MaxNodes = 100_000;
+    private const long MaxVertices = 4_000_000;
+
     private readonly byte[] _data;
-    private int _pos;
+    private int _pos, _depth, _nodes;
+    private long _vertices;
     private readonly List<string> _importNames = [];
     private readonly List<string> _importNamespaces = [];
     private readonly List<string> _unsupportedGeometryNodes = [];
@@ -202,9 +213,9 @@ internal sealed class MdlParser
         if (version != MdlFileParserSupport.MdlVersion)
             throw new InvalidDataException($"bad version 0x{version:x8}");
 
-        uint countNamespaces = ReadUInt32();
+        uint countNamespaces = ReadCount(4);
         uint countImports = ReadUInt32();
-        uint countExports = ReadUInt32();
+        uint countExports = ReadCount(4);
         uint countDefinitions = ReadUInt32();
 
         var namespaces = new string[countNamespaces];
@@ -254,9 +265,29 @@ internal sealed class MdlParser
         };
     }
 
+    internal (IReadOnlyList<string>, IReadOnlyList<string>) Names()
+    {
+        if (ReadUInt32() != MdlFileParserSupport.MdlMagic) throw new InvalidDataException("bad magic");
+        ReadUInt32();
+        var namespaces = new string[ReadCount(4)];
+        uint imports = ReadCount(4);
+        ReadUInt32(); ReadUInt32();
+        for (int i = 0; i < namespaces.Length; i++) namespaces[i] = ReadCString();
+        for (uint i = 0; i < imports; i++) { ReadUInt32(); _importNames.Add(ReadCString()); }
+        return (namespaces, _importNames);
+    }
+
     // -- generic object-graph reader --------------------------------------
 
     private MdlNode ReadObject()
+    {
+        if (++_depth > MaxDepth) throw new InvalidDataException("objects are nested too deeply");
+        var node = ReadObjectTokens();
+        _depth--;
+        return node;
+    }
+
+    private MdlNode ReadObjectTokens()
     {
         var stack = new Stack<MdlNode>();
         while (true)
@@ -283,7 +314,7 @@ internal sealed class MdlParser
                     break;
                 case ObjectList:
                 {
-                    uint count = ReadUInt32();
+                    uint count = ReadCount(4);
                     var list = new List<MdlNode>((int)count);
                     for (int i = 0; i < (int)count; i++)
                         list.Add(ReadObject());
@@ -376,8 +407,8 @@ internal sealed class MdlParser
         {
             case "MeshGeo":
             {
-                uint countVertices = ReadUInt32();
-                uint countIndices = ReadUInt32();
+                uint countVertices = ReadCount(32);
+                uint countIndices = ReadCount(2);
                 // 8 floats per vertex: x,y,z,u,v,nx,ny,nz (position -> texcoord
                 // -> normal -- NOT position -> normal -> texcoord).
                 var verts = new float[8 * countVertices];
@@ -391,7 +422,7 @@ internal sealed class MdlParser
             case "LightsGeo":
             {
                 // Color RGBA + position XYZ + five timing floats, 48 bytes.
-                uint count = ReadUInt32();
+                uint count = ReadCount(48);
                 var lights = new List<MdlLight>((int)count);
                 for (int i = 0; i < count; i++)
                     lights.Add(new MdlLight(
@@ -404,7 +435,7 @@ internal sealed class MdlParser
                 // effect/efapp.cpp FrameDataFactory::Read: DWORD count, then per
                 // entry a padded C-string name + 3 raw Vectors (position,
                 // forward, up; 12 bytes each, no padding between).
-                uint count = ReadUInt32();
+                uint count = ReadCount(40);
                 var frames = new List<MdlFrame>((int)count);
                 for (int i = 0; i < (int)count; i++)
                 {
@@ -435,11 +466,20 @@ internal sealed class MdlParser
 
     private void CollectMeshes(MdlNode? node, List<MdlMesh> sink, string? texture = null)
     {
+        // References can repeat an object, so a small file can describe an endless or enormous one.
+        if (++_depth > MaxDepth || ++_nodes > MaxNodes) throw new InvalidDataException("the geometry is nested too deeply");
+        CollectNode(node, sink, texture);
+        _depth--;
+    }
+
+    private void CollectNode(MdlNode? node, List<MdlMesh> sink, string? texture)
+    {
         switch (node)
         {
             case null:
                 return;
             case MdlMeshGeo m:
+                if ((_vertices += m.Verts.Length / 8) > MaxVertices) throw new InvalidDataException("the geometry has too many vertices");
                 sink.Add(BuildMesh(m, texture));
                 break;
             case MdlGroupGeo g:
@@ -516,6 +556,15 @@ internal sealed class MdlParser
     }
 
     // -- low-level reader --------------------------------------------------
+
+    /// <summary>A number of items that must still fit into the rest of the file, checked before anything is allocated.</summary>
+    private uint ReadCount(int itemBytes)
+    {
+        uint count = ReadUInt32();
+        if ((long)count * itemBytes > _data.Length - _pos)
+            throw new InvalidDataException($"count {count} at 0x{_pos - 4:x} does not fit into the file");
+        return count;
+    }
 
     private uint ReadUInt32()
     {

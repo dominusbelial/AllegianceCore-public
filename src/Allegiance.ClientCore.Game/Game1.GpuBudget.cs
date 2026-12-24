@@ -215,7 +215,7 @@ public sealed partial class Game1
     private const int GraphicsRowPalette = 7;
     /// <summary>P1041 — the panel's live row count (the variant row appears only
     /// while Jet is the active skin with the gate on).</summary>
-    private int PanelRowCount => VrSettingsFirstRow + VrSettingsRowCount + (JetPaletteRowVisible() ? 1 : 0);
+    private int PanelRowCount => LookPackFirstRow + LookPackRowCount + (JetPaletteRowVisible() ? 1 : 0);
     /// <summary>MA-031 — VR's rows come last, after the ship look (MA-020). Both exist only when they apply.</summary>
     private int VrSettingsFirstRow => GraphicsRowCount + (HasShipLooks ? 1 : 0);
     /// <summary>P1041 — map a semantic row (the pre-P1041 index) to its panel row:
@@ -340,6 +340,11 @@ public sealed partial class Game1
             // and published at the update/draw boundary (CommitHudSkinChange),
             // which saves and shows `SKIN: Jet / amber`.
             if (_jetPalettes is not null) _hudSettings.JetPalette = JetPaletteIds.Next(_jetPalettes.Active.Id);
+            changed = false;
+        }
+        else if (changed && LookPackRowCount > 0 && semanticRow >= LookPackFirstRow)
+        {
+            ToggleLookPack(semanticRow - LookPackFirstRow);   // MA-047, saves player.json itself
             changed = false;
         }
         else if (changed && semanticRow >= VrSettingsFirstRow)
@@ -547,6 +552,7 @@ public sealed partial class Game1
                 $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
             if (HasShipLooks) rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
             AddVrSettingsRows(rows);
+            for (int i = 0; i < LookPackRowCount; i++) rows.Add(_lookPacks!.Row(i).Label);   // MA-047
             // P1041 proof — log the exact row list once per open so the "options screen
             // unchanged with hud.jetSkin off" check compares TEXT, not a translucent
             // panel's live-scene bleed. Never printed outside the proof env.
@@ -575,6 +581,7 @@ public sealed partial class Game1
                 _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), Color.Cyan);
             }
             _spriteBatch.DrawString(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
+            DrawLookPackNotes(firstRow, visibleRows, Math.Min(760, GraphicsDevice.Viewport.Width - 48), 32 + panelHeight - 34);
             if (skinNotes is { } notes) DrawSkinProblems(notes.Top, notes.Width, 32 + panelHeight - 34);
         }
         if (_frameTelemetry is not null)

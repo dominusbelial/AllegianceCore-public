@@ -11,9 +11,10 @@
 //   ma019-look-proof pack OUT_DIR
 //       MA-020: a stand-in remodel pack (OUT_DIR/remodel) and HD pack (OUT_DIR/hd) made from the classic art, for a
 //       machine without remodel bakes. The result contains game art: never point OUT_DIR into the repository.
-//   ma019-look-proof battle RECORDING OUT_FILE FRAMES
+//   ma019-look-proof battle RECORDING OUT_FILE FRAMES [PACKS]
 //       MA-020: plays a recorded battle and writes one line per frame with the world, drawn poses, target and hits.
-//       Switches the look every FRAMES frames; 0 never switches. The files of two runs must be equal.
+//       Switches the look every FRAMES frames; 0 never switches. With PACKS (MA-047, a folder from ma047-pack-proof packs)
+//       it switches the first look pack instead. The files of two runs must be equal.
 //   ma019-look-proof fleet OUT_DIR WIDTHxHEIGHT [pbr|classic|off] [classic-hud|modern-hud] [SHIPS] [far]
 //       MA-020: times the first and later switches with that many ships in view (36), with pictures.
 //   ma019-look-proof hangar OUT_DIR WIDTHxHEIGHT classic|modern
@@ -63,7 +64,7 @@ internal static class Program
             {
                 case ["live"]: using (var check = new LookCheck(work)) check.CheckLive(); break;
                 case ["pack", var output]: TestPack.Build(Path.GetFullPath(output)); break;
-                case ["battle", var replay, var output, var every]: new Battle(work).Parity(replay, output, int.Parse(every)); break;
+                case ["battle", var replay, var output, var every, .. var packs]: new Battle(work).Parity(replay, output, int.Parse(every), packs.FirstOrDefault()); break;
                 case ["fleet", var output, var size, .. var rest]: new Battle(work).Fleet(Path.GetFullPath(output), size, rest); break;
                 case ["hangar", var output, var size, var hud]: new Battle(work).Hangar(Path.GetFullPath(output), size, hud); break;
                 case ["still", var output, var size, var hud]: Still.Run(work, Path.GetFullPath(output), size, hud); break;

@@ -8,11 +8,27 @@ namespace Allegiance.ClientCore.MonoGame.Audio;
 /// MonoGame OpenAL context and the same SoundManager budget.</summary>
 public sealed class AudioVoice : IDisposable
 {
-    private readonly SoundEffectInstance? _sound;
-    private readonly IAsrAudioVoice? _asr;
+    private SoundEffectInstance? _sound;
+    private IAsrAudioVoice? _asr;
     public AudioVoice(SoundEffectInstance sound) => _sound = sound;
-    public AudioVoice(AsrSoundTemplate template) => _asr = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
+    public AudioVoice(AsrSoundTemplate template) => _asr = Create(template);
+    private static IAsrAudioVoice Create(AsrSoundTemplate template) => OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
         ? new DynamicAsrVoice(template) : new OpenAlAsrVoice(template);
+    public bool Disposed { get; private set; }
+
+    /// <summary>MA-047 — the same voice with another wave: a loop goes on at its volume, pitch and pan. A sound that plays
+    /// once, or is fading out, ends here. Its owners keep this object and notice nothing.</summary>
+    internal void Replace(SoundEffectInstance? sound, AsrSoundTemplate? template)
+    {
+        bool looped = IsLooped, playing = looped && State == SoundState.Playing;
+        var (volume, pitch, pan) = (Volume, Pitch, Pan);
+        var next = template is null ? null : Create(template);
+        _sound?.Dispose(); _asr?.Dispose();
+        (_sound, _asr) = (sound, next);
+        IsLooped = looped;
+        (Volume, Pitch, Pan) = (volume, pitch, pan);
+        if (playing) Play();
+    }
     public SoundState State => _sound?.State ?? _asr!.State;
     public bool IsLooped { get => _sound?.IsLooped ?? !_asr!.Releasing; set { if (_sound is { } s) s.IsLooped = value; } }
     public float Volume { get => _sound?.Volume ?? _asr!.Volume; set { if (_sound is { } s) s.Volume = value; else _asr!.Volume = value; } }
@@ -22,7 +38,7 @@ public sealed class AudioVoice : IDisposable
     public void Stop() { if (_sound is { } s) s.Stop(); else _asr!.Stop(true); }
     public void Release() { if (_sound is { } s) s.Stop(); else _asr!.Stop(false); }
     public void Pump() => _asr?.Pump();
-    public void Dispose() { _sound?.Dispose(); _asr?.Dispose(); }
+    public void Dispose() { Disposed = true; _sound?.Dispose(); _asr?.Dispose(); }
 }
 
 internal interface IAsrAudioVoice : IDisposable
