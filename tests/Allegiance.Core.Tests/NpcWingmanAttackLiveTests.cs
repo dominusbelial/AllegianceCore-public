@@ -181,6 +181,16 @@ public sealed class NpcWingmanAttackLiveTests
         var (srv, mission, sector, npcSide, peerSide, wingDroneId) = Boot();
         using (srv)
         {
+            // TF4 — the map top-up places rocks from the ambient RNG at every
+            // boot (MissionMapGenerator.PopulateFileMapAsteroids,
+            // src/Allegiance.Core/MapGen/MissionMapGenerator.cs:1275; native
+            // Allegiance/src/Igc/missionigc.cpp:3978-4007,4048-4051), and one of
+            // them can sit on the Wingman's 2400-unit approach line: 1 boot in 8
+            // here left the Wingman jammed at d=2265 and the enemy at fraction=1
+            // after the full 20,000 ticks. Removing the map's rocks (TF1's
+            // helper, EmptySpace.cs:12) makes the layout fixed; rocks a test
+            // places itself come later and stay.
+            EmptySpace.ClearRocks(srv);
             var core = mission.Core;
 
             // ── The enemy: a plain ship on the OTHER side (peerSide), parked

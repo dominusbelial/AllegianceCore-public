@@ -309,6 +309,15 @@ public class LiveCombatWireTests
         using var server = new Srv();
         InjectFightSpawn(server, new Vector3(0, 0, 0), new Vector3(0, 0, TargetZ));
         server.Boot(Config());
+        // TF4 — the boot's map top-up seeds rocks from the ambient RNG
+        // (MissionMapGenerator.PopulateFileMapAsteroids,
+        // src/Allegiance.Core/MapGen/MissionMapGenerator.cs:1275; native
+        // Allegiance/src/Igc/missionigc.cpp:3978-4007,4048-4051). A rock in the
+        // 180-unit shooter→target corridor eats every round, and the test then
+        // sees neither hull drop nor kill over its whole tick budget — the
+        // ledger's message. TF1's helper (EmptySpace.cs:12) removes the map's
+        // rocks so the layout is the same at every boot.
+        EmptySpace.ClearRocks(server);
         foreach (var __m in server.Missions) __m.Stage = MissionStage.Started;  // P180: test assumes an immediately-flyable/started mission; bypass the ready-up lobby
         ushort port = server.BoundPort;
 
