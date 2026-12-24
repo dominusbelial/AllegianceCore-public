@@ -41,8 +41,9 @@ internal sealed class ProceduralSky
     ];
 
     /// <summary>Compute a sky on <paramref name="workers"/> threads; the result does not depend on their number.
-    /// Null when <paramref name="wanted"/> turns false on the way. <paramref name="cloudsOnly"/>: for measurements, no stars.</summary>
-    public static ProceduralSky? Create(SectorLook look, int size, int workers = 1, Func<bool>? wanted = null, bool cloudsOnly = false)
+    /// Null when <paramref name="wanted"/> turns false on the way. <paramref name="cloudsOnly"/>: for measurements, no stars.
+    /// <paramref name="veil"/>: false leaves out SK4's faint light, for tests of the main cloud.</summary>
+    public static ProceduralSky? Create(SectorLook look, int size, int workers = 1, Func<bool>? wanted = null, bool cloudsOnly = false, bool veil = true)
     {
         var field = new SkyField(look);
         int stride = size + 2 * Border;
@@ -57,7 +58,7 @@ internal sealed class ProceduralSky
             {
                 if (wanted?.Invoke() == false) Volatile.Write(ref givenUp, true);
                 if (Volatile.Read(ref givenUp)) return;
-                rows[row] = Row(field, faces[row / stride], row / stride, row % stride, size);
+                rows[row] = Row(field, faces[row / stride], row / stride, row % stride, size, veil);
             }
         }
         // Own threads instead of the thread pool: these run below normal priority, so a frame never waits for a sky.
@@ -82,10 +83,11 @@ internal sealed class ProceduralSky
             var power = star.Colour * star.Colour * (star.Size * star.Size * 1.5e-6f);
             for (int i = 0; i < 9; i++) light[i] += power * SkyLight.Basis(i, star.Direction);
         }
+        if (veil && !cloudsOnly) stars = [.. stars, .. MakeFaintStars(look, field)];
         return new ProceduralSky { Look = look, Size = size, Faces = faces, Stars = stars, Light = new SkyLight(light) };
     }
 
-    private static Vector3[] Row(SkyField field, uint[] face, int side, int row, int size)
+    private static Vector3[] Row(SkyField field, uint[] face, int side, int row, int size, bool veil)
     {
         int stride = size + 2 * Border, lanes = Vector<float>.Count;
         var (middle, right, down) = Sides[side];
@@ -99,12 +101,23 @@ internal sealed class ProceduralSky
                 var d = Direction(middle, right, down, (2 * (start + k - Border) + 1f) / size - 1f, v);
                 (x[k], y[k], z[k]) = (d.X, d.Y, d.Z);
             }
-            field.Evaluate(new(x), new(y), new(z), out var r, out var g, out var b, out _);
+            field.Evaluate(new(x), new(y), new(z), out var r, out var g, out var b, out var through);
+            Vector<float> vr = default, vg = default, vb = default;
+            if (veil) field.Veil(new(x), new(y), new(z), r * 0.2126f + g * 0.7152f + b * 0.0722f, through, out vr, out vg, out vb);
             for (int k = 0; k < lanes && start + k < stride; k++)
             {
                 int column = start + k;
-                var shown = Limit(new Vector3(r[k], g[k], b[k]), field.ShoulderAt(new(x[k], y[k], z[k])));
-                face[row * stride + column] = Pack(shown);
+                float shoulder = field.ShoulderAt(new(x[k], y[k], z[k]));
+                var shown = Limit(new Vector3(r[k], g[k], b[k]), shoulder);
+                var all = shown;
+                if (vr[k] + vg[k] + vb[k] > 0f)
+                {
+                    var faint = Limit(new Vector3(vr[k], vg[k], vb[k]), shoulder);
+                    var sum = shown * shown + faint * faint;
+                    all = new(MathF.Sqrt(sum.X), MathF.Sqrt(sum.Y), MathF.Sqrt(sum.Z));
+                }
+                face[row * stride + column] = Pack(all);
+                // The light on the hulls (SK2) is that of the cloud: the veil comes from all sides and would only wash its direction out.
                 if (row < Border || row >= size + Border || column < Border || column >= size + Border) continue;
                 float u = (2 * (column - Border) + 1f) / size - 1f, square = 1f + u * u + v * v;
                 var weighted = shown * shown * (4f / (size * (float)size) / (square * MathF.Sqrt(square)));
@@ -153,6 +166,31 @@ internal sealed class ProceduralSky
 
     internal static Vector3 Unpack(uint t)
         => new Vector3(t & 255, (t >> 8) & 255, (t >> 16) & 255) * (Scale / 255f);
+
+    /// <summary>SK4: more small stars in all directions, from random numbers of their own, so that the others stay where they were.</summary>
+    private static List<SkyStar> MakeFaintStars(SectorLook look, SkyField field)
+    {
+        var random = new SkyRandom(SkyNoise.Avalanche(look.Seed ^ 0x6A09E667));
+        const int count = 6016;   // a multiple of 16, as in MakeStars
+        var stars = new List<SkyStar>(count);
+        int lanes = Vector<float>.Count;
+        Span<float> x = stackalloc float[lanes], y = stackalloc float[lanes], z = stackalloc float[lanes];
+        Span<Vector3> colours = stackalloc Vector3[lanes];
+        for (int start = 0; start < count; start += lanes)
+        {
+            for (int k = 0; k < lanes; k++)
+            {
+                var d = random.OnSphere();
+                (x[k], y[k], z[k]) = (d.X, d.Y, d.Z);
+                float bright = 0.10f / (0.30f + 0.70f * random.Unit());
+                colours[k] = SkyMath.Lerp(new(1f, 0.86f, 0.72f), new(0.78f, 0.88f, 1f), random.Unit()) * bright;
+            }
+            field.Evaluate(new(x), new(y), new(z), out _, out _, out _, out var through);
+            for (int k = 0; k < lanes; k++)
+                if (colours[k].Y * through[k] > 0.045f) stars.Add(new(new(x[k], y[k], z[k]), colours[k] * through[k], 0.5f));
+        }
+        return stars;
+    }
 
     private static SkyStar[] MakeStars(SectorLook look, SkyField field)
     {

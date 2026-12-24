@@ -3785,13 +3785,14 @@ list in **reverse**.
     (sun direction and colour, cloud colours, brightness, family). SU1, SK2 and SK3B read it.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs`: the clouds in three **sky families** (emission, wisps, dust).
     `SkyNoise.cs` and `SkyMath.cs` keep the arithmetic the same on every processor.
+    The **veil** (SK4, `Veil`) is faint gas behind the cloud, all around, with dark gaps. Report: `SKY_VEIL_SK4.md`.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSky.cs`: the finished sky, its stars, **SkyLight** (average light per
     direction, without the sun; `SkyLight.cs`) and **SkyLimits** (the **readability budget**; `SkyLimits.cs`).
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSkyRenderer.cs`: worker, upload in slices, cross-fade and the draw
     slots `SunDisc`, `Planet`, `SunGlow`. `src/Allegiance.ClientCore.Game/Game1.Sky.cs`: which tier exists, live switching, dust tint.
   - Grain at the output, the only place that adds any: `src/Allegiance.ClientCore.Game/Shaders/TonemapGrain.fx`.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/ProceduralSkyTests.cs`. Measuring and captures (`measure`, `four`,
-    `views`, `turn`, `battle`, `check`, `cost`): `tools/sk1-sky-proof/Program.cs`. Report: `PROCEDURAL_SKY_SK1.md`.
+    `views`, `turn`, `battle`, `check`, `cost`, and SK4's `six`, `away`, `dark`): `tools/sk1-sky-proof/Program.cs`. Report: `PROCEDURAL_SKY_SK1.md`.
 - **Aleph looks (AL1)** — `visuals.aleph.look`: `a` deep well (default since AL2), `classic` (the picture of native's funnel), `b` spiral,
   `c` bent space; Alt+Y switches in flight. Shapes, palette and flow: `src/Allegiance.ClientCore.Game/Rendering/AlephLook.cs`;
   shader form: `src/Allegiance.ClientCore.Game/Rendering/AlephLookRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/AlephLook.fx`;

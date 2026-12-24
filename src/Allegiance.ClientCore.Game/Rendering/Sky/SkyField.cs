@@ -23,6 +23,7 @@ internal sealed class SkyField
     private readonly Vector3[] _coreDirections;
     private readonly Vector3 _main, _second, _deep;
     private readonly float _bankShift;                        // which part of the noise the dust banks come from
+    private readonly Vector3 _veilMain, _veilSecond;   // SK4
     private const int Steps = 18;
 
     public SkyField(SectorLook look)
@@ -63,6 +64,11 @@ internal sealed class SkyField
         // Close to a star gas looks pale.
         _second = SkyMath.Lerp(look.CloudColour, look.SecondColour, 0.70f) * 0.85f + new Vector3(0.16f);
         _deep = look.CloudColour * look.CloudColour;   // thin outer gas: the same hue, deeper
+        // SK4: the veil has the cloud's own colour and places in its second colour. In the dust family it turns the other way on the
+        // colour circle, so that linked sectors with one cloud colour differ more.
+        var own = VeilColour(SkyMath.Lerp(_deep, look.CloudColour, 0.5f));
+        (_veilMain, _veilSecond) = look.Family == SkyFamily.Dust
+            ? (VeilColour(Mirror(look.CloudColour, look.SecondColour)), own) : (own, VeilColour(look.SecondColour));
 
         // A bank may cut into the light of the cloud, but must not cover all of it: that sector would be almost black.
         // Of a few places in the noise take the one that lets nearest to two thirds of the light around the stars through.
@@ -159,6 +165,82 @@ internal sealed class SkyField
         }
         var gain = V(_look.Brightness * (_look.Family switch { SkyFamily.Emission => 1.45f, SkyFamily.Wisps => 0.85f, _ => 0.50f }));
         red *= gain; green *= gain; blue *= gain;
+    }
+
+    // ── SK4: the veil ────────────────────────────────────────────────────────
+
+    /// <summary>Linear light (square law) of the veil's even gas and of its thin wisps, brightest channel. The filmic output (ACES) turns
+    /// a stored 25 of 255 into 12 and a stored 40 into 29, so these look high without it.</summary>
+    private const float VeilGas = 0.030f, VeilWisps = 0.040f;
+    /// <summary>The part of the gas that is even; the rest follows the shapes.</summary>
+    private const float VeilEven = 0.65f, VeilShaped = 0.63f;
+    /// <summary>Where the gas ends, and over how much of the noise. It fills about two thirds of the sky. Dark space between is not only
+    /// for the look: a veil without gaps makes linked sectors too alike (<see cref="SkyLimits.MinNeighbourDifference"/>).</summary>
+    private const float VeilEdge = -0.093f, VeilEdgeWidth = 0.12f;
+    /// <summary>Which part of the noise the regions come from: of those tried, one that leaves no direction of a shipped sector empty.</summary>
+    private const int VeilRegions = 1066;
+
+    /// <summary>The colour as far from <paramref name="main"/> as <paramref name="second"/> is, on the other side.</summary>
+    private static Vector3 Mirror(Vector3 main, Vector3 second)
+    {
+        static float Channel(float m, float s) => Math.Clamp(2f * MathF.Sqrt(m) - MathF.Sqrt(s), 0.2f, 1f);
+        var c = new Vector3(Channel(main.X, second.X), Channel(main.Y, second.Y), Channel(main.Z, second.Z));
+        return c * c;
+    }
+
+    /// <summary>Brightest channel 1, but up to a third more for deep reds and blues, which the eye sees as darker than greens.</summary>
+    private static Vector3 VeilColour(Vector3 c)
+    {
+        c /= Math.Max(c.X, Math.Max(c.Y, c.Z));
+        return c * Math.Clamp(MathF.Sqrt(MathF.Sqrt(0.6f / SkyMath.Luminance(c))), 1f, 1.33f);
+    }
+
+    /// <summary>SK4: faint gas all around, so that no direction is black: large bent regions with frayed borders, thin wisps in them and
+    /// dark lanes across, each kind of cloud with its own mix. <paramref name="cloud"/> is the luminance of the main cloud and
+    /// <paramref name="through"/> what comes past its dust: the veil lies behind both and gives way where the cloud is brighter, so the
+    /// cloud keeps its look and has no edge against it.</summary>
+    internal void Veil(Vector<float> dx, Vector<float> dy, Vector<float> dz, Vector<float> cloud, Vector<float> through,
+        out Vector<float> red, out Vector<float> green, out Vector<float> blue)
+    {
+        var x = dx * V(_right.X) + dy * V(_right.Y) + dz * V(_right.Z);
+        var y = dx * V(_up.X) + dy * V(_up.Y) + dz * V(_up.Z);
+        var z = dx * V(_forward.X) + dy * V(_forward.Y) + dz * V(_forward.Z);
+        // Around the main cloud the veil steps back, so that its outline stays.
+        var room = Vector<float>.One - Smooth(0.50f, 0.92f, z) * V(0.70f);
+        // The sun's own glow already lights the sky around it (SU1); both together would be a fog.
+        if (_look.HasSun) room *= Vector<float>.One - Smooth(0.60f, 0.93f, x * V(_sun.X) + y * V(_sun.Y) + z * V(_sun.Z)) * V(0.95f);
+
+        var (stretch, bend, wisps, lanes, edge) = _look.Family switch
+        {
+            SkyFamily.Emission => (new Vector3(1.7f, 1.7f, 1.7f), 0.75f, 1.0f, 0.75f, 0.45f),
+            SkyFamily.Wisps => (new Vector3(0.9f, 3.0f, 1.8f), 0.60f, 1.3f, 0.55f, 0.55f),
+            _ => (new Vector3(1.4f, 2.2f, 1.7f), 0.55f, 0.7f, 0.85f, 0.45f),
+        };
+        // Same trick as in the cloud: noise that is pushed around by slower noise looks like something that flowed.
+        var wx = SkyNoise.Cloud(x * V(1.3f), y * V(1.3f), z * V(1.3f), _seed + 51, 2);
+        var wy = SkyNoise.Cloud(x * V(1.3f), y * V(1.3f), z * V(1.3f), _seed + 52, 2);
+        var wz = SkyNoise.Cloud(x * V(1.3f), y * V(1.3f), z * V(1.3f), _seed + 53, 2);
+        x = x * V(stretch.X) + wx * V(bend); y = y * V(stretch.Y) + wy * V(bend); z = z * V(stretch.Z) + wz * V(bend);
+
+        var noise = SkyNoise.Cloud(x, y, z, _seed + 60, 4, 0.52f);
+        var shape = Smooth(-0.55f, 0.62f, noise);
+        // Whole regions hold gas and others none. The finer noise and the wisps fray the border between them.
+        var region = SkyNoise.Gradient(x * V(0.70f), y * V(0.70f), z * V(0.70f), _seed + VeilRegions) + noise * V(0.29f) - V(0.35f * 0.39f);
+        red = green = blue = Vector<float>.Zero;
+        // Wisps are 1.02 at most: too little to bring gas here, and the costly rest can be left out.
+        if (Vector.LessThanAll(region, V(VeilEdge - VeilEdgeWidth - 1.02f * 0.39f))) return;
+        var strands = SkyNoise.Ridge(x * V(1.5f), y * V(1.5f), z * V(1.5f), _seed + 70, 4);
+        var filled = Smooth(VeilEdge - VeilEdgeWidth, VeilEdge + VeilEdgeWidth, region + strands * V(0.39f));
+        if (Vector.EqualsAll(filled, Vector<float>.Zero)) return;
+        var lane = Smooth(0.02f, 0.02f + edge, SkyNoise.Cloud(x * V(1.25f), y * V(1.25f), z * V(1.25f), _seed + 80, 3, 0.55f));
+        var light = filled * (V(VeilGas) * (V(VeilEven) + V(VeilShaped) * shape * shape) + strands * strands * shape * V(VeilWisps * wisps))
+            * (Vector<float>.One - lane * V(lanes)) * V(_look.Brightness) * through * room;
+        light *= light / (light + cloud + V(1e-6f));
+
+        var other = Smooth(-0.10f, 0.60f, wx) * V(0.7f);
+        red = light * (V(_veilMain.X) + V(_veilSecond.X - _veilMain.X) * other);
+        green = light * (V(_veilMain.Y) + V(_veilSecond.Y - _veilMain.Y) * other);
+        blue = light * (V(_veilMain.Z) + V(_veilSecond.Z - _veilMain.Z) * other);
     }
 
     private static Vector<float> Tone(float deep, float main, float second, Vector<float> pale, Vector<float> hot)

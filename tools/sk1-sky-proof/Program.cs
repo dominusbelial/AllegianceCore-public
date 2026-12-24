@@ -86,6 +86,42 @@ switch (args[0])
             .Select(v => new Shot($"turn-{v.Item1}", short.Parse(args[2]), v.Item2) { Model = null }).ToArray();
         return Views.Run(art, args[1], args[3], size[0], size[1], shots);
     }
+    // six <map> <out dir> <WxH> <sector>...: SK4, the sky in six directions: the cloud, away from it, left, right, up, down.
+    case "six":
+    {
+        int[] size = [.. args[3].Split('x').Select(int.Parse)];
+        var shots = args.Skip(4).SelectMany(id => Agreed.Six(Sectors(args[1]).First(c => c.ClusterId == short.Parse(id)))).ToArray();
+        return Views.Run(art, args[1], args[2], size[0], size[1], shots);
+    }
+    // away <map> <sector> <out dir> <WxH> <classic|modern>: SK4, ships at 1000 and 3000 units with the HUD, looking away from the cloud.
+    case "away":
+    {
+        int[] size = [.. args[4].Split('x').Select(int.Parse)];
+        File.WriteAllText(Environment.GetEnvironmentVariable("ALLEGIANCE_HUD_SETTINGS")!, $"{{\"Style\":\"{args[5]}\"}}");
+        var view = Agreed.Six(Sectors(args[1]).First(c => c.ClusterId == short.Parse(args[2])))[1];
+        Vector3 f = view.Forward, right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitZ)), up = Vector3.Cross(right, f);
+        Body Ship(string model, float distance, float x, float y, byte side) => new(BodyKind.Ship, model, (f + right * x + up * y) * distance, Vector3.Normalize(right - f * 0.6f), Side: side);
+        Body[] ships = [Ship("fig30", 1000, -0.16f, 0.10f, 1), Ship("fig05", 1000, 0.14f, 0.06f, 1), Ship("bom05b", 1000, 0.30f, 0.20f, 0),
+            Ship("fig30", 3000, -0.05f, 0.20f, 1), Ship("bom05b", 3000, 0.05f, 0.13f, 1), Ship("fig05", 3000, -0.30f, 0.16f, 0)];
+        return Views.Run(art, args[1], args[3], size[0], size[1], [view with { Name = $"away-{args[2]}-{args[5]}", Hud = true, Bodies = ships, Target = 0 }]);
+    }
+    // dark <picture.png>...: SK4, how dark finished pictures are. Brightness = the brightest channel.
+    case "dark":
+        Console.WriteLine("| picture | near-black (all 6 or less) | brightness p10 | middle | p90 | p99 | middle colour |\n|---|---|---|---|---|---|---|");
+        foreach (string file in args[1..])
+        {
+            var png = PngCodec.Decode(File.ReadAllBytes(file));
+            var channels = new int[3][] { new int[256], new int[256], new int[256] }; var most = new int[256];
+            for (int i = 0; i < png.Rgba.Length; i += 4)
+            {
+                for (int c = 0; c < 3; c++) channels[c][png.Rgba[i + c]]++;
+                most[Math.Max(png.Rgba[i], Math.Max(png.Rgba[i + 1], png.Rgba[i + 2]))]++;
+            }
+            int count = png.Rgba.Length / 4;
+            int At(int[] histogram, float share) { long sum = 0; for (int v = 0; v < 256; v++) if ((sum += histogram[v]) > share * count) return v; return 255; }
+            Console.WriteLine($"| {Path.GetFileNameWithoutExtension(file)} | {100f * most[..7].Sum() / count:0.0} % | {At(most, 0.1f)} | {At(most, 0.5f)} | {At(most, 0.9f)} | {At(most, 0.99f)} | {At(channels[0], 0.5f)},{At(channels[1], 0.5f)},{At(channels[2], 0.5f)} |");
+        }
+        break;
     // battle <out dir> <WxH> <classic|modern>: ships of both sides with the HUD over the bright view.
     case "battle":
     {
@@ -188,6 +224,15 @@ return 0;
 internal static class Agreed
 {
     public const string Map = "m2xspiderw";
+
+    /// <summary>SK4: the whole sky in six pictures. The cloud lies near the map's plane, so up and down are away from it too.</summary>
+    public static Shot[] Six(DataClusterIGC sector)
+    {
+        var cloud = SectorLook.From(sector).CloudDirection;
+        var right = Vector3.Normalize(Vector3.Cross(cloud, Vector3.UnitZ));
+        return [.. new[] { ("1-cloud", cloud), ("2-away", -cloud), ("3-left", -right), ("4-right", right), ("5-up", Vector3.UnitZ), ("6-down", -Vector3.UnitZ) }
+            .Select(v => new Shot($"{sector.ClusterId}-{v.Item1}", sector.ClusterId, v.Item2) { Model = null })];
+    }
 
     public static IReadOnlyList<Shot> Four(IReadOnlyList<DataClusterIGC> sectors)
     {

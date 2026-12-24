@@ -38,9 +38,9 @@ public sealed class ProceduralSkyTests
     /// <summary>Fixed results: another processor, another .NET or a changed constant that gives another sky fails here.
     /// (Run with DOTNET_EnableHWIntrinsic=0, DOTNET_EnableAVX2=0 or DOTNET_EnableFMA=0 to be a weaker processor.)</summary>
     [Theory]
-    [InlineData(SkyFamily.Emission, "DC77E87F4CD8DFE0")]
-    [InlineData(SkyFamily.Wisps, "AFA3DC9617842B1E")]
-    [InlineData(SkyFamily.Dust, "17BCCCA9EC362986")]
+    [InlineData(SkyFamily.Emission, "9AB39B714AF3500D")]
+    [InlineData(SkyFamily.Wisps, "3FB823665C325AA5")]
+    [InlineData(SkyFamily.Dust, "66E5FA92CED44AA2")]
     public void The_same_sector_has_the_same_sky_everywhere(SkyFamily family, string expected)
     {
         Assert.Equal(expected, Hash(ProceduralSky.Create(Look(family), 32, workers: 5)!));
@@ -67,6 +67,9 @@ public sealed class ProceduralSkyTests
             int k = n % x.Length;
             field.Evaluate(new(x[k]), new(y[k]), new(z[k]), out var r1, out var g1, out var b1, out var t1);
             Assert.Equal((r[k], g[k], b[k], t[k]), (r1[0], g1[0], b1[0], t1[0]));
+            field.Veil(new(x), new(y), new(z), g, t, out r, out g, out b);
+            field.Veil(new(x[k]), new(y[k]), new(z[k]), g1, t1, out r1, out g1, out b1);
+            Assert.Equal((r[k], g[k], b[k]), (r1[0], g1[0], b1[0]));
         }
     }
 
@@ -204,7 +207,8 @@ public sealed class ProceduralSkyTests
     [Fact]
     public void The_average_light_is_that_of_the_picture()
     {
-        var sky = ProceduralSky.Create(Look(SkyFamily.Emission), 64, workers: 4)!;
+        // SK4's veil is not in the light on the hulls: it comes from all sides.
+        var sky = ProceduralSky.Create(Look(SkyFamily.Emission), 64, workers: 4, veil: false)!;
         var sum = Vector3.Zero; float weight = 0;
         for (int f = 0; f < 6; f++)
             for (int y = 0; y < 64; y++)
@@ -219,6 +223,82 @@ public sealed class ProceduralSkyTests
         Assert.InRange(sky.Light.Mean.Z / mean.Z, 0.98f, 1.25f);
         // Brighter toward the cloud than away from it.
         Assert.True(sky.Light.Toward(sky.Look.CloudDirection).Length() > 2f * sky.Light.Toward(-sky.Look.CloudDirection).Length());
+    }
+
+    // ── SK4: the veil ───────────────────────────────────────────────────
+
+    /// <summary>The cloud the owner approved, the light it throws on the hulls and its stars are what they were without the veil.</summary>
+    [Theory]
+    [InlineData(SkyFamily.Emission)]
+    [InlineData(SkyFamily.Wisps)]
+    [InlineData(SkyFamily.Dust)]
+    public void The_veil_leaves_the_main_cloud_as_it_was(SkyFamily family)
+    {
+        ProceduralSky with = ProceduralSky.Create(Look(family), 64, workers: 4)!, without = ProceduralSky.Create(Look(family), 64, workers: 4, veil: false)!;
+        Assert.Equal(without.Light.Coefficients, with.Light.Coefficients);
+        Assert.Equal(without.Stars, with.Stars[..without.Stars.Length]);
+        Assert.InRange(with.Stars.Length - without.Stars.Length, 1000, 6016);
+        int bright = 0;
+        for (int f = 0; f < 6; f++)
+            for (int i = 0; i < with.Faces[f].Length; i++)
+            {
+                Vector3 was = ProceduralSky.Unpack(without.Faces[f][i]), now = ProceduralSky.Unpack(with.Faces[f][i]);
+                Assert.True(now.X >= was.X && now.Y >= was.Y && now.Z >= was.Z, "the veil only adds light");
+                if (Most(was) < 0.25f) continue;
+                bright++;
+                Assert.True(Most(now - was) <= 0.03f, $"{was} became {now}");
+            }
+        Assert.True(bright > 100);
+    }
+
+    /// <summary>What a stored brightness becomes on the screen with the filmic output (TonemapGrain.fx, PS_Aces), 0..255.</summary>
+    private static float OnScreen(Vector3 stored)
+    {
+        float x = HullLight.Linear(Math.Max(stored.X, Math.Max(stored.Y, stored.Z)));
+        x = x * (2.51f * x + 0.03f) / (x * (2.43f * x + 0.59f) + 0.14f);
+        return 255f * (x <= 0.0031308f ? x * 12.92f : 1.055f * MathF.Pow(x, 1f / 2.4f) - 0.055f);
+    }
+
+    /// <summary>The owner's recording: every direction but that of the cloud was black. No view, wherever it points, may be nearly all black
+    /// again, and the veil must stay a veil.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void No_direction_of_a_shipped_sector_is_black()
+    {
+        Require.Artwork();
+        string art = ExternalPaths.Require(ExternalResourceKind.Artwork);
+        const int size = 24;
+        var lit = new List<float>(); var problems = new List<string>();
+        foreach (string map in Shipped)
+            foreach (var cluster in MissionMap.Load(IgcReader.ParseFile(Path.Combine(art, map + ".igc"))).Clusters)
+            {
+                var look = SectorLook.From(cluster);
+                var sky = ProceduralSky.Create(look, size, workers: 4, cloudsOnly: true)!;
+                var right = Vector3.Normalize(Vector3.Cross(look.CloudDirection, Vector3.UnitZ));
+                foreach (var view in new[] { -look.CloudDirection, right, -right, Vector3.UnitZ, -Vector3.UnitZ })
+                {
+                    var seen = new List<float>();
+                    for (int f = 0; f < 6; f++)
+                        for (int y = 0; y < size; y++)
+                            for (int x = 0; x < size; x++)
+                            {
+                                var (m, r, d) = ProceduralSky.Sides[f];
+                                // 35 degrees around the middle: about what the screen shows.
+                                var toward = Vector3.Normalize(m + r * ((2 * x + 1f) / size - 1) + d * ((2 * y + 1f) / size - 1));
+                                // Near the sun its own glow lights the sky and the veil steps back.
+                                if (Vector3.Dot(toward, view) < 0.82f || (look.HasSun && Vector3.Dot(toward, look.SunDirection) > 0.6f)) continue;
+                                seen.Add(OnScreen(ProceduralSky.Unpack(sky.Faces[f][(y + ProceduralSky.Border) * sky.Stride + x + ProceduralSky.Border])));
+                            }
+                    if (seen.Count < 80) continue;   // almost all of it is near the sun
+                    float share = seen.Count(v => v > 6f) / (float)seen.Count;
+                    lit.Add(share);
+                    // The emptiest are two in the training maps, 9 and 14 %; the limit on linked sectors allows no veil without gaps.
+                    if (share < 0.08f) problems.Add($"{map} {cluster.ClusterId} toward {view}: only {share:P0} is lit");
+                }
+            }
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+        lit.Sort();
+        Assert.True(lit[lit.Count / 2] >= 0.5f, $"the usual view is lit over {lit[lit.Count / 2]:P0}");
     }
 
     [Theory]

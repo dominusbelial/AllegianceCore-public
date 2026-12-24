@@ -71,6 +71,9 @@ internal static class Views
             Games = [new() { Name = "SK1 proof", Map = map + ".igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         server.Missions[0].Stage = MissionStage.Started;
+        // SDL's offscreen driver keeps the size a window was made with, and MonoGame first makes every window at its default size.
+        if (Environment.GetEnvironmentVariable("SDL_VIDEODRIVER") == "offscreen")
+            (FirstWidth(null!), FirstHeight(null!)) = (width, height);
         using var game = new Game1(new Game1.LaunchOptions
         {
             DirectHost = System.Net.IPAddress.Loopback.ToString(), DirectPort = server.BoundPort, PlayerName = "Pilot",
@@ -92,6 +95,11 @@ internal static class Views
         try { game.Run(); } finally { stop.Cancel(); ticker.Join(); }
         return script.Done ? 0 : 1;
     }
+
+    [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.StaticField, Name = nameof(GraphicsDeviceManager.DefaultBackBufferWidth))]
+    private static extern ref int FirstWidth(GraphicsDeviceManager type);
+    [System.Runtime.CompilerServices.UnsafeAccessor(System.Runtime.CompilerServices.UnsafeAccessorKind.StaticField, Name = nameof(GraphicsDeviceManager.DefaultBackBufferHeight))]
+    private static extern ref int FirstHeight(GraphicsDeviceManager type);
 
     /// <summary>The camera of a shot: the horizon is the map's plane, as for a pilot who has not rolled.</summary>
     private static Orientation Facing(Vec forward)
