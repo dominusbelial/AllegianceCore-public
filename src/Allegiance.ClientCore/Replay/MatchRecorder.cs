@@ -21,6 +21,12 @@ public sealed record MatchRecorderOptions
     public Func<StaticCore?>? Core { get; init; }
     /// <summary>Map name to use when the server does not name one.</summary>
     public string? MapName { get; init; }
+    /// <summary>
+    /// RM1 — the map the client has for the mission it is in now (its mission parameters, where MISSIONDEF
+    /// puts them: <c>ClientWorld.Mission.Params.SzCustomMapFile</c>), read on the writer thread. Used for a name
+    /// that arrives after the file began.
+    /// </summary>
+    public Func<string?>? Map { get; init; }
     /// <summary>Test seam for a disk that fails.</summary>
     public Func<string, Stream>? Create { get; init; }
 }
@@ -66,7 +72,7 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
     private readonly List<(long Time, byte[] Messages)> _pending = [];
     private long _pendingBytes;
     private readonly SortedDictionary<int, byte[]> _carried = [];
-    private bool _started, _sideOut;
+    private bool _started, _sideOut, _mapKnown;
     private short? _winner;
     private string _map = "";
     private byte[] _kept = new byte[64 * 1024];
@@ -182,6 +188,24 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
     /// (<c>ClientWorld.BeginNextMission</c>), but the core stays the same, so the last one seen counts.</summary>
     private void NoteCore() => _core = _options.Core?.Invoke() ?? _core;
 
+    /// <summary>
+    /// RM1 — the map's name for the finished head. What the server said while the file was being written wins
+    /// (a later mission definition may name a different map); a name the file began without is taken from the
+    /// mission the client is in now, i.e. from the mission parameters it keeps MISSIONDEF's map field in; nobody
+    /// ever naming one keeps "Unknown map".
+    /// </summary>
+    private string MapForHead()
+    {
+        if (_map.Length > 0) return _privacy.Clean(_map);
+        if (_mapKnown) return _head.Map;
+        try
+        {
+            return MatchRecordingLibrary.MapName(_options.Map?.Invoke()) is { Length: > 0 } late ? _privacy.Clean(late) : _head.Map;
+        }
+        // The client's own read happens on this thread and may fail; a recording never takes the game down.
+        catch (Exception) { return _head.Map; }
+    }
+
     private void Take(long time, Span<byte> packet)
     {
         int end = packet.Length - FedPacket.CrcWidth;
@@ -229,7 +253,9 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
                     break;
                 case MissionDef.Fmid:
                     var def = MissionDef.Decode(message);
-                    if (def.Params?.SzCustomMapFile is { Length: > 0 } map) _map = Path.GetFileNameWithoutExtension(map);
+                    // RM1 — every definition names its own mission's map, so a next match on the same connection
+                    // replaces the previous name (an empty field means the server named none).
+                    _map = MatchRecordingLibrary.MapName(def.Params?.SzCustomMapFile);
                     if (def.Stage == MissionStageMessage.StageStarted) _started = true;
                     break;
                 case GameOver.Fmid:
@@ -276,7 +302,11 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
     {
         try
         {
-            string map = _privacy.Clean(_map.Length > 0 ? _map : _options.MapName is { Length: > 0 } hint ? hint : "Unknown map");
+            // RM1 — the name the file begins with: the server's own (its mission definition), else the one the
+            // join already knew (a lobby listing or a discovery answer), else nothing yet.
+            string known = _map.Length > 0 ? _map : MatchRecordingLibrary.MapName(_options.MapName);
+            string map = _privacy.Clean(known.Length > 0 ? known : "Unknown map");
+            _mapKnown = known.Length > 0;
             NoteCore();
             _held.Clear();
             _head = new() { Id = Guid.NewGuid(), StartUtc = DateTime.UtcNow, Map = map, GameVersion = _options.GameVersion,
@@ -408,9 +438,10 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
         _file = null;
         _blockLength = 0;
         if (file is null) return;
+        string created = _head.Map, map = MapForHead();
         _head = _head with
         {
-            BodyBytes = _bodyBytes, Blocks = _blocks, Result = result, Finished = true, Messages = [.. _held],
+            BodyBytes = _bodyBytes, Blocks = _blocks, Result = result, Finished = true, Messages = [.. _held], Map = map,
             Layouts = _held.Where(MatchRecordingLayout.Changed.ContainsKey).ToDictionary(id => id, id => MatchRecordingLayout.Of(id)),
         };
         try
@@ -420,6 +451,14 @@ public sealed class MatchRecorder : IWireRecorder, IDisposable
                 file.SetLength(MatchRecordingHeader.Size + _bodyBytes);
                 file.Position = 0;
                 file.Write(_head.Encode());
+            }
+            // RM1 — the map was named after the file began: the head written just above already says it, and the
+            // file is closed now, so it can also take the name it would have had (on Windows an open file cannot
+            // be renamed, a closed one can). If the name cannot be given, the head still carries it.
+            if (_blocks > 0 && _lastFile is { } old && map != created)
+            {
+                try { _lastFile = _options.Library.Rename(old, _head.StartUtc, map); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             }
             if (_blocks > 0 || _lastFile is null) return;
             File.Delete(_lastFile);

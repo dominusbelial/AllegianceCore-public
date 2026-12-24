@@ -71,6 +71,19 @@ public sealed partial class Server
     /// see <see cref="PruneMissionParams"/>).</summary>
     private readonly Dictionary<Mission, MissionParamsMsg> _missionParams = new();
 
+    /// <summary>RM1 — the file name of the map this mission is really on, without its extension: with a map rotation
+    /// (<c>showcase.mapRotation</c>) that is the entry of this match, not the game's own setting. Empty for a generated
+    /// map. Cut to what native's <c>char[c_cbFileName]</c> holds (12 and the closing NUL).</summary>
+    private string AdvertisedMap(Mission mission, GameConfig g)
+    {
+        string? rotated;
+        lock (_matchups) rotated = _matchups.TryGetValue(mission, out var match) && match.Map.Length > 0 ? match.MapName : null;
+        string map = rotated is not null ? (rotated.StartsWith("gen:", StringComparison.Ordinal) ? "" : rotated)
+            : g.MapGen is null ? ResolveCatalogMap(g) : "";
+        string name = Path.GetFileNameWithoutExtension(map);
+        return name.Length > 12 ? name[..12] : name;
+    }
+
     /// <summary>P853 — the mission's current params, seeded lazily from the
     /// game config + assembled mission exactly as native seeds
     /// <c>m_misdef.misparms</c> at construction (fsmission.cpp:217).</summary>
@@ -89,6 +102,13 @@ public sealed partial class Server
             // static-core reload key (P29).
             SzIgcStaticFile = Path.GetFileNameWithoutExtension(_config.StaticCore),
             VerIgcCore = mission.Core.Version,
+            // RM1 — the map the mission was built from, as native carries it: szCustomMapFile is the catalog
+            // file name the game was created with (WinTrek/newgamescreen.cpp:1001 copies the map combo's
+            // cbIGCFile in; Igc/igc.h:1119 "used only if not blank"), and the C++ client reads it back to name
+            // the map (WinTrek/teamscreen.cpp:683-725). A generated map has no file, so this stays empty and the
+            // client falls back to its mmMapType layout (Igc/missionigc.cpp:3903). Before this the port never
+            // said the map at all, which is why a recording of a directly joined match said "Unknown map".
+            SzCustomMapFile = AdvertisedMap(mission, g),
             Bits =
             {
                 // The port's missions are created by the server app (native
@@ -269,6 +289,11 @@ public sealed partial class Server
         // :1803-1806 — don't even think about changing the IGC static stuff.
         msg.VerIgcCore = cur.VerIgcCore;
         msg.SzIgcStaticFile = cur.SzIgcStaticFile;
+        // RM1 — native preserves only the two fields above (:1798-1799), so an owner could in principle claim a
+        // different map. This port assembles the map once and never rebuilds it, so adopting a claim would make
+        // the advertisement (and every recording named from it) describe a map the mission is not on: the
+        // server's own name stands, DIVERGENCE stated rather than hidden.
+        msg.SzCustomMapFile = cur.SzCustomMapFile;
         // :1809-1817 — the standalone server forces the club flag off.
         msg[MissionParamsMsg.BitClubGame] = false;
         // FedSrv.CPP:7562-7572 (KGJV #114) — every port mission is a

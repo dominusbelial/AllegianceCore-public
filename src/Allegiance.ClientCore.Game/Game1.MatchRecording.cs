@@ -33,6 +33,9 @@ public sealed partial class Game1
         {
             Library = RecordingLibrary, LimitBytes = prefs.RecordingLimitMb * 1024L * 1024L, GameVersion = InstalledClientVersion,
             Side = () => session.World.MySideId, Core = () => session.World.MissionCore, MapName = mapName is null ? null : Path.GetFileNameWithoutExtension(mapName),
+            // RM1 — what the server tells about the map after the join (MISSIONDEF's mission parameters, kept
+            // on the client's mission) names a recording whose join knew no map.
+            Map = () => session.World.Mission?.Params?.SzCustomMapFile,
             Secrets = [host, password, _connectListingTarget?.Address],
         });
         session.Recording = _matchRecorder;

@@ -83,10 +83,45 @@ public sealed class MatchRecordingLibrary(string folder)
     {
         Directory.CreateDirectory(Folder);
         File.AppendAllText(IndexPath, id.ToString("N") + "\n");
-        string stem = startUtc.ToLocalTime().ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture) + "_" + SafeName(map);
+        string stem = Stem(startUtc, map);
         string path = Path.Combine(Folder, stem + Extension);
         for (int n = 2; File.Exists(path); n++) path = Path.Combine(Folder, $"{stem}_{n}{Extension}");
         return path;
+    }
+
+    /// <summary>
+    /// RM1 — give a finished file the name it would have had for <paramref name="map"/> (the map was named
+    /// after the file began). The recorder writes the head before it calls this, so the handle is closed and the
+    /// move works on every system; a name already taken gets the same running number <see cref="Claim"/> uses.
+    /// Returns the path the file has now, which is <paramref name="path"/> when nothing had to change.
+    /// </summary>
+    internal string Rename(string path, DateTime startUtc, string map)
+    {
+        string stem = Stem(startUtc, map);
+        string target = Path.Combine(Folder, stem + Extension);
+        if (Path.GetFileName(target) == Path.GetFileName(path)) return path;
+        for (int n = 2; File.Exists(target); n++) target = Path.Combine(Folder, $"{stem}_{n}{Extension}");
+        File.Move(path, target);
+        return target;
+    }
+
+    private static string Stem(DateTime startUtc, string map)
+        => startUtc.ToLocalTime().ToString("yyyy-MM-dd_HH-mm-ss", CultureInfo.InvariantCulture) + "_" + SafeName(map);
+
+    /// <summary>
+    /// RM1 — the map's own name as it went over the wire: the last element of what the server sent, without its
+    /// extension. Native's <c>MissionParams.szCustomMapFile</c> is a bare file name
+    /// (<c>Allegiance/src/Igc/igc.h:1119</c>, filled from the catalog at <c>WinTrek/newgamescreen.cpp:1001</c>),
+    /// but another server may send a whole path, and no recording may carry a folder from another computer.
+    /// Empty when the server named nothing.
+    /// </summary>
+    internal static string MapName(string? sent)
+    {
+        if (sent is not { Length: > 0 }) return "";
+        int cut = sent.LastIndexOfAny(['/', '\\']);
+        string file = cut >= 0 ? sent[(cut + 1)..] : sent;
+        int dot = file.LastIndexOf('.');
+        return (dot > 0 ? file[..dot] : file).Trim();
     }
 
     /// <summary>Letters, digits, dash and underscore only, so no map or game name can leave the folder.</summary>
