@@ -1071,7 +1071,8 @@ public sealed partial class Game1
             events.RemoveAll(c => c.Party1Id == mineId && c.Party2Id < 0 && !_bounceFeedback.FromServer(c.Position, _nowSeconds));
         while (_ownContacts is { } contacts && contacts.TryTakeBounce(out var bounce))
             if (myShipId is { } bounced && mySector is { } here && _bounceFeedback.Predicted(bounce.Position, _nowSeconds))
-                events.Add(new CollisionEntity(bounced, -1, here, bounce.Jiggle, 0f, bounce.Position));
+                // OS4 — heard where the ship is drawn: at the wall, not at the end of the push.
+                events.Add(new CollisionEntity(bounced, -1, here, bounce.Jiggle, 0f, bounce.Position - _ownDrawnBehind));
         if (events.Count == 0) return;
 
         foreach (var c in events)

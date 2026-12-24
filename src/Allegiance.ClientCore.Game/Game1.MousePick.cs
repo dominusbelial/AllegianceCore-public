@@ -99,7 +99,7 @@ public sealed partial class Game1
     private bool TryPointerProjection(SimVec simPos, Orientation simOrient, out Func<SimVec, (float Sx, float Sy)?> project)
     {
         project = null!;
-        var xnaPos = PoseConverter.ToXna(simPos);
+        var xnaPos = PoseConverter.ToXna(simPos - _ownDrawnBehind);   // OS4 — the camera hangs on the drawn ship
         var rot = PoseConverter.ToXnaRotation(simOrient);
         float aspect = HudViewport.AspectRatio;
 

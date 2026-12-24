@@ -664,7 +664,8 @@ public sealed partial class Game1
         // builds a fresh shop on every dock).
         if (_hangarField is { Active: true } leftDock) leftDock.Reset();
         var orientation = _ownSim.Orientation;
-        var position = V(_ownSim.Position);
+        var drawnPosition = OwnDrawnPosition(_flightElapsedSeconds);   // OS4
+        var position = V(drawnPosition);
         var forward = V(orientation.GetForward()); var above = V(orientation.GetUp());
         var ownHull = _battleScene?.Hull(own.HullId);
         float length = ownHull?.Length ?? 1;
@@ -725,6 +726,7 @@ public sealed partial class Game1
         }
         _rockFrustum.Matrix = view * projection;
         _targetCamera = (view, projection, eye);
+        RememberOwnEye(eye, position, hangsOnShip: !Watch.Active && !_viewRock);
         _sectorArtEye = eye; _sectorArtCameraReady = true;
         DrawBrowserTargetPreview(id, view, eye);
         BeginScene(world, own, view, projection, eye);
@@ -740,7 +742,7 @@ public sealed partial class Game1
         {
             var pose = ship.Latest!;
             var hull = _battleScene.Hull(ship.HullId);
-            var p = ship.ShipId == id ? _ownSim.Position : pose.Position;
+            var p = ship.ShipId == id ? drawnPosition : pose.Position;
             var o = ship.ShipId == id ? orientation : pose.Orientation;
             if (ship.ShipId != id && world.TryGetRenderPose(ship.ShipId, world.NowSeconds(), out var remotePosition, out var remoteOrientation))
             { p = remotePosition; o = remoteOrientation; }
@@ -862,7 +864,7 @@ public sealed partial class Game1
         DrawCombatTrails(view, projection, eye);
         DrawSceneExtras(world, own, view, projection, eye);
         DrawCombatHits(world, own, view, projection, eye);
-        float warpFlash = _sceneEffects.EndFrame(own, _ownSim.Position, _ownSim.Velocity, orientation, length * .5f);
+        float warpFlash = _sceneEffects.EndFrame(own, drawnPosition, _ownSim.Velocity, orientation, length * .5f);
         if (_weaponFrameShipId != id) { _weaponReloadTracker.Reset(); _weaponFrameShipId = id; }
         var weaponRows = BuildWeaponStatusRows(own, up.AmmoFraction);
         UpdateLauncherArming(own);

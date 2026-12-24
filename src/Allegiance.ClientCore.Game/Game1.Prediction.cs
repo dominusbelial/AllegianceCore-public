@@ -270,6 +270,29 @@ public sealed partial class Game1
         world.FillOwnShipContacts(contacts, ref _ownContactKey, mine.SectorId, hull, shapes, types, core.Constants.FloatConstants[5]);
     }
 
+    // OS4 — how far the own ship is ahead of its picture. Zero but for a fifth of a second after a hard push.
+    private Allegiance.Core.Collision.Vector3 _ownDrawnBehind;
+    // OS4 — the last picture's camera, seen from the drawn ship; zero when it did not hang on it.
+    private Allegiance.Core.Collision.Vector3 _ownEye;
+
+    /// <summary>OS4 — the own ship as it is drawn: where the simulation has it, but gliding out of the push of a bounce.
+    /// Once for each picture, after <see cref="UpdateOwnShipSimulation"/>. Only for what is seen and heard; shots, aim,
+    /// sight and the wire use <c>_ownSim</c> (<see cref="OwnRealPose"/>).</summary>
+    private Allegiance.Core.Collision.Vector3 OwnDrawnPosition(double wallSeconds)
+    {
+        var real = _ownSim.Position;
+        _ownDrawnBehind = _ownContacts?.DrawnBehind(real, _ownSim.Orientation, _ownEye, (float)wallSeconds) ?? default;
+        return real - _ownDrawnBehind;
+    }
+
+    /// <summary>OS4 — tell the next glide where this picture's camera is, so that it is not left inside a wall.</summary>
+    private void RememberOwnEye(Microsoft.Xna.Framework.Vector3 eye, Microsoft.Xna.Framework.Vector3 ship, bool hangsOnShip) =>
+        _ownEye = hangsOnShip && _cameraMode is (Rendering.CameraMode.Cockpit or Rendering.CameraMode.Chase)
+            ? new(eye.X - ship.X, eye.Y - ship.Y, eye.Z - ship.Z) : default;
+
+    /// <summary>OS4 — back from the drawn own ship to the real one, where the shots leave from.</summary>
+    private Flight.PredictedPose OwnRealPose(Flight.PredictedPose drawn) => drawn with { Position = drawn.Position + _ownDrawnBehind };
+
     private Allegiance.Core.Collision.CvhFile? ReadCollisionShape(string model)
     {
         string path = model + ".cvh";

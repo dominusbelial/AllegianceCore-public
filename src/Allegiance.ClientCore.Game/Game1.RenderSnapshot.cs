@@ -395,5 +395,6 @@ public sealed partial class Game1
         ComputeLastBaseHud(view, proj, cameraEye);
 
         _frameCamera = (view, proj, cameraEye);
+        RememberOwnEye(cameraEye, myPos, hangsOnShip: !_directorActive);
     }
 }

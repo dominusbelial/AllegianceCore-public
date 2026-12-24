@@ -2263,6 +2263,12 @@ list in **reverse**.
   sweeps the stretch it then flies (`Igc/clusterIGC.cpp:239-346`). Measuring: `tools/os3-missile-lab/`, real window
   `tools/os3-window-proof/`. Tests: `tests/Allegiance.Core.Tests/OS3MissileThroughStationTests.cs`. Report:
   `MISSILE_THROUGH_STATION_OS3.md`.
+- **Bounce glide (OS4)** — the push out of a rock or station (`Igc/shipIGC.cpp:514-616`) moves the ship tens of metres at
+  once; the picture follows in 0.2 s. `src/Allegiance.ClientCore/Flight/BounceGlide.cs` (the fade), `DrawnBehind` in
+  `src/Allegiance.ClientCore/Flight/OwnShipContacts.cs` (never into a wall). `_poses[me]` is the drawn ship, `_ownSim` and
+  `OwnRealPose` (`src/Allegiance.ClientCore.Game/Game1.Prediction.cs`) the real one: shots, aim and sight use that.
+  Measuring: `os2-bounce-lab glide`. Tests: `tests/Allegiance.Core.Tests/OS4BounceGlideTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/OS4DrawnShipTests.cs`. Report: `BOUNCE_PICTURE_OS4.md`.
 - **Treasure / loot** — dropped items and pod rescue.
   `src/Allegiance.Core/Sim/Treasure.cs`,
   `src/Allegiance.Core/TreasureMountPicker.cs`. *Native:* `treasureigc.cpp`.

@@ -38,6 +38,11 @@ public sealed class OwnShipContacts
     /// guess. Below this (m/s) the client leaves the bounce to the server.</summary>
     private const float LeastClosingSpeed = 0.05f;
 
+    /// <summary>OS4 — the contact test is this coarse (metres; <c>c_maxDelta</c>, <c>_Utility/HitTest.cpp:1006</c>); the picture stays that far off.</summary>
+    private const float Skin = 0.25f;
+    /// <summary>OS4 — room kept free round the camera (metres): its near plane is 1 m ahead of it in the cockpit.</summary>
+    private readonly Collider _eye = new(null, Vector3.Zero, Vector3.Zero, new Orientation(), null, 1.5f, isStatic: false);
+
     private sealed class Body
     {
         public required Collider Collider;
@@ -75,6 +80,10 @@ public sealed class OwnShipContacts
     private readonly Bounce[] _bounces = new Bounce[16];
     private int _bounceHead, _bounceCount;
 
+    // OS4 — for the picture only.
+    private BounceGlide _glide;
+    private Vector3 _pushed;
+
     /// <summary>Bodies the ship can bounce off now (tests and the cost measurement).</summary>
     public int Count => _ship is null ? 0 : _count;
 
@@ -89,10 +98,12 @@ public sealed class OwnShipContacts
     }
 
     /// <summary>Nothing to bounce off: docked, dead, between sectors.</summary>
-    public void Clear() { _rocks.Clear(); ClearStations(); Commit(0); }
+    public void Clear() { _rocks.Clear(); ClearStations(); Commit(0); ClearGlide(); }
 
     /// <summary>A new pose came from the server: what the ship was touching no longer counts.</summary>
-    public void Released() { _aboard = -1; _aboardLeft = 0; }
+    public void Released() { _aboard = -1; _aboardLeft = 0; ClearGlide(); }
+
+    private void ClearGlide() { _glide.Clear(); _pushed = Vector3.Zero; }
 
     public void ClearRocks() => _rocks.Clear();
     public void ClearStations() => _stationCount = 0;
@@ -202,14 +213,7 @@ public sealed class OwnShipContacts
         }
         if (near == 0) return position + velocity * dt;
 
-        for (int i = 0; i < near; i++)
-        {
-            var body = _bodies[_near[i]];
-            if (body.Station || body.Rate == 0f) continue;
-            var now = body.Collider.Orientation;
-            now.Set(body.Facing.GetForward(), body.Facing.GetUp());
-            now.PostRotate(body.Axis, (float)Math.IEEERemainder(body.Rate * (_clock - body.Since), 2 * Math.PI));
-        }
+        for (int i = 0; i < near; i++) TurnToNow(_bodies[_near[i]]);
 
         _ship.Orientation = orientation;
         float left = dt;
@@ -223,6 +227,14 @@ public sealed class OwnShipContacts
             if (!(left > 0)) return position;
         }
         return position;                                     // wedged: wait here for the next step
+    }
+
+    private void TurnToNow(Body body)
+    {
+        if (body.Station || body.Rate == 0f) return;
+        var now = body.Collider.Orientation;
+        now.Set(body.Facing.GetForward(), body.Facing.GetUp());
+        now.PostRotate(body.Axis, (float)Math.IEEERemainder(body.Rate * (_clock - body.Since), 2 * Math.PI));
     }
 
     /// <summary>Take the contacts found in the order they happen, up to the first that turns the ship.</summary>
@@ -244,6 +256,7 @@ public sealed class OwnShipContacts
             var sep = Separate.SeparateColliders(_ship!, body.Collider, test.TCollision, fEqualBounce: false, test.HtsA, test.HtsB);
             if (velocity * sep.Normal >= -LeastClosingSpeed) continue;   // only an approaching ship bounces, as on the server
             var before = velocity;
+            _pushed += sep.Position1 - (position + velocity * test.TCollision);
             position = sep.Position1;
             velocity = Separate.Bounce(before, sep.Normal);
             at = test.TCollision;
@@ -264,6 +277,44 @@ public sealed class OwnShipContacts
         _aboard = body.Id;
         _aboardLeft = AboardSeconds;
         return true;
+    }
+
+    /// <summary>OS4 — how far the ship at <paramref name="position"/> is ahead of its picture: draw it at
+    /// <c>position - DrawnBehind(...)</c>. Once for each picture, after the steps. Zero unless a bounce has just pushed the
+    /// ship a visible way (<see cref="BounceGlide"/>). The picture never goes into a rock or a station: the glide is cut
+    /// where the hull, or the camera that hangs on it, would touch one on the way back from the real place.</summary>
+    /// <param name="eye">The camera, seen from the ship's centre; zero when it does not hang on the ship.</param>
+    /// <param name="seconds">Time since the last picture on the player's clock, not the game's.</param>
+    public Vector3 DrawnBehind(Vector3 position, Orientation orientation, Vector3 eye, float seconds)
+    {
+        _glide.Advance(seconds, _pushed);
+        _pushed = Vector3.Zero;
+        if (!_glide.Active) return Vector3.Zero;
+        var offset = _glide.Offset;
+        if (_ship is null || _count == 0 || !(offset.LengthSquared() > 1e-6f)) return offset;
+
+        // The same contact test as a step, flown from the ship to its picture in one unit of time.
+        (_ship.Position, _ship.Velocity, _ship.Orientation) = (position, -offset, orientation);
+        (_eye.Position, _eye.Velocity) = (position + eye, -offset);
+        bool hasEye = eye != Vector3.Zero;
+        float length = offset.Length(), skin = Skin / length, share = 1f;
+        float reach = MathF.Max(_shipRadius, eye.Length() + _eye.EffectiveRadius) + length;
+        for (int i = 0; i < _count; i++)
+        {
+            float dx = position.X - _x[i], dy = position.Y - _y[i], dz = position.Z - _z[i], r = _r[i] + reach;
+            if (dx * dx + dy * dy + dz * dz >= r * r) continue;
+            var body = _bodies[i];
+            if (body.Station && body.Id == _aboard && _aboardLeft > 0) continue;
+            TurnToNow(body);
+            var test = NarrowPhase.TestPair(_ship, body.Collider, 1f);
+            if (test.Found) share = MathF.Min(share, test.TCollision - skin);
+            if (!hasEye) continue;
+            test = NarrowPhase.TestPair(_eye, body.Collider, 1f);
+            // An eye that is in the wall even at the real place gains nothing from a jump.
+            if (test.Found && test.TCollision > skin) share = MathF.Min(share, test.TCollision - skin);
+        }
+        if (share < 1f) _glide.Cut(MathF.Max(0f, share));
+        return _glide.Offset;
     }
 
     /// <summary>The next bounce nobody has shown yet, oldest first.</summary>

@@ -418,7 +418,7 @@ public sealed partial class Game1
         bool carrierDrawn = !ReferenceEquals(shooter, mine)
             && TryDrawnTargetPose(world, IgcObjectType.Ship, shooter.ShipId, out _, out shooterVelocity);
         var pose = (ReferenceEquals(shooter, mine) || carrierDrawn) && _poses.TryGetValue(shooter.ShipId, out var posed)
-            ? posed
+            ? OwnRealPose(posed)   // OS4 — a shot leaves the real ship, also while its picture glides
             : new Flight.PredictedPose(shooterUp.Position, HudWireValues.ReadAttitude(shooterUp));
 
         short ownSide = world.MySideId ?? mine.SideId;
@@ -919,7 +919,7 @@ public sealed partial class Game1
             var spec = ResolveSelectedWeapon(own);
             if (!spec.Found) return null;
             var pose = _poses.TryGetValue(me, out var posed)
-                ? posed
+                ? OwnRealPose(posed)   // OS4 — as above
                 : own.Latest is { } up
                     ? new Flight.PredictedPose(up.Position, HudWireValues.ReadAttitude(up))
                     : default(Flight.PredictedPose?);

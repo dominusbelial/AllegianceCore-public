@@ -2,7 +2,11 @@
 // Counts what the player gets: bounces the client worked out, the server's, noises shown, corrections, and how deep the
 // drawn ship went. Takes a picture before the wall, at the bounce and half a second after.
 //
-//   os2-window-proof --kind station|rock --out DIR [--gap 250] [--size 1920x1080] [--hud Classic|Modern]
+//   os2-window-proof --kind station|rock --out DIR [--gap 250] [--size 1920x1080] [--hud Classic|Modern] [--camera Chase|Cockpit]
+//                   [--throttle 1]   (-1 is stop; a scout survives a rock at about -0.25)
+//
+// OS4: also keeps the last picture before the bounce and the first eight after it, and prints for each how far the ship
+// and its picture moved.
 //
 // Run it from the repository root, with a display (Xvfb is enough).
 using System.Globalization;
@@ -67,7 +71,8 @@ try
     });
     game.Content.RootDirectory = content;
     game.Components.Add(new Rammer(game, server, work, action => everyTick = action, Arg("--kind", "station"), Arg("--out", "."),
-        $"{Arg("--kind", "station")}-{size[0]}x{size[1]}-{Arg("--hud", "Classic")}", float.Parse(Arg("--gap", "250"))));
+        $"{Arg("--kind", "station")}-{size[0]}x{size[1]}-{Arg("--hud", "Classic")}-{Arg("--camera", "Chase")}", float.Parse(Arg("--gap", "250")),
+        Enum.Parse<CameraMode>(Arg("--camera", "Chase")), float.Parse(Arg("--throttle", "1"))));
     game.Run();
 }
 finally
@@ -79,7 +84,7 @@ finally
 return 0;
 
 sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.ConcurrentQueue<Action> work, Action<Action?> everyTick,
-    string kind, string folder, string name, float gap) : DrawableGameComponent(game)
+    string kind, string folder, string name, float gap, CameraMode camera, float throttle) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly System.Diagnostics.Stopwatch _watch = System.Diagnostics.Stopwatch.StartNew();
@@ -89,6 +94,7 @@ sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.Concur
     private float _lastClosing, _nearest = float.MaxValue;
     private Vec _centre, _was, _speed;
     private Ship? _ship;
+    private Orientation _facing = new();
     private long _correctionsBefore;
 
     private T Get<T>(string member) => (T)(typeof(Game1).GetProperty(member, Hidden) is { } property
@@ -113,6 +119,7 @@ sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.Concur
             _asked = true;
             typeof(Game1).GetMethod("DismissBriefing", Hidden)!.Invoke(game, null);
             typeof(Game1).GetField("_throttle", Hidden)!.SetValue(game, 0f);
+            typeof(Game1).GetField("_cameraMode", Hidden)!.SetValue(game, camera);
             short me = Get<ConnectionSession>("_session").World.MyShipId!.Value;
             work.Enqueue(() => Place(me));
             return;
@@ -121,8 +128,10 @@ sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.Concur
         if (_ship is not null && _was == default)
         {
             everyTick(null);
+            // The client owns its heading; the server's placing alone lost to it in about half of the flights.
+            Sim.Seed(_ship.Position, Vec.Zero, _facing, new float[3]);
             _correctionsBefore = Corrections();
-            typeof(Game1).GetField("_throttle", Hidden)!.SetValue(game, 1f);
+            typeof(Game1).GetField("_throttle", Hidden)!.SetValue(game, throttle);
             Console.WriteLine($"[os2] {name}: can bounce off {Get<OwnShipContacts>("_ownContacts").Count} bodies");
         }
         var at = Sim.Position;
@@ -146,6 +155,7 @@ sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.Concur
         {
             Console.WriteLine($"[os2] {name}: bounced {_bounces} time(s), noises {_noises}, jumps {_resets}, corrections by the server {Corrections() - _correctionsBefore}, "
                 + $"nearest {_nearest:0.0} m, hull {_ship!.Fraction:0.000}, client and server now {(_ship.Position - at).Length():0.0} m apart");
+            for (int i = 0; i < _row.Count; i++) Write($"{i}", _row[i]);
             game.Exit();
         }
     }
@@ -172,6 +182,7 @@ sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.Concur
         var at = _centre + from * (radius + gap);
         var facing = new Orientation();
         facing.Set(from * -1f);
+        _facing = facing;
         everyTick(() => { ship.Position = at; ship.Velocity = Vec.Zero; ship.Orientation.Set(facing.GetForward(), facing.GetUp()); });
         _ship = ship;
         Volatile.Write(ref _releaseAt, Now + 4);
@@ -181,13 +192,35 @@ sealed class Rammer(Game1 game, Srv server, System.Collections.Concurrent.Concur
     {
         if (!_shotBefore && Now > Volatile.Read(ref _releaseAt) && _nearest < float.MaxValue && _lastClosing > 15) { _shotBefore = true; Save("before"); }
         if (_shotBefore && !_shotAfter && Now > _bouncedAt + .05) { _shotAfter = true; Save("bounce"); }
+        if (!_shotBefore || _row.Count > 8) return;
+        // Kept in memory: writing a file would use up the glide.
+        var ship = Sim.Position;
+        var behind = Get<Vec>("_ownDrawnBehind");
+        var eye = Get<(Matrix View, Matrix Proj, Microsoft.Xna.Framework.Vector3 Eye)>("_frameCamera").Eye;
+        bool after = !double.IsNaN(_bouncedAt);
+        if (after) Console.WriteLine($"[os4] {name}: picture {_row.Count}, {gameTime.ElapsedGameTime.TotalMilliseconds:0} ms: ship moved {(ship - _shipWas).Length():0.0} m, drawn {(ship - behind - _drawnWas).Length():0.0} m, camera {(eye - _eyeWas).Length():0.0} m, still behind {behind.Length():0.0} m, flying a {_ship!.HullType.Name}");
+        (_shipWas, _drawnWas, _eyeWas) = (ship, ship - behind, eye);
+        if (!after) _row.Clear();
+        _row.Add(Grab());
     }
 
-    private void Save(string what)
+    private readonly List<Color[]> _row = [];
+    private Vec _shipWas, _drawnWas;
+    private Microsoft.Xna.Framework.Vector3 _eyeWas;
+
+    private void Save(string what) => Write(what, Grab());
+
+    private Color[] Grab()
     {
         var pp = GraphicsDevice.PresentationParameters;
         var pixels = new Color[pp.BackBufferWidth * pp.BackBufferHeight];
         GraphicsDevice.GetBackBufferData(pixels);
+        return pixels;
+    }
+
+    private void Write(string what, Color[] pixels)
+    {
+        var pp = GraphicsDevice.PresentationParameters;
         for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
         using var picture = new Texture2D(GraphicsDevice, pp.BackBufferWidth, pp.BackBufferHeight);
         picture.SetData(pixels);

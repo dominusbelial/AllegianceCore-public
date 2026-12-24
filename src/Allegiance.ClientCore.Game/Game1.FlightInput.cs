@@ -2491,6 +2491,7 @@ public sealed partial class Game1
         _poses.Clear();
         ResetMiningBolts();          // MB1 — last frame's mining bolts + scanner scratch
         _turretCarrierId = -1;
+        _ownDrawnBehind = default;   // OS4 — set again below while a bounce glides out
         _teleportEmitterCount = 0;   // P781 — rebuilt every frame below (preallocated array)
         _damageEmitters.Clear();
         _shipWear.BeginFrame();
@@ -2582,10 +2583,13 @@ public sealed partial class Game1
                     // MA-039 — in a recording the own ship moves between its poses like every other ship.
                     if (Rewatching) (ownPos, ownOri) = RemoteShipPose(world, me, mineUp, mine) is var smooth
                         ? (smooth.Position, smooth.Orientation) : default;
+                    // OS4 — from here on ownPos is where the ship is drawn, a glide behind the real one after a bounce.
+                    var realPos = ownPos;
+                    if (predActive && !Rewatching) ownPos = OwnDrawnPosition(gameTime.ElapsedGameTime.TotalSeconds);
                     Orientation poseOrientation = ownOri;
                     var rockId = world.MiningAsteroidId;
                     if (rockId != -1 && world.Asteroids.TryGetValue(rockId, out var rockAst))
-                        poseOrientation = MiningFacing(ownOri, ownPos, rockAst.Position,
+                        poseOrientation = MiningFacing(ownOri, realPos, rockAst.Position,
                             (float)gameTime.ElapsedGameTime.TotalSeconds);
                     _poses[me] = new Flight.PredictedPose(ownPos, poseOrientation);
                     // P781 — the own ship sprays lead-up sparks too (native runs
@@ -2609,11 +2613,11 @@ public sealed partial class Game1
                             ownRipT, viewSector ?? -1, updateDt);
                     }
                     // P462 — emit the local own-shot echo at the trigger frame,
-                    // read through the renderer's own-ship pose (_poses[me] — the
-                    // P447 prediction seam), and play one fire one-shot per round
+                    // read from the simulated own ship (OS4: where it is, not
+                    // where it is drawn), and play one fire one-shot per round
                     // emitted. Each server echo of these rounds is de-duped, so
                     // each shot renders and sounds exactly once.
-                    EmitOwnShots(mine, mineUp, _poses[me], sentFireM);
+                    EmitOwnShots(mine, mineUp, new(realPos, poseOrientation), sentFireM);
                     // P333 — own ship was excluded from model/scale resolution
                     // entirely (only the teammate loop below populated these),
                     // so the local hull always drew the unnormalized fallback
@@ -2782,7 +2786,7 @@ public sealed partial class Game1
             if (!LocalSpectating)
             {
                 var (scanFrom, scanBackward) = world.MyShipId is { } scanId && _poses.TryGetValue(scanId, out var scanPose)
-                    ? (scanPose.Position, scanPose.Orientation.GetBackward()) : default;
+                    ? (OwnRealPose(scanPose).Position, scanPose.Orientation.GetBackward()) : default;
                 world.UpdateOwnSight(_hullById, scanFrom, scanBackward);
             }
 
@@ -3584,8 +3588,8 @@ public sealed partial class Game1
     /// fire one-shot per round emitted. Called every flight frame (from the same
     /// gate-locked pose pass that sets <c>_poses[me]</c>), trigger up or down: a
     /// released trigger can still owe the one shot that was already on its way
-    /// (<see cref="Flight.OwnShotEcho"/>). <paramref name="pose"/> is the renderer's
-    /// own-ship pose (<c>_poses[me]</c> — the P447 prediction seam); velocity and
+    /// (<see cref="Flight.OwnShotEcho"/>). <paramref name="pose"/> is where the own
+    /// ship really is (OS4: the drawn one glides after a bounce); velocity and
     /// the energy/ammo fractions come from the latest server-reported update.
     /// </summary>
     private void EmitOwnShots(ShipEntity mine, ServerShipUpdate mineUp, Flight.PredictedPose pose, int fireStateM)

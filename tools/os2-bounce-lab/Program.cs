@@ -12,6 +12,7 @@ using OS2BounceLab;
 // os2-bounce-lab scenes   ten seconds along a wall, a spinning rock, a corner
 // os2-bounce-lab docks    at every door of every station shape, in the middle and beside it (one-way delay in seconds)
 // os2-bounce-lab odd      a wrong client clock, and the server's other collision mode
+// os2-bounce-lab glide    how the picture leaves the wall (OS4): largest move between two pictures, before and after
 // os2-bounce-lab cost     what a step costs with many bodies around
 // os2-bounce-lab trace    one pilot, tick by tick (speed, delay, "off" without the prediction)
 // -v prints every bounce. -p:BeforeOS2=true builds it against sources from before OS2.
@@ -201,6 +202,70 @@ else if (mode == "odd")
         }
 }
 #if !BEFORE_OS2
+else if (mode == "glide")
+{
+    using var lab = new BounceLab();
+    CvhFile bad = lab.Shape("bgrnd03")!, round = lab.Shape(RoundRock(lab))!;
+    var garrison = Garrison(lab);
+    float[] speeds = args.Length > 1 ? [float.Parse(args[1])] : [30f, 120f, 250f];
+    // Towards the middle from every side, a little off it, nose first.
+    Vector3[] sides = [.. Enumerable.Range(0, 40).Select(i => { float z = 1 - (i + .5f) / 20, a = i * 2.39996f, r = MathF.Sqrt(1 - z * z); return new Vector3(r * MathF.Cos(a), r * MathF.Sin(a), z); })];
+    void Show(string what, float speed, List<GlideFlight> all)
+    {
+        float Most(Func<GlideFlight, float> f) => all.Max(f);
+        string beside = string.Join(" ", new[] { 0, 3, 6, 9, 12 }.Select(i => $"{MathF.Atan(Most(f => f.Beside[i]) / 600) * 180 / MathF.PI:0.00}"));
+        print.WriteLine($"{speed,3:0} m/s {(all[0].Cockpit ? "cockpit" : "chase"),-7} {what,-18} largest step {Most(f => f.RealStep),5:0.0} -> {Most(f => f.DrawnStep),5:0.0} m | offset {Most(f => f.LargestOffset),5:0.0} of push {Most(f => f.LargestPush),5:0.0} m, "
+            + $"drawn away {all.Max(f => f.LongestRow),3} pictures in a row, grows alone {all.Sum(f => f.Swims)} | hull inside {all.Sum(f => f.RealInside)} -> {all.Sum(f => f.DrawnInside)}, camera inside {all.Sum(f => f.RealCameraInside)} -> {all.Sum(f => f.DrawnCameraInside)} of {all.Sum(f => f.Frames)}, went in on the way {all.Sum(f => f.WentIn)} | "
+            + $"gun line at 600 m, 0/50/100/150/200 ms: {beside} deg | bounces {all.Average(f => f.Bounces):0.0}, same bits {all.All(f => f.SameBits)}");
+    }
+    foreach (bool cockpit in new[] { false, true })
+    foreach (float speed in speeds)
+    {
+        var hull = Hull(lab, speed);
+        GlideFlight New() => new(hull, lab.Shape(hull.ModelName)!) { Cockpit = cockpit };
+        foreach (var (name, shape, size) in new[] { ("rock 100 m", bad, 100), ("rock 200 m", bad, 200), ("rock 500 m", bad, 500), ("round rock 500 m", round, 500), ("rock 1500 m", bad, 1500), ("station", null, 0) })
+        {
+            var all = new List<GlideFlight>();
+            foreach (var side in sides)
+            {
+                var f = New();
+                float radius = shape is null ? garrison.Radius : size;
+                if (shape is null) f.Station(garrison, lab.Shape(garrison.ModelName)!, Vector3.Zero); else f.Rock(shape, Vector3.Zero, (short)size);
+                var way = (side * -1f + new Vector3(side.Y, side.Z, side.X) * .2f).Normalize();
+                f.Start(f.JustBefore(side * (radius * 1.5f + 100), way, speed * .3f), way * speed, way);
+                f.Fly(1.5f);
+                all.Add(f);
+            }
+            Show(name, speed, all);
+        }
+        var walls = new List<GlideFlight>();
+        foreach (short size in new short[] { 300, 600, 1000, 1500 })
+        {
+            var f = New();
+            f.Rock(round, Vector3.Zero, size);
+            f.Start(f.JustBefore(new(size + 200, 0, 0), new(-1, 0, 0), 6), Vector3.Zero, new Vector3(-.5f, .85f, 0).Normalize());
+            f.Fly(12, () =>
+            {
+                var up = f.Sim.Position.Normalize();
+                var along = Vector3.CrossProduct(new(0, 0, 1), up).Normalize();
+                return AutopilotSteering.Pursue(f.Sim.Position, f.Sim.Orientation, f.Sim.Position + along * 200 - up * 200);
+            });
+            walls.Add(f);
+        }
+        Show("12 s along a wall", speed, walls);
+        var corners = new List<GlideFlight>();
+        for (int i = 0; i < 16; i++)
+        {
+            var f = New();
+            f.Rock(round, new(0, 330, 0), 400);
+            f.Rock(round, new(0, -330, 0), 400);
+            f.Start(new(500 + 5 * i, 6 * i - 45, 0), new(-speed, 0, 0), new(-1, 0, 0));
+            f.Fly(2 + 700 / speed);
+            corners.Add(f);
+        }
+        Show("into a corner", speed, corners);
+    }
+}
 else if (mode == "cost")
 {
     using var lab = new BounceLab();

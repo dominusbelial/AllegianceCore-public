@@ -13,7 +13,7 @@ public sealed partial class Game1
 {
     private (Matrix view, Matrix projection, Vector3 eye) TargetingCamera(SimVec simPos, Orientation simOrient)
     {
-        var xnaPos = PoseConverter.ToXna(simPos);
+        var xnaPos = PoseConverter.ToXna(simPos - _ownDrawnBehind);   // OS4 — the camera hangs on the drawn ship
         var rot = PoseConverter.ToXnaRotation(simOrient);
         float aspect = HudViewport.AspectRatio;
 
