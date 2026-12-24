@@ -367,6 +367,11 @@ listed before: `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept…` and `SideEl
 `P1023PreLogonTimeoutTests.Greeted_peer_that_never_logs_on_is_dropped…` failed after 18 ms. Test fault: its loop ended when no peer was
 pending or connected, which also holds before the server has accepted the connection. Fixed: it now waits until the server has seen the peer.
 
+**2026-12-23, twenty-fourth sweep (MA042 on `c0f4041dc`, workstation):** 19,770 tests in 752.4 s, three failures. Two are test faults that
+TF1 found and fixes, and pass 3/3 alone: `ShopLauncherMountNumberingLiveTests.ShopBuyOrder…` and `P780PodRescueProbeLiveTests.Rescue_probe…`.
+One was real: `MA039BRecordedLayoutTests.Every_recorded_message…` saw MA042's new block in the logon answer. The block is only on refusals, which
+a recording never holds, so its line was updated and the layout number kept; 3/3 after that.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
