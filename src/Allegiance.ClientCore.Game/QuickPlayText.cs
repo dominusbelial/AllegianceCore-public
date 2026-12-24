@@ -22,6 +22,7 @@ public static class QuickPlayText
         QuickPlayChoice.Reject.Password => "Every running match is private and needs a password.",
         QuickPlayChoice.Reject.Full => "Every open match is full right now.",
         QuickPlayChoice.Reject.NeedsUpdate => "The open matches need a newer version of the game.",
+        QuickPlayChoice.Reject.NeedsContent => "The open matches need rules or content your game does not have. Play Online says what.",
         QuickPlayChoice.Reject.NoAccess => "No open match accepts this kind of player.",
         QuickPlayChoice.Reject.NeedsSignIn => SignIn,
         _ => "No listed server can be joined.",

@@ -231,6 +231,7 @@ public static class FedMessageDumper
         v.AppendLine($"    fedsrvVer={r.FedsrvVer}  time={r.Time}  dwCookie=0x{r.DwCookie:X8}  crcFileList={r.CrcFileList}");
         v.AppendLine($"    steamAuthTicket=<{r.SteamAuthTicket?.Length ?? 0} bytes>  steamAuthTicketLength={r.SteamAuthTicketLength}  " +
                      $"steamID={r.SteamID}  drmHash=\"{Esc(r.DrmHash)}\"");
+        AppendTerms(v, r.Terms);
         return v.ToString().TrimEnd();
     }
 
@@ -242,7 +243,15 @@ public static class FedMessageDumper
         AppendVarString(v, 4, msg, "charNameOrFailureReason", r.CharNameOrFailureReason);
         v.AppendLine($"    timeServer={r.TimeServer}  shipID={r.ShipID}  validated={r.FValidated}  " +
                      $"retry={r.FRetry}  cookie=0x{r.Cookie:X2}");
+        AppendTerms(v, r.Terms);
         return v.ToString().TrimEnd();
+    }
+
+    private static void AppendTerms(StringBuilder v, GameTerms? terms)
+    {
+        if (terms is null) return;
+        v.AppendLine($"    terms: rulesets=[{string.Join(", ", terms.Rulesets)}]  content=["
+            + string.Join(", ", terms.Content.Select(c => $"{(int)c.Kind}:{c.Name}:{c.Sha256[..12]}")) + "]");
     }
 
     /// <summary>Render a <c>BUY_LOADOUT(4)</c> or <c>BUY_LOADOUT_ACK(5)</c> — the

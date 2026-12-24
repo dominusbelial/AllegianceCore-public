@@ -30,7 +30,8 @@ namespace Allegiance.Core.Wire;
 /// PORT EXTENSIONS (tagged trailing blobs, after the native variable items):
 /// <c>"P883"</c> + u32 resume token (the P813c reconnect seat) and <c>"P894"</c> +
 /// u32 length + bytes client version (the advertised <c>minClientVersion</c> gate,
-/// enforced at logon). Neither changes a native offset; a message with neither is
+/// enforced at logon), and <c>"MA42"</c> + u32 length + <see cref="GameTerms"/> (only in
+/// answer to a server that asked). None changes a native offset; a message with none is
 /// byte-identical to the native shape.
 /// </summary>
 public sealed class LogonRequest : IFedMessage
@@ -68,6 +69,10 @@ public sealed class LogonRequest : IFedMessage
     /// pre-P894 message.</summary>
     public string? ClientVersion;
 
+    /// <summary>MA-042 — this client's rulesets and content, sent only when a server asked
+    /// (<see cref="LogonAck.Terms"/>). Null adds no bytes.</summary>
+    public GameTerms? Terms;
+
     // STEAM fixed fields (populated by modern clients)
     public byte[]? SteamAuthTicket;     // up to 1024 bytes
     public uint SteamAuthTicketLength;
@@ -85,7 +90,8 @@ public sealed class LogonRequest : IFedMessage
         bool sendVersion = !string.IsNullOrWhiteSpace(ClientVersion);
         byte[] versionBytes = sendVersion ? Latin1.GetBytes(ClientVersion!) : Array.Empty<byte>();
         int versionBlob = sendVersion ? 8 + versionBytes.Length : 0;
-        var buf = new byte[FixedSize + blobChars + (ResumeToken == 0 ? 0 : 8) + versionBlob];
+        byte[] terms = Terms?.Encode() ?? [];
+        var buf = new byte[FixedSize + blobChars + (ResumeToken == 0 ? 0 : 8) + versionBlob + terms.Length];
         WireWriter w = new(buf);
 
         w.WriteU16(0); // cbmsg placeholder
@@ -145,6 +151,7 @@ public sealed class LogonRequest : IFedMessage
             w.WriteU32((uint)versionBytes.Length);
             w.WriteBytes(versionBytes);
         }
+        w.WriteBytes(terms); // last: every older reader has found its own tags by now
 
         // cbmsg = total length
         w.WriteU16At(0, (ushort)w.Position);
@@ -179,6 +186,7 @@ public sealed class LogonRequest : IFedMessage
             DwCookie  = BitConverter.ToUInt32(buf.Slice(28)),
             ResumeToken = ReadResumeToken(buf, ch, zt, cd, ps),
             ClientVersion = ReadClientVersion(buf, ch, zt, cd, ps),
+            Terms = GameTerms.Find(buf, EndOf(ch, zt, cd, ps), ResumeTokenTag),
             CrcFileList = BitConverter.ToInt32(buf.Slice(32)),
 
             SteamAuthTicket      = ChompZeros(buf.Slice(36, 1024)).ToArray(),
@@ -194,6 +202,13 @@ public sealed class LogonRequest : IFedMessage
         foreach (var item in items) if (item.IsPresent) end = Math.Max(end, item.Ib + item.Cb);
         int offset = ReadPortExtension(buf, end, ResumeTokenTag, out _);
         return offset < 0 ? 0 : BitConverter.ToUInt32(buf.Slice(offset));
+    }
+
+    private static int EndOf(params ReadOnlySpan<VarItem> items)
+    {
+        int end = FixedSize;
+        foreach (var item in items) if (item.IsPresent) end = Math.Max(end, item.Ib + item.Cb);
+        return end;
     }
 
     /// <summary>The P883 tag: "P883" as a little-endian u32.</summary>

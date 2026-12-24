@@ -87,6 +87,7 @@
   </Target>
 
   <ItemGroup>
+    <EmbeddedResource Include="Fixtures/MA042BaseTraffic.txt" />
     <EmbeddedResource Include="Fixtures/P817NativeGotoTrace.csv" />
     <EmbeddedResource Include="Fixtures/P928Golden.csv" />
     <EmbeddedResource Include="Fixtures/P928SupplementalGolden.csv" />

@@ -2982,6 +2982,17 @@ list in **reverse**.
   model, `src/Allegiance.ClientCore.Game/Rendering/HudRenderer.Infection.cs` draws it left of the hull gauge in every
   layout, and `src/Allegiance.ClientCore.Game/Game1.InfectionNotice.cs` draws the hive and cured lines over any screen.
   Proofs: `tools/hud2-proof/` (`--infection`), `tools/p1170-infection-proof/`; report: `INFECTION_GAUGE_P1170.md`.
+- **Game terms: ruleset and required content (MA-042)** — what a game needs from a client: rulesets by name and version
+  (`zombie-1`, `modern-0`) and content by SHA-256 (an expansion core, its models). One optional tagged block, `MA42`, on
+  `LOGONREQ` and `LOGONACK` (`src/Allegiance.Core/Wire/GameTerms.cs`). A server that needs something refuses a logon
+  without the block and lists its needs; the client answers once with what it has
+  (`src/Allegiance.ClientCore/Session/ConnectionSession.Terms.cs`); the server judges, for a resume too
+  (`src/Allegiance.Server/Server.GameTerms.cs`). A server that needs nothing sends nothing. The names a build knows and the
+  one refusal sentence are in `src/Allegiance.Core/Content/GameTermsCheck.cs`, the hashes in
+  `src/Allegiance.Core/Content/InstalledContent.cs`. The game lists carry the same as `rulesets` and `content`;
+  `src/Allegiance.ClientCore.Game/TermsStatus.cs` turns them into the warning shown before joining. **A new ruleset is a
+  new line in `KnownRulesets`.** Tests: `tests/Allegiance.Core.Tests/MA042GameTermsTests.cs`; proof:
+  `tools/ma042-terms-proof/`; report: `RULESET_HANDSHAKE_MA042.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

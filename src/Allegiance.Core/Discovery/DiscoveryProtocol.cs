@@ -96,6 +96,12 @@ public static class DiscoveryProtocol
         /// A string tolerates future classes and older clients ignore it.</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? HostLink { get; set; }
+
+        /// <summary>MA-042: the game's rulesets ("zombie-1") and needed content; absent when there are none.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string[]? Rulesets { get; set; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public Allegiance.Core.Wire.ListedContent[]? Content { get; set; }
     }
 
     public static byte[] EncodeRequest(string nonce)

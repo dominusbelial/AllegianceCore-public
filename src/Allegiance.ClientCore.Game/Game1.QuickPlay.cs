@@ -309,9 +309,17 @@ public sealed partial class Game1
             return null;
         }
 
+        public bool LacksContent(ServerListing server) => _termsStatus.Problem(server.Terms) is not null;
+
         public async Task<IReadOnlyList<ServerListing>> FetchServersAsync(CancellationToken cancellation)
-            => await game._http.GetFromJsonAsync<List<ServerListing>>("/api/servers", ServerListing.JsonOptions, cancellation)
+        {
+            var servers = await game._http.GetFromJsonAsync<List<ServerListing>>("/api/servers", ServerListing.JsonOptions, cancellation)
                 .ConfigureAwait(false) ?? throw new System.Text.Json.JsonException("Expected a server list.");
+            _termsStatus.Refresh();
+            await _termsStatus.PrepareAsync(ServerListing.ExpandMissions(servers).Select(s => s.Terms).OfType<Allegiance.Core.Wire.GameTerms>()
+                .Take(32), cancellation).ConfigureAwait(false);
+            return servers;
+        }
 
         public Task<DelPositionReq?> Join(ServerListing server)
         {

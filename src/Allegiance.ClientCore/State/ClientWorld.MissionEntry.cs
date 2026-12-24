@@ -1,4 +1,5 @@
 using Allegiance.Core;
+using Allegiance.Core.Content;
 using Allegiance.Core.Model;
 using Allegiance.Core.Wire;
 
@@ -23,6 +24,9 @@ public sealed partial class ClientWorld : IDisposable
     public short? JoinedShipId { get; private set; }
     public uint? JoinedMissionCookie { get; private set; }
     public string? JoinError { get; private set; }
+
+    /// <summary>MA-042 — what the server said it needs; empty for an ordinary one.</summary>
+    internal IReadOnlyList<ContentPack> RequiredContent { get; set; } = [];
 
     // clintlib/appmsg.cpp:2150-2214: select static data, establish own player
     // before the player list/launch burst. dtime and cookie are not consumed there.
@@ -53,7 +57,9 @@ public sealed partial class ClientWorld : IDisposable
         }
         if (core is null)
         {
-            JoinError = $"Unable to load mission core '{_mission.StaticCoreFile}'.";
+            // MA-042: an older server does not ask, so this is where a missing core shows.
+            string file = GameTerms.Printable(Path.GetFileNameWithoutExtension(_mission.StaticCoreFile), GameTerms.MaxName) + ".igc";
+            JoinError = $"Install {file} to join: this server uses it and your artwork folder does not have it.";
             return;
         }
         // Native ResetStaticData compares versions before accepting local data
@@ -64,6 +70,13 @@ public sealed partial class ClientWorld : IDisposable
         {
             lease?.Dispose();
             JoinError = $"Mission core '{_mission.StaticCoreFile}' is out of sync: server version {_mission.StaticCoreVersion}, local version {core.Version}. Install matching core text files.";
+            return;
+        }
+        if (MissionCoreResolver == (Func<string, StaticCore?>)ClientMissionCoreCache.Resolve
+            && DifferentExpansionCore(core) is { } different)
+        {
+            lease?.Dispose();
+            JoinError = different;
             return;
         }
         _missionCoreLease?.Dispose();
@@ -89,6 +102,28 @@ public sealed partial class ClientWorld : IDisposable
         _myQueuedCommand = null;
         _moneyRequest = null;
         MarkSnapshotDirty();
+    }
+
+    /// <summary>MA-042 — two builds of one expansion core carry the same name, and prices, hulls and guns would silently
+    /// differ. A server that named its core gave its hash; an older server only gives the core's version.</summary>
+    private string? DifferentExpansionCore(StaticCore core)
+    {
+        string file = _mission!.StaticCoreFile, artwork = ExternalPaths.Resolve(ExternalResourceKind.Artwork);
+        try
+        {
+            foreach (var pack in RequiredContent)
+                if (pack.Kind == ContentKind.Core && string.Equals(Path.GetFileNameWithoutExtension(pack.Name), Path.GetFileNameWithoutExtension(file), StringComparison.OrdinalIgnoreCase))
+                {
+                    var needs = new GameTerms { Content = [pack] };
+                    return GameTermsCheck.Refusal(needs, InstalledContent.Answer(artwork, needs));
+                }
+            return core.Version != _mission.StaticCoreVersion && InstalledContent.IsExpansion(artwork, file, core)
+                ? $"Install this server's copy of {GameTerms.Printable(Path.GetFileNameWithoutExtension(file), GameTerms.MaxName)}.igc to join: yours is different." : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException or ArgumentException or InvalidOperationException)
+        {
+            return $"Unable to check mission core '{GameTerms.Printable(file, GameTerms.MaxName)}': {e.Message}";
+        }
     }
 
     // appmsg.cpp:3223-3318: discovery is text/feedback, not a visibility mutation.

@@ -172,6 +172,10 @@ public sealed partial class Server
                 // Refusing here costs no state: the parked entry stays for its
                 // owner, and the frame falls through to the P646 one-logon-per-
                 // connection refusal below (same rate-limited log).
+                // MA-042 — before both ways in, the resume here and the fresh logon below, and before either has
+                // taken anything: a parked seat stays parked and a join ticket unused.
+                if (RefuseForTerms(from, req)) continue;
+
                 if (_reconnectGraceEnabled && !_peerShips.ContainsKey(from) && TryResumeParkedPeer(from, req))
                     continue;
 

@@ -73,7 +73,10 @@ internal sealed record ServerListing(
     /// payload meaning "no password advertised".</summary>
     bool PasswordRequired = false,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? WebSocketUrl = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AcceptsGuests = false);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AcceptsGuests = false,
+    /// <summary>MA-042 — what players must have installed; left out when nothing.</summary>
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<Allegiance.Core.Wire.ListedContent>? Content = null);
 
 /// <summary>
 /// The public, read-only projection of a <see cref="ServerListing"/> — the exact
@@ -140,7 +143,10 @@ public sealed record ServerListingDto(
     /// this is the same read-only fact class as the game settings above.</summary>
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool PasswordRequired = false,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? WebSocketUrl = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AcceptsGuests = false);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AcceptsGuests = false,
+    /// <summary>MA-042 — what players must have installed; left out when nothing.</summary>
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<Allegiance.Core.Wire.ListedContent>? Content = null);
 
 /// <summary>
 /// P806 — the native mission settings the server-list screen filters and sorts
@@ -208,7 +214,10 @@ public sealed record GameParamsDto(
     bool InvulnerableStations = false,
     bool AnySlotsAvailable = false,
     bool GuaranteedSlotsAvailable = false,
-    IReadOnlyList<string>? SquadIds = null);
+    IReadOnlyList<string>? SquadIds = null,
+    /// <summary>MA-042 — the rulesets the game is played by, for example "zombie-1"; left out when none.</summary>
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<string>? Rulesets = null);
 
 /// <summary>
 /// P761b — one hit of the per-name find-player query (<c>GET /api/servers/findplayer?name=</c>):
@@ -307,6 +316,9 @@ public sealed class RegisterRequest
     /// <summary>P1068 — admission fact only; absent means sign-in only.</summary>
     public bool AcceptsGuests { get; set; }
 
+    /// <summary>MA-042 — see <see cref="ServerListingDto.Content"/>.</summary>
+    public List<Allegiance.Core.Wire.ListedContent>? Content { get; set; }
+
     /// <summary>The ownership token; null/blank means "new registration".</summary>
     public string? Token { get; set; }
 }
@@ -362,6 +374,8 @@ public sealed class GameParamsRequest
     public bool? GuaranteedSlotsAvailable { get; set; }
     /// <summary>Native <c>rgSquadIDs</c> — the playing sides' squad ids.</summary>
     public List<string>? SquadIds { get; set; }
+    /// <summary>MA-042 — see <see cref="GameParamsDto.Rulesets"/>.</summary>
+    public List<string>? Rulesets { get; set; }
 }
 
 /// <summary>

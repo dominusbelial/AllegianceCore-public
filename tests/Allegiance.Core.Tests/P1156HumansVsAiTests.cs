@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Allegiance.Core.Collision;
+using Allegiance.Core.Content;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 using Allegiance.Server;
@@ -30,6 +31,8 @@ public sealed class P1156HumansVsAiTests
         {
             CharacterName = name, CDKey = key, FedsrvVer = LogonRequest.MsgVer, CrcFileList = -1, DwCookie = uint.MaxValue,
             SteamAuthTicket = new byte[16],
+            // MA-042: a zombie server refuses a client that does not know its rules.
+            Terms = w.Config.Games[0].ZombieEnabled ? new GameTerms { Rulesets = KnownRulesets.All } : null,
         });
         var ack = LogonAck.Decode(w.SentTo(conn, LogonAck.Fmid)[^1]);
         Assert.True(ack.FValidated, ack.CharNameOrFailureReason);

@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Allegiance.Core;
+using Allegiance.Core.Content;
+using Allegiance.Core.Wire;
 
 namespace Allegiance.Server;
 
@@ -238,6 +240,21 @@ public sealed class GameConfig
     /// <summary>The name the game lists show. The mode goes first, so a narrow list cannot cut it off.</summary>
     internal string ListedName => HumansVsAi is null || Name.Contains(HumansVsAiConfig.ListingLabel, StringComparison.OrdinalIgnoreCase)
         ? Name : $"{HumansVsAiConfig.ListingLabel}: {Name}";
+
+    /// <summary>MA-042 — a named ruleset this game is played by, for example <c>modern-0</c>, which changes nothing
+    /// (port-only). Players whose game does not know it are told so before they join. Absent: none.
+    /// <c>zombie-1</c> is not set here, it follows from <see cref="ZombieMode"/>.</summary>
+    public string? Ruleset { get; set; }
+
+    /// <summary>A name this server cannot play stops the boot: running without the rules the owner asked for would be a
+    /// different game under the same name.</summary>
+    internal void ValidateRuleset()
+    {
+        if (Ruleset is null || KnownRulesets.Named.Any(r => r.ToString() == Ruleset)) return;
+        throw new InvalidDataException(KnownRulesets.All.Any(r => r.ToString() == Ruleset)
+            ? $"games[].ruleset '{Ruleset}' is not set by name; use games[].zombieMode.enabled"
+            : $"games[].ruleset '{GameTerms.Printable(Ruleset, 64)}' is not known to this server; it knows {string.Join(", ", KnownRulesets.Named)}");
+    }
 
     internal bool ZombieEnabled => ZombieMode is { Enabled: true };
 

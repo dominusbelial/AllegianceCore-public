@@ -652,6 +652,7 @@ public sealed partial class Game1
             try
             {
                 coord.Scan(opts, ct);
+                _termsStatus.Refresh();
                 // Merge lobby listings (Play Online's directory) as Lobby entries.
                 MergeIntroLobby();
             }
@@ -686,7 +687,7 @@ public sealed partial class Game1
                         Version: s.Version, DisplayName: "", Verified: s.Verified, IdentityServerId: s.IdentityServerId, MissionCookie: s.MissionCookie, UdpPort: s.UdpPort,
                         // P970 — carry the advertised password requirement so the
                         // Find Server row shows its lock and the join asks up front.
-                        PasswordRequired: s.PasswordRequired));
+                        PasswordRequired: s.PasswordRequired, Terms: s.Terms));
             }
         }
     }
@@ -907,6 +908,14 @@ public sealed partial class Game1
             if (selectedRequiresPassword)
                 lines.Add(new(Rendering.JoinPasswordPrompt.RequirementLine(true),
                     new Vector2(50, h - 104), 1f, ScreenInkRole.Warning, new Color(1f, 0.62f, 0.35f)));
+            // MA-042 — said before joining, in the words the server would use.
+            if (_joinPasswordError.Length == 0 && _termsStatus.Problem(selected?.Terms) is { } lacking)
+            {
+                var sentence = Wrapped(lacking, w - 100f);
+                float top = h - (selectedRequiresPassword ? 110 : 82) - sentence.Count * _hudSmall.LineSpacing;
+                for (int i = 0; i < sentence.Count; i++)
+                    lines.Add(new(sentence[i], new Vector2(50, top + i * _hudSmall.LineSpacing), 1f, ScreenInkRole.Warning, new Color(1f, 0.62f, 0.35f)));
+            }
             string key = selected is null ? "" : SavedGamePasswords.HostKey(selected.Address, selected.Port);
             lines.Add(new(Rendering.JoinPasswordPrompt.RememberLine(_rememberGamePassword, key.Length > 0 && SavedPasswords.Has(key)),
                 new Vector2(50, h - 52), 1f, ScreenInkRole.Dim, dimCol));

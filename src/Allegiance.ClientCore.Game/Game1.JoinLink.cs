@@ -180,6 +180,22 @@ public sealed partial class Game1
                 }
                 if (line.Length == 0) y += 34;
             }
+            // MA-042 — the rules and content this game asks for, and what is wrong with them here.
+            if (listing.Terms is { } terms)
+            {
+                string? lacking = _termsStatus.Problem(terms);
+                foreach (var line in Wrapped(lacking ?? "Needs: " + terms.Summary, w - 100f))
+                {
+                    runs.Add(new(line, new Vector2(50, y), 1f, lacking is null ? ScreenInkRole.Body : ScreenInkRole.Warning,
+                        lacking is null ? text : new Color(1f, 0.62f, 0.35f)));
+                    y += _hudSmall.LineSpacing;
+                }
+                // A small window has no room for more lines at the usual distance: move all of them closer together.
+                float first = runs[0].Position.Y, last = runs[^1].Position.Y, room = h - 66f - _hudSmall.LineSpacing;
+                if (last > room)
+                    for (int i = 0; i < runs.Count; i++)
+                        runs[i] = runs[i] with { Position = new Vector2(runs[i].Position.X, first + (runs[i].Position.Y - first) * (room - first) / (last - first)) };
+            }
         }
         // The opt-in checkbox and the key help share the footer line: at 800x480 the
         // detail block already reaches the bottom band, so an extra row would collide.

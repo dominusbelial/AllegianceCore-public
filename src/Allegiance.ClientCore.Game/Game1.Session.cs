@@ -446,6 +446,7 @@ public sealed partial class Game1
         if (_lobbyResultPending)
         {
             _lobbyResultPending = false;
+            _termsStatus.Refresh();
             _lobbyError = _lobbyResultError;
             if (_lobbyResultData is { } data)
             {
@@ -822,6 +823,17 @@ public sealed partial class Game1
         _findPlayerResultPending = true;
     }
 
+    /// <summary>MA-042 — what installed rules and content mean for the listed games. One for
+    /// the process, like the artwork folder it looks at.</summary>
+    private static readonly TermsStatus _termsStatus = new();
+
+    /// <summary>A sentence in lines no wider than <paramref name="width"/>.</summary>
+    private IReadOnlyList<string> Wrapped(string text, float width) =>
+        Rendering.BenchmarkMenuLayout.Wrap(text, width, s => _hudSmall.MeasureString(s).X);
+
+    private IReadOnlyList<string> DetailsLines(ServerListing listing) =>
+        ServerDirectorySearch.DetailsLines(listing, listing.Terms is { } needs ? pack => _termsStatus.State(needs, pack) : null);
+
     /// <summary>HTTP GET the lobby's <c>/api/servers</c> and stage the result for
     /// the main thread (see <see cref="UpdateLobby"/>). Standard
     /// <see cref="HttpClient"/> — no MonoGame networking involved. Never throws;
@@ -988,7 +1000,7 @@ public sealed partial class Game1
             if (_detailsActive && _visibleRows.Count > 0)
             {
                 var sel = _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
-                var lines = ServerDirectorySearch.DetailsLines(sel);
+                var lines = DetailsLines(sel);
                 float bh = 30f + lines.Count * _hudSmall.LineSpacing + 12f;
                 float bw = MathF.Min(400f, w * 0.34f);
                 float bx = w - bw - 40f;
@@ -1025,7 +1037,7 @@ public sealed partial class Game1
             if (detailsPanel != default && !_filterDialog.Active)
             {
                 var sel = _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
-                var lines = ServerDirectorySearch.DetailsLines(sel);
+                var lines = DetailsLines(sel);
                 _spriteBatch.Draw(_whitePixel, detailsPanel, new Color(0.014f, 0.020f, 0.029f, 0.96f));
                 _spriteBatch.Draw(_whitePixel, new Rectangle(detailsPanel.X, detailsPanel.Y, detailsPanel.Width, 2),
                     new Color(0.42f, 0.72f, 0.95f));
@@ -1081,6 +1093,17 @@ public sealed partial class Game1
             if (lobbyRequires)
                 _spriteBatch.DrawString(_hudSmall, Rendering.JoinPasswordPrompt.RequirementLine(true),
                     new Vector2(40, h - 96), new Color(1f, 0.62f, 0.35f));
+            // MA-042 — said before joining, in the words the server would use.
+            if (_termsStatus.Problem(lobbySelected?.Terms) is { } lacking)
+            {
+                float right = detailsPanel == default ? w - 30f : detailsPanel.X - 10f;   // never over the details
+                var sentence = Wrapped(lacking, right - 70f);
+                float top = h - (lobbyRequires ? 102 : 76) - sentence.Count * _hudSmall.LineSpacing;
+                _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)top - 4, (int)(right - 30f), (int)(sentence.Count * _hudSmall.LineSpacing) + 8),
+                    new Color(0.014f, 0.020f, 0.029f, 0.92f));
+                for (int i = 0; i < sentence.Count; i++)
+                    _spriteBatch.DrawString(_hudSmall, sentence[i], new Vector2(40, top + i * _hudSmall.LineSpacing), new Color(1f, 0.62f, 0.35f));
+            }
             string lobbyPasswordLine = Rendering.JoinPasswordPrompt.EditLine(lobbyRequires,
                 KeyOf("LobbyPassword").Label + " game password", _lanJoinPassword.Length, _editingLanPassword)
                 + (_editingLanPassword ? "  (" + KeyOf("LobbyJoin").Label + (lobbyRequires ? " join)" : " done)") : "");
@@ -1156,10 +1179,16 @@ public sealed partial class Game1
             _spriteBatch.DrawString(_hudBig, title, new Vector2((w - tsz.X) / 2f, h / 2f - 60f),
                 new Color(1f, 0.62f, 0.35f));
             string reason = _connectFailureReason ?? "unknown failure";
-            var rsz = _hudSmall.MeasureString(reason);
-            float reasonScale = Math.Min(1f, (w - 64f) / Math.Max(1f, rsz.X));
-            _spriteBatch.DrawString(_hudSmall, reason, new Vector2((w - rsz.X * reasonScale) / 2f, h / 2f - 18f),
-                new Color(0.88f, 0.96f, 0.95f), 0, Vector2.Zero, reasonScale, SpriteEffects.None, 0);
+            // A long reason takes more lines instead of a smaller print.
+            var reasonLines = Wrapped(reason, w - 64f);
+            float below = (reasonLines.Count - 1) * _hudSmall.LineSpacing;
+            for (int i = 0; i < reasonLines.Count; i++)
+            {
+                var rsz = _hudSmall.MeasureString(reasonLines[i]);
+                float reasonScale = Math.Min(1f, (w - 64f) / Math.Max(1f, rsz.X));
+                _spriteBatch.DrawString(_hudSmall, reasonLines[i], new Vector2((w - rsz.X * reasonScale) / 2f, h / 2f - 18f + i * _hudSmall.LineSpacing),
+                    new Color(0.88f, 0.96f, 0.95f), 0, Vector2.Zero, reasonScale, SpriteEffects.None, 0);
+            }
             // P894 — a refused old client is told how to fix it, not just why it
             // failed (native sent AUTO_UPDATE_INFO and dropped the connection,
             // lobby/client.cpp:272-288).
@@ -1167,12 +1196,12 @@ public sealed partial class Game1
             {
                 const string updateHint = "Restart the client: the lobby's update feed installs the required build.";
                 var usz = _hudSmall.MeasureString(updateHint);
-                _spriteBatch.DrawString(_hudSmall, updateHint, new Vector2((w - usz.X) / 2f, h / 2f + 44f),
+                _spriteBatch.DrawString(_hudSmall, updateHint, new Vector2((w - usz.X) / 2f, h / 2f + 44f + below),
                     new Color(0.94f, 0.82f, 0.42f));
             }
             string hint = $"{KeyOf("LobbyRefresh").Label} retry    {KeyOf("MainMenu").Label} abort";
             var hsz = _hudSmall.MeasureString(hint);
-            _spriteBatch.DrawString(_hudSmall, hint, new Vector2((w - hsz.X) / 2f, h / 2f + 22f),
+            _spriteBatch.DrawString(_hudSmall, hint, new Vector2((w - hsz.X) / 2f, h / 2f + 22f + below),
                 new Color(0.62f, 0.74f, 0.74f));
         }
         finally
@@ -1189,7 +1218,7 @@ public sealed partial class Game1
         // P1042c — the session-loss screen goes through the boundary (its text and box are
         // the frame's; the modal Esc-quit handling is untouched).
         ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.ConnectionLostFrame(
-            GraphicsDevice.Viewport, _hudSmall, _hudBig));
+            GraphicsDevice.Viewport, _hudSmall, _hudBig, _session.LossReason ?? _session.World.JoinError));
     }
 
     /// <summary>Establish the real wire connection + logon handshake for the

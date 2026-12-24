@@ -9,7 +9,8 @@ namespace Allegiance.Server;
 /// at reply time (not cached) so players/max stay live, but each field is read
 /// once per reply and the whole struct is immutable.</summary>
 public readonly record struct DiscoverySnapshot(
-    string Name, string Map, int Players, int MaxPlayers, string Version, int GamePort, int? UdpPort = null, NetworkLink HostLink = NetworkLink.Unknown);
+    string Name, string Map, int Players, int MaxPlayers, string Version, int GamePort, int? UdpPort = null, NetworkLink HostLink = NetworkLink.Unknown,
+    Allegiance.Core.Wire.GameTerms? Terms = null);
 
 /// <summary>
 /// P731 — the server's UDP discovery responder. Answers the client's "Find
@@ -183,6 +184,8 @@ public sealed class DiscoveryResponder : IDisposable
             UdpPort = snap.UdpPort is > 0 and <= ushort.MaxValue ? snap.UdpPort : null,
             HostLink = (remote is null ? snap.HostLink : NetworkLinkDetector.Detect(remote.Address, remote.Port))
                 .ToString().ToLowerInvariant(),
+            Rulesets = snap.Terms?.ListRulesets(),
+            Content = snap.Terms?.ListContent(),
         };
         Interlocked.Increment(ref _requestsAnswered);
         return DiscoveryProtocol.EncodeReply(reply);

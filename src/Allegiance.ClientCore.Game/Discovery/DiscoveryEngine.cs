@@ -93,7 +93,8 @@ public sealed class DiscoveryEngine : IDisposable
                 MaxPlayers: got.Value.Reply.MaxPlayers,
                 Version: got.Value.Reply.Version ?? "",
                 DisplayName: target.DisplayName ?? "",
-                UdpPort: got.Value.Reply.UdpPort, HostLink: NetworkLinkDetector.Parse(got.Value.Reply.HostLink));
+                UdpPort: got.Value.Reply.UdpPort, HostLink: NetworkLinkDetector.Parse(got.Value.Reply.HostLink),
+                Terms: Allegiance.Core.Wire.GameTerms.FromListing(got.Value.Reply.Rulesets, got.Value.Reply.Content));
         }
         return null;
     }
@@ -141,7 +142,8 @@ public sealed class DiscoveryEngine : IDisposable
                 MaxPlayers: got.Value.Reply.MaxPlayers,
                 Version: got.Value.Reply.Version ?? "",
                 DisplayName: "",
-                UdpPort: got.Value.Reply.UdpPort, HostLink: NetworkLinkDetector.Parse(got.Value.Reply.HostLink)));
+                UdpPort: got.Value.Reply.UdpPort, HostLink: NetworkLinkDetector.Parse(got.Value.Reply.HostLink),
+                Terms: Allegiance.Core.Wire.GameTerms.FromListing(got.Value.Reply.Rulesets, got.Value.Reply.Content)));
         }
         return results;
     }

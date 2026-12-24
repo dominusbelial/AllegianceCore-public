@@ -1829,8 +1829,23 @@ public sealed class Bot : ITransportSite, IDisposable
     }
 
     /// <summary>Send a LOGONREQ; the ACK (or rejection) is received asynchronously.</summary>
-    public void SendLogonRequest(LogonRequest req) =>
+    public void SendLogonRequest(LogonRequest req)
+    {
+        _sentLogon = req;
         Send(FedPacket.Pack(new[] { req.Encode() }));
+    }
+
+    private LogonRequest? _sentLogon;
+
+    /// <summary>MA-042 — the server asks once what is installed here (<see cref="GameTerms"/>).</summary>
+    private bool AnswerTerms(GameTerms? needs)
+    {
+        if (needs is null || Interlocked.Exchange(ref _sentLogon, null) is not { } req) return false;
+        req.Terms = Allegiance.Core.Content.InstalledContent.Answer(needs);
+        try { Send(FedPacket.Pack(new[] { req.Encode() })); }
+        finally { req.Terms = null; }
+        return true;
+    }
 
     /// <summary>Command the ship's controls: the four axes and the movement-bit
     /// <paramref name="stateM"/>, encoded as a real <c>FM_C_SHIP_UPDATE(24)</c>.</summary>
@@ -1936,7 +1951,9 @@ public sealed class Bot : ITransportSite, IDisposable
                 switch (fmid)
                 {
                     case LogonAck.Fmid:
-                        _ack = LogonAck.Decode(m);
+                        var answer = LogonAck.Decode(m);
+                        if (!answer.FValidated && AnswerTerms(answer.Terms)) break;
+                        _ack = answer;
                         // P281 — the server defers spawn to a post-connect
                         // side-select step, so a bot must request a side to get
                         // seated. Auto-send POSITIONREQ(NA) (auto-pick arrival

@@ -60,7 +60,9 @@ public sealed record DiscoveredServer(
     /// carries it; LAN/multicast discovery has no way to state it, so a direct
     /// discovery row keeps false and the join learns the fact from the refusal).
     /// </summary>
-    bool PasswordRequired = false)
+    bool PasswordRequired = false,
+    /// <summary>MA-042 — the rulesets and content the server announced; null when none.</summary>
+    Allegiance.Core.Wire.GameTerms? Terms = null)
 {
     public string SourceLabel => Source switch
     {
@@ -95,7 +97,7 @@ public sealed record DiscoveredServer(
         string map = string.IsNullOrWhiteSpace(Map) ? "" : $"  {Map}";
         // P970 — the ASCII "password" lock goes right AFTER the name (the HUD fonts
         // carry ASCII only) so a long row can never push it off the right edge.
-        string guard = PasswordRequired ? " [password]" : "";
+        string guard = (PasswordRequired ? " [password]" : "") + (Terms is { } terms ? $" [{terms.Summary}]" : "");
         return $"[{(Verified ? "verified" : "unverified")}] {name}{guard}  {addr}:{Port}  {PlayersText} players  [{SourceLabel}] {ping}{display}{map}";
     }
 }

@@ -374,6 +374,7 @@ public sealed class P1168ConversionTests
     {
         var s = new ConnectionSession();
         s.World.MissionCoreResolver = _ => w.Mission.Core;        // a client without the server's core refuses to join
+        s.InstalledTerms = needs => new() { Rulesets = Allegiance.Core.Content.KnownRulesets.All, Content = needs.Content };   // MA-042: and says it has it
         s.Connect(w.Server.BoundPort, name);
         s.SendLogonRequest(new LogonRequest
         {

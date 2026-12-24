@@ -4,6 +4,21 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA-042 — ruleset and content handshake (2026-12-23)
+
+One Fast sweep, 19,583 cases, on a machine shared with other sessions (load about 180 on 16 cores): 19,560 passed, 14 failed, 9 not
+executed; 42 over the time limit (15.216 s), none of them MA-042's.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `SideEliminationLiveTests.Debug_mode_elimination_still_declares_winner_with_zero_players` | the lethal hit did not destroy the station (26 s) | pass 3/3; ledgered |
+| `AsteroidCombatLiveTests.Cross_side_missile_hits_asteroid_with_exact_computed_damage_and_it_survives` | the missile did not hit (13 s) | pass 3/3; ledgered |
+| `P1142MatchRulesLiveTests.Leader_succession_puts_the_successor_on_wing_zero` | empty collection | pass 3/3; ledgered |
+
+The other nine were not flakes but MA-042's own: six `MA007QuickPlayLiveTests` and three `P1158CrystalFighterLiveTests`. Both causes
+were fixed after the sweep, and the nine pass 3/3. The sweep was not repeated.
+
 ## LF1 — launcher rows in text cores (2026-12-23)
 
 One Fast sweep, 19,523 cases, 7 failed, 9 not executed, 56 over the time limit (17.996 s), on a machine shared with other sessions (load average

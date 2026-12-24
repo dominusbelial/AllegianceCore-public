@@ -320,6 +320,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Zombie mode: infection meter | ruleset | `games[].zombieMode.enabled` (`infectingPartIds`, `fullAtHullShare`, `holdAtLevel`, `fadeDelaySeconds`, `fadeSeconds`, `immuneClasses`) | off | `src/Allegiance.Server/ZombieModeConfig.cs:8` | `INFECTION_METER_P1166.md` |
 | Zombie mode: conversion | ruleset | `games[].zombieMode.enabled` | off | `src/Allegiance.Server/Server.Conversion.cs:12` | `CONVERSION_P1168.md` |
 | Zombie mode: infection gauge and warnings | presentation | Follows `games[].zombieMode.enabled`; message `INFECTION_UPDATE(223)` | off | `src/Allegiance.Server/Server.InfectionGauge.cs:11` | `INFECTION_GAUGE_P1170.md` |
+| Rules and content handshake | infra | Follows `games[].zombieMode.enabled`, `games[].ruleset` and an expansion core; tagged block `MA42` on `LOGONREQ`/`LOGONACK`, `rulesets`/`content` in the game lists | nothing sent | `src/Allegiance.Server/Server.GameTerms.cs:12` | `RULESET_HANDSHAKE_MA042.md` |
+| Named ruleset | ruleset | `games[].ruleset` (`modern-0`, which changes nothing) | unset | `src/Allegiance.Server/ServerConfig.cs:240` | `RULESET_HANDSHAKE_MA042.md` |
 | Crowding penalty override | ruleset | `server.sim.crowdingPenalty` | native | `src/Allegiance.Server/SimConfig.cs:30` | `docs/reports/P629_NATIVE_SECTOR_PENALTIES.md` |
 | Headless capture mode | tooling | `--window`, `--borderless`, `--capture` | off | `src/Allegiance.ClientCore.Game/Game1.Session.cs:89` | not found |
 | Benchmark launch mode | tooling | `--benchmark` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:43` | `docs/reports/P729_BENCHMARK.md` |

@@ -1,4 +1,6 @@
+using Allegiance.Core.Content;
 using Allegiance.Core.Transport;
+using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.Browser.Pages;
 
@@ -38,6 +40,7 @@ public static class BrowserJoinPolicy
             return "Sign in to join";
         if (!guest && (!server.Verified || string.IsNullOrEmpty(server.IdentityServerId)))
             return "Unverified identity servers are not available in the browser.";
+        if (GameTerms.FromListing(null, server.Content) is { } needs) return NeedsDesktop(needs);
         if (!string.Equals(server.CoreFile, "PCore001.igc", StringComparison.OrdinalIgnoreCase))
             return "This core is not available in the browser starter pack.";
         if (!string.IsNullOrEmpty(server.MinClientVersion) && !hasClientVersion)
@@ -45,4 +48,18 @@ public static class BrowserJoinPolicy
                 + "; this browser generation does not report a build version. Republish it with a client version.";
         return null;
     }
+
+    /// <summary>MA-042 — what this page can play: every ruleset of its build, and no content beyond the starter pack.</summary>
+    public static GameTerms Installed(GameTerms needs) => new() { Rulesets = KnownRulesets.All };
+
+    /// <summary>MA-042 — why one game cannot be joined although its server can; null when it can.</summary>
+    public static string? Lacks(BrowserServer server, BrowserMission? mission)
+    {
+        if (server.Terms(mission) is not { } needs) return null;
+        if (needs.Content.Count > 0) return NeedsDesktop(needs);
+        return GameTermsCheck.Refusal(needs, Installed(needs))?.Replace("Update your game to join", "Reload this page to join");
+    }
+
+    private static string NeedsDesktop(GameTerms needs) =>
+        $"This server needs {string.Join(" and ", needs.Content.Select(c => c.Label))}, which the browser game does not have. Use the desktop game to join.";
 }

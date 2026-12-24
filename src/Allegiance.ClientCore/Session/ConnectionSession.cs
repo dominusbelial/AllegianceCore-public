@@ -507,6 +507,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     {
         _ack = null;
         _world.LogonShipId = null;
+        _sentLogon = null;
+        _termsAnswered = false;
+        LossReason = null;
         _lastPositionRefusal = null;
         _lost = false;
         if (preserveMission) _world.ResetPreservingMissionIdentity();
@@ -623,7 +626,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             req.ResumeToken = _resumeToken;
             _resumeRequest = req;
         }
-        Send(FedPacket.Pack(new[] { req.Encode() }));
+        SendLogon(req);
     }
 
     /// <summary>
@@ -1498,7 +1501,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                                 ClientVersion = ClientVersion,
                             };
                             req.ResumeToken = _resumeToken;
-                            Send(FedPacket.Pack(new[] { req.Encode() }));
+                            SendLogon(req);
                         }
                         // Preserve the per-dial ACK retry ceiling inside the overall window.
                         var until = Environment.TickCount64 + 1500;
@@ -1508,6 +1511,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                             lock (_gate) { RequireOwner(owner); ack = _ack; }
                             if (ack is null) await Task.Delay(5, owner.Token).ConfigureAwait(false);
                         }
+                        // MA-042: the player lacks something the server needs. Another dial cannot change that.
+                        if (ack is { FValidated: false, Terms: not null })
+                            throw new TermsRefusedException(ack.CharNameOrFailureReason ?? "");
                         if (ack?.FValidated != true)
                             throw new IOException(ack?.CharNameOrFailureReason ?? "timed out waiting for LOGONACK");
                         lock (_gate)
@@ -1523,6 +1529,12 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                         return true;
                     }
                     catch (OperationCanceledException) { throw; }
+                    catch (TermsRefusedException e)
+                    {
+                        lock (_gate) { RequireOwner(owner); LossReason = e.Message; }
+                        await RetireTransportAsync(owner).ConfigureAwait(false);
+                        throw;
+                    }
                     catch (Exception e)
                     {
                         lock (_gate) RequireOwner(owner);
@@ -1649,7 +1661,18 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             switch (fmid)
             {
                 case LogonAck.Fmid:
-                    _ack = LogonAck.Decode(m);
+                    var answer = LogonAck.Decode(m);
+                    if (!answer.FValidated)
+                    {
+                        // Shown on screen, and any server may have written it.
+                        answer.CharNameOrFailureReason = GameTerms.Printable(answer.CharNameOrFailureReason);
+                        if (answer.Terms is { } needs)
+                        {
+                            _world.RequiredContent = needs.Content;
+                            if (AnswerTerms(needs)) break;
+                        }
+                    }
+                    _ack = answer;
                     _world.LogonShipId = _ack.ShipID;
                     // Native keeps the accepted name as its own (clintlib/appmsg.cpp:39-40):
                     // a verified logon's canonical callsign, so a P813c resume claims the

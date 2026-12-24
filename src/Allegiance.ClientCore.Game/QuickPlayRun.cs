@@ -12,6 +12,8 @@ public interface IQuickPlayHost
     string? InstalledVersion { get; }
     bool SignedIn { get; }
     int? DelayMilliseconds(ServerListing server);
+    /// <summary>MA-042: this game asks for rules or content that is not installed.</summary>
+    bool LacksContent(ServerListing game) => false;
     Task<IReadOnlyList<ServerListing>> FetchServersAsync(CancellationToken cancellation);
     /// <summary>Start the client's normal connect and logon. The result is the server's
     /// refusal of the mission join, or null when admitted.</summary>
@@ -102,7 +104,7 @@ public sealed class QuickPlayRun(IQuickPlayHost host)
         {
             if (session.World.OwnMissionDeparture is { } departure)
                 return Stop(QuickPlayText.Departed(departure.Reason, departure.Message));
-            if (session.Lost || session.IsDisposed) return Stop(QuickPlayText.Lost);
+            if (session.Lost || session.IsDisposed) return Stop(session.LossReason ?? QuickPlayText.Lost);
             return StepSession(session);
         }
     }
@@ -127,7 +129,7 @@ public sealed class QuickPlayRun(IQuickPlayHost host)
             Console.WriteLine($"[quickplay] server list: {error.Message}");
             return Stop(QuickPlayText.Directory(error));
         }
-        var (server, why) = QuickPlayChoice.Choose(listed, host.InstalledVersion, host.SignedIn, host.DelayMilliseconds);
+        var (server, why) = QuickPlayChoice.Choose(listed, host.InstalledVersion, host.SignedIn, host.DelayMilliseconds, host.LacksContent);
         if (server is null)
         {
             if (why == QuickPlayChoice.Reject.NeedsSignIn)

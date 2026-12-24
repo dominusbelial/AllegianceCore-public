@@ -59,7 +59,9 @@ public sealed record GameParams(
     bool InvulnerableStations = false,
     bool AnySlotsAvailable = false,
     bool GuaranteedSlotsAvailable = false,
-    IReadOnlyList<string>? SquadIds = null)
+    IReadOnlyList<string>? SquadIds = null,
+    /// <summary>MA-042 — "zombie-1"; null when the game has no ruleset or the host is older.</summary>
+    IReadOnlyList<string>? Rulesets = null)
 {
     /// <summary><c>c_cUnlimitedLives = 0x7fff</c> (<c>Igc/igc.h:1007</c>).</summary>
     public const int UnlimitedLives = 0x7fff;

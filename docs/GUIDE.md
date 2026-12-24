@@ -408,6 +408,21 @@ side and floats in a pod. Computer pilots always keep their side. A connected bo
 `playLog.botNames`, so a human whose name matches that list is not converted either. The server log counts all of this per
 match (`[infection]`). Every client needs the server's static core file, or it refuses to join.
 
+### What a game needs from its players (MA-042)
+
+A game with zombie rules, a named ruleset or an expansion core lists what a client must have, and the server refuses a
+client that lacks it, at logon and when a dropped player comes back. The sentence says what to do, for example "Install
+PCrys001.igc and the PCrys001 models to join: this server uses them and your artwork folder does not have them." The game
+lists of the desktop and the browser client show the same before joining.
+
+- Zombie games need `zombie-1`. There is nothing to set. Clients from before MA-042 are told to update.
+- `"games": [ { "ruleset": "modern-0" } ]` names a ruleset. `modern-0` changes no rule; it only keeps out clients that do
+  not know the name. The server does not start with a name it does not know. The Rust server does not support the option.
+- An expansion core and its models are compared by content, not by file name, so a server and its players need the same
+  build of both. The browser client cannot load an expansion core and says that the desktop client is needed.
+
+A game that uses none of these sends exactly what it sent before.
+
 ### Showcase match cap
 
 `showcase.matchCapSeconds` defaults to **3600 simulation seconds** (60 minutes).

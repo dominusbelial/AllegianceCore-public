@@ -82,15 +82,24 @@
                     <article class="online-server" data-preselected="@(server.Id == _preselectServerId ? "true" : null)">
                         <strong>@server.Name</strong>
                         @if (server.Id == _preselectServerId) { <p class="preselected">Opened from the server list</p> }
+                        @if ((server.Missions is not { Length: > 0 } || Unavailable(server) is not null) && server.Terms(null) is { } serverTerms) { <p class="online-terms">@TermsText(serverTerms)</p> }
                         @if (Unavailable(server) is { } reason) { <p>@reason</p><button class="online-join" disabled>@(reason == "Sign in to join" ? reason : "Join unavailable")</button> }
                         else if (server.Missions is { Length: > 0 } missions)
                         {
                             @foreach (var mission in missions)
                             {
-                                <button class="online-join primary" disabled="@_onlineBusy" @onclick="() => JoinServerAsync(server, mission)">Join @mission.Name</button>
+                                string? lacking = BrowserJoinPolicy.Lacks(server, mission);
+                                @if (server.Terms(mission) is { } terms) { <p class="online-terms">@mission.Name: @TermsText(terms)</p> }
+                                @if (lacking is not null) { <p>@lacking</p> }
+                                <button class="online-join primary" disabled="@(_onlineBusy || lacking is not null)" @onclick="() => JoinServerAsync(server, mission)">Join @mission.Name</button>
                             }
                         }
-                        else { <button class="online-join primary" disabled="@_onlineBusy" @onclick="() => JoinServerAsync(server, null)">Join @server.MissionName</button> }
+                        else
+                        {
+                            string? lacking = BrowserJoinPolicy.Lacks(server, null);
+                            @if (lacking is not null) { <p>@lacking</p> }
+                            <button class="online-join primary" disabled="@(_onlineBusy || lacking is not null)" @onclick="() => JoinServerAsync(server, null)">Join @server.MissionName</button>
+                        }
                     </article>
                 }
                 @if (_servers.Length == 0) { <p>No servers are listed.</p> }

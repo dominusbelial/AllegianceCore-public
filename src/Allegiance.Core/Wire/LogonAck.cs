@@ -19,6 +19,9 @@ namespace Allegiance.Core.Wire;
 /// On a version mismatch the server fills <paramref name="CharNameOrFailureReason"/>
 /// with the rejection text and sends <c>fValidated = false</c>
 /// (<c>FedSrv.CPP:6076-6082</c>).
+///
+/// PORT EXTENSION: <see cref="Terms"/>, a tagged block behind the var item. Native
+/// and older port clients find the var item by its offset and never look behind it.
 /// </summary>
 public sealed class LogonAck : IFedMessage
 {
@@ -32,6 +35,9 @@ public sealed class LogonAck : IFedMessage
     public bool FRetry;
     public byte Cookie;
 
+    /// <summary>MA-042, only on a refusal: what this server needs. Null (the ordinary case) adds no bytes.</summary>
+    public GameTerms? Terms;
+
     public ushort GetFmid() => Fmid;
 
     public byte[] Encode()
@@ -39,7 +45,8 @@ public sealed class LogonAck : IFedMessage
         int blobLen = CharNameOrFailureReason is null
             ? 0
             : 1 + TrimTrailingSpaces(CharNameOrFailureReason);
-        var buf = new byte[FixedSize + blobLen];
+        byte[] terms = Terms?.Encode() ?? [];
+        var buf = new byte[FixedSize + blobLen + terms.Length];
         WireWriter w = new(buf);
 
         w.WriteU16(0); // cbmsg placeholder
@@ -60,6 +67,7 @@ public sealed class LogonAck : IFedMessage
         (ushort ib, ushort cb) = WriteZtsBlob(ref w, CharNameOrFailureReason);
         w.WriteU16At(slotIb, ib);
         w.WriteU16At(slotCb, cb);
+        w.WriteBytes(terms);
         w.WriteU16At(0, (ushort)w.Position);
         return buf;
     }
@@ -84,6 +92,7 @@ public sealed class LogonAck : IFedMessage
             FValidated   = buf[14] != 0,
             FRetry       = buf[15] != 0,
             Cookie       = buf[16],
+            Terms        = GameTerms.Find(buf, it.IsPresent ? Math.Max(FixedSize, it.Ib + it.Cb) : FixedSize),
         };
         if (it.IsPresent)
         {

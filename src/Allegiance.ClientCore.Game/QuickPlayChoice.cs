@@ -26,6 +26,8 @@ public static class QuickPlayChoice
         Password,
         Full,
         NeedsUpdate,
+        /// <summary>MA-042: it is played by rules or with content this game does not have.</summary>
+        NeedsContent,
         /// <summary>Neither a guest nor this kind of account sign-in is accepted.</summary>
         NoAccess,
         /// <summary>Joinable after signing in.</summary>
@@ -39,7 +41,7 @@ public static class QuickPlayChoice
     public readonly record struct Result(ServerListing? Server, Reject Why);
 
     public static Result Choose(IEnumerable<ServerListing> directory, string? installedVersion, bool signedIn,
-        Func<ServerListing, int?>? delayMilliseconds = null)
+        Func<ServerListing, int?>? delayMilliseconds = null, Func<ServerListing, bool>? lacksContent = null)
     {
         var why = Reject.NoServers;
         ServerListing? best = null;
@@ -49,7 +51,7 @@ public static class QuickPlayChoice
             bool serverFull = server.MaxPlayers > 0 && server.PlayerCount >= server.MaxPlayers;
             foreach (var game in ServerListing.ExpandMissions([server]))
             {
-                var reject = Check(game, serverFull, installedVersion, signedIn);
+                var reject = Check(game, serverFull, installedVersion, signedIn, lacksContent);
                 if (reject > why) why = reject;
                 if (reject != Reject.None) continue;
                 int delay = delayMilliseconds?.Invoke(game) is { } known and >= 0 ? known : int.MaxValue;
@@ -62,7 +64,8 @@ public static class QuickPlayChoice
         return new(best, why);
     }
 
-    private static Reject Check(ServerListing game, bool serverFull, string? installedVersion, bool signedIn)
+    private static Reject Check(ServerListing game, bool serverFull, string? installedVersion, bool signedIn,
+        Func<ServerListing, bool>? lacksContent)
     {
         bool reachable = game.PlayerHosted ? !string.IsNullOrWhiteSpace(game.Id)
             : !string.IsNullOrWhiteSpace(game.Address) && game.Port is > 0 and <= ushort.MaxValue;
@@ -72,6 +75,7 @@ public static class QuickPlayChoice
         if (serverFull || !game.HasOpenTeamSlots
             || !QuickPlaySteps.GameOpen(settings.InProgress, game.PlayerCount, settings.MaxPlayersPerGame)) return Reject.Full;
         if (game.RequiresNewerClient(installedVersion)) return Reject.NeedsUpdate;
+        if (lacksContent?.Invoke(game) == true) return Reject.NeedsContent;
         bool takesAccounts = game.Verified && !string.IsNullOrEmpty(game.IdentityServerId);
         if (game.AcceptsGuests || signedIn && takesAccounts) return Reject.None;
         return takesAccounts ? Reject.NeedsSignIn : Reject.NoAccess;

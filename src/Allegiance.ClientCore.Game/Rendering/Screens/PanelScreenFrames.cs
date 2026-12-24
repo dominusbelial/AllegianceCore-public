@@ -630,7 +630,8 @@ public static partial class PanelScreenFrames
     // ── connection lost ──────────────────────────────────────────────────────
     /// <summary>Mirrors <see cref="ConnectionLostScreenRenderer"/> (panel 88 %/62 % capped at
     /// 1000×440, 2 px outline, 4 px top edge, divider, footer).</summary>
-    public static ScreenPanelFrame ConnectionLostFrame(Viewport viewport, SpriteFont small, SpriteFont big)
+    /// <param name="reason">MA-042: why the server does not take the player back; it replaces the guesses.</param>
+    public static ScreenPanelFrame ConnectionLostFrame(Viewport viewport, SpriteFont small, SpriteFont big, string? reason = null)
     {
         float w = viewport.Width, h = viewport.Height;
         float panelW = MathF.Min(w * 0.88f, 1000f);
@@ -667,14 +668,21 @@ public static partial class PanelScreenFrames
             "If this was not expected, the server may have",
             "crashed or your network connection dropped.",
         ];
+        // The classic body is 1.25 of the font. A server's sentence is longer, so it gets the plain size to fit the panel.
+        float bodyScale = 1.25f;
+        if (reason is not null)
+        {
+            bodyScale = 1f;
+            body = ["The game cannot go on.", "", .. BenchmarkMenuLayout.Wrap(reason, panelW - 2f * pad, s => Measure(small, s).X)];
+        }
         foreach (string line in body)
         {
             // The classic body centres on the UNSCALED width and then draws at 1.25.
             var wsz = Measure(small, line);
             rows.Add(new("", line, new Vector2(panelX + (panelW - wsz.X) / 2f, cursorY),
-                new RectangleF(panelX + (panelW - wsz.X) / 2f, cursorY, wsz.X * 1.25f, wsz.Y * 1.25f),
-                false, 1.25f, LostBody, ScreenInkRole.Body, false, false));
-            cursorY += Measure(small, "Mg").Y * 1.25f + 8f;
+                new RectangleF(panelX + (panelW - wsz.X) / 2f, cursorY, wsz.X * bodyScale, wsz.Y * bodyScale),
+                false, bodyScale, LostBody, ScreenInkRole.Body, false, false));
+            cursorY += Measure(small, "Mg").Y * bodyScale + 8f;
         }
 
         fills.Add(new(new RectangleF(panelX + pad, cursorY + 4f, panelW - 2f * pad, 1f),

@@ -95,6 +95,9 @@ public sealed class LobbyHeartbeat : IDisposable
     private string? _token;
     private bool _disposed;
 
+    /// <summary>MA-042 — the content players must have; null when nothing beyond the stock game.</summary>
+    internal IReadOnlyList<Allegiance.Core.Wire.ListedContent>? Content { get; set; }
+
     /// <summary>
     /// Production constructor: owns its one long-lived <see cref="HttpClient"/>
     /// (short timeout so a slow lobby can never stall anything), created here and
@@ -259,7 +262,7 @@ public sealed class LobbyHeartbeat : IDisposable
                 _location, Allegiance.Core.LobbyProtocol.Version, UdpPort,              // P894 — location + stated lobby protocol version
                 // P970 — "a password is required": the advertised form of the
                 // refusal the game server already sends at the join.
-                PasswordRequired: missions?.Any(m => m.PasswordRequired) ?? false, WebSocketUrl: WebSocketUrl, AcceptsGuests: AcceptsGuests);
+                PasswordRequired: missions?.Any(m => m.PasswordRequired) ?? false, WebSocketUrl: WebSocketUrl, AcceptsGuests: AcceptsGuests, Content: Content);
 
 
             HttpResponseMessage resp;
@@ -695,7 +698,9 @@ internal sealed record LobbyRegisterRequest(
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     bool PasswordRequired = false,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? WebSocketUrl = null,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AcceptsGuests = false);
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool AcceptsGuests = false,
+    // MA-042: what players must have installed. One core per server, so it is not repeated per game.
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<Allegiance.Core.Wire.ListedContent>? Content = null);
 
 public sealed record LobbyMissionListing(uint Cookie, string Name, int PlayerCount, LobbyGameParams Game,
     /// <summary>P970 — this game demands a mission password (the per-game lock the
@@ -789,7 +794,9 @@ public sealed record LobbyGameParams(
     bool GuaranteedSlotsAvailable = false,
     // Native <c>rgSquadIDs</c> (fsmission.cpp:3995-4013): the squads of
     // the sides that have ships and are active once the game started.
-    IReadOnlyList<string>? SquadIds = null)
+    IReadOnlyList<string>? SquadIds = null,
+    // MA-042: "zombie-1". Left out when there is none, so an ordinary game's listing is unchanged.
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<string>? Rulesets = null)
 {
     /// <summary>Native <c>c_cUnlimitedLives</c> (<c>igc.h:1007</c>).</summary>
     public const int UnlimitedLives = 0x7fff;

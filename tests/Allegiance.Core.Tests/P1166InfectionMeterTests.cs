@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using Allegiance.ClientCore.Session;
+using Allegiance.Core.Content;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
@@ -315,6 +316,13 @@ public sealed class P1166InfectionMeterTests
                 CharacterName = name, ZoneTicket = null, CDKey = "", MissionPassword = "", FedsrvVer = LogonRequest.MsgVer,
                 Time = 1u, DwCookie = uint.MaxValue, CrcFileList = -1, SteamAuthTicket = new byte[16],
                 SteamAuthTicketLength = 0, SteamID = 1ul, DrmHash = "p1166",
+                // MA-042: a zombie server asks for its rules; saying them at once keeps every other packet comparable.
+                Terms = Config.Games[0].ZombieEnabled ? new GameTerms
+                {
+                    Rulesets = KnownRulesets.All,
+                    Content = (IReadOnlyList<ContentPack>)typeof(Allegiance.Server.Server).GetField("_neededContent",
+                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(Server)!,
+                } : null,
             });
             var ack = LogonAck.Decode(SentTo(conn, LogonAck.Fmid)[^1]);
             Assert.True(ack.FValidated, ack.CharNameOrFailureReason);

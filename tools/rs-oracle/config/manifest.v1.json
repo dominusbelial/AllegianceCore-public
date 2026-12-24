@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 367,
+  "ledgerRows": 368,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -1519,7 +1519,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1007",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1040",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:469; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1530,7 +1530,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1015",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1048",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1541,7 +1541,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1024",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1057",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:477; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1552,7 +1552,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1029",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1062",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:42; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1563,7 +1563,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1036",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1069",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:43; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1574,7 +1574,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1041",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1074",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:44; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1585,7 +1585,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1048",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1081",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:45; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1596,7 +1596,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1062",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1095",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1607,7 +1607,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1071",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1104",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:46; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1618,7 +1618,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1080",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1113",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/transport/tcp_read.rs:47; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -1629,7 +1629,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1092",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1125",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:325; src/Allegiance.Server.Rust/src/server/process.rs:1165"
     },
@@ -1640,7 +1640,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1105",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1138",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:382; src/Allegiance.Server.Rust/src/server/configured/social.rs:40"
     },
@@ -1651,7 +1651,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1112",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1145",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:40"
     },
@@ -1662,7 +1662,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1118",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1151",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:41"
     },
@@ -1673,7 +1673,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1125",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1158",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:42"
     },
@@ -1684,7 +1684,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1133",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1166",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1695,7 +1695,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1135",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1168",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1706,7 +1706,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1147",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1199",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1717,7 +1717,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1148",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1200",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1728,7 +1728,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:115",
+      "source": "src/Allegiance.Server/ServerConfig.cs:117",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:86; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -1739,7 +1739,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1159",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1221",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1750,7 +1750,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1163",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1225",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1761,7 +1761,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1168",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1230",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:321"
     },
@@ -1772,7 +1772,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1181",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1243",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1783,7 +1783,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:12",
+      "source": "src/Allegiance.Server/ServerConfig.cs:14",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:57"
     },
@@ -1794,7 +1794,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1227",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1289",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1805,7 +1805,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1230",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1292",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:76"
     },
@@ -1816,7 +1816,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1243",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1305",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:213; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
@@ -1827,7 +1827,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1253",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1315",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/config/effective.rs:231; src/Allegiance.Server.Rust/src/server/configured/gate.rs:71"
     },
@@ -1838,7 +1838,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1254",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1316",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:57"
     },
@@ -1849,7 +1849,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1255",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1317",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:51"
     },
@@ -1860,7 +1860,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:126",
+      "source": "src/Allegiance.Server/ServerConfig.cs:128",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1871,7 +1871,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1281",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1343",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:116; src/Allegiance.Server.Rust/src/server/output.rs:143"
     },
@@ -1882,7 +1882,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1282",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1344",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1893,7 +1893,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1288",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1352",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:35"
     },
@@ -1904,7 +1904,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1292",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1356",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:36"
     },
@@ -1915,7 +1915,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1296",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1360",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:42"
     },
@@ -1926,7 +1926,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:13",
+      "source": "src/Allegiance.Server/ServerConfig.cs:15",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:97"
     },
@@ -1937,7 +1937,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1300",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1365",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -1948,7 +1948,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1303",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1368",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:336"
     },
@@ -1959,7 +1959,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1309",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1374",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:145"
     },
@@ -1970,7 +1970,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1317",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1382",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:333"
     },
@@ -1981,7 +1981,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1320",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1385",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:337"
     },
@@ -1992,7 +1992,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1328",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1393",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2003,7 +2003,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1339",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1404",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1341"
     },
@@ -2014,7 +2014,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1344",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1409",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2025,7 +2025,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:135",
+      "source": "src/Allegiance.Server/ServerConfig.cs:137",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2036,7 +2036,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1357",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1422",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2047,7 +2047,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1375",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1440",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:551"
     },
@@ -2058,7 +2058,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1382",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1452",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:18; src/Allegiance.Server.Rust/src/server/matchplay.rs:100"
     },
@@ -2069,7 +2069,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1385",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1455",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:55"
     },
@@ -2080,7 +2080,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1391",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1461",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2091,7 +2091,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1398",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1468",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:80"
     },
@@ -2102,7 +2102,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1404",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1474",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:468"
     },
@@ -2113,7 +2113,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1407",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1477",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:349"
     },
@@ -2124,7 +2124,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1416",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1486",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:369"
     },
@@ -2135,7 +2135,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1423",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1493",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:93"
     },
@@ -2146,7 +2146,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1433",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1503",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:456"
     },
@@ -2157,7 +2157,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1445",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1515",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2168,7 +2168,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1473",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1543",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:94"
     },
@@ -2179,7 +2179,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1478",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1548",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:95"
     },
@@ -2190,7 +2190,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:149",
+      "source": "src/Allegiance.Server/ServerConfig.cs:151",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2201,7 +2201,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1494",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1564",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2212,7 +2212,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1497",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1567",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2223,7 +2223,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:15",
+      "source": "src/Allegiance.Server/ServerConfig.cs:17",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:97"
     },
@@ -2234,7 +2234,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:150",
+      "source": "src/Allegiance.Server/ServerConfig.cs:152",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:87; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2245,7 +2245,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1502",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1572",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2256,7 +2256,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:151",
+      "source": "src/Allegiance.Server/ServerConfig.cs:153",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:88; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2267,7 +2267,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:152",
+      "source": "src/Allegiance.Server/ServerConfig.cs:154",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:89; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2278,7 +2278,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1526",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1596",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:370; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
@@ -2289,7 +2289,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:153",
+      "source": "src/Allegiance.Server/ServerConfig.cs:155",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:90; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2300,7 +2300,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1531",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1601",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:370; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
@@ -2311,7 +2311,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1536",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1606",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:497; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
@@ -2322,7 +2322,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:154",
+      "source": "src/Allegiance.Server/ServerConfig.cs:156",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:91; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2333,7 +2333,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1541",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1611",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:498; src/Allegiance.Server.Rust/src/server/io.rs:141"
     },
@@ -2344,7 +2344,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:156",
+      "source": "src/Allegiance.Server/ServerConfig.cs:158",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2355,7 +2355,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:158",
+      "source": "src/Allegiance.Server/ServerConfig.cs:160",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2366,7 +2366,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:160",
+      "source": "src/Allegiance.Server/ServerConfig.cs:162",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2377,7 +2377,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:17",
+      "source": "src/Allegiance.Server/ServerConfig.cs:19",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2388,7 +2388,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:175",
+      "source": "src/Allegiance.Server/ServerConfig.cs:177",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:93"
     },
@@ -2399,7 +2399,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1786",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1863",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2410,7 +2410,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1787",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1864",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2421,7 +2421,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1788",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1865",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2432,7 +2432,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:193",
+      "source": "src/Allegiance.Server/ServerConfig.cs:195",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2443,7 +2443,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:196",
+      "source": "src/Allegiance.Server/ServerConfig.cs:198",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:69"
     },
@@ -2454,7 +2454,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:199",
+      "source": "src/Allegiance.Server/ServerConfig.cs:201",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:89"
     },
@@ -2465,7 +2465,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:20",
+      "source": "src/Allegiance.Server/ServerConfig.cs:22",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2476,7 +2476,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:202",
+      "source": "src/Allegiance.Server/ServerConfig.cs:204",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:69; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2487,7 +2487,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:206",
+      "source": "src/Allegiance.Server/ServerConfig.cs:208",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:118; src/Allegiance.Server.Rust/src/server/process.rs:1289"
     },
@@ -2498,7 +2498,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:209",
+      "source": "src/Allegiance.Server/ServerConfig.cs:211",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:79"
     },
@@ -2509,7 +2509,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:214",
+      "source": "src/Allegiance.Server/ServerConfig.cs:216",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:119"
     },
@@ -2520,7 +2520,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:22",
+      "source": "src/Allegiance.Server/ServerConfig.cs:24",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2531,7 +2531,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:222",
+      "source": "src/Allegiance.Server/ServerConfig.cs:224",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:44"
     },
@@ -2542,7 +2542,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:23",
+      "source": "src/Allegiance.Server/ServerConfig.cs:25",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2553,7 +2553,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:230",
+      "source": "src/Allegiance.Server/ServerConfig.cs:232",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:536"
     },
@@ -2564,7 +2564,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:235",
+      "source": "src/Allegiance.Server/ServerConfig.cs:268",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:70; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2575,7 +2575,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:239",
+      "source": "src/Allegiance.Server/ServerConfig.cs:272",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/world.rs:103"
     },
@@ -2586,7 +2586,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:244",
+      "source": "src/Allegiance.Server/ServerConfig.cs:277",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:83; src/Allegiance.Server.Rust/src/server/configured/gate.rs:171"
     },
@@ -2597,7 +2597,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:249",
+      "source": "src/Allegiance.Server/ServerConfig.cs:282",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:84; src/Allegiance.Server.Rust/src/server/configured/gate.rs:171"
     },
@@ -2608,7 +2608,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:25",
+      "source": "src/Allegiance.Server/ServerConfig.cs:27",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2619,7 +2619,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:252",
+      "source": "src/Allegiance.Server/ServerConfig.cs:285",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:79; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2630,7 +2630,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:26",
+      "source": "src/Allegiance.Server/ServerConfig.cs:28",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2641,7 +2641,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:262",
+      "source": "src/Allegiance.Server/ServerConfig.cs:295",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2652,7 +2652,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:265",
+      "source": "src/Allegiance.Server/ServerConfig.cs:298",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/population/options.rs:66; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -2663,7 +2663,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:278",
+      "source": "src/Allegiance.Server/ServerConfig.cs:311",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2674,7 +2674,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:290",
+      "source": "src/Allegiance.Server/ServerConfig.cs:323",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:43"
     },
@@ -2685,7 +2685,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:300",
+      "source": "src/Allegiance.Server/ServerConfig.cs:333",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:49"
     },
@@ -2696,7 +2696,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:309",
+      "source": "src/Allegiance.Server/ServerConfig.cs:342",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:51"
     },
@@ -2707,7 +2707,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:322",
+      "source": "src/Allegiance.Server/ServerConfig.cs:355",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:85"
     },
@@ -2718,7 +2718,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:338",
+      "source": "src/Allegiance.Server/ServerConfig.cs:371",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2729,7 +2729,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:342",
+      "source": "src/Allegiance.Server/ServerConfig.cs:375",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:89"
     },
@@ -2740,7 +2740,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:345",
+      "source": "src/Allegiance.Server/ServerConfig.cs:378",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/social.rs:48"
     },
@@ -2751,7 +2751,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:348",
+      "source": "src/Allegiance.Server/ServerConfig.cs:381",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2762,7 +2762,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:365",
+      "source": "src/Allegiance.Server/ServerConfig.cs:398",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:120"
     },
@@ -2773,7 +2773,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:373",
+      "source": "src/Allegiance.Server/ServerConfig.cs:406",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2784,7 +2784,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:390",
+      "source": "src/Allegiance.Server/ServerConfig.cs:423",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2795,7 +2795,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:397",
+      "source": "src/Allegiance.Server/ServerConfig.cs:430",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2806,7 +2806,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:400",
+      "source": "src/Allegiance.Server/ServerConfig.cs:433",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2817,7 +2817,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:402",
+      "source": "src/Allegiance.Server/ServerConfig.cs:435",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2828,7 +2828,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:403",
+      "source": "src/Allegiance.Server/ServerConfig.cs:436",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2839,7 +2839,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:404",
+      "source": "src/Allegiance.Server/ServerConfig.cs:437",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2850,7 +2850,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:405",
+      "source": "src/Allegiance.Server/ServerConfig.cs:438",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2861,7 +2861,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:406",
+      "source": "src/Allegiance.Server/ServerConfig.cs:439",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2872,7 +2872,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:407",
+      "source": "src/Allegiance.Server/ServerConfig.cs:440",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2883,7 +2883,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:408",
+      "source": "src/Allegiance.Server/ServerConfig.cs:441",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2894,7 +2894,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:409",
+      "source": "src/Allegiance.Server/ServerConfig.cs:442",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2916,7 +2916,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:412",
+      "source": "src/Allegiance.Server/ServerConfig.cs:445",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2927,7 +2927,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:413",
+      "source": "src/Allegiance.Server/ServerConfig.cs:446",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2938,7 +2938,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:426",
+      "source": "src/Allegiance.Server/ServerConfig.cs:459",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2949,7 +2949,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:429",
+      "source": "src/Allegiance.Server/ServerConfig.cs:462",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2960,7 +2960,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:432",
+      "source": "src/Allegiance.Server/ServerConfig.cs:465",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2971,7 +2971,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:435",
+      "source": "src/Allegiance.Server/ServerConfig.cs:468",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2982,7 +2982,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:439",
+      "source": "src/Allegiance.Server/ServerConfig.cs:472",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -2993,7 +2993,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:448",
+      "source": "src/Allegiance.Server/ServerConfig.cs:481",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3004,7 +3004,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:456",
+      "source": "src/Allegiance.Server/ServerConfig.cs:489",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3015,7 +3015,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:463",
+      "source": "src/Allegiance.Server/ServerConfig.cs:496",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3026,7 +3026,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:470",
+      "source": "src/Allegiance.Server/ServerConfig.cs:503",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/matchplay.rs:49"
     },
@@ -3037,7 +3037,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:472",
+      "source": "src/Allegiance.Server/ServerConfig.cs:505",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/matchplay.rs:103"
     },
@@ -3048,7 +3048,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:482",
+      "source": "src/Allegiance.Server/ServerConfig.cs:515",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3059,7 +3059,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:487",
+      "source": "src/Allegiance.Server/ServerConfig.cs:520",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/matchplay.rs:100"
     },
@@ -3070,7 +3070,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:499",
+      "source": "src/Allegiance.Server/ServerConfig.cs:532",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3081,7 +3081,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:513",
+      "source": "src/Allegiance.Server/ServerConfig.cs:546",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:19; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3092,7 +3092,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:538",
+      "source": "src/Allegiance.Server/ServerConfig.cs:571",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:22; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3103,7 +3103,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:54",
+      "source": "src/Allegiance.Server/ServerConfig.cs:56",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/data/file_map/options.rs:93; src/Allegiance.Server.Rust/src/server/world.rs:105"
     },
@@ -3114,7 +3114,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:542",
+      "source": "src/Allegiance.Server/ServerConfig.cs:575",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:30; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3125,7 +3125,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:546",
+      "source": "src/Allegiance.Server/ServerConfig.cs:579",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:31; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3136,7 +3136,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:551",
+      "source": "src/Allegiance.Server/ServerConfig.cs:584",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:32; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3147,7 +3147,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:555",
+      "source": "src/Allegiance.Server/ServerConfig.cs:588",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:33; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3158,7 +3158,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:560",
+      "source": "src/Allegiance.Server/ServerConfig.cs:593",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:36; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3169,7 +3169,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:565",
+      "source": "src/Allegiance.Server/ServerConfig.cs:598",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/dilation.rs:39; src/Allegiance.Server.Rust/src/server/process.rs:1400"
     },
@@ -3180,7 +3180,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:579",
+      "source": "src/Allegiance.Server/ServerConfig.cs:612",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3191,7 +3191,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:598",
+      "source": "src/Allegiance.Server/ServerConfig.cs:631",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3202,7 +3202,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:610",
+      "source": "src/Allegiance.Server/ServerConfig.cs:643",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3213,7 +3213,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:625",
+      "source": "src/Allegiance.Server/ServerConfig.cs:658",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3224,7 +3224,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:639",
+      "source": "src/Allegiance.Server/ServerConfig.cs:672",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3235,7 +3235,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:644",
+      "source": "src/Allegiance.Server/ServerConfig.cs:677",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3246,7 +3246,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:649",
+      "source": "src/Allegiance.Server/ServerConfig.cs:682",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3257,7 +3257,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:654",
+      "source": "src/Allegiance.Server/ServerConfig.cs:687",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3268,7 +3268,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:664",
+      "source": "src/Allegiance.Server/ServerConfig.cs:697",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3279,7 +3279,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:705",
+      "source": "src/Allegiance.Server/ServerConfig.cs:738",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3290,7 +3290,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:713",
+      "source": "src/Allegiance.Server/ServerConfig.cs:746",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3301,7 +3301,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:72",
+      "source": "src/Allegiance.Server/ServerConfig.cs:74",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3312,7 +3312,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:723",
+      "source": "src/Allegiance.Server/ServerConfig.cs:756",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3323,7 +3323,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:747",
+      "source": "src/Allegiance.Server/ServerConfig.cs:780",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3334,7 +3334,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:754",
+      "source": "src/Allegiance.Server/ServerConfig.cs:787",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3345,7 +3345,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": true,
-      "source": "src/Allegiance.Server/ServerConfig.cs:759",
+      "source": "src/Allegiance.Server/ServerConfig.cs:792",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3356,7 +3356,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:76",
+      "source": "src/Allegiance.Server/ServerConfig.cs:78",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured.rs:66"
     },
@@ -3367,7 +3367,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:789",
+      "source": "src/Allegiance.Server/ServerConfig.cs:822",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3378,7 +3378,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:793",
+      "source": "src/Allegiance.Server/ServerConfig.cs:826",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3389,7 +3389,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:797",
+      "source": "src/Allegiance.Server/ServerConfig.cs:830",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3400,7 +3400,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:801",
+      "source": "src/Allegiance.Server/ServerConfig.cs:834",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3411,7 +3411,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:806",
+      "source": "src/Allegiance.Server/ServerConfig.cs:839",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3422,7 +3422,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:819",
+      "source": "src/Allegiance.Server/ServerConfig.cs:852",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3433,7 +3433,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:823",
+      "source": "src/Allegiance.Server/ServerConfig.cs:856",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3444,7 +3444,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:846",
+      "source": "src/Allegiance.Server/ServerConfig.cs:879",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:108; src/Allegiance.Server.Rust/src/server/process.rs:1360"
     },
@@ -3455,7 +3455,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:851",
+      "source": "src/Allegiance.Server/ServerConfig.cs:884",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:117; src/Allegiance.Server.Rust/src/server/process.rs:1360"
     },
@@ -3466,7 +3466,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:857",
+      "source": "src/Allegiance.Server/ServerConfig.cs:890",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/process.rs:1382"
     },
@@ -3477,7 +3477,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:881",
+      "source": "src/Allegiance.Server/ServerConfig.cs:914",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:84"
     },
@@ -3488,7 +3488,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:887",
+      "source": "src/Allegiance.Server/ServerConfig.cs:920",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:158"
     },
@@ -3499,7 +3499,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:911",
+      "source": "src/Allegiance.Server/ServerConfig.cs:944",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:163"
     },
@@ -3510,7 +3510,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:915",
+      "source": "src/Allegiance.Server/ServerConfig.cs:948",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:177"
     },
@@ -3543,7 +3543,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:919",
+      "source": "src/Allegiance.Server/ServerConfig.cs:952",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:182"
     },
@@ -3554,7 +3554,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:921",
+      "source": "src/Allegiance.Server/ServerConfig.cs:954",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:183"
     },
@@ -3565,7 +3565,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:931",
+      "source": "src/Allegiance.Server/ServerConfig.cs:964",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:184"
     },
@@ -3576,7 +3576,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:937",
+      "source": "src/Allegiance.Server/ServerConfig.cs:970",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:185"
     },
@@ -3587,7 +3587,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:950",
+      "source": "src/Allegiance.Server/ServerConfig.cs:983",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/configured/gate.rs:71; src/Allegiance.Server.Rust/src/server/process.rs:1360"
     },
@@ -3598,7 +3598,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:960",
+      "source": "src/Allegiance.Server/ServerConfig.cs:993",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -3609,7 +3609,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:977",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1010",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/output.rs:170"
     },
@@ -3620,7 +3620,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:993",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1026",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:481; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -3631,7 +3631,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:996",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1029",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:361; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -3642,7 +3642,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:998",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1031",
       "consumer": "RS-H17",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:364; src/Allegiance.Server.Rust/src/server/io.rs:99"
     },
@@ -3994,7 +3994,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1152",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1185",
       "consumer": "RS-H02",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4005,7 +4005,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1154",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1187",
       "consumer": "RS-H02",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4016,7 +4016,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1303",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1346",
       "consumer": "RS-H02",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4027,7 +4027,7 @@
       "status": "supported",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1401",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1445",
       "consumer": "RS-H53",
       "reason": "runtime consumer: src/Allegiance.Server.Rust/src/server/bootstrap.rs:214"
     },
@@ -4038,7 +4038,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1172",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1205",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4049,7 +4049,18 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:233",
+      "source": "src/Allegiance.Server/ServerConfig.cs:235",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "GameConfig.Ruleset",
+      "kind": "property",
+      "path": "games[].ruleset",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:247",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4137,7 +4148,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:236",
+      "source": "src/Allegiance.Server/ServerConfig.cs:238",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4170,7 +4181,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ServerConfig.cs:1193",
+      "source": "src/Allegiance.Server/ServerConfig.cs:1210",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     }

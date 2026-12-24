@@ -77,8 +77,15 @@ public sealed record ServerListing(
     string? WebSocketUrl = null,
     /// <summary>MA007 — the server admits players without a lobby account. Absent on the
     /// wire when false (<c>src/Allegiance.Lobby/ServerListing.cs</c>).</summary>
-    bool AcceptsGuests = false)
+    bool AcceptsGuests = false,
+    /// <summary>MA-042 — what players must have installed; null for the stock game and for older hosts.</summary>
+    IReadOnlyList<Allegiance.Core.Wire.ListedContent>? Content = null)
 {
+    /// <summary>MA-042 — the rulesets and content of this game, cleaned; null when there are none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public Allegiance.Core.Wire.GameTerms? Terms => Game?.Rulesets is null && Content is null ? null
+        : Allegiance.Core.Wire.GameTerms.FromListing(Game?.Rulesets, Content);
+
     // Directory input always uses the listing rule, including JSON ingestion
     // and mission expansion. Invalid optional routes never reject the listing.
     private string? _webSocketUrl = Allegiance.Core.Transport.WebSocketEndpoint.NormalizeServerListing(WebSocketUrl);
@@ -191,7 +198,8 @@ public sealed record ServerListing(
         // P1019 — keep capacity and the ASCII lock/slot state ahead of the
         // address: long rows are ellipsized, and the protected-game fixture
         // previously lost its player count even at 1280x720.
-        var guard = PasswordRequired ? "  [password required]" : "";
+        // MA-042: the rules and needed content stand there for the same reason.
+        var guard = (PasswordRequired ? "  [password required]" : "") + (Terms is { } terms ? $"  [{terms.Summary}]" : "");
         return $"[{(Verified ? "verified" : "unverified")}] {(PlayerHosted ? "[player hosted] " : "")}{name} {players} players{guard} {SlotStatusText}  {addr}{LocationText()}   {mission}{GamesText()}";
     }
 
@@ -284,7 +292,9 @@ public static class ServerDirectorySearch
     /// per-listing fields). The player COUNT is shown; pilot NAMES are not part
     /// of the public listing (P761b privacy fix). Pure ASCII, one line per
     /// field.</summary>
-    public static IReadOnlyList<string> DetailsLines(ServerListing l)
+    /// <param name="content">MA-042: "installed", "missing" or "different" for a needed piece of content, or null while
+    /// that is not known yet.</param>
+    public static IReadOnlyList<string> DetailsLines(ServerListing l, Func<Allegiance.Core.Wire.ContentPack, string?>? content = null)
     {
         string addr = (string.IsNullOrWhiteSpace(l.Address) ? "?" : l.Address)
             + ":" + (l.Port > 0 ? l.Port.ToString(System.Globalization.CultureInfo.InvariantCulture) : "?");
@@ -299,6 +309,15 @@ public static class ServerDirectorySearch
         };
         // P970 — the advertised password requirement (the fact only, never the value).
         if (l.PasswordRequired) lines.Add("PASSWORD: required (ask the host; case-sensitive)");
+        if (l.Terms is { } terms)
+        {
+            if (terms.Rulesets.Count > 0) lines.Add("RULES:   " + string.Join(", ", terms.Rulesets));
+            foreach (var pack in terms.Content)
+            {
+                lines.Add("NEEDS:   " + (pack.Kind == Allegiance.Core.Wire.ContentKind.Models ? pack.Name + " models" : pack.Label));
+                if (content?.Invoke(pack) is { } state) lines.Add($"         ({state})");   // the panel is narrow
+            }
+        }
         if (l.PlayerHosted) lines.Add("CONNECT: player hosted, UDP direct via lobby");
         // P894 / LOB-0018 — native's server metadata: LOCATION and the games /
         // load columns of its server list (CreateGameDialog.h:79-100).

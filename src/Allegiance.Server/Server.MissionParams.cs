@@ -747,7 +747,7 @@ public sealed partial class Server
             AnySlotsAvailable: anySlots,
             GuaranteedSlotsAvailable: guaranteedSlots,
             SquadIds: squadIds);
-        return LobbyGameParams.FromMission(mission, live);
+        return LobbyGameParams.FromMission(mission, live) with { Rulesets = TermsOf(GameSettingsSafe(mission)).ListRulesets() };
     }
 
     /// <summary>P866 test seam — the advertisement snapshot the heartbeat would

@@ -157,6 +157,7 @@ public sealed class P1158CrystalFighterLiveTests(ITestOutputHelper output, P1158
                 coreAsked = n;
                 return StaticCore.Load(IgcReader.ParseFile(Path.Combine(overlay.Dir, Path.GetFileNameWithoutExtension(n) + ".igc")));
             };
+            s.InstalledTerms = needs => Allegiance.Core.Content.InstalledContent.Answer(overlay.Dir, needs);   // MA-042
             s.Connect(server.BoundPort, name);
             s.SendLogonRequest(Request(name, id));
             Pump(server, () => { lock (s.Gate) return s.World.SideRoster is not null; }, name + " sees the sides");

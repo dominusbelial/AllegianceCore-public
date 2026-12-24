@@ -75,7 +75,7 @@ public sealed partial class Server
         _config.ApplyMinimumClientVersionEnvironment(Environment.GetEnvironmentVariable("ALLEGIANCE_MINIMUM_CLIENT_VERSION"));
         ValidateIdentityConfiguration();
         _config.WebSocket.Validate();
-        foreach (var game in _config.Games) game.ZombieMode?.Validate();
+        foreach (var game in _config.Games) { game.ZombieMode?.Validate(); game.ValidateRuleset(); }
         ValidateHumansVsAi();
         _rand = SimulationRandom ?? (config.BenchmarkSeed is { } seed ? new Random(seed) : new Random());
         _config.ResolveShowcaseMode();
@@ -91,6 +91,7 @@ public sealed partial class Server
         var startupCore = LoadCore();
         ValidateMapRotation(startupCore);
         ResolveZombieMode(startupCore);
+        ResolveGameTerms(startupCore);
         foreach (var game in _config.Games) PrimeShowcasePlans(startupCore, game);
         Console.WriteLine(FormattableString.Invariant($"[boot] showcase.researchTimeScale = {_config.Showcase.ResearchTimeScale}"));
         Console.WriteLine($"[boot] showcase.techMode = {_config.Showcase.TechMode}; incomeMultiplier={_config.Showcase.IncomeMultiplier}; researchCommander={(_config.Showcase.TechMode == "research" ? "on" : "per-plan")}");
@@ -328,6 +329,7 @@ public sealed partial class Server
             return;
 
         var firstGame = _config.Games.FirstOrDefault();
+        var listedContent = new GameTerms { Content = _neededContent }.ListContent();
         // P871b test seam (InternalsVisibleTo): a test supplies the heartbeat so
         // it can point it at an in-process lobby (the real one needs a socket).
         if (HeartbeatFactory is { } factory)
@@ -338,6 +340,7 @@ public sealed partial class Server
             _heartbeat.UdpPort = UdpListenerPort;
             _heartbeat.WebSocketUrl = _config.WebSocket?.AdvertisedUrl;
             _heartbeat.AcceptsGuests = _config.Identity?.AllowAnonymous ?? true;
+            _heartbeat.Content = listedContent;
             if (_config.Identity is not null)
                 _reservedCallsigns = new RegisteredCallsignCache(_config.Lobby);
             Console.WriteLine($"[lobby] heartbeat enabled (injected) -> {_config.Lobby.Url}, every {_config.Lobby.HeartbeatIntervalSeconds}s");
@@ -375,6 +378,7 @@ public sealed partial class Server
         _heartbeat.UdpPort = UdpListenerPort;
         _heartbeat.WebSocketUrl = _config.WebSocket?.AdvertisedUrl;
         _heartbeat.AcceptsGuests = _config.Identity?.AllowAnonymous ?? true;
+        _heartbeat.Content = listedContent;
         // Only an identity server refuses reserved names; others never poll the lobby for them.
         if (_config.Identity is not null)
             _reservedCallsigns = new RegisteredCallsignCache(_config.Lobby);
@@ -1125,6 +1129,7 @@ public sealed partial class Server
                 ? "239.255.7.31" : disc!.MulticastGroup;
 
             var firstGame = _config.Games.FirstOrDefault();
+            var listedTerms = firstGame is null ? null : TermsOf(firstGame);
             _discoveryResponder = new DiscoveryResponder(
                 () =>
                 {
@@ -1137,7 +1142,8 @@ public sealed partial class Server
                         MaxPlayers: 0,
                         Version: _core?.Version.ToString() ?? "",
                         GamePort: BoundPort,
-                        UdpPort: UdpListenerPort);
+                        UdpPort: UdpListenerPort,
+                        Terms: listedTerms);
                 },
                 port, rate, mgroup);
             _discoveryResponder.Start();
@@ -2416,6 +2422,7 @@ public sealed partial class Server
         _unsupportedLog.Remove(id.Value);
         _turretLog.Remove(id.Value);
         _duplicateLogonLog.Remove(id.Value);   // P646 — trim with the peer (same rationale)
+        _termsLog.Remove(id.Value);
         // M1 — release every remaining connection-scoped cache keyed by this
         // peer. The original ReleasePeer only freed _pendingSideSelect /
         // _peerShips / _peerNames / _playerReady / _pendingJoinRequests; the

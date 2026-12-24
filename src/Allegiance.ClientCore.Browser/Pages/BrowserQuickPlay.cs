@@ -20,10 +20,10 @@ public static class BrowserQuickPlay
             if (server.Missions is { Length: > 0 } missions)
             {
                 foreach (var mission in missions)
-                    if (!mission.PasswordRequired && Open(mission.Game, mission.PlayerCount))
+                    if (!mission.PasswordRequired && BrowserJoinPolicy.Lacks(server, mission) is null && Open(mission.Game, mission.PlayerCount))
                         return new(server, mission);
             }
-            else if (Open(server.Game, server.PlayerCount)) return new(server, null);
+            else if (BrowserJoinPolicy.Lacks(server, null) is null && Open(server.Game, server.PlayerCount)) return new(server, null);
         }
         return null;
     }

@@ -2359,6 +2359,7 @@ public sealed partial class ClientWorld
         JoinedShipId = null;
         JoinedMissionCookie = null;
         JoinError = null;
+        RequiredContent = [];
         ReleaseMissionCore();
         MySideId = null;
         // P636 — a fresh connection starts with an empty published snapshot; a

@@ -166,6 +166,12 @@ public partial class Menu
     // loopback lobby may list its own loopback route; a public page needs the strict
     // public WSS route. BrowserJoinPolicy then requires that route to be this origin.
     private bool LoopbackDirectory => Http.BaseAddress?.IsLoopback == true;
+    /// <summary>MA-042 — "Rules: zombie-1. Needs PCrys001.igc."</summary>
+    private static string TermsText(GameTerms terms) => string.Join(" ", new[]
+    {
+        terms.Rulesets.Count > 0 ? $"Rules: {string.Join(", ", terms.Rulesets)}." : "",
+        terms.Content.Count > 0 ? $"Needs {string.Join(", ", terms.Content.Select(c => c.Label))}." : "",
+    }.Where(s => s.Length > 0));
     private string? Unavailable(BrowserServer server) =>
         Http.BaseAddress is { } page ? BrowserJoinPolicy.Refusal(page, server, _clientVersion is not null, guest: _account is null) : "Online play is unavailable.";
     /// <summary>Fetch the published generation's build identity once. Absent/unreadable
@@ -216,7 +222,8 @@ public partial class Menu
     }
     private async Task JoinServerAsync(BrowserServer server, BrowserMission? mission)
     {
-        if (_onlineBusy || _assets is null || (_account is null && !_guest) || !_servers.Contains(server) || Unavailable(server) is not null) return;
+        if (_onlineBusy || _assets is null || (_account is null && !_guest) || !_servers.Contains(server) || Unavailable(server) is not null
+            || BrowserJoinPolicy.Lacks(server, mission) is not null) return;
         bool passwordRequired = RequiresPassword(server, mission);
         if (passwordRequired && _joinPassword.Length == 0)
         { _onlineError = "This game needs its password."; StateHasChanged(); return; }
@@ -256,6 +263,7 @@ public partial class Menu
             var session = ownedSession = _session = new ConnectionSession { WebSocketEndpoint = WebSocketEndpoint.FromLoopbackDirectoryListing(server.Route(LoopbackDirectory)!) };
             // P894/P1061 — the resume logon reports the same build identity as the first one.
             session.ClientVersion = _clientVersion;
+            session.InstalledTerms = BrowserJoinPolicy.Installed;
             session.BrowserMissionBriefingDecoder = message =>
             {
                 var header = FedMessageHeader.Read(message);
@@ -517,7 +525,7 @@ public partial class Menu
                 _onlineState = "Flight";
                 _ = JsRuntime.InvokeVoidAsync("gameFlight.activate");
             }
-            if (session.Lost) _onlineError = "The server connection was lost. Return to the list to request a fresh join.";
+            if (session.Lost) _onlineError = session.LossReason ?? "The server connection was lost. Return to the list to request a fresh join.";
             if (session.World.MyShipId is { } id && session.World.Ships.TryGetValue(id, out var ship))
                 _pose = $"Ship {id} · sector {ship.SectorId} · position {ship.Latest?.Position} · {session.DecodedBytes:N0} bytes received";
         }
