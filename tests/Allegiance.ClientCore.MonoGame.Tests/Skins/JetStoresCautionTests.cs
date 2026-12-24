@@ -23,6 +23,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests.Skins;
 /// model (the gauges, the own-status flags, the weapon-status rows, the native inventory
 /// rows) rather than from a literal, so a second derivation cannot hide here.</para>
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class JetStoresCautionTests(ITestOutputHelper output)
 {
     // ── stores: every field under its own shared gate ────────────────────
@@ -694,9 +695,13 @@ public sealed class JetStoresCautionTests(ITestOutputHelper output)
         // is not a frame cycle. Shared window and source audit: JetAllocationWindow.
         Draw(JetAllocationWindow.WarmupFrames);
         Assert.True(surface.Texts > 0 && surface.Lines > 0);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Draw(JetAllocationWindow.MeasuredFrames);
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        long bytes;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Draw(JetAllocationWindow.MeasuredFrames);
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         output.WriteLine($"P1038 JetHudRenderer.Draw (stores+caution+inventory): {bytes} B / {JetAllocationWindow.MeasuredFrames} frames = {bytes / (double)JetAllocationWindow.MeasuredFrames} B/frame");
         Assert.Equal(0, bytes);
     }
