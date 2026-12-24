@@ -461,6 +461,11 @@ a recording never holds, so its line was updated and the layout number kept; 3/3
 **2026-12-23, twenty-fifth sweep (P1168B, TF1 and MA033 together on `32b23cdf8`, workstation):** 19,816 tests in 796.5 s, one failure:
 `P985RemoteTimelineTests.Pose_queries_allocate_no_managed_bytes` (5,344 B against zero), listed before, 3/3 alone. It measures without P1060's guard.
 
+**2026-12-23, twenty-sixth sweep (MA022 on `ab61f3fd5`, workstation; beside it a 24 GB file copy, two builds and the game itself):** 19,834
+tests in 737.6 s, four failures, all listed before and 3/3 alone: `CrossSideCombatVisibilityLiveTests.Fire_is_not_relayed…`,
+`MissionRotationLiveTests.Finished_mission_rotates…`, `LiveShieldRegenBroadcastTests.Stationary_ship_streams…` and
+`LiveRelaunchTests.Depleted_lander…`. MA022 changes the hangar screen only.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
