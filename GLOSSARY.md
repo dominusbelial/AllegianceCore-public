@@ -2424,6 +2424,12 @@ list in **reverse**.
   the table per hull; `tools/ma043-hit-location-proof/Program.cs` runs a local match and draws the
   coloured parts. Report: `HIT_LOCATION_LOG_MA043.md`.
 
+- **Hull part names (MA044)** — engine, weapon, body or unknown for a convex collision part. "Engine point" is a
+  model frame with `thrust` in its name, "weapon mount" a core hardpoint with a frame in the `.cvh`. The rule is
+  `tools/hull-parts/HullPartRule.cs`, the agreed list for three ships `data/hull-parts/ma044-parts.json`; nothing in
+  the game reads either. `tools/hull-parts/Program.cs` names any hull or surveys all of them. Report:
+  `HULL_PARTS_MA044B.md`.
+
 - **Movement report (MA041)** — operator log, off unless `movementReport` is true in server.json: position
   corrections (`SHIP_RESET`) per player and match, and one `[movement]` line at the end of the match for each player
   whose pattern is unusual, with cause (launch, warp, collision, bad connection, none known), bursts, delay and loss.

@@ -8,6 +8,7 @@
 //
 //   dotnet run --project tools/ma043-hit-location-proof -- picture OUT.png 162,124,144 [LOG.jsonl ...]
 //   dotnet run --project tools/ma043-hit-location-proof -- mirror
+//   dotnet run --project tools/ma043-hit-location-proof -- six OUT.png 162 [--marks]     (MA044B: one hull from six sides)
 //
 // --hulls is hullId:count per side, ids as in PCore001.igc.
 using System.Diagnostics;
@@ -20,6 +21,11 @@ using Srv = Allegiance.Server.Server;
 if (args is ["picture", var png, var ids, .. var logs])
 {
     PartsPicture.Draw(png, [.. ids.Split(',').Select(id => short.Parse(id, CultureInfo.InvariantCulture))], logs);
+    return 0;
+}
+if (args is ["six", var sheet, var sheetHull, .. var rest])
+{
+    PartsPicture.SixSides(sheet, short.Parse(sheetHull, CultureInfo.InvariantCulture), rest.Contains("--marks"));
     return 0;
 }
 if (args is ["mirror"]) { PartsPicture.Mirror(); return 0; }

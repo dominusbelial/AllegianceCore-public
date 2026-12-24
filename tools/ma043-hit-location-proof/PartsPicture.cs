@@ -15,7 +15,8 @@ using Vec = Allegiance.Core.Collision.Vector3;
 /// the ship's frame: front -Z, right +X, up +Y.</summary>
 internal static class PartsPicture
 {
-    private const int Cell = 420, Margin = 26, LegendWidth = 60;
+    private const int Margin = 26, LegendWidth = 60;
+    private static int Cell = 420;
 
     private static readonly (byte R, byte G, byte B)[] Palette =
     [
@@ -28,6 +29,9 @@ internal static class PartsPicture
         p => (p.X, -p.Z, p.Y),
         p => (-p.Z, p.Y, p.X),
         p => (p.X, p.Y, p.Z),
+        p => (-p.X, -p.Z, -p.Y),                                    // MA044B, SixSides only: from below, from the left, from the front
+        p => (p.Z, p.Y, -p.X),
+        p => (-p.X, p.Y, -p.Z),
     ];
 
     private readonly record struct Triangle(Vec A, Vec B, Vec C, int Part);
@@ -77,6 +81,38 @@ internal static class PartsPicture
             }
             Legend(canvas, 2 * row, cvh.Hulls.Count);
         }
+        WritePng(outPath, canvas);
+    }
+
+    /// <summary>MA044B — one hull on one sheet, from six sides, for naming its parts by eye: from above (nose up),
+    /// from the right (nose right) and from behind; from below (nose up), from the left (nose left) and from the front.
+    /// The first two rows are the drawn ship in the colour of the nearest part, the last two the parts themselves over
+    /// a faint ship. Numbers sit on the visible pixels of a part. Without <paramref name="marks"/> nothing gives away
+    /// where the engine points and weapon mounts are; with it they are drawn in, white and black.</summary>
+    internal static void SixSides(string outPath, short hullId, bool marks)
+    {
+        Cell = 520;
+        string root = ExternalPaths.Resolve(ExternalResourceKind.Artwork);
+        var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(root, "PCore001.igc")));
+        var type = core.HullTypes[hullId];
+        var cvh = CvhReader.Parse(File.ReadAllText(Path.Combine(root, type.ModelName + ".cvh")));
+        var model = MdlFile.Parse(Path.Combine(root, type.ModelName + ".mdl"));
+        var mesh = Mesh(model);
+        var tested = Tested(cvh);
+        var ship = mesh.Select(t => t with { Part = Nearest((t.A + t.B + t.C) * (1f / 3f), tested) }).ToArray();
+        var parts = cvh.Hulls.SelectMany((h, i) => Faces(h, i)).ToArray();
+        var canvas = new Canvas(3 * Cell + LegendWidth, 4 * Cell);
+        for (int view = 0; view < 6; view++)
+        {
+            int column = view % 3, row = view / 3;
+            Render(canvas, view, row, ship, cvh.Radius, solid: true, faint: false, column, numbers: true);
+            Render(canvas, view, row + 2, ship, cvh.Radius, solid: false, faint: true, column);
+            Render(canvas, view, row + 2, parts, cvh.Radius, solid: false, faint: false, column, numbers: true);
+            if (!marks) continue;
+            foreach (var at in Allegiance.Tools.HullParts.HullPartFacts.EnginePoints(model)) Dot(canvas, view, row + 2, at, cvh.Radius, column, size: 7);
+            foreach (var at in Allegiance.Tools.HullParts.HullPartFacts.WeaponMounts(type, cvh)) Dot(canvas, view, row + 2, at.At, cvh.Radius, column, dark: true, size: 7);
+        }
+        Legend(canvas, 0, cvh.Hulls.Count);
         WritePng(outPath, canvas);
     }
 
@@ -151,10 +187,12 @@ internal static class PartsPicture
 
     /// <summary>The mesh in the ship's frame: the .mdl turned half round, as the client draws it
     /// (NativeShipRenderer.NoseFlip) and as native's loader comment says (HitTest.cpp:735-737).</summary>
-    private static Triangle[] Mesh(string path)
+    private static Triangle[] Mesh(string path) => Mesh(MdlFile.Parse(path));
+
+    private static Triangle[] Mesh(MdlFile model)
     {
         var triangles = new List<Triangle>();
-        foreach (var mesh in MdlFile.Parse(path).Meshes)
+        foreach (var mesh in model.Meshes)
         {
             Vec At(int i) => new(-mesh.Positions[3 * i], mesh.Positions[3 * i + 1], -mesh.Positions[3 * i + 2]);
             for (int i = 0; i + 2 < mesh.Indices.Length; i += 3)
@@ -235,21 +273,23 @@ internal static class PartsPicture
         }
     }
 
-    private static (float X, float Y, float Depth) Project(int view, int row, Vec p, float radius)
+    private static (float X, float Y, float Depth) Project(int view, int row, Vec p, float radius, int column)
     {
         var (x, y, depth) = Views[view](p);
         float zoom = (Cell / 2f - Margin) / radius;
-        return (view * Cell + Cell / 2f + x * zoom, row * Cell + Cell / 2f - y * zoom, depth);
+        return (column * Cell + Cell / 2f + x * zoom, row * Cell + Cell / 2f - y * zoom, depth);
     }
 
-    private static void Render(Canvas canvas, int view, int row, Triangle[] triangles, float radius, bool solid, bool faint)
+    private static void Render(Canvas canvas, int view, int row, Triangle[] triangles, float radius, bool solid, bool faint, int column = -1, bool numbers = false)
     {
+        if (column < 0) column = view;
         var depth = new float[Cell * Cell];
         Array.Fill(depth, float.NegativeInfinity);
         var colour = new (byte, byte, byte)[Cell * Cell];
+        var seen = new int[Cell * Cell];
         foreach (var t in triangles)
         {
-            var (a, b, c) = (Project(view, row, t.A, radius), Project(view, row, t.B, radius), Project(view, row, t.C, radius));
+            var (a, b, c) = (Project(view, row, t.A, radius, column), Project(view, row, t.B, radius, column), Project(view, row, t.C, radius, column));
             float area = (b.X - a.X) * (c.Y - a.Y) - (b.Y - a.Y) * (c.X - a.X);
             if (Math.Abs(area) < 1e-6f) continue;
             float facing = Math.Abs(Views[view](Vec.CrossProduct(t.B - t.A, t.C - t.A).Normalize()).Depth);
@@ -257,7 +297,7 @@ internal static class PartsPicture
             var p = Palette[t.Part % Palette.Length];
             var lit = faint ? ((byte)70, (byte)74, (byte)80) : ((byte)(p.R * shade), (byte)(p.G * shade), (byte)(p.B * shade));
             for (int y = Math.Max(row * Cell, (int)Math.Min(a.Y, Math.Min(b.Y, c.Y))); y <= Math.Min((row + 1) * Cell - 1, (int)Math.Max(a.Y, Math.Max(b.Y, c.Y))); y++)
-                for (int x = Math.Max(view * Cell, (int)Math.Min(a.X, Math.Min(b.X, c.X))); x <= Math.Min((view + 1) * Cell - 1, (int)Math.Max(a.X, Math.Max(b.X, c.X))); x++)
+                for (int x = Math.Max(column * Cell, (int)Math.Min(a.X, Math.Min(b.X, c.X))); x <= Math.Min((column + 1) * Cell - 1, (int)Math.Max(a.X, Math.Max(b.X, c.X))); x++)
                 {
                     float px = x + 0.5f, py = y + 0.5f;
                     float u = ((b.X - px) * (c.Y - py) - (b.Y - py) * (c.X - px)) / area;
@@ -265,29 +305,37 @@ internal static class PartsPicture
                     float w = 1 - u - v;
                     if (u < 0 || v < 0 || w < 0) continue;
                     float d = u * a.Depth + v * b.Depth + w * c.Depth;
-                    int i = (y - row * Cell) * Cell + x - view * Cell;
+                    int i = (y - row * Cell) * Cell + x - column * Cell;
                     if (d <= depth[i]) continue;
                     depth[i] = d;
                     colour[i] = lit;
+                    seen[i] = t.Part;
                 }
         }
         for (int i = 0; i < depth.Length; i++)
         {
             if (float.IsNegativeInfinity(depth[i])) continue;
-            int x = view * Cell + i % Cell, y = row * Cell + i / Cell;
+            int x = column * Cell + i % Cell, y = row * Cell + i / Cell;
             if (solid || faint) { canvas.Set(x, y, colour[i]); continue; }
             int at = (y * canvas.Width + x) * 3;                    // parts: half see-through over the ship
             var (r, g, bl) = colour[i];
             canvas.Set(x, y, ((byte)((r * 2 + canvas.Pixels[at]) / 3), (byte)((g * 2 + canvas.Pixels[at + 1]) / 3), (byte)((bl * 2 + canvas.Pixels[at + 2]) / 3)));
         }
+        if (!numbers) return;
+        foreach (var part in Enumerable.Range(0, depth.Length).Where(i => !float.IsNegativeInfinity(depth[i])).GroupBy(i => seen[i]).Where(g => g.Count() >= 60))
+        {
+            double mx = part.Average(i => i % Cell), my = part.Average(i => i / Cell);
+            int at = part.MinBy(i => Math.Pow(i % Cell - mx, 2) + Math.Pow(i / Cell - my, 2));     // on the part, even when its middle is hidden
+            Number(canvas, part.Key, column * Cell + at % Cell - 7, row * Cell + at / Cell - 10);
+        }
     }
 
-    private static void Dot(Canvas canvas, int view, int row, Vec p, float radius)
+    private static void Dot(Canvas canvas, int view, int row, Vec p, float radius, int column = -1, bool dark = false, int size = 3)
     {
-        var (x, y, _) = Project(view, row, p, radius);
-        for (int dy = -3; dy <= 3; dy++)
-            for (int dx = -3; dx <= 3; dx++)
-                if (dx * dx + dy * dy <= 10) canvas.Set((int)x + dx, (int)y + dy, dx * dx + dy * dy <= 4 ? ((byte)255, (byte)255, (byte)255) : ((byte)0, (byte)0, (byte)0));
+        var (x, y, _) = Project(view, row, p, radius, column < 0 ? view : column);
+        for (int dy = -size; dy <= size; dy++)
+            for (int dx = -size; dx <= size; dx++)
+                if (dx * dx + dy * dy <= size * size + 1) canvas.Set((int)x + dx, (int)y + dy, dx * dx + dy * dy <= (size - 1) * (size - 1) != dark ? ((byte)255, (byte)255, (byte)255) : ((byte)0, (byte)0, (byte)0));
     }
 
     /// <summary>A 3x5 digit, one octal number per row.</summary>
@@ -303,12 +351,24 @@ internal static class PartsPicture
         {
             int top = row * Cell + 16 + part * 30, left = 3 * Cell;
             for (int y = 0; y < 20; y++) for (int x = 0; x < 20; x++) canvas.Set(left + x, top + y, Palette[part % Palette.Length]);
-            string text = part.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            for (int n = 0; n < text.Length; n++)
-                for (int y = 0; y < 15; y++)
-                    for (int x = 0; x < 9; x++)
-                        if (((Glyph(text[n])[y / 3] - '0') >> (2 - x / 3) & 1) != 0) canvas.Set(left + 26 + n * 12 + x, top + 3 + y, (235, 235, 235));
+            Digits(canvas, part, left + 26, top + 3);
         }
+    }
+
+    private static void Number(Canvas canvas, int part, int left, int top)
+    {
+        int width = part.ToString(System.Globalization.CultureInfo.InvariantCulture).Length * 12 + 1;
+        for (int y = 0; y < 21; y++) for (int x = 0; x < width + 2; x++) canvas.Set(left + x, top + y, (0, 0, 0));
+        Digits(canvas, part, left + 3, top + 3);
+    }
+
+    private static void Digits(Canvas canvas, int part, int left, int top)
+    {
+        string text = part.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        for (int n = 0; n < text.Length; n++)
+            for (int y = 0; y < 15; y++)
+                for (int x = 0; x < 9; x++)
+                    if (((Glyph(text[n])[y / 3] - '0') >> (2 - x / 3) & 1) != 0) canvas.Set(left + n * 12 + x, top + y, (235, 235, 235));
     }
 
     private static void WritePng(string path, Canvas canvas)

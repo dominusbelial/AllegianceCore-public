@@ -8,6 +8,7 @@
     <!-- MA043 — one real local match with chosen hulls and the hit log on: the C# server in-process plus
          real MCP bots over loopback TCP. -->
     <ProjectReference Include="..\..\tools\allegiance-mcp\allegiance-mcp.csproj" />
+    <Compile Include="../hull-parts/HullPartRule.cs" Link="HullPartRule.cs" />
     <ProjectReference Include="..\..\src\Allegiance.Server\Allegiance.Server.csproj" />
   </ItemGroup>
 </Project>

@@ -9,7 +9,8 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 - Confirmed finished since, in the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): MA-007, MA-008, MA-019, MA-020, MA-021,
   MA-022, MA-024, MA-027, MA-028, MA-030, MA-031, MA-033, MA-038, MA-039, MA-041, MA-042, MA-043, MA-047, MA-048,
   MA-049, MA-050, MA-051 and MA-052: 23 more. MA-007, MA-008, MA-027, MA-028, MA-030, MA-031, MA-038 and MA-051 are
-  done but still need a person to look, play or try; MA-036 and MA-044 are partly done.
+  done but still need a person to look, play or try; MA-036 is partly done.
+- After that review: MA-044 (`HULL_PARTS_MA044B.md`).
 - Visual work beside the plan: explosion sparks, smoke and debris (flag, off by default), the native mining bolt, station
   damage smoke, shield flares on every hit, engine glow at every nozzle, and damage wear on remodelled hulls (flag, off by default).
 
@@ -47,7 +48,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 1. **The first hour.** Desktop quick play (MA-007) and First Flight (MA-008) are built, but nothing connects the lessons to a live online match, and no plain-language explanation of parts, tech or HUD gauges exists yet. The five playtest reports (MA-009) and a reconnect default (MA-017) are also open.
 2. **A visible choice of look.** This gap is closed for ships: looks swap live since MA-020 and compare in the hangar since MA-022. Light from the sector sky exists since MA-025, off by default. What remains is sound and shadows: only stand-in music (MA-026), and no shadows.
 3. **Watching.** Recording and rewatching work from the menu since MA-039. A fair live seat is still missing: no spectator seat for ordinary players, no agreed delay or fog rule (MA-040), and no standing promise that old recordings keep opening.
-4. **A ruleset mechanism.** The name and handshake exist since MA-042, and `modern-0` changes nothing. The content is missing: collision parts are not fully named (MA-044 is partly done), and no two-part damage prototype or its judgement exists (MA-045, MA-046).
+4. **A ruleset mechanism.** The name and handshake exist since MA-042, and `modern-0` changes nothing. The content is missing: no two-part damage prototype or its judgement exists (MA-045, MA-046). Collision parts are named for three ships (MA-044), but only 12 of the 295 flyable hulls have both a clear engine part and a clear weapon part, so MA-045 cannot rest on collision parts alone.
 5. **A way in for contributors.** There are still no issue templates, and `CONTRIBUTING.md` covers parity work only.
 
 **Phases.** Each one ends on exit criteria, not on a date.
@@ -245,6 +246,7 @@ Many native systems assume one hull value. A prototype must answer for each of t
 - **Collision hulls were mirrored left to right until P1171.** Native negates x when it loads a `.cvh` (`Allegiance/src/_Utility/HitTest.cpp:715`, `:735-737`); `src/Allegiance.Core/Collision/Collider.cs` now does the same, so a part that is "left" in native is "left" in the port. Hit logs made before P1171 have left and right swapped. Evidence: `COLLISION_MIRROR_P1171.md`.
 - **Stations and rocks collided unturned until HS1.** Native gives both hit tests the object's attitude (`Allegiance/src/Igc/stationIGC.cpp:58-62`, `asteroidigc.cpp:41-45`); the port now does too, and client and server agree on a spinning rock. Evidence: `TURNED_HIT_SHAPES_HS1.md`.
 - **A sub-hull index is geometry, not a part.** Weapon mounts have named frames (`src/Allegiance.Core/Collision/HullWeaponPositions.cs:41-53`). Engines have none in the collision file, though the visual models carry thrust frames (`Allegiance/src/effect/thinggeo.cpp:1428`).
+- **Collision parts cannot carry engine and weapon damage for the whole game** (measured by MA-044 on the 295 flyable hulls): 253 have one part, 23 have a clear engine part, 18 a clear weapon part and 12 both. Engine points and weapon mounts are both known for 261 hulls, so the contact point is the wider basis. Evidence: `HULL_PARTS_MA044B.md`.
 - **While the shield is up, native tests hits against an ellipse** (`Allegiance/src/Igc/shieldIGC.h:135`, `:143`), so there is no part to name. The port skips that shape switch (`src/Allegiance.Core/Sim/Ship.cs:6151-6154`). Part damage must apply only to hits that reach the hull.
 - **A "you hit the engine" message only in the Modern HUD would break the equal-looks rule.** Hit location starts as a developer log.
 
@@ -455,7 +457,7 @@ Tasks MA-042 to MA-046. Exit when:
 - The prototype has a bot comparison, a two-match 200v200 A/B and a written veteran verdict.
 - Domingo has decided to continue, change or drop it. **Dropping it is a valid result.**
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — with no ruleset chosen, behaviour and traffic are unchanged (MA-042). Open — collision parts are not fully named (MA-044 is partly done), and the two-part prototype and its judgement are not started (MA-045, MA-046).
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — with no ruleset chosen, behaviour and traffic are unchanged (MA-042). Open — the two-part prototype and its judgement are not started (MA-045, MA-046). The parts of three ships were named after that review (MA-044, `HULL_PARTS_MA044B.md`).
 
 **Phase 5: Made by the community**
 
@@ -517,7 +519,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-041 | **Done.** Implausible movement report | P9 | infra | M | none |
 | MA-042 | **Done.** Ruleset name and handshake | P6 | ruleset | L | decisions D3 and D5 |
 | MA-043 | **Done.** Hit-location log | P6 | infra | M | none |
-| MA-044 ★ | **Partly: named by place, not engine/weapon/body, and one mapper.** Map hull parts to names for three ships | P6 | ruleset | S | MA-043 |
+| MA-044 ★ | **Done.** Map hull parts to names for three ships | P6 | ruleset | S | MA-043 |
 | MA-045 | Two-part damage prototype | P6 | ruleset | L | MA-042, MA-043, MA-044 |
 | MA-046 | Judge the prototype | P6 | ruleset | M | MA-045 |
 | MA-047 | **Done.** Local look packs | P10 | presentation | M | MA-020 |
@@ -926,7 +928,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** HUD messages, wire fields, any effect on damage.
 - **Verification:** Damage results are identical with the log on and off. Hits on an active shield are reported as "shield", never as a part.
 
-#### MA-044 Map hull parts to names for three ships ★ (partly)
+#### MA-044 Map hull parts to names for three ships ★ (done)
 
 - **Pillar / layer / effort:** P6 / ruleset / S
 - **Depends on:** MA-043

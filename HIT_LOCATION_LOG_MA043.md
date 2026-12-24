@@ -125,6 +125,8 @@ picture is `docs/reports/P1171_assets/parts.png`.
 
 ### For MA-044
 
+**Done since:** the parts of these three ships are named engine, weapon, body or unknown in `HULL_PARTS_MA044B.md`.
+
 - The parts are good enough to name on ships like these three. "Tail" is not "engine", though: the collision file
   has no engine marks, and one part holds the engine and the hull around it.
 - "One fighter" needs care: almost every fighter has a single part. The Fighter/Bomber is an exception.

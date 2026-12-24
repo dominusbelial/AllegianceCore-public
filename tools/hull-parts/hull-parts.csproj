@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>hull-parts</AssemblyName>
+    <RootNamespace>Allegiance.Tools.HullParts</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MA044B — names the collision parts of every hull from its engine points and weapon mounts. -->
+    <ProjectReference Include="..\..\src\Allegiance.Core\Allegiance.Core.csproj" />
+  </ItemGroup>
+</Project>
