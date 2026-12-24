@@ -498,7 +498,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-022 | **Done.** Hangar comparison view | P7 | presentation | M | MA-020 |
 | MA-023 ★ | DW2: is low hull readable in both looks? | P6 | presentation | S | none |
 | MA-024 ★ | **Done.** Information audit of visual flags | P7 | presentation | S | none |
-| MA-025 | Light from the sector sky | P7 | presentation | M | MA-024 |
+| MA-025 | **Done, needs a person to judge the look.** Light from the sector sky | P7 | presentation | M | MA-024 |
 | MA-026 | Real music for one state | P7 | presentation | S | decision D8 |
 | MA-027 | **Done, needs a person: no one has flown it yet.** Cockpit interior with contact protection | P4 | presentation | M | none |
 | MA-028 | **Done, needs a person: no one has flown it yet.** One live cockpit display | P4 | presentation | M | MA-027 |

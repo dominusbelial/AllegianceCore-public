@@ -147,7 +147,9 @@ public class WorldPopulationLiveTests
         // PLAYERINFO), while ALSO picking up the real map's world population.
         int learned = PumpUntil(server,
             () => obs.World.Ships.ContainsKey(ids[b])
-                  && obs.World.Ships[ids[b]].Player is not null
+                  // Its first PLAYERINFO may still say "lobby" (-2); wait for the seat.
+                  && obs.World.Ships[ids[b]].Player?.ISide == commonSide
+                  && obs.World.Ships[ids[b]].SideId == commonSide
                   && obs.World.Clusters.Count > 0
                   && obs.World.Stations.Count > 0
                   && obs.World.Warps.Count > 0

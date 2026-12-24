@@ -613,6 +613,9 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-second sweep (2026-12-24, `d6e92b095`, P1171B, MT4's report, FP1):** 20,441 tests in 771 s, one failure, listed before and 3 of 3 alone; 11 over the 10 s limit; all 299 tool projects built.
+`WorldPopulationLiveTests.PeersLearnSameSideTeammateShip_AndWorldPopulation_FromRealServer` read the teammate's side while the first message still said "lobby" (-2). It now waits for the seat; 5 of 5.
+
 **Forty-first sweep (2026-12-24, `dca72b29d`, TF7, BR2, CB2):** 20,396 tests in 775 s, one failure, listed before and 3 of 3 alone:
 `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` (`Worse` instead of `Muted`). **Fixed after the sweep:** the test looked at the button before
 the news of the teammate's empty purse had reached the buyer; it now waits for that. 16 executions passed the time limit. All 299 tool project builds pass.
