@@ -30,6 +30,7 @@ namespace Allegiance.Core.Tests;
 /// "Rescue" (IC, 0x2000, radius 6, life 1200, hp 25, price 250), 51 "Beacon"
 /// (Technoflux, 0x2000, hp 1), 2 "Sanctuary" (Belters, 0x4000, life 1800).
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public class P780PodRescueProbeTests
 {
     private static readonly string ArtRoot = TestArtRoot.Value;

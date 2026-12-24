@@ -20,6 +20,7 @@ namespace Allegiance.Core.Tests;
 /// The reconciliation tests are the contract: the per-family/per-id rows must add
 /// up to the P983 category totals exactly, or the breakdown is not trustworthy.
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P990BroadcastLaneTelemetryTests
 {
     private static byte[] Frame(IFedMessage message) => FedPacket.Pack(message.Encode());

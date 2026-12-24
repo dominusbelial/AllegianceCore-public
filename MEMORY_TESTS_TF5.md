@@ -128,3 +128,9 @@ Logs: `~/allegiance-evidence/TF5/` (`build.log`, `core-changed.log`, `repeat.log
   MA041, MA043, P777b), the retry/helper files, and the four diagnostic-style `_shared` tests (P1124, P1127,
   P1129HudFrame, P1131CommandView).
 - No run was made of the whole assemblies outside the changed class filters.
+
+## Corrected at the review
+
+Four classes opened the guard but could run beside others, because `[Collection]` stood on another class of the same file: `P780PodRescueProbeTests`,
+`BroadcastTelemetryUnitTests`, `P990BroadcastLaneTelemetryTests` and `UpdateAgeMetricsTests`. They are in `AllocationMeasurement` now, and a script checked every
+class that opens the guard.

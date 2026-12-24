@@ -11,6 +11,7 @@ using Srv = Allegiance.Server.Server;
 
 namespace Allegiance.Core.Tests;
 
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class UpdateAgeMetricsTests
 {
     [Fact]

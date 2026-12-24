@@ -17,6 +17,7 @@ namespace Allegiance.Core.Tests;
 /// retirement. Fixture half: wire identity on vs off, counters equal the bytes
 /// handed to the transport, and the update-age math against a recorded tick.
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class BroadcastTelemetryUnitTests
 {
     [Fact]
