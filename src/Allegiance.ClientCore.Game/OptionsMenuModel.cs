@@ -19,7 +19,8 @@ namespace Allegiance.ClientCore.MonoGame;
 /// the native tree:</para>
 /// <code>
 /// root : Graphics Options | Sound Options &gt; | Game Options &gt; | Map Keys and Controls
-/// sound: Music on/off | Music Volume Up | Music Volume Down | (port) 3D Sound | Quality | Voice Captions
+/// sound: Music on/off | Music Volume Up | Music Volume Down | (port) 3D Sound | Quality | Voice Captions | Volumes &gt; | Sound mix
+/// volumes: (port, SD1) All sounds | Effects | Own ship | Voices and warnings | Music, each 0 to 100 %
 /// game : Chat/Mute/Filter &gt; | Linear Controls | Dead Zone | Flip Y | Virtual Joystick | Map Keys and Controls
 /// chat : Filter Chats To All | Mute/Unmute &lt;newest directory sender&gt;
 /// mouse: Raise Mouse Sensitivity to NN % | Lower Mouse Sensitivity to NN %
@@ -62,8 +63,40 @@ public sealed class OptionsMenuModel
         return (MathF.Min(height * 0.36f, height - count * step - 54f), step);
     }
 
+    /// <summary>The band of a row, for drawing and for the pointer.</summary>
+    public static IntroRect Band(float rowY, float width) => new(60, rowY - 4, width - 120, 30);
+
+    /// <summary>The row under a pointer, or -1.</summary>
+    public static int HitRow(float x, float y, float width, float height, int count)
+    {
+        var (first, step) = LayoutRows(height, count);
+        for (int i = 0; i < count; i++)
+        {
+            var band = Band(first + i * step, width);
+            if (x >= band.X && x <= band.Right && y >= band.Y && y < band.Y + MathF.Min(step, band.Height)) return i;
+        }
+        return -1;
+    }
+
+    /// <summary>SD1 — where the bar of a volume row lies, left to right. Height and top come from the row.</summary>
+    public static IntroRect Slider(float width) => new(MathF.Max(380, width * 0.42f), 0, width - 92 - MathF.Max(380, width * 0.42f), 14);
+
+    /// <summary>The volume a pointer over the bar means, in steps; null beside it.</summary>
+    public static int? SliderPercent(float x, float width)
+    {
+        var bar = Slider(width);
+        if (x < bar.X - 12 || x > bar.Right + 12) return null;
+        float share = Math.Clamp((x - bar.X) / bar.Width, 0, 1);
+        return (int)MathF.Round(share * 100 / Audio.SoundVolumes.Step) * Audio.SoundVolumes.Step;
+    }
+
+    /// <summary>Left and right, or the wheel, as one step down or up.</summary>
+    public static int StepOf(in OptionsMenuInput input) => (input.Right ? 1 : 0) - (input.Left ? 1 : 0) + Math.Sign(input.Wheel);
+
+    public static readonly string[] VolumeLabels = ["All sounds", "Effects", "Own ship", "Voices and warnings", "Music"];
+
     /// <summary>Which native menu is open.</summary>
-    public enum Page { Root, Sound, Game, Chat, Mouse, Visuals }
+    public enum Page { Root, Sound, Game, Chat, Mouse, Visuals, Volumes }
 
     /// <summary>The action a leaf item performs (the screen executes it; the
     /// model stays static-data free).</summary>
@@ -116,6 +149,9 @@ public sealed class OptionsMenuModel
         /// <summary>MA-039 — port additions: record my matches, and how much the folder may hold.</summary>
         ToggleRecordMatches,
         CycleRecordingLimit,
+        /// <summary>SD1 — port additions: the volumes page, and today's sound mix or the new one.</summary>
+        OpenVolumesMenu,
+        ToggleSoundMix,
     }
 
     /// <summary>One menu line: its label (state included, like native's
@@ -164,7 +200,11 @@ public sealed class OptionsMenuModel
         bool HasRockRemodels = false,
         // MA-039 — null where matches cannot be recorded (browser, Quest): no rows.
         bool? RecordMatches = null,
-        int RecordingLimitMb = 0);
+        int RecordingLimitMb = 0,
+        // SD1 — null where the client has no sound mixer (browser): no volumes page. NewSoundMix is null where the new
+        // mix cannot run (Android, Quest): no row for it.
+        Audio.SoundVolumes? Volumes = null,
+        bool? NewSoundMix = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -209,9 +249,18 @@ public sealed class OptionsMenuModel
                         + " (" + Audio.AudioQualityPresets.Budget(state.AudioQuality).DesiredVoices
                         + " voices)", OptionsCommand.CycleAudioQuality, 'Q'),
                 ];
-                return state.VoiceCaptionsOn is { } captions
-                    ? [.. sound, new Row("Voice Captions: " + OnOff(captions), OptionsCommand.ToggleVoiceCaptions, 'C')]
-                    : sound;
+                if (state.VoiceCaptionsOn is { } captions)
+                    sound = [.. sound, new Row("Voice Captions: " + OnOff(captions), OptionsCommand.ToggleVoiceCaptions, 'C')];
+                if (state.Volumes is not null)
+                    sound = [.. sound, new Row("Volumes >", OptionsCommand.OpenVolumesMenu, 'V')];
+                if (state.NewSoundMix is { } newMix)
+                    sound = [.. sound, new Row("Sound mix: " + (newMix ? "new, for large battles" : "today's"), OptionsCommand.ToggleSoundMix, 'X')];
+                return sound;
+            case Page.Volumes:
+                var volumes = state.Volumes ?? Audio.SoundVolumes.Default;
+                var rows = new Row[VolumeLabels.Length];
+                for (int i = 0; i < rows.Length; i++) rows[i] = new Row($"{VolumeLabels[i]}: {volumes[i]} %", null);
+                return rows;
             case Page.Game:
                 Row[] game =
                 [
@@ -377,6 +426,7 @@ public sealed class OptionsMenuModel
             case OptionsCommand.OpenChatMenu: Current = Page.Chat; Row0 = 0; return null;
             case OptionsCommand.OpenMouseMenu: Current = Page.Mouse; Row0 = 0; return null;
             case OptionsCommand.OpenVisualsMenu: Current = Page.Visuals; Row0 = 0; return null;
+            case OptionsCommand.OpenVolumesMenu: _volumesRow = Row0; Current = Page.Volumes; Row0 = 0; return null;
             default: return cmd;
         }
     }
@@ -391,12 +441,15 @@ public sealed class OptionsMenuModel
             {
                 // Generic visual commands use the selected row to resolve their
                 // table key. A hotkey must select the row it actually names.
-                if (cmd is OptionsCommand.ToggleVisualFlag or OptionsCommand.RaiseVisualRange or OptionsCommand.LowerVisualRange)
+                if (cmd is OptionsCommand.ToggleVisualFlag or OptionsCommand.RaiseVisualRange or OptionsCommand.LowerVisualRange
+                    or OptionsCommand.OpenVolumesMenu)   // SD1 — a page is opened through its row, too
                     Row0 = i;
                 return cmd;
             }
         return null;
     }
+
+    private int _volumesRow;   // SD1 — the row that opened the volumes page
 
     /// <summary>ESC/Back: leave a submenu for the root; returns false when
     /// already at the root (the screen then closes the menu, native's
@@ -404,6 +457,7 @@ public sealed class OptionsMenuModel
     public bool Back()
     {
         if (Current == Page.Root) return false;
+        if (Current == Page.Volumes) { Current = Page.Sound; Row0 = _volumesRow; return true; }
         Current = Page.Root;
         Row0 = 0;
         return true;
@@ -418,4 +472,13 @@ public sealed class OptionsMenuModel
     /// log line.</summary>
     public static string DeadzoneLabel(float deadzone) =>
         ((int)System.MathF.Round(deadzone * 100f)).ToString(CultureInfo.InvariantCulture) + "%";
+}
+
+/// <summary>SD1 — what the pad and the pointer ask of the options menu in one frame.</summary>
+public struct OptionsMenuInput
+{
+    public bool Up, Down, Left, Right, Accept, Back, Click;
+    public int Wheel;
+    /// <summary>The volume the held pointer points at.</summary>
+    public int? Percent;
 }

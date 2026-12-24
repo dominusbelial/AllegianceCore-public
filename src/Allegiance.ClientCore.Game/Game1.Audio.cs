@@ -131,8 +131,20 @@ public sealed partial class Game1
                 float range = Audio.ProjectileAmbientSoundCurve.AudibleRadius;
                 if (snd?.Sound3DEnabled == true)
                     range = MathF.Max(range, Audio.Native3DMix.AudibleRange(Audio.Native3DRole.ProjectileAmbient));
+                short hearsAs = listener.ShipId;
+                if (snd is not null) snd.OwnShipId = hearsAs;
                 foreach (var pj in world.Projectiles)
                 {
+                    // SD1 — a recording has the own rounds too; a live flight never does (see PlayRecordedOwnShot).
+                    if (Rewatching && pj.LauncherId == hearsAs && pj.LauncherType == Allegiance.Core.IgcObjectType.Ship)
+                    {
+                        if (pj.ReceivedLocalMs > _rewatchShotMs && now - pj.ReceivedLocalMs < FreshShotMs && !_worldAmbientMuted)
+                        {
+                            PlayRecordedOwnShot(pj);
+                            _rewatchShotMs = pj.ReceivedLocalMs;
+                        }
+                        continue;
+                    }
                     var pos = pj.PositionAt(now);
                     float dist = (pos - anchor).Length();
                     if (dist > range) continue;
@@ -159,7 +171,8 @@ public sealed partial class Game1
                 case Audio.ProjectileSoundAction.Start:
                     if (cmd.IsLocalFire)
                     {
-                        if (LanceShotSound(cmd.Projectile.ProjectileTypeId) is { } lanceSound)
+                        if (snd is { NewMix: true }) { }   // SD1 — below, by who fired it
+                        else if (LanceShotSound(cmd.Projectile.ProjectileTypeId) is { } lanceSound)
                             snd?.PlayWeaponFire(lanceSound);   // P1164 — the Lance's own wave
                         else
                             snd?.PlayWeaponFire();
@@ -168,6 +181,14 @@ public sealed partial class Game1
                         if (myShipId is { } me2)
                             ForceFeedbackWeaponFire(me2, gunnerShipId, myShipId);
                         Console.WriteLine("[monogame] audio: weapon fire");
+                    }
+                    if (snd is { NewMix: true } && now - cmd.Projectile.ReceivedLocalMs < FreshShotMs && poses.TryGetValue(cmd.Projectile, out var muzzle))
+                    {
+                        // SD1 — every gun has its own weapon's wave: the own one in the cockpit, the others where they are.
+                        short shot = ShotSoundId(cmd.Projectile.ProjectileTypeId);
+                        if (cmd.Projectile.LauncherId == snd.OwnShipId && cmd.Projectile.LauncherType == Allegiance.Core.IgcObjectType.Ship)
+                            snd.PlayWeaponFire(shot);
+                        else snd.PlayOtherGun(shot, cmd.Projectile.LauncherId, muzzle.Pos);
                     }
                     snd?.StartProjectileAmbient(cmd.Projectile, cmd.Volume,
                         poses.TryGetValue(cmd.Projectile, out var pose) ? pose.Pos : null);
@@ -184,6 +205,8 @@ public sealed partial class Game1
             }
         }
     }
+
+    private readonly HashSet<short> _missilesAtMe = new();   // SD1 — these the pilot hears before all others
 
     /// <summary>
     /// P236 — drive the three missile sound cues from the local ship's live world
@@ -209,6 +232,7 @@ public sealed partial class Game1
         if (_sound is not { } snd) return;
 
         var inSector = new List<Audio.MissileSoundSample>();
+        _missilesAtMe.Clear();
         lock (_session.Gate)
         {
             if (world.MyShipId is { } me
@@ -220,6 +244,7 @@ public sealed partial class Game1
                 foreach (var (_, ms) in world.Missiles)
                 {
                     if (ms.ClusterId != mySector) continue;
+                    if (ms.TargetId == me && ms.TargetType == Allegiance.Core.IgcObjectType.Ship) _missilesAtMe.Add(ms.MissileId);
                     float dist = (ms.Position - anchor).Length();
                     inSector.Add(new Audio.MissileSoundSample(
                         ms.MissileId, ms.Position, dist,
@@ -247,7 +272,7 @@ public sealed partial class Game1
                     break;
                 case Audio.MissileSoundAction.AmbientUpdate:
                     snd.UpdateMissileAmbient(cmd.MissileId, cmd.Volume,
-                        cmd.Position);
+                        cmd.Position, atMe: _missilesAtMe.Contains(cmd.MissileId));
                     break;
                 case Audio.MissileSoundAction.AmbientStop:
                     snd.StopMissileAmbient(cmd.MissileId);
@@ -994,7 +1019,7 @@ public sealed partial class Game1
                 volume = Audio.HitSoundCurve.OtherVolume(dist);
                 if (volume <= 0f) continue;                     // out of audible range
             }
-            snd.PlayHitSound(kind, volume, pos);
+            snd.PlayHitSound(kind, volume, pos, onTarget: _autoTarget is { Kind: TargetKind.Ship } target && target.Id == targetId);
             Console.WriteLine($"[monogame] audio: hit sound {kind} (target {targetId}, vol {volume:F3})");
         }
     }

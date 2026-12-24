@@ -190,5 +190,27 @@ public sealed class MA039MatchRecordingScreensTests : IDisposable
             Assert.Equal(button, RewatchControls.Hit(r.CenterX, r.CenterY, width));
         }
         Assert.Equal(RewatchButton.None, RewatchControls.Hit(width / 2, 300, width));
+        // SD1 — which sound mix plays is on its button; the button for the last seconds does not touch pause or speed.
+        Assert.Equal(("M mix: TODAY'S", "M mix: NEW", "one sound mix"), (controls.Label(RewatchButton.Mix, false, false),
+            controls.Label(RewatchButton.Mix, false, true), controls.Label(RewatchButton.Mix, false)));
+        controls.Press(RewatchButton.Again);
+        controls.Press(RewatchButton.Mix);
+        Assert.Equal((1, true), (controls.Rate, controls.Director));
+    }
+
+    [Fact]
+    public void A_start_second_can_be_typed_in_the_list()
+    {
+        var list = new RecordingsScreenModel();
+        Assert.Equal((0, ""), (list.StartSecond, list.StartLine));
+        foreach (char c in "0x142") list.TypeStart(c);
+        Assert.Equal(142, list.StartSecond);
+        Assert.Contains("second 142 (2:22)", list.StartLine);
+        list.EraseStart();
+        Assert.Equal(14, list.StartSecond);
+        foreach (char c in "99999") list.TypeStart(c);
+        Assert.Equal(14999, list.StartSecond);
+        for (int i = 0; i < 9; i++) list.EraseStart();
+        Assert.Equal(0, list.StartSecond);
     }
 }

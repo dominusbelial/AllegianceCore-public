@@ -286,6 +286,7 @@ public sealed partial class Game1
             if (_hudSkins is not null)
                 UpdateHudSkinInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);
             if (HasShipLooks) UpdateShipLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);
+            UpdateSoundMixInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // SD1
             UpdateAlephLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // AL1
             CommitHudSkinChange();
             SyncMouseCapture();
@@ -2465,25 +2466,7 @@ public sealed partial class Game1
         // screen (P268) takes over and the player launches via BUY_LOADOUT
         // (fLaunch=true) or the fallback timer.
 
-        // trekigc.cpp:1016-1075: own-ship ripcord voice uses the same
-        // countdown waves, with the native -7 dB gain (sounddef.mdl:353-362).
-        // Mission countdown audio is handled once by UpdateMissionCountdownSound.
-        float ripcordLeft = _ripcordCountdownSound.TimeLeft(world.RipcordActive,
-            world.RipcordActiveSinceLocalMs, ClientNowMilliseconds,
-            RipcordDurationSeconds(world), world.TimeScale);
-        if (_ripcordCountdownSound.Update(world.RipcordActive, ripcordLeft) is { } ripcordSecond)
-            _sound?.PlayCountdownSecond(ripcordSecond, Audio.RipcordCountdownSound.Gain);
-
-        // Game-over: fire once on the real transition of world.Mission.Stage
-        // into Over — driven by the server's GAME_OVER(62) broadcast →
-        // ClientWorld.Apply(GameOver) — reusing the exact same world.Mission /
-        // stage read as the auto-undock above (no second notion of "ended").
-        if (world.Mission is { } gmi && gmi.Stage == (int)MissionStage.Over && !_gameOverCuePlayed)
-        {
-            _gameOverCuePlayed = true;
-            _sound?.PlayGameOver();
-            Console.WriteLine("[monogame] audio: game-over");
-        }
+        PlayOwnMatchCues(world);
 
         base.Update(gameTime);
     }
@@ -2735,11 +2718,15 @@ public sealed partial class Game1
                     // simulation's ramp (OwnShipSimulator.Power — the port of
                     // CafterburnerIGC::m_power, same mount/on/off-rate/fuel
                     // rules), NOT the wire's power byte.
+                    if (Rewatching) ConfigureOwnBooster(mine, mineUp);
                     var afterburnerLoop = new Audio.AfterburnerLoop(
                         Mounted: ownAfterburner,
                         Power: _ownSim.Power,
                         InteriorSoundId: _ownBoostType?.InteriorSound ?? Audio.AfterburnerLoop.NA,
                         ExteriorSoundId: _ownBoostType?.ExteriorSound ?? Audio.AfterburnerLoop.NA);
+                    // SD1 — nothing simulates the own ship in a recording, so there the
+                    // server's power byte is the ramp.
+                    if (Rewatching) afterburnerLoop = afterburnerLoop with { Power = mineUp.Power };
                     _sound?.Update(
                         throttle: mineUp.Controls.Throttle,
                         speed: mineUp.Velocity.Length(),

@@ -15,7 +15,7 @@ namespace Allegiance.Core.Tests;
 /// <summary>P1189 — without zombie mode the server sends the bytes it sent before the Cure Lance rules, on the stock
 /// core and on the crystal core that holds the gun. The pins were taken with the server code of the commit before;
 /// this file uses nothing that P1189 added to the server, so it runs there too. WP1 took them again: the warps of this
-/// map now move (with that one step off, the old pins still match).</summary>
+/// map now move (with that one step off, the old pins still match). SH1 took the hashes again: players start in their own faction's scout.</summary>
 [Trait("Requires", "Artwork")]
 [Collection("LiveNetwork")]
 public sealed class P1189ModeOffPinTests
@@ -31,8 +31,8 @@ public sealed class P1189ModeOffPinTests
     });
 
     [SkippableTheory]
-    [InlineData("stock", "0 1 197002 3F7450F444DD2E47")]
-    [InlineData("crystal", "0 1 194748 0BDC3EAC7030B783")]
+    [InlineData("stock", "0 1 197002 348EBE93F7905EA4")]
+    [InlineData("crystal", "0 1 194748 45DDE627A115C1F7")]
     public void Zombie_mode_off_is_byte_identical(string core, string expected)
     {
         string got = Run(core);

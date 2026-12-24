@@ -5147,6 +5147,17 @@ list in **reverse**.
   playback, with its own update like the local spectator) and `MatchRecordingScreens.cs` (words, layout, controls).
   `WireRecording`/`BattleReplay` stay the benchmark's own format. Native has no recorder. Real-window proof and cost
   measurement: `tools/ma039-recording-proof`. Report: `RECORD_AND_REWATCH_MA039.md`.
+- **Sound mix for large battles (SD1)** — a second mix beside today's, off by default, switched live with Alt+M.
+  `src/Allegiance.ClientCore.Game/Audio/BattleMix.cs` holds every number (`BattleMixRules`), the "distant battle" layer
+  that gathers what gets no voice of its own (`DistantBattle`) and the pause between "new enemy" cues (`ContactCueGate`).
+  `src/Allegiance.ClientCore.Game/Audio/SoundManager.BattleMix.cs` decides before a sound starts;
+  `src/Allegiance.ClientCore.Game/Audio/SoundMixer.cs` adds the voices up on its own thread and feeds one OpenAL source;
+  `src/Allegiance.ClientCore.Game/Audio/PeakLimiter.cs` keeps the output under -1 dBFS. Today's rules stay in
+  `src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs`. Volumes for both mixes:
+  `src/Allegiance.ClientCore.Game/Audio/SoundVolumes.cs`, page and keys in
+  `src/Allegiance.ClientCore.Game/Game1.SoundOptions.cs`. Counts per kind of sound:
+  `src/Allegiance.ClientCore.Game/Audio/SoundMixStats.cs`. Measuring tool: `tools/sd1-sound-lab`. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/SD1LargeBattleSoundTests.cs`. Report: `SOUND_LARGE_BATTLES_SD1.md`.
 - **Battle export (TR4A + TR4B)** — a recorded match written as plain data for a trailer and for the music's events:
   `tools/battle-export` plays the file into an offline `ConnectionSession` like the rewatch and writes `battle.json`
   (sectors, stations, rocks, alephs, sides), `ships.ndjson.gz` (one line per ship and life, a pose at a fixed rate),

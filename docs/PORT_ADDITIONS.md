@@ -124,12 +124,15 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Force feedback | presentation | `player.json:enableForceFeedback` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:72` | `docs/reports/P871_REPORT.md` |
 | Positional 3D sound | presentation | `player.json:enable3DSound` | on | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:80` | `docs/reports/P893_REPORT.md` |
 | Voice captions | presentation | `player.json:voiceCaptions`; Options → Sound **C** | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:84` | `VOICE_CAPTIONS_MA016.md` |
+| New sound mix for large battles | presentation | `player.json:newSoundMix`; Options → Sound **X**; Alt+M anywhere (desktop only) | off: today's mix | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `SOUND_LARGE_BATTLES_SD1.md` (the owner listens first) |
+| Sound volumes: all, effects, own ship, voices and warnings, music | presentation | `player.json:volumes`; Options → Sound → Volumes **V** (not in the browser) | 100 each, which is today's level | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:97` | `SOUND_LARGE_BATTLES_SD1.md` |
 | Invert mouse Y | presentation | `player.json:invertMouseY` | false | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:100` | `docs/reports/MOUSE_OPTIONS_P948.md` |
 | Mouse sensitivity | presentation | `player.json:mouseSensitivity` | 0.6 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:108` | `docs/reports/MOUSE_OPTIONS_P948.md` |
 | Local pilot description | presentation | `player.json:pilotDescription` | empty | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:119` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
 | Record my matches | presentation | `player.json:recordMatches` | off | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:121` | `RECORD_AND_REWATCH_MA039.md` |
 | Recordings size limit | presentation | `player.json:recordingLimitMb` | 500 | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:125` | `RECORD_AND_REWATCH_MA039.md` |
 | Watch a recording | presentation | intro menu row (desktop) | available | `src/Allegiance.ClientCore.Game/IntroScreenModel.cs:191` | `RECORD_AND_REWATCH_MA039.md` |
+| Recording: last 15 seconds again, sound mix key, start second | presentation | while watching **R** and **M**; digits in the list | available | `src/Allegiance.ClientCore.Game/MatchRecordingScreens.cs:191` | `SOUND_LARGE_BATTLES_SD1.md` |
 | Recordings of other game versions | presentation | none; a note in the list | played when messages and core match | `src/Allegiance.ClientCore/Replay/MatchRecordingLayout.cs:17` | `OLDER_RECORDINGS_MA039B.md` |
 | Weekly challenge | presentation | intro menu row (desktop); three shipped files, `player.json` folder `challenges` | available | `src/Allegiance.ClientCore.Game/IntroScreenModel.cs:194` | `WEEKLY_CHALLENGE_MA037.md` |
 | Challenge goals | presentation | `goal` in a challenge file; judges only, changes no rule | none outside a challenge | `src/Allegiance.SinglePlayer/Challenges/ChallengeGoals.cs:33` | `WEEKLY_CHALLENGE_MA037.md` |

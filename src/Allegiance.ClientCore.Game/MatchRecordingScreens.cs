@@ -54,7 +54,7 @@ public sealed class MatchRecordingSign
 public sealed class RecordingsScreenModel
 {
     public const string ChatLine = "Recordings hold what your own client received. Chat is not included.";
-    public const string Hint = "UP/DOWN or mouse select   ENTER or click watch   ESC back";
+    public const string Hint = "UP/DOWN or mouse select   ENTER or click watch   0-9 start second   ESC back";
     public const string BackLabel = "Back";
     public const float FirstRowY = 142f, RowStep = 26f;
 
@@ -64,6 +64,15 @@ public sealed class RecordingsScreenModel
     public int First { get; private set; }
     /// <summary>Why the last file was refused, or a word about loading.</summary>
     public string Message { get; set; } = "";
+    /// <summary>SD1 — the second playback starts at, as typed.</summary>
+    public string StartDigits { get; private set; } = "";
+    public int StartSecond => StartDigits.Length == 0 ? 0 : int.Parse(StartDigits, CultureInfo.InvariantCulture);
+    public void TypeStart(char digit) { if (char.IsAsciiDigit(digit) && StartDigits.Length < 5) StartDigits = (StartDigits + digit).TrimStart('0'); }
+    public void EraseStart() { if (StartDigits.Length > 0) StartDigits = StartDigits[..^1]; }
+    /// <summary>Empty while nothing is typed.</summary>
+    public string StartLine => StartSecond == 0 ? ""
+        : $"Starts at second {StartSecond} ({Clock(TimeSpan.FromSeconds(StartSecond))}). BACKSPACE takes a digit back.";
+
     public bool BackSelected => Selected == Entries.Count;
     public int Count => Entries.Count + 1;
 
@@ -154,9 +163,10 @@ public sealed class RecordingsScreenModel
     public static string Ascii(string text) => string.Concat(text.Select(c => c is >= ' ' and <= '~' ? c : '?'));
 }
 
-public enum RewatchButton { None, Pause, Speed, View, Close }
+public enum RewatchButton { None, Pause, Speed, View, Again, Mix, Close }
 
-/// <summary>MA-039 — what the player does while a recording plays: pause, speed and view. No rewind.</summary>
+/// <summary>MA-039 — what the player does while a recording plays: pause, speed and view. SD1 adds the last
+/// seconds once more, and the other sound mix.</summary>
 public sealed class RewatchControls
 {
     public static readonly int[] Speeds = [1, 2, 4, 8];
@@ -177,21 +187,27 @@ public sealed class RewatchControls
         }
     }
 
+    /// <summary>SD1 — how far <see cref="RewatchButton.Again"/> goes back.</summary>
+    public const int AgainSeconds = 15;
+
     public const float BarHeight = 58f;
     /// <summary>The bar covers the upper left corner only, where nothing else is drawn in a recording.</summary>
     public static float BarWidth(float window) => Math.Min(776f, window);
-    public string Label(RewatchButton button, bool ended) => button switch
+    /// <param name="newMix">Which sound mix plays; null where there is only one.</param>
+    public string Label(RewatchButton button, bool ended, bool? newMix = null) => button switch
     {
         RewatchButton.Pause => ended ? "The end" : Paused ? "SPACE play" : "SPACE pause",
         RewatchButton.Speed => $"F speed {Speed}x",
         RewatchButton.View => Director ? "V view: director" : "V view: own",
+        RewatchButton.Again => $"R last {AgainSeconds} s",
+        RewatchButton.Mix => newMix is { } on ? "M mix: " + (on ? "NEW" : "TODAY'S") : "one sound mix",
         RewatchButton.Close => "ESC close",
         _ => "",
     };
 
-    public static readonly RewatchButton[] Buttons = [RewatchButton.Pause, RewatchButton.Speed, RewatchButton.View, RewatchButton.Close];
+    public static readonly RewatchButton[] Buttons = [RewatchButton.Pause, RewatchButton.Speed, RewatchButton.View, RewatchButton.Again, RewatchButton.Mix, RewatchButton.Close];
 
-    /// <summary>Four equal buttons in the bar's second line, for drawing and for the pointer.</summary>
+    /// <summary>Equal buttons in the bar's second line, for drawing and for the pointer.</summary>
     public static IntroRect Rect(RewatchButton button, float width)
     {
         float each = (BarWidth(width) - 16f) / Buttons.Length;

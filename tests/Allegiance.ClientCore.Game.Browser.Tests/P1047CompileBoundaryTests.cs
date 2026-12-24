@@ -31,7 +31,7 @@ public sealed class P1047CompileBoundaryTests
         Assert.Contains(paths, p => p.EndsWith("HudRenderer.cs", StringComparison.Ordinal));
         Assert.Contains(paths, p => p.EndsWith("ModernHudRenderer.cs", StringComparison.Ordinal));
         string[] excluded = ["SkirmishHost", "UpdateClient", "UpdateApplier", "DiscoveryEngine",
-            "DiscoveryCoordinator", "NatTraversalClient", "GlFrameTimer", "RelativeMouse", "CapturePngSaver", "SavedGamePasswords", "TextCoreAssets", "SoundManager", "AudioVoice", "AsrSound", "TrainingVoicePcm"];
+            "DiscoveryCoordinator", "NatTraversalClient", "GlFrameTimer", "RelativeMouse", "CapturePngSaver", "SavedGamePasswords", "TextCoreAssets", "SoundManager", "SoundMixer", "AudioVoice", "AsrSound", "TrainingVoicePcm"];
         foreach (string name in excluded)
         {
             Assert.DoesNotContain(paths, p => Path.GetFileName(p).StartsWith(name + ".", StringComparison.Ordinal));

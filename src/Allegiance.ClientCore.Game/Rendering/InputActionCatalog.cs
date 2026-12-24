@@ -635,8 +635,19 @@ public static class InputActionCatalog
     /// <summary>The action set with or without a remodel pack. Without one the look key does not exist, so it is not
     /// listed, cannot clash, and Alt+L still counts as L.</summary>
     internal static IReadOnlyList<InputActionDef> For(bool remodelPack) => remodelPack
-        ? [.. D, AlephLookAction, new(SwitchShipLook, "CAMERA / VIEW", "Switch all ships: classic / remodelled look", A(Keys.L), null)]
-        : [.. D, AlephLookAction];
+        ? [.. D, .. Looks, new(SwitchShipLook, "CAMERA / VIEW", "Switch all ships: classic / remodelled look", A(Keys.L), null)]
+        : [.. D, .. Looks];
+
+    /// <summary>SD1 — switches between today's sound mix and the new one in flight. A port addition. Not listed where the
+    /// new mix cannot run.</summary>
+    public const string SwitchSoundMix = "SwitchSoundMix";
+
+    private static InputActionDef[] Looks =>
+#if !BROWSER
+        Audio.SoundManager.NewMixSupported
+            ? [AlephLookAction, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: today's / new", A(Keys.M), null)] :
+#endif
+        [AlephLookAction];
 
     private static InputActionDef AlephLookAction
         => new(CycleAlephLook, "CAMERA / VIEW", "Next aleph look: classic / a / b / c", A(Keys.Y), null);

@@ -40,8 +40,8 @@ public sealed class Music : IDisposable, IMenuMusic
 
     private readonly MusicPlanner _planner = new();
     private readonly ContentManager _content;
-    private SoundEffectInstance? _flight;    // flightmusic loop
-    private SoundEffectInstance? _station;   // stationmusic loop
+    private AudioVoice? _flight;    // flightmusic loop
+    private AudioVoice? _station;   // stationmusic loop
     private bool _warned;
     private bool _disposed;
 
@@ -72,8 +72,10 @@ public sealed class Music : IDisposable, IMenuMusic
     public float StationActualVolume => _station?.Volume ?? 0f;
 
     private readonly AudioDevice _device;
-    public Music(ContentManager content, AudioDevice? device = null)
+    private readonly SoundManager? _sounds;   // SD1 — owner of the mix and the volumes, when there is one
+    public Music(ContentManager content, AudioDevice? device = null, SoundManager? sounds = null)
     {
+        _sounds = sounds;
         _content = content;
         _device = device ?? new AudioDevice(diagnostic: Console.WriteLine);
     }
@@ -150,9 +152,9 @@ public sealed class Music : IDisposable, IMenuMusic
         }
     }
 
-    private SoundEffectInstance? Track(string asset)
+    private AudioVoice? Track(string asset)
     {
-        try { return Loop(_content.Load<SoundEffect>(asset)); }
+        try { return _sounds?.MusicVoice(asset) ?? Loop(_content.Load<SoundEffect>(asset)); }
         catch (ContentLoadException) { return null; }
         catch (Exception ex)
         {
@@ -161,14 +163,14 @@ public sealed class Music : IDisposable, IMenuMusic
         }
     }
 
-    private static SoundEffectInstance Loop(SoundEffect sfx)
+    private static AudioVoice Loop(SoundEffect sfx)
     {
-        var inst = sfx.CreateInstance();
+        var inst = new AudioVoice(sfx.CreateInstance());
         inst.IsLooped = true;
         return inst;
     }
 
-    private static void SetLoopVolume(SoundEffectInstance inst, float volume) =>
+    private static void SetLoopVolume(AudioVoice inst, float volume) =>
         Safe(() => inst.Volume = Math.Clamp(volume, 0f, 1f));
 
     /// <summary>Wrap an audio call so a missing/broken device degrades instead

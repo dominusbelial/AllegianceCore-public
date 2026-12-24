@@ -45,10 +45,7 @@ public sealed class MatchReplay : IDisposable
             _otherVersion = Header.GameVersion != gameVersion;
             Inspect(changed);
             if (file.Position != file.Length) throw MatchRecordingHeader.Damaged();
-            file.Position = MatchRecordingHeader.Size;
-            _blocksRead = _at = _length = 0;
-            _nextTime = 0;
-            Next();
+            Rewind();
         }
         catch (Exception ex)
         {
@@ -127,6 +124,17 @@ public sealed class MatchReplay : IDisposable
             Next();
         }
         session.World.NowSeconds = () => PositionMicroseconds / 1_000_000d;
+    }
+
+    /// <summary>SD1 — back to the start. The caller plays on into a fresh session: what the old one knows cannot be
+    /// taken back.</summary>
+    public void Rewind()
+    {
+        _file.Position = MatchRecordingHeader.Size;
+        _blocksRead = _at = _length = 0;
+        _nextTime = PositionMicroseconds = 0;
+        _joined = false;
+        Next();
     }
 
     private void Deliver(ConnectionSession session)

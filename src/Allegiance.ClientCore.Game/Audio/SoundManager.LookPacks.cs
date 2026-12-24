@@ -22,8 +22,9 @@ public sealed partial class SoundManager
 
     private AudioVoice NewVoice(SoundEffect original)
     {
-        var voice = new AudioVoice(Wave(original).CreateInstance());
-        return _stems.TryGetValue(original, out string? stem) ? Remember(voice, stem, null, original) : voice;
+        bool known = _stems.TryGetValue(original, out string? stem);
+        var voice = _newMix && known ? new AudioVoice(MixVoiceOf(stem!)) : new AudioVoice(Wave(original).CreateInstance());
+        return known ? Remember(voice, stem!, null, original) : voice;
     }
 
     private AudioVoice Remember(AudioVoice voice, string stem, SoundTemplateSettings? asr, SoundEffect? original = null)
@@ -78,8 +79,7 @@ public sealed partial class SoundManager
             if (original is not null && !voice.IsLooped && !old.ContainsKey(stem)) continue;
             try
             {
-                if (original is null) voice.Replace(null, AsrTemplate(stem, asr.GetValueOrDefault(SoundTemplateSettings.Default)));
-                else voice.Replace(Wave(original).CreateInstance(), null);
+                Rebuild(voice, stem, original, asr);
             }
             catch (Exception e) { WarnOnce($"sound '{stem}' could not change over: {e.Message}"); }
         }

@@ -264,7 +264,7 @@ Many native systems assume one hull value. A prototype must answer for each of t
 
 - The visual flags live in one table (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:62-66`): 30 at the MA-024 audit (`VISUAL_FLAGS_AUDIT_MA024.md`). HDR is on by default (`:251-255`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:258-312`).
 - HD textures and PBR switch live (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:414-415`). HD textures with classic lighting are the default when the pack is installed *(reported, `docs/reports/HD5_CLASSIC_HD_DEFAULT.md`)*. PBR is experimental.
-- 3-D sound with rolloff and Doppler (`src/Allegiance.ClientCore.Game/Audio/Sound3D.cs:39`), layered ship sounds (`src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:23`) and a limit on simultaneous voices (`src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs:234`).
+- 3-D sound with rolloff and Doppler (`src/Allegiance.ClientCore.Game/Audio/Sound3D.cs:39`), layered ship sounds (`src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:23`) and a limit on simultaneous voices (`src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs:234`). That limit acts one frame after a sound has started; a second mix for large battles decides before, off by default (`SOUND_LARGE_BATTLES_SD1.md`).
 - The Hull Inspector already orbits a ship and compares native with replacement art: M swaps, S shows both, H compares HD (`src/Allegiance.ClientCore.Game/Game1.Inspector.cs:594-602`; `docs/HULL_INSPECTOR.md`).
 
 **Gap**

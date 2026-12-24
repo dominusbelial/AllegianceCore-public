@@ -12,26 +12,41 @@ public sealed class AudioVoice : IDisposable
     private IAsrAudioVoice? _asr;
     public AudioVoice(SoundEffectInstance sound) => _sound = sound;
     public AudioVoice(AsrSoundTemplate template) => _asr = Create(template);
+    internal AudioVoice(MixVoice voice) => _asr = voice;
+    // SD1 — the player's volume settings, kept apart from what the game asks for; and the place in the new mix.
+    private float _asked = 1, _scale = 1;
+    private MixBus _bus = MixBus.Effects;
+    private float _trim = 1;
+    internal MixVoice? Mix => _asr as MixVoice;
+    internal SoundGroup Group { get; set; }
+    /// <summary>The factor of the player's volume settings; 1 leaves the sound exactly as it was before there were any.</summary>
+    internal float Scale { get => _scale; set { if (_scale != value) { _scale = value; Volume = _asked; } } }
+    internal void Place(MixBus bus, float trim)
+    {
+        (_bus, _trim) = (bus, trim);
+        if (Mix is { } mix) (mix.Bus, mix.Trim) = (bus, trim);
+    }
     private static IAsrAudioVoice Create(AsrSoundTemplate template) => OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
         ? new DynamicAsrVoice(template) : new OpenAlAsrVoice(template);
     public bool Disposed { get; private set; }
 
     /// <summary>MA-047 — the same voice with another wave: a loop goes on at its volume, pitch and pan. A sound that plays
     /// once, or is fading out, ends here. Its owners keep this object and notice nothing.</summary>
-    internal void Replace(SoundEffectInstance? sound, AsrSoundTemplate? template)
+    internal void Replace(SoundEffectInstance? sound, AsrSoundTemplate? template, MixVoice? mix = null)
     {
         bool looped = IsLooped, playing = looped && State == SoundState.Playing;
         var (volume, pitch, pan) = (Volume, Pitch, Pan);
-        var next = template is null ? null : Create(template);
+        var next = mix ?? (template is null ? null : Create(template));
         _sound?.Dispose(); _asr?.Dispose();
         (_sound, _asr) = (sound, next);
         IsLooped = looped;
+        Place(_bus, _trim);
         (Volume, Pitch, Pan) = (volume, pitch, pan);
         if (playing) Play();
     }
     public SoundState State => _sound?.State ?? _asr!.State;
-    public bool IsLooped { get => _sound?.IsLooped ?? !_asr!.Releasing; set { if (_sound is { } s) s.IsLooped = value; } }
-    public float Volume { get => _sound?.Volume ?? _asr!.Volume; set { if (_sound is { } s) s.Volume = value; else _asr!.Volume = value; } }
+    public bool IsLooped { get => _sound?.IsLooped ?? (Mix is { } m ? m.IsLooped && !m.Releasing : !_asr!.Releasing); set { if (_sound is { } s) s.IsLooped = value; else if (Mix is { } m) m.IsLooped = value; } }
+    public float Volume { get => _asked; set { if (_sound is { } s) s.Volume = value * _scale; else _asr!.Volume = value * _scale; _asked = value; } }
     public float Pitch { get => _sound?.Pitch ?? _asr!.Pitch; set { if (_sound is { } s) s.Pitch = value; else _asr!.Pitch = value; } }
     public float Pan { get => _sound?.Pan ?? _asr!.Pan; set { if (_sound is { } s) s.Pan = value; else _asr!.Pan = value; } }
     public void Play() { if (_sound is { } s) s.Play(); else _asr!.Play(); }
@@ -190,9 +205,9 @@ internal sealed class OpenAlAsrVoice : IAsrAudioVoice
     }
 
     [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "SourceId")]
-    private static extern ref int SourceId(SoundEffectInstance instance);
+    internal static extern ref int SourceId(SoundEffectInstance instance);
 
-    private static class Al
+    internal static class Al
     {
         public const int SourceState = 0x1010, Playing = 0x1012, Gain = 0x100A, Pitch = 0x1003;
         private static readonly nint Library = Load();
@@ -227,6 +242,17 @@ internal sealed class OpenAlAsrVoice : IAsrAudioVoice
             foreach (string name in names)
                 if (NativeLibrary.TryLoad(name, typeof(SoundEffect).Assembly, null, out nint handle)) return handle;
             throw new DllNotFoundException("OpenAL library unavailable");
+        }
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint GetContext();
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate nint GetDevice(nint context);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate void GetDeviceInt(nint device, int key, int size, out int value);
+        /// <summary>SD1 — the sample rate the device runs at (ALC_FREQUENCY); 0 when it does not say.</summary>
+        public static int DeviceRate()
+        {
+            nint context = Bind<GetContext>("alcGetCurrentContext")();
+            if (context == 0) return 0;
+            Bind<GetDeviceInt>("alcGetIntegerv")(Bind<GetDevice>("alcGetContextsDevice")(context), 0x1007, 1, out int rate);
+            return rate;
         }
         public static void Check()
         {

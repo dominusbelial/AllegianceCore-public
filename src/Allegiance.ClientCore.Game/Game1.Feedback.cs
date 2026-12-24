@@ -59,29 +59,7 @@ public sealed partial class Game1
 
         foreach (var line in lines)
         {
-            if (line.IsCritical)
-            {
-                if (!line.SoundAlreadyQueued) _sound?.PlayCriticalMessage();
-                Console.WriteLine($"[eject] CRITICAL: {line.Text}");
-            }
-            else
-            {
-                if (!line.SoundAlreadyQueued) _sound?.PlayNonCriticalMessage();
-                Console.WriteLine($"[eject] tip: {line.Text}");
-            }
-            // P578 — rescue lines carry a second native cue (rescuer →
-            // rescuePlayerSound, rescuee → jumpSound; appmsg.cpp:325,339).
-            switch (line.Extra)
-            {
-                case FeedbackExtraSound.RescuePlayer:
-                    _sound?.PlayRescue();
-                    Console.WriteLine("[eject] rescue cue (hoover)");
-                    break;
-                case FeedbackExtraSound.Jump:
-                    _sound?.PlayJump();
-                    Console.WriteLine("[eject] jump cue (jumpin)");
-                    break;
-            }
+            PlayFeedbackCue(line);
             PushTip(line.Text, line.IsCritical);
         }
 

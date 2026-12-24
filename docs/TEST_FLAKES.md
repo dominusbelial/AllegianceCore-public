@@ -14327,5 +14327,6 @@ were not rerun alone.
 | `MA042RecordedTrafficTests.Nothing_set_is_byte_identical_to_the_commit_before` | recording differs | fail 3/3; also fails on the base |
 | `TeammatePositionBroadcastTests.Teammates_commanded_movement_is_broadcast_to_observers_but_enemy_movement_is_not` | 113 ms | pass 3/3 |
 
-The seven pin failures are not SS2's; SS2 does not touch the server. They come from the lane it ran on: on the integration host the same pins
-pass in the forty-eighth and forty-ninth sweeps, which include this base.
+The seven pin failures are not SS2's; SS2 does not touch the server. Its base named the map (RM1) before the values were taken again; that
+followed in `21422d477`. SH1 then changed all seven once more, because players start in another hull; with only that choice switched
+off all seven old values came back, and they were taken again.

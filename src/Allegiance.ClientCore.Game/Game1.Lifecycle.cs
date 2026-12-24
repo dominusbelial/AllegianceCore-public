@@ -984,6 +984,7 @@ public sealed partial class Game1
         var audioPreferences = IntroPreferences.Load();
         _sound.Sound3DEnabled = audioPreferences.Enable3DSound;
         _sound.Quality = audioPreferences.AudioQuality;
+        ApplySoundPreferences(audioPreferences);   // SD1
         ApplyVoiceCaptions(audioPreferences.VoiceCaptions);
         ApplyVrComfort(audioPreferences.VrVignette, audioPreferences.VrSnapTurn);
         // P614 — the voice-budget telemetry console line (active voices by
@@ -995,7 +996,7 @@ public sealed partial class Game1
         // SFX manager, and equally graceful: no audio device leaves it inert
         // (silent) rather than blocking the visuals. Tracks are real-asset-first,
         // missing-bed silence (see Audio.Music remarks).
-        _music = new Audio.Music(Content, audioDevice);
+        _music = new Audio.Music(Content, audioDevice, _sound);
         _music.Load();
     }
 

@@ -96,6 +96,14 @@ public sealed class IntroPreferences
     /// addition, off by default.</summary>
     public bool VoiceCaptions { get; set; }
 
+    /// <summary>SD1 — the volumes of the Sound Options, in percent. Absent on an older profile: 100 each, the level the
+    /// game always had. A port addition; native has separate effect, voice and music volumes in its menu
+    /// (<c>WinTrek/WinTrek.cpp:4554-4560</c>).</summary>
+    public Audio.SoundVolumes Volumes { get; set; } = Audio.SoundVolumes.Default;
+
+    /// <summary>SD1 — the new sound mix for large battles instead of today's. A port addition, off by default.</summary>
+    public bool NewSoundMix { get; set; }
+
     /// <summary>MA-031 — VR: darken the edges of the view while the ship turns or
     /// accelerates hard, and how much. A port addition, off by default.</summary>
     public Vr.VrVignetteLevel VrVignette { get; set; }
@@ -219,6 +227,7 @@ public sealed class IntroPreferences
                 Flight.MouseFlightController.MaxMouseSensitivity)
             : fallback;
         if (!Enum.IsDefined(VrVignette)) VrVignette = Vr.VrVignetteLevel.Off;
+        Volumes = Volumes.Normalized();
         if (RecordingLimitMb is < 10 or > 100_000) RecordingLimitMb = 500;
         // P979 — keep a hand-edited visuals range inside the flag table's bounds
         // (the toggle has no invalid state: a missing key already reads OFF).

@@ -127,7 +127,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         {
             foreach (var voice in _managedVoices) voice.Instance?.Pump();
             UpdateSerializedVoices();
-            ApplyVoiceBudget(deltaSeconds);
+            if (_newMix) ApplyBattleMix(deltaSeconds); else ApplyVoiceBudget(deltaSeconds);
+            FollowSlides();
             UpdateSlideLine();
         }
         catch (Exception ex)
@@ -542,6 +543,10 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         public bool Started;        // one-shot: was played at spawn
         public float Born;          // age clock value at registration
         public bool LastAdmitted;   // held an audible buffer last frame (drop detect)
+        public bool Judged;         // SD1 — has been through a budget pass (statistics); new mix: may be heard
+        public bool Leaving;        // SD1 — new mix: fading out, its place is free
+        public bool Spoken;         // SD1 — a voice line; others step back for it
+        public bool AtMe;           // SD1 — a missile that follows the pilot
 
         // P893 — positional-3D state. Non-null only on world sounds played with
         // a position (native attaches a source to every world sound; cockpit/
@@ -566,6 +571,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     }
 
     private readonly List<Voice> _managedVoices = new();
+    /// <summary>SD1 — what happened to sounds, per kind (measuring only).</summary>
+    public SoundMixStats Stats { get; } = new();
     private long _nextVoiceId = 1;
     private VoiceBudgetConfig _voiceBudgetCfg = AudioQualityPresets.Budget(AudioQuality.Medium);
     private AudioQuality _quality = AudioQuality.Medium;
@@ -587,7 +594,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     }
     private AudioVoice AsrLoop(string stem, SoundTemplateSettings settings)
     {
-        var voice = Remember(new AudioVoice(AsrTemplate(stem, settings)), stem, settings);
+        var voice = Remember(_newMix ? new AudioVoice(_mixer!.Create(AsrTemplate(stem, settings), looped: true, tail: true))
+            : new AudioVoice(AsrTemplate(stem, settings)), stem, settings);
         voice.Pitch = new PitchSoundTemplate(settings.PitchFactor).Octaves();
         return voice;
     }
@@ -652,9 +660,12 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     private long Track(AudioVoice inst, SoundCategory cat, bool isLoop,
         bool essential, float loudness, bool audible, bool started,
         Native3DRole role3D = Native3DRole.ProbeAmbient, float basePitch = 0f,
-        bool has3DEmitter = false)
+        bool has3DEmitter = false, bool asked = true)
     {
         var id = _nextVoiceId++;
+        if (asked) Stats.Asked[(int)cat]++;
+        PlaceByCategory(inst, cat);
+        if (started) Stats.Started[(int)cat]++;
         _managedVoices.Add(new Voice
         {
             Id = id, Category = cat, Instance = inst, IsLoop = isLoop,
@@ -665,8 +676,11 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         return id;
     }
 
-    private Voice? VoiceFor(AudioVoice inst) =>
-        _managedVoices.FirstOrDefault(v => ReferenceEquals(v.Instance, inst));
+    private Voice? VoiceFor(AudioVoice inst)
+    {
+        foreach (var v in _managedVoices) if (ReferenceEquals(v.Instance, inst)) return v;
+        return null;
+    }
 
     /// <summary>Store a tracked loop's per-frame loudness/audibility (from its
     /// distance) WITHOUT touching the instance — the budget settles the actual
@@ -693,6 +707,13 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// is stopped and released (native discards/steals, ds3dengine.cpp:460-466).</summary>
     private void PlayOneShot(SoundEffect sfx, SoundCategory cat, float volume)
     {
+        if (_newMix)
+        {
+            // SD1 — several equal cues in one instant are one cue.
+            if (_lastStart.TryGetValue(sfx, out double last) && _mixClock - last < BattleMixRules.AlertGap && !_lineStems.ContainsKey(sfx))
+            { Stats.Asked[(int)cat]++; Stats.Merged[(int)cat]++; return; }
+            _lastStart[sfx] = _mixClock;
+        }
         if (_serializedTemplates.TryGetValue(sfx, out var cue))
             PlayVoice(cue with { GainDb = cue.GainDb + 20 * Math.Log10(Math.Max(volume, float.Epsilon)) });
         else
@@ -706,9 +727,11 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         {
             inst = NewVoice(sfx);
             inst.Volume = Math.Clamp(volume * CategoryVolume(cat) * _masterVolume, 0f, 1f);
+            PlaceByCategory(inst, cat);
             inst.Play();
             Track(inst, cat, isLoop: false, essential: false,
                 loudness: volume, audible: volume > 0f, started: true);
+            _managedVoices[^1].Spoken = _lineStems.ContainsKey(sfx);
             if (LineListener is not null && _lineStems.TryGetValue(sfx, out var stem))
             {
                 _managedVoices[^1].Line = stem;
@@ -755,6 +778,17 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         if (IsLoaded) PlayOneShot(sfx, SoundCategory.Warning, 1f);
     }
 
+    /// <summary>SD1 — the own ship's jump is the loudest wave of all (it holds full scale below 120 Hz for two seconds) and
+    /// warns of nothing, so in the new mix it is not a warning.</summary>
+    private void PlayJumpCue()
+    {
+        long next = _nextVoiceId;
+        PlayWarnOneShot(_jump);
+        if (_managedVoices.Count == 0 || _managedVoices[^1] is not { Instance: { } voice } last || last.Id < next) return;
+        voice.Place(MixBus.Important, BattleMixRules.Gain(BattleMixRules.JumpDb));
+        SetGroup(voice, SoundGroup.Effects);
+    }
+
     private float SoftLimitGain(int audibleNonEssential)
     {
         // Gentle "battle ducking" soft limiter — PORT ADDITION (flag below):
@@ -791,6 +825,25 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             DateTime.UtcNow, audible, essential, _dropsPerSecond, byCat);
     }
 
+    // Estimate the emitter velocity by finite difference of its streamed position (native reads the model's GetVelocity,
+    // trekigc.cpp:518-527; the port's 20 Hz wire carries no missile/projectile velocity, so the difference over ≥50 ms
+    // stands in — exponentially smoothed, reset on teleport-sized jumps to keep a respawn from reading as a huge doppler).
+    private static void Follow(Voice v, double now)
+    {
+        if (v.HasLastEmitter)
+        {
+            float dtv = (float)(now - v.LastEmitterClock);
+            if (dtv >= 0.05f)
+            {
+                var vel = (v.Emitter.Position - v.LastEmitterPos) * (1f / dtv);
+                v.EmitterVel = dtv < 1.0f ? Vector3.Lerp(v.EmitterVel, vel, 0.5f) : vel;
+            }
+        }
+        v.LastEmitterPos = v.Emitter.Position;
+        v.LastEmitterClock = now;
+        v.HasLastEmitter = true;
+    }
+
     /// <summary>Run one voice-budget pass: prune finished one-shots, rank and
     /// admit the top voices, mute/drop the rest, settle loop volumes, and emit
     /// the periodic telemetry line. Called every frame from <see cref="Update"/>.</summary>
@@ -825,24 +878,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             {
                 if (!v.HasEmitter) continue;
 
-                // Estimate the emitter velocity by finite difference of its
-                // streamed position (native reads the model's GetVelocity,
-                // trekigc.cpp:518-527; the port's 20 Hz wire carries no
-                // missile/projectile velocity, so the difference over ≥50 ms
-                // stands in — exponentially smoothed, reset on teleport-sized
-                // jumps to keep a respawn from reading as a huge doppler).
-                if (v.HasLastEmitter)
-                {
-                    float dtv = (float)(now - v.LastEmitterClock);
-                    if (dtv >= 0.05f)
-                    {
-                        var vel = (v.Emitter.Position - v.LastEmitterPos) * (1f / dtv);
-                        v.EmitterVel = dtv < 1.0f ? Vector3.Lerp(v.EmitterVel, vel, 0.5f) : vel;
-                    }
-                }
-                v.LastEmitterPos = v.Emitter.Position;
-                v.LastEmitterClock = now;
-                v.HasLastEmitter = true;
+                Follow(v, now);
 
                 var result = Sound3DMix.Solve(
                     new Voice3DState(v.Loudness, v.BasePitch, v.Emitter, v.Role3D, v.Cone, v.Facing, v.TemplateGainDb),
@@ -871,11 +907,15 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         // Count drops (previously-audible voices now outside the budget) and
         // derive the battle-duck gain from the admitted non-essential count.
         int nonEssential = _managedVoices.Count(v => admitted.Contains(v.Id) && !v.Essential);
+        Stats.Audible = admitted.Count;
         float duck = SoftLimitGain(nonEssential);
         foreach (var v in _managedVoices)
         {
             bool now = v.Essential || admitted.Contains(v.Id);
-            if (v.LastAdmitted && !now && v.Started) CountDrop();
+            if (v.LastAdmitted && !now && v.Started) { CountDrop(); Stats.Cut[(int)v.Category]++; }
+            else if (!now && !v.Judged && v.Started && v.Audible) Stats.Clipped[(int)v.Category]++;
+            else if (now && v.Judged && !v.LastAdmitted) Stats.Resumed[(int)v.Category]++;
+            v.Judged = true;
             v.LastAdmitted = now;
         }
 
@@ -1159,6 +1199,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
                 _clusterAlertSounds[stem] = LoadSound($"Sounds/{stem}");
             _sectorSecured = LoadSound($"Sounds/{Allegiance.Core.ClusterWarnings.SecuredSoundStem}");
             _sectorLost = LoadSound($"Sounds/{Allegiance.Core.ClusterWarnings.LostSoundStem}");
+            PlaceBeds();
             IsLoaded = true;
             Console.WriteLine("[monogame] audio: loaded engine/cockpit/ambience/autopilot/countdown/gameover/fire/projectile/missile/warp/probe/hull/station/dev/new-contact/sector-threat cues");
         }
@@ -1233,7 +1274,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         {
             // Native's pilot interior sound: iff !bIsGunner (trekigc.cpp:1311-1312)
             // and audible only in cockpit view (SetInternalVolume, trekigc.cpp:1360-1372).
-            if (cockpitMode && pilotInterior) EnsurePlaying(h);
+            if (cockpitMode && pilotInterior) { SetLoopVolume(h, _masterVolume); EnsurePlaying(h); }
             else if (h.State == SoundState.Playing) Safe(h.Stop);
         }
 
@@ -1252,6 +1293,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         PlaySoundIf(_afterburnerExteriorSlot, afterburner.ExteriorId, null, afterburner.Plays);
         SetSlotVolume(_afterburnerInteriorSlot, cockpitMode ? _masterVolume : 0f);
         SetSlotVolume(_afterburnerExteriorSlot, cockpitMode ? 0f : _masterVolume);
+        PlaceSlot(_afterburnerInteriorSlot, BattleMixRules.BoostDb);
+        PlaceSlot(_afterburnerExteriorSlot, BattleMixRules.BoostDb);
 
         // P721 — the sidethrust loop bed (SIM-0376/0377/0382/0383): plays while a
         // lateral/backward thrust button is held (native PlaySidethrust(),
@@ -1421,9 +1464,18 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// tracking the listener each frame); while off, this is exactly the old
     /// curve-volume path.</summary>
     private void PlayPositionalOneShot(SoundEffect sfx, SoundCategory cat,
-        Native3DRole role, Allegiance.Core.Collision.Vector3? position, float curveVolume)
+        Native3DRole role, Allegiance.Core.Collision.Vector3? position, float curveVolume, float? trimDb = null, bool concernsMe = false)
     {
         if (!IsLoaded) return;
+        if (_newMix)
+        {
+            bool mine = concernsMe || position is null || cat is SoundCategory.HitMine or SoundCategory.ExplosionBig;
+            var voice = StartWorldShot(sfx, cat, role, position, curveVolume, mine,
+                trimDb ?? BattleMixRules.TrimDb(cat), cat == SoundCategory.HitMine ? BattleMixRules.MyHitGap : BattleMixRules.SameWaveGap);
+            if (cat == SoundCategory.HitMine) _hitUntil = _mixClock + 0.4;
+            else if (cat == SoundCategory.ExplosionBig && voice is { Volume: > 0.1f }) _blastUntil = _mixClock + 0.8;
+            return;
+        }
         float volume = curveVolume;
         if (_sound3DEnabled && position is { } p)
         {
@@ -1583,6 +1635,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     {
         foreach (var sfx in _artworkSlideSounds.Values) Safe(sfx.Dispose);
         _artworkSlideSounds.Clear();
+        _slideWaves.Clear();
         _slidePcm.Clear();
     }
 
@@ -1607,13 +1660,14 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
                     sound = new Microsoft.Xna.Framework.Audio.SoundEffect(pcm.Data, pcm.SampleRate,
                         (Microsoft.Xna.Framework.Audio.AudioChannels)pcm.Channels);
                     _artworkSlideSounds.Add(stem, sound);
+                    _slideWaves[stem] = pcm;
                 }
                 catch (Exception ex) { WarnOnce($"training voice {stem} unplayable: {ex.Message}"); }
             }
         }
         if (sound is null) return null;
         var instance = sound.CreateInstance();
-        instance.Play();
+        StartSlide(instance, stem);
         if (LineListener is not null && stem.StartsWith("vo_", StringComparison.Ordinal))
         {
             if (_slideLine is { } last) LineListener.LineCut(last.Id);
@@ -1715,7 +1769,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// (appmsg.cpp:339). No-op when audio is not loaded.</summary>
     public void PlayJump()
     {
-        PlayWarnOneShot(_jump);
+        PlayJumpCue();
     }
 
     /// <summary>P755 — play the teleport-pane board-a-ship cue (<c>jumpin</c>,
@@ -1725,7 +1779,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// native trigger site. No-op when audio is not loaded.</summary>
     public void PlayPersonalJump()
     {
-        PlayWarnOneShot(_jump);
+        PlayJumpCue();
     }
 
     // ── P710 — wealth announcements (clintlib/appmsg.cpp) ────────────────────
@@ -2049,7 +2103,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     {
         if (!IsLoaded) return;
         var sfx = WeaponWaveByStem(WeaponSoundMap.SingleShotStem(singleShotSoundId));
-        if (sfx is not null) PlayOneShot(sfx, SoundCategory.WeaponFire, 1f);
+        if (sfx is not null && _newMix) StartWorldShot(sfx, SoundCategory.WeaponFire, Native3DRole.ProjectileAmbient, null, 1f, mine: true, BattleMixRules.OwnGunDb, 0.03f);
+        else if (sfx is not null) PlayOneShot(sfx, SoundCategory.WeaponFire, 1f);
     }
 
     /// <summary>P232 — play the fallback weapon-fire one-shot (<c>pulselaser</c>),
@@ -2249,7 +2304,9 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     public void StartProjectileAmbient(ProjectileEntity key, float volume,
         Allegiance.Core.Collision.Vector3? position = null)
     {
-        if (!IsLoaded || key is null || _projectileAmbients.ContainsKey(key)) return;
+        if (!IsLoaded || key is null) return;
+        if (_newMix) { UpdateBolt(key, position); return; }
+        if (_projectileAmbients.ContainsKey(key)) return;
         var inst = TryAsrLoop("erbeam", SoundTemplateSettings.Default);
         if (inst is null) return;
         SetLoopVolume(inst, volume);
@@ -2268,6 +2325,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || key is null) return;
+        if (_newMix) { UpdateBolt(key, position); return; }
         if (_projectileAmbients.TryGetValue(key, out var inst))
         {
             SetTrackedLoudness(inst, volume);
@@ -2281,6 +2339,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     public void StopProjectileAmbient(ProjectileEntity key)
     {
         if (!IsLoaded || key is null) return;
+        if (_newMix) { DropBolt(key); return; }
         if (_projectileAmbients.Remove(key, out var inst))
         {
             ForgetVoice(inst);
@@ -2378,11 +2437,16 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// listener distance (0..1), plus its P893 3D emitter position. No-op if no
     /// ambient is tracked for that missile or audio is not loaded.</summary>
     public void UpdateMissileAmbient(short missileId, float volume,
-        Allegiance.Core.Collision.Vector3? position = null)
+        Allegiance.Core.Collision.Vector3? position = null, bool atMe = false)
     {
         if (!IsLoaded) return;
         if (_missileAmbients.TryGetValue(missileId, out var inst))
         {
+            if (_newMix && VoiceFor(inst) is { } missile && missile.AtMe != atMe)
+            {
+                missile.AtMe = atMe;
+                inst.Place(atMe ? MixBus.Important : MixBus.Effects, BattleMixRules.Gain(atMe ? BattleMixRules.ThreatBoltDb : BattleMixRules.MissileDb));
+            }
             SetTrackedLoudness(inst, volume);
             SetWorldEmitter(inst, Native3DRole.MissileFlight, position);
         }
@@ -2496,7 +2560,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// (auto-release on completion); no-op when audio is not
     /// loaded or the kind has no asset.</summary>
     public void PlayHitSound(HitSoundKind kind, float volume,
-        Allegiance.Core.Collision.Vector3? position = null)
+        Allegiance.Core.Collision.Vector3? position = null, bool onTarget = false)
     {
         if (!IsLoaded) return;
         SoundEffect? sfx;
@@ -2529,7 +2593,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         }
         if (sfx is null) return;
         PlayPositionalOneShot(sfx, kind is HitSoundKind.MyShield or HitSoundKind.MyHull
-            ? SoundCategory.HitMine : SoundCategory.HitOther, role, position, curveVolume: volume);
+            ? SoundCategory.HitMine : SoundCategory.HitOther, role, position, curveVolume: volume,
+            trimDb: kind == HitSoundKind.MyHull ? BattleMixRules.HitHullDb : onTarget ? BattleMixRules.HitTargetDb : null, concernsMe: onTarget);
     }
 
     /// <summary>P463c — play the ship-collision one-shot (<c>collisionSound</c> =
@@ -2858,6 +2923,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     public void PlayNewContact(bool isEnemy)
     {
         if (!IsLoaded) return;
+        if (_newMix && !(isEnemy ? _enemyContact : _friendContact).Allow(_mixClock))
+        { Stats.Asked[(int)SoundCategory.Warning]++; Stats.Merged[(int)SoundCategory.Warning]++; return; }
         PlayWarnOneShot(isEnemy ? _newContactEnemy : _newContactFriendly);
     }
 
@@ -2962,6 +3029,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         _ambienceLastIndex = index;
 
         var inst = NewVoice(_ambienceVariants[index]);
+        inst.Place(MixBus.OwnShip, BattleMixRules.Gain(BattleMixRules.AmbienceDb));
+        SetGroup(inst, SoundGroup.OwnShip);
         inst.Volume = 0.22f;   // low, unobtrusive background bed (native: GainSound(-7, ...))
         Safe(inst.Play);
         // M-3 — slot replacement disposes the previous (now-stopped) instance
@@ -2986,7 +3055,10 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// yielded nothing, is a no-op.</summary>
     private void SetSlotVolume(PlaySoundIfSlot slot, float volume)
     {
-        if (_retainedInstances.TryGetValue(slot, out var inst)) SetLoopVolume(inst, volume);
+        if (!_retainedInstances.TryGetValue(slot, out var inst)) return;
+        // SD1 — the new mix sets every tracked voice from its loudness, so the loudness is what changes.
+        if (_newMix && VoiceFor(inst) is { } tracked) (tracked.Loudness, tracked.Audible) = (_masterVolume > 0 ? volume / _masterVolume : 0, volume > 0);
+        SetLoopVolume(inst, volume);
     }
 
     private static void EnsurePlaying(AudioVoice inst)
@@ -3020,6 +3092,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         if (_disposed) return;
         _disposed = true;
         IsLoaded = false;
+        DisposeMixer();
         _repeatFire.Clear();
         DisposePackSounds();
         _pcm.Clear();

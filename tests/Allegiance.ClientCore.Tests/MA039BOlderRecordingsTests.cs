@@ -233,6 +233,35 @@ public sealed class MA039BOlderRecordingsTests : IDisposable
         }
     }
 
+    /// <summary>SD1 — "the last 15 seconds once more": back to the start and silently on gives the same world as playing on.</summary>
+    [Fact]
+    public void Going_back_and_playing_on_shows_the_same_moment()
+    {
+        var file = File.ReadAllBytes(MA039MatchRecordingTests.Find(Fixtures + "ma039b-format2.alrec"));
+        var mission = MA039MatchRecordingTests.Unpack(MA039MatchRecordingTests.Find(Fixtures + "ma039b-format2.alrec")).Messages.First(m => MA039MatchRecordingTests.Fmid(m) == MissionDef.Fmid);
+        file.AsSpan(194, 8).Clear(); Seal(file);
+        File.WriteAllBytes(FilePath, file);
+        using var replay = new MatchReplay(FilePath, "9999.0.0");
+        ConnectionSession Fresh()
+        {
+            var session = new ConnectionSession();
+            session.World.MissionCoreResolver = _ => Core(MissionDef.Decode(mission).VerIgcCore);
+            return session;
+        }
+        using var first = Fresh();
+        replay.AdvanceTo(first, 20_000_000);
+        string then = Picture(first, 20);
+        replay.AdvanceTo(first, 30_000_000);
+        Assert.NotEqual(then, Picture(first, 20));
+
+        replay.Rewind();
+        Assert.Equal(0, replay.PositionMicroseconds);
+        using var again = Fresh();
+        for (long at = 0; at <= 20_000_000; at += 500_000) replay.AdvanceTo(again, at);
+        Assert.Equal(then, Picture(again, 20));
+        Assert.Equal((0, false), (again.MalformedMessageCount, again.Lost));
+    }
+
     // ── the committed recordings ────────────────────────────────────────────
 
     private const string Fixtures = "tests/Allegiance.ClientCore.Tests/Fixtures/recordings/";

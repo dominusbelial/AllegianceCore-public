@@ -302,8 +302,8 @@ public sealed partial class Game1
         bool up = ks.IsKeyDown(XnaKeys.Up), down = ks.IsKeyDown(XnaKeys.Down);
         bool enter = ks.IsKeyDown(XnaKeys.Enter), esc = ks.IsKeyDown(XnaKeys.Escape);
         bool tab = ks.IsKeyDown(XnaKeys.Tab);
-        // MA-037 — the pad's cross, A and B on the main menu and the challenge screens. The other views stay as they were.
-        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish)
+        // MA-037 — the pad's cross, A and B on the main menu, the challenge screens, (SS2) Quick Skirmish and (SD1) the options. The other views stay as they were.
+        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings)
         {
             var pad = GamePadNavNow();
             up |= pad.Up; down |= pad.Down; enter |= pad.Accept; esc |= pad.Back;

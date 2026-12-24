@@ -38,6 +38,7 @@ public sealed partial class Game1
     {
         _introView = IntroView.Recordings;
         _recordings.Message = "";
+        _rewatchKeys = Keyboard.GetState();
         _rewatchMouse = Mouse.GetState();
         RefreshRecordings();
     }
@@ -71,6 +72,11 @@ public sealed partial class Game1
                 ? refused.Message : "This recording cannot be opened.";
             return;
         }
+        for (int digit = 0; digit <= 9; digit++)   // SD1 — where to start
+            if (Typed(Keys.D0 + digit) || Typed(Keys.NumPad0 + digit)) _recordings.TypeStart((char)('0' + digit));
+        if (Typed(Keys.Back)) _recordings.EraseStart();
+        _rewatchKeys = ks;
+        bool Typed(Keys key) => ks.IsKeyDown(key) && !_rewatchKeys.IsKeyDown(key);
         if (up && !_iUp) _recordings.Move(-1);
         if (down && !_iDown) _recordings.Move(1);
         int page = RecordingsScreenModel.VisibleRows(HudViewport.Height);
@@ -160,7 +166,8 @@ public sealed partial class Game1
             Footer(RecordingsScreenModel.VersionNote(_recordings.Entries[_recordings.Selected]), 112, ScreenInkRole.Body, text);
         // A name inside the sentence comes from the file.
         else Footer(RecordingsScreenModel.Ascii(message), 112, ScreenInkRole.Warning, new Color(1f, 0.6f, 0.4f));
-        Footer(RecordingsScreenModel.StateLine(_optionsPrefs.RecordMatches, _optionsPrefs.RecordingLimitMb), 86, ScreenInkRole.Body, text);
+        Footer(_recordings.StartLine is { Length: > 0 } start ? start
+            : RecordingsScreenModel.StateLine(_optionsPrefs.RecordMatches, _optionsPrefs.RecordingLimitMb), 86, ScreenInkRole.Body, text);
         Footer(RecordingsScreenModel.ChatLine, 62, ScreenInkRole.Body, text);
         Footer(RecordingsScreenModel.Hint, 30, ScreenInkRole.Dim, dim);
         DrawIntroSubView(BuildViewFrame("recordings", "Watch a recording", "Your own matches", rows, lines, plates, title, dim, text));
@@ -185,13 +192,7 @@ public sealed partial class Game1
         // not name its core again. Without this the match would be drawn with the core of the last one played.
         if (core is not null) UseMissionCore(core);
         FinishMatchRecording();
-        _session.Dispose();
-        _session = new ConnectionSession();
-        WireSession(_session);
-        // The own shots of a live flight are drawn when the trigger is pulled and the server's copy is dropped
-        // (EnsureOwnEchoHook). Here the server's copy is the only one.
-        _session.World.OwnEchoDropPredicate = static (_, _, _, _) => false;
-        _session.World.ReckonOwnShip = true;
+        StartRewatchSession();
         _rewatch = replay;
         _rewatchControls = new();
         _rewatchMicroseconds = 0;
@@ -214,6 +215,66 @@ public sealed partial class Game1
         _rewatchMouse = Mouse.GetState();
         _state = ClientState.Flying;
         Console.WriteLine($"[recording] watching {_rewatchMap}, {replay.DurationMicroseconds / 1_000_000d:0} s");
+        if (_recordings.StartSecond > 0) JumpRewatch(_recordings.StartSecond * 1e6);
+    }
+
+    private void StartRewatchSession()
+    {
+        _session.Dispose();
+        _session = new ConnectionSession();
+        WireSession(_session);
+        // The own shots of a live flight are drawn when the trigger is pulled and the server's copy is dropped
+        // (EnsureOwnEchoHook). Here the server's copy is the only one.
+        _session.World.OwnEchoDropPredicate = static (_, _, _, _) => false;
+        _session.World.ReckonOwnShip = true;
+        _missionCountdownSound.Reset();
+        _gameOverCuePlayed = false;
+        _rewatchShotMs = -1;
+    }
+
+    /// <summary>SD1 — go to a moment. Forward it plays on, back it starts over; either way without a picture or a sound,
+    /// in steps, so that no queue of the world overflows. False: the file broke, and playback has ended.</summary>
+    private bool JumpRewatch(double microseconds)
+    {
+        if (_rewatch is not { } replay) return false;
+        microseconds = Math.Clamp(microseconds, 0, replay.DurationMicroseconds);
+        long began = System.Diagnostics.Stopwatch.GetTimestamp();
+        SilenceWorldAmbientLoops();
+        try
+        {
+            if (microseconds < replay.PositionMicroseconds)
+            {
+                replay.Rewind();
+                StartRewatchSession();
+            }
+            for (long at = replay.PositionMicroseconds; at < (long)microseconds && !_session.Lost;)
+            {
+                at = Math.Min(at + 500_000, (long)microseconds);
+                replay.AdvanceTo(_session, at);
+                lock (_session.Gate) ForgetRewatchEvents(_session.World, at / 1000);
+            }
+        }
+        catch (MatchRecordingRefusedException refused) { StopRewatch(refused.Message); return false; }
+        if (_session.Lost) { StopRewatch("This recording is damaged and cannot be played."); return false; }
+        _rewatchMicroseconds = microseconds;
+        _camSmoothInit = false;
+        Console.WriteLine($"[recording] at {microseconds / 1e6:0} s after {System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds:0} ms");
+        return true;
+    }
+
+    /// <summary>What the skipped time wanted to show or play once.</summary>
+    private static void ForgetRewatchEvents(Allegiance.ClientCore.State.ClientWorld world, long nowMs)
+    {
+        world.PruneExpiredProjectiles(nowMs);
+        world.TakeHitSoundEvents();
+        world.TakeExplosionSoundEvents();
+        world.TakeCollisionEvents();
+        world.TakeSoundEvents();
+        world.TakeClusterWarningCues();
+        world.TakeNewContactCues();
+        world.TakeFeedbackLines();
+        world.TakeCameraOverrideRequests();
+        world.ShipWarnings.TakeRisingEdges();
     }
 
     private void StopRewatch(string message = "")
@@ -251,6 +312,9 @@ public sealed partial class Game1
             : Pressed(Keys.Space) || Pressed(Keys.Pause) ? RewatchButton.Pause
             : Pressed(Keys.F) ? RewatchButton.Speed
             : Pressed(Keys.V) ? RewatchButton.View
+            : Pressed(Keys.R) ? RewatchButton.Again
+            // Alt+M is the same switch by its flight key, and goes through UpdateSoundMixInput.
+            : Pressed(Keys.M) && !keys.IsKeyDown(Keys.LeftAlt) && !keys.IsKeyDown(Keys.RightAlt) ? RewatchButton.Mix
             : IsActive && mouse.LeftButton == ButtonState.Pressed && _rewatchMouse.LeftButton == ButtonState.Released
                 ? RewatchControls.Hit(mouse.X, mouse.Y, HudViewport.Width) : RewatchButton.None;
         _rewatchKeys = keys;
@@ -258,6 +322,8 @@ public sealed partial class Game1
         if (KeyOf("Quit").Matches(keys)) { Exit(); return true; }
         if (button == RewatchButton.Close) { StopRewatch(); return true; }
         _rewatchControls.Press(button);
+        if (button == RewatchButton.Mix) SwitchSoundMix();
+        if (button == RewatchButton.Again && !JumpRewatch(_rewatchMicroseconds - RewatchControls.AgainSeconds * 1e6)) return true;
 
         double seconds = gameTime.ElapsedGameTime.TotalSeconds * _rewatchControls.Rate;
         _rewatchMicroseconds = Math.Min(replay.DurationMicroseconds, _rewatchMicroseconds + seconds * 1e6);
@@ -272,6 +338,7 @@ public sealed partial class Game1
         _gameSeconds += seconds * Math.Clamp(_session.World.TimeScale, 0, 1);
 
         ServerShipUpdate? own = null;
+        List<Allegiance.ClientCore.State.FeedbackLine> feedback;
         lock (_session.Gate)
         {
             var world = _session.World;
@@ -281,9 +348,10 @@ public sealed partial class Game1
                 own = ship.Latest;
                 _rewatchDocked = ship.StationId >= 0;
             }
-            // Answers to live input (tips, camera swings) have no place here; empty the queues.
-            world.TakeFeedbackLines();
+            // Camera swings answer live input and have no place here; empty the queue. Of the tips only the sound stays.
+            feedback = world.TakeFeedbackLines();
             world.TakeCameraOverrideRequests();
+            _sound?.UpdateShipWarnings(world.ShipWarnings.Mask, world.ShipWarnings.TakeRisingEdges());
         }
         if (own is not null) _throttle = own.Controls.Throttle;
         // What the pilot saw in the hangar was never sent, so a docked pilot is shown from outside.
@@ -292,6 +360,8 @@ public sealed partial class Game1
         SetRewatchVolume(_rewatchControls.Rate == 1 && seconds > 0 ? 1f : 0f);
         _sound?.UpdateAudioFrame((float)gameTime.ElapsedGameTime.TotalSeconds);
         UpdateSoundEvents();
+        foreach (var line in feedback) PlayFeedbackCue(line);
+        UpdateMissionCountdownSound(_session.World);
         GatherRenderPoses(gameTime);
         UpdateSectorLoad();
         _motionTrail.PruneUntouched();
@@ -306,6 +376,7 @@ public sealed partial class Game1
         UpdateHitSounds();
         UpdateCollisionSounds();
         UpdateExplosionSounds();
+        PlayOwnMatchCues(_session.World);
         return true;
     }
 
@@ -329,7 +400,7 @@ public sealed partial class Game1
             foreach (var button in RewatchControls.Buttons)
             {
                 var r = RewatchControls.Rect(button, window);
-                string label = _rewatchControls.Label(button, replay.Finished);
+                string label = _rewatchControls.Label(button, replay.Finished, Audio.SoundManager.NewMixSupported ? NewSoundMix : null);
                 var size = _hudSmall.MeasureString(label);
                 float fit = Math.Min(1f, (r.Width - 12) / Math.Max(1f, size.X));
                 _spriteBatch.Draw(_whitePixel, new Rectangle((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height), new Color(25, 70, 80, 220));

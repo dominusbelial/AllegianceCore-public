@@ -38,9 +38,22 @@ public sealed partial class Game1
         bool Press(Keys key) => keys.IsKeyDown(key) && !_iPrivacyKeys.IsKeyDown(key);
 
         var state = CurrentOptionsState();
-        bool esc = Press(Keys.Escape);
-        if (Press(Keys.Up)) _optionsMenu.Move(-1, state);
-        if (Press(Keys.Down)) _optionsMenu.Move(1, state);
+        var input = new OptionsMenuInput
+        {
+            Up = Press(Keys.Up), Down = Press(Keys.Down), Left = Press(Keys.Left), Right = Press(Keys.Right),
+            Accept = Press(Keys.Enter), Back = Press(Keys.Escape),
+        };
+        ReadOptionsInput(ref input);   // SD1 — pad and pointer (desktop)
+        bool esc = input.Back;
+        if (input.Up) _optionsMenu.Move(-1, state);
+        if (input.Down) _optionsMenu.Move(1, state);
+        if (_optionsMenu.Current == OptionsMenuModel.Page.Volumes && state.Volumes is { } volumes)
+        {
+            int row = _optionsMenu.Row0, percent = volumes[row];
+            int wanted = input.Percent ?? percent + OptionsMenuModel.StepOf(input) * Audio.SoundVolumes.Step;
+            var changed = volumes.With(row, wanted);
+            if (changed != volumes) ChangeOptionsVolumes(changed);
+        }
 
         void Run(OptionsMenuModel.OptionsCommand cmd)
         {
@@ -63,6 +76,7 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.OpenChatMenu:
                 case OptionsMenuModel.OptionsCommand.OpenMouseMenu:
                 case OptionsMenuModel.OptionsCommand.OpenVisualsMenu:   // P979 — port extension
+                case OptionsMenuModel.OptionsCommand.OpenVolumesMenu:   // SD1 — port extension
                     _optionsMenu.Activate(state);          // descend one level
                     break;
                 case OptionsMenuModel.OptionsCommand.MapKeysAndControls: // native idmConfigure 'C'
@@ -155,6 +169,7 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.CycleSunGlare: CycleSunGlare(); break;
                 case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
                 case OptionsMenuModel.OptionsCommand.CycleRecordingLimit: CycleRecordingLimit(); break;
+                case OptionsMenuModel.OptionsCommand.ToggleSoundMix: SwitchSoundMix(); break;
 #endif
             }
         }
@@ -164,7 +179,7 @@ public sealed partial class Game1
         {
             if (!_optionsMenu.Back()) _introView = IntroView.Main;
         }
-        else if (Press(Keys.Enter))
+        else if (input.Accept || input.Click)
         {
             if (_optionsMenu.Activate(state) is { } cmd) Run(cmd);
         }
@@ -233,6 +248,8 @@ public sealed partial class Game1
             , HasRockRemodels: _nativeAsteroidRenderer?.Remodel is { HasRocks: true }
             , RecordMatches: MatchRecordingAvailable ? _optionsPrefs.RecordMatches : null
             , RecordingLimitMb: _optionsPrefs.RecordingLimitMb
+            , Volumes: _optionsPrefs.Volumes
+            , NewSoundMix: Audio.SoundManager.NewMixSupported ? _optionsPrefs.NewSoundMix : null
 #endif
             );
     }
@@ -367,6 +384,7 @@ public sealed partial class Game1
         string subtitle = _optionsMenu.Current switch
         {
             OptionsMenuModel.Page.Sound => "Sound Options",
+            OptionsMenuModel.Page.Volumes => "Sound Options / Volumes",
             OptionsMenuModel.Page.Game => "Game Options",
             OptionsMenuModel.Page.Chat => "Game Options / Chat, Mute, Filter",
             OptionsMenuModel.Page.Mouse => "Game Options / Mouse Options",
@@ -375,15 +393,27 @@ public sealed partial class Game1
             _ => "Graphics / Sound / Game / Controls",
         };
         var (firstY, rowStep) = OptionsMenuModel.LayoutRows(height, rows.Count);
+        NoteOptionsWindow(width, height);
         var frameRows = new List<ScreenRow>();
         var plates = new List<ScreenPlate>();
         float y = firstY;
         for (int i = 0; i < rows.Count; i++)
         {
             bool sel = i == _optionsMenu.Row0;
-            var band = new RectangleF(60, y - 4, width - 120, 30);
+            var at = OptionsMenuModel.Band(y, width);
+            var band = new RectangleF(at.X, at.Y, at.Width, at.Height);
             if (sel)
                 plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+            if (_optionsMenu.Current == OptionsMenuModel.Page.Volumes && state.Volumes is { } volumes)
+            {
+                // SD1 — the bar: its whole length, and as much of it as the volume has.
+                var bar = OptionsMenuModel.Slider(width);
+                float middle = band.Y + band.Height / 2;
+                plates.Add(new(new RectangleF(bar.X, middle - 1, bar.Width, 2), ScreenPlateRole.UnderlineIdle, new Color(0.2f, 0.45f, 0.45f)));
+                if (volumes[i] > 0)
+                    plates.Add(new(new RectangleF(bar.X, middle - bar.Height / 2, bar.Width * volumes[i] / 100f, bar.Height),
+                        sel ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle, sel ? title : new Color(0.2f, 0.55f, 0.55f)));
+            }
             string hot = rows[i].Hotkey == '\0' ? "" : $"  ({rows[i].Hotkey})";
             string label = rows[i].Label;
 #if !BROWSER
@@ -398,6 +428,8 @@ public sealed partial class Game1
         }
         string hint = _optionsMenu.Current == OptionsMenuModel.Page.Root
             ? "UP/DOWN select   ENTER open   ESC back"
+            : _optionsMenu.Current == OptionsMenuModel.Page.Volumes
+            ? "UP/DOWN select   LEFT/RIGHT, mouse or wheel change   ESC back"
             : "UP/DOWN select   ENTER toggle   ESC back";
         var lines = new List<ScreenTextRun>
         {
@@ -412,6 +444,10 @@ public sealed partial class Game1
             title, dim, Color.White));
     }
 
+    // SD1 — implemented on desktop only; the browser has neither a sound mixer nor these inputs.
+    partial void ReadOptionsInput(ref OptionsMenuInput input);
+    partial void NoteOptionsWindow(float width, float height);
+    partial void ChangeOptionsVolumes(Audio.SoundVolumes volumes);
     partial void HandlePlatformOptionsCommand(OptionsMenuModel.OptionsCommand command, ref bool handled);
     partial void ApplyOptionsRemoteTimeline(string key, bool on);
     partial void ApplyOptionsChatFilter();
