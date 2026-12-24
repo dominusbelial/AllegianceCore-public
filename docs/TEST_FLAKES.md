@@ -559,7 +559,7 @@ passed six more runs alone (0.33 s each). All 297 tool project builds pass.
 
 **Thirty-third sweep (2026-12-23, `87427fb8b`, P1189 Cure Lance):** 20,144 tests in 778 s, three failures, all ledgered, all 3 of 3 alone:
 `ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide…` (logon drain order), `LiveCombatScoringTests.Real_two_peer_kill…` (no KILL_SHIP within
-its budget) and `NpcWingmanRangeMaintenanceLiveTests.Wingman_throttle_responds…` (32 expected, 16 read). All 148 + 148 tool project builds pass.
+its budget) and `NpcWingmanRangeMaintenanceLiveTests.Wingman_throttle_responds…` (32 expected, 16 read). All 297 tool project builds pass.
 
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
