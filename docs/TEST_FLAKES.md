@@ -525,6 +525,12 @@ rebuilding the lists, 3/3. The others are listed before and 3/3 alone: `P871bCre
 **2026-12-23, twenty-ninth sweep (P1156B1 and MA038, `f9064a2dc`, workstation, tools build beside it):** 20,040 tests in 769.8 s, one failure, listed
 before and 3/3 alone: `KillShipLiveTests.VictimShipEntity_MarkedDead_WhenRealKillCrossesTheWire`.
 
+**Thirtieth sweep (2026-12-23, `bdc3cc60c`, MA-047 look packs):** 20,081 tests in 759 s, three failures, all in this ledger already:
+`P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim` (skirmish/native peak aim drift), `MissionRotationLiveTests.Finished_mission_rotates…`
+(empty collection, line 181) and `LiveCombatWireTests.Moving_target_streams_its_falling_hull_over_the_wire`. Each passed 3 of 3 alone. In those reruns
+`LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire` failed once in three (32 s, the ledgered kill-credit time-out), then passed 6 of 6 alone at 0.4 s.
+All 147 tool projects build.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
