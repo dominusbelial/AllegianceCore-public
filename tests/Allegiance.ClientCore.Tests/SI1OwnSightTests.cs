@@ -207,7 +207,11 @@ public class SI1OwnSightTests
         for (int i = 0; i < 20; i++) Assert.False(Frame().Visible);
         Status(Foe, unknown: true, station: 7);                        // waits in its base
         Assert.False(Frame().Visible);
-        Fly(Foe, new(0, 0, -5000));                                    // launched again, far away
+        Status(Foe, unknown: true);                                    // launched again, far away
+        _world.Apply(new SingleShipUpdate                              // GH1: only the arrival revives a destroyed ship
+        {
+            OtTarget = SingleShipUpdate.ArrivalTarget, OidTarget = Foe, Ship = Pose(Foe, new(0, 0, -5000)),
+        });
         Assert.False(Frame().Visible);
         Fly(Foe, new(0, 0, -800));
         Assert.True(Frame().Visible);

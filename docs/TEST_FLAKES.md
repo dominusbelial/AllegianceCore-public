@@ -613,6 +613,11 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-third sweep (2026-12-24, `bedbecd38`, WP1, BR3, SK2, TF8, SI1):** 20,520 tests in 772 s, 3 failures, all caused by the batch and fixed after it; 14 over the 10.6 s limit on a busy machine
+(the ones rerun alone take 1 to 9 s); all 303 tool projects built.
+`P1189ModeOffPinTests.Zombie_mode_off_is_byte_identical` (both cores): WP1 moves the warps of this map. With that one step off the old values match, so the values were taken again; 3 of 3.
+`SI1OwnSightTests.A_destroyed_ship_stays_gone_and_a_respawned_one_is_a_new_contact`: since GH1 only the server's arrival message brings a destroyed ship back, and the test did not send it; 3 of 3.
+
 **Forty-second sweep (2026-12-24, `d6e92b095`, P1171B, MT4's report, FP1):** 20,441 tests in 771 s, one failure, listed before and 3 of 3 alone; 11 over the 10 s limit; all 299 tool projects built.
 `WorldPopulationLiveTests.PeersLearnSameSideTeammateShip_AndWorldPopulation_FromRealServer` read the teammate's side while the first message still said "lobby" (-2). It now waits for the seat; 5 of 5.
 
