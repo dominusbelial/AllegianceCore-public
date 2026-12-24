@@ -101,6 +101,9 @@ void RunUi()
     if (!Directory.Exists(link) && Directory.Exists(content)) Directory.CreateSymbolicLink(link, content);
 
     string? visualsSpec = Arg("--visuals");
+    // VP1 — "last" opens the page scrolled to its last row (the report's
+    // bottom picture); the default "first" is the pre-VP1 top-of-page shot.
+    bool lastRow = (Arg("--row") ?? "first").Equals("last", StringComparison.OrdinalIgnoreCase);
     var launch = new Game1.LaunchOptions
     {
         Intro = true,
@@ -113,9 +116,10 @@ void RunUi()
     using var game = new Game1(launch);
     game.Content.RootDirectory = content;
     string tag = (style == HudStyle.Modern ? "modern" : "classic")
-        + (visualsSpec is { Length: > 0 } ? "_on" : "_off");
+        + (visualsSpec is { Length: > 0 } ? "_on" : "_off")
+        + (lastRow ? "_bottom" : "");
     if (helpPages) game.Components.Add(new HelpPagesProof(game, style, outDir));
-    else game.Components.Add(new VisualsPageProof(game, style, outDir, tag, aaUi));
+    else game.Components.Add(new VisualsPageProof(game, style, outDir, tag, aaUi, lastRow));
     game.Run();
 }
 
@@ -283,7 +287,8 @@ sealed class SceneRunner : Game
 /// <summary>Photographs the Options → Visuals page of the real client after the
 /// intro has settled (the P970 production-screen pattern: reflection only to
 /// choose the screen, the page and its labels are the real draw).</summary>
-sealed class VisualsPageProof(Game1 game, HudStyle style, string output, string tag, bool antialiasing = false) : GameComponent(game)
+sealed class VisualsPageProof(Game1 game, HudStyle style, string output, string tag, bool antialiasing = false,
+    bool lastRow = false) : GameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -315,6 +320,12 @@ sealed class VisualsPageProof(Game1 game, HudStyle style, string output, string 
                 menu.Row0 = menu.Rows(state).ToList()
                     .FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
                 menu.Activate(state);
+                if (lastRow)
+                {
+                    // VP1 — the bottom picture: select the page's last row, so
+                    // the scroll window shows the end of the list.
+                    menu.Row0 = menu.Rows(state).Count - 1;
+                }
                 int aaRow = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.CycleAntialiasing);
                 if (antialiasing)
                 {

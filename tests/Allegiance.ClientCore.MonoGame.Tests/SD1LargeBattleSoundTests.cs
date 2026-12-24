@@ -284,14 +284,21 @@ public sealed class SD1LargeBattleSoundTests
     [InlineData(960f, 540f)] [InlineData(800f, 480f)] [InlineData(1920f, 1080f)]
     public void Rows_and_bars_fit_the_window_and_the_pointer_finds_them(float width, float height)
     {
-        foreach (int count in new[] { 5, 8 })
+        var menu = new OptionsMenuModel { Row0 = 1 };
+        menu.Activate(Menu);                                      // Sound
+        menu.Row0 = menu.Rows(Menu).Count - 2;                    // Volumes
+        foreach (bool volumes in new[] { false, true })
         {
-            var (first, step) = OptionsMenuModel.LayoutRows(height, count);
+            if (volumes) menu.Activate(Menu);
+            int count = menu.Rows(Menu).Count;
+            var page = menu.Scroll(Menu, height, extraLine: false);
+            Assert.Equal((0, count, false), (page.First, page.Count, page.Scrolls));
             for (int i = 0; i < count; i++)
-                Assert.Equal(i, OptionsMenuModel.HitRow(width / 2, first + i * step + 6, width, height, count));
-            Assert.True(first + (count - 1) * step + 30 < height - 30);
+                Assert.Equal(i, menu.HitRow(width, height, width / 2, page.FirstY + i * page.RowStep + 6, Menu, extraLine: false));
+            Assert.True(page.FirstY + (count - 1) * page.RowStep + 30 < height - 30);
+            Assert.Equal(-1, menu.HitRow(width, height, 5, height / 2, Menu, extraLine: false));
         }
-        Assert.Equal(-1, OptionsMenuModel.HitRow(5, height / 2, width, height, 5));
+        Assert.Equal(OptionsMenuModel.Page.Volumes, menu.Current);
         var bar = OptionsMenuModel.Slider(width);
         Assert.True(bar.X > 350 && bar.Width > 100 && bar.Right < width - 60);
         Assert.Equal((0, 50, 100), (OptionsMenuModel.SliderPercent(bar.X, width), OptionsMenuModel.SliderPercent(bar.CenterX, width), OptionsMenuModel.SliderPercent(bar.Right, width)));

@@ -4169,6 +4169,17 @@ list in **reverse**.
   shape `engine/camera.cpp:89-96,135-139`), removing the 6-10 km pop-in when the
   ship turns; `visuals.viewRange` is its range in metres. Proof:
   `tools/p979-visual-proof`; report `docs/reports/VISUAL_FLAGS_RADIAL_VISIBILITY_P979.md`.
+- **Options-page scroll window (VP1)** — the intro options menu tree
+  (`src/Allegiance.ClientCore.Game/OptionsMenuModel.cs`, P806/P979) draws a page longer
+  than the window as a scroll window that follows the highlight — the challenge list's
+  clamp (`src/Allegiance.ClientCore.Game/ChallengeScreenModel.cs` `Window`, MA-037) —
+  with a "^ more above / v more below" sign taking GD1's details-panel duty
+  (`src/Allegiance.ClientCore.Game/Game1.Session.cs`). `OptionsMenuModel.Scroll` and
+  `HitRow` and `src/Allegiance.ClientCore.Game/Game1.OptionsMenu.cs` share one geometry
+  between draw, keys, pad, wheel and click; a page that fits keeps the P982
+  `LayoutRows` pixels. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/VP1OptionsMenuScrollTests.cs`; report:
+  `OPTIONS_SCROLL_VP1.md`.
 - **Remote-ship server-time timeline (P985, experiment, default OFF)** —
   `visuals.remoteTimeline` selects `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs`,
   an eight-sample ring ordered by the server loop tick (mapped onto the local clock by

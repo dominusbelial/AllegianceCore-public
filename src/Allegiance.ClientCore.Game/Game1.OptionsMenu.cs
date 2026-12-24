@@ -22,6 +22,14 @@ public sealed partial class Game1
         _optionsPrefsLoaded = true;
     }
 
+    /// <summary>VP1 — whether the benchmark-sharing line under the hint is drawn;
+    /// it reserves a little more room so the scroll sign and the hint stay free.</summary>
+#if BROWSER
+    private bool OptionsShareLine => false;
+#else
+    private bool OptionsShareLine => _benchmarkSharing?.Available == true;
+#endif
+
     /// <summary>P806 — the intro Options menu is the NATIVE MENU TREE
     /// (<c>WinTrek::ShowOptionsMenu</c>, WinTrek.cpp:4429-4442, and the submenus
     /// <c>GetSubMenu</c> builds at :4502-4590): Sound Options and Game Options
@@ -30,7 +38,9 @@ public sealed partial class Game1
     /// labels; this method feeds it the live switch state and executes the
     /// selected command against the port's real controls. Up/Down move,
     /// Enter activates, a row's native hotkey activates it directly, and ESC
-    /// leaves a submenu (and closes the menu at the root — native OnCancel).</summary>
+    /// leaves a submenu (and closes the menu at the root — native OnCancel).
+    /// VP1 — the wheel, the pad's cross and a click on a drawn row join the
+    /// keys; a page too long for the window scrolls, the selection in view.</summary>
     private void UpdateOptionsMenu(KeyboardState? ks = null)
     {
         var keys = ks ?? Keyboard.GetState();
@@ -47,6 +57,8 @@ public sealed partial class Game1
         bool esc = input.Back;
         if (input.Up) _optionsMenu.Move(-1, state);
         if (input.Down) _optionsMenu.Move(1, state);
+        // VP1 — the wheel walks the rows (a long page scrolls after the highlight); on the volumes page it turns a volume.
+        if (_optionsMenu.Current != OptionsMenuModel.Page.Volumes && input.Wheel != 0) _optionsMenu.Move(-input.Wheel, state);
         if (_optionsMenu.Current == OptionsMenuModel.Page.Volumes && state.Volumes is { } volumes)
         {
             int row = _optionsMenu.Row0, percent = volumes[row];
@@ -392,12 +404,14 @@ public sealed partial class Game1
             OptionsMenuModel.Page.Visuals => "Visuals (enhancements, default off)",
             _ => "Graphics / Sound / Game / Controls",
         };
-        var (firstY, rowStep) = OptionsMenuModel.LayoutRows(height, rows.Count);
         NoteOptionsWindow(width, height);
+        var scroll = _optionsMenu.Scroll(state, height, OptionsShareLine);
         var frameRows = new List<ScreenRow>();
         var plates = new List<ScreenPlate>();
-        float y = firstY;
-        for (int i = 0; i < rows.Count; i++)
+        float y = scroll.FirstY;
+        // VP1 — only the window's rows are drawn when the page scrolls; a page
+        // that fits draws exactly the pre-VP1 rows at the pre-VP1 geometry.
+        for (int i = scroll.First; i < scroll.First + scroll.Count; i++)
         {
             bool sel = i == _optionsMenu.Row0;
             var at = OptionsMenuModel.Band(y, width);
@@ -424,7 +438,7 @@ public sealed partial class Game1
 #endif
             frameRows.Add(BandedRow(rows[i].Label, (sel ? "> " : "  ") + label + hot, 72, y, band,
                 sel, sel ? ScreenInkRole.Title : ScreenInkRole.Plain, sel ? title : Color.White));
-            y += rowStep;
+            y += scroll.RowStep;
         }
         string hint = _optionsMenu.Current == OptionsMenuModel.Page.Root
             ? "UP/DOWN select   ENTER open   ESC back"
@@ -433,12 +447,21 @@ public sealed partial class Game1
             : "UP/DOWN select   ENTER toggle   ESC back";
         var lines = new List<ScreenTextRun>
         {
-            new(hint, new Vector2(72, y + 18f), 1f, ScreenInkRole.Dim, dim),
+            new(hint, new Vector2(72, y + (scroll.Scrolls ? 24f : 18f)), 1f, ScreenInkRole.Dim, dim),
         };
+        if (scroll.Scrolls && (scroll.MoreAbove || scroll.MoreBelow))
+        {
+            // VP1 — the sign that there is more (GD1's details panel gives its
+            // reserved last line the same duty, Game1.Session.cs:1142-1148).
+            string more = (scroll.MoreAbove ? "^ more above" : "")
+                + (scroll.MoreAbove && scroll.MoreBelow ? "   " : "")
+                + (scroll.MoreBelow ? "v more below" : "");
+            lines.Add(new(more, new Vector2(72, y + 2f), 1f, ScreenInkRole.Dim, dim));
+        }
 #if !BROWSER
         if (_benchmarkSharing?.Available == true)
             lines.Add(new("B: Anonymous benchmark sharing\n" + _benchmarkSharing.Status,
-                new Vector2(72, y + 60f), 1f, ScreenInkRole.Plain, Color.White));
+                new Vector2(72, y + (scroll.Scrolls ? 50f : 60f)), 1f, ScreenInkRole.Plain, Color.White));
 #endif
         DrawIntroSubView(BuildViewFrame("options", "Options", subtitle, frameRows, lines, plates,
             title, dim, Color.White));

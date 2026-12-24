@@ -66,14 +66,67 @@ public sealed class OptionsMenuModel
     /// <summary>The band of a row, for drawing and for the pointer.</summary>
     public static IntroRect Band(float rowY, float width) => new(60, rowY - 4, width - 120, 30);
 
-    /// <summary>The row under a pointer, or -1.</summary>
-    public static int HitRow(float x, float y, float width, float height, int count)
+    /// <summary>VP1 — one page's drawn rows: where they start, how tall a row
+    /// is, and WHICH rows the window shows. <see cref="Scrolls"/> false means
+    /// the whole page fits and the layout is exactly <see cref="LayoutRows"/>'s
+    /// (the pre-VP1 pixels); true means the page scrolls and only
+    /// [<see cref="First"/>, <see cref="First"/>+<see cref="Count"/>) is drawn.
+    /// <see cref="MoreAbove"/>/<see cref="MoreBelow"/> drive the "there is more"
+    /// sign, the same duty GD1's details panel gives its last line.
+    /// <paramref name="extraLine"/> is the benchmark-sharing line under the
+    /// hint: it reserves room so the sign and the hint stay free.</summary>
+    public readonly record struct ScrollWindow(
+        float FirstY, float RowStep, int First, int Count,
+        bool MoreAbove, bool MoreBelow, bool Scrolls);
+
+    /// <summary>VP1 — the scroll top: under the title (y 28) and the subtitle
+    /// (y 82), the same band the challenge list keeps its rows out of
+    /// (<c>ChallengeScreenModel.TextTop</c>, ChallengeScreenModel.cs:168).</summary>
+    public const float ScrollTop = 112f;
+
+    private int _first;
+
+    /// <summary>VP1 — the window of the current page at this height, keeping
+    /// <see cref="Row0"/> in view. The clamp is the challenge list's
+    /// (<c>ChallengeScreenModel.Window</c>, ChallengeScreenModel.cs:183-190):
+    /// the highlight is never above the window's first row nor below its last.
+    /// When the page fits, the window is the whole page at <see cref="LayoutRows"/>'
+    /// geometry — the pre-VP1 layout, unchanged.</summary>
+    public ScrollWindow Scroll(OptionsState state, float height, bool extraLine)
     {
-        var (first, step) = LayoutRows(height, count);
-        for (int i = 0; i < count; i++)
+        int count = Rows(state).Count;
+        var (firstY, step) = LayoutRows(height, count);
+        // The fit check counts the rows and the hint only: the sharing line is
+        // an addition that may clip at the bottom exactly as it does today, so
+        // a page that fits keeps the pre-VP1 pixels in every case.
+        bool fits = count == 0 || (firstY >= 0f && firstY + count * step + 44f <= height);
+        if (fits)
         {
-            var band = Band(first + i * step, width);
-            if (x >= band.X && x <= band.Right && y >= band.Y && y < band.Y + MathF.Min(step, band.Height)) return i;
+            _first = 0;
+            return new ScrollWindow(firstY, step, 0, count, false, false, false);
+        }
+        // Scrolled: the sign under the rows, the hint under that, and (when the
+        // sharing line draws) its two lines too.
+        float bottom = extraLine ? 92f : 48f;
+        int visible = Math.Max(1, (int)((height - bottom - ScrollTop) / step));
+        _first = Math.Clamp(_first, Math.Max(0, Row0 - visible + 1), Row0);
+        _first = Math.Clamp(_first, 0, Math.Max(0, count - visible));
+        int shown = Math.Min(visible, count - _first);
+        return new ScrollWindow(ScrollTop, step, _first, shown, _first > 0, _first + shown < count, true);
+    }
+
+    /// <summary>VP1 — the row a pointer position lands on, or -1. The bands are
+    /// the very rectangles <c>DrawPrivacySettings</c> paints (x 60..width-60,
+    /// 30 tall from the row's y - 4), so a click hits the row drawn there even
+    /// when the page is scrolled.</summary>
+    public int HitRow(float width, float height, float x, float y, OptionsState state, bool extraLine)
+    {
+        var window = Scroll(state, height, extraLine);
+        for (int place = 0; place < window.Count; place++)
+        {
+            var band = Band(window.FirstY + place * window.RowStep, width);
+            if (x >= band.X && x <= band.Right && y >= band.Y && y < band.Y + MathF.Min(window.RowStep, band.Height))
+                return window.First + place;
         }
         return -1;
     }
@@ -219,6 +272,7 @@ public sealed class OptionsMenuModel
     {
         Current = Page.Root;
         Row0 = 0;
+        _first = 0;   // VP1 — a fresh page opens at its top
     }
 
     /// <summary>Move the highlight inside the current page, wrapping.</summary>
@@ -421,14 +475,24 @@ public sealed class OptionsMenuModel
         if (row.Command is not { } cmd) return null;
         switch (cmd)
         {
-            case OptionsCommand.OpenSoundMenu: Current = Page.Sound; Row0 = 0; return null;
-            case OptionsCommand.OpenGameMenu: Current = Page.Game; Row0 = 0; return null;
-            case OptionsCommand.OpenChatMenu: Current = Page.Chat; Row0 = 0; return null;
-            case OptionsCommand.OpenMouseMenu: Current = Page.Mouse; Row0 = 0; return null;
-            case OptionsCommand.OpenVisualsMenu: Current = Page.Visuals; Row0 = 0; return null;
-            case OptionsCommand.OpenVolumesMenu: _volumesRow = Row0; Current = Page.Volumes; Row0 = 0; return null;
+            case OptionsCommand.OpenSoundMenu: return Open(Page.Sound);
+            case OptionsCommand.OpenGameMenu: return Open(Page.Game);
+            case OptionsCommand.OpenChatMenu: return Open(Page.Chat);
+            case OptionsCommand.OpenMouseMenu: return Open(Page.Mouse);
+            case OptionsCommand.OpenVisualsMenu: return Open(Page.Visuals);
+            case OptionsCommand.OpenVolumesMenu: _volumesRow = Row0; return Open(Page.Volumes);
             default: return cmd;
         }
+    }
+
+    /// <summary>VP1 — descend one level: the new page opens at its first row
+    /// and its scroll window resets to the top.</summary>
+    private OptionsCommand? Open(Page page)
+    {
+        Current = page;
+        Row0 = 0;
+        _first = 0;
+        return null;
     }
 
     /// <summary>Find a row by its native hotkey on the current page.</summary>
@@ -460,6 +524,7 @@ public sealed class OptionsMenuModel
         if (Current == Page.Volumes) { Current = Page.Sound; Row0 = _volumesRow; return true; }
         Current = Page.Root;
         Row0 = 0;
+        _first = 0;   // VP1 — the root opens at its top
         return true;
     }
 
