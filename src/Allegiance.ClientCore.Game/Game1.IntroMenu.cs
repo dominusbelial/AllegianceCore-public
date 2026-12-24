@@ -24,7 +24,7 @@ public sealed partial class Game1
     private IntroEntry[] IntroEntries => _introEntries ??=
         IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel
 #if !BROWSER
-            , recordings: MatchRecordingAvailable
+            , recordings: MatchRecordingAvailable, challenges: ChallengesAvailable
 #endif
             );
 

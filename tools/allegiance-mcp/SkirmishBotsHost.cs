@@ -103,7 +103,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         var host = new SkirmishBotsHost(supervisor, observer, focus, environment);
         try
         {
-            await host.SpawnAsync(counts, options.PaceHome, options.EarlyStrikeDeadline, ct);
+            await host.SpawnAsync(counts, options.PaceHome, options.EarlyStrikeDeadline, ct, options.StartSeed);
             host.StartHealth(AnswerPatience, AnswerLimit, TimeSpan.FromSeconds(2));
             return host;
         }
@@ -115,7 +115,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
     }
 
     /// <summary>The skirmish's <c>spawn_scenario</c> arguments.</summary>
-    internal static Dictionary<string, JsonElement> SpawnArguments(int[] counts, bool paceHome, double? earlyStrikeDeadline)
+    internal static Dictionary<string, JsonElement> SpawnArguments(int[] counts, bool paceHome, double? earlyStrikeDeadline, int? startSeed = null)
     {
         var args = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(JsonSerializer.Serialize(new
         {
@@ -143,12 +143,13 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             args["early_strikes"] = JsonSerializer.SerializeToElement(true);
             args["finale_deadline_seconds"] = JsonSerializer.SerializeToElement(deadline);
         }
+        if (startSeed is { } seed) args["start_seed"] = JsonSerializer.SerializeToElement(seed);
         return args;
     }
 
-    private async Task SpawnAsync(int[] counts, bool paceHome, double? earlyStrikeDeadline, CancellationToken ct)
+    private async Task SpawnAsync(int[] counts, bool paceHome, double? earlyStrikeDeadline, CancellationToken ct, int? startSeed = null)
     {
-        var args = SpawnArguments(counts, paceHome, earlyStrikeDeadline);
+        var args = SpawnArguments(counts, paceHome, earlyStrikeDeadline, startSeed);
         var result = WorkerReply.FromTool(await _supervisor.HandleAsync("spawn_scenario", args, ct));
         bool incomplete = Incomplete(result.Data);
         // SW2 — a start that met living workers that stayed silent names the silence: the bots

@@ -5092,6 +5092,19 @@ list in **reverse**.
   `src/Allegiance.ClientCore/Replay/MatchRecordingCore.cs` sums up what a static core's numbers stand for, so a changed core
   is refused; the map needs no check, it is in the file. Report: `OLDER_RECORDINGS_MA039B.md`.
 
+- **Weekly challenge (MA-037)** — a local match with a fixed start and a goal. The file format and its messages:
+  `src/Allegiance.SinglePlayer/Challenges/ChallengeFile.cs`; the only list of goals, and the judge, which reads the match and
+  never changes it: `src/Allegiance.SinglePlayer/Challenges/ChallengeGoals.cs`; shipped files, week rule and player folder:
+  `src/Allegiance.SinglePlayer/Challenges/ChallengeLibrary.cs`; the watcher under the host's tick lock:
+  `src/Allegiance.SinglePlayer/Challenges/ChallengeMatch.cs`. **Start code**: the fingerprint of map, sides, money, orders,
+  settings and random numbers at the start (`src/Allegiance.SinglePlayer/Challenges/ChallengeStart.cs`); a wanted change of
+  the map builder, the core or a shipped file changes the codes in `tests/Allegiance.ClientCore.Tests/MA037ChallengeTests.cs`.
+  **Start seed** (`SkirmishOptions.StartSeed`): the server's and the bots' first random numbers
+  (`tools/allegiance-mcp/BotStartRandom.cs`); without it nothing changes. Screens:
+  `src/Allegiance.ClientCore.Game/ChallengeScreenModel.cs` (words, rows, match line) and
+  `src/Allegiance.ClientCore.Game/Game1.Challenges.cs`. Tool: `tools/challenge`; real-window proof:
+  `tools/ma037-challenge-proof`. Guide: `docs/CHALLENGES.md`. Report: `WEEKLY_CHALLENGE_MA037.md`.
+
 ## 5. Bots / MCP (`src/Allegiance.Bot`, `tools/allegiance-mcp`)
 
 - **Home sector departure pacing (P1106)** — the opt-in bot scenario setting

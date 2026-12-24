@@ -166,6 +166,11 @@ own keys, mouse or stick. You cannot fail: if you lose your ship, the step start
 After you dock, choose **Start an Easy skirmish** (5 against 5, against bots) or **Back to training**. The skirmish does not
 change the settings you last used on the Skirmish screen. The original training missions follow in the list, unchanged.
 
+#### A new challenge every week
+
+**Weekly challenge** on the main menu is a match against bots with a fixed start and a goal. Your best result is kept on your
+computer. You can also write your own: see `docs/CHALLENGES.md`.
+
 ### Run the Android head (experimental)
 
 **Experimental and not complete**: there is no Android release download yet.

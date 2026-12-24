@@ -678,19 +678,11 @@ public sealed partial class Mission : IMissionIgc
     /// <summary>Loaded c_fcidStartingMoney (slot 11), fsmission.cpp:1992.</summary>
     public float StartingMoneyPerSide => Core.Constants.FloatConstants[11];
 
-    /// <summary>P443 — the <c>MissionParams.fStartingMoney</c> multiplier in the
-    /// seed formula <c>StartingMoneyPerSide × (fStartingMoney + civ.BonusMoney)</c>
-    /// (<c>fsmission.cpp:1992-2001</c>). <b>Honesty note:</b> the native mission
-    /// params header that holds <c>fStartingMoney</c>'s default is <b>not</b> in
-    /// this checkout — only <c>AGCGameParameters.cpp:1058,1074</c> and WinTrek's
-    /// "StartingMoneyValues" combo (<c>newgamescreen.cpp:194,1009</c>) reference
-    /// it. Following this repo's honesty-about-unrecoverable-native-values
-    /// convention (cf. <see cref="VisibilityRangeDefault"/>), we adopt a
-    /// multiplier of <b>1.0</b> as a named stated default — the value that makes
-    /// a zero-bonus civ seed exactly <c>StartingMoneyPerSide</c>. No config is
-    /// added. The <c>≤ 0</c> guard in the seed (<c>fsmission.cpp:2001-2002</c>,
-    /// where a non-positive multiplier yields 0) is preserved for faithfulness.</summary>
-    public const float StartingMoneyMultiplier = 1.0f;
+    /// <summary>P443 / MA-037 — native <c>MissionParams.fStartingMoney</c>, the "Multiplier on team starting money"
+    /// (<c>Igc/igc.h:1184</c>), in the seed <c>StartingMoneyPerSide × (fStartingMoney + civ.BonusMoney)</c>
+    /// (<c>FedSrv/fsmission.cpp:1999-2002</c>). Default 1 (<c>Igc/igc.h:1285</c>), allowed 0 to 9
+    /// (<c>igc.h:1424</c>). A sum of 0 or less gives no money (<c>fsmission.cpp:2000-2002</c>).</summary>
+    public float StartingMoneyMultiplier { get; set; } = 1.0f;
 
     /// <summary>
     /// P259 — the baseline per-side <b>cluster visibility range</b>, seeded onto
@@ -1227,15 +1219,12 @@ public sealed partial class Mission : IMissionIgc
 
     /// <summary>P443 — the starting-treasury seed for one side:
     /// <c>StartingMoneyPerSide × (fStartingMoney + civ.BonusMoney)</c>, or 0 when
-    /// the multiplier is ≤ 0 (<c>fsmission.cpp:1992-2002</c>).</summary>
-    private long StartingMoneyFor(Side side)
+    /// that sum is ≤ 0 (<c>fsmission.cpp:1992-2002</c>).</summary>
+    internal long StartingMoneyFor(Side side)
     {
-        // The fStartingMoney ≤ 0 guard (fsmission.cpp:2001-2002), where a
-        // non-positive multiplier yields 0. Taken through a local so the named
-        // StartingMoneyMultiplier (a const) doesn't constant-fold the branch away.
-        float multiplier = StartingMoneyMultiplier;
-        if (multiplier <= 0) return 0;
-        return (long)(StartingMoneyPerSide * (multiplier + side.Civilization.BonusMoney));
+        // Native tests the sum, not the option alone (fsmission.cpp:1999-2002).
+        float multiplier = StartingMoneyMultiplier + side.Civilization.BonusMoney;
+        return multiplier > 0 ? (long)(StartingMoneyPerSide * multiplier) : 0;
     }
 
     /// <summary>P443 — the station-income term of the payday formula

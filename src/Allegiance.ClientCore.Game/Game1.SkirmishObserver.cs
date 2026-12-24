@@ -99,7 +99,7 @@ public sealed partial class Game1
 
     private void RequestSkirmishSeat(short? side)
     {
-        if (_skirmish is null || _skirmish.Options.HostLan || _seatChange is not null || side == _skirmish.PlayerSide) return;
+        if (_skirmish is null || _skirmish.Options.HostLan || _skirmish.Options.Challenge is not null || _seatChange is not null || side == _skirmish.PlayerSide) return;
         _requestedSeat = side;
         Console.WriteLine($"[skirmish] seat request: {SeatName(_skirmish.PlayerSide)} -> {SeatName(side)}");
         EnterLocalSpectator();

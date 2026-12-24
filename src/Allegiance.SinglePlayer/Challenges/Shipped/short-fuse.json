@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Short Fuse",
+  "story": "They build new bases faster than they can guard them, so burn one down before they are too strong.",
+  "map": { "type": "PinWheel", "seed": 3702 },
+  "you": { "race": "Gigacorp", "pilots": 7 },
+  "enemy": { "race": "Rixian", "pilots": 5 },
+  "botSkill": "Normal",
+  "startMoney": 2,
+  "options": { "speed": "Showcase", "botsStrikeEarly": true },
+  "goal": { "type": "destroy-station", "station": "any", "yourKills": 1 },
+  "timeLimitMinutes": 20
+}

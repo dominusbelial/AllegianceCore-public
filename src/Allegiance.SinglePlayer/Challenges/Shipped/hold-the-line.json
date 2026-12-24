@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "name": "Hold the Line",
+  "story": "Bios has found your base and brings the larger fleet, and help is still a quarter of an hour away.",
+  "map": { "type": "Brawl", "seed": 3701 },
+  "you": { "race": "Iron Coalition", "pilots": 5 },
+  "enemy": { "race": "Bios", "pilots": 7 },
+  "botSkill": "Normal",
+  "startMoney": 1,
+  "options": { "speed": "Showcase", "botsStrikeEarly": true },
+  "goal": { "type": "hold-base", "minutes": 15, "yourKills": 5 }
+}

@@ -4,6 +4,21 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA-037 — weekly challenge (2026-12-24)
+
+One Fast sweep, 20,498 cases, 1,197.8 s, on a machine shared with other sessions (load 55 to 105 on 16 cores): 8 failed, 9 not executed, 58 over the
+18.606 s limit, six of them MA-037's own. Alone on the same busy machine two `MA037ChallengeStartTests` cases still take 10 to 12 s.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `MA007QuickPlayLiveTests.The_mouse_starts_quick_play_and_cancels_it_and_the_native_keys_are_untouched` | `NullReferenceException` in `ReadIntroPointer` | MA-037's own; fixed, pass 3/3 |
+| `WorldPopulationLiveTests.PeersLearnSameSideTeammateShip_AndWorldPopulation_FromRealServer` | side -2 instead of 0 | pass 3/3; ledgered |
+| `P890OwnAimLoopbackTests.Turning_and_firing_preserve_client_aim` skirmish/port | sustained aim drift | pass 3/3; ledgered |
+| `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station` | not docked and sold within the tick budget, 19 s | pass 3/3; ledgered |
+| `P808cReservedCallsignTests.Standalone_server_without_identity_does_not_reserve_callsigns` | loopback message did not arrive, 18 s | pass 3/3; **new** |
+| `P862bFlareOcclusionTests.A_remembered_verdict_is_refreshed_only_every_few_frames` | the cached verdict did not hide the flare | pass 3/3; **new**; cause not looked for |
+
 ## P1156B2 — Humans vs AI levels (2026-12-24)
 
 One Fast sweep, 20,317 cases, 1513.6 s, on a machine shared with other sessions (load 30 to 90 on 16 cores): 4 failed, 9 not executed, 45 over the time limit,

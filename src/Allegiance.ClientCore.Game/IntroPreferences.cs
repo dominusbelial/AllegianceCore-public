@@ -34,6 +34,10 @@ public sealed class IntroPreferences
     /// Skirmish setup screen opens. Absent <c>null</c> leaves the defaults.</summary>
 #if !BROWSER
     public Allegiance.SinglePlayer.SkirmishPrefs? Skirmish { get; set; }
+
+    /// <summary>MA-037 — the best result of every challenge that was played, under the challenge's key. Kept here only.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, Allegiance.SinglePlayer.Challenges.ChallengeResult>? Challenges { get; set; }
 #endif
 
     /// <summary>TR-2 — the native <c>Ui.ShowStartupTrainingSuggestion</c> config flag

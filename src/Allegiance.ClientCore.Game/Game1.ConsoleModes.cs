@@ -200,6 +200,8 @@ public sealed partial class Game1
 
     private string[] CurrentMainMenuItems => _skirmish?.Options.HostLan == true ? MainMenuItems.Concat(new[] { "End LAN game for everyone" }).ToArray()
         : _skirmish is null ? MainMenuItems
+        // MA-037 — a challenge is played from its own seat.
+        : _skirmish.Options.Challenge is not null ? MainMenuItems.Concat(new[] { _skirmish.Paused ? "Resume challenge" : "Pause challenge", "End challenge" }).ToArray()
         : MainMenuItems.Concat(new[] { _skirmish.Paused ? "Resume skirmish" : "Pause skirmish", "End skirmish", "Join Alpha", "Join Bravo", "Return to spectator" }).ToArray();
 
     private void UpdateMainMenu(KeyboardState keys)

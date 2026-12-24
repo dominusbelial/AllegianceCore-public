@@ -114,6 +114,7 @@ public sealed partial class Server
             NMaxPlayersPerTeam = (byte)Math.Clamp(g.MaxPlayersPerTeam, 0, 255),
             IMaxImbalance = (short)g.MaxTeamImbalance,
             ILives = mission.Lives,
+            FStartingMoney = mission.StartingMoneyMultiplier,   // MA-037
             FGoalTeamMoney = mission.Goals.TeamMoney,
             DtGameLength = mission.Goals.GameLengthSeconds,
             IGoalConquestPercentage = mission.Goals.ConquestPercentage,

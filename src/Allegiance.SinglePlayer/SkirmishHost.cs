@@ -74,7 +74,9 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         // profile's budget can carry; a desktop run is the identity function.
         Options = options.Profile.Apply(options);
         _inProcess = Options.UsesInProcessBots;
-        _server = new() { AllowSinglePlayerPause = !Options.HostLan, RequireLanListeners = Options.HostLan, RequireUdpIntroductions = Options.HostInternet };
+        _server = new() { AllowSinglePlayerPause = !Options.HostLan, RequireLanListeners = Options.HostLan, RequireUdpIntroductions = Options.HostInternet,
+            // MA-037 — null keeps the server's own random numbers.
+            SimulationRandom = Options.StartSeed is { } seed ? new Random(seed) : null };
         PlayerSide = Options.StartAsSpectator ? null : (short)0;
         // P889 — size the bot driver from the same shared-machine budget the
         // server resolver uses (client + bot reserve), not a flat "cores - 2".
@@ -125,6 +127,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             try { host._server.Boot(config); }
             catch (System.Net.Sockets.SocketException ex) when (o.HostLan)
             { throw new IOException($"LAN game port {o.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
+            host.WatchChallenge(commanderPilotName);
             host._ticker = new Thread(host.Tick) { IsBackground = true, Name = "skirmish-server", Priority = ThreadPriority.BelowNormal };
             host._ticker.Start();
             if (host.InProcessBots)
@@ -155,6 +158,8 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 if (o.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
                 if (o.EarlyStrikeDeadline is { } finaleSeconds)
                 { start.ArgumentList.Add("--early-strikes"); start.ArgumentList.Add(finaleSeconds.ToString(CultureInfo.InvariantCulture)); }
+                if (o.StartSeed is { } startSeed)
+                { start.ArgumentList.Add("--start-seed"); start.ArgumentList.Add(startSeed.ToString(CultureInfo.InvariantCulture)); }
                 // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
                 start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
                 start.Environment["DOTNET_gcServer"] = "0";
@@ -226,7 +231,23 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
     /// <summary>P1114 — the per-side bot counts this host asks the driver to spawn:
     /// the child's <c>--skirmish a/b</c> argument, or a measurement override.</summary>
     internal int[] DriverCounts => Options.BotCounts
-        ?? [Options.TeamSize - (Options.StartAsSpectator ? 0 : 1), Options.TeamSize];
+        ?? [(Options.SideSizes?[0] ?? Options.TeamSize) - (Options.StartAsSpectator ? 0 : 1), Options.SideSizes?[1] ?? Options.TeamSize];
+
+    /// <summary>MA-037 — the judge of this match, when it is played for a challenge.</summary>
+    private Challenges.ChallengeMatch? _challenge;
+    internal Challenges.ChallengeMatch? ChallengeMatch => _challenge;
+    public Challenges.ChallengeStatus? ChallengeStatus => _challenge?.Status;
+    public string? ChallengeStartCode => _challenge?.StartCode;
+
+    /// <summary>Between boot and the first tick, so the start is described before anything moved.</summary>
+    private void WatchChallenge(string pilot)
+    {
+        if (Options.Challenge is not { } challenge) return;
+        string start = Challenges.ChallengeStart.Describe(_server.Missions[0], Options, Options.SideSizes ?? [Options.TeamSize, Options.TeamSize]);
+        _challenge = new(challenge, WirePilotName(pilot), Challenges.ChallengeStart.Code(start));
+        _server.MissionDecided = (mission, winner) => _challenge.Decided(_server, mission, winner);
+        Console.WriteLine($"[challenge] '{challenge.Name}' version {challenge.Version}, start code {_challenge.StartCode}");
+    }
 
     /// <summary>P1114 — the child's arguments and ~40 environment variables as one
     /// options object for the in-process driver.</summary>
@@ -239,6 +260,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             SideCounts = DriverCounts,
             PaceHome = Options.PaceHomeDepartures,
             EarlyStrikeDeadline = Options.EarlyStrikeDeadline,
+            StartSeed = Options.StartSeed,
             Settings = new SkirmishBotSettings
             {
                 // The in-process host has one worker and cannot set
@@ -301,7 +323,11 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 // sleep outside it, so the observer's per-frame Observe never waits
                 // out the idle part of a tick.
                 double cost;
-                lock (_simGate) cost = _server.TickWork();
+                lock (_simGate)
+                {
+                    cost = _server.TickWork();
+                    _challenge?.AfterTick(_server);
+                }
                 _server.TickCadence(cost);
             }
         }

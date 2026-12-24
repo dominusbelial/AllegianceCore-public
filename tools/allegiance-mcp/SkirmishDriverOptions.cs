@@ -84,6 +84,8 @@ public sealed record SkirmishDriverOptions
     /// <summary>MA-034 — early strikes: null is off (the default). Set, it is the server's real finale timeout in seconds
     /// (<c>ShowcaseConfig.FinaleTimeoutSeconds</c>), which the bots then plan with instead of their own 900 s.</summary>
     public double? EarlyStrikeDeadline { get; init; }
+    /// <summary>MA-037 — the bots' start numbers follow from this seed. Null: random, as before.</summary>
+    public int? StartSeed { get; init; }
     /// <summary>Non-null only for an in-process run: the overlay described above.</summary>
     public SkirmishBotSettings? Settings { get; init; }
     /// <summary>The executable's <c>--transport/--ws-*</c> route, forwarded to its worker processes.</summary>

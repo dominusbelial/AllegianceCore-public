@@ -612,6 +612,7 @@ public sealed partial class Server
         // (FedSrv/fsmission.cpp:3225-3263,3427-3454). Freeze one result frame
         // and one audience before migration can replace their mission/ships.
         FinalizeMissionScores(mission, winnerId);
+        MissionDecided?.Invoke(mission, winnerId == GameOver.NA ? null : winnerId);   // MA-037
         if (sw is not null) SwMark(sw, "finalize-scores", mission, winnerId);
 
         // P808b — report verified players' final results to the lobby (career

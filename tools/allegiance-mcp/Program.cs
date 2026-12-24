@@ -8,7 +8,7 @@ using ModelContextProtocol.Server;
 
 namespace Allegiance.Tools.McpSpawner;
 
-internal sealed record DriverOptions(string Host, ushort Port, int Workers, WorkerPartition? Worker, int? Parent, string? Skirmish = null, double RecoveryDeadlineSeconds = 900, string? LogonFile = null, int? BackfillSeats = null, string[]? BotNames = null, string? ClientVersion = null, BotTransportOptions? Transport = null, bool SustainableRaid = false, bool PaceHome = false, HumansVsAiMode? HumansVsAi = null, double? EarlyStrikeDeadline = null)
+internal sealed record DriverOptions(string Host, ushort Port, int Workers, WorkerPartition? Worker, int? Parent, string? Skirmish = null, double RecoveryDeadlineSeconds = 900, string? LogonFile = null, int? BackfillSeats = null, string[]? BotNames = null, string? ClientVersion = null, BotTransportOptions? Transport = null, bool SustainableRaid = false, bool PaceHome = false, HumansVsAiMode? HumansVsAi = null, double? EarlyStrikeDeadline = null, int? StartSeed = null)
 {
     internal static DriverOptions Parse(string[] args)
     {
@@ -23,6 +23,7 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         bool sustainableRaid = false;
         bool explicitWorkers = false, paceHome = false;
         double? earlyStrikeDeadline = null;
+        int? startSeed = null;
         int? backfillSeats = null;
         (short Human, short Ai)? humansVsAi = null;
         int? minAi = null, minHumanSide = null;
@@ -52,6 +53,11 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
                         || !double.IsFinite(seconds) || seconds < 1 || seconds > 7200)
                         throw new ArgumentException("--early-strikes requires the server's finale timeout, 1..7200 seconds");
                     earlyStrikeDeadline = seconds;
+                    break;
+                case "--start-seed":
+                    if (!int.TryParse(args[i + 1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int seed))
+                        throw new ArgumentException("--start-seed requires a whole number of 0 or more");
+                    startSeed = seed;
                     break;
                 case "--backfill-seats":
                     if (backfillSeats is not null || !int.TryParse(args[i + 1], out int seats) || seats is < 1 or > 200)
@@ -131,11 +137,12 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         if (botNames is not null && backfillSeats is null) throw new ArgumentException("--bot-names requires --backfill-seats");
         if (paceHome && skirmish is null) throw new ArgumentException("--pace-home requires --skirmish; use pace_home with spawn_scenario");
         if (earlyStrikeDeadline is not null && skirmish is null) throw new ArgumentException("--early-strikes requires --skirmish; use early_strikes with spawn_scenario");
+        if (startSeed is not null && skirmish is null) throw new ArgumentException("--start-seed requires --skirmish; use start_seed with spawn_scenario");
         transport.Validate();
         if (logonFile is not null && (transport.Protocol == "ws" || transport.Fraction is > 0)
             && !Allegiance.Core.Transport.WebSocketEndpoint.FromConfiguration(transport.Url!).Uri.IsLoopback)
             throw new ArgumentException("--logon-file requires a loopback WebSocket endpoint too");
-        return new(args[0], port, workers, worker, parent, skirmish, recoveryDeadline, logonFile, backfillSeats, botNames, clientVersion, transport, sustainableRaid, paceHome, mode, earlyStrikeDeadline);
+        return new(args[0], port, workers, worker, parent, skirmish, recoveryDeadline, logonFile, backfillSeats, botNames, clientVersion, transport, sustainableRaid, paceHome, mode, earlyStrikeDeadline, startSeed);
 
         static int Seats(string option, string value) => int.TryParse(value, out int n) && n is >= 1 and <= 200
             ? n : throw new ArgumentException($"{option} requires 1..200");

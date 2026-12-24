@@ -119,6 +119,7 @@ internal static partial class McpTools
                         finale_deadline_seconds = new { type = "number", @default = 900, minimum = 0, maximum = 7200, description = "P959 — the server's research finale timeout the bots mirror for the deadline math: a short wave only commits when waiting longer would lose the window (rig: 900)." },
                         launcher = new { type = "string", description = "Optional real launcher/dispenser for the loadout (P433/P435): a name/substring resolves a real one of ANY expendable kind. Homogeneous-mode convenience; mixed-fleet/showcase equip their own mines/missiles natively." },
                         loadout_mode = new { type = "string", @enum = new[] { "best", "varied" }, description = "P796 — purchase policy within the existing legality: 'best' = today's per-role argmax; 'varied' = deterministic seeded least-recently-used rotation that spreads purchases across every legal, affordable hull/part of the side's real techs (role rules keep bombers on anti-base strike and support on nanite). Default: 'varied' for preset:\"showcase\" (the point of P796 — every legal weapon gets used), 'best' everywhere else." },
+                        start_seed = new { type = "integer", minimum = 0, description = "MA-037 — the bots' own start numbers (name endings, weave) follow from this seed and each bot's number. Absent: random." },
                         loadout_seed = new { type = "integer", @default = 796, description = "P796 — the varied policy's deterministic seed. Same seed + same usage state = same choices." },
                         recover = new { type = "boolean", description = "Replay remaining desired slots after corroborated server loss. Default true for multiplayer showcase, false for other presets. Always disabled in game-owned skirmish. Deadline is the driver's --recovery-deadline-seconds (default 900)." },
                         minefields = new { type = "object", description = "P557 — lay minefields via native LAYER drones before the fleets meet: { side: 'a'|'b'|'both', count: int (fields per side, default 1), at: 'rendezvous' (default; in front of the enemy's arrival aleph) | 'aleph:<sector>' | { sector, x, y, z } }. Invests the side's layer-drone bucket (the 221 testUnlock money covers it), waits for the drone, and orders it to build at the location." },
@@ -672,6 +673,7 @@ internal static partial class McpTools
         if (args.ContainsKey("loadout_seed") && TryInt(args["loadout_seed"]) is { } sd && sd <= 0)
             return Err("spawn_scenario: `loadout_seed` must be a positive integer");
         mgr.ConfigureLoadoutVariety(variety, loadoutSeed);
+        mgr.StartSeed = OptInt(args, "start_seed");
         Console.WriteLine($"[p796] loadout_mode={(variety ? "varied" : "best")} seed={loadoutSeed}");
 
         // Scenario-default native wingman behaviour mask (igc.h:785-794).

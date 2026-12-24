@@ -1611,6 +1611,9 @@ public sealed partial class Server
         if (g.Lives < 0)
             throw new InvalidDataException($"game '{g.Name}': lives must be >= 0 (or {Allegiance.Core.Wire.MissionDef.UnlimitedLives} = unlimited), got {g.Lives}");
 
+        if (g.StartingMoney is not (>= 0 and <= 9))   // igc.h:1424; also refuses NaN
+            throw new InvalidDataException($"game '{g.Name}': startingMoney must be between 0 and 9, got {g.StartingMoney}");
+
         var sides = new SideSpec[g.Teams];
         for (int t = 0; t < g.Teams; t++)
             sides[t] = new SideSpec((short)t, g.SideNames[t], (short)civIds[t]);
@@ -1690,6 +1693,7 @@ public sealed partial class Server
         // MISSIONDEF(38) slot the lives badge reads (console.cpp:812-817) and the
         // standard the server's own ghost gates compare deaths against.
         mission.Lives = g.Lives;
+        mission.StartingMoneyMultiplier = g.StartingMoney;   // MA-037 — fStartingMoney, igc.h:1184
         mission.CrowdingPenaltyEnabled = _config.Sim.CrowdingEnabled;
         mission.HitLocations = _hitLocationLog?.Recorder();     // MA043 developer log; null = off
         mission.NativeShipPhasesEnabled = _config.Sim.NativeShipPhases;

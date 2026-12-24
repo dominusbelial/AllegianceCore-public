@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -211,6 +211,7 @@ public sealed partial class Game1
 
     private void UpdateIntro(KeyboardState ks)
     {
+        ReadIntroPointer();   // MA-037
         // Native OpenPopup owns the keyboard over the retained UI screen
         // (engine/popup.cpp:391-411; WinTrek.cpp:4229). Observe held keys so
         // resuming cannot activate a hidden entry with the popup's Enter/arrow press.
@@ -301,6 +302,12 @@ public sealed partial class Game1
         bool up = ks.IsKeyDown(XnaKeys.Up), down = ks.IsKeyDown(XnaKeys.Down);
         bool enter = ks.IsKeyDown(XnaKeys.Enter), esc = ks.IsKeyDown(XnaKeys.Escape);
         bool tab = ks.IsKeyDown(XnaKeys.Tab);
+        // MA-037 — the pad's cross, A and B on the main menu and the challenge screens. The other views stay as they were.
+        if (_introView is IntroView.Main or IntroView.Challenge)
+        {
+            var pad = GamePadNavNow();
+            up |= pad.Up; down |= pad.Down; enter |= pad.Accept; esc |= pad.Back;
+        }
 
         if (_introView is IntroView.FindServer or IntroView.DirectConnect)
             if (tab && !_iTab) _editingLanPassword = !_editingLanPassword;
@@ -314,7 +321,7 @@ public sealed partial class Game1
                 // typing still goes to the name while the field has focus, and
                 // Enter keeps its meaning (activate the highlighted entry). Tab
                 // toggles the field only when there is no identity account.
-                if (!UpdateQuickPlayEntry(ks, up, down, enter)) UpdateIntroMainKeys(up, down, enter, tab);
+                if (!UpdateQuickPlayEntry(ks, up, down, enter) && !ClickIntroMain()) UpdateIntroMainKeys(up, down, enter, tab);
                 break;
             }
 
@@ -404,6 +411,9 @@ public sealed partial class Game1
                 break;
             case IntroView.Recordings:
                 UpdateRecordings(ks, up, down, enter, esc);
+                break;
+            case IntroView.Challenge:
+                UpdateChallenges(ks, up, down, enter, esc);
                 break;
         }
 
@@ -507,6 +517,9 @@ public sealed partial class Game1
                 break;
             case IntroCommand.WatchRecording: // MA-039 — port addition.
                 EnterRecordings();
+                break;
+            case IntroCommand.Challenge:      // MA-037 — port addition.
+                EnterChallenges();
                 break;
         }
     }
@@ -832,6 +845,7 @@ public sealed partial class Game1
                 case IntroView.Career: DrawCareerScreen(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.CreateGame: DrawCreateGame(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Recordings: DrawRecordings(w, h, titleCol, dimCol, textCol); break;
+                case IntroView.Challenge: DrawChallenges(w, h, titleCol, dimCol, textCol); break;
             }
         }
         finally

@@ -596,8 +596,10 @@ internal sealed partial class BotManager : IDisposable
                 economyFree: economyFree));
             if (departure?.BoughtDocked != true) DiagnoseProbeLaunch(name, shipId, actualSide);
 
-            bot = new ActiveBot(name, hullId, hullName, actualSide, chosenSide, behavior, NextSeed())
+            bot = new ActiveBot(name, hullId, hullName, actualSide, chosenSide, behavior, BotStartRandom.NextDouble(StartSeed, botId, 1) * (2 * Math.PI))
             {
+                WeaveFreq = 0.033 + BotStartRandom.NextDouble(StartSeed, botId, 2) * 0.009,
+                WeaveAmp = 0.024 + BotStartRandom.NextDouble(StartSeed, botId, 3) * 0.015,
                 Cs = cs,
                 BotId = botId,
                 MedevacScout = medevacScout,
@@ -653,8 +655,10 @@ internal sealed partial class BotManager : IDisposable
             WeaponCoverage.Global.RecordPurchase(actualSide, granted.HullId, granted.Parts);
             DiagnoseProbeLaunch(name, shipId, actualSide);
 
-            bot = new ActiveBot(name, hullId, hullName, actualSide, chosenSide, behavior, NextSeed())
+            bot = new ActiveBot(name, hullId, hullName, actualSide, chosenSide, behavior, BotStartRandom.NextDouble(StartSeed, botId, 1) * (2 * Math.PI))
             {
+                WeaveFreq = 0.033 + BotStartRandom.NextDouble(StartSeed, botId, 2) * 0.009,
+                WeaveAmp = 0.024 + BotStartRandom.NextDouble(StartSeed, botId, 3) * 0.015,
                 Bot = b,
                 BotId = botId,
                 Difficulty = DifficultyFor(actualSide),
@@ -1253,7 +1257,7 @@ internal sealed partial class BotManager : IDisposable
             {
                 DisposePeer(existing);
                 _commanders.Remove(side);
-                string name = $"{(_backfill ? "mcp-cmd" : "research-cmd")}{side}-{Interlocked.Increment(ref _nameCounter)}-{Random.Shared.Next(1000, 9999)}";
+                string name = $"{(_backfill ? "mcp-cmd" : "research-cmd")}{side}-{Interlocked.Increment(ref _nameCounter)}-{1000 + BotStartRandom.Next(StartSeed, side, 4, 8999)}";
                 using var ownership = new PendingOwnership(DisposePeer);
                 var cs = ownership.Own(new ConnectionSession(BotWorlds(side)));
                 cs.World.CountOnlyProjectiles = true;
@@ -1721,7 +1725,7 @@ internal sealed partial class BotManager : IDisposable
     private string NextName()
     {
         int n = Interlocked.Increment(ref _nameCounter);
-        int rand = Random.Shared.Next(1000, 9999);
+        int rand = 1000 + BotStartRandom.Next(StartSeed, n, 0, 8999);
         // P473 — the "mcp-" prefix matches the server's liveSettings.testHarness
         // characterNamePrefix (default "mcp-"), so a granted debug server treats
         // every MCP bot as a harness connection — and a human's name never does.
@@ -1799,7 +1803,8 @@ internal sealed partial class BotManager : IDisposable
         return null;
     }
 
-    private static double NextSeed() => Random.Shared.NextDouble() * (2 * Math.PI);
+    /// <summary>MA-037 — spawn_scenario's start_seed: the bots of a challenge start with the same numbers everywhere. Null: random.</summary>
+    internal long? StartSeed { get; set; }
 
     // ── Behavior loop (background; drives every bot for the process life) ──
 

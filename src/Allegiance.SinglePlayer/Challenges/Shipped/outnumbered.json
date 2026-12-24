@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "name": "Outnumbered",
+  "story": "Five of you, six of them, one sector, and nobody leaves before one side has twenty kills.",
+  "map": { "type": "Brawl", "seed": 3703, "neutralRocks": 24 },
+  "you": { "race": "Gigacorp", "pilots": 5 },
+  "enemy": { "race": "Phoenix", "pilots": 6 },
+  "botSkill": "Normal",
+  "startMoney": 1,
+  "options": { "speed": "Fast", "killsToWin": 20 },
+  "goal": { "type": "win", "yourKills": 5 },
+  "timeLimitMinutes": 20
+}

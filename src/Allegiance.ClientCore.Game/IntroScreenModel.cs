@@ -29,6 +29,8 @@ public enum IntroCommand
     HostInternet,
     /// <summary>MA-039 — the list of recorded matches (desktop only).</summary>
     WatchRecording,
+    /// <summary>MA-037 — the weekly challenge (desktop only).</summary>
+    Challenge,
 }
 
 /// <summary>One main-menu row: the drawn label and the command it issues.</summary>
@@ -177,7 +179,7 @@ public sealed class IntroScreenModel
     /// every desktop/browser head passes <c>true, true</c> and gets the exact
     /// pre-P1116 list (same order, same indices).
     /// </summary>
-    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery, bool recordings = false)
+    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery, bool recordings = false, bool challenges = false)
     {
         var entries = new List<IntroEntry>(MainLabels.Length);
         for (int i = 0; i < MainLabels.Length; i++)
@@ -189,6 +191,7 @@ public sealed class IntroScreenModel
         }
         // MA-039 — last, so every other row keeps its index.
         if (recordings) entries.Add(new("Watch a recording", IntroCommand.WatchRecording));
+        if (challenges) entries.Add(new("Weekly challenge", IntroCommand.Challenge));   // MA-037 — likewise
         return [.. entries];
     }
 

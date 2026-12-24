@@ -78,6 +78,7 @@
                ../Allegiance.ClientCore.Game/QuickPlayText.cs;
                ../Allegiance.ClientCore.Game/QuickPlayRun.cs;
                ../Allegiance.ClientCore.Game/QuickPlayScreenModel.cs;
+               ../Allegiance.ClientCore.Game/ChallengeScreenModel.cs;
                ../Allegiance.ClientCore.Game/LobbyBrowserStatus.cs;
                ../Allegiance.ClientCore.Game/LobbyGameSort.cs;
                ../Allegiance.ClientCore.Game/LobbyUrl.cs;

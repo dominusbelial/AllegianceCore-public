@@ -95,6 +95,18 @@ public sealed record SkirmishOptions
     public bool EarlyBotStrikes { get; init; }
     /// <summary>What the bot driver gets for <see cref="EarlyBotStrikes"/>: null when off, else the server's finale timeout.</summary>
     internal double? EarlyStrikeDeadline => EarlyBotStrikes ? SpeedProfile.FinaleSeconds : null;
+    /// <summary>MA-037 — the challenge this match is played for. It only judges; what the match needs is in the options
+    /// <see cref="Challenges.Challenge.ToOptions"/> sets.</summary>
+    public Challenges.Challenge? Challenge { get; init; }
+    /// <summary>MA-037 — one seed for every random number of the server and of the bots' start. Unlike <see cref="Seed"/>
+    /// it switches on no benchmark measurements and no admin commands. Null: random, as in every other skirmish.</summary>
+    public int? StartSeed { get; init; }
+    /// <summary>MA-037 — a generated map instead of <see cref="Map"/>.</summary>
+    public MapGenConfig? MapGen { get; init; }
+    /// <summary>MA-037 — pilots per side when they differ, the player included. <see cref="Size"/> must hold the larger side.</summary>
+    public int[]? SideSizes { get; init; }
+    /// <summary>MA-037 — native fStartingMoney (Igc/igc.h:1184): how many times the usual starting money.</summary>
+    public float StartingMoney { get; init; } = 1;
     private bool? _startAsSpectator;
     public bool StartAsSpectator { get => _startAsSpectator ?? Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand; init => _startAsSpectator = value; }
     /// <summary>
@@ -216,6 +228,10 @@ public sealed record SkirmishOptions
         if (TechMode is not ("research" or "unlocked")) throw new ArgumentException("Invalid tech mode");
         if (!Enum.IsDefined(Commander)) throw new ArgumentException("Invalid commander");
         _ = Knobs;
+        if (SideSizes is not null && (SideSizes.Length != 2 || SideSizes.Any(n => n < 1 || n > TeamSize)))
+            throw new ArgumentException($"Side sizes must be two numbers from 1 to {TeamSize}.");
+        if (HostLan && (Challenge is not null || StartSeed is not null || MapGen is not null || SideSizes is not null || StartingMoney != 1))
+            throw new ArgumentException("A challenge is played alone, in a local skirmish.");
         if (HostLan)
         {
             if (HostPort is < 1024 or > 65534) throw new ArgumentException("LAN port must be 1024..65534 (discovery uses port + 1).");
@@ -280,7 +296,7 @@ public sealed record SkirmishOptions
             Games = [new()
             {
                 SkirmishPreset = !HostLan,
-                Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
+                Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, MapGen = MapGen, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
                 SideNames = [playerRace, enemyRace],
                 // Worker probes and the research commander may occupy additional seats.
                 MaxPlayersPerTeam = TeamSize + (HostLan ? 6 : 10), MaxTeamImbalance = HostLan ? 1 : 0x7fff,
@@ -302,7 +318,7 @@ public sealed record SkirmishOptions
                 ShowMap = TeamSize < 30,
                 // P799 — the skirmish lives option reaches the wire (MISSIONDEF
                 // iLives) and the server's ghost gates through the game config.
-                Lives = Lives, Goals = Goals with { }, CivSeed = GoalRotation is null ? null : Seed,
+                Lives = Lives, Goals = Goals with { }, CivSeed = StartSeed ?? (GoalRotation is null ? null : Seed), StartingMoney = StartingMoney,
                 StartCountdownSeconds = StartCountdownSeconds,
                 AllowFriendlyFire = AllowFriendlyFire, AllowAlliedViz = AllowAlliedViz,
                 // P767 / SIM-0100 — a skirmish embeds the offline case: native's

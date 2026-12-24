@@ -154,6 +154,9 @@ public sealed class GameConfig
     public bool AllowTacticalPath { get; set; } = true;
     public bool AllowSupremacyPath { get; set; } = true;
     public int InitialMinersPerTeam { get; set; } = 1;
+    /// <summary>MA-037 — native <c>MissionParams::fStartingMoney</c>, "Multiplier on team starting money"
+    /// (Igc/igc.h:1184). Default 1 (igc.h:1285), allowed 0..9 (igc.h:1424), used by FedSrv/fsmission.cpp:1999-2002.</summary>
+    public float StartingMoney { get; set; } = 1f;
     /// <summary>Plan directory override (core/civ*-*.json); research mode defaults to bundled showcase-plans.</summary>
     public string? ResearchPlanDirectory { get; set; }
     /// <summary>Selections by side id: auto, generated, or a plan name.</summary>

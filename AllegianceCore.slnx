@@ -35,6 +35,7 @@
     <Project Path="tools/core2txt/core2txt.csproj" />
     <Project Path="tools/corecheck/corecheck.csproj" />
     <Project Path="tools/shop-texts/shop-texts.csproj" />
+    <Project Path="tools/challenge/challenge.csproj" />
     <Project Path="tools/mapview/mapview.csproj" />
     <Project Path="tools/mdl-to-glb/mdl-to-glb.csproj" />
     <Project Path="tools/tech-tree/tech-tree.csproj" />

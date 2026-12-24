@@ -195,7 +195,7 @@ public sealed partial class Game1
                 // battle is a Showcase match, everything else a normal one. The
                 // benchmark flow starts its own recorder per measured run.
                 if (_benchmark is null && _calibration is null)
-                    StartSessionRecording(_skirmish.Options.Speed == SkirmishSpeed.Showcase
+                    StartSessionRecording(_skirmish.Options.Speed == SkirmishSpeed.Showcase && _skirmish.Options.Challenge is null
                         ? SessionMatchKind.Showcase : SessionMatchKind.Normal);
                 if (_benchmark is not null) _playerName = Allegiance.SinglePlayer.Benchmark.BenchmarkCommand.PilotName;
                 else if (_pilotBuf.Length > 0) _playerName = _pilotBuf.ToString();
@@ -221,6 +221,7 @@ public sealed partial class Game1
             try { pause.GetAwaiter().GetResult(); }
             catch (Exception ex) { _skirmishError = "Pause failed: " + ex.Message; }
         }
+        UpdateChallengeMatch();   // MA-037 — may end the match
         bool ctrl = keys.IsKeyDown(Keys.LeftControl) || keys.IsKeyDown(Keys.RightControl);
         bool exitKey = ctrl && keys.IsKeyDown(Keys.F10);
         if (_skirmish is not null && _benchmark is null && exitKey && !_skExitKey)
@@ -287,6 +288,7 @@ public sealed partial class Game1
         // recorder's summary once, off the frame path.
         if (_skirmish is null && _skirmishStart is null) return;
         bool wasLanHost = _skirmish?.Options.HostLan == true;
+        bool wasChallenge = _skirmish?.Options.Challenge is not null;
         _skirmishLifecyclePaused = false;
         CaptureSessionPerformance();
         RetireSkirmish();
@@ -294,7 +296,8 @@ public sealed partial class Game1
         _observation = null;
         _mainMenuVisible = false;
         _state = ClientState.Intro;
-        _introView = wasLanHost ? IntroView.HostLan : IntroView.SinglePlayer;
+        _introView = wasLanHost ? IntroView.HostLan : wasChallenge ? IntroView.Challenge : IntroView.SinglePlayer;
+        if (wasChallenge) _challenges.Open(ChallengeScreenModel.View.Page);
         _skirmishError = "";
     }
 
@@ -360,12 +363,14 @@ public sealed partial class Game1
         string status = _skirmish.Failure ?? _skirmish.Notice ?? (_skirmish.Paused ? "PAUSED"
             : $"Skirmish [{_skirmish.Options.Speed} speed] - " + (_skirmish.Options.Commander == SkirmishCommander.You
                 ? "You command | I invest | F3 command view" : "AI commander active"));
+        string? challenge = _skirmish.Failure is null && _skirmish.Notice is null && !_skirmish.Paused ? ChallengeMatchLine() : null;
         if (_seatChange is not null) status = "Changing seat (waiting for a playable match)...";
         if (_skirmishError.Length > 0) status = _skirmishError;
         if (_skirmish.Options.HostLan) status = _skirmish.Failure ?? _skirmish.Notice ?? _skirmish.LanStatus;
+        else if (challenge is not null && _skirmishError.Length == 0) status = challenge;
         else status += LocalSpectating
             ? "   Ctrl+1 Join Alpha   Ctrl+2 Join Bravo   Ctrl+P Pause   Ctrl+F10 End"
-            : "   Esc menu: change seat   Ctrl+P Pause   Ctrl+F10 End";
+            : (_skirmish.Options.Challenge is null ? "   Esc menu: change seat" : "") + "   Ctrl+P Pause   Ctrl+F10 End";
         _spriteBatch.Begin();
         _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, GraphicsDevice.Viewport.Width, LocalSpectating ? 126 : 30), new Color(0, 0, 0, 210));
         float scale = Math.Min(1f, (GraphicsDevice.Viewport.Width - 24) / _hudSmall.MeasureString(status).X);
