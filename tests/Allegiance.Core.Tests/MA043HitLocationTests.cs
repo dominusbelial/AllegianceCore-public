@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
@@ -368,7 +369,9 @@ public sealed class MA043HitLocationTests
             return GC.GetAllocatedBytesForCurrentThread() - before;
         }
         Measure();                                                                 // warm up
-        Assert.Equal(0, Measure());
+        long allocated;
+        using (new NoGcAllocationWindow()) allocated = Measure();
+        Assert.Equal(0, allocated);
         f.Mission.HitLocations = new(f.Hits.Add);
         Measure();
         Assert.Equal(1000, f.Hits.Count);                                          // the same loop does log when on

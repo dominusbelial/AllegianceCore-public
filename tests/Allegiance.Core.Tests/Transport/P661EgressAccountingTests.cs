@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Diagnostics;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
 using Allegiance.Server;
@@ -7,6 +8,7 @@ using Xunit.Abstractions;
 
 namespace Allegiance.Core.Tests.Transport;
 
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P661EgressAccountingTests(ITestOutputHelper output)
 {
     internal static byte[] Frame(params (ushort Fmid, int Size)[] mix)
@@ -130,18 +132,19 @@ public sealed class P661EgressAccountingTests(ITestOutputHelper output)
         var accounting = new EgressAccounting();
         var frame = Frame((175, 12), (176, 36), (175, 8));
         for (int i = 0; i < 20_000; i++) RecordAll(accounting, frame);
-        // Best of three windows: a one-off runtime allocation (tiered JIT, seen on the CI runner
-        // and in TEST_FLAKES.md) must not fail the test; a real per-event allocation shows in every window.
+        // The compiler of the runtime can allocate once in the middle of a round (seen on GitHub), and the guard cannot prevent that. A
+        // path that really allocates does so in every round, so one clean round is enough. The guard keeps collections out of each.
         const int iterations = 100_000;
         long allocated = long.MaxValue, elapsed = 0;
-        for (int window = 0; window < 3 && allocated != 0; window++)
-        {
-            long start = GC.GetAllocatedBytesForCurrentThread();
-            long ticks = Stopwatch.GetTimestamp();
-            for (int i = 0; i < iterations; i++) RecordAll(accounting, frame);
-            elapsed = Stopwatch.GetTimestamp() - ticks;
-            allocated = Math.Min(allocated, GC.GetAllocatedBytesForCurrentThread() - start);
-        }
+        for (int round = 0; round < 3 && allocated != 0; round++)
+            using (new NoGcAllocationWindow())
+            {
+                long start = GC.GetAllocatedBytesForCurrentThread();
+                long ticks = Stopwatch.GetTimestamp();
+                for (int i = 0; i < iterations; i++) RecordAll(accounting, frame);
+                elapsed = Stopwatch.GetTimestamp() - ticks;
+                allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+            }
         Assert.Equal(0, allocated);
         double ns = elapsed * (1e9 / Stopwatch.Frequency) / (4 * iterations);
         output.WriteLine($"P661 accounting: allocatedBytes={allocated}, mixed3MessageEventNs={ns:0.0}, events={4 * iterations}");

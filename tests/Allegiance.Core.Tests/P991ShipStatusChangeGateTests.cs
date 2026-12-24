@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
@@ -480,9 +481,13 @@ public sealed class P991ShipStatusChangeGateTests
 
         // Steady state: repeated sweeps must neither grow the table nor allocate.
         for (int i = 0; i < 5; i++) f.Server.TestSweepShipDetection();      // warm up
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 200; i++) f.Server.TestSweepShipDetection();
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 200; i++) f.Server.TestSweepShipDetection();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, allocated);
         Assert.Equal(bySide, f.Server.StatusGateCounts().BySide);
 

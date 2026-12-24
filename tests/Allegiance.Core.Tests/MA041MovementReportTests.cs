@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Security.Cryptography;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Determinism;
@@ -423,6 +424,8 @@ public sealed class MA041MovementReportTests
             return GC.GetAllocatedBytesForCurrentThread() - before;
         }
         Measure();
-        Assert.Equal(0, Measure());
+        long allocated;
+        using (new NoGcAllocationWindow()) allocated = Measure();
+        Assert.Equal(0, allocated);
     }
 }

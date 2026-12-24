@@ -1,4 +1,5 @@
 using System.Reflection;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.MonoGame;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.State;
@@ -13,6 +14,7 @@ namespace Allegiance.ClientCore.Browser.Tests;
 /// <summary>P1069 B2 — the shared engine-effect preparation, the browser gather,
 /// the reduced-effect ordering, reset and the budgeted hull upload queue.
 /// Compiled against the real browser KNI scene helpers.</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1069EngineSceneTests
 {
     private static readonly DataHullTypeIGC Hull = default(DataHullTypeIGC) with
@@ -256,18 +258,17 @@ public sealed class P1069EngineSceneTests
         var random = new RandomTrailSource(3);
         double now = 0;
         for (int i = 0; i < 300; i++) Step();
-        // A real steady-state allocation repeats in every round; a one-off runtime
-        // allocation (tiered-JIT promotion landing mid-window, seen once in ~9 runs
-        // at 1,872 bytes) does not. So the claim is: some full round allocates zero.
-        var rounds = new List<long>(3);
-        for (int round = 0; round < 3; round++)
-        {
-            long bytes = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) Step();
-            rounds.Add(GC.GetAllocatedBytesForCurrentThread() - bytes);
-            if (rounds[^1] == 0) break;
-        }
-        Assert.True(rounds[^1] == 0, "allocated bytes per 1000-step round: " + string.Join(", ", rounds));
+        // The compiler of the runtime can allocate once in the middle of a round (seen on GitHub), and the guard cannot prevent that. A
+        // path that really allocates does so in every round, so one clean round is enough. The guard keeps collections out of each.
+        long allocated = long.MaxValue;
+        for (int round = 0; round < 3 && allocated != 0; round++)
+            using (new NoGcAllocationWindow())
+            {
+                long bytes = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++) Step();
+                allocated = GC.GetAllocatedBytesForCurrentThread() - bytes;
+            }
+        Assert.True(allocated == 0, "allocated bytes per 1000-step round: " + allocated);
 
         void Step()
         {

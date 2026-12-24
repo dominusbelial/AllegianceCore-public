@@ -101,8 +101,15 @@ public sealed class P1131CommandViewTests
         using var f=new P1131CommandViewFixture();f.Key("ViewCommand");
         f.Head.Set("_commandGridObjects",new List<Vector3>());
         var capture=method.CreateDelegate<Action>(f.Head.Game);
-        for(int i=0;i<100;i++)capture();long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++)capture();Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        for(int i=0;i<100;i++)capture();
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++)capture();
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        Assert.Equal(0,allocated);
     }
     [Fact]
     public void Grid_toggle_preference_round_trips_through_the_browser_profile_store()
@@ -125,8 +132,13 @@ public sealed class P1131CommandViewTests
         f.Key("ViewCommand");var capture=method.CreateDelegate<RenderPose>(f.Head.Game);
         Assert.True(capture(own,out var initial));Assert.NotNull(initial);Assert.Null(own.Latest);
         for(int i=0;i<100;i++)capture(own,out _);
-        long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)capture(own,out _);
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);Assert.True(capture(own,out var reused));
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)capture(own,out _);
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        Assert.Equal(0,allocated);Assert.True(capture(own,out var reused));
         Assert.Same(initial,reused);Assert.Null(own.Latest);
     }
     [Fact]
@@ -145,8 +157,13 @@ public sealed class P1131CommandViewTests
         int count=CommandGridRenderer.FillGeometry(objects,Vector3.One,ref buffer);
         Assert.Equal(CommandGridRenderer.Geometry(objects,Vector3.One),buffer.Take(count));
         for(int i=0;i<100;i++)CommandGridRenderer.FillGeometry(objects,Vector3.One,ref buffer);
-        long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)CommandGridRenderer.FillGeometry(objects,Vector3.One,ref buffer);
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)CommandGridRenderer.FillGeometry(objects,Vector3.One,ref buffer);
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        Assert.Equal(0,allocated);
     }
     [Theory][InlineData("Classic")][InlineData("Modern")]
     public void Warm_command_camera_pan_framing_and_hud_lines_allocate_zero(string style)
@@ -156,6 +173,12 @@ public sealed class P1131CommandViewTests
         var viewport=new Viewport(0,0,1920,1080);var mouse=new MouseState(960,540,0,0,0,0,0,0);
         void Step(){f.Transitions(default,false);f.Pan(default,false,.016f,mouse,viewport,true);framing(Vector3.Zero);_=f.Lines();}
         for(int i=0;i<1000;i++)Step();
-        long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)Step();Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();for(int i=0;i<1000;i++)Step();
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        Assert.Equal(0,allocated);
     }
 }

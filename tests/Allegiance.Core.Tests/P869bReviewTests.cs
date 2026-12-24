@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.Session;
 using Allegiance.Core;
 using Allegiance.Core.Collision;
@@ -38,13 +39,14 @@ public sealed class P869bReviewTests
             ship.GotoWaypoint = new GotoOrder(GotoKind.Waypoint, sector.Id, new(i, 2, 3));
         }
         for (int i = 0; i < 100; i++) Tick(i);
-        for (int window = 0; window < 3; window++)
+        long bytes;
+        using (new NoGcAllocationWindow())
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
             for (int i = 0; i < 500; i++) Tick(i);
-            long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
-            Assert.Equal(0, bytes);
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
         }
+        Assert.Equal(0, bytes);
         Assert.All(projectiles, p => Assert.Null(p.ThingSite));
         Assert.Single(mission.GetShips());
         // The deferred identity still materializes the last order correctly.

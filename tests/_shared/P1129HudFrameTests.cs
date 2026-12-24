@@ -100,9 +100,13 @@ public sealed class P1129HudFrameTests
         var instruction=f.Head.Bind<Func<string>>("PodReturnInstruction");
         void Step() { _=f.Frame(); f.Objectives(f.Target.View,f.Target.Projection,f.Target.Eye); _=instruction(); }
         for(int i=0;i<1000;i++) Step();
-        long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++) Step();
-        long allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++) Step();
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
         if (allocated != 0)
         {
             var parts = new List<string>();
@@ -123,9 +127,14 @@ public sealed class P1129HudFrameTests
         var first=objectives[0]; var copied=first with { Text="Copy" };
         var originalBracket=copied.Bracket;
         for(int i=0;i<1000;i++)f.Objectives(f.Target.View,f.Target.Projection,f.Target.Eye+new Vector3(i,0,0));
-        long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++)f.Objectives(f.Target.View,f.Target.Projection,f.Target.Eye+new Vector3(i,0,0));
-        Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-before);
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++)f.Objectives(f.Target.View,f.Target.Projection,f.Target.Eye+new Vector3(i,0,0));
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
+        Assert.Equal(0,allocated);
         Assert.Same(first,objectives[0]); Assert.Equal(originalBracket,copied.Bracket);
         var (text,bracket,bearing,label)=copied;
         Assert.Equal("Copy",text); Assert.Equal(copied.Bracket,bracket); Assert.Equal(copied.Bearing,bearing); Assert.Equal(copied.BearingLabel,label);

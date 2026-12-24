@@ -93,9 +93,13 @@ public sealed class P1127ChatTests
         if(composing) { f.Press(Keys.Enter); f.Type("warm compose"); }
         void Step() { f.Animate(); f.History(default); _=f.Capture(); _=f.Signature(); }
         for(int i=0;i<1000;i++) Step();
-        long before=GC.GetAllocatedBytesForCurrentThread();
-        for(int i=0;i<1000;i++) Step();
-        long allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        long allocated;
+        using(new NoGcAllocationWindow())
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            for(int i=0;i<1000;i++) Step();
+            allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        }
         if(allocated!=0)
         {
             var diagnostics=new List<string>();

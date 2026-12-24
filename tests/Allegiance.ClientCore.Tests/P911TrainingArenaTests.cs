@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.Training;
 using Allegiance.Core;
 using Allegiance.Core.Model;
@@ -205,11 +206,16 @@ public sealed class P911TrainingArenaTests : IDisposable
         host.StepLight(); Assert.Same(foe, actor.AttackTarget);
         var site = host.Mission.Site;
         for (int i = 0; i < 100; i++) site.HandlePickDefaultOrder(actor); // JIT warmup
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        long start = Stopwatch.GetTimestamp();
-        for (int i = 0; i < 10000; i++) site.HandlePickDefaultOrder(actor);
-        double ns = Stopwatch.GetElapsedTime(start).TotalNanoseconds / 10000;
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        long allocated;
+        double ns;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            long start = Stopwatch.GetTimestamp();
+            for (int i = 0; i < 10000; i++) site.HandlePickDefaultOrder(actor);
+            ns = Stopwatch.GetElapsedTime(start).TotalNanoseconds / 10000;
+            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         Assert.Equal(0, allocated);
         _output.WriteLine($"unbound production dispatch ns/call={ns:F2} allocated={allocated}; no policy scan/list/closure");
     }

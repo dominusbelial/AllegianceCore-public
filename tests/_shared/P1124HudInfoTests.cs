@@ -7,6 +7,7 @@ using Allegiance.TestInfra;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
 
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1124HudInfoTests
 {
     [Theory]
@@ -70,9 +71,13 @@ public sealed class P1124HudInfoTests
         var map = new FlightMinimapInputs(); var geometry = new MinimapLayoutCache();
         Func<string, System.Numerics.Vector2> measure = static text => new(text.Length * 7, 16);
         for (int i = 0; i < 1000; i++) Step();
-        long start = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++) Step();
-        long allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        long allocated;
+        using (new NoGcAllocationWindow())
+        {
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) Step();
+            allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        }
         var labels = new List<string>();
         if (allocated != 0)
         {

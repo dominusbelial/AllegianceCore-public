@@ -21,6 +21,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// helper, a nose test that re-derived the eye distance, and <c>Eligible</c>
 /// cases production bypassed with hard-coded <c>true</c>s).
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public class Hud21TargetModelPreviewTests
 {
     // ── 1. The SetTargetGeo gate (WinTrek.cpp:8783-8818) ───────────────────
@@ -570,20 +571,17 @@ public class Hud21TargetModelPreviewTests
 
         for (int i = 0; i < 200; i++) Frame();          // JIT warm-up (+ the one resolve)
         Assert.Equal(1, cache.ResolveCount);
-        // Measure in rounds of 10 000 frames. A one-off runtime event (tiered
-        // JIT / OSR promotion landing mid-round under a loaded test host) was
-        // observed as a single ~6 KB blip in one round; a REAL per-frame
-        // allocation would show in every round, so require one clean round.
-        var rounds = new List<long>();
-        for (int round = 0; round < 10; round++)
-        {
-            long before = System.GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 10_000; i++) Frame();
-            long allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
-            rounds.Add(allocated);
-            if (allocated == 0) break;
-        }
-        Assert.True(rounds[^1] == 0, "steady state allocated in every round: " + string.Join(",", rounds));
+        // The compiler of the runtime can allocate once in the middle of a round (seen on GitHub), and the guard cannot prevent that. A
+        // path that really allocates does so in every round, so one clean round is enough. The guard keeps collections out of each.
+        long allocated = long.MaxValue;
+        for (int round = 0; round < 10 && allocated != 0; round++)
+            using (new NoGcAllocationWindow())
+            {
+                long before = System.GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 10_000; i++) Frame();
+                allocated = System.GC.GetAllocatedBytesForCurrentThread() - before;
+            }
+        Assert.True(allocated == 0, "steady state allocated bytes per 10 000 frames: " + allocated);
         Assert.Equal(1, cache.ResolveCount);
         Assert.NotNull(last);
     }

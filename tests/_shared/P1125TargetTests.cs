@@ -159,9 +159,14 @@ public sealed class P1125TargetTests
         {
             f.Select(kind,id,"selected");
             for(int i=0;i<1000;i++) _=build();
-            long start=GC.GetAllocatedBytesForCurrentThread();
-            for(int i=0;i<1000;i++) _=build();
-            Assert.Equal(0,GC.GetAllocatedBytesForCurrentThread()-start);
+            long allocated;
+            using (new NoGcAllocationWindow())
+            {
+                long start=GC.GetAllocatedBytesForCurrentThread();
+                for(int i=0;i<1000;i++) _=build();
+                allocated=GC.GetAllocatedBytesForCurrentThread()-start;
+            }
+            Assert.Equal(0,allocated);
         }
     }
 
@@ -183,10 +188,13 @@ public sealed class P1125TargetTests
             _ = bearing(f.View, f.Projection, f.Eye); _ = velocity(f.View, f.Projection); _ = reference();
             lead(f.View, f.Projection, f.Eye, out _, out _); hostile(); killed(); }
         for (int i = 0; i < 1000; i++) Step();
-        Assert.True(GC.TryStartNoGCRegion(16 * 1024 * 1024));
         long bytes;
-        try { long start = GC.GetAllocatedBytesForCurrentThread(); for (int i = 0; i < 1000; i++) Step(); bytes = GC.GetAllocatedBytesForCurrentThread() - start; }
-        finally { GC.EndNoGCRegion(); }
+        using (new NoGcAllocationWindow())
+        {
+            long start = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) Step();
+            bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+        }
         Assert.Equal(0, bytes);
     }
 }

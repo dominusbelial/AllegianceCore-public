@@ -7,6 +7,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 
 /// <summary>MA027 — the cockpit interior gives way to everything the player must see, and is only there in the
 /// pilot's own cockpit view. The last test compares pixels in the real game.</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class MA027CockpitInteriorTests
 {
     private static readonly Matrix Wide = Matrix.CreatePerspectiveFieldOfView(0.9f, 1920f / 1080f, 1f, 10000f);
@@ -234,14 +235,15 @@ public sealed class MA027CockpitInteriorTests
             CockpitHudZones.Protect(footprints, 1920, 1080);
         }
         for (int i = 0; i < 50; i++) Fill();
-        // Another thread's collection can charge this one with the rest of its allocation block, so the best
-        // of several rounds counts: a path that allocates does so in each.
-        long least = long.MaxValue;
-        for (int round = 0; round < 20 && least > 0; round++)
+        // One warmed pass, measured without a collection: another thread's
+        // collection can charge this one with the rest of its allocation block
+        // (P1060). The guard reserves the space instead of retrying.
+        long least;
+        using (new NoGcAllocationWindow())
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
             Fill();
-            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+            least = GC.GetAllocatedBytesForCurrentThread() - before;
         }
         Assert.Equal(0, least);
         Assert.True(footprints.Valid && footprints.Count > 200);

@@ -9,6 +9,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 
 /// <summary>MA028 — the cockpit display says what the HUD says and nothing else, stands where the HUD leaves room, and
 /// has text only where it can be read. The last tests run the real game.</summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class MA028CockpitDisplayTests
 {
     private static readonly WeaponStatusRow Gun = new(0, "PE Gat Gun 3", true, 40, 200, WeaponStatus.Ready);
@@ -177,12 +178,14 @@ public sealed class MA028CockpitDisplayTests
             }
         }
         for (int i = 0; i < 50; i++) All();
-        long least = long.MaxValue;   // the best of several rounds, as in MA027's test
-        for (int round = 0; round < 20 && least > 0; round++)
+        // One warmed pass inside the guard (MA027's rule): a collection between
+        // the counter reads charges the pass with a retired block (P1060).
+        long least;
+        using (new NoGcAllocationWindow())
         {
             long before = GC.GetAllocatedBytesForCurrentThread();
             All();
-            least = Math.Min(least, GC.GetAllocatedBytesForCurrentThread() - before);
+            least = GC.GetAllocatedBytesForCurrentThread() - before;
         }
         Assert.Equal(0, least);
     }

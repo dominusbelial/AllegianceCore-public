@@ -24,6 +24,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// <c>fig13.mdl</c>/<c>utl202.mdl</c>/<c>dminr.mdl</c>); the corpus tests at the end load the
 /// models themselves so the numbers cannot drift silently.</para>
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1154TrailAnchorTests
 {
     private static MdlFrame Frame(string name, float x, float y, float z) => new()
@@ -366,15 +367,17 @@ public sealed class P1154TrailAnchorTests
             pool.SetShip(2, position, orientation, 5.43f, fig13, .6f, perEngine: true, .3f, .4f, .5f);
         }
         for (int i = 0; i < 600; i++) Step(i);          // warm every path (dicts, JIT)
-        var rounds = new List<long>(3);
-        for (int round = 0; round < 3; round++)
-        {
-            long before = GC.GetAllocatedBytesForCurrentThread();
-            for (int i = 0; i < 1000; i++) Step(i);
-            rounds.Add(GC.GetAllocatedBytesForCurrentThread() - before);
-            if (rounds[^1] == 0) break;
-        }
-        Assert.True(rounds[^1] == 0, "allocated bytes per 1000-frame round: " + string.Join(", ", rounds));
+        // The compiler of the runtime can allocate once in the middle of a round (seen on GitHub), and the guard cannot prevent that. A
+        // path that really allocates does so in every round, so one clean round is enough. The guard keeps collections out of each.
+        long allocated = long.MaxValue;
+        for (int round = 0; round < 3 && allocated != 0; round++)
+            using (new NoGcAllocationWindow())
+            {
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++) Step(i);
+                allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+            }
+        Assert.True(allocated == 0, "allocated bytes per 1000-frame round: " + allocated);
     }
 
     // ── 4. the real corpus models ──────────────────────────────────────────

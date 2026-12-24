@@ -13,6 +13,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// the cycle-key/options wiring, and that Classic stays byte-identical to master
 /// (ignores the level entirely).
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public class P836HudLevelTests
 {
     // ── fixtures ───────────────────────────────────────────────────────────
@@ -385,15 +386,16 @@ public class P836HudLevelTests
             var cache = new RadarLabelCache();
             var plan = Plan(level);
             for (int warm = 0; warm < 20; warm++) model.Select(contacts, RadarMode.Default, false, plan, cache);
-            // Best of 5 windows: JIT tier-up under a loaded test host can land in
-            // one window; a real per-frame allocation shows in all of them.
+            // The compiler of the runtime can allocate once in the middle of a round (seen on GitHub), and the guard cannot prevent that. A
+            // path that really allocates does so in every round, so one clean round is enough. The guard keeps collections out of each.
             long best = long.MaxValue;
-            for (int window = 0; window < 5 && best != 0; window++)
-            {
-                long before = GC.GetAllocatedBytesForCurrentThread();
-                for (int f = 0; f < 120; f++) model.Select(contacts, RadarMode.Default, false, plan, cache);
-                best = Math.Min(best, GC.GetAllocatedBytesForCurrentThread() - before);
-            }
+            for (int round = 0; round < 5 && best != 0; round++)
+                using (new NoGcAllocationWindow())
+                {
+                    long before = GC.GetAllocatedBytesForCurrentThread();
+                    for (int f = 0; f < 120; f++) model.Select(contacts, RadarMode.Default, false, plan, cache);
+                    best = GC.GetAllocatedBytesForCurrentThread() - before;
+                }
             Assert.Equal(0, best);
         }
     }
