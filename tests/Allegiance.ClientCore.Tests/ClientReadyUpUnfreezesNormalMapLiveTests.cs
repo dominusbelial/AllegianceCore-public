@@ -125,8 +125,10 @@ public sealed class ClientReadyUpUnfreezesNormalMapLiveTests
         // the probe. It must actually move (the sim is no longer frozen).
         var sides = mgr.ValidSides();
         short sideB = sides[1];                       // opposing the probe (probe seats sides[0])
-        var hull = Catalog.ResolveHull("Adv Scout");
-        var spawn = mgr.SpawnBot(hull.Id, hull.Name, sideB, Catalog.DefaultParts(), "combat");
+        // SH1: a normal station sells no other faction's scout, so ask for the side's own.
+        var home = mission.Sectors.First(s => s.StationRuntimes.Any(st => st.SideId == sideB));
+        var hull = Srv.StarterHull(mission, home, sideB);
+        var spawn = mgr.SpawnBot(hull.HullId, hull.Name, sideB, Catalog.DefaultParts(), "combat");
         Ship bot = Ships(server).Single(s => !s.IsNpc && s.Id == spawn.ShipId);
         var startPos = bot.Position;
         Console.WriteLine($"P485-LIVE: opposing combat bot {bot.Id} on side {sideB} start pos {startPos:F0}");
