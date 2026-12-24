@@ -37,7 +37,7 @@ public sealed class P779b1MedevacLiveTests(ITestOutputHelper output)
         Port = 0, UpdatesPerSecond = 20,
         SideSelectAutoSeatSeconds = 30,   // these clients never send POSITIONREQ
         LiveSettings = new() { TestHarness = new() { Enabled = true, Money = 1_000_000, IgnoreTechGate = true } },
-        Games = [new() { Name = "P779b1", Map = "m2xspiderw.igc", Teams = 2, CivIds = [25, 3],
+        Games = [new() { Name = "P779b1", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [25, 3],
             SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff }],
     };
 

@@ -33,7 +33,7 @@ public sealed class P958SimulationRandomTests
         server.Boot(new ServerConfig
         {
             ArtPath = TestArtRoot.Value, StaticCore = "PCore001.igc", Port = 0,
-            Games = [new() { Name = "P958 approach", Map = "m2xspiderw.igc", Teams = 2,
+            Games = [new() { Name = "P958 approach", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2,
                 CivIds = [25, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         var mission = server.Missions[0];
@@ -86,7 +86,7 @@ public sealed class P958SimulationRandomTests
         server.Boot(new ServerConfig
         {
             ArtPath = TestArtRoot.Value, StaticCore = "PCore001.igc", Port = 0,
-            Games = [new() { Name = "P958 rock", Map = "m2xspiderw.igc", Teams = 2,
+            Games = [new() { Name = "P958 rock", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2,
                 CivIds = [25, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         var mission = server.Missions[0];

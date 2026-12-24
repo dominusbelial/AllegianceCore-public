@@ -120,7 +120,7 @@ public sealed class P991ShipStatusChangeGateTests
         },
         Games =
         [
-            new() { Name = "P991", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new() { Name = "P991", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

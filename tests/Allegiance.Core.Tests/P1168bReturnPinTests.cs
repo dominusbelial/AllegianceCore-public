@@ -11,7 +11,7 @@ namespace Allegiance.Core.Tests;
 
 /// <summary>P1168b — without zombie mode, dropping, resuming, quitting, rejoining and two match changes send the
 /// bytes and give the seats they did before it. This file uses nothing P1168b added, so it also runs on the commit
-/// before it, where the pins were taken.</summary>
+/// before it, where the pins were taken. WP1 took the byte counts and hashes again: the warps of this map now move.</summary>
 [Trait("Requires", "Artwork")]
 [Collection("LiveNetwork")]
 public sealed class P1168bReturnPinTests
@@ -19,10 +19,10 @@ public sealed class P1168bReturnPinTests
     private const string Key = "p1168b-bot-key-for-tests";
 
     [SkippableTheory]
-    [InlineData("plain", "BEN:0 mcp-x:1 mcp-y:1 ANN:0 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 550856 3294782F96A983AA")]
-    [InlineData("grace", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 567123 B615EE045C781CE9")]
-    [InlineData("no defections", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 481592 090DD475BE71F854")]
-    [InlineData("humans vs ai", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 481684 1A1724605CC3578A")]
+    [InlineData("plain", "BEN:0 mcp-x:1 mcp-y:1 ANN:0 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 562240 C27E06F7CE5A3F29")]
+    [InlineData("grace", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 579251 CEBE104ED702BEDD")]
+    [InlineData("no defections", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491488 088A4ED5654ABA17")]
+    [InlineData("humans vs ai", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491580 40C797CD2A102E9D")]
     public void Zombie_mode_off_is_byte_identical(string game, string expected)
     {
         string got = Run(game);

@@ -127,6 +127,8 @@ internal static class Program
                     Layers[$"games[{i}].{gameTarget}"] = layer;
                     if (gameTarget == "goals") Layers[$"games[{i}].gameLengthSeconds"] = layer;
                 }
+            if (gameTarget == "mapGen.seed")
+                for (int i = 0; i < config.Games.Count; i++) Layers[$"games[{i}].mapSeed"] = layer; // WP1
             if (key.ToLowerInvariant() is "mapseed" or "map-seed" && config.Showcase.MapRotation is { } rotation)
                 for (int i = 0; i < rotation.Entries.Length; i++) Layers[$"showcase.mapRotation.entries[{i}].mapGen.seed"] = layer;
         }

@@ -58,7 +58,7 @@ public sealed class MultiHopDroneLiveTests
         LiveSettings = new Ls { DebugMode = true },
         Games =
         [
-            new Gm { Name = "P484 Multi-Hop Drone", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], ShowMap = true },
+            new Gm { Name = "P484 Multi-Hop Drone", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], ShowMap = true },
         ],
     };
 

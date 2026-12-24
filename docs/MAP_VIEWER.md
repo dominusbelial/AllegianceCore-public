@@ -26,6 +26,10 @@ replaced. Open the page in any browser. It is one file with everything in it, so
 - **Each sector from above, to scale:** bases with the number of their side, start positions, warps with the sector they lead to,
   and asteroids by kind. Point at anything to read its name, place and size. "List" under a sector has the same as a table.
 
+**Warps stand somewhere else in every game.** The server moves them when a game starts, as the original does. The page shows
+where the file has them, not where you will find them. Only a warp whose name begins with `*` stays. For all others, the
+warning "Things are inside each other" is only about the file.
+
 **Sectors without asteroids** are normal. The server puts random ones there when a game starts, so they are not in the
 file and not on the page. A sector that has asteroids in the file keeps exactly those.
 

@@ -133,7 +133,7 @@ public sealed class P1158CrystalFighterLiveTests(ITestOutputHelper output, P1158
         server.Boot(new ServerConfig
         {
             ArtPath = overlay.Dir, StaticCore = "PCrys001.igc", Port = 0, UpdatesPerSecond = 20,
-            Games = [new() { Name = "P1158", Map = "XXV_simple.igc", Teams = 2, AllowDevelopments = research,
+            Games = [new() { Name = "P1158", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, AllowDevelopments = research,
                 CivIds = crystalSide == 0 ? [Crystal, Dreghklar] : [Dreghklar, Crystal], SideNames = ["Alpha", "Bravo"] }],
         });
         var mission = server.Missions[0];

@@ -2931,7 +2931,8 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.Tests/P914PresetPresentationTests.cs`,
   `tools/p914-ui-proof/`; report: `docs/reports/P914_REPORT.md`.
 - **Seed pinning** — `ServerConfig.BenchmarkSeed` (sim RNG) vs the P811
-  `MapGenConfig.Seed` / `--map-seed` (reproducible generated maps).
+  `MapGenConfig.Seed` / `--map-seed` (reproducible generated maps) and
+  `GameConfig.MapSeed` / `--map-seed` (warp places and added asteroids of a map file, WP1).
 - **Reconnect Grace** (EXPERIMENTAL, `reconnect.enabled`, default **off**) —
   an unrequested drop parks the player's ship for `reconnect.graceSeconds`
   (default 5 s) instead of deleting it at once; the same pilot resumes the same
@@ -5682,6 +5683,16 @@ list in **reverse**.
 
 ## 11. Map generation (`src/Allegiance.Core/MapGen`)
 
+- **Moving warps (WP1)** — every game puts the warps (alephs) of each sector on
+  new places around a ring, before asteroids and treasures, as native does for
+  files (`Igc/missionigc.cpp:3913-3971`) and generated maps
+  (`Igc/mapmakerigc.cpp:362-424`): `src/Allegiance.Core/MapGen/WarpPlacement.cs`.
+  The map seed decides the places. Lessons keep their file's places.
+  `src/Allegiance.Core/Model/WarpName.cs` reads the marks in a warp's name:
+  `*` = fixed warp, `+` with `:number` = mass limit (`Igc/warpIGC.cpp:59-79`).
+  Tests: `tests/Allegiance.Core.Tests/WP1MovingWarpsTests.cs`,
+  `tests/Allegiance.Core.Tests/WP1WarpServerTests.cs`; bot matches:
+  `tools/p1007-skirmish-proof/WarpWatch.cs`; report: `MOVING_WARPS_WP1.md`.
 - **`MissionMapGenerator.cs`** — the procedural map generator (port of native
   `mapmakerigc.cpp`), producing `MissionMap` records. Its special-asteroid
   classes are the direct port of `Igc/asteroidigc.cpp` `NumberSpecialAsteroids`

@@ -60,7 +60,7 @@ public sealed class NpcCrossClusterLiveTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P157 Cross-Cluster Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P157 Cross-Cluster Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

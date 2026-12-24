@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 369,
+  "ledgerRows": 370,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -4160,6 +4160,17 @@
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs:238",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
+      "id": "GameConfig.MapSeed",
+      "kind": "property",
+      "path": "games[].mapSeed",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs:206",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },

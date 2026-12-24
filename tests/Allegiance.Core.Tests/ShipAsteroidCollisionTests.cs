@@ -501,7 +501,7 @@ public sealed class ShipAsteroidCollisionTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P254 Bounce Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P254 Bounce Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

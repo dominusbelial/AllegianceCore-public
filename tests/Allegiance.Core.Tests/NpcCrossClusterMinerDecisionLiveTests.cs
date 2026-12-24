@@ -71,7 +71,7 @@ public sealed class NpcCrossClusterMinerDecisionLiveTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P158 Cross-Cluster Miner Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P158 Cross-Cluster Miner Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

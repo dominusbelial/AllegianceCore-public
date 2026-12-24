@@ -81,7 +81,7 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
         {
             Port = 0, UpdatesPerSecond = 20, ArtPath = art, StaticCore = "PCore001.igc",
             LiveSettings = new() { TimeDilation = "off" },
-            Games = [new() { Name = "P695b-soak", Map = "XXV_simple.igc", Teams = 2,
+            Games = [new() { Name = "P695b-soak", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2,
                 CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         server.Missions[0].Stage = MissionStage.Started;
@@ -212,7 +212,7 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
                     TimeDilation = "off", TimeScale = scale,
                     AutoNextMatch = new() { Enabled = true, IntermissionSeconds = 0.1 },
                 },
-                Games = [new() { Name = "P695", Map = "XXV_simple.igc", Teams = 2,
+                Games = [new() { Name = "P695", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2,
                     CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
             });
             // A third-match join must use the process simulation epoch, not a
@@ -337,7 +337,7 @@ public sealed class P695HumanShipUpdatesLiveTests(ITestOutputHelper output)
                 Port = 0,
                 ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc",
                 LiveSettings = new() { TimeDilation = "off" },
-                Games = [new() { Name = "P695-reconnect", Map = "XXV_simple.igc", Teams = 2,
+                Games = [new() { Name = "P695-reconnect", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2,
                     CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
             });
             Set(server, "_simNow", age);

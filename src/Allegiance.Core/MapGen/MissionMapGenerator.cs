@@ -23,12 +23,10 @@ using Allegiance.Core.Model;
 /// zero generator-specific code in the assembly path. See the P397 report for
 /// the reasoning.</para>
 ///
-/// <para><b>Scope simplifications, stated plainly:</b> (1) the cosmetic
-/// 2D screen-position pass and the "random encounters" warp-pruning
-/// (<c>mapmakerigc.cpp:219-337, 362-424</c>) are deliberately skipped — no
-/// map-editor screen exists and <c>iRandomEncounters</c> is not modelled;
-/// only a minimal <em>functional</em> 3D warp placement runs so the transit
-/// sim has real positions. (2) The reveal/activate side steps
+/// <para><b>Scope simplifications, stated plainly:</b> (1) the
+/// "random encounters" warp-pruning
+/// (<c>mapmakerigc.cpp:219-337, 426-460</c>) is deliberately skipped:
+/// <c>iRandomEncounters</c> is not modelled. (2) The reveal/activate side steps
 /// (<c>mapmakerigc.cpp:969-1070</c>) are N/A — the port's visibility is
 /// dynamic per-tick (P132) and sides are already active by default (P202).</para>
 /// </summary>
@@ -48,8 +46,7 @@ public sealed class MissionMapGenerator
     private const string PlayerTexture = "plnt42";
 
     /// <summary>Loaded c_fcidRadiusUniverse (Igc/mapmakerigc.cpp:364).
-    /// The deterministic warp ring retains the generator's existing placement
-    /// policy; its radius now follows the loaded core.</summary>
+    /// The warp ring's radius follows the loaded core.</summary>
     private float MajorRadius => FloatConst(1); // Igc/mapmakerigc.cpp:364
 
     // EastWest's per-sector asteroid-count tables (mapmakerigc.cpp:2547-2548),
@@ -109,7 +106,7 @@ public sealed class MissionMapGenerator
     /// <c>ImapMakerIGC::Create</c>'s switch (<c>mapmakerigc.cpp:182-201</c>):
     /// each topology runs its own <c>GenerateLayout</c> (cluster-count setup +
     /// ring-cluster generation) followed by its own <c>LinkClusters</c>, then the
-    /// shared minimal <see cref="PlaceWarps"/> and <see cref="PopulateClusters"/>
+    /// shared <see cref="WarpPlacement"/> and <see cref="PopulateClusters"/>
     /// run for every topology (as native's shared
     /// <c>CmapMakerIGC::GenerateMission</c> does, <c>mapmakerigc.cpp:340-483</c>).
     /// <see cref="MapGenType.LargeSplit"/>/<see cref="MapGenType.InsideOut"/>
@@ -159,7 +156,7 @@ public sealed class MissionMapGenerator
             case MapGenType.SplitBase:
             case MapGenType.Brawl:
                 gen.GenerateLayout();    // per-topology cluster setup + link
-                gen.PlaceWarps();        // minimal functional 3D placement
+                gen.PlaceWarps();
                 gen.PopulateClusters();
                 break;
             default:
@@ -514,7 +511,7 @@ public sealed class MissionMapGenerator
             TextureName: tex1,
             IconName: icon1,
             Name: _ctx.GetCluster(sId2).Name,
-            Position: [0f, 0f, rad1],                      // placeholder; PlaceWarps rewrites
+            Position: [0f, 0f, rad1],                      // z = ring radius for WarpPlacement (mapmakerigc.cpp:404)
             Forward: [0f, 0f, 1f],
             Rotation: [0f, 0f, 1f, 0f],
             Signature: sig1,
@@ -1047,40 +1044,8 @@ public sealed class MissionMapGenerator
     {
     }
 
-    // ── Minimal functional 3D warp placement ───────────────────────────────
-    // The native cosmetic warp-randomization block (mapmakerigc.cpp:362-424) is
-    // out of scope (no map-editor screen); but the transit sim consumes real
-    // warp positions, so each sector's warps are laid on a ring around the
-    // sector origin at native's majorRadius-derived distance, spaced evenly in
-    // angle. Kept deterministic (even angles, no shuffle).
-    private void PlaceWarps()
-    {
-        float r = 0.6f * MajorRadius;   // ~ position.z (0.6) * majorRadius
-        var byCluster = new Dictionary<short, List<int>>();
-        for (int i = 0; i < _warps.Count; i++)
-        {
-            if (!byCluster.TryGetValue(_warps[i].ClusterId, out var list))
-                byCluster[_warps[i].ClusterId] = list = [];
-            list.Add(i);
-        }
-
-        foreach (var (_, idxs) in byCluster)
-        {
-            for (int k = 0; k < idxs.Count; k++)
-            {
-                float angle = (float)(2.0 * Math.PI * k / idxs.Count);
-                float cx = MathF.Cos(angle) * r;
-                float cy = MathF.Sin(angle) * r;
-                int idx = idxs[k];
-                var w = _warps[idx];
-                _warps[idx] = w with
-                {
-                    Position = [cx, cy, 0f],
-                    Forward = Normalize([-cx, -cy, 0f]),
-                };
-            }
-        }
-    }
+    // mapmakerigc.cpp:362-424. The RS-H22/H23 oracles call this by name through reflection.
+    private void PlaceWarps() => WarpPlacement.Place(_clusters, _warps, MajorRadius, mapFile: false, _rng);
 
     // ── PopulateClusters ───────────────────────────────────────────────────
     // mapmakerigc.cpp:952-967 — home sectors get a starbase, every sector gets
@@ -1271,11 +1236,12 @@ public sealed class MissionMapGenerator
 
     /// <summary>File-map top-up (Igc/missionigc.cpp:3978-4007,4048-4051).
     /// Existing rocks count towards the shared He3 budget and are never replaced.
-    /// Uses the same placement/type rules as generated maps (common.cpp:3020-3079).</summary>
+    /// Uses the same placement/type rules as generated maps (common.cpp:3020-3079).
+    /// <paramref name="random"/> continues the stream that moved the warps; without it the seed starts a new one.</summary>
     public static void PopulateFileMapAsteroids(Mission mission, MapGenParams parameters,
-        Allegiance.Core.Determinism.ISimTape? tape = null)
+        Allegiance.Core.Determinism.ISimTape? tape = null, IMapRandom? random = null)
     {
-        var rng = MapRandomFactory.FromSeed(parameters.Seed, tape);
+        var rng = random ?? MapRandomFactory.FromSeed(parameters.Seed, tape);
         var generator = new MissionMapGenerator(new MapGenContext(parameters, mission.LastUpdate, rng), mission.Core, rng);
         generator._paths = (mission.Research.AllowExpansionPath, mission.Research.AllowTacticalPath,
             mission.Research.AllowSupremacyPath);

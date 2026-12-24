@@ -272,7 +272,7 @@ public sealed record SkirmishOptions
             Games = [new()
             {
                 SkirmishPreset = !HostLan,
-                Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
+                Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
                 SideNames = [playerRace, enemyRace],
                 // Worker probes and the research commander may occupy additional seats.
                 MaxPlayersPerTeam = TeamSize + (HostLan ? 6 : 10), MaxTeamImbalance = HostLan ? 1 : 0x7fff,

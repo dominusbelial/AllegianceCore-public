@@ -46,7 +46,7 @@ public sealed class P699bPodLoadTests(ITestOutputHelper output)
         server.Boot(new ServerConfig
         {
             ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0,
-            Games = [new() { Name = "P699b load", Map = "m2xspiderw.igc", Teams = 2,
+            Games = [new() { Name = "P699b load", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2,
                 CivIds = [25, 3], SideNames = ["Alpha", "Bravo"] }]
         });
         var mission = server.Missions[0]; mission.Stage = MissionStage.Started;
@@ -288,7 +288,7 @@ public sealed class P699bPodLoadTests(ITestOutputHelper output)
         server.Boot(new ServerConfig
         {
             ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0,
-            Games = [new() { Name = "P699b bay", Map = "m2xspiderw.igc", Teams = 2,
+            Games = [new() { Name = "P699b bay", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2,
                 CivIds = [25, 25], SideNames = ["Alpha", "Bravo"] }]
         });
         var mission = server.Missions[0]; mission.Stage = MissionStage.Started;

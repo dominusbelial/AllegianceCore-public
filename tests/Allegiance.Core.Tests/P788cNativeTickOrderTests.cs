@@ -139,7 +139,7 @@ public sealed class P788cNativeTickOrderTests
         Require.Artwork();
         using var server = new Srv();
         var config = Config(true, snapshot: true);
-        config.Games.Add(new() { Name = "P788c second", Map = "XXV_simple.igc", Teams = 2,
+        config.Games.Add(new() { Name = "P788c second", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2,
             CivIds = [1, 3], SideNames = ["A", "B"] });
         server.Boot(config);
         var first = server.Missions[0];

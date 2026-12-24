@@ -51,7 +51,7 @@ public sealed class P541GotoFlyLiveTests
         Games =
         [
             new Gm { ShowMap = true,   // P797: the client goto proof needs known alephs until P798.
-                Name = "P541 Goto Fly Live Proof", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+                Name = "P541 Goto Fly Live Proof", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

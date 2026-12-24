@@ -200,6 +200,11 @@ public sealed class GameConfig
     /// <summary>File name of the map, relative to <see cref="ServerConfig.ArtPath"/>.</summary>
     public string Map { get; set; } = "";
 
+    /// <summary>WP1 — the seed of what a file map draws for a game: the warps' places and the asteroids of
+    /// its empty sectors. Set, every match gets the same places (CLI <c>--map-seed N</c> sets it too);
+    /// absent, every match draws a new seed and logs it. A generated map uses <c>mapGen.seed</c>.</summary>
+    public int? MapSeed { get; set; }
+
     /// <summary>Number of sides. Sides are built for ids 0..Teams-1.</summary>
     public int Teams { get; set; }
 
@@ -1791,15 +1796,16 @@ public static class ServerConfigLoader
                     recognized++; break;
                 case "mapseed":
                 case "map-seed":
-                    // P811 — pin the generated map's RNG seed. Applies to every
-                    // game configured with a procedural mapGen; a config that
-                    // only loads file maps cannot be made reproducible this way.
+                    // P811 — pin the map's RNG seed: a generated map's whole layout, or a
+                    // file map's warp places and added asteroids (WP1).
                     if (!int.TryParse(value, out var mapSeed))
                         throw new InvalidDataException($"--map-seed must be an integer, got '{value}'");
-                    if (config.Games.All(g => g.MapGen is null) && config.Showcase.MapRotation?.Entries.Any(e => e.MapGen is not null) != true)
-                        throw new InvalidDataException("--map-seed requires a game configured with a generated map (a \"mapGen\" block with a topology type), not a file map");
+                    if (config.Games.Count == 0 && config.Showcase.MapRotation is null) throw new InvalidDataException("--map-seed requires a configured game");
                     foreach (var game in config.Games)
+                    {
+                        game.MapSeed = mapSeed;
                         if (game.MapGen is { } mg) mg.Seed = mapSeed;
+                    }
                     if (config.Showcase.MapRotation is { } mapRotation)
                         foreach (var entry in mapRotation.Entries)
                             if (entry.MapGen is { } mg) mg.Seed = mapSeed;

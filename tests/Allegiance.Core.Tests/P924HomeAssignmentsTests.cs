@@ -76,7 +76,7 @@ public sealed class P924HomeAssignmentsTests
         try
         {
             using var server = new Srv();
-            var game = new GameConfig { Name = "P924", Map = "m2xspiderw.igc", Teams = 2,
+            var game = new GameConfig { Name = "P924", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2,
                 CivIds = [25, 3], CivSeed = 924, SideNames = ["Alpha", "Bravo"], HomeSwap = mode,
                 ShowHomeSector = true, Goals = new() { Flags = 10 },
                 ResearchPlanDirectory = Path.Combine(AppContext.BaseDirectory, "../../../../../data/showcase-plans"),

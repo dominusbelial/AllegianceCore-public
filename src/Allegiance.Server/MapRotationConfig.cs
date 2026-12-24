@@ -118,7 +118,7 @@ public sealed partial class Server
         // Consume one seed on every match, including file and pinned entries, so
         // layout RNG consumption cannot perturb the entry selection stream.
         int drawnSeed = Allegiance.Core.Determinism.Rng.Next(state.Stream, Allegiance.Core.Determinism.TapeSites.RotationSeedDraw);
-        int mapSeed = rotation.Entries[index].MapGen?.Seed ?? drawnSeed;
+        int mapSeed = rotation.Entries[index].MapGen?.Seed ?? game.MapSeed ?? drawnSeed;
         var entry = rotation.Entries[index];
         _mapRotations[game] = (state.Stream, state.Seed, state.Match + 1, index);
         return (entry, mapSeed, $" map={entry.Map ?? "gen:" + Enum.Parse<MapGenType>(entry.MapGen!.Type, true)} mapSeed={mapSeed}"

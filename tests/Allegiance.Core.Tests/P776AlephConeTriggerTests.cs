@@ -218,7 +218,7 @@ public class P776AlephConeTriggerTests(ITestOutputHelper output)
         LiveSettings = new Ls(),
         Games =
         [
-            new Gm { Name = "P776", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P776", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

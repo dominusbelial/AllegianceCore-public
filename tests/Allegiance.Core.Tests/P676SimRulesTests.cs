@@ -281,10 +281,16 @@ public sealed class P676SimRulesTests
     {
         Require.Artwork(); var core = Domain().Core; core.Constants.FloatConstants[0] = lens; core.Constants.FloatConstants[1] = radius;
         var civ = core.Civilizations.Keys.First();
-        var map = MissionMapGenerator.Generate(new() { Teams = 2, CivIds = [civ, civ] }, core, 0);
+        // WP1 — the warps have a random place each game; one seed makes the same draws at every radius.
+        MissionMap Generate() => MissionMapGenerator.Generate(new() { Seed = 676, Teams = 2, CivIds = [civ, civ] }, core, 0);
+        var map = Generate();
         Assert.NotEmpty(map.Warps); Assert.NotEmpty(map.Asteroids);
-        foreach (var warp in map.Warps)
-            Assert.Equal(radius * 0.6f, MathF.Sqrt(warp.Position[0] * warp.Position[0] + warp.Position[1] * warp.Position[1]), 2);
+        core.Constants.FloatConstants[1] = radius / 2;
+        var half = Generate();
+        core.Constants.FloatConstants[1] = radius;
+        Assert.Equal(map.Warps.Count, half.Warps.Count);
+        foreach (var (warp, small) in map.Warps.Zip(half.Warps))
+            for (int axis = 0; axis < 3; axis++) Assert.Equal(small.Position[axis] * 2f, warp.Position[axis], 2);
         foreach (var rock in map.Asteroids)
         {
             var p = rock.Position;

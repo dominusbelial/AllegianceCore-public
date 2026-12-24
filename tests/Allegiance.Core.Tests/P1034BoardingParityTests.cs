@@ -28,7 +28,7 @@ public class P1034BoardingParityTests
         public World(bool webSocket, bool adminEnabled = false, bool twoMissions = false)
         {
             Require.Artwork();
-            GameConfig Game(string name) => new() { Name = name, Map = "XXV_simple.igc", Teams = 2,
+            GameConfig Game(string name) => new() { Name = name, Map = "XXV_simple.igc", MapSeed = 1, Teams = 2,
                 CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], AutoStart = false };
             Server.Boot(new ServerConfig
             {

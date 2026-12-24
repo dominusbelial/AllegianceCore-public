@@ -65,7 +65,7 @@ public sealed class P1151CrossSectorConstructorBuildTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P1151 Cross-Sector Constructor", Map = map, Teams = 2, CivIds = [1, 3],
+            new Gm { Name = "P1151 Cross-Sector Constructor", Map = map, MapSeed = 1, Teams = 2, CivIds = [1, 3],
                 SideNames = ["Alpha", "Bravo"], ShowMap = true },
         ],
     };

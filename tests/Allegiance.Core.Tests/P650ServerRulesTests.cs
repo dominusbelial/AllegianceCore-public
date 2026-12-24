@@ -18,7 +18,7 @@ public sealed class P650ServerRulesTests
         // ShowMap on the mining fixture (same P817-era fixture stance as P528b): the
         // mine-rate probe exercises the economy constants, not scouting, and native
         // GotoPlan only flies routes the side has seen (common.cpp:899-927).
-        Games = [new Gm { Name = "P650 local battle", Map = map, Teams = 2, CivIds = [25, 3], SideNames = ["A", "B"], ShowMap = true }]
+        Games = [new Gm { Name = "P650 local battle", Map = map, MapSeed = 1, Teams = 2, CivIds = [25, 3], SideNames = ["A", "B"], ShowMap = true }]
     };
 
     [SkippableFact, Trait("Requires", "Artwork")]

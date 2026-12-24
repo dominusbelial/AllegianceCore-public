@@ -35,7 +35,7 @@ public sealed class P541GotoGateLiveTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P541 Gate", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P541 Gate", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

@@ -61,7 +61,7 @@ public class WorldPopulationLiveTests
             // (Igc/mapmakerigc.cpp:969-997). This test's subject is the join
             // burst's world population, and asteroids are per side now, so the
             // home cluster's rocks are what a fresh side legitimately knows.
-            new Gm { ShowHomeSector = true, Name = "World Population", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { ShowHomeSector = true, Name = "World Population", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

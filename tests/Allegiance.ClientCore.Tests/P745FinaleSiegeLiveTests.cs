@@ -28,7 +28,7 @@ public sealed class P745FinaleSiegeLiveTests(ITestOutputHelper output)
             var config = P733ResearchTests.Config(64);
             config.Showcase.FinaleTimeoutSeconds = 900;
             bool spider = Environment.GetEnvironmentVariable("ALLEGIANCE_P745_MAP") == "spider";
-            if (spider) { config.Games[0].MapGen = null; config.Games[0].Map = "m2xspiderw.igc"; }
+            if (spider) { config.Games[0].MapGen = null; config.Games[0].Map = "m2xspiderw.igc"; config.Games[0].MapSeed = 1; }
             else if (Environment.GetEnvironmentVariable("ALLEGIANCE_P745_MAP") != "dense-ring")
             {
                 // Small native topology for repeatable siege qualification. Research

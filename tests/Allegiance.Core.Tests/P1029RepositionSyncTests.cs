@@ -69,7 +69,7 @@ public sealed class P1029RepositionSyncTests
         LiveSettings = new Ls { DebugMode = adminCheats is not null, AdminCheats = adminCheats },
         Games =
         [
-            new Gm { Name = "P1029 Reposition", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P1029 Reposition", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

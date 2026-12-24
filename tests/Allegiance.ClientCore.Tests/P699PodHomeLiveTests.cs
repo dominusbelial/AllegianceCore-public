@@ -38,7 +38,7 @@ public sealed class P699PodHomeLiveTests(ITestOutputHelper output)
             // NT-2: ShowMap (native bShowMap, igc.h:1123) — since P797 the pod's client only knows the
             // alephs its side has seen, and this fixture has no scouts; without the reveal the two-jump
             // route is unroutable and the pod dies of oxygen (same fix P859 applied to P699HumanPodHomeLiveTests).
-            Games = [new() { Name = "P699", Map = "m2xspiderw.igc", Teams = 2, CivIds = [25, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff, ShowMap = true }],
+            Games = [new() { Name = "P699", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [25, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff, ShowMap = true }],
         });
         var mission = server.Missions[0];
         mission.Stage = MissionStage.Started;

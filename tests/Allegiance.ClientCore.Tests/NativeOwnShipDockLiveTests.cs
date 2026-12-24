@@ -68,7 +68,7 @@ public sealed class NativeOwnShipDockLiveTests
         },
         Games =
         [
-            new Gm { Name = "P518 Dock", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P518 Dock", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

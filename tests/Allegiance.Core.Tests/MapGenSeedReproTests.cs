@@ -129,19 +129,17 @@ public sealed class MapGenSeedReproTests
     }
 
     [Fact]
-    public void ApplyCli_MapSeed_RejectsFileOnlyConfig()
+    public void ApplyCli_MapSeed_ReachesFileMap()
     {
         string path = Path.GetTempFileName();
         try
         {
-            // A game that loads a file map has no generator to seed.
+            // WP1 — a file map draws its warp places and added asteroids from this seed.
             File.WriteAllText(path, """
                 { "games": [ { "name": "G", "map": "m2xspiderw.igc", "teams": 2,
                               "civIds": [ 1, 3 ], "sideNames": [ "A", "B" ] } ] }
                 """);
-            var ex = Assert.Throws<InvalidDataException>(
-                () => ServerConfigLoader.Load(path, [("map-seed", "4242")]));
-            Assert.Contains("requires a game configured with a generated map", ex.Message);
+            Assert.Equal(4242, Assert.Single(ServerConfigLoader.Load(path, [("map-seed", "4242")]).Games).MapSeed);
         }
         finally { File.Delete(path); }
     }

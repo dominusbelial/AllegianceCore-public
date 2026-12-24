@@ -87,7 +87,7 @@ public sealed class P1144AutoRipcordLiveTests
         [
             // ShowMap — the client's aleph route + ripcord hop distance need the
             // known warp graph (native map discovery is P798).
-            new GameConfig { Name = "P1144 Auto-Ripcord", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], ShowMap = true },
+            new GameConfig { Name = "P1144 Auto-Ripcord", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], ShowMap = true },
         ],
     };
 

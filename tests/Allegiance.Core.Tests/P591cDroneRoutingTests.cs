@@ -61,7 +61,7 @@ public sealed class P591cDroneRoutingTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P591c Test", Map = map, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], ShowMap = true },
+            new Gm { Name = "P591c Test", Map = map, MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], ShowMap = true },
         ],
     };
 

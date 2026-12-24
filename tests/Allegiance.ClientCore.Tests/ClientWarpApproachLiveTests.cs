@@ -50,7 +50,7 @@ public sealed class ClientWarpApproachLiveTests
         Games =
         [
             new Gm { ShowMap = true,   // P797: client-bot navigation needs known alephs until P798.
-                Name = "P484 Warp Approach", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+                Name = "P484 Warp Approach", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

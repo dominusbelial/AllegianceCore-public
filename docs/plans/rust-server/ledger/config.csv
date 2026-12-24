@@ -365,6 +365,7 @@ property,ZombieModeConfig,FadeDelaySeconds,public double FadeDelaySeconds { get;
 property,ZombieModeConfig,FadeSeconds,public double FadeSeconds { get; set; } = 60;,src/Allegiance.Server/ZombieModeConfig.cs:29,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
 property,ZombieModeConfig,ImmuneClasses,public string[] ImmuneClasses { get; set; } = [.. KnownClasses];,src/Allegiance.Server/ZombieModeConfig.cs:32,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
 property,GameConfig,HumansVsAi,public HumansVsAiConfig? HumansVsAi { get; set; },src/Allegiance.Server/ServerConfig.cs:238,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only; default absent); Rust refuses it at startup
+property,GameConfig,MapSeed,public int? MapSeed { get; set; },src/Allegiance.Server/ServerConfig.cs:206,,,supported,RS-H17,RS-H17,WP1 seed of a file map (C# only; default a new one each match); Rust does not move warps
 property,HumansVsAiConfig,HumanSide,public short HumanSide { get; set; },src/Allegiance.Server/HumansVsAiConfig.cs:8,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only)
 property,HumansVsAiConfig,AiSide,public short AiSide { get; set; } = 1;,src/Allegiance.Server/HumansVsAiConfig.cs:9,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only)
 property,ServerConfig,MovementReport,public bool MovementReport { get; set; },src/Allegiance.Server/ServerConfig.cs:1210,,,supported,RS-H17,RS-H17,MA041 unusual-movement report (C# only; default off); Rust refuses it at startup

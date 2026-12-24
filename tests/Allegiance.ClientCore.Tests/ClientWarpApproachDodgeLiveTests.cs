@@ -35,7 +35,7 @@ public sealed class ClientWarpApproachDodgeLiveTests
     private static readonly string ArtRoot =
         ExternalPaths.Resolve(ExternalResourceKind.Artwork);
 
-    private static Cfg DebugConfig() => new()
+    private static Cfg DebugConfig(int mapSeed) => new()
     {
         ArtPath = ArtRoot,
         StaticCore = "PCore001.igc",
@@ -46,7 +46,7 @@ public sealed class ClientWarpApproachDodgeLiveTests
         Games =
         [
             new Gm { ShowMap = true,   // P797: client-bot navigation needs known alephs until P798.
-                Name = "P489 Warp Approach Dodge", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+                Name = "P489 Warp Approach Dodge", Map = "m2xspiderw.igc", MapSeed = mapSeed, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 
@@ -259,13 +259,18 @@ public sealed class ClientWarpApproachDodgeLiveTests
     /// P484 §5 measured the same flight (without dodge) parked ~7000 u short of
     /// the hop-2 aleph and was destroyed in the field.</summary>
     [Trait("Requires", "Artwork")]
-    [SkippableFact]
-    public void Client_bot_with_shared_dodge_transits_two_hops_through_real_alderan_field()
+    [SkippableTheory]
+    [InlineData(1)]
+    // WP1: here one of Alderan's own rocks lies 450 to 650 units in front of the warp to Plato, across the way there.
+    [InlineData(102)]
+    [InlineData(433)]
+    [InlineData(970)]
+    public void Client_bot_with_shared_dodge_transits_two_hops_through_real_alderan_field(int mapSeed)
     {
         Require.Artwork();
         using var server = new Srv();
         server.SpawnInitialMinersAtBoot = false;
-        server.Boot(DebugConfig());
+        server.Boot(DebugConfig(mapSeed));
         var mission = server.Missions[0];
         Assert.NotEqual(MissionStage.NotStarted, mission.Stage);   // P387 debug auto-start
         var core = mission.Core;

@@ -976,7 +976,7 @@ public sealed partial class Mission : IMissionIgc
             else if (sectorsById.TryGetValue(w.DestinationId, out var directSector))
                 destination = directSector;
 
-            var resolved = new ResolvedWarp(w, destination);
+            var resolved = new ResolvedWarp(WarpName.Apply(w), destination);   // Igc/warpIGC.cpp:59-107
             allWarps.Add(resolved);
             if (destination is null) dangling.Add(resolved);
             sectorsById[w.ClusterId].AttachWarp(resolved);

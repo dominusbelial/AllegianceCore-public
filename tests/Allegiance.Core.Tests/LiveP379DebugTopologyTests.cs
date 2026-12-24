@@ -58,7 +58,7 @@ public class LiveP379DebugTopologyTests
         LiveSettings = debugMode ? new Ls { DebugMode = true } : new Ls(),
         Games =
         [
-            new Gm { Name = "P379 Debug Topology", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P379 Debug Topology", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 

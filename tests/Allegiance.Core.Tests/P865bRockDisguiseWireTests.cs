@@ -54,7 +54,7 @@ public sealed class P865bRockDisguiseWireTests
         [
             new Gm
             {
-                Name = "P865b Rock Disguise", Map = "XXV_simple.igc", Teams = 3,
+                Name = "P865b Rock Disguise", Map = "XXV_simple.igc", MapSeed = 1, Teams = 3,
                 CivIds = [1, 3, 4], SideNames = ["Alpha", "Bravo", "Charlie"],
             },
         ],

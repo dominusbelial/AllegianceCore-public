@@ -68,7 +68,7 @@ public class P616TrackerNativeBugTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = name, Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3],
+            new Gm { Name = name, Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3],
                      SideNames = ["Alpha", "Bravo"], AutoRestart = autoRestart, RestartCountdownSeconds = autoRestart ? 2 : null },
         ],
     };

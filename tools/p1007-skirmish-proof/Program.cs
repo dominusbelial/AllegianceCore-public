@@ -18,6 +18,8 @@ using Srv = Allegiance.Server.Server;
 string Option(string name, string fallback) => Array.IndexOf(args, name) is var i && i >= 0 ? args[i + 1] : fallback;
 // MA-033 — a whole match of bots against bots instead of one observed window (tools/conquest-baseline.py).
 if (args.Contains("--whole-match")) return await MatchRun.RunAsync(Option);
+// WP1 — short bot matches in a row on one map, watching the warps.
+if (args.Contains("--warp-watch")) return await WarpWatch.RunAsync(Option);
 var output = Path.GetFullPath(Option("--output", ".scratch/p1007/run"));
 Directory.CreateDirectory(output);
 int seed = int.Parse(Option("--seed", "1007"), CultureInfo.InvariantCulture);

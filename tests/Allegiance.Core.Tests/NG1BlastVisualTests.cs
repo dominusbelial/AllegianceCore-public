@@ -103,7 +103,7 @@ public sealed class NG1BlastVisualTests
         seat.Server.Boot(new Cfg
         {
             ArtPath = TestArtRoot.Value, StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
-            Games = [new Gm { Name = "NG1", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
+            Games = [new Gm { Name = "NG1", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         foreach (var m in seat.Server.Missions) m.Stage = MissionStage.Started;
         for (int i = 0; i < 3; i++)

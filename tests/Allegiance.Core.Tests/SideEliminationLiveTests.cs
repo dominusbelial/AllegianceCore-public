@@ -115,7 +115,7 @@ public sealed class SideEliminationLiveTests
         LiveSettings = new global::Allegiance.Server.LiveSettingsConfig { DebugMode = debug },
         Games =
         [
-            new Gm { Name = "Side Elimination Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "Side Elimination Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 
@@ -128,7 +128,7 @@ public sealed class SideEliminationLiveTests
         LiveSettings = new global::Allegiance.Server.LiveSettingsConfig { DebugMode = false },
         Games =
         [
-            new Gm { Name = "Side-Only Game Over Test", Map = "XXV_simple.igc", Teams = 3, CivIds = [1, 3, 2], SideNames = ["Alpha", "Bravo", "Charlie"] },
+            new Gm { Name = "Side-Only Game Over Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = 3, CivIds = [1, 3, 2], SideNames = ["Alpha", "Bravo", "Charlie"] },
         ],
     };
 

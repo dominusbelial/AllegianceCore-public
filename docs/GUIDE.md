@@ -488,8 +488,10 @@ from an independent seeded stream, excluding the previous entry. Both modes use
 `seed` to reproduce the sequence and fresh layout seeds. An omitted stream seed
 is drawn once per configured game and logged. Unpinned generated entries get a
 fresh seed each match; `mapGen.seed` pins that entry's layout, and `--map-seed N`
-pins every generated entry. File entries also log a seed, used for runtime
-asteroid top-ups when the authored map leaves a sector empty. Civilizations and
+pins every entry. File entries also log a seed: it decides where the warps are in
+this match, and where asteroids go in sectors the authored map leaves empty.
+Outside a rotation, `games[].mapSeed` (or `--map-seed N`) does the same for one file
+map; without it every match draws a new seed and logs it as `map file seed=N`. Civilizations and
 goals use their existing independent selection paths.
 
 Boot parses every file and preflights every generated entry for every configured

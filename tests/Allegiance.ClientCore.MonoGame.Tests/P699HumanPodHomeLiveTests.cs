@@ -69,7 +69,7 @@ public sealed class P699HumanPodHomeLiveTests(ITestOutputHelper output)
             SideSelectAutoSeatSeconds = 30,   // P763: these clients never send POSITIONREQ
             Games = [new()
             {
-                Name = "P699 human", Map = "XXV_simple.igc", Teams = 2, CivIds = [25, 3], SideNames = ["Alpha", "Bravo"],
+                Name = "P699 human", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [25, 3], SideNames = ["Alpha", "Bravo"],
                 // P859 — the pod's two-jump route home is flown by the real G-key
                 // autopilot, which (native FindPath, Igc/common.cpp:894-1009) only
                 // expands hops through alephs the side can SEE (shipIGC.h:380-390;

@@ -40,7 +40,7 @@ public class P844MissionRulesCertifyTests
         UpdatesPerSecond = 20,
         Games =
         [
-            new Gm { Name = "P844 Test", Map = "XXV_simple.igc", Teams = teams, CivIds = [1, 3, 1], SideNames = ["Alpha", "Bravo", "Charlie"] },
+            new Gm { Name = "P844 Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = teams, CivIds = [1, 3, 1], SideNames = ["Alpha", "Bravo", "Charlie"] },
         ],
     };
 

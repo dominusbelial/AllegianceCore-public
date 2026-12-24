@@ -14026,3 +14026,17 @@ Fast sweep: 19,841 cases, 4 failed, on a machine shared with another task. One f
 | `P910TrainingWireTests.Self_chat_cannot_send_an_order_past_the_training_receive_guard(style: Classic)` | Training run beside a P912 window, not the Fast sweep | pass 3/3, ledgered above |
 
 52 executions passed the time limit; the five HUD ones took 5 to 9 s alone, the rest were not repeated.
+
+## WP1 Fast sweep (2026-12-23)
+
+20,049 cases, 9 failed, 929.2 s.
+
+| Method | Seen | Afterwards |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | the known host rasterisation difference |
+| `P1168bReturnPinTests.Zombie_mode_off_is_byte_identical`, four games | other traffic totals | WP1 moves the warps of its map; pinned again. With the move switched off the old pins pass |
+| `WarpTransitServerTests.ShipExitSpeed_IsEntrySpeedPlusNativeBonus_AfterTransit` | 135.0005 for 135.000 | the direction of its warp rounds so with map seed 1; now seed 2 |
+| `P926MapRotationTests.Json_defaults_roundtrip_and_seeded_order`, `P832aMissionRulesInventoryTests.Every_native_mission_body_handler_and_local_rule_helper_has_a_matrix_row` | two mistakes of WP1 | fixed, pass 3/3 |
+
+Outside the sweep: `P926MapRotationLiveTests.Showcase_marches_fights_and_completes_three_map_rotations` (Live) fails with
+`reached.Count` 0 for 2, on WP1 and on the untouched base `02e92a2ba` alike. **Open.**

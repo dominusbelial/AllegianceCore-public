@@ -14,7 +14,7 @@ namespace Allegiance.Core.Tests;
 /// <summary>
 /// P1077 — a constructor that never reaches its rock stalled a perpetual 5v5 commander for the whole
 /// match (match 13: seed 1498799628, <c>gen:SingleRing</c> <c>mapSeed=1932285663</c>, Ga'Taraan vs Iron
-/// Coalition). These tests regenerate that exact map, pin asteroid 52 and the side-1 home Garrison, and
+/// Coalition). These tests load that exact map, pin asteroid 52 and the side-1 home Garrison, and
 /// run the production build-order path for the recorded constructor with and without the commander's
 /// 5 s re-send.
 /// <para><b>Native baseline.</b> A repeated identical BUILD keeps the trip: native's plan write re-points
@@ -29,7 +29,6 @@ public sealed class P1077ConstructorStallTests
     // The match-13 map parameters exactly as the server draws them: rotation seed 927, cycle mode,
     // 13th match -> SingleRing entry + draw 1932285663; the logged civilizations are Ga'Taraan (3) on
     // side 0 and Iron Coalition (25) on side 1 (MapRotationConfig + MapGenParams defaults).
-    private const int Match13MapSeed = 1932285663;
     private const short IronCoalition = 25;
     private const short Gatarran = 3;
     private const short Asteroid52 = 52;
@@ -38,20 +37,24 @@ public sealed class P1077ConstructorStallTests
     private const short TeleportHeavy = 147;
     private const short ConstructorSmall = 427;
 
-    private static MapGenParams Match13Params => new()
+    // The map of that match, saved from the generator as it was then. Since WP1 the generator draws the
+    // warps' places before the asteroids, as native does, so the seed now makes another map.
+    private static MissionMap Match13Map()
     {
-        Type = MapGenType.SingleRing,
-        Seed = Match13MapSeed,
-        Teams = 2,
-        CivIds = [Gatarran, IronCoalition],
-    };
+        using var file = typeof(P1077ConstructorStallTests).Assembly.GetManifestResourceStream(
+            typeof(P1077ConstructorStallTests).Assembly.GetManifestResourceNames().Single(n => n.EndsWith("P1077Match13Map.json")))!;
+        var saved = System.Text.Json.JsonSerializer.Deserialize<SavedMap>(file)!;
+        return MissionMap.FromLists(saved.Clusters, saved.Warps, saved.Stations, saved.Asteroids);
+    }
+
+    private sealed record SavedMap(DataClusterIGC[] Clusters, DataWarpIGC[] Warps, DataStationIGC[] Stations, DataAsteroidIGC[] Asteroids);
 
     private static StaticCore Core() =>
         StaticCore.Load(IgcReader.ParseFile(Path.Combine(TestArtRoot.Value, "PCore001.igc")));
 
     private static MissionMatch13 Assembly(StaticCore core, IIgcSite site)
     {
-        var map = MissionMapGenerator.Generate(Match13Params, core, 0);
+        var map = Match13Map();
         var mission = Mission.Assemble(core, map,
             [new SideSpec(0, "Ga'Taraan", Gatarran), new SideSpec(1, "Iron Coalition", IronCoalition)], site);
         mission.Stage = MissionStage.Started;
@@ -98,7 +101,7 @@ public sealed class P1077ConstructorStallTests
 
     [Trait("Requires", "Artwork")]
     [SkippableFact]
-    public void Match_13_map_regenerates_and_asteroid_52_is_the_first_home_sector_buildable_rock()
+    public void Match_13_map_loads_and_asteroid_52_is_the_first_home_sector_buildable_rock()
     {
         Require.Artwork();
         var core = Core();

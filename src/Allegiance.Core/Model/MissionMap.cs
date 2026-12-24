@@ -64,6 +64,10 @@ public sealed class MissionMap
         return new MissionMap(clusters, warps, stations, asteroids);
     }
 
+    /// <summary>The same map with other warp records in the same order (WP1).</summary>
+    internal MissionMap WithWarps(IReadOnlyList<DataWarpIGC> warps) =>
+        new(Clusters, warps, Stations, Asteroids) { ImportedModelOrder = ImportedModelOrder };
+
     /// <summary>
     /// Build the map universe from a <see cref="IgcWrapper.DataSize"/> file.
     /// Throws on the wrong wrapper form or on a record type that does not

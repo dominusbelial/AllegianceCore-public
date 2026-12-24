@@ -17,8 +17,8 @@ public sealed class P739TimerLiveTests
     private static ServerConfig Config() => new()
     {
         ArtPath = TestArtRoot.Value, StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
-        Games = [new() { Name = "A", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["A", "B"] },
-            new() { Name = "B", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["C", "D"] }]
+        Games = [new() { Name = "A", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["A", "B"] },
+            new() { Name = "B", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["C", "D"] }]
     };
     private static void Seat(Srv server, FltBot bot, string name)
     {

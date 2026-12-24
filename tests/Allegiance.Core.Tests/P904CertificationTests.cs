@@ -21,7 +21,7 @@ public sealed class P904CertificationTests
     {
         ArtPath = TestArtRoot.Value, StaticCore = "PCore001.igc", Port = 0,
         LiveSettings = new() { AutoNextMatch = new() { Enabled = false } },
-        Games = [new() { Name = "P904", Map = "XXV_simple.igc", Teams = 2,
+        Games = [new() { Name = "P904", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2,
             CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
     };
 

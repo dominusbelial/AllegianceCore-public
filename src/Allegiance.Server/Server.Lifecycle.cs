@@ -1554,6 +1554,9 @@ public sealed partial class Server
         MapGenConfig? mg = selectedMap is { } selected ? selected.Entry.MapGen : g.MapGen;
         bool fromMapGen = mg is not null;
         int? strategyMapSeed = selectedMap?.Seed;
+        // WP1 — one stream for everything a file map draws, in native's order: warps, then asteroids.
+        MapGenParams? filePopulation = null;
+        IMapRandom? fileRandom = null;
         if (fromMapGen)
         {
             // Generated station types must belong to the receiving civilization.
@@ -1580,6 +1583,21 @@ public sealed partial class Server
             if (mapFile.Wrapper != IgcWrapper.DataSize)
                 throw new InvalidDataException($"'{g.Map}' is not a map (wrapper {mapFile.Wrapper})");
             map = MissionMap.Load(mapFile);
+        }
+        if (!fromMapGen)
+        {
+            int fileSeed = selectedMap?.Seed ?? g.MapSeed ?? (SimulationRandom is { } fileSeedStream
+                ? Allegiance.Core.Determinism.Rng.Next(fileSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)
+                : Allegiance.Core.Determinism.Rng.Next(Random.Shared, Tape, Allegiance.Core.Determinism.TapeStreams.Map,
+                    Allegiance.Core.Determinism.TapeSites.MapSeedShared, int.MaxValue));
+            filePopulation = MapGenParams.FileMapDefaults(g.Teams, fileSeed);
+            fileRandom = MapRandomFactory.FromSeed(fileSeed, Tape);
+            // Native lessons load their map without GenerateMission, so their warps stay
+            // (training/trainingmission.cpp:781-782). Every other game moves them (Igc/missionigc.cpp:3913-3971).
+            if (!LocalTraining) map = WarpPlacement.MoveFileWarps(map, core, fileRandom);
+            // The rotation receipt already names its seed.
+            if (selectedMap is null)
+                Console.WriteLine($"[boot] game '{g.Name}' map file seed={fileSeed}" + (g.MapSeed is null ? " (drawn)" : ""));
         }
 
         if (g.Teams < 1)
@@ -1684,10 +1702,7 @@ public sealed partial class Server
         g.Treasure.Validate();
         mission.TreasureParameters = g.Treasure;
         if (fromMapGen) mission.PopulateGoalObjects(_simNow);
-        else mission.PopulateFileMap(_simNow, MapGenParams.FileMapDefaults(g.Teams,
-            selectedMap?.Seed ?? (SimulationRandom is { } fileSeedStream
-                ? Allegiance.Core.Determinism.Rng.Next(fileSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)
-                : (int?)null)), Tape);
+        else mission.PopulateFileMap(_simNow, filePopulation!, Tape, fileRandom);
 
         if (mg is not null)
         {

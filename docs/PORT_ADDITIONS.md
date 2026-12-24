@@ -180,6 +180,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Showcase map rotation | ruleset | `server.showcase.mapRotation` | null | `src/Allegiance.Server/ServerConfig.cs:26` | `docs/reports/RS_F06_ROTATION_SEED_DRAWS.md` |
 | Generated map | ruleset | `server.games[].mapGen` | null; file map | `src/Allegiance.Server/ServerConfig.cs:262` | `docs/reports/P397_MAPGEN_FOUNDATION.md` |
 | Generated map seed | ruleset | `server.games[].mapGen.seed`, `--map-seed` | null | `src/Allegiance.Server/ServerConfig.cs:397` | `docs/reports/P811_DEV_TOOLING.md` |
+| File map seed (warp places and added asteroids) | ruleset | `server.games[].mapSeed`, `--map-seed` | null (new each match) | `src/Allegiance.Server/ServerConfig.cs:206` | `MOVING_WARPS_WP1.md` |
+| Research map asteroids keep clear of warps | ruleset | `showcase.techMode=research` | with that mode | `src/Allegiance.Server/Server.Showcase.cs:91` | `MOVING_WARPS_WP1.md` |
 | Generated map topology | ruleset | `server.games[].mapGen.type` | empty | `src/Allegiance.Server/ServerConfig.cs:390` | `docs/reports/P398_MAPGEN_RING_FAMILY.md` |
 | Generated map treasure/flag controls | ruleset | `mapGen.playerSector...`, `neutralSector...`, `he3Density`, `flagsGame`, `artifactsGame` | null | `src/Allegiance.Server/ServerConfig.cs:402` | `docs/reports/P399_MAPGEN_RADIAL_FAMILY.md` |
 | Home assignment experiment | ruleset | `server.games[].homeSwap` | off | `src/Allegiance.Server/ServerConfig.cs:244` | `docs/reports/P924_REPORT.md` |

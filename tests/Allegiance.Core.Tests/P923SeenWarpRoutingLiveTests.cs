@@ -27,7 +27,7 @@ public sealed class P923SeenWarpRoutingLiveTests(ITestOutputHelper output)
         {
             ArtPath = TestArtRoot.Value, StaticCore = "PCore001.igc", Port = 0,
             LiveSettings = new() { SeenWarpRouting = enabled, TimeDilation = "off", AutoNextMatch = new() { Enabled = false } },
-            Games = [new() { Name = "P923", Map = "m2xspiderw.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
+            Games = [new() { Name = "P923", Map = "m2xspiderw.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         var mission = server.Missions[0];
         Assert.Equal(enabled, mission.SeenWarpRoutingEnabled);

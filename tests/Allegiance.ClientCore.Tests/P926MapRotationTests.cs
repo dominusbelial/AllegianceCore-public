@@ -109,12 +109,15 @@ public sealed class P926MapRotationTests(ITestOutputHelper output)
         Require.Artwork();
         var config = P660NextMatchLiveTests.Config(false);
         config.Games[0].CivSeed = 926;
+        config.Games[0].MapSeed = 926;
         var map = MissionMap.Load(IgcReader.ParseFile(Path.Combine(config.ArtPath, config.Games[0].Map)));
         using var log = new StringWriter(); var saved = Console.Out; Console.SetOut(log);
         try
         {
             using var server = new Srv { SpawnInitialMinersAtBoot = false }; server.Boot(config);
             var mission = server.Missions[0];
+            // WP1 — every game moves the warps; nothing else of the file changes.
+            map = Allegiance.Core.MapGen.WarpPlacement.MoveFileWarps(map, mission.Core, Allegiance.Core.MapGen.MapRandomFactory.FromSeed(926));
             Assert.Equal(map.Clusters.SelectMany(c => c.Encode()), mission.Sectors.SelectMany(c => c.Cluster.Encode()));
             Assert.Equal(map.Warps.SelectMany(w => w.Encode()), mission.Sectors.SelectMany(c => c.Warps).OrderBy(w => Array.FindIndex(map.Warps.ToArray(), x => x.WarpId == w.Warp.WarpId)).SelectMany(w => w.Warp.Encode()));
             var legacy = Mission.Assemble(mission.Core, map, mission.Sides.Select(s => new SideSpec(s.Id, s.Name, s.Civilization.CivilizationId)).ToArray(), new NullIgcSite(), 0);

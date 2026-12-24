@@ -29,7 +29,7 @@ public sealed class P863ClashBudgetTests(ITestOutputHelper output)
         Require.Artwork();
         using var server = new Srv { SpawnInitialMinersAtBoot = false };
         var config = UpdateCadenceTests.Config(floor, native: true);
-        config.Games[0].Map = "m2xspiderw.igc";
+        config.Games[0].Map = "m2xspiderw.igc"; config.Games[0].MapSeed = 1;
         config.Broadcast!.ParallelBuild = parallel;
         config.Broadcast.MaxDegreeOfParallelism = 4;
         server.Boot(config);
@@ -118,7 +118,7 @@ public sealed class P863ClashBudgetTests(ITestOutputHelper output)
         Require.Artwork();
         using var server = new Srv { SpawnInitialMinersAtBoot = false };
         var config = UpdateCadenceTests.Config(2, native: true);
-        config.Games[0].Map = "m2xspiderw.igc";
+        config.Games[0].Map = "m2xspiderw.igc"; config.Games[0].MapSeed = 1;
         config.Broadcast!.ParallelBuild = true;
         config.Broadcast.MaxDegreeOfParallelism = 15;
         server.Boot(config);

@@ -34,7 +34,7 @@ public sealed class SC1SkillTelemetryTests
         Require.Artwork();
         var server = new Allegiance.Server.Server { SpawnInitialMinersAtBoot = false };
         server.Boot(new ServerConfig { Port = 0, Games = [new()
-        { Teams = 2, CivIds = [25, 3], SideNames = ["A", "B"], Map = "m2xspiderw.igc" }] });
+        { Teams = 2, CivIds = [25, 3], SideNames = ["A", "B"], Map = "m2xspiderw.igc", MapSeed = 1 }] });
         return server;
     }
 

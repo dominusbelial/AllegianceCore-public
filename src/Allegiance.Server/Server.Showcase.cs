@@ -86,6 +86,15 @@ public sealed partial class Server
         var rocks = map.Asteroids.ToList();
         var usedIds = rocks.Select(r => r.AsteroidId).ToHashSet();
         int nextId = 0;
+        // WP1 — these rocks are a port addition, so they keep the clearance native gives every rock it adds
+        // from the warps of the game (both radii at least 550, 2*(r1+r2)^2; Igc/common.cpp:2803-2841).
+        bool NearWarp(short cluster, float[] at, float radius) => map.Warps.Any(w =>
+        {
+            if (w.ClusterId != cluster) return false;
+            float reach = Math.Max(550f, w.Radius) + Math.Max(550f, radius);
+            float dx = w.Position[0] - at[0], dy = w.Position[1] - at[1], dz = w.Position[2] - at[2];
+            return dx * dx + dy * dy + dz * dz < 2f * reach * reach;
+        });
         foreach (var (side, selection) in plans.OrderBy(kv => kv.Key))
         {
             var homes = stations.Where(st => st.SideId == side).ToArray();
@@ -107,17 +116,21 @@ public sealed partial class Server
                     if (nextId > short.MaxValue)
                         throw new InvalidDataException("showcase.techMode=research: no free asteroid IDs for research map resources");
                     short id = (short)nextId++; usedIds.Add(id);
-                    double angle = slot * 2.3999632297;
-                    float radius = 3500 + slot / 12 * 700;
-                    float z = home.Position[2] + (slot % 3 - 1) * 800;
-                    slot++;
                     // Real native model/icon/hp/radius/prefix for this rock's
                     // build capability (asteroidigc.cpp:126-137) instead of the
                     // invented "rock_build"; ore stays 0 (these are build sites).
                     int typeIndex = NativeAsteroidTypes.ResolveTypeIndex(mask, mapRandom);
                     var astDef = NativeAsteroidTypes.GetTypeDefaults(typeIndex);
-                    rocks.Add(new(1, [home.Position[0] + radius * (float)Math.Cos(angle),
-                        home.Position[1] + radius * (float)Math.Sin(angle), z],
+                    float[] position;
+                    do
+                    {
+                        double angle = slot * 2.3999632297;
+                        float radius = 3500 + slot / 12 * 700;   // grows, so a free slot always comes
+                        position = [home.Position[0] + radius * (float)Math.Cos(angle),
+                            home.Position[1] + radius * (float)Math.Sin(angle), home.Position[2] + (slot % 3 - 1) * 800];
+                        slot++;
+                    } while (NearWarp(home.ClusterId, position, astDef.Radius));
+                    rocks.Add(new(1, position,
                         [0, 1, 0], [1, 0, 0], [0, 0, 0, 1], 0, 0, mask, id,
                         astDef.HitPoints, astDef.Radius, astDef.ModelName, astDef.TextureName, astDef.IconName,
                         home.ClusterId, NativeAsteroidTypes.AsteroidName(typeIndex, id), 255));

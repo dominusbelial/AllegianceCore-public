@@ -117,7 +117,7 @@ public class P698StaleShipsLoopbackTests
         {
             ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc",
             Port = 0, UpdatesPerSecond = 20,
-            Games = [new Allegiance.Server.GameConfig { Name = "P698", Map = "XXV_simple.igc",
+            Games = [new Allegiance.Server.GameConfig { Name = "P698", Map = "XXV_simple.igc", MapSeed = 1,
                 Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
         });
         using var viewer = Connect(server, "P698-viewer", 69800000000000001, 0);

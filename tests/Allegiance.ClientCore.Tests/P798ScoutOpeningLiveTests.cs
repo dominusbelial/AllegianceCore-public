@@ -48,7 +48,7 @@ public sealed class P798ScoutOpeningLiveTests(ITestOutputHelper output)
                 TestHarness = new() { Enabled = true, Money = 1_000_000, IgnoreTechGate = true },
             },
             // P798 — native fog: ShowMap/ShowHomeSector stay at their defaults (off).
-            Games = [new() { Name = "P798 opening", Map = map, Teams = 2, CivIds = [25, 3],
+            Games = [new() { Name = "P798 opening", Map = map, MapSeed = 1, Teams = 2, CivIds = [25, 3],
                 SideNames = ["Alpha", "Bravo"], MaxPlayersPerTeam = 40 }],
         });
         return server;

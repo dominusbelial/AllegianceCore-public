@@ -352,18 +352,19 @@ public sealed class P939SpecialAsteroidTests
     /// bit-for-bit the map the base generator produced for the same seed (which
     /// placed no path-specific rock and drew no offset). The pinned hashes are the
     /// pre-change census of these seeds (docs/reports/P939_REPORT.md §evidence), re-pinned without positions when the exact
-    /// hash proved machine-dependent.</summary>
+    /// hash proved machine-dependent. Pinned again for WP1: the warps now draw their places from the same
+    /// stream before the asteroids, as native does (<c>mapmakerigc.cpp:362-424</c>).</summary>
     [Trait("Requires", "Artwork")]
     [SkippableFact]
     public void Single_path_maps_keep_the_base_map_exactly()
     {
         Require.Artwork();
         var singleRing = GenerateWithPaths(1123059318, MapGenType.SingleRing, expansion: true, tactical: false, supremacy: false);
-        Assert.Equal("BB32EA026513339AC20AC3AEEC34890703C6FFAF3CD9FA230B5E7EE1725FF1DD", FingerprintHash(singleRing));
+        Assert.Equal("D7167E40D9B236AA7E29A6CE561D70870DFE7AA0298AF89F6E0C97B86E13833D", FingerprintHash(singleRing));
         Assert.All(singleRing.Asteroids.Where(IsSpecial), a => Assert.Equal(U, a.AabmCapabilities));
 
         var pinWheel = GenerateWithPaths(939, MapGenType.PinWheel, expansion: true, tactical: false, supremacy: false);
-        Assert.Equal("B408149006054E8968A85EBF7836817A4CA43C338A2E4F42574B1A740F113D88", FingerprintHash(pinWheel));
+        Assert.Equal("E52B1A629B771D528CFDE98CD73405599FD272020B60C1C25CBF8BF3A30FA5EF", FingerprintHash(pinWheel));
         Assert.All(pinWheel.Asteroids.Where(IsSpecial), a => Assert.Equal(U, a.AabmCapabilities));
     }
 

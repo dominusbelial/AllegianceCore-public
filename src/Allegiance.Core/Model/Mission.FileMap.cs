@@ -34,12 +34,12 @@ public sealed partial class Mission
     /// Capture independent empty-list gates before PopulateCluster creates flags.
     /// Existing asteroid/treasure populations are preserved, even if below target.</summary>
     public void PopulateFileMap(double now, MapGenParams parameters,
-        Allegiance.Core.Determinism.ISimTape? tape = null)
+        Allegiance.Core.Determinism.ISimTape? tape = null, IMapRandom? random = null)
     {
         var emptyTreasures = Sectors.Where(s => !s.Models.OfType<Treasure>().Any()).ToArray();
         ReplaceUnavailableStationTypes();
         PopulateGoalObjects(now, populateArtifacts: false);
-        MissionMapGenerator.PopulateFileMapAsteroids(this, parameters, tape);
+        MissionMapGenerator.PopulateFileMapAsteroids(this, parameters, tape, random);
         foreach (var sector in emptyTreasures)
         {
             bool home = sector.Cluster.HomeSector;
