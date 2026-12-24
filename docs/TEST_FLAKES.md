@@ -20,6 +20,23 @@ One Fast sweep, 21,037 cases, 23 min, factor 1.760, load 37 to 112 around it: 6 
 | `P909TrainingBindingsTests.Key_gate_commander_messages_quick_chat_ack_and_eliminated_target_use_real_client` Classic | 990 expected, -1 actual | pass 3/3; ledgered |
 | `P1100RenderSnapshotTests.Receive_transitions_between_pose_gather_and_Draw_discard_geometry_and_HUD_contacts` | `TaskCanceledException`, 41 s | pass 3/3; listed as slow before, the failure is new for this method |
 
+## TF13 — the chased bot that sometimes drops no mine (2026-12-24)
+
+Report: [FLAKY_TESTS_TF13.md](../FLAKY_TESTS_TF13.md). No sweep (the brief replaces the gate): only the named test, 60
+runs before and 40 after, four copies side by side, then 3 runs alone; only `Allegiance.ClientCore.Tests` built
+(0 warnings, 0 errors).
+
+| Method | Before | After |
+| --- | --- | --- |
+| `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` | 1 fail in 60 — "the chased bot never dropped a wake mine", 28.7 s, load average 14 to 28 | 40 of 40 pass, 2.4-5.0 s (load average 44 to 57); 3 of 3 alone |
+
+Cause: the test logged both peers on at once and the server hands out seats in LOGON order
+(`src/Allegiance.Server/Server.Lobby.cs:1123-1127`), so the pursuer's logon could reach the spawner first and take its
+FRONT slot, leaving the bot on the rear ship — the bot then flew full hull, carried the gun instead of the dispenser and
+had no pursuer behind it (`escape=false` on all 1000 decision ticks). A test fault, not a game fault. The test now seats
+the bot first and the pursuer after it, each with an explicit side, asserts the ships the seats landed on, and waits for
+the drop and the damage as states instead of one wall-clock run.
+
 ## MA-018B — the server says how long it holds a ship (2026-12-24)
 
 One Fast sweep, 20,744 cases, 975 s, on a machine shared with another session: 10 failed, 9 not executed, 37 over the 12.85 s limit (not rerun, none of them MA-018B's own).
@@ -799,7 +816,7 @@ failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in t
 
 **Forty-fifth sweep (2026-12-24, `5b6c0520c`, MA044B, TF9, MA018, MP1, MA003, MA010):** 20,614 tests in 846 s, 2 failures, both listed before; 15 over the 10 s limit on a busy machine; all 307 tool
 projects built. `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine") passes 17 of 18 alone; the one failure alone says "the pursuer never took wake-mine damage (hull=1)", cause not
-looked for. `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element", line 471) passes 3 of 3 alone. TF9's two Live sky sweeps pass.
+looked for (hull=1: TF11's lowest-hull fix, `FLAKY_TESTS_TF11.md`; "never dropped": TF13 — the two logons raced for the seat, `FLAKY_TESTS_TF13.md`). `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element", line 471) passes 3 of 3 alone. TF9's two Live sky sweeps pass.
 
 **Forty-fourth sweep (2026-12-24, `efe3e21d2`, P1156B2, TF10, SC1):** 20,562 tests in 791 s, 2 failures, both listed before and 3 of 3 alone; 14 over the 10 s limit on a busy machine; all 303 tool
 projects built. `P467E2eGunDamageDevLiveTests.Completing_dev_143…` (its only round missed; the test does not clear the random rocks, a suspect) and `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines…` (ore 0 after 35 s).
