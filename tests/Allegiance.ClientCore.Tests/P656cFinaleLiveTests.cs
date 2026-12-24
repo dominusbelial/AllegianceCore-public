@@ -28,9 +28,9 @@ public sealed class P656cFinaleLiveTests(Xunit.Abstractions.ITestOutputHelper ou
                     var station = mission.Sectors.SelectMany(s => s.Stations).First(s => s.SideId == side);
                     var sector = mission.Sectors.First(s => s.Stations.Contains(station));
                     var hull = core.HullTypes.Values.OrderBy(h => h.HullId).First();
-                    var ship = new Ship(id, hull,
-                        DockTestPlacement.Inside(mission, station, hull),
-                        Vector3.Zero, Orientation.Identity) { SideId = side };
+                    // OS1: docking needs a touch, so the ship flies in through the door.
+                    var (position, velocity) = DockTestPlacement.FlyingIn(mission, station, hull, 60);
+                    var ship = new Ship(id, hull, position, velocity, Orientation.Identity) { SideId = side };
                     mission.PlaceShip(ship, sector);
                     return (ship, sector);
                 };

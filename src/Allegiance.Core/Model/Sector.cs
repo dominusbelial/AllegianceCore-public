@@ -1157,9 +1157,9 @@ public sealed partial class Sector : IClusterIgc
         // treated as infinite, so only the ship's velocity changes) — the native
         // OT_station bounce, reached for enemy / non-docking ships via the
         // OT_station → OT_buildingEffect/OT_asteroid → OT_probe fallthrough
-        // (shipIGC.cpp:868-960, the same shared block P254 ported). Same-side
-        // pairs (about to dock) and shield-down board pairs (about to capture)
-        // are excluded inside the pass so the dock/rescue/capture passes are never
+        // (shipIGC.cpp:868-960, the same shared block P254 ported). OS1: docking,
+        // boarding and station rescue are decided on the same contact, before the
+        // bounce, as in native.
         // See ResolveShipStationCollisions.
         { using (TickProfiler.Enter("sim.collision")) ResolveShipStationCollisions(timeUpdate, (float)dt); }
 
@@ -1448,12 +1448,10 @@ public sealed partial class Sector : IClusterIgc
     /// <see cref="IsRescueCapablePair"/> the collision pass uses — the two
     /// triggers differ only in whether the hulls touched (contact) or the
     /// centres are close (proximity).</para>
-    /// <para><b>Friendly gate</b> — same-side only (<c>bFriendly =
-    /// GetSide() == pModel-&gt;GetSide()</c>, <c>shipIGC.cpp:1023-1026</c>);
-    /// this port has no alliance/AlliedSides concept, so the allied leg
-    /// collapses unconditionally (the same simplification P112's
-    /// ripcord rule (<see cref="RipcordRules.AnchorStillLegal"/>) cites for its bAllowAlliedRip
-    /// drop). Opposing sides can never rescue each other.</para>
+    /// <para><b>Friendly gate</b> — same or allied side since OS1 (<c>bFriendly =
+    /// GetSide() == pModel-&gt;GetSide()</c>, <c>shipIGC.cpp:1023-1026</c>;
+    /// native adds <c>AlliedSides</c> at <c>:1027</c>). Opposing sides can never rescue
+    /// each other.</para>
     /// <para><b>Proximity</b> — sum of the two ships' <c>0.5 × HullType.Length</c>
     /// sphere radii (the port's established ship-extent convention, the same
     /// P113/P114 use), mirroring how the dock/mining passes measure
@@ -1594,12 +1592,10 @@ public sealed partial class Sector : IClusterIgc
     /// branch never tests <c>c_sabmRescueAny</c> (0x4000), which native reserves
     /// &quot;for pods&quot; and only the client-side target classifiers and the
     /// expendable/probe twin actually consume.</para>
-    /// <para><b>Friendly gate</b> — native requires same-side or allied
-    /// (<c>shipIGC.cpp:865</c>); this port has no alliance/AlliedSides concept,
-    /// so the allied leg collapses to same-side (the same simplification the
-    /// P115 ship-rescue pass and every AlliedSides/bAllowAlliedRip gate in this
-    /// arc apply). An opposing-side pod can never be rescued at an enemy
-    /// station.</para>
+    /// <para><b>Friendly gate</b> — own or allied side (<c>shipIGC.cpp:861-863</c>).
+    /// An opposing-side pod is never rescued at an enemy station.</para>
+    /// <para><b>Contact (OS1)</b> — where the station's shape is loaded the pod must
+    /// touch it, as in native; the sphere below stands in where it is not.</para>
     /// <para><b>Proximity</b> — sum of the pod's <c>0.5 × HullType.Length</c>
     /// sphere radius (the port's ship-extent convention, P113/P114 precedent)
     /// and the station's decoded collision <c>Radius</c> (<c>Station.Radius</c> =
@@ -1621,9 +1617,13 @@ public sealed partial class Sector : IClusterIgc
 
     private void ResolveStationRescueEvents() => ResolveStationRescueEventsCore(null, null);
 
-    private void ResolveStationRescueEventsCore(Ship? onlyShip, Station? onlyStation)
+    /// <summary>OS1 — true when <paramref name="onlyShip"/> was taken aboard. Where the station's
+    /// shape is loaded the hull contact is the trigger, as in native, and the whole-sector pass
+    /// leaves the pair to it.</summary>
+    private bool ResolveStationRescueEventsCore(Ship? onlyShip, Station? onlyStation)
     {
-        if (_stationRuntimes.Count == 0) return;
+        if (_stationRuntimes.Count == 0) return false;
+        bool atContact = onlyShip is not null, taken = false;
 
         var done = _stationRescueDone;
         done.Clear();                             // one rescue per ship per tick
@@ -1634,6 +1634,7 @@ public sealed partial class Sector : IClusterIgc
             // The native gate (shipIGC.cpp:862-867): the station type must
             // carry c_sabmRescue; RescueAny is not consulted for stations.
             if (!station.Type.HasCapability(DataStationTypeIGC.SabmRescue)) continue;
+            if (!atContact && CollisionHulls?.Resolve(station.Type.ModelName) is not null) continue;
 
             foreach (var model in _models)
             {
@@ -1647,12 +1648,9 @@ public sealed partial class Sector : IClusterIgc
                 if (!s.HullType.HasCapability(DataHullTypeIGC.HabmLifepod)) continue;
                 // Rescue is the ELSE of the hull-class landing capability gate
                 // (Igc/shipIGC.cpp:727-729,861-866), not a radius shortcut past InGarage.
-                short landing = s.HullType.HasCapability(DataHullTypeIGC.HabmFighter)
-                    ? DataStationTypeIGC.SabmLand : DataStationTypeIGC.SabmCapLand;
-                if (station.Type.HasCapability(landing)) continue;
-                // Friendly gate (shipIGC.cpp:865): same side only (allied leg
-                // collapses unconditionally — no alliance concept in this port).
-                if (s.SideId != station.SideId) continue;
+                if (station.Type.HasCapability(LandingAbilityFor(s))) continue;
+                // Friendly gate (shipIGC.cpp:861-863): own or allied side.
+                if (!AreFriendly(s.SideId, station.SideId)) continue;
 
                 // Proximity: pod sphere radius + station collision radius.
                 float shipR = 0.5f * s.HullType.Length;
@@ -1660,15 +1658,19 @@ public sealed partial class Sector : IClusterIgc
                 float dy = s.Position.Y - station.Center.Y;
                 float dz = s.Position.Z - station.Center.Z;
                 float threshold = shipR + station.Radius;
-                if (dx * dx + dy * dy + dz * dz > threshold * threshold) continue;
+                if (!atContact && dx * dx + dy * dy + dz * dz > threshold * threshold) continue;
 
                 if (Mission?.Site.RescueShipEvent(s, null) ?? true)
                 {
-                    _pendingStationRescues.Add((s, station));
+                    // An allied station only starts the rescue; the pod comes home to a base of its
+                    // own side (FedSrv.CPP:13063-13073), as after a rescue probe (null station).
+                    _pendingStationRescues.Add((s, s.SideId == station.SideId ? station : null));
                     done.Add(s);
+                    taken = true;
                 }
             }
         }
+        return taken;
     }
 
     /// <summary>
@@ -2221,7 +2223,8 @@ public sealed partial class Sector : IClusterIgc
     /// (P74/P75) that a ship reorienting toward a distant target can drift
     /// back within <see cref="DockRadius"/> well past a 2 s window before
     /// settling onto a real course. Compared against
-    /// <see cref="Ship.LastLaunchTime"/>.
+    /// <see cref="Ship.LastLaunchTime"/>. OS1: applies only to the proximity stand-in; a dock on
+    /// the hull contact uses native's own two seconds, and none for drones.
     /// </summary>
     public const double LaunchCooldownSeconds = 8.0;
 
@@ -3044,9 +3047,14 @@ public sealed partial class Sector : IClusterIgc
         }
     }
 
-    private const float CollisionElasticity = 0.75f;            // shipIGC.cpp:935 (cElasticity)
-    private const float ImpactDamageCoefficient = 1.0f / 128.0f;// shipIGC.cpp:618 (c_impactDamageCoefficient)
-    private const float ImpactJiggleCoefficient = 1.0f / 20.0f; // shipIGC.cpp:624 (c_impactJiggleCoefficient)
+    private const float CollisionElasticity = Separate.Elasticity;                    // shipIGC.cpp:930 (cElasticity)
+    private const float ImpactDamageCoefficient = Separate.ImpactDamageCoefficient;   // shipIGC.cpp:623 (c_impactDamageCoefficient)
+    private const float ImpactJiggleCoefficient = Separate.ImpactJiggleCoefficient;   // shipIGC.cpp:624 (c_impactJiggleCoefficient)
+
+    /// <summary>OS2 — remember a resolved bounce off a station or rock for <see cref="Ship.PredatesBounce"/>. The queue
+    /// passes the contact time itself, the ordinary pass the start of the step it looks ahead over.</summary>
+    private void NoteStaticBounce(Ship ship, double now, float tCollision, Vector3 normal) =>
+        ship.LastStaticBounce = (DefersMovement ? now : now + tCollision, normal);
 
     private void ResolveShipAsteroidCollision(double now, CollisionEvent ev, Ship ship, Asteroid ast)
     {
@@ -3145,10 +3153,7 @@ public sealed partial class Sector : IClusterIgc
 
         // Elastic bounce — the native reflection scaled by cElasticity=0.75
         // (shipIGC.cpp:936-946): invert the normal component, keep the tangent.
-        float oldSpeed1 = velocity1 * normal;
-        var perpendicular1 = velocity1 - oldSpeed1 * normal;
-        var vElastic1 = perpendicular1 - (oldSpeed1 * normal);     // reflection of the normal component
-        var newVelocity1 = vElastic1 * CollisionElasticity;
+        var newVelocity1 = Separate.Bounce(velocity1, normal);     // OS2: shared with the client's prediction
 
         // Real impact damage (shipIGC.cpp:948-958): damage2 = |Δv|² · (1/128),
         // damage1 = 2·damage2, each split against the counterpart's hit-point pool.
@@ -3166,7 +3171,7 @@ public sealed partial class Sector : IClusterIgc
         // jiggle); the wire carries its id as NA(-1). See IIgcSite.CollisionEvent.
         if (ship.Mission is { } m)
             m.Site.CollisionEvent(ship, null, Id, position1,
-                2.0f * damage1 * ImpactJiggleCoefficient, 0f);
+                Separate.ImpactJiggle(velocity1, newVelocity1), 0f);
 
         float hp1 = CollisionHpPool(ship);   // ship effective collision-HP pool (incl. ShieldFraction × MaxStrength when shielded) — same additive helper the ship-ship pass uses (Sector.cs:2311-2312); native static branch shipIGC.cpp:962-965 is shield-only ('=', hull discarded), deliberately not reproduced here — see CollisionHpPool remark / P408
         float hp2 = ast.Fraction * ast.Data.HitPoints; // asteroid current HP (asteroidigc GetHitPoints)
@@ -3185,7 +3190,7 @@ public sealed partial class Sector : IClusterIgc
             }
             if (hp1 > 0f)
                 dr2 = ast.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
-                    now, apos, position1, launcher: null);
+                    now, apos, position1, launcher: ship);   // the ship is the cause (shipIGC.cpp:985-992; asteroidigc.h:137-139)
         }
 
         // Native skips the position/velocity correction if either body was killed
@@ -3209,6 +3214,7 @@ public sealed partial class Sector : IClusterIgc
             (shipC.Position + shipC.Velocity * ev.TCollision).Equals(astC.Position)));
         ship.Position = position1;
         ship.Velocity = newVelocity1;
+        NoteStaticBounce(ship, now, ev.TCollision, normal);
     }
 
     /// <summary>
@@ -3273,9 +3279,8 @@ public sealed partial class Sector : IClusterIgc
     /// (<c>shipIGC.cpp:1166-1168</c> vs the asteroid <c>c_habmLifepod</c> gate):
     /// native skips damage only when <c>bFriendly AND (either ship is a
     /// lifepod)</c> — a same-side lifepod bump is damage-free, but an <b>enemy</b>
-    /// (different-side) lifepod still takes real collision damage. The port's
-    /// <c>bFriendly</c> collapses to same-side-only (no alliance concept, exactly
-    /// as <see cref="ResolveRescueEvents"/> documents).</para>
+    /// (different-side) lifepod still takes real collision damage. <c>bFriendly</c>
+    /// is the same or an allied side (<c>shipIGC.cpp:1027</c>).</para>
     /// <para><b>Position correction.</b> Native <c>Separate</c> passes
     /// <c>fEqualBounce = true</c> for ship-ship (<c>shipIGC.cpp:526</c>), pushing
     /// <b>both</b> bodies apart symmetrically (<c>shipIGC.cpp:610-615</c>). As
@@ -3449,10 +3454,10 @@ public sealed partial class Sector : IClusterIgc
         float hp2 = CollisionHpPool(ship2);
 
         // Damage exemption (shipIGC.cpp:1166-1168): native skips damage only when
-        // bFriendly AND either ship is a lifepod. bFriendly collapses to
-        // same-side-only (no alliance concept). Crucially this is NOT P254's
+        // bFriendly AND either ship is a lifepod. bFriendly is the same or an
+        // allied side (shipIGC.cpp:1027). Crucially this is NOT P254's
         // unconditional lifepod gate — an enemy lifepod still takes real damage.
-        bool bFriendly = ship1.SideId == ship2.SideId;
+        bool bFriendly = AreFriendly(ship1.SideId, ship2.SideId);
         bool damageExempt = bFriendly
             && (ship1.HullType.HasCapability(DataHullTypeIGC.HabmLifepod)
                 || ship2.HullType.HasCapability(DataHullTypeIGC.HabmLifepod));
@@ -3557,28 +3562,10 @@ public sealed partial class Sector : IClusterIgc
     /// so a ship can bounce off a base in an otherwise-empty sector. Docked ships
     /// (<see cref="Ship.StationId"/> set) are not active collision bodies and are
     /// skipped, exactly as the ship-ship pass skips them.</para>
-    /// <para><b>Dock / rescue / board exclusion (the "don't break docking"
-    /// gate).</b> The native <c>OT_station</c> case pre-empts physics for the
-    /// pairs it would dock, rescue or board. The port detects a friendly landing
-    /// in <see cref="ResolveDockCollisions"/> as <em>any</em> same-side ship
-    /// within <see cref="DockRadius"/> of the station's centre — a
-    /// capability-agnostic simplification of native's land-capability + friendly
-    /// test (<c>shipIGC.cpp:727-740</c>). Because <see cref="DockRadius"/> (200)
-    /// is routinely <em>smaller</em> than a base's collision radius (302-540 in
-    /// PCore001), a dock-bound ship must overlap the hull to reach its dock point;
-    /// a bounce at the hull surface would therefore make friendly docking at any
-    /// large base impossible. So the pass excludes <b>every same-side pair</b>
-    /// here (the port's own friendly-dock gate) and lets
-    /// <see cref="ResolveDockCollisions"/> / <see cref="ResolveStationRescueEvents"/>
-    /// handle it — no friendly ship is ever bounced off its own base. The rescue
-    /// case (same-side lifepod at a <c>c_sabmRescue</c> station) is subsumed by
-    /// that same-side exclusion. Separately, a <b>different-side</b>
-    /// <c>c_habmBoard</c> hull with the station's shields <em>down</em> boards /
-    /// captures the base (native <c>shipIGC.cpp:849-858</c>; the port's capture
-    /// path in <see cref="ResolveDockCollisions"/>, <c>Sector.cs:3133-3152</c>) and
-    /// is likewise excluded, so an infiltrator is not knocked off a downed base
-    /// before it can dock. Everything else — an enemy ship, an enemy lifepod, a
-    /// board hull with shields up — bounces.</para>
+    /// <para><b>Dock, board and rescue come first (OS1).</b> Each contact runs native's
+    /// <c>OT_station</c> order in <see cref="ResolveShipStationContact"/>; only what is not taken
+    /// aboard bounces, its own side's ships included. Before OS1 the pass skipped every same-side
+    /// ship and every boarding hull, so they flew through the station.</para>
     /// <para><b>Debounce.</b> The P254 velocity-projection debounce: only an
     /// approaching ship (<c>v · n &lt; 0</c>) bounces, so a resting ship inside a
     /// base (freshly placed, settling) is never hammered, and after a bounce
@@ -3608,6 +3595,7 @@ public sealed partial class Sector : IClusterIgc
             if (model is not Ship s) continue;
             if (s.Dead) continue;
             if (s.Mission is null || s.StationId is not null) continue;  // flying placed ships only — a docked ship is not a collision body
+            if (s.ParentShip is not null) continue;                      // a boarded gunner is no body of its own (SetBB, shipIGC.h:283-287)
             detector.Add(detector.CreateCollider(s, s.Position, s.Velocity, s.Orientation,
                 CollisionHulls?.Resolve(s.HullType.ModelName), 0.5f * s.HullType.Length, isStatic: false, HitShape.Sphere));
         }
@@ -3637,10 +3625,51 @@ public sealed partial class Sector : IClusterIgc
             var station = ev.A.Data as Station ?? ev.B.Data as Station;
             if (ship is null || station is null) continue;   // only ship↔station pairs interest this pass
             if (ReferenceEquals(ship, station)) continue;
+            // An earlier contact of this tick can have docked, rescued or moved the ship.
+            if (ship.StationId is not null || !ReferenceEquals(ship.Sector, this) || NativeRescuePending(ship)) continue;
             if (ship.Dead || station.Dead) continue;
-            ResolveShipStationCollision(now, ev, ship, station);
+            ResolveShipStationContact(now, ev, ship, station);
         }
     }
+
+    /// <summary>
+    /// OS1 — one ship↔station contact in native's order (<c>shipIGC.cpp:719-1012</c>):
+    /// a hull the station can take docks (own or allied side, <c>:735,843-847</c>) or boards
+    /// (<c>c_habmBoard</c> with the shields down, <c>:849-858</c>) when it is in front of the bay at
+    /// the predicted contact position; a lifepod at a rescue station that cannot take it is rescued
+    /// (<c>:861-867</c>); whatever is left bounces (<c>:868-1012</c>), its own side's ships included.
+    /// Both collision paths come through here.
+    /// </summary>
+    private void ResolveShipStationContact(double now, CollisionEvent ev, Ship ship, Station station)
+    {
+        // Every real ship has a side; a side-less one is an inert body of a tool or test.
+        if (ship.SideId is null) return;
+        bool canLand = station.Type.HasCapability(LandingAbilityFor(ship));
+        // Without the station's shape and bay planes there is no door to fly in by, so the ship
+        // must be able to reach the stand-in dock sphere. Native always has both.
+        if (canLand && !HasDockContactGeometry(station)
+            && (AreFriendly(ship.SideId, station.SideId) || IsBoarding(ship, station))) return;
+
+        bool taken = false;
+        AtNativeContact(ship, ev, () => taken = canLand
+            ? ResolveDockCollisionsCore(now, ship, station)
+            : ResolveStationRescueEventsCore(ship, station));
+        if (!taken) ResolveShipStationCollision(now, ev, ship, station);
+    }
+
+    private static short LandingAbilityFor(Ship ship) => Station.LandingAbility(ship.HullType);
+
+    /// <summary>OS1 — both the station's collision shape and its bay planes are loaded, so docking
+    /// is decided on the hull contact as in native. Otherwise the proximity stand-in applies.</summary>
+    private bool HasDockContactGeometry(Station station) =>
+        CollisionHulls?.Resolve(station.Type.ModelName) is not null && StationLandingBays?.Bay(station.Type) is not null;
+
+    /// <summary>An enemy boarding hull at a station with its shields down (<c>shipIGC.cpp:849-851</c>).</summary>
+    private bool IsBoarding(Ship ship, Station station) => ship.HullType.HasCapability(DataHullTypeIGC.HabmBoard)
+        && station.ShieldFraction < DownedShieldFraction;
+
+    /// <summary>Same side or allied (<c>IsideIGC::AlliedSides</c>, <c>igc.h:4297-4304</c>).</summary>
+    private bool AreFriendly(short? a, short? b) => a == b || Mission?.AreSidesFriendly(a, b) == true;
 
     /// <summary>
     /// P466 — resolve a single detected ship↔station overlap: bounce the ship off
@@ -3654,13 +3683,6 @@ public sealed partial class Sector : IClusterIgc
     private void ResolveShipStationCollision(double now, CollisionEvent ev, Ship ship, Station station)
     {
         var apos = station.Center;
-
-        // Dock / rescue / board exclusion — see the pass remarks. A same-side pair
-        // (the port's friendly-dock gate) is handled by ResolveDockCollisions /
-        // ResolveStationRescueEvents; a different-side shield-down board hull is
-        // handled by the capture path. Neither may be bounced or it would break
-        // docking / rescue / capture.
-        if (IsDockOrBoardCandidate(ship, station)) return;
 
         // Native gate: bounce only while the station is alive (GetFraction() > 0,
         // shipIGC.cpp:742). A destroyed base is a corpse the ship flies through.
@@ -3689,10 +3711,7 @@ public sealed partial class Sector : IClusterIgc
 
         // Elastic bounce — infinite-mass station (shipIGC.cpp:760-778): reflect
         // the normal component, keep the tangent, scale by cElasticity = 0.75.
-        float oldSpeed1 = velocity1 * normal;
-        var perpendicular1 = velocity1 - oldSpeed1 * normal;
-        var vElastic1 = perpendicular1 - (oldSpeed1 * normal);     // reflection of the normal component
-        var newVelocity1 = vElastic1 * CollisionElasticity;
+        var newVelocity1 = Separate.Bounce(velocity1, normal);     // OS2: shared with the client's prediction
 
         // Real impact damage (shipIGC.cpp:789-790): damage2 = |Δv|² · (1/128),
         // damage1 = 2·damage2, split against the counterpart's hit-point pool.
@@ -3709,7 +3728,7 @@ public sealed partial class Sector : IClusterIgc
         // its id as NA(-1). See IIgcSite.CollisionEvent / P466.
         if (ship.Mission is { } m)
             m.Site.CollisionEvent(ship, null, Id, position1,
-                2.0f * damage1 * ImpactJiggleCoefficient, 0f);
+                Separate.ImpactJiggle(velocity1, newVelocity1), 0f);
 
         float hp1 = CollisionHpPool(ship);   // ship effective collision-HP pool (incl. shield term — P254/P354 convention)
         float hp2 = station.ArmorFraction * station.MaxArmor;   // station current armor HP (IdamageIGC GetHitPoints)
@@ -3722,15 +3741,18 @@ public sealed partial class Sector : IClusterIgc
         bool lifepod = ship.HullType.HasCapability(DataHullTypeIGC.HabmLifepod);
         if (!lifepod)
         {
-            if (hp2 > 0f)
+            // Native hands the station over as the cause (shipIGC.cpp:975-982), so a friend's
+            // ship takes nothing while friendly fire is off (shipIGC.cpp:1222-1228). A Station
+            // is not a Model here, so the same test runs before the call.
+            if (hp2 > 0f && (Mission?.AllowFriendlyFire == true || !AreFriendly(ship.SideId, station.SideId)))
             {
                 NoteHitContact(ship, ev, "station");
                 dr1 = ship.ReceiveDamage(BlastDamage.Collision, hp2 * damage1 / (hp2 + damage1),
                     now, position1, apos, launcher: null);
             }
-            if (hp1 > 0f)
+            if (hp1 > 0f)   // the ship is the cause (shipIGC.cpp:985-992; the gate is stationIGC.cpp:126-133)
                 dr2 = station.ReceiveDamage(BlastDamage.Collision, hp1 * damage2 / (hp1 + damage2),
-                    now, apos, position1, launcher: null);
+                    now, apos, position1, launcher: ship);
         }
 
         // Death handling (P254 pattern): if either body was killed by the impact,
@@ -3768,57 +3790,7 @@ public sealed partial class Sector : IClusterIgc
             (shipC.Position + shipC.Velocity * ev.TCollision).Equals(stC.Position)));
         ship.Position = position1;
         ship.Velocity = newVelocity1;
-    }
-
-    /// <summary>
-    /// P466 — whether a ship↔station pair is one the port's DOCK, RESCUE or BOARD
-    /// passes handle (and so must be excluded from the ship↔station bounce, lest
-    /// the bounce pre-empt an existing behaviour). This is the port-side mapping
-    /// of native's <c>OT_station</c> special cases that precede the shared bounce
-    /// (<c>shipIGC.cpp:719-868</c>).
-    /// </summary>
-    /// <remarks>
-    /// <para><b>Dock / rescue — same side.</b> Native pre-empts physics for a
-    /// friendly land-capable ship (dock, <c>shipIGC.cpp:727-740</c>) and a
-    /// friendly lifepod at a <c>c_sabmRescue</c> station (rescue,
-    /// <c>shipIGC.cpp:861-867</c>). The port detects a friendly landing as
-    /// <em>any</em> same-side ship within <see cref="DockRadius"/> of a station
-    /// (<see cref="ResolveDockCollisions"/> — capability-agnostic, a documented
-    /// simplification), so "would dock" collapses to "same side". Because a base's
-    /// collision radius commonly exceeds <see cref="DockRadius"/> (a dock-bound
-    /// ship must overlap the hull to reach its dock point), the exclusion must be
-    /// blanket over same-side pairs or no large base could ever be docked at. This
-    /// is the same-side collapse every AlliedSides / friendly gate in this port
-    /// makes (there is no alliance concept).</para>
-    /// <para><b>Board — different side, shields down.</b> A different-side
-    /// <c>c_habmBoard</c> hull with the station's shields below
-    /// <see cref="DownedShieldFraction"/> boards / captures the base (native
-    /// <c>shipIGC.cpp:849-858</c>; the port's capture path in
-    /// <see cref="ResolveDockCollisions"/>, <c>Sector.cs:3133-3152</c>) and is
-    /// excluded so an infiltrator reaches its dock point. With shields up it is
-    /// not a board candidate and bounces like any other enemy ship.</para>
-    /// <para><b>Side-less ships are excluded outright.</b> Every real ship is
-    /// sided; a <see langword="null"/>-side ship is an inert synthetic / test body
-    /// (e.g. a physics test ship placed deep inside a base) that neither docks nor
-    /// attacks a base, so it is never bounced — zero gameplay cost, and it keeps
-    /// the pass from disturbing such bodies.</para>
-    /// </remarks>
-    private bool IsDockOrBoardCandidate(Ship ship, Station station)
-    {
-        // DOCK / RESCUE: the port's friendly-dock gate is same-side-only.
-        if (ship.SideId is { } side && side == station.SideId) return true;
-
-        // A SIDE-LESS ship is excluded outright: every real ship is sided, so a
-        // null-side ship is an inert synthetic / test body (e.g. a physics test
-        // ship placed deep inside a base) that must not be bounced off a base it
-        // neither docks at nor attacks. This is the port's protection for such
-        // bodies — it carries zero gameplay cost because no real ship is side-less.
-        if (ship.SideId is null) return true;
-
-        // BOARD: only a different-side board hull with the station's shields DOWN.
-        if (!ship.HullType.HasCapability(DataHullTypeIGC.HabmBoard)) return false;
-        if (station.ShieldFraction >= DownedShieldFraction) return false;
-        return true;
+        NoteStaticBounce(ship, now, ev.TCollision, normal);
     }
 
     /// <summary>
@@ -3853,10 +3825,8 @@ public sealed partial class Sector : IClusterIgc
     }
 
     /// <summary>
-    /// P354/P790 — the native rescue PAIR test, and nothing else: same side
-    /// (<c>bFriendly = GetSide() == pModel-&gt;GetSide()</c>,
-    /// <c>shipIGC.cpp:1023-1026</c>; the port has no alliance concept, so the
-    /// allied leg collapses as everywhere else) and the symmetric capability
+    /// P354/P790 — the native rescue PAIR test, and nothing else: same or allied side
+    /// (<c>bFriendly</c>, <c>shipIGC.cpp:1027</c>) and the symmetric capability
     /// match (<c>shipIGC.cpp:1027-1042</c>): exactly one is a
     /// <c>c_habmLifepod</c>, the other carries <c>c_habmRescue</c>, direction
     /// free. There is deliberately <b>no proximity condition</b> — P790 removed
@@ -3866,10 +3836,10 @@ public sealed partial class Sector : IClusterIgc
     /// pairing lives in <see cref="ResolveRescueEvents"/>, which applies its
     /// sphere-sum radius itself after calling this helper.
     /// </summary>
-    private static bool IsRescueCapablePair(Ship a, Ship b, out Ship rescuee, out Ship rescuer)
+    private bool IsRescueCapablePair(Ship a, Ship b, out Ship rescuee, out Ship rescuer)
     {
-        // Friendly gate (shipIGC.cpp:1023-1026): same side only.
-        if (a.SideId != b.SideId) { rescuee = a; rescuer = b; return false; }
+        // Friendly gate (shipIGC.cpp:1027): same or allied side.
+        if (!AreFriendly(a.SideId, b.SideId)) { rescuee = a; rescuer = b; return false; }
 
         // Symmetric capability match (shipIGC.cpp:1027-1042): exactly one is the
         // lifepod, the other is rescue-capable.
@@ -4903,21 +4873,14 @@ public sealed partial class Sector : IClusterIgc
     /// <c>pStation-&gt;InGarage(ship, predictedPos)</c>).
     /// </summary>
     /// <remarks>
-    /// <para><b>Friendly-only (the task's explicit scope gate).</b> The native
-    /// function interleaves hostile capture (<c>CaptureStation</c>,
-    /// <c>FedSrv.CPP:13100-13105</c>) in the same body; this port does not —
-    /// only same-side docking. A ship docks only when a station's
-    /// <see cref="DataStationIGC.SideId"/> equals the ship's own
-    /// <see cref="Ship.SideId"/>, and a ship with no side (<see langword="null"/>
-    /// <c>SideId</c>) or a station with no side (<c>-1</c>) can never satisfy
-    /// that, so both are skipped. A hostile (different-side) station simply
-    /// never triggers a dock — the ship flies on (out of scope: capture).</para>
-    /// <para><b>Geometry.</b> When artwork bays are available, require collision
-    /// range and the hull-class-specific <c>Station.InGarage</c> half-spaces.
-    /// Native calls InGarage only from a collision (Igc/shipIGC.cpp:843), so
-    /// an unbounded entry half-space alone must not dock a distant ship.
-    /// Without bay data the documented <see cref="DockRadius"/> fallback applies.
-    /// Neither path requires low velocity: native arrival is geometric.</para>
+    /// <para><b>Who.</b> Own and allied ships dock; an enemy <c>c_habmBoard</c> hull captures
+    /// first (<c>shipIGC.cpp:735,849-858</c>).</para>
+    /// <para><b>Where (OS1).</b> Native asks <c>InGarage</c> only from a collision
+    /// (<c>shipIGC.cpp:843,853</c>). With the station's shape and bay planes loaded, this body
+    /// is therefore called from <see cref="ResolveShipStationContact"/> and the per-tick pass skips
+    /// the station. The pass remains for a station without a shape (bay planes inside the
+    /// bounding sphere) or without either (<see cref="DockRadius"/>).
+    /// Neither requires low velocity: native arrival is geometric.</para>
     /// <para><b>Gates.</b> The dead cannot dock; an unplaced ship has no host
     /// to route to; an already-docked ship is skipped (the latch, so a ship that
     /// stays in the sphere does not re-fire every tick); and the native
@@ -4931,9 +4894,14 @@ public sealed partial class Sector : IClusterIgc
     /// </remarks>
     private void ResolveDockCollisions(double now) => ResolveDockCollisionsCore(now, null, null);
 
-    private void ResolveDockCollisionsCore(double now, Ship? onlyShip, Station? onlyStation)
+    /// <summary>OS1 — true when the site docked <paramref name="onlyShip"/>. With
+    /// <paramref name="onlyShip"/> set the caller is a hull contact and the ship stands at the
+    /// predicted contact position; the whole-sector pass covers only stations whose shape or bay
+    /// planes are not loaded.</summary>
+    private bool ResolveDockCollisionsCore(double now, Ship? onlyShip, Station? onlyStation)
     {
-        if (_stations.Count == 0) return;               // nothing to dock at
+        if (_stations.Count == 0) return false;         // nothing to dock at
+        bool atContact = onlyShip is not null;
         foreach (var model in onlyShip is null ? _models.ToArray() : new Model[] { onlyShip })
         {
             if (model is not Ship ship) continue;
@@ -4950,13 +4918,18 @@ public sealed partial class Sector : IClusterIgc
             // OkToWarp() gate (FedSrv.CPP:13093, fsship.h:186-188): a ship that
             // just warped must be warpReady before it can dock. Here, the warp
             // debounce window collapsing native's warpReady state machine.
-            if (now - ship.LastWarpTime < WarpCooldownSeconds) continue;
+            // Native drones are always ready (fsship.cpp:74-82).
+            if (!ship.IsNpc && now - ship.LastWarpTime < WarpCooldownSeconds) continue;
 
             // P75: a ship that just undocked cannot re-dock until
             // LaunchCooldownSeconds elapses — see Ship.LastLaunchTime and
             // LaunchCooldownSeconds for why this needed its own, longer
-            // window than the warp debounce above.
-            if (now - ship.LastLaunchTime < LaunchCooldownSeconds) continue;
+            // window than the warp debounce above. OS1: on a hull contact native's own
+            // rule is enough — a player's launch resets the warp state (fsship.cpp:1018-1024),
+            // ready again two seconds after the first update (fsship.cpp:1185-1191), and a
+            // drone may dock at once.
+            double launchCooldown = !atContact ? LaunchCooldownSeconds : ship.IsNpc ? 0 : WarpCooldownSeconds;
+            if (now - ship.LastLaunchTime < launchCooldown) continue;
 
             for (int si = 0; si < _stations.Count; si++)
             {
@@ -4971,6 +4944,7 @@ public sealed partial class Sector : IClusterIgc
                 var spos = new Vector3(p[0], p[1], p[2]);
                 var rt = _stationRuntimes.FirstOrDefault(s => s.StationId == station.StationId);
                 if (rt is null) continue;
+                if (!atContact && HasDockContactGeometry(rt)) continue;   // decided on the hull contact
 
                 float dx = ship.Position.X - spos.X;
                 float dy = ship.Position.Y - spos.Y;
@@ -4983,10 +4957,7 @@ public sealed partial class Sector : IClusterIgc
                 // station lacking the required ability is simply not dockable by
                 // this hull, whatever its side. Applies in BOTH the geometry
                 // path and the corpus-gap fallback below.
-                short need = ship.HullType.HasCapability(DataHullTypeIGC.HabmFighter)
-                    ? DataStationTypeIGC.SabmLand
-                    : DataStationTypeIGC.SabmCapLand;
-                if (!rt.Type.HasCapability(need)) continue;
+                if (!rt.Type.HasCapability(LandingAbilityFor(ship))) continue;
 
                 // P550 — the native landing GEOMETRY gate (shipIGC.cpp:843,853 →
                 // CstationIGC::InGarage, stationIGC.cpp:385-436): when the
@@ -5015,7 +4986,7 @@ public sealed partial class Sector : IClusterIgc
                         // point on a bay's unbounded entry half-space (Igc/clusterIGC.cpp:298-315;
                         // _Utility/HitTest.cpp:130). Keep the collision-sphere prerequisite.
                         float contactRadius = rt.Radius + 0.5f * ship.HullType.Length;
-                        if (dx * dx + dy * dy + dz * dz > contactRadius * contactRadius) continue;
+                        if (!atContact && dx * dx + dy * dy + dz * dz > contactRadius * contactRadius) continue;
                         // Native passes the SHIP's predicted position to InGarage
                         // (shipIGC.cpp:843,853: GetPosition()+GetVelocity()*tCollision),
                         // not the station centre.
@@ -5140,7 +5111,7 @@ public sealed partial class Sector : IClusterIgc
                 // consulted (though after the gates above it is effectively always
                 // true).
                 ship.LastDockTime = now;   // P381: stamp the dock clock here, in the one funnel where normal docks latch
-                ship.Mission.Site.DockWithStationEvent(ship, new DockStation(station));
+                bool docked = ship.Mission.Site.DockWithStationEvent(ship, new DockStation(station));
                 // P482 — the ship just docked. Native REMOVES a docked ship from
                 // its cluster (a docked ship's cluster is NULL, so it is absent
                 // from cluster->GetShips(); see modelIGC.cpp:246-275 SetCluster →
@@ -5164,9 +5135,11 @@ public sealed partial class Sector : IClusterIgc
                 // in the cluster" invariant.
                 if (ship.StationId is not null)
                     InvalidateShipUpdateCandidates();
+                if (atContact) return docked;
                 break;                                  // one dock per tick per ship
             }
         }
+        return false;
     }
 
     /// <summary>

@@ -2704,6 +2704,18 @@ public sealed partial class Server
         // Re-applying their rounded echo would steer a headless ship itself.
         if (!serverFlown) ship.SetOrientation(orientation);
 
+        // OS2, not native — the ship bounced here while this pose was on its way. Keep the bounced one: no
+        // correction, no second bounce. A later pose of the same tick may still count, so the tick is not used up.
+        if (!serverFlown && ship.PredatesBounce(payload.Time / 1000.0, payload.Velocity))
+        {
+            pu.BeforeBounce++;
+            pu.HasClientTime = true;
+            pu.LastClientTime = payload.Time;
+            AdvanceWarpHandshakeOnAcceptedUpdate(ship);
+            ConsoleLog.Write($"[ctrlak] {from} ship {ship.Id}: BEFORE_BOUNCE deltaT={deltaT:0.###}s — controls and attitude applied, pose ignored");
+            return;
+        }
+
         float dSq = (ship.Position - position).LengthSquared();
         if (legalVelocity && FiniteVector(position) && velocity.Length() <= maxSpeed
             && dSq < envelope * envelope && travel <= pu.MovementCredit)

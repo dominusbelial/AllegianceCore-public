@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>os2-bounce-lab</AssemblyName>
+    <RootNamespace>OS2BounceLab</RootNamespace>
+    <!-- -p:BeforeOS2=true builds the lab against sources from before OS2 (the "before" half of the report). -->
+    <DefineConstants Condition="'$(BeforeOS2)' == 'true'">$(DefineConstants);BEFORE_OS2</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- OS2 — pilots with the production flight simulation behind a simulated link, against the real server.
+         BounceLab.cs is compiled into the tests too. -->
+    <Compile Include="../ma041-movement-proof/MovementLab.cs" Link="MovementLab.cs" />
+    <ProjectReference Include="../../src/Allegiance.Core/Allegiance.Core.csproj" />
+    <ProjectReference Include="../../src/Allegiance.ClientCore/Allegiance.ClientCore.csproj" />
+    <ProjectReference Include="../../src/Allegiance.Server/Allegiance.Server.csproj" />
+  </ItemGroup>
+</Project>

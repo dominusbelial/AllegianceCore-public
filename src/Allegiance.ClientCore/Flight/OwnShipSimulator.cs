@@ -40,10 +40,9 @@ namespace Allegiance.ClientCore.Flight;
 /// SHIP_UPDATE is sent.</item>
 /// </list></para>
 ///
-/// <para><b>Boundary:</b> the simulator is purely local kinematics. It has no
-/// server collision / bump / clamp knowledge — a predicted ship may briefly fly
-/// through a rock until the server's <c>SHIP_RESET</c> (its own re-sync) pulls it
-/// back, exactly native's behaviour for a client-reported pose.</para>
+/// <para><b>Boundary:</b> with <see cref="Contacts"/> set, the ship bounces off stations and rocks at the contact
+/// (OS2). Other ships are not in it: hitting one is still corrected by the server's <c>SHIP_RESET</c>. Damage,
+/// docking and death are always the server's.</para>
 /// </summary>
 public sealed class OwnShipSimulator
 {
@@ -78,6 +77,9 @@ public sealed class OwnShipSimulator
 
     /// <summary>The simulated position.</summary>
     public Vector3 Position { get; private set; }
+
+    /// <summary>OS2 — the stations and rocks to bounce off; null flies through them until the server objects.</summary>
+    public OwnShipContacts? Contacts { get; set; }
 
     private Vector3 _velocity;
 
@@ -230,7 +232,9 @@ public sealed class OwnShipSimulator
             StepAfterburner(dc, useFuel: false);
             _inputs = _inputs with { AfterburnerPower = _boostPower };
             ShipKinematics.Step(in _inputs, ref _velocity, _orientation, _turnRates, dc);
-            Position += _velocity * dc;
+            Position = Contacts is { } contacts
+                ? contacts.Move(Position, ref _velocity, _orientation, dc)
+                : Position + _velocity * dc;
             StepAfterburner(dc, useFuel: true);
         }
     }
@@ -246,6 +250,7 @@ public sealed class OwnShipSimulator
         _velocity = velocity;
         _orientation.Set(orientation.GetForward(), orientation.GetUp());
         turnRates.CopyTo(_turnRates, 0);
+        Contacts?.Released();
         _frozen = false;
     }
 

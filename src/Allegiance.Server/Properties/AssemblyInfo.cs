@@ -36,5 +36,7 @@ using System.Runtime.CompilerServices;
 // NG2 — the shield-flare capture places the enemy ship beside the pilot (ShipSpawner).
 [assembly: InternalsVisibleTo("ng2-shield-flares-proof")]
 [assembly: InternalsVisibleTo("ma041-movement-proof")]
+[assembly: InternalsVisibleTo("os2-bounce-lab")]   // OS2 — the own-ship bounce against the real server, on a simulated line
+[assembly: InternalsVisibleTo("os2-window-proof")]
 [assembly: InternalsVisibleTo("ma038-delay-comparison")]
 [assembly: InternalsVisibleTo("lm1-bot-match")]   // LM1 — counts hits and lost stations in one bot match

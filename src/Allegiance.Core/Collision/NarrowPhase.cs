@@ -546,10 +546,13 @@ public static class NarrowPhase
         return nMin;
     }
 
+    // One per thread (Detect can run in parallel): HullCollide is done with it before the next pair.
+    [ThreadStatic] private static Orientation? _relative;
+
     /// <summary>Compose two orientations: result = <c>a · b⁻¹</c> (<c>oA.TimesInverse(oB)</c>), the orientation of A in B's frame, used by <c>HullCollide</c>.</summary>
     private static Orientation ComposeInverse(Orientation a, Orientation b)
     {
-        var o = new Orientation();
+        var o = _relative ??= new Orientation();
         o.SetRight(b.TimesInverse(a.GetRight()));
         o.SetUp(b.TimesInverse(a.GetUp()));
         // backward row = b.TimesInverse(a.GetBackward()); SetForward negates.

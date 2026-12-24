@@ -30,6 +30,7 @@ public sealed partial class ClientWorld
     {
         foreach (short id in _asteroidExportSeconds.Keys.ToArray())
             _asteroidExportSeconds[id] = _importClock.ServerTimeFromClientTime(_asteroidExportSeconds[id]);
+        AsteroidExports++;   // OS2 keeps the stamps with its copy of the records
     }
 
     private void ForgetAsteroidSpin()

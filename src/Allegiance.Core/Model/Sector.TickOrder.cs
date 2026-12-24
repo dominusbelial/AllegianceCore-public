@@ -215,8 +215,7 @@ public sealed partial class Sector
                 break;
             case Asteroid rock: ResolveShipAsteroidCollision(time, ev, s, rock); break;
             case Station station:
-                AtNativeContact(s, ev, () => { ResolveDockCollisionsCore(time, s, station); ResolveStationRescueEventsCore(s, station); });
-                if (NativeContactLive(s)) ResolveShipStationCollision(time, ev, s, station);
+                ResolveShipStationContact(time, ev, s, station);
                 break;
             case Probe probe:
                 if (s.HullType.HasCapability(DataHullTypeIGC.HabmLifepod) && s.SideId is { } side

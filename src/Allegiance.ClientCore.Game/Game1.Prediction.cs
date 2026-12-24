@@ -236,6 +236,44 @@ public sealed partial class Game1
             }
             // else: no fresh authoritative update yet — stay frozen this frame.
         }
+
+        // 6 — OS2: the stations and rocks around the pose just settled.
+        UpdateOwnContacts(world, mine);
+    }
+
+    private OwnShipContacts? _ownContacts;
+    private CollisionShapes? _contactShapes;
+    private ClientWorld.ContactKey _ownContactKey;
+    private short _ownContactSector = -1;
+
+    /// <summary>OS2 — tell the local simulation what the own ship can bounce off this frame. Under the gate. While the
+    /// ship is held (docked, dead, between sectors) there is nothing. Shapes come only from the main artwork, like the
+    /// server's (a look can not replace them).</summary>
+    private void UpdateOwnContacts(ClientWorld world, ShipEntity mine)
+    {
+        var contacts = _ownSim.Contacts = _ownContacts ??= new();
+        var shapes = _contactShapes ??= new(ReadCollisionShape);
+        shapes.Collect();
+        if (_ownSim.Frozen || !_ownSim.HaveHull || mine.ParentId >= 0
+            || _shopCatalog is not { Core: { } core, StationTypes: { } types } || !core.HullTypes.TryGetValue(mine.HullId, out var hull))
+        {
+            contacts.Clear();
+            _ownContactKey = default;
+            return;
+        }
+        if (_ownContactSector != mine.SectorId)
+        {
+            _ownContactSector = mine.SectorId;
+            shapes.RetryMissing();
+        }
+        // The same constant as the server's boarding rule (Sector.DownedShieldFraction).
+        world.FillOwnShipContacts(contacts, ref _ownContactKey, mine.SectorId, hull, shapes, types, core.Constants.FloatConstants[5]);
+    }
+
+    private Allegiance.Core.Collision.CvhFile? ReadCollisionShape(string model)
+    {
+        string path = model + ".cvh";
+        return _assets.Exists(path) ? Allegiance.Core.Collision.CvhReader.Parse(Assets.AssetSources.ReadAllText(_assets, path)) : null;
     }
 
     /// <summary>Seed the local simulation from a server pose and resume flying.</summary>

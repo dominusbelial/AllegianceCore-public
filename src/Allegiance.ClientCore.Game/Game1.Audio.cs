@@ -999,6 +999,9 @@ public sealed partial class Game1
         }
     }
 
+    /// <summary>OS2 — one noise and one shake for each bounce of the own ship.</summary>
+    private readonly Allegiance.ClientCore.Flight.BounceFeedback _bounceFeedback = new();
+
     /// <summary>
     /// P463c — drain the world's COLLISION events (one per real
     /// <c>COLLISION_EVENT(216)</c> broadcast; <see cref="CollisionEntity"/>) into
@@ -1037,6 +1040,13 @@ public sealed partial class Game1
                 anchor = up.Position;
             }
         }
+        // OS2 — the own ship's bounce off a station or rock is shown at the contact the client worked out; the
+        // server's message for the same bounce is then left out. Only the server knows of ship against ship.
+        if (myShipId is { } mineId)
+            events.RemoveAll(c => c.Party1Id == mineId && c.Party2Id < 0 && !_bounceFeedback.FromServer(c.Position, _nowSeconds));
+        while (_ownContacts is { } contacts && contacts.TryTakeBounce(out var bounce))
+            if (myShipId is { } bounced && mySector is { } here && _bounceFeedback.Predicted(bounce.Position, _nowSeconds))
+                events.Add(new CollisionEntity(bounced, -1, here, bounce.Jiggle, 0f, bounce.Position));
         if (events.Count == 0) return;
 
         foreach (var c in events)

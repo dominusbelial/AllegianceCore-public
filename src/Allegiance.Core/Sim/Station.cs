@@ -373,37 +373,13 @@ public sealed class Station : IStationIgc, ISideVisible
             ? cache.Resolve(lander.HullType.ModelName) : lander.Hull;
         var body = new Collider(lander, Vector3.Zero, Vector3.Zero, lander.Orientation,
             hull, 0.5f * lander.HullType.Length, isStatic: false);
-        // stationIGC.cpp:397-407: all convex sub-hulls, or one primitive.
-        int kMin = body.TrueShape > 0 ? 0 : body.TrueShape;
-        int kMax = body.TrueShape > 0 ? body.TrueShape : body.TrueShape + 1;
-        var orientationStation = Orientation;                // stationIGC.cpp:409
-
-        int slots = lander.HullType.HasCapability(DataHullTypeIGC.HabmFighter)
-            ? bay.LandSlots.Count : bay.CapLandSlots;
-        for (var i = slots - 1; i >= 0; i--)   // stationIGC.cpp:389-391,413 (slot loop, descending)
-        {
-            var slot = bay.LandSlots[i];
-            var j = slot.Planes.Count - 1;
-            do                                               // stationIGC.cpp:415 (plane loop, descending)
-            {
-                var plane = slot.Planes[j];
-                var direction = plane.Direction * orientationStation;   // stationIGC.cpp:419
-                var point = plane.Position * orientationStation;        // stationIGC.cpp:420
-                int k = kMin;
-                for (; k < kMax; k++)
-                {
-                    var pMin = body.GetMinExtreme(k, dp, body.Orientation, direction);
-                    if ((pMin - point) * direction < 0.0f) break;   // stationIGC.cpp:425-430
-                }
-                if (k < kMax) break;
-            } while (j-- > 0);
-
-            if (j == -1)                                     // all planes passed → bInside=true (stationIGC.cpp:436-439)
-                return true;
-        }
-
-        return false;
+        return bay.Holds(body, dp, Orientation, lander.HullType.HasCapability(DataHullTypeIGC.HabmFighter));
     }
+
+    /// <summary>The station ability a hull needs to land: <c>c_sabmLand</c> for a fighter hull,
+    /// <c>c_sabmCapLand</c> for any other (<c>shipIGC.cpp:727-729</c>).</summary>
+    public static short LandingAbility(in DataHullTypeIGC hull) => hull.HasCapability(DataHullTypeIGC.HabmFighter)
+        ? DataStationTypeIGC.SabmLand : DataStationTypeIGC.SabmCapLand;
 
     /// <summary>The station's current hull (armor) health fraction — the direct-hit
     /// health pool, written by <see cref="ReceiveDamage"/> and clamped to <c>0</c>

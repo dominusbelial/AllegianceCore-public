@@ -31,6 +31,39 @@ public sealed class HullLandingBayGeometry
     /// synthetic geometry without a separate count uses every slot.</summary>
     public int? CapitalLandSlots { get; init; }
     public int CapLandSlots => CapitalLandSlots ?? LandSlots.Count;
+
+    /// <summary>The plane test of <c>CstationIGC::InGarage</c> (<c>stationIGC.cpp:385-448</c>): is the whole
+    /// <paramref name="body"/> in front of one of the bays, with its centre at <paramref name="offset"/> from the
+    /// station's? The server's docking (<see cref="Sim.Station.InGarage"/>) and the client's own-ship prediction (OS2)
+    /// both ask this. A fighter hull may use every bay, any other hull only the capital ones.</summary>
+    public bool Holds(Collider body, Vector3 offset, Sim.Orientation station, bool fighter)
+    {
+        // stationIGC.cpp:397-407: all convex sub-hulls, or one primitive.
+        int kMin = body.TrueShape > 0 ? 0 : body.TrueShape;
+        int kMax = body.TrueShape > 0 ? body.TrueShape : body.TrueShape + 1;
+        int slots = fighter ? LandSlots.Count : CapLandSlots;
+        for (var i = slots - 1; i >= 0; i--)                 // stationIGC.cpp:389-391,413 (slot loop, descending)
+        {
+            var slot = LandSlots[i];
+            var j = slot.Planes.Count - 1;
+            do                                               // stationIGC.cpp:415 (plane loop, descending)
+            {
+                var plane = slot.Planes[j];
+                var direction = plane.Direction * station;   // stationIGC.cpp:419
+                var point = plane.Position * station;        // stationIGC.cpp:420
+                int k = kMin;
+                for (; k < kMax; k++)
+                {
+                    var pMin = body.GetMinExtreme(k, offset, body.Orientation, direction);
+                    if ((pMin - point) * direction < 0.0f) break;   // stationIGC.cpp:425-430
+                }
+                if (k < kMax) break;
+            } while (j-- > 0);
+
+            if (j == -1) return true;                        // all planes passed (stationIGC.cpp:436-439)
+        }
+        return false;
+    }
 }
 
 /// <summary>

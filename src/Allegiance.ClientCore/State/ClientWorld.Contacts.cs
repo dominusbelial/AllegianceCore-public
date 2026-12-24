@@ -1,0 +1,53 @@
+using Allegiance.ClientCore.Flight;
+using Allegiance.Core;
+using Allegiance.Core.Collision;
+
+namespace Allegiance.ClientCore.State;
+
+public sealed partial class ClientWorld
+{
+    /// <summary>What an <see cref="OwnShipContacts"/> rock list was made from.</summary>
+    public readonly record struct ContactKey(short Sector, short Hull, long Exports, int Rocks, int Building, int Shapes);
+
+    /// <summary>An enemy can board below <c>c_fcidDownedShield</c>. The client's figure is up to a second old, so the
+    /// shield only counts as up this far above it.</summary>
+    private const float ShieldMargin = 0.1f;
+
+    /// <summary>
+    /// OS2 — list what the own ship can bounce off in <paramref name="sector"/>: the rocks and stations this client knows
+    /// of. Left out are a rock with a building effect on it, which turns into a station at a moment only the server
+    /// knows, and anything reported destroyed. Under the session gate. The rocks are listed again only when
+    /// <paramref name="key"/> changes, the stations every time: side, shield and hull of those change.
+    /// </summary>
+    public void FillOwnShipContacts(OwnShipContacts contacts, ref ContactKey key, short sector, in DataHullTypeIGC hull,
+        CollisionShapes shapes, IReadOnlyDictionary<short, DataStationTypeIGC> types, float downedShield)
+    {
+        contacts.SetShip(hull, shapes.Get(hull.ModelName));
+
+        int building = 17;
+        foreach (var id in _buildingEffects.Keys) building = building * 31 + id;
+        var now = new ContactKey(sector, hull.HullId, AsteroidExports, _asteroids.Count, building, shapes.Version);
+        if (now != key)
+        {
+            key = now;
+            contacts.ClearRocks();
+            foreach (var (id, rock) in _asteroids)
+                if (rock.ClusterId == sector && !_buildingEffects.ContainsKey(id)
+                    && _asteroidExportSeconds.TryGetValue(id, out double since))
+                    contacts.AddRock(rock, shapes.Get(rock.ModelName), since);
+        }
+
+        contacts.ClearStations();
+        // Until this client knows its own side, its own station would look like an enemy's.
+        if (MySideId is { } mine) foreach (var (id, station) in _stations)
+        {
+            if (station.ClusterId != sector || !types.TryGetValue(station.StationTypeId, out var type)) continue;
+            bool known = _stationLive.TryGetValue(id, out var live);
+            if (known && live.HullFraction <= 0f) continue;      // a corpse is flown through (shipIGC.cpp:912)
+            bool friendly = station.SideId == mine || AreAllied(mine, station.SideId);
+            contacts.AddStation(station, type, shapes.Get(type.ModelName), friendly,
+                shieldsUp: known && live.ShieldFraction > downedShield + ShieldMargin);
+        }
+        contacts.Commit(RockClockSeconds());
+    }
+}

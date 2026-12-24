@@ -28,10 +28,9 @@ namespace Allegiance.Core.Tests;
 /// flew straight through an enemy base).</item>
 /// <item>A lifepod bounces but neither deals nor takes damage (native
 /// c_habmLifepod gate, shipIGC.cpp:803).</item>
-/// <item>A SAME-SIDE ship is NOT bounced off its own station (the dock-exclusion
-/// gate) — the mechanistic guarantee that a friendly ship reaching its base still
-/// docks. End-to-end friendly docking is separately proven by the existing
-/// <see cref="DockDockingTests"/> loopback test.</item>
+/// <item>A SAME-SIDE ship bounces off its own station too when it cannot dock there,
+/// without damage (OS1). End-to-end friendly docking is separately proven by the
+/// existing <see cref="DockDockingTests"/> loopback test.</item>
 /// </list>
 /// </summary>
 public sealed class ShipStationCollisionTests
@@ -370,23 +369,26 @@ public sealed class ShipStationCollisionTests
                           $"station armor {station.ArmorFraction:0.####} (undamaged) — pod bounced, no damage either way.");
     }
 
-    // ══ SCENARIO 3 — a same-side ship is NOT bounced (the dock-exclusion gate) ══
-    /// <summary>⭐ A SAME-SIDE ship coasting into its own station is NOT bounced by the
-    /// collision pass: velocity stays inbound, position undisturbed, no damage — the
-    /// exclusion that lets <see cref="Sector.ResolveDockCollisions"/> dock the ship
-    /// instead. Without it (if the pair were treated as a ram) the pass would throw the
-    /// friendly ship back out at the hull surface and break docking at every base whose
-    /// collision radius exceeds <see cref="Sector.DockRadius"/>. End-to-end friendly
-    /// docking is separately proven by the existing <see cref="DockDockingTests"/> loopback.</summary>
+    // ══ SCENARIO 3 — a same-side ship bounces off its own station, unharmed ══
+    /// <summary>⭐ OS1 — a station that cannot land the ship stops its own side's ship like any other
+    /// body (native falls through from <c>OT_station</c> to the shared bounce, shipIGC.cpp:727-729,868),
+    /// and neither is hurt while friendly fire is off (shipIGC.cpp:1222-1228, stationIGC.cpp:126-133).
+    /// Before OS1 the ship flew through. Docking, bay geometry and allies are covered by
+    /// <see cref="OS1StationContactTests"/>.</summary>
     [Trait("Requires", "Artwork")]
-    [SkippableFact]
-    public void Same_side_ship_is_not_bounced_off_its_own_station()
+    [SkippableTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Same_side_ship_bounces_off_its_own_station_unharmed(bool nativeQueue)
     {
         Require.Artwork();
-        var recording = new RecordingIgcSite();
-        var mission = NewStartedMission(recording);
+        var mission = NewStartedMission(new RecordingIgcSite());
+        mission.NativeCollisionQueueEnabled = nativeQueue;
         short sideA = mission.Sides[0].Id;
-        var (center, sector, station) = PlantStation(mission, 9320, sideA);
+        var (center, sector, planted) = PlantStation(mission, 9320, sideA);
+        Assert.True(sector.RemoveStation(planted));
+        var station = new Station(planted.Data, planted.Type with { SabmCapabilities = 0 });
+        mission.PlaceStation(station, sector);
         var hull = FirstHull(mission);
 
         float shipRadius = 0.5f * hull.Length;
@@ -397,27 +399,11 @@ public sealed class ShipStationCollisionTests
         ship.SideId = sideA;                                 // SAME side as the station
         mission.PlaceShip(ship, sector);
 
-        float preVelX = ship.Velocity.X;
-        float prePosX = ship.Position.X;
-        float preFrac = ship.Fraction;
+        Pump(mission, 1);
 
-        // Several ticks: a ram would have bounced on the FIRST tick (flipping velocity
-        // outward and pushing the ship out); the exclusion keeps it flying inbound.
-        Pump(mission, 3);
-
-        // Velocity stays INBOUND (never flipped) — the ship was not bounced.
-        Assert.True(ship.Velocity.X < 0f, $"same-side ship must NOT be bounced (velocity.X {ship.Velocity.X:0.#} should stay inbound)");
-        // It kept flying forward into the approach (moved further inward than it started),
-        // NOT ejected to the bounce point (center.X + contact + 0.5).
-        Assert.True(ship.Position.X < center.X + contact - 1f,
-            $"same-side ship must not be ejected to the bounce point (X {ship.Position.X - center.X:0.##} < contact {contact - 1:0.##})");
-        // No damage whatsoever — a bounce would have cut the hull fraction.
-        Assert.Equal(preFrac, ship.Fraction, 4);
-        Assert.Equal(1f, ship.Fraction, 4);
-
-        Console.WriteLine($"P466-FRIENDLY: same-side ship velocity.X {ship.Velocity.X:0.#} (still inbound — NOT bounced), " +
-                          $"pos-X-relative {ship.Position.X - center.X:0.##} (inside contact {contact:0.##}), fraction {ship.Fraction:0.####} (no damage). " +
-                          "Dock exclusion held — ResolveDockCollisions handles the landing.");
+        Assert.InRange(ship.Velocity.X, 0.74f * ApproachSpeed, 0.76f * ApproachSpeed);
+        Assert.True(ship.Position.X > center.X + contact, $"pushed clear of the surface, got {ship.Position.X - center.X:0.##}");
+        Assert.Equal((1f, 1f, 1f), (ship.Fraction, station.ArmorFraction, station.ShieldFraction));
     }
 
     // ══ SCENARIO 4 — a shield-down hostile board hull FLIES IN and captures ══

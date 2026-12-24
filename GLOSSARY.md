@@ -2245,6 +2245,18 @@ list in **reverse**.
 - **Docking / landing bays** — the native InGarage geometric tests.
   `src/Allegiance.Core/Sim/DockApproach.cs`,
   `src/Allegiance.Core/Collision/HullLandingBayCache.cs`. *Native:* `dock.cpp`.
+- **Station contact order (OS1)** — what happens when a ship touches a station: dock or board in front of the
+  bay, station rescue, otherwise bounce; friends are not hurt while friendly fire is off
+  (`Igc/shipIGC.cpp:719-1012`). One method for both collision paths: `ResolveShipStationContact` in
+  `src/Allegiance.Core/Model/Sector.cs`. The per-tick dock and rescue passes only stand in for stations without a
+  loaded shape or bay planes. Tests: `tests/Allegiance.Core.Tests/OS1StationContactTests.cs`. Report: `OWN_STATION_OS1.md`.
+- **Own-ship bounce (OS2)** — the client bounces its own ship off stations and rocks at the contact, as native's client
+  does (`Igc/shipIGC.cpp:719-1012`), with the server's shapes and code: `src/Allegiance.ClientCore/Flight/OwnShipContacts.cs`
+  (what is solid, one step), `src/Allegiance.ClientCore/State/ClientWorld.Contacts.cs` (what the client knows is there),
+  `src/Allegiance.ClientCore/Flight/CollisionShapes.cs` (the shapes) and `src/Allegiance.ClientCore/Flight/BounceFeedback.cs`
+  (one noise for each bounce). The server leaves out a pose sent before the bounce: `Ship.PredatesBounce` in
+  `src/Allegiance.Core/Sim/Ship.cs`. Measuring: `tools/os2-bounce-lab/`, real window `tools/os2-window-proof/`.
+  Tests: `tests/Allegiance.Core.Tests/OS2OwnShipBounceTests.cs`. Report: `CLIENT_BOUNCE_OS2.md`.
 - **Treasure / loot** — dropped items and pod rescue.
   `src/Allegiance.Core/Sim/Treasure.cs`,
   `src/Allegiance.Core/TreasureMountPicker.cs`. *Native:* `treasureigc.cpp`.

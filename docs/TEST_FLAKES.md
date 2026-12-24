@@ -14,6 +14,39 @@ One Fast sweep, 20,744 cases, 975 s, on a machine shared with another session: 1
 | `P1189ModeOffPinTests` stock, crystal; `P1168bReturnPinTests` plain, grace, no defections, humans vs ai; `MA042RecordedTrafficTests.Nothing_set_is_byte_identical_to_the_commit_before` | other bytes | fail; they fail on the untouched base `70bd57ff0` too. MA-018B adds 12 bytes per logon answer in the four with the grace on. At the merge: with only the offer switched off all pass with the old values, then the four values were taken again, 3 of 3 runs |
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch, same hashes |
 
+## OS2 — the client bounces its own ship (2026-12-24)
+
+One Fast sweep, 20,871 cases, 920.0 s, factor 1.384: 12 failed, 9 not executed, 26 over the 13.835 s limit, none of the slow ones OS2's own.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P781Game1RipcordTests.Own_ship_is_not_frozen_and_keeps_spinning_at_its_activation_rates_during_the_countdown` and `.Own_sector_change_ends_the_ripcord_state_like_native_SetCluster` | `NullReferenceException` | OS2's own: the test builds a bare `Game1`, a new field was null in it. Fixed; pass 3/3 |
+| `P1168bReturnPinTests.Zombie_mode_off_is_byte_identical` (4), `P1189ModeOffPinTests.Zombie_mode_off_is_byte_identical` (2), `MA042RecordedTrafficTests.Nothing_set_is_byte_identical_to_the_commit_before` | another hash | fail on the commit before OS2 (`5ff488e31`) too, with the same new hashes; not looked into |
+| `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` | `tools/sk1-sky-proof/Program.cs:102` reads `view.Forward` | fails on the commit before OS2 too |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail on the commit before OS2 too; ledgered golden mismatch, same hashes |
+
+## OS1 — station contact (2026-12-24)
+
+One Fast sweep, 20,484 cases, 1477.8 s, on a machine shared with other sessions (load 13 to 46 at the end): 7 failed, 9 not executed, 69 over the
+16.795 s limit, none of them OS1's own tests.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `P656cFinaleLiveTests` side 1, both methods | "loopback condition timed out", 15 s | OS1's own: the rig parked its ship in front of the door without touching it. It now flies in; pass 3/3 |
+| `MinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station` | not docked within the tick budget, 24 s | pass 3/3; ledgered; **cause found**, below |
+| `P855TrapHackTests.Out_of_range_wing_id_emits_one_traphack_event_and_flood_is_rate_limited` | a `GetMoney()` line among the nine | pass 3/3; ledgered |
+| `LiveRelaunchTests.Depleted_lander_relaunches_off_carrier_with_slots_and_is_resupplied` | cookie 1, not 2 | pass 3/3; ledgered, same signature |
+
+**Cause of the miner flake:** the test puts its station at a fixed place in a map with 25 random rocks. In every stuck run looked at, a rock about
+300 m in radius overlapped the station. Its scenario, 280 times each: 4 stuck with OS1, 4 stuck on the commit before it, 0 with OS1 and the other
+rocks removed. Not fixed; the test should clear the rocks round its station.
+
+**Live tests that fail on the commit before OS1 too**, seen outside the sweep: `P832eConquestBotLiveTests.Conquest_preset_discovers_and_wins_by_native_station_rule_under_fog`
+(no winner after 365 s; 3/3 with OS1, 2/2 before it) and all eight cases of `P682NextMatchCombatLiveTests` (bots do not buy and launch in time; once each).
+`P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` failed once with its ledgered `Worse` instead of `Muted`.
+
+
 ## AL2 — look A is the default aleph (2026-12-24)
 
 One Fast sweep, 20,522 cases, 1,350.2 s, on a machine shared with other sessions: 7 failed, 9 not executed, 61 over the 14.4 s limit (not rerun).

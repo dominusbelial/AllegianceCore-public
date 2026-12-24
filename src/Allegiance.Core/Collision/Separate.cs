@@ -39,6 +39,34 @@ namespace Allegiance.Core.Collision;
 /// </remarks>
 public static class Separate
 {
+    /// <summary>What a bounce off a station or rock leaves of the speed (<c>cElasticity</c>, <c>shipIGC.cpp:930</c>).</summary>
+    public const float Elasticity = 0.75f;
+    /// <summary><c>c_impactDamageCoefficient</c> (<c>shipIGC.cpp:623</c>).</summary>
+    public const float ImpactDamageCoefficient = 1.0f / 128.0f;
+    /// <summary><c>c_impactJiggleCoefficient</c> (<c>shipIGC.cpp:624</c>).</summary>
+    public const float ImpactJiggleCoefficient = 1.0f / 20.0f;
+
+    /// <summary>The velocity after a bounce off a body of infinite mass (<c>shipIGC.cpp:930-946</c>): the part along
+    /// <paramref name="normal"/> is turned round, the rest kept, and the whole scaled by <see cref="Elasticity"/>.
+    /// The server and the client's own-ship prediction (OS2) both call this. Only for a ship that approaches
+    /// (<c>velocity · normal &lt; 0</c>).</summary>
+    public static Vector3 Bounce(Vector3 velocity, Vector3 normal)
+    {
+        float oldSpeed = velocity * normal;
+        var perpendicular = velocity - oldSpeed * normal;
+        var vElastic = perpendicular - (oldSpeed * normal);
+        return vElastic * Elasticity;
+    }
+
+    /// <summary>How hard a bounce off a station or rock shakes the ship: <c>2 · damage1 · c_impactJiggleCoefficient</c>
+    /// with <c>damage1 = 2 · |Δv|² · c_impactDamageCoefficient</c> (<c>shipIGC.cpp:959-960,1006</c>).</summary>
+    public static float ImpactJiggle(Vector3 before, Vector3 after)
+    {
+        float damage2 = (before - after).LengthSquared() * ImpactDamageCoefficient;
+        float damage1 = 2.0f * damage2;
+        return 2.0f * damage1 * ImpactJiggleCoefficient;
+    }
+
     private const float Sqrt1o2 = 0.70710678118654752440084436210485f;
     private const float Sqrt1o3 = 0.57735026918962576450914878050196f;
 
@@ -229,12 +257,15 @@ public static class Separate
         return new Result(position1, position2, normal);
     }
 
+    // One per thread: every caller is done with it before the next pair.
+    [ThreadStatic] private static Orientation? _relative;
+
     /// <summary><c>o1.TimesInverse(o2)</c> — the orientation of body-1 in body-2's
     /// frame; the same composition the narrow phase's <c>HullCollide</c> builds
     /// (<c>NarrowPhase.CompileInverse</c>).</summary>
     private static Orientation ComposeInverse(Orientation a, Orientation b)
     {
-        var o = new Orientation();
+        var o = _relative ??= new Orientation();
         o.SetRight(b.TimesInverse(a.GetRight()));
         o.SetUp(b.TimesInverse(a.GetUp()));
         o.SetForward(-b.TimesInverse(a.GetBackward()));

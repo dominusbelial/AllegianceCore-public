@@ -21,7 +21,7 @@ s=(ROOT/'src/Allegiance.Core/Sim/Weapon.cs').read_text()
 s=replace(s,'public void SetGunner(Ship? pship) => _gunner = pship;','public void SetGunner(Ship? pship) { _gunner = pship; Allegiance.Core.DockProbe.Gunner?.Invoke(this,pship); }')
 put('core/Weapon.cs',s)
 s=(ROOT/'src/Allegiance.Core/Model/Sector.cs').read_text()
-a=s.index('    private void ResolveDockCollisionsCore(');b=s.index('\n    /// <summary>',a)
+a=s.index('    private bool ResolveDockCollisionsCore(');b=s.index('\n    /// <summary>',a)
 body=s[a:b]
 # Replace only observation points on original branches. No mirrored decisions.
 for old,reason in [
@@ -30,14 +30,14 @@ for old,reason in [
  ('if (ship.Mission is null) continue;', 'NoMission'),
  ('if (ship.StationId is not null) continue;', 'Docked'),
  ('if (ship.SideId is not { } side) continue;', 'NoSide'),
- ('if (now - ship.LastWarpTime < WarpCooldownSeconds) continue;', 'WarpDebounce'),
- ('if (now - ship.LastLaunchTime < LaunchCooldownSeconds) continue;', 'LaunchDebounce'),
+ ('if (!ship.IsNpc && now - ship.LastWarpTime < WarpCooldownSeconds) continue;', 'WarpDebounce'),
+ ('if (now - ship.LastLaunchTime < launchCooldown) continue;', 'LaunchDebounce'),
  ('if (rt is null) continue;', 'NoType'),
- ('if (!rt.Type.HasCapability(need)) continue;', 'Capability'),
+ ('if (!rt.Type.HasCapability(LandingAbilityFor(ship))) continue;', 'Capability'),
  ('if (!ship.HullType.HasCapability(DataHullTypeIGC.HabmBoard)) continue;', 'WrongSide'),
  ('if (rt.ShieldFraction >= DownedShieldFraction) continue;', 'ShieldsUp'),
  ('if (!rt.InGarage(ship, ship.Position, bay)) continue;', 'Outside'),
- ('if (dx * dx + dy * dy + dz * dz > contactRadius * contactRadius) continue;', 'Outside'),
+ ('if (!atContact && dx * dx + dy * dy + dz * dz > contactRadius * contactRadius) continue;', 'Outside'),
 ]:
  if old not in body:raise AssertionError(old)
  # Early ship guards have no station variable in scope.

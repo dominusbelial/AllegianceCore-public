@@ -438,6 +438,8 @@ public sealed partial class Server : IDisposable
 
         /// <summary>Rolling acceptance counters (P507 summary log).</summary>
         public long Accepted, Rejected, OutOfDate, Invalid;
+        /// <summary>OS2 — poses from before the ship's last bounce, left out.</summary>
+        public long BeforeBounce;
         // Non-exclusive rejection reasons: a small mean position error alone
         // cannot distinguish a speed violation from a stale travel anchor.
         public long RejectedSpeed, RejectedEnvelope, RejectedTravel;

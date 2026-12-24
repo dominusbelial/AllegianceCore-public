@@ -842,6 +842,20 @@ public sealed partial class Ship : Model, IShipIgc
     /// </summary>
     public double LastWarpTime { get; set; } = double.NegativeInfinity;
 
+    /// <summary>OS2 — the last bounce off a station or rock the simulation resolved: its contact time and the normal,
+    /// which points away from the wall.</summary>
+    internal (double Time, Vector3 Normal) LastStaticBounce { get; set; } = (double.NegativeInfinity, Vector3.Zero);
+
+    /// <summary>How much later than the contact a pose may be stamped and still count as older: one report interval
+    /// (<c>c_dsecUpdateClient</c>, <c>Inc/Messages.h:226</c>). The client's clock may be a server tick off.</summary>
+    internal const double BounceReportSlack = 0.15;
+
+    /// <summary>OS2 — does a pose reported for <paramref name="time"/> describe the ship before its last bounce? It must be
+    /// that old and still fly at the wall. The sender's own machine bounces too, so its next pose shows it; taking this
+    /// one would put the ship into the wall a second time, with a second bounce, noise and damage.</summary>
+    internal bool PredatesBounce(double time, Vector3 velocity) =>
+        time < LastStaticBounce.Time + BounceReportSlack && velocity * LastStaticBounce.Normal < 0f;
+
     /// <summary>P760 — native <c>CFSShip::WarpState</c>
     /// (<c>fsship.h:188-209</c>; <c>fsship.cpp:1185-1191</c>). Player ships only:
     /// <c>NoUpdate</c> immediately after a warp transit, <c>Waiting</c> after the
