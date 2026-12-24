@@ -5,7 +5,11 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **Finished since the plan was written (2026-12-23)**
 
-- MA-004, MA-005, MA-006, MA-012, MA-014, MA-015 and MA-016: 7 of the 54 tasks.
+- MA-004, MA-005, MA-006, MA-012, MA-013, MA-014, MA-015 and MA-016: 8 of the 54 tasks.
+- Confirmed finished since, in the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): MA-007, MA-008, MA-019, MA-020, MA-021,
+  MA-022, MA-024, MA-027, MA-028, MA-030, MA-031, MA-033, MA-038, MA-039, MA-041, MA-042, MA-043, MA-047, MA-048,
+  MA-049, MA-050, MA-051 and MA-052: 23 more. MA-007, MA-008, MA-027, MA-028, MA-030, MA-031, MA-038 and MA-051 are
+  done but still need a person to look, play or try; MA-036 and MA-044 are partly done.
 - Visual work beside the plan: explosion sparks, smoke and debris (flag, off by default), the native mining bolt, station
   damage smoke, shield flares on every hit, engine glow at every nozzle, and damage wear on remodelled hulls (flag, off by default).
 
@@ -92,7 +96,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **Gap**
 
-- Nothing connects the lessons to a live match.
+- First Flight (MA-008) connects the lessons to an Easy skirmish (`src/Allegiance.ClientCore/Training/FirstFlight.cs:14`), but nothing connects them to a live online match.
 - No plain-language answer to "what is this for?" on parts, tech and HUD gauges.
 - No training entry was found in the browser client's pages, although its project compiles the training code (`src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj:62`).
 
@@ -113,14 +117,14 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 - Full rebinding on F6 (`src/Allegiance.ClientCore.Game/Rendering/InputActionCatalog.cs:430`) and two keyboard layouts (`src/Allegiance.ClientCore.Game/Rendering/InputLayouts.cs:10-27`).
 - **Stick and throttle profiles exist.** They match devices by name and support split stick and throttle (`src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs`, `JoystickDeviceProfile` and `JoystickBindingResolver`). Two devices ship as built-in profiles. Players bind axes, buttons and hat directions on the joystick page (F6, then J), which saves to `joystick.json`.
 - Three HUD skins sit in an ordered registry (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinSwitcher.cs:40-67`). Jet is behind a flag.
-- `ColorBlindSafe` is stored (`src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:70`) and used by Modern (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:168`), but not by the Classic HUD.
+- `ColorBlindSafe` is stored (`src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:70`), used by Modern (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:168`), and since MA-012 used by the Classic HUD too (`src/Allegiance.ClientCore.Game/Rendering/RadarBracketRenderer.cs:407`).
 
 **Gap**
 
-- The colour-blind option does not reach Classic.
+- The colour-blind option reaches Classic since MA-012 (`src/Allegiance.ClientCore.Game/Rendering/RadarBracketRenderer.cs:407`); Jet is still out of scope.
 - The graphics panel is a keyboard row list (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:315`). No way to use it from a gamepad was found.
-- No captions for voice-overs outside the training slideshows.
-- User skins are not loadable. `HudSkinCatalog.TryAdd` exists (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinCatalog.cs:48`), but nothing calls it.
+- Captions for voice lines exist since MA-016, off by default (`src/Allegiance.ClientCore.Game/Game1.OptionsMenu.cs:82`), but most warning, station and miner lines still have no text to show.
+- User skins load from a `skins` folder since MA-048: `HudSkinFolder` calls `HudSkinCatalog.TryAdd` (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinFolder.cs:42`) and refuses a bad file with its reason.
 
 **Recommended direction.** Finish what is half-built before adding anything new: colour-blind parity first (S), then a stick binding screen (M), captions (S to M) and gamepad access to options (M).
 
@@ -136,14 +140,14 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 - A lobby directory. Its server list is in memory (`src/Allegiance.Lobby/ServerRegistry.cs:54`), while accounts, careers and squads are in a database (`src/Allegiance.Lobby/Identity/IdentityStore.cs:71-78`).
 - All eleven native Yes/No/Don't-care filters (`src/Allegiance.ClientCore.Game/LobbyGameSort.cs:238-281`), opened from the desktop lobby (`src/Allegiance.ClientCore.Game/Game1.Session.cs:531`).
 - **Persistent squads** (`src/Allegiance.Lobby/Squad/SquadEndpoints.cs:26-87`; client in `src/Allegiance.ClientCore.Game/Game1.Squads.cs`).
-- Quick play in the browser only. Its flow model is shared code (`src/Allegiance.ClientCore.Game/Rendering/QuickPlayFlow.cs:6-27`).
+- Quick play in the browser and, since MA-007, on the desktop (`src/Allegiance.ClientCore.Game/Game1.QuickPlay.cs:25`). Its flow model is shared code (`src/Allegiance.ClientCore.Game/Rendering/QuickPlayFlow.cs:6-27`).
 - Reconnect grace, off by default on the server (`src/Allegiance.Server/ServerConfig.cs:1494`). The client side exists (`src/Allegiance.ClientCore/Session/ConnectionSession.cs:347`). The browser always arms it (`src/Allegiance.ClientCore.Browser/Pages/Menu.Online.cs:278`), and desktop only on request (`src/Allegiance.ClientCore.Game/Game1.Session.cs:1316`).
 - Player-hosted games with NAT traversal *(reported, `docs/reports/NAT_TRAVERSAL_P936.md`)*.
 - On Quest, "Play Online" opens the connect screen (`src/Allegiance.ClientCore.Android/AndroidGameBoot.cs:52-60`). This has not been proven on a device.
 
 **Gap**
 
-- Desktop quick play.
+- Desktop quick play exists since MA-007 (`src/Allegiance.ClientCore.Game/Game1.QuickPlay.cs:25`); its plan check, one real session with a desktop and a browser player on the same server, is still open.
 - A short-lived party: friends who want to land on the same server and side.
 - Reconnect has no approved default and no clear message for the player.
 
@@ -169,7 +173,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 - The skin registry accepts more skins. It still expects Classic and Modern in fixed positions (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinSwitcher.cs:45-48`).
 - The browser client does not use the registry (`src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs:884-932`). A cockpit starts as desktop and VR only.
 
-**Gap.** No enclosure, no sense of which hull you fly, no glanceable instruments.
+**Gap.** A plain interior with contact protection and one live display exist since MA-027 and MA-028, both off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:206,210`); no player has flown them yet, and no hull's own eye point is read (MA-029 is open).
 
 **Recommended direction.** Follow the P1044 hybrid (`docs/reports/COCKPIT_3D_P1044.md:163-172`): one **generic** interior first, warnings and targeting always drawn sharp on top. One instrument display met the study's CPU target and three did not (`docs/reports/COCKPIT_3D_P1044.md:276-280`). Cost on a real graphics card was not measured.
 
@@ -194,9 +198,9 @@ The main risk is fairness. A canopy can hide a contact that Classic shows. The p
 
 **Gap**
 
-- The zoned HUD works only near 1280×720 and only with Classic (`src/Allegiance.ClientCore.Game/Game1.VrHud.cs:224-226`). Other sizes fall back to one panel.
-- No comfort options were found: no vignette and no snap turn.
-- If the headset images cannot be allocated, the game ends instead of falling back to the flat screen (`src/Allegiance.ClientCore.Game/Game1.Vr.cs:104-117`).
+- The zoned HUD keeps its Classic layout at every window size since MA-030 (`src/Allegiance.ClientCore.Game/Game1.VrHud.cs:222-226`); Modern and Jet zones are out of scope.
+- Vignette and snap turn exist since MA-031, both off (`src/Allegiance.ClientCore.Game/Game1.VrComfort.cs:43`); no headset user has judged them yet.
+- If the headset images cannot be allocated, the game now falls back to the flat screen (`src/Allegiance.ClientCore.Game/Game1.Vr.cs:71`; MA-031).
 - No Quest device run has been recorded. Frame time there is unknown *(reported, `docs/reports/QUEST_Q5_ANDROID_OPENXR_P1117.md`)*.
 
 **Recommended direction.** Make the present HUD hold at any size (M) and add comfort options (S). Measure Quest (S, needs the device) before designing any Quest texture or detail tier. The cockpit from P4 becomes the VR seat afterwards.
@@ -256,7 +260,7 @@ Many native systems assume one hull value. A prototype must answer for each of t
 
 **Port today**
 
-- `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:158-260` holds 19 flags. HDR is on by default (`:189`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:196-246`).
+- `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:158-260` holds the visual flags: 30 at the MA-024 audit (`VISUAL_FLAGS_AUDIT_MA024.md`). HDR is on by default (`:189`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:196-246`).
 - HD textures and PBR switch live (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:364-365`). HD textures with classic lighting are the default when the pack is installed *(reported, `docs/reports/HD5_CLASSIC_HD_DEFAULT.md`)*. PBR is experimental.
 - 3-D sound with rolloff and Doppler (`src/Allegiance.ClientCore.Game/Audio/Sound3D.cs:39`), layered ship sounds (`src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:23`) and a limit on simultaneous voices (`src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs:234`).
 - The Hull Inspector already orbits a ship and compares native with replacement art: M swaps, S shows both, H compares HD (`src/Allegiance.ClientCore.Game/Game1.Inspector.cs:594-602`; `docs/HULL_INSPECTOR.md`).
@@ -298,9 +302,9 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 **Gap**
 
-- Bots seldom finish a conquest. `docs/reports/BOT_REVIEW_R1.md:11-21` names five causes: travel time, reserves, salvo range, recovery, and regrouping after the first wave.
+- Bots seldom finish a conquest. `docs/reports/BOT_REVIEW_R1.md:11-21` names five causes: travel time, reserves, salvo range, recovery, and regrouping after the first wave. MA-033 fixed the starting point: 0 of 24 matches finished by conquest (`CONQUEST_BASELINE_MA033.md`).
 - Difficulty changes aim and pace, not decisions.
-- No "humans against AI" mode was found in the repository.
+- Humans against AI exists on the server since P1156 (`games[].humansVsAi`, off by default; `src/Allegiance.Server/HumansVsAiConfig.cs:6`; `HUMANS_VS_AI_P1156.md`), and the AI side grows with the humans (P1156B1). Difficulty, an AI commander for the humans and one real session are open (P1156B2).
 - No challenge series or campaign was found.
 
 **Options**
@@ -328,14 +332,14 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 - TCP by default, with an optional UDP listener and automatic choice in the client (`docs/UDP_TRANSPORT.md`).
 - Smoother remote ships using server time, off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:167`; `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs:22`).
 - A free camera (`src/Allegiance.ClientCore.Game/Game1.Spectator.cs`) and a director camera (`src/Allegiance.ClientCore.Game/Game1.Director.cs`). Watching from no ship works in local skirmish (`src/Allegiance.ClientCore.Game/Game1.SkirmishObserver.cs:14`). Online, viewing any sector is for administrators only (`src/Allegiance.Server/Server.Spectate.cs:52`).
-- A versioned match recorder and a player for it (`src/Allegiance.ClientCore/Replay/WireRecording.cs:8-47`), used only by the benchmark (`src/Allegiance.ClientCore.Game/Game1.Benchmark.cs:229`).
+- A versioned match recorder and a player for it (`src/Allegiance.ClientCore/Replay/WireRecording.cs:8-47`). Since MA-039 the player records their own matches and watches them from the menu (`src/Allegiance.ClientCore.Game/Game1.MatchRecording.cs:7`, `Game1.Rewatch.cs:14`), and since MA-039B newer versions play older recordings when their messages still fit (`OLDER_RECORDINGS_MA039B.md`). The benchmark still records too (`src/Allegiance.ClientCore.Game/Game1.Benchmark.cs:252`).
 
 **Gap**
 
-- No spectator seat for ordinary online players, and no delay or fog rule for one.
-- No replay menu, no promise that old recordings will still open, and no privacy rule for chat inside them.
-- No long-distance test decides whether the smoother timeline or UDP should become defaults.
-- No anti-cheat system was found beyond position checks and ordinary server validation.
+- No spectator seat for ordinary online players, and no delay or fog rule for one (MA-040 is open).
+- The replay menu exists (MA-039), newer versions play older recordings with a note (MA-039B), and chat is not recorded — the playback screen says so (`src/Allegiance.ClientCore.Game/Game1.Rewatch.cs:326`). What is missing is a standing promise that old recordings will keep opening, not a menu.
+- The smoother timeline was measured under delay and loss and the report keeps the flag off (`DELAY_COMPARISON_MA038.md`); three pilots have not yet given their blind preference, and no long-distance test decides the UDP default.
+- No anti-cheat system was found beyond position checks, ordinary server validation, and an optional operator report of unusual movement corrections (MA-041; `src/Allegiance.Server/MovementReport.cs:14`), which is log only.
 
 **Options**
 
@@ -363,7 +367,7 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 - Generated maps with seeds (`src/Allegiance.Core/MapGen/MissionMapGenerator.cs`), a model import and export workflow (`docs/GUIDE.md:590`) and per-hull art overrides (`src/Allegiance.ClientCore.Game/Rendering/ShipArtOverride.cs:30`).
 - A layered asset source that puts one folder over another, used today for the sky pack only (`src/Allegiance.ClientCore.Game/Assets/LayeredAssetSource.cs:12`; `src/Allegiance.ClientCore.Game/Assets/AssetSources.cs:41`).
 
-**Gap.** No pack format, no pack list in the client, no map or core editor, and no content library.
+**Gap.** Look packs load from a folder and toggle in the client since MA-047 (`src/Allegiance.ClientCore.Game/LookPacks/LookPackCheck.cs:21`), and a map viewer exists since MA-052 (`tools/mapview/`). Still missing: a rules pack format, any map or core editor, and a content library.
 
 **Options**
 
@@ -452,7 +456,7 @@ Tasks MA-047 to MA-054. Exit when:
 
 ## 5. Task backlog
 
-54 tasks. **★ marks the 15 good first issues, of which 5 are done.** "Veteran + Claude Code" means no C# is needed: the person supplies knowledge and judgement, and Claude Code handles the tools.
+54 tasks. **★ marks the 15 good first issues, of which 8 are done.** "Veteran + Claude Code" means no C# is needed: the person supplies knowledge and judgement, and Claude Code handles the tools.
 
 Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnings, `tools/build-tools.sh`, new tests run three times alone, and one fast test tier. The verification lines below list what is specific to each task.
 
@@ -464,8 +468,8 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-004 ★ | **Done.** Correct stale notes in code and documents | P11 | infra | S | none |
 | MA-005 | **Done.** Decide what to do about home paths in old reports | P11 | infra | S | decision D1 |
 | MA-006 ★ | **Done.** A register for port additions | P11 | infra | S | none |
-| MA-007 | Desktop quick play | P3 | presentation | M | none |
-| MA-008 | First Flight mission | P1 | presentation | M | decision D4 |
+| MA-007 | **Done, needs a person: one real desktop and browser session.** Desktop quick play | P3 | presentation | M | none |
+| MA-008 | **Done, needs a person: no one has played it yet.** First Flight mission | P1 | presentation | M | decision D4 |
 | MA-009 ★ | First-hour playtest reports | P1 | infra | S | MA-002 |
 | MA-010 | Explain one screen: ship parts | P1 | presentation | M | MA-011 |
 | MA-011 ★ | Plain-language wording for parts and tech | P1 | presentation | S | none |
@@ -476,40 +480,40 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-016 | **Done.** Captions for voice lines | P2 | presentation | S | MA-015 |
 | MA-017 | Reconnect: run the A/B | P3 | infra | S | none |
 | MA-018 | Reconnect: tell the player | P3 | presentation | S | MA-017 |
-| MA-019 | Two art sources in memory | P7 | presentation | M | none |
-| MA-020 | Live look switch for all ships | P7 | presentation | M | MA-019 |
-| MA-021 | Saved look setting | P7 | presentation | S | MA-020 |
-| MA-022 | Hangar comparison view | P7 | presentation | M | MA-020 |
+| MA-019 | **Done.** Two art sources in memory | P7 | presentation | M | none |
+| MA-020 | **Done.** Live look switch for all ships | P7 | presentation | M | MA-019 |
+| MA-021 | **Done.** Saved look setting | P7 | presentation | S | MA-020 |
+| MA-022 | **Done.** Hangar comparison view | P7 | presentation | M | MA-020 |
 | MA-023 ★ | DW2: is low hull readable in both looks? | P6 | presentation | S | none |
-| MA-024 ★ | Information audit of visual flags | P7 | presentation | S | none |
+| MA-024 ★ | **Done.** Information audit of visual flags | P7 | presentation | S | none |
 | MA-025 | Light from the sector sky | P7 | presentation | M | MA-024 |
 | MA-026 | Real music for one state | P7 | presentation | S | decision D8 |
-| MA-027 | Cockpit interior with contact protection | P4 | presentation | M | none |
-| MA-028 | One live cockpit display | P4 | presentation | M | MA-027 |
+| MA-027 | **Done, needs a person: no one has flown it yet.** Cockpit interior with contact protection | P4 | presentation | M | none |
+| MA-028 | **Done, needs a person: no one has flown it yet.** One live cockpit display | P4 | presentation | M | MA-027 |
 | MA-029 | Native eye position per hull | P4 | presentation | S | decision D2 |
-| MA-030 | VR HUD at any image size | P5 | presentation | M | none |
-| MA-031 | VR comfort options and safe fallback | P5 | presentation | M | none |
+| MA-030 | **Done, needs a person: no headset look yet.** VR HUD at any image size | P5 | presentation | M | none |
+| MA-031 | **Done, needs a person: two headset comfort reports.** VR comfort options and safe fallback | P5 | presentation | M | none |
 | MA-032 | First recorded Quest run | P5 | infra | S | a Quest device |
-| MA-033 | Conquest baseline for bots | P8 | infra | S | none |
+| MA-033 | **Done.** Conquest baseline for bots | P8 | infra | S | none |
 | MA-034 | Conquest fix: launch strikes earlier | P8 | infra | M | MA-033 |
 | MA-035 ★ | Watch bots and describe what looks wrong | P8 | infra | S | none |
 | MA-036 | **Server side done** (P1156, `HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `HUMANS_VS_AI_BOTS_P1156B1.md`), also after conversions in a zombie game (P1172, `FAIR_SIDES_P1172.md`); difficulty and an AI commander for the humans are P1156B2. Humans against AI mode | P8 | ruleset | M | MA-034 |
 | MA-037 | Weekly challenge | P8 | presentation | M | MA-033 |
-| MA-038 | Delay and loss comparison | P9 | infra | M | none |
-| MA-039 | Record and rewatch my match | P9 | presentation | M | none |
+| MA-038 | **Done, needs a person: blind ratings from three pilots.** Delay and loss comparison | P9 | infra | M | none |
+| MA-039 | **Done.** Record and rewatch my match | P9 | presentation | M | none |
 | MA-040 | Rule for fair spectating | P9 | ruleset | S | decision D6 |
-| MA-041 | Implausible movement report | P9 | infra | M | none |
-| MA-042 | Ruleset name and handshake | P6 | ruleset | L | decisions D3 and D5 |
-| MA-043 | Hit-location log | P6 | infra | M | none |
-| MA-044 ★ | Map hull parts to names for three ships | P6 | ruleset | S | MA-043 |
+| MA-041 | **Done.** Implausible movement report | P9 | infra | M | none |
+| MA-042 | **Done.** Ruleset name and handshake | P6 | ruleset | L | decisions D3 and D5 |
+| MA-043 | **Done.** Hit-location log | P6 | infra | M | none |
+| MA-044 ★ | **Partly: named by place, not engine/weapon/body, and one mapper.** Map hull parts to names for three ships | P6 | ruleset | S | MA-043 |
 | MA-045 | Two-part damage prototype | P6 | ruleset | L | MA-042, MA-043, MA-044 |
 | MA-046 | Judge the prototype | P6 | ruleset | M | MA-045 |
-| MA-047 | Local look packs | P10 | presentation | M | MA-020 |
-| MA-048 ★ | Load a skin definition from a folder | P10 | presentation | S | none |
-| MA-049 | Core checker | P10 | infra | M | none |
-| MA-050 | Core compare | P10 | infra | S | none |
-| MA-051 ★ | How to edit a core, step by step | P10 | infra | S | none |
-| MA-052 | Map viewer | P10 | infra | M | none |
+| MA-047 | **Done.** Local look packs | P10 | presentation | M | MA-020 |
+| MA-048 ★ | **Done.** Load a skin definition from a folder | P10 | presentation | S | none |
+| MA-049 | **Done.** Core checker | P10 | infra | M | none |
+| MA-050 | **Done.** Core compare | P10 | infra | S | none |
+| MA-051 ★ | **Done, needs a person: nobody has followed it yet.** How to edit a core, step by step | P10 | infra | S | none |
+| MA-052 | **Done.** Map viewer | P10 | infra | M | none |
 | MA-053 | Match history | P11 | presentation | M | decision D7 |
 | MA-054 ★ | Event announcement hook | P11 | infra | S | none |
 
@@ -571,7 +575,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 
 ### Phase 1: The first hour
 
-#### MA-007 Desktop quick play
+#### MA-007 Desktop quick play (done, needs a person)
 
 - **Pillar / layer / effort:** P3 / presentation / M
 - **Depends on:** none
@@ -580,7 +584,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Parties, skill matching, server changes.
 - **Verification:** Tests for the choice rules and every failure message, a loopback join, and one real session with a desktop and a browser player on the same server.
 
-#### MA-008 First Flight mission
+#### MA-008 First Flight mission (done, needs a person)
 
 - **Pillar / layer / effort:** P1 / presentation / M
 - **Depends on:** decision D4
@@ -681,7 +685,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 
 ### Phase 2: Two looks, one match
 
-#### MA-019 Two art sources in memory
+#### MA-019 Two art sources in memory (done)
 
 - **Pillar / layer / effort:** P7 / presentation / M
 - **Depends on:** none
@@ -690,7 +694,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Menus, other object types, browser and Quest.
 - **Verification:** One ship swaps in place in the Hull Inspector. Collision data and mount points are read from the same source before and after.
 
-#### MA-020 Live look switch for all ships
+#### MA-020 Live look switch for all ships (done)
 
 - **Pillar / layer / effort:** P7 / presentation / M
 - **Depends on:** MA-019
@@ -699,7 +703,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Stations, asteroids, new art.
 - **Verification:** Swap during a recorded battle: same targets, hits and positions, no crash, and the worst frame reported.
 
-#### MA-021 Saved look setting
+#### MA-021 Saved look setting (done)
 
 - **Pillar / layer / effort:** P7 / presentation / S
 - **Depends on:** MA-020
@@ -708,7 +712,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Changing anyone's current look.
 - **Verification:** Existing profiles keep their look. The choice survives a restart.
 
-#### MA-022 Hangar comparison view
+#### MA-022 Hangar comparison view (done)
 
 - **Pillar / layer / effort:** P7 / presentation / M
 - **Depends on:** MA-020
@@ -726,7 +730,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Changing the effect.
 - **Verification:** A contact sheet and a verdict per case. If tuning is needed, it becomes its own task for both looks.
 
-#### MA-024 Information audit of visual flags ★
+#### MA-024 Information audit of visual flags ★ (done)
 
 - **Pillar / layer / effort:** P7 / presentation / S
 - **Depends on:** none
@@ -753,7 +757,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Interactive scoring.
 - **Verification:** Loops cleanly and follows the music volume. Author and licence are in `CREDITS.md`.
 
-#### MA-027 Cockpit interior with contact protection
+#### MA-027 Cockpit interior with contact protection (done, needs a person)
 
 - **Pillar / layer / effort:** P4 / presentation / M
 - **Depends on:** none
@@ -762,7 +766,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Displays, finished art, a new skin, VR.
 - **Verification:** Flag off is identical. With it on, a contact placed behind every rail and edge stays visible, at 800×480 and 1920×1080.
 
-#### MA-028 One live cockpit display
+#### MA-028 One live cockpit display (done, needs a person)
 
 - **Pillar / layer / effort:** P4 / presentation / M
 - **Depends on:** MA-027
@@ -780,7 +784,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Field of view, zoom, aiming rules.
 - **Verification:** Position tests for a small, a medium and a large hull, plus a list of hulls with no such frame.
 
-#### MA-030 VR HUD at any image size
+#### MA-030 VR HUD at any image size (done, needs a person)
 
 - **Pillar / layer / effort:** P5 / presentation / M
 - **Depends on:** none
@@ -789,7 +793,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Modern and Jet zones, cockpit.
 - **Verification:** Tests at six sizes with no overlaps and no text under the current minimum angle. The 1280×720 layout does not change.
 
-#### MA-031 VR comfort options and safe fallback
+#### MA-031 VR comfort options and safe fallback (done, needs a person)
 
 - **Pillar / layer / effort:** P5 / presentation / M
 - **Depends on:** none
@@ -809,7 +813,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 
 ### Phase 3: Play and watch
 
-#### MA-033 Conquest baseline for bots
+#### MA-033 Conquest baseline for bots (done)
 
 - **Pillar / layer / effort:** P8 / infra / S
 - **Depends on:** none
@@ -854,7 +858,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Online leaderboard, prizes.
 - **Verification:** The same challenge file gives the same map and start on two computers.
 
-#### MA-038 Delay and loss comparison
+#### MA-038 Delay and loss comparison (done, needs a person)
 
 - **Pillar / layer / effort:** P9 / infra / M
 - **Depends on:** none
@@ -863,7 +867,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Changing hit rules.
 - **Verification:** Position error for each setting and a blind preference from at least three pilots, then a recommendation for the flag.
 
-#### MA-039 Record and rewatch my match
+#### MA-039 Record and rewatch my match (done)
 
 - **Pillar / layer / effort:** P9 / presentation / M
 - **Depends on:** none
@@ -881,7 +885,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Code.
 - **Verification:** Agreed by Domingo and at least two veterans. It covers a spectator talking to a player.
 
-#### MA-041 Implausible movement report
+#### MA-041 Implausible movement report (done)
 
 - **Pillar / layer / effort:** P9 / infra / M
 - **Depends on:** none
@@ -892,7 +896,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 
 ### Phase 4: The Modern ruleset
 
-#### MA-042 Ruleset name and handshake
+#### MA-042 Ruleset name and handshake (done)
 
 - **Pillar / layer / effort:** P6 / ruleset / L
 - **Depends on:** decisions D3 and D5
@@ -901,7 +905,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Any gameplay change, any menu for editing rules.
 - **Verification:** With no ruleset, traffic is identical byte for byte. Tests for known, unknown and older versions.
 
-#### MA-043 Hit-location log
+#### MA-043 Hit-location log (done)
 
 - **Pillar / layer / effort:** P6 / infra / M
 - **Depends on:** none
@@ -910,7 +914,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** HUD messages, wire fields, any effect on damage.
 - **Verification:** Damage results are identical with the log on and off. Hits on an active shield are reported as "shield", never as a part.
 
-#### MA-044 Map hull parts to names for three ships ★
+#### MA-044 Map hull parts to names for three ships ★ (partly)
 
 - **Pillar / layer / effort:** P6 / ruleset / S
 - **Depends on:** MA-043
@@ -939,7 +943,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 
 ### Phase 5: Made by the community
 
-#### MA-047 Local look packs
+#### MA-047 Local look packs (done)
 
 - **Pillar / layer / effort:** P10 / presentation / M
 - **Depends on:** MA-020
@@ -948,7 +952,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Downloads, collision files, core data, scripts.
 - **Verification:** A pack containing a forbidden file is refused with a reason. Turning a pack off restores the previous look.
 
-#### MA-048 Load a skin definition from a folder ★
+#### MA-048 Load a skin definition from a folder ★ (done)
 
 - **Pillar / layer / effort:** P10 / presentation / S
 - **Depends on:** none
@@ -957,7 +961,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** New renderers, skin sharing.
 - **Verification:** A valid file is accepted, a broken one is refused with its reason, and built-in skins cannot be replaced.
 
-#### MA-049 Core checker
+#### MA-049 Core checker (done)
 
 - **Pillar / layer / effort:** P10 / infra / M
 - **Depends on:** none
@@ -966,7 +970,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Judging balance.
 - **Verification:** All shipped cores pass. A set of deliberately broken cores gives the expected message.
 
-#### MA-050 Core compare
+#### MA-050 Core compare (done)
 
 - **Pillar / layer / effort:** P10 / infra / S
 - **Depends on:** none
@@ -975,7 +979,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Merging.
 - **Verification:** Comparing a core with itself shows nothing. One known edit shows exactly one row.
 
-#### MA-051 How to edit a core, step by step ★
+#### MA-051 How to edit a core, step by step ★ (done, needs a person)
 
 - **Pillar / layer / effort:** P10 / infra / S
 - **Depends on:** none
@@ -984,7 +988,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Balance advice.
 - **Verification:** A second person follows it without help.
 
-#### MA-052 Map viewer
+#### MA-052 Map viewer (done)
 
 - **Pillar / layer / effort:** P10 / infra / M
 - **Depends on:** none
@@ -1040,14 +1044,13 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 
 **First starter issues**
 
-The tasks marked ★ that are not done. Open these five first, because they need no other task and suit different people:
+The tasks marked ★ that are not done. Open these four first, because they need no other task and suit different people:
 
 | Task | Suits |
 |---|---|
 | MA-011 Plain-language wording for parts and tech | Veteran |
 | MA-023 Is low hull readable in both looks? | Veteran |
 | MA-035 Watch bots and describe what looks wrong | Veteran |
-| MA-048 Load a skin definition from a folder | Developer |
 | MA-054 Event announcement hook | Developer |
 
 ## 7. Risks
