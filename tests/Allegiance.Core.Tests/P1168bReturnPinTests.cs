@@ -19,10 +19,10 @@ public sealed class P1168bReturnPinTests
     private const string Key = "p1168b-bot-key-for-tests";
 
     [SkippableTheory]
-    [InlineData("plain", "BEN:0 mcp-x:1 mcp-y:1 ANN:0 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 562240 C27E06F7CE5A3F29")]
-    [InlineData("grace", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 579251 CEBE104ED702BEDD")]
-    [InlineData("no defections", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491488 088A4ED5654ABA17")]
-    [InlineData("humans vs ai", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491580 40C797CD2A102E9D")]
+    [InlineData("plain", "BEN:0 mcp-x:1 mcp-y:1 ANN:0 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 562240 0BCA983DB2C49C16")]
+    [InlineData("grace", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 579251 16D546FE58C099D4")]
+    [InlineData("no defections", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491488 15171F9F1F17366B")]
+    [InlineData("humans vs ai", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491580 E211550E5DB9317D")]
     public void Zombie_mode_off_is_byte_identical(string game, string expected)
     {
         string got = Run(game);

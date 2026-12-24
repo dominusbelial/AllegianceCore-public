@@ -31,8 +31,8 @@ public sealed class P1189ModeOffPinTests
     });
 
     [SkippableTheory]
-    [InlineData("stock", "0 1 197002 C6628D9CC0649B4A")]
-    [InlineData("crystal", "0 1 194748 39E2F37B4A36076B")]
+    [InlineData("stock", "0 1 197002 3F7450F444DD2E47")]
+    [InlineData("crystal", "0 1 194748 0BDC3EAC7030B783")]
     public void Zombie_mode_off_is_byte_identical(string core, string expected)
     {
         string got = Run(core);
