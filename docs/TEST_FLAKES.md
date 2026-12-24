@@ -4,6 +4,38 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## TF18 — the rejoin test's missing ship: Bee's connection drops right after she seats (2026-12-24)
+
+Report: [REJOIN_DROP_TF18.md](../REJOIN_DROP_TF18.md). No sweep (the brief replaces the gate): only
+`Allegiance.Core.Tests` and `Allegiance.ClientCore.MonoGame.Tests` built (0 warnings, 0 errors); the
+named rejoin test 3× alone; the company batch (`GameOverPlayers + MissileCombat + MissileBroadcast +
+ProjectileBroadcast + MissileLifetimeQueue`) run 480 times unpatched and ~420 times with a temporary
+server-console capture (removed afterwards; the tree carries no diagnostic code).
+
+| Method | Before | After |
+| --- | --- | --- |
+| `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | 4 fails in 480 (all: `ServerSeat` wait, line 495 — **Bee's first-stint seat**, ship removed mid-wait, `[quit] … reason LinkDead`); 1 more in ~420 instrumented runs | unchanged — **no fix applied**: the failing run's `[conn-drop] … reason=…` line could not be isolated from the four-way interleaved capture, and the brief forbids guessing a fix |
+
+Findings: the transport ends the connection (`RaisePeerLeftOnce`, `TcpTransport.cs:1246-1267`), the
+drain releases the peer (`Server.Lifecycle.cs:2354-2364, 2388, 2440`; the only `_peerShips` remover is
+`:2497`), and the test's wait then times out. The TF17 "late first-stint disconnect hits the second
+stint's ship" idea is **ruled out by construction**: monotonic connection ids (`TcpTransport.cs:907`),
+no ship-id reuse in a run (`Server.Docking.cs:2383-2396`), idempotent per-connection release
+(`Server.Lifecycle.cs:2497-2504`), reconnect grace default-off and token-gated
+(`Server.ReconnectGrace.cs:13-17`, `Server.Dispatch.cs:179`). The removed ship is always a
+**first-stint** ship (Bee's; ship ids shift per run with the NPC-miner count, so TF17's "8098" and
+this job's "8099" are the same ship in different boots). Ship ids are not the rejoin ship; a2's ship
+is never lost. Next step: rerun the batch with **one console file per run** and read the failing run's
+reason line — a queue/liveness reason indicts the strict bot policy under four-way load (test-harness
+fault), `ReadErrorOrEof`/`SendError` indicts the machine, not the test or the server.
+
+Shared-core hazards (SHARED_CORE_TF16 §6), both in `tests/` (the brief's "src/ side" for
+`CoreConstantOverride` is wrong; the real src twin is `StaticCore.WithFloatConstant`,
+`StaticCore.cs:55-62` via `Mission.SetFloatConstant`, called by `TrainingHost.cs:266-267` — described,
+not changed): **nothing writes through either today**. `P932TrainingLoadoutTests`' clone test now boots
+on `OwnCoreArtRoot.Path()` (`P932TrainingLoadoutTests.cs:39-44`; 3× alone pass); `CoreConstantOverride`
+users write constant slots only (which the override detaches) — left as-is.
+
 ## TF17 — the mounted-shield missile that died 1.25 m from the launcher (2026-12-24)
 
 Report: [FLAKY_TESTS_TF17.md](../FLAKY_TESTS_TF17.md). No sweep (the brief replaces the gate): only

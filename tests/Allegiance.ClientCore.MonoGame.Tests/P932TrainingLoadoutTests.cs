@@ -36,7 +36,11 @@ public sealed class P932TrainingLoadoutTests
     public void Station_reapplication_uses_hull_equipment_and_cargo_value_before_clearing_cargo(int refundSource)
     {
         Require.Artwork();
-        using var host = TrainingHost.Start(TrainingHost.BasicWeaponry);
+        // TF16 §6 hazard: PrivateCore clones the core but keeps the old Constants
+        // and the other type tables, so a write through such a mission would reach
+        // the shared cache entry. Boot on OwnCoreArtRoot so the host's core is a
+        // private cache entry and the clone can never reach the shared one.
+        using var host = TrainingHost.Start(TrainingHost.BasicWeaponry, OwnCoreArtRoot.Path());
         var core = PrivateCore(host.Mission);
         var types = (Dictionary<short, DataPartTypeIGC>)core.PartTypes;
         DataPartTypeIGC Priced(DataPartTypeIGC source, short id, int price) => source with
