@@ -436,7 +436,7 @@ public sealed partial class Server
     /// debug-station resolver's decision to use the generic path instead of the
     /// P379 synthetic-garrison preference (which only matters on the real
     /// m2xspiderw map, where leftover Ganymede/Organia creates ambiguity).</summary>
-    private bool MissionCameFromMapGen(Mission mission) => _mapGenMissions.Contains(mission);
+    private bool MissionCameFromMapGen(Mission mission) => _mapGenMissions.ContainsKey(mission);
 
     /// <summary>P393 — the synthetic debug garrison <c>DataStationIGC</c> that a
     /// <see cref="ApplyDebugTestTopology"/> mission attaches for
@@ -1557,6 +1557,7 @@ public sealed partial class Server
         // WP1 — one stream for everything a file map draws, in native's order: warps, then asteroids.
         MapGenParams? filePopulation = null;
         IMapRandom? fileRandom = null;
+        MapGenParams? generatedFrom = null;
         if (fromMapGen)
         {
             // Generated station types must belong to the receiving civilization.
@@ -1564,6 +1565,7 @@ public sealed partial class Server
                 ? Allegiance.Core.Determinism.Rng.Next(mapSeedStream, Allegiance.Core.Determinism.TapeSites.MapSeedFromMission)
                 : (int?)null), ResearchSettingsFor(g), Tape);
             strategyMapSeed = pmp.Seed;
+            generatedFrom = pmp;
             map = MissionMapGenerator.Generate(pmp, core, _simNow, Tape);
             // P811 — one reproducible line per generated map: the topology,
             // the seed actually used (configured or freshly drawn) and the
@@ -1722,8 +1724,8 @@ public sealed partial class Server
         // P402 — remember whether this mission's map came from MapGen so the
         // debug-topology machinery below (and the join/death/respawn paths that
         // share its station helpers) can tell a generated arena from the real
-        // m2xspiderw map. Nothing else reads _mapGenMissions.
-        if (fromMapGen) _mapGenMissions.Add(mission);
+        // m2xspiderw map. MISSIONDEF also advertises its ore counts (LM1).
+        if (generatedFrom is not null) _mapGenMissions.Add(mission, generatedFrom);
         // P379 — DEBUG-MODE TEST TOPOLOGY. Gate the entire mini-map (spawn
         // placement, home-base station injection, and warp isolation) on the
         // single reusable liveSettings.debugMode flag (P378). When OFF the

@@ -13,20 +13,22 @@ namespace Allegiance.ClientCore.Tests;
 /// Native facts the rules read:
 ///   • kill goal = <c>nGoalTeamKills != 0</c> (<c>Igc/igc.h:1521-1523</c>);
 ///   • mineable ore = <c>c_aabmMineHe3</c> (<c>Igc/igc.h:761</c>);
+///   • He3 rocks per home / neutral sector, a mission parameter every client gets
+///     (<c>Igc/igc.h:1205-1206</c>);
 ///   • home station repairs/re-arms respawns (<c>c_sabmRepair</c>/<c>c_sabmReload</c>,
 ///     <c>Igc/igc.h:750-752</c>) — the envelope the standoff rule leaves.
 /// </summary>
 public sealed class P1133DeathmatchPolicyTests
 {
-    private static BotManager.EconomyObservation Obs(MissionGoals? goals, bool ready = true, bool started = true,
-        int rocks = 0, int mineable = 0, int wallet = 0, double seconds = 0, int production = 0)
-        => new(goals, ready, started, rocks, mineable, wallet, seconds, production);
+    private static BotManager.EconomyObservation Obs(MissionGoals? goals, bool ready = true,
+        int rocks = 0, int mineable = 0, int? homeOre = 0, int? neutralOre = 0)
+        => new(goals, ready, rocks, mineable, homeOre, neutralOre);
 
     [Fact]
-    public void Kill_goal_only_with_known_non_mineable_rocks_is_economy_free()
+    public void Kill_goal_only_on_a_map_made_without_ore_is_economy_free()
     {
         Assert.True(BotManager.EconomyFreeDeathmatch(Obs(new() { TeamKills = 40 }, rocks: 20), out string why));
-        Assert.Contains("none mineable", why);
+        Assert.Contains("no mineable He3", why);
         Assert.Contains("20 known asteroids", why);
     }
 
@@ -67,24 +69,29 @@ public sealed class P1133DeathmatchPolicyTests
     public void An_incomplete_world_never_decides()
     {
         Assert.False(BotManager.EconomyFreeDeathmatch(Obs(new() { TeamKills = 40 }, ready: false, rocks: 20), out _));
-        Assert.False(BotManager.EconomyFreeDeathmatch(Obs(new() { TeamKills = 40 }, rocks: 0, wallet: 99_999), out _));
+        Assert.False(BotManager.EconomyFreeDeathmatch(Obs(new() { TeamKills = 40 }, rocks: 20, homeOre: null, neutralOre: null), out string why));
+        Assert.Contains("not observed yet", why);
+    }
+
+    /// <summary>LM1 — m2xspiderw at the start of a fogged match: the side sees 15 of
+    /// 414 rocks, none of them helium-3. That says nothing about the other sectors.</summary>
+    [Theory]
+    [InlineData(2, 4)]     // a map file: the native defaults (Igc/igc.h:1324-1325)
+    [InlineData(0, 4)]     // ore only outside the homes
+    [InlineData(2, 0)]     // ore only in the homes, none in sight yet
+    public void Rocks_seen_so_far_never_prove_that_the_map_has_no_ore(int homeOre, int neutralOre)
+    {
+        foreach (int seen in new[] { 0, 15 })
+        {
+            Assert.False(BotManager.EconomyFreeDeathmatch(
+                Obs(new() { TeamKills = 5, GameLengthSeconds = 600 }, rocks: seen, homeOre: homeOre, neutralOre: neutralOre), out string why));
+            Assert.Contains("the map has ore", why);
+        }
     }
 
     [Fact]
-    public void The_unlimited_money_fallback_needs_the_settle_window()
-    {
-        var early = Obs(new() { TeamKills = 40 }, rocks: 0, wallet: 12_000, seconds: BotManager.EconomyFreeSettleSeconds - 1);
-        Assert.False(BotManager.EconomyFreeDeathmatch(early, out _));
-        var poor = Obs(new() { TeamKills = 40 }, rocks: 0, wallet: BotManager.EconomyFreeWallet - 1, seconds: 60);
-        Assert.False(BotManager.EconomyFreeDeathmatch(poor, out _));
-        // A demonstrably running economy (own production drones) blocks the
-        // fallback: that match keeps today's miner/constructor behaviour.
-        var running = Obs(new() { TeamKills = 40 }, rocks: 0, wallet: BotManager.EconomyFreeWallet, seconds: 60, production: 2);
-        Assert.False(BotManager.EconomyFreeDeathmatch(running, out _));
-        var rich = Obs(new() { TeamKills = 40 }, rocks: 0, wallet: BotManager.EconomyFreeWallet, seconds: 60);
-        Assert.True(BotManager.EconomyFreeDeathmatch(rich, out string why));
-        Assert.Contains("effectively unlimited money", why);
-    }
+    public void A_map_made_without_any_rock_is_economy_free_at_once()
+        => Assert.True(BotManager.EconomyFreeDeathmatch(Obs(new() { TeamKills = 40 }, rocks: 0), out _));
 
     [Theory]
     [InlineData(true, false, true)]

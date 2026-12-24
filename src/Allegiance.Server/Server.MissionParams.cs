@@ -147,6 +147,16 @@ public sealed partial class Server
             NGoalArtifactsCount = mission.Goals.Artifacts,
             NGoalTeamKills = mission.Goals.TeamKills,
         };
+        // LM1 — the helium-3 rocks per home / neutral sector the map was generated
+        // with (Igc/igc.h:1205-1206; Igc/common.cpp:3023-3037 places exactly
+        // these). A map file keeps the native defaults 2 and 4 (igc.h:1324-1325).
+        // Native refuses a count above 9 (igc.h:1376-1382) and a host echoes this
+        // block back, so a larger operator setting is advertised as 9.
+        if (_mapGenMissions.TryGetValue(mission, out var generated))
+        {
+            seeded.NPlayerSectorMineableAsteroids = Math.Clamp(generated.PlayerSectorMineableAsteroids, (short)0, (short)9);
+            seeded.NNeutralSectorMineableAsteroids = Math.Clamp(generated.NeutralSectorMineableAsteroids, (short)0, (short)9);
+        }
         for (int i = 0; i < mission.Sides.Count && i < MissionParamsMsg.CSidesMax; i++)
             seeded.RgCivId[i] = mission.Sides[i].Civilization.CivilizationId;
         _missionParams[mission] = seeded;

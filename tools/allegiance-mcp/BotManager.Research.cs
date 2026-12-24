@@ -90,7 +90,7 @@ internal sealed partial class BotManager
                 {
                     ReadyResearchPeer(Probe);
                     // P1133 — no economy, no research programme. A kill-only match with
-                    // no mineable He3 in the known world cannot pay for the plan's
+                    // no mineable He3 on the map cannot pay for the plan's
                     // miners, constructors or stations; keeping the commander would only
                     // buy dead drones and park pilots waiting on a bucket. Observed from
                     // the probe's own world (real wire state), once per pass.

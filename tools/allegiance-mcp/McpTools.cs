@@ -646,8 +646,8 @@ internal static partial class McpTools
             return Err("spawn_scenario preset conquest requires games[].goals.conquestPercentage > 0 on the server");
         if (preset == "kills" && mgr.Probe.World.Mission?.Goals.IsDeathMatchGame != true)
             return Err("spawn_scenario preset kills requires games[].goals.teamKills > 0 on the server");
-        // P1133 — economy-free deathmatch (kill goal only + no mineable He3 in the
-        // probe's known world). One fighter per pilot, no support/economy seats, no
+        // P1133 — economy-free deathmatch (kill goal only + a map made without
+        // mineable He3). One fighter per pilot, no support/economy seats, no
         // staging hold. A deathmatch WITH an economy keeps today's composition.
         bool economyFree = mgr.TryProbeEconomyFree(6000, out var economyObservation, out string economyWhy);
         if (economyFree)

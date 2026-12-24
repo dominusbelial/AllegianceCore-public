@@ -27,10 +27,14 @@ correctly; the server side is unchanged.
 
 - the mission's kill goal is the ONLY win goal (`IsDeathMatchGame` and no
   conquest/flags/artifacts/prosperity/territory goal), and
-- the bot's own known world has at least one asteroid and none is mineable He3
-  (`c_aabmMineHe3`, `Igc/igc.h:761`) — mining is impossible, so mined income can
-  never matter. A map that exports no asteroid at all falls back to “no rock and
-  an effectively unlimited wallet” after 30 s.
+- the map was made without mineable He3: the mission settings every client gets
+  with MISSIONDEF say 0 helium-3 rocks per home sector and 0 per neutral sector
+  (`nPlayerSectorMineableAsteroids` / `nNeutralSectorMineableAsteroids`,
+  `Igc/igc.h:1205-1206`; set with `mapGen.*MineableAsteroids`).
+
+The rocks a side has *seen* prove nothing: under fog it starts with its home
+surroundings only (LM1). A map file always advertises the native defaults (2 and 4),
+so a kill-goal match on a map file is played with an economy and with scouts.
 
 A deathmatch **with** an economy (mineable rocks, e.g. the P832f kills match) is
 detected as NOT economy-free and keeps today's behaviour — miners, constructors

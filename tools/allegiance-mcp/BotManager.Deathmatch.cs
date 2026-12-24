@@ -13,47 +13,31 @@ namespace Allegiance.Tools.McpSpawner;
 ///
 /// <para><b>Detection (what a bot can observe).</b> The native kill goal is
 /// <c>nGoalTeamKills != 0</c> (<c>IsDeathMatchGame()</c>, <c>Igc/igc.h:1521-1523</c>;
-/// the field the port carries as <c>MissionGoals.TeamKills</c>). A rock is
-/// mineable exactly when its static record carries <c>c_aabmMineHe3</c>
-/// (<c>Igc/igc.h:761</c>) — the asteroid export the client already holds in
-/// <c>ClientWorld.Asteroids</c> (<c>EXPORT(26)/OT_asteroid</c>). So the economy is
-/// dead when the kill goal is the only win goal and the KNOWN world has at least
-/// one asteroid record and none of them is mineable He3. Mining cannot happen
-/// without a <c>c_aabmMineHe3</c> rock (native miner targets are restricted to that
-/// capability, <c>Igc/shipIGC.cpp</c> <c>GetAabmCapabilities()&amp;c_aabmMineHe3</c>),
-/// so no miner/constructor purchases (server bucket drones) can pay for anything.
+/// the field the port carries as <c>MissionGoals.TeamKills</c>). Whether the MAP
+/// has ore is a mission setting every client receives with MISSIONDEF: the
+/// helium-3 rocks per home and per neutral sector
+/// (<c>nPlayerSectorMineableAsteroids</c> / <c>nNeutralSectorMineableAsteroids</c>,
+/// <c>Igc/igc.h:1205-1206</c>; <c>Igc/common.cpp:3023-3037</c> places exactly those).
+/// The economy is dead when the kill goal is the only win goal and both counts
+/// are zero. Mining cannot happen without a <c>c_aabmMineHe3</c> rock
+/// (<c>Igc/igc.h:761</c>), so no miner/constructor purchase can pay for anything.
 /// </para>
 ///
-/// <para><b>Effectively unlimited money.</b> The alternative evidence the brief
-/// allows is an own-wallet balance that makes purchases free. It is used ONLY as
-/// a fallback for a map that exports no asteroid record at all: a deathmatch with
-/// a mineable economy keeps today's behaviour even when income is huge (a
-/// <c>showcase.incomeMultiplier</c> match with mineable rocks must still run its
-/// miners and research — the existing kills-preset live proof relies on it). The
-/// fallback therefore requires the world to be complete, the mission started for
-/// <see cref="EconomyFreeSettleSeconds"/>, no asteroid record observed, and
-/// <see cref="EconomyFreeWallet"/> in the own wallet.
+/// <para><b>What is NOT evidence (LM1).</b> The rocks a side has seen. Under fog a
+/// side starts with its home surroundings only (15 of 414 rocks on m2xspiderw,
+/// none of them helium-3), so "no known rock is mineable" was true at the start
+/// of ordinary kill-goal matches: the fleet then flew without scouts, never found
+/// the way to the battle sector and nobody fired a shot. A map FILE always
+/// advertises the native defaults (2 and 4) and therefore keeps its economy.
 /// </para>
 ///
 /// <para><b>Ordinary games are untouched:</b> <see cref="EconomyFreeDeathmatch"/>
 /// is false for every non-kill game, for a kill game that also carries another
 /// win goal (conquest/flags/artifacts/prosperity/territory), and for a kill game
-/// whose known world has a mineable rock.</para>
+/// whose map has, or may have, a mineable rock.</para>
 /// </summary>
 internal sealed partial class BotManager
 {
-    /// <summary>Own-wallet balance treated as "effectively unlimited" for the
-    /// rock-less fallback. Bot policy, not native: native seeds a side treasury
-    /// with <c>c_fStartingMoney = 16000</c> (<c>missionigc.cpp:2697,2752</c>)
-    /// split across the side's players, and a combat fighter loadout costs a few
-    /// hundred credits, so a wallet this size cannot constrain a launch.</summary>
-    internal const int EconomyFreeWallet = 10_000;
-
-    /// <summary>Settling time before the wallet fallback may decide without an
-    /// asteroid record. Bot policy: the briefing/static export has long landed by
-    /// then, so a rock-less world really has no rock.</summary>
-    internal const double EconomyFreeSettleSeconds = 30;
-
     /// <summary>Distance from an enemy home (restart-capable) station inside which
     /// a hunter is "camping". Bot policy. Native stations carry no weapon mounts
     /// (<c>Igc/stationIGC.cpp</c> has no fire path and <c>DataStationTypeIGC</c>
@@ -64,10 +48,11 @@ internal sealed partial class BotManager
     /// respawn point — the "camping in the station's guns" edge case.</summary>
     internal const float EnemyHomeStandoff = 2000f;
 
-    /// <summary>One consistent, observable economy snapshot for a bot's own world.</summary>
+    /// <summary>One consistent, observable economy snapshot for a bot's own world.
+    /// The ore counts are null until MISSIONDEF has delivered the mission parameters.</summary>
     internal readonly record struct EconomyObservation(
-        MissionGoals? Goals, bool WorldReady, bool MissionStarted,
-        int KnownAsteroids, int MineableAsteroids, int Wallet, double MissionSeconds, int ProductionUnits)
+        MissionGoals? Goals, bool WorldReady, int KnownAsteroids, int MineableAsteroids,
+        int? HomeSectorOre, int? NeutralSectorOre)
     {
         internal bool IsDeathmatch => Goals?.IsDeathMatchGame == true;
 
@@ -82,8 +67,6 @@ internal sealed partial class BotManager
     internal static EconomyObservation ObserveEconomy(ClientWorld world)
     {
         int known = 0, mineable = 0;
-        int production = world.MySideId is { } ownSide
-            ? world.ResearchProduction.Values.Count(p => p.SideId == ownSide) : 0;
         foreach (var asteroid in world.Asteroids.Values)
         {
             known++;
@@ -95,9 +78,8 @@ internal sealed partial class BotManager
                 ? asteroid.Ore * Math.Max(0, live.OreFraction) : asteroid.Ore;
             if (ore > 0) mineable++;
         }
-        return new(world.Mission?.Goals, world.WorldReady,
-            world.Mission?.Stage == MissionStageMessage.StageStarted,
-            known, mineable, world.MyMoney ?? 0, world.SimulationTimeSeconds, production);
+        return new(world.Mission?.Goals, world.WorldReady, known, mineable,
+            world.Mission?.Params?.NPlayerSectorMineableAsteroids, world.Mission?.Params?.NNeutralSectorMineableAsteroids);
     }
 
     /// <summary>Pure decision: is this an economy-free deathmatch? <paramref name="why"/>
@@ -112,28 +94,23 @@ internal sealed partial class BotManager
             return false;
         }
         if (!s.WorldReady) { why = "world static set not complete yet"; return false; }
-        if (s.KnownAsteroids > 0)
+        if (s.MineableAsteroids > 0)
         {
-            if (s.MineableAsteroids > 0)
-            {
-                why = $"economy present: {s.MineableAsteroids} of {s.KnownAsteroids} known asteroids are mineable He3";
-                return false;
-            }
-            why = $"deathmatch kill goal only; {s.KnownAsteroids} known asteroids, none mineable He3; wallet {s.Wallet}";
-            return true;
+            why = $"economy present: {s.MineableAsteroids} of {s.KnownAsteroids} known asteroids are mineable He3";
+            return false;
         }
-        // No asteroid record at all: only the unlimited-money corroboration can decide.
-        // The wallet fallback must not fire for a deathmatch whose economy is
-        // DEMONSTRABLY running (own miners/constructors already in production):
-        // that is an economy game and keeps today's behaviour.
-        if (s.MissionStarted && s.MissionSeconds >= EconomyFreeSettleSeconds && s.Wallet >= EconomyFreeWallet
-            && s.ProductionUnits == 0)
+        if (s.HomeSectorOre is not { } home || s.NeutralSectorOre is not { } neutral)
         {
-            why = $"deathmatch kill goal only; no asteroid record observed after {s.MissionSeconds:F0}s, {s.ProductionUnits} own production drones and wallet {s.Wallet} >= {EconomyFreeWallet} (effectively unlimited money)";
-            return true;
+            why = "mission parameters (ore per sector) not observed yet";
+            return false;
         }
-        why = $"no asteroid record observed yet (wallet {s.Wallet}, t={s.MissionSeconds:F0}s)";
-        return false;
+        if (home > 0 || neutral > 0)
+        {
+            why = $"the map has ore ({home} He3 rocks per home sector, {neutral} per neutral sector); {s.KnownAsteroids} asteroids known so far";
+            return false;
+        }
+        why = $"deathmatch kill goal only; the map was made with no mineable He3 ({s.KnownAsteroids} known asteroids)";
+        return true;
     }
 
     /// <summary>Manager-level probe observation (the manager's own probe client is a
@@ -183,17 +160,17 @@ internal sealed partial class BotManager
             lock (Probe.Gate) observation = ObserveEconomy(Probe.World);
             bool economyFree = EconomyFreeDeathmatch(observation, out why);
             // A missing mission record is "not observed yet", not "not a deathmatch":
-            // keep waiting for the briefing. A known non-kill or multi-goal game can
-            // never change its mind.
-            bool settledByGoals = observation.Goals is not null
-                && (!observation.IsDeathmatch || observation.HasOtherWinGoal);
-            if (economyFree || settledByGoals || Environment.TickCount64 >= deadline) return economyFree;
+            // keep waiting for the briefing. A known non-kill or multi-goal game, or a
+            // map made with ore, can never change its mind.
+            bool settled = observation.Goals is not null
+                && (!observation.IsDeathmatch || observation.HasOtherWinGoal
+                    || observation.HomeSectorOre > 0 || observation.NeutralSectorOre > 0);
+            if (economyFree || settled || Environment.TickCount64 >= deadline) return economyFree;
             Thread.Sleep(100);
         }
     }
 
-    /// <summary>Per-bot observation, refreshed at 1 Hz from the bot's OWN world (fog is
-    /// per side, so two bots may legitimately disagree until both have seen the rocks).</summary>
+    /// <summary>Per-bot observation, refreshed at 1 Hz from the bot's OWN world.</summary>
     private static bool BotEconomyFree(ActiveBot bot, double now)
     {
         if (bot.Cs is not { } cs) return false;

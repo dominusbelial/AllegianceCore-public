@@ -53,6 +53,8 @@
     <InternalsVisibleTo Include="p1171b-infection-match" />
     <!-- BB2 — counts where each blast's ring axes came from in a bot match. -->
     <InternalsVisibleTo Include="bb2-shock-ring-proof" />
+    <!-- LM1 — plays one bot match and counts launches, contacts, hits and losses. -->
+    <InternalsVisibleTo Include="lm1-bot-match" />
   </ItemGroup>
 
   <ItemGroup>

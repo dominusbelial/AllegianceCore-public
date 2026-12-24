@@ -14184,3 +14184,25 @@ Live tests outside the Fast tier that also fail on the untouched base `b787c0ba5
 | `P695HumanShipUpdatesLiveTests` (4 cases) | `Parameter count mismatch`: the test calls `MaybeSendOwnShipUpdate` by reflection without its newer argument | same |
 | `P922TargetMaterialTests.Selected_target_follows_live_material_mode_and_preserves_native_fallback(withoutPack: True)` | the proof tool cannot find the constructor of `AutopilotTarget` | same |
 | `MA027CockpitInteriorTests.No_pixel_of_a_contact_or_the_hud_changes`, `MA028CockpitDisplayTests.The_display_is_right_and_covers_nothing`, a different case each time | `the session was lost before the proof was done`: 1 case in 2 of 3 runs | 1 case in 2 of 3 runs; load |
+
+## LM1 Fast sweep and Live tests with bots (2026-12-24)
+
+Fast: 20,448 cases, 1,437 s, 6 failed, 9 skipped, 32 over the time limit (not repeated), tools build 0 failed. Machine shared with other work.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3, the known host rasterisation difference |
+| `P467E2eGunDamageDevLiveTests.Completing_dev_143_raises_gun_damage_in_combat` | single-round damage missed, 15 s | pass 3/3, ledgered above |
+| `PlayerBuildCommandLiveTests.Legal_build_starts_construction_and_creates_dockable_station` | collection empty, 7 s | pass 3/3, ledgered above |
+| `SpectatorFrameLiveTests.Translates_ARealWorldAndARealKillShip` | victim never died in 4,800 ticks | pass 3/3, ledgered above |
+| `P909TrainingBindingsTests.Key_gate_commander_messages_quick_chat_ack_and_eliminated_target_use_real_client` Classic | 990 expected, -1 actual | pass 3/3, ledgered above |
+
+Live classes that spawn bots, once each, three to six at a time (load 7 to 124 on 16 cores): 164 cases, 137 passed, 23 failed, 4 skipped.
+
+- **Open, new:** `P682NextMatchCombatLiveTests`, 8 of 8: bots do not buy and launch a combat ship in 40 s, in match 2 or at the first relaunch. The base
+  `d6e92b095` fails the same 8; `1345c2a9e` passes all 8. Not bisected.
+- `P900FleetRecoveryLiveTests` 10 of 11 and `P655ProbeWorkersLiveTests` 2 of 3: the bot program ends early. For P655 the missing
+  `Microsoft.Extensions.Logging.Abstractions` beside the test is confirmed, on the base too.
+- `SC4ShowcaseLiveTests` (open since P877) and `P700ShowcaseLiveTests.P994_seeded...` (intermittent arrival miss): failed once, not repeated.
+- `P778ABomberPushLiveTests.Staged_finale_pushers...`: 89.9 s against 80.4 s; the repeat passes.
+- `P1116OfflineSkirmishTests.Skirmish_boot_path_loads_no_aspnetcore_type` fails when other Live classes ran in the same process; run it alone.

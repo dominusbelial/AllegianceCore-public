@@ -37,3 +37,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("ng2-shield-flares-proof")]
 [assembly: InternalsVisibleTo("ma041-movement-proof")]
 [assembly: InternalsVisibleTo("ma038-delay-comparison")]
+[assembly: InternalsVisibleTo("lm1-bot-match")]   // LM1 — counts hits and lost stations in one bot match

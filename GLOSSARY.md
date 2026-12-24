@@ -5321,6 +5321,12 @@ list in **reverse**.
   suppress timed finales; miners, research and healthy support retain their jobs.
   Seeded local recipe: `tools/p832f-kills.json`; report:
   `docs/reports/P832F_KILLS_BOTS.md`.
+- **Deathmatch without an economy (P1133, LM1)** — `tools/allegiance-mcp/BotManager.Deathmatch.cs`.
+  All bots fly fighters, nobody scouts or mines. Only when the kill goal is the only
+  goal AND the mission settings say the map was made with no helium-3 rocks
+  (`src/Allegiance.Server/Server.MissionParams.cs`, native `Igc/igc.h:1205-1206`).
+  What a side has seen so far is not evidence. Match runner for comparing two
+  trees: `tools/lm1-bot-match/Program.cs`. Report: `LONG_MATCH_LM1.md`.
 - **Fleet-scaled opening (P837)** — the opening's numbers are rig values and are
   scaled down for a small fleet: the clash fallback delay and the commit delay
   scale with the side's combat bots, a side's own home is never the clash
