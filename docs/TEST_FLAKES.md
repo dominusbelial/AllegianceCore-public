@@ -4,6 +4,12 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## Full suite on `4ef477019` (2026-12-24)
+
+One failure in 21,239 cases: `NpcPilotTypeGateLiveTests.Miner_idle_npc_still_picks_the_rock`, "miner must travel toward the
+rock: travelled 0.0". The miner had chosen its rock and then stood still for 6,000 ticks. **New**; its sibling
+`Non_miner_idle_npc…` is a known flake. 47 repeats of the class, four at once: all pass. Cause not found: the run kept no console.
+
 ## TF18B — the rejoin test: no dropped connection, a seating order (2026-12-24)
 
 `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster`, 5 failures in 480 runs. **Cause found,
