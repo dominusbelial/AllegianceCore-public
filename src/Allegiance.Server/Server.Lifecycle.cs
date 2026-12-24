@@ -76,7 +76,7 @@ public sealed partial class Server
         _config.ApplyMinimumClientVersionEnvironment(Environment.GetEnvironmentVariable("ALLEGIANCE_MINIMUM_CLIENT_VERSION"));
         ValidateIdentityConfiguration();
         _config.WebSocket.Validate();
-        foreach (var game in _config.Games) { game.ZombieMode?.Validate(); game.ValidateRuleset(); }
+        foreach (var game in _config.Games) { game.ZombieMode?.Validate(); game.ValidateRuleset(listed: _config.Lobby is not null); }
         ValidateHumansVsAi();
         _rand = SimulationRandom ?? (config.BenchmarkSeed is { } seed ? new Random(seed) : new Random());
         _config.ResolveShowcaseMode();
@@ -92,6 +92,7 @@ public sealed partial class Server
         var startupCore = LoadCore();
         ValidateMapRotation(startupCore);
         ResolveZombieMode(startupCore);
+        ResolvePartDamage(startupCore);
         ResolveGameTerms(startupCore);
         foreach (var game in _config.Games) PrimeShowcasePlans(startupCore, game);
         Console.WriteLine(FormattableString.Invariant($"[boot] showcase.researchTimeScale = {_config.Showcase.ResearchTimeScale}"));
@@ -1698,6 +1699,7 @@ public sealed partial class Server
         mission.StartingMoneyMultiplier = g.StartingMoney;   // MA-037 — fStartingMoney, igc.h:1184
         mission.CrowdingPenaltyEnabled = _config.Sim.CrowdingEnabled;
         mission.HitLocations = _hitLocationLog?.Recorder();     // MA043 developer log; null = off
+        mission.PartDamage = HasPartDamage(g) && _hullParts is { } parts ? new(parts) : null;   // MA-045, ruleset modern-1
         mission.NativeShipPhasesEnabled = _config.Sim.NativeShipPhases;
         mission.NativeCollisionQueueEnabled = _config.Sim.NativeCollisionQueue;
         Console.WriteLine($"[boot] sim.nativeShipPhases={mission.NativeShipPhasesEnabled} sim.nativeCollisionQueue={mission.NativeCollisionQueueEnabled} (P906 experimental; default off)");

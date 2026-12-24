@@ -41,6 +41,25 @@ public readonly record struct HitLocation(Ship Victim, Model? Attacker, double T
 /// </summary>
 public sealed class HitLocationRecorder(Action<HitLocation> sink)
 {
+    internal HitContacts Contacts { get; } = new();
+
+    internal void Record(Ship ship, Model? attacker, double now, HitSource source, HitContact contact, bool shieldUp,
+        float damage, float shieldDamage, float hullDamage, bool killed)
+    {
+        HitPlace place = source.Kind == HitKind.Blast ? HitPlace.Blast
+            : !contact.Touched ? HitPlace.None
+            : shieldUp ? HitPlace.Shield
+            : contact.Part >= HitShape.ConvexHullMin ? HitPlace.Part : HitPlace.Whole;
+        bool located = place is HitPlace.Part or HitPlace.Whole;
+        sink(new(ship, attacker, now, source, place, place == HitPlace.Part ? contact.Part : -1,
+            located ? contact.Point : null, contact.Against, damage, shieldDamage, hullDamage, killed));
+    }
+}
+
+/// <summary>MA043 — carries the contact from the collision pass to the damage call that follows. Used by the hit log and,
+/// since MA-045, by part damage.</summary>
+internal sealed class HitContacts
+{
     private Ship? _touched;
     private HitContact _contact;
 
@@ -63,17 +82,5 @@ public sealed class HitLocationRecorder(Action<HitLocation> sink)
         _touched = null;
         _contact = default;
         return contact;
-    }
-
-    internal void Record(Ship ship, Model? attacker, double now, HitSource source, HitContact contact, bool shieldUp,
-        float damage, float shieldDamage, float hullDamage, bool killed)
-    {
-        HitPlace place = source.Kind == HitKind.Blast ? HitPlace.Blast
-            : !contact.Touched ? HitPlace.None
-            : shieldUp ? HitPlace.Shield
-            : contact.Part >= HitShape.ConvexHullMin ? HitPlace.Part : HitPlace.Whole;
-        bool located = place is HitPlace.Part or HitPlace.Whole;
-        sink(new(ship, attacker, now, source, place, place == HitPlace.Part ? contact.Part : -1,
-            located ? contact.Point : null, contact.Against, damage, shieldDamage, hullDamage, killed));
     }
 }

@@ -257,15 +257,17 @@ public sealed class GameConfig
         }
     }
 
-    /// <summary>MA-042 — a named ruleset this game is played by, for example <c>modern-0</c>, which changes nothing
-    /// (port-only). Players whose game does not know it are told so before they join. Absent: none.
+    /// <summary>MA-042 — a named ruleset this game is played by, for example <c>modern-0</c>, which changes nothing,
+    /// or <c>modern-1</c>, part damage (MA-045, a prototype for skirmish: refused on a server listed in a lobby). Port-only. Players whose game does not know it are told so before they join. Absent: none.
     /// <c>zombie-1</c> is not set here, it follows from <see cref="ZombieMode"/>.</summary>
     public string? Ruleset { get; set; }
 
     /// <summary>A name this server cannot play stops the boot: running without the rules the owner asked for would be a
     /// different game under the same name.</summary>
-    internal void ValidateRuleset()
+    internal void ValidateRuleset(bool listed = false)
     {
+        if (listed && Ruleset == KnownRulesets.PartDamage.ToString())
+            throw new InvalidDataException($"games[].ruleset '{Ruleset}' is a prototype for skirmish; a server listed in a lobby cannot use it");
         if (Ruleset is null || KnownRulesets.Named.Any(r => r.ToString() == Ruleset)) return;
         throw new InvalidDataException(KnownRulesets.All.Any(r => r.ToString() == Ruleset)
             ? $"games[].ruleset '{Ruleset}' is not set by name; use games[].zombieMode.enabled"

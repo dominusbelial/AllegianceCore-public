@@ -1,0 +1,35 @@
+Four bot matches of 15 minutes, two at a time, with the final amounts (engine step 9 %, gun mount 12 %).
+"matches ended" in these results is always 0 because the lab's counter missed the end of a match (fixed since). The server logs
+show the ends: none in the first pair, 1 without and 2 with the ruleset in the second pair.
+
+ruleset none, Medium, seed 45, 900 s real time, first side to 60 kills or conquest
+matches ended: 0
+players' ships lost: 30
+ships whose engines were hurt: 0, to the floor: 0; ships with a gun offline: 0
+of the lost ships: engines hurt 0, at the floor 0, a gun offline 0; still slow when they died 0
+hits that counted: engines 0, guns 0
+by hull (lost / engines hurt / gun offline): Fighter 9/0/0; Lt Interceptor 7/0/0; Scout 14/0/0
+
+ruleset modern-1, Medium, seed 45, 900 s real time, first side to 60 kills or conquest
+matches ended: 0
+players' ships lost: 41
+ships whose engines were hurt: 28, to the floor: 18; ships with a gun offline: 7
+of the lost ships: engines hurt 25, at the floor 17, a gun offline 7; still slow when they died 25
+hits that counted: engines 2055, guns 597
+by hull (lost / engines hurt / gun offline): Fighter 10/5/4; Lt Interceptor 13/12/3; Scout 18/8/0
+
+ruleset none, Medium, seed 46, 900 s real time, first side to 10 kills or conquest
+matches ended: 0
+players' ships lost: 29
+ships whose engines were hurt: 0, to the floor: 0; ships with a gun offline: 0
+of the lost ships: engines hurt 0, at the floor 0, a gun offline 0; still slow when they died 0
+hits that counted: engines 0, guns 0
+by hull (lost / engines hurt / gun offline): Fighter 9/0/0; Lt Interceptor 8/0/0; Scout 12/0/0
+
+ruleset modern-1, Medium, seed 46, 900 s real time, first side to 10 kills or conquest
+matches ended: 0
+players' ships lost: 32
+ships whose engines were hurt: 16, to the floor: 7; ships with a gun offline: 8
+of the lost ships: engines hurt 14, at the floor 7, a gun offline 7; still slow when they died 13
+hits that counted: engines 959, guns 759
+by hull (lost / engines hurt / gun offline): Fighter 12/5/6; Lt Interceptor 7/5/1; Scout 13/4/0

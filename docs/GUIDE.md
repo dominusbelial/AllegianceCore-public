@@ -434,6 +434,9 @@ lists of the desktop and the browser client show the same before joining.
   update; a new client still joins a `zombie-1` server.
 - `"games": [ { "ruleset": "modern-0" } ]` names a ruleset. `modern-0` changes no rule; it only keeps out clients that do
   not know the name. The server does not start with a name it does not know. The Rust server does not support the option.
+- `modern-1` is a prototype for skirmish (MA-045): hits near the engines slow a ship down, hits near a gun can put it out of
+  action until it is repaired. The rules are in [PART_DAMAGE_RULES.md](PART_DAMAGE_RULES.md). For a local skirmish set
+  `ALLEGIANCE_SKIRMISH_RULESET=modern-1` before you start the client. A server with a `lobby` does not start with it.
 - An expansion core and its models are compared by content, not by file name, so a server and its players need the same
   build of both. The browser client cannot load an expansion core and says that the desktop client is needed.
 

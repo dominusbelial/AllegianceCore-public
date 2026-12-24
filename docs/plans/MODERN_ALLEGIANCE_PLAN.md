@@ -235,7 +235,7 @@ Many native systems assume one hull value. A prototype must answer for each of t
 | Docking repair | `Allegiance/src/Igc/stationIGC.cpp:463-472` | Is a free full repair still right? |
 | Powerups | `Allegiance/src/Igc/shipIGC.h:1328-1335` | Do they restore parts? |
 | Kill credit and death | `Allegiance/src/Igc/shipIGC.cpp:1314-1335` | Does only hull zero kill? |
-| Ramming | `Allegiance/src/Igc/shipIGC.cpp:393-405` | Which part takes the hit? |
+| Ramming | `Allegiance/src/Igc/shipIGC.cpp:807`, `:977`, `:1172`, `:1181` (`:393-405` is the sector edge) | Which part takes the hit? |
 | Drone and miner retreat | `Allegiance/src/Igc/shipIGC.cpp:1740-1748`; `Allegiance/src/Igc/shipIGC.h:2230-2235` | Does a ship without engines call for help? |
 | Damage table by armour class | `Allegiance/src/Igc/missionigc.cpp:2786-2806` | How do bombers and capital ships change? |
 | Radar and target bars | `Allegiance/src/WinTrek/radarimage.cpp:985-986` | What does the enemy see? |
@@ -520,7 +520,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-042 | **Done.** Ruleset name and handshake | P6 | ruleset | L | decisions D3 and D5 |
 | MA-043 | **Done.** Hit-location log | P6 | infra | M | none |
 | MA-044 ★ | **Done.** Map hull parts to names for three ships | P6 | ruleset | S | MA-043 |
-| MA-045 | Two-part damage prototype | P6 | ruleset | L | MA-042, MA-043, MA-044 |
+| MA-045 | **Partly: rules and server done, display and bots open (MA045B).** Two-part damage prototype | P6 | ruleset | L | MA-042, MA-043, MA-044 |
 | MA-046 | Judge the prototype | P6 | ruleset | M | MA-045 |
 | MA-047 | **Done.** Local look packs | P10 | presentation | M | MA-020 |
 | MA-048 ★ | **Done.** Load a skin definition from a folder | P10 | presentation | S | none |
@@ -937,11 +937,12 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Deciding damage values.
 - **Verification:** Two people map the same ship separately, and differences are resolved or marked unknown.
 
-#### MA-045 Two-part damage prototype
+#### MA-045 Two-part damage prototype (partly)
 
 - **Pillar / layer / effort:** P6 / ruleset / L
 - **Depends on:** MA-042, MA-043, MA-044
 - **Good for:** developer, rules by veteran + Claude Code
+- **Status:** Rules (`docs/PART_DAMAGE_RULES.md`), server, message and the client's flight and fire are done (MA045A, `PART_DAMAGE_MA045A.md`). The display in both HUD styles and the bots' reaction are open (MA045B).
 - **Scope:** In `modern-1`, engines lose thrust and one weapon mount can go offline. Hull damage and death stay native. Repair rules are written down before coding. Skirmish only.
 - **Out of scope:** Sensors, shield generator, cockpit, public servers.
 - **Verification:** Without the ruleset, all damage tests are unchanged. With it, both HUD styles show the same part state, bots react to it, and repair works.

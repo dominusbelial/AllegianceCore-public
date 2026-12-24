@@ -18,7 +18,7 @@ public sealed partial class Server
         config.ApplyDuplicateLogonEnvironment(Environment.GetEnvironmentVariable("ALLEGIANCE_ALWAYS_REFUSE_DUPLICATE_LOGONS"));
         config.ApplyMinimumClientVersionEnvironment(Environment.GetEnvironmentVariable("ALLEGIANCE_MINIMUM_CLIENT_VERSION"));
         config.WebSocket.Validate();
-        foreach (var game in config.Games) { game.ZombieMode?.Validate(); game.ValidateRuleset(); }
+        foreach (var game in config.Games) { game.ZombieMode?.Validate(); game.ValidateRuleset(listed: config.Lobby is not null); }
         ValidateHumansVsAi();
         config.ResolveShowcaseMode();
         ResolveBroadcastSnapshot();

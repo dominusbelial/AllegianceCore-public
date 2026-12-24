@@ -366,6 +366,7 @@ public sealed partial class Ship : Model, IShipIgc
     public void ChangeHull(DataHullTypeIGC hull)
     {
         _hull = hull;
+        PartDamage = null;   // MA-045
         RefundableHullValue = 0;
         PendingTreasureOffer = null;
         StateM = 0;   // SetStateM(0), shipIGC.cpp:1356
@@ -786,6 +787,7 @@ public sealed partial class Ship : Model, IShipIgc
     public void SetFraction(float value)
     {
         _fraction = value;
+        if (value >= 1f) PartDamage = null;   // MA-045: what fills the hull fixes the parts
         if (Dead) PendingTreasureOffer = null; // H-30: clear the pending treasure offer on death
         if (value > _fractionLastOrder) _fractionLastOrder = value; // shipIGC.h:316-317
     }
@@ -3369,6 +3371,7 @@ public sealed partial class Ship : Model, IShipIgc
         Velocity = parent.Velocity;
         SetOrientation(parent.Orientation);
         _fraction = parent.Fraction;
+        (PartDamage, parent.PartDamage) = (parent.PartDamage, null);   // MA-045: with the hull
         _shieldFraction = parent.ShieldFraction;
 
         // 6. Demote the old parent into the vacated turret slot
@@ -5750,7 +5753,7 @@ public sealed partial class Ship : Model, IShipIgc
         var hit = PendingHit;
         PendingHit = default;
         var hitLog = Mission?.HitLocations;     // MA043 developer log; null unless the server option is set
-        HitContact contact = hitLog is null ? default : hitLog.Take(this);
+        HitContact contact = Mission?.HitContacts?.Take(this) ?? default;
         // Native shipIGC.cpp:1222-1228: friendly immunity only with FF off
         // and amount >= 0; self damage with FF on and repair both reach this path.
         if (BlastDamage.Suppressed(Mission, SideId, launcher, amount))
@@ -5809,6 +5812,7 @@ public sealed partial class Ship : Model, IShipIgc
                 restored -= _fraction - 1.0f;   // drop the over-repair tail
                 _fraction = 1.0f;
             }
+            RepairParts(-amount * dtmArmor / maxHP);   // MA-045, port-only: also when the hull is already full
             if (_fraction > skillHullBefore && launcher is Ship repairer)
             {
                 Mission?.Skills?.Record(repairer.SideId, ShowcaseSkill.NaniteShip);
@@ -5882,6 +5886,12 @@ public sealed partial class Ship : Model, IShipIgc
                 float hullLost = oldFraction - Math.Max(0f, _fraction);
                 if (hullLost > 0f)
                     Mission?.Site.HullDamagedEvent(now, this, launcher, hit.GunPartId, hullLost);
+
+                // MA-045 — ruleset modern-1. A shield that was up when the hit landed is an ellipse, not the hull
+                // (shieldIGC.h:126-147), so a hit that breaks it has no place either.
+                if (Mission?.PartDamage is { } partRules && hullLost > 0f && _fraction > 0f && hitKind is HitKind.Gun or HitKind.Missile
+                    && (shieldType is null || skillShieldBefore <= ShieldDownFraction))
+                    DamagePartAt(partRules, contact, hullLost, now);
             }
 
             // MA043 — before the damage and kill events, which may replace this hull with a pod.
@@ -6215,7 +6225,8 @@ public sealed partial class Ship : Model, IShipIgc
                 || _afterburnerPower > 0f)
             ? ab.MaxThrust * SideGlobalAttributes().Get(GlobalAttributeSet.Thrust) : 0f;
         float ratio = thrust > 0 ? boost / thrust : 0;
-        return MathF.Max(0, EffectiveMaxSpeed()) * (1 + MathF.Max(0, ratio)) * 1.1f + 1f;
+        float engines = PartDamage?.SpeedShare(LastUpdate) ?? 1f;   // MA-045
+        return MathF.Max(0, EffectiveMaxSpeed()) * (engines + MathF.Max(0, ratio)) * 1.1f + 1f;
     }
 
     /// <summary>
@@ -6245,7 +6256,8 @@ public sealed partial class Ship : Model, IShipIgc
             TurnTorqueRoll: EffectiveTurnTorque(ControlData.AxisRoll),
             AfterburnerMaxThrust: abThrust,
             AfterburnerPower: _afterburnerPower,
-            Ripcording: _ripcordModel is not null);
+            Ripcording: _ripcordModel is not null,
+            EngineShare: EngineShare);                        // MA-045: 1 without the ruleset
     }
 
     /// <summary>
@@ -7211,7 +7223,7 @@ public sealed partial class Ship : Model, IShipIgc
 
         float speed = Velocity.Length();
         float distanceRest = DockApproach.StoppingDistance(speed, EffectiveThrust(), Mass,
-            EffectiveMaxSpeed(), HullType.BackMultiplier);
+            EffectiveMaxSpeed(), HullType.BackMultiplier * EngineShare);   // MA-045: weak engines brake later
         Vector3 positionRest = speed > .1f ? Position + Velocity * (distanceRest / speed) : Position;
 
         float shipRadius = 0.5f * HullType.Length;
@@ -7336,7 +7348,7 @@ public sealed partial class Ship : Model, IShipIgc
         // server behaviour the P168/P170 tests rely on is preserved exactly
         // (the module's strict <c>t &lt; tCollide</c> scan honours that order).
         float myRadius = 0.5f * HullType.Length + 1.0f;        // GetRadius()+1 (common.cpp:1706)
-        float accel = Mass > 0f ? EffectiveThrust() / Mass : 0f; // Thrust/Mass (common.cpp:1707 — GetHullType()->GetThrust(), GA-scaled)
+        float accel = Mass > 0f ? EffectiveThrust() * EngineShare / Mass : 0f; // Thrust/Mass (common.cpp:1707 — GetHullType()->GetThrust(), GA-scaled)
 
         var mover = new ShipDodgeLaw.Mover(Position, Velocity, myRadius, accel);
         return ShipDodgeLaw.TryComputeDodgeGoal(mover, EnumerateDodgeObstacles(sector, shipsOnly: buildApproach),

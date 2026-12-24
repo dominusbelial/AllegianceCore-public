@@ -3649,7 +3649,7 @@ public sealed partial class Game1
         // WeaponSoundMap.ActivationStemBySoundId and loops it for the mounts
         // that are armed this frame.
         var activateByMount = new Dictionary<int, short>(lo.Count);
-        foreach (var p in lo)
+        foreach (var p in _session.World.PartDamage.Firing(mine.ShipId, lo))   // MA-045: the server fires nothing on an offline mount
         {
             DataPartTypeIGC part = default;
             bool found = false;

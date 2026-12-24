@@ -11,6 +11,13 @@ public sealed partial class Mission
     /// costs one null test per hit. Observation only; never hashed and never sent.</summary>
     public HitLocationRecorder? HitLocations { get; set; }
 
+    /// <summary>MA-045 — engines and guns take damage by where a shot lands (ruleset <c>modern-1</c>). Null, the default:
+    /// native's one hull value.</summary>
+    public PartDamage? PartDamage { get; set; }
+
+    /// <summary>Who wants the contact point of a hit; null, the default, when nobody does.</summary>
+    internal HitContacts? HitContacts => PartDamage?.Contacts ?? HitLocations?.Contacts;
+
     // Telemetry only: ship losses per victim side, split into ejections (podded)
     // and true deaths, keyed by the killing blow's kind. Native keeps no such
     // tally. A fresh mission after game over starts empty.

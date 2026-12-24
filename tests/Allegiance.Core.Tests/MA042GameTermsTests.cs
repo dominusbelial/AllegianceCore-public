@@ -283,10 +283,10 @@ public sealed class MA042GameTermsTests
     }
 
     [Theory]
-    [InlineData("modern-1")] [InlineData("Modern-0")] [InlineData("zombie-1")] [InlineData("")] [InlineData("x\u001b[31m-1")]
+    [InlineData("modern-2")] [InlineData("Modern-0")] [InlineData("zombie-1")] [InlineData("")] [InlineData("x\u001b[31m-1")]
     public void An_unknown_name_stops_the_server_from_starting(string name)
     {
-        var error = Assert.Throws<InvalidDataException>(new GameConfig { Ruleset = name }.ValidateRuleset);
+        var error = Assert.Throws<InvalidDataException>(() => new GameConfig { Ruleset = name }.ValidateRuleset());
         Assert.Contains("games[].ruleset", error.Message);
         Assert.DoesNotContain('\u001b', error.Message);
         new GameConfig { Ruleset = "modern-0" }.ValidateRuleset();

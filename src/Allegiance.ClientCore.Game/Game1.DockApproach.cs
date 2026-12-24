@@ -119,7 +119,8 @@ public sealed partial class Game1
             float speed = vel.Length();
             var attributes = _session.World.GlobalAttributesFor(_session.World.MySideId ?? -1);
             float distanceRest = DockApproach.StoppingDistance(speed, hull.Thrust * attributes.Get(GlobalAttributeSet.Thrust),
-                hull.Mass, hull.Speed * attributes.Get(GlobalAttributeSet.MaxSpeed), hull.BackMultiplier);
+                hull.Mass, hull.Speed * attributes.Get(GlobalAttributeSet.MaxSpeed),
+                hull.BackMultiplier * _session.World.PartDamage.EngineShare(_session.World.MyShipId ?? -1));   // MA-045: as the server brakes
             SimVec positionRest = speed > .1f ? pos + vel * (distanceRest / speed) : pos;
 
             float shipRadius = 0.5f * hull.Length;

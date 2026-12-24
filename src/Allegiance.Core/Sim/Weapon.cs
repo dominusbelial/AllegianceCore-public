@@ -170,6 +170,7 @@ public sealed class Weapon
             _firingShot = _firingBurst = false;
             return;
         }
+        if (_ship.IsMountOffline(_mountId)) { Deactivate(); return; }   // MA-045
         if (!_active && IsWeaponSelected())
             Activate();
 
@@ -221,7 +222,7 @@ public sealed class Weapon
     {
         bool fFiredShot = false;
 
-        if (MountedFraction >= 1f && _active && _nextFire < now)
+        if (MountedFraction >= 1f && _active && _nextFire < now && !_ship.IsMountOffline(_mountId))
         {
             double lastUpdate = _ship.LastUpdate;
 

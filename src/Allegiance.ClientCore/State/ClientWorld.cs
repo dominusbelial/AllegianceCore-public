@@ -656,6 +656,8 @@ public sealed partial class ClientWorld
     public ShipWarningState ShipWarnings { get; } = new();
     /// <summary>P1170 — our own ship's infection in a zombie game; inactive everywhere else.</summary>
     public InfectionState Infection { get; } = new();
+    /// <summary>MA-045 — our own ship's engines and guns with the <c>modern-1</c> rules; whole everywhere else.</summary>
+    public PartDamageState PartDamage { get; } = new();
     /// <summary>P1156b — the ships of players who logged in as bots, or null when the server never said so: not a
     /// Humans vs AI game, or this connection is no bot itself. It is the server's current list, so a world reset
     /// keeps it until the next one arrives.</summary>
@@ -2476,6 +2478,7 @@ public sealed partial class ClientWorld
         _missileTrack = MissileTrackState.Clear;
         _miningAsteroidId = -1;
         Infection.Reset();               // P1170
+        PartDamage.Reset();              // MA-045
         _myCloaking = null;              // HUD-12 — no stale cloak fraction across missions
         _remoteRipcords.Clear();         // HUD-12 — remote ripcords do not survive a reset
         ClearRipcord();                  // P414 — drop any ripcord state on reconnect
@@ -2869,6 +2872,9 @@ public sealed partial class ClientWorld
             case InfectionUpdate infection:
                 Infection.Apply(infection, MyShipId ?? JoinedShipId,
                     text => PostPlainText(critical: true, text));   // P1170 — the native critical line and its sound
+                break;
+            case PartDamageUpdate parts:
+                PartDamage.Apply(parts);
                 break;
             case BotLogins bots:
                 BotLoginShips = bots.ShipIds.ToHashSet();
@@ -5806,6 +5812,7 @@ public sealed partial class ClientWorld
         _missileTrack = MissileTrackState.Clear;
         _miningAsteroidId = -1;
         Infection.Reset();               // P1170
+        PartDamage.Reset();              // MA-045
         _myCloaking = null;              // HUD-12
         _remoteRipcords.Clear();         // HUD-12
         ClearRipcord();

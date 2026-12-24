@@ -55,6 +55,7 @@
     <InternalsVisibleTo Include="bb2-shock-ring-proof" />
     <!-- LM1 — plays one bot match and counts launches, contacts, hits and losses. -->
     <InternalsVisibleTo Include="lm1-bot-match" />
+    <InternalsVisibleTo Include="ma045-part-damage-lab" />
   </ItemGroup>
 
   <ItemGroup>

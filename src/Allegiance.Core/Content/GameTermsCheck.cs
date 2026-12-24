@@ -16,10 +16,14 @@ public static class KnownRulesets
     /// <summary>Changes nothing. It exists so the handshake can be used before the first real one.</summary>
     public static readonly Ruleset Unchanged = new("modern", 0);
 
-    public static readonly IReadOnlyList<Ruleset> All = [Zombie, ZombieBeforeCure, Unchanged];
+    /// <summary>MA-045 — engines and guns take damage by where a shot lands (<c>docs/PART_DAMAGE_RULES.md</c>). A prototype
+    /// for skirmish. A client that does not know it would fly its own ship too fast and be put back.</summary>
+    public static readonly Ruleset PartDamage = new("modern", 1);
+
+    public static readonly IReadOnlyList<Ruleset> All = [Zombie, ZombieBeforeCure, Unchanged, PartDamage];
 
     /// <summary>The ones a host names in <c>games[].ruleset</c>. The others follow from a setting of their own.</summary>
-    public static readonly IReadOnlyList<Ruleset> Named = [Unchanged];
+    public static readonly IReadOnlyList<Ruleset> Named = [Unchanged, PartDamage];
 }
 
 /// <summary>MA-042 — may this client play this game? One place decides, and one place finds the words: the server's

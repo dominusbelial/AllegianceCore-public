@@ -61,6 +61,7 @@ public sealed class OwnShipSimulator
     private float _boostFuel, _boostPower, _mountRate = 1f;
     private float _boostMountedFraction = 1f;
     private bool _boostActive;
+    private float _engineShare = 1f;
 
     /// <summary>Whether a hull has been resolved yet (false ⇒ <see cref="Step"/>
     /// is a no-op until <see cref="SetHull"/>).</summary>
@@ -172,7 +173,7 @@ public sealed class OwnShipSimulator
     {
         bool ripcording = _inputs.Ripcording;
         _inputs = BuildInputs(in hull, afterburnerMaxThrust, 0f, Controls, StateM)
-            with { Ripcording = ripcording };
+            with { Ripcording = ripcording, EngineShare = _engineShare };
         _haveHull = true;
     }
 
@@ -194,6 +195,15 @@ public sealed class OwnShipSimulator
     {
         if (_inputs.Ripcording == ripcording) return;   // non-allocating no-op when unchanged
         _inputs = _inputs with { Ripcording = ripcording };
+    }
+
+    /// <summary>MA-045 — what the server says our engines still give (1 = whole). It flies the ship with the same number,
+    /// so the two poses stay together.</summary>
+    public void SetEngineShare(float share)
+    {
+        if (_engineShare == share) return;
+        _engineShare = share;
+        _inputs = _inputs with { EngineShare = share };
     }
 
     /// <summary>

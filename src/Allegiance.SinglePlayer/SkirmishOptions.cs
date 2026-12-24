@@ -107,6 +107,10 @@ public sealed record SkirmishOptions
     public int[]? SideSizes { get; init; }
     /// <summary>MA-037 — native fStartingMoney (Igc/igc.h:1184): how many times the usual starting money.</summary>
     public float StartingMoney { get; init; } = 1;
+    /// <summary>MA-045 — a named ruleset for this match (<c>modern-1</c>, part damage). Off by default; it is no menu
+    /// choice yet, <see cref="RulesetEnvVar"/> sets it for a local skirmish.</summary>
+    public string? Ruleset { get; init; }
+    public const string RulesetEnvVar = "ALLEGIANCE_SKIRMISH_RULESET";
     private bool? _startAsSpectator;
     public bool StartAsSpectator { get => _startAsSpectator ?? Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand; init => _startAsSpectator = value; }
     /// <summary>
@@ -232,6 +236,7 @@ public sealed record SkirmishOptions
             throw new ArgumentException($"Side sizes must be two numbers from 1 to {TeamSize}.");
         if (HostLan && (Challenge is not null || StartSeed is not null || MapGen is not null || SideSizes is not null || StartingMoney != 1))
             throw new ArgumentException("A challenge is played alone, in a local skirmish.");
+        if (HostLan && Ruleset is not null) throw new ArgumentException("A ruleset is for local skirmish only.");
         if (HostLan)
         {
             if (HostPort is < 1024 or > 65534) throw new ArgumentException("LAN port must be 1024..65534 (discovery uses port + 1).");
@@ -296,6 +301,7 @@ public sealed record SkirmishOptions
             Games = [new()
             {
                 SkirmishPreset = !HostLan,
+                Ruleset = HostLan ? null : Ruleset ?? (Environment.GetEnvironmentVariable(RulesetEnvVar) is { Length: > 0 } named ? named : null),
                 Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, MapGen = MapGen, Teams = 2, CivIds = [PlayerCiv, EnemyCiv],
                 SideNames = [playerRace, enemyRace],
                 // Worker probes and the research commander may occupy additional seats.

@@ -50,6 +50,22 @@ none of them P1156B2's own.
 | `BS1BenchmarkSharingTests.Real_loopback_HTTP_transport_uploads_exact_preview` | `TimeoutException`, 8 s | pass 3/3; ledgered |
 | `LiveRelaunchTests.Depleted_lander_relaunches_off_carrier_with_slots_and_is_resupplied` | message cookie 2, pose cookie 1 | 2 of 3, then 2 of 20 failed; ledgered old race at 2 to 3 of 20 |
 
+## MA045A — part damage (2026-12-24)
+
+One Fast sweep, 20,602 cases, on a shared machine: 4 failed, 9 not executed, 17 over the 15.188 s limit, none of them new tests. The
+ruleset is off in all of these tests.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | `Assert.True`, 5 s | pass 3/3; ledgered |
+| `NpcPilotTypeGateLiveTests.Non_miner_idle_npc_stands_by_despite_minable_asteroid` | travelled 27.588 | pass 3/3; ledgered idle-NPC flake |
+
+`MA043HitLocationTests.Tick_hashes_and_published_packets_are_identical_with_the_log_on` passed in the sweep but failed in a smaller
+batch. **An old race, also on the base commit:** the batch of damage, shield, nanite and MA043 tests, 12 times on each tree, failed there
+2 times on `efe3e21d2` and 2 times with MA045A; alone 24 of 24 on both. The published-packet digest differs; world and tick
+hashes agree. Cause not looked for.
+
 ## MA044B — hull part names (2026-12-24)
 
 One Fast sweep, 20,458 cases, 1,245 s, on a machine shared with other sessions: 3 failed, 9 not executed, 47 over the 18.8 s limit (not rerun, none of them MA044B's own).

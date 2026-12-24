@@ -2411,9 +2411,9 @@ public sealed partial class Sector : IClusterIgc
     }
 
     /// <summary>MA043 — keep the convex part and contact point of <paramref name="ev"/> for the
-    /// damage call that follows. A null test when the developer hit log is off.</summary>
+    /// damage call that follows. Two null tests when neither the developer hit log nor part damage (MA-045) is on.</summary>
     private static void NoteHitContact(Ship ship, in CollisionEvent ev, string? against)
-        => ship.Mission?.HitLocations?.Touch(ship, ev, against);
+        => ship.Mission?.HitContacts?.Touch(ship, ev, against);
 
     private void ResolveCombatCollision(double now, CollisionEvent ev, HashSet<IOrdnance> spent)
     {

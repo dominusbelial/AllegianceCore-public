@@ -397,6 +397,13 @@ public static class StateCanon
         w.Label("ship.lastFuelAutoReloadAt"); w.F64(ship.LastFuelAutoReloadAt);
         w.Label("ship.nextLaunchSlot"); w.I32(ship.NextLaunchSlot);
         w.Label("ship.cloaking"); w.F32(ship.Cloaking);
+        // MA-045 — only in a game with the modern-1 rules, so every other game hashes as before.
+        if (ship.Mission?.PartDamage is not null)
+        {
+            w.Label("ship.partDamage"); w.F32(ship.PartDamage?.EngineDamage ?? 0f);
+            w.I16((short)(ship.PartDamage?.OfflineMount ?? -1));
+            for (int mount = 0; mount < ship.HullType.Hardpoints.Length; mount++) w.F32(ship.PartDamage?.GunDamage[mount] ?? 0f);
+        }
         // Discoveries/latches: the per-side visibility bit and current-eye bit
         // (ThingSiteImpl::m_rgSideVisibility, FedSrv.CPP:11172).
         w.Label("ship.visibility"); WriteVisibility(w, ship.SideVisibility, sideCount);

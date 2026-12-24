@@ -3082,7 +3082,7 @@ list in **reverse**.
   layout, and `src/Allegiance.ClientCore.Game/Game1.InfectionNotice.cs` draws the hive and cured lines over any screen.
   Proofs: `tools/hud2-proof/` (`--infection`), `tools/p1170-infection-proof/`; report: `INFECTION_GAUGE_P1170.md`.
 - **Game terms: ruleset and required content (MA-042)** — what a game needs from a client: rulesets by name and version
-  (`zombie-1`, `modern-0`) and content by SHA-256 (an expansion core, its models). One optional tagged block, `MA42`, on
+  (`zombie-1`, `modern-0`, `modern-1`) and content by SHA-256 (an expansion core, its models). One optional tagged block, `MA42`, on
   `LOGONREQ` and `LOGONACK` (`src/Allegiance.Core/Wire/GameTerms.cs`). A server that needs something refuses a logon
   without the block and lists its needs; the client answers once with what it has
   (`src/Allegiance.ClientCore/Session/ConnectionSession.Terms.cs`); the server judges, for a resume too
@@ -3092,6 +3092,17 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/TermsStatus.cs` turns them into the warning shown before joining. **A new ruleset is a
   new line in `KnownRulesets`.** Tests: `tests/Allegiance.Core.Tests/MA042GameTermsTests.cs`; proof:
   `tools/ma042-terms-proof/`; report: `RULESET_HANDSHAKE_MA042.md`.
+- **Part damage: ruleset `modern-1` (MA-045)** — a port-only prototype for skirmish: a direct hit that reaches the hull near
+  an engine or a gun also counts against that part. Rules in plain words: `docs/PART_DAMAGE_RULES.md`; their numbers:
+  `src/Allegiance.Core/Sim/PartDamage.cs`. `src/Allegiance.Core/Collision/HullPartPoints.cs` holds the points (**engine
+  points** from the "thrust" frames of the ship model, **gun points** from the collision file) and the **zone**, 30 % of the
+  radius. `src/Allegiance.Core/Sim/Ship.PartDamage.cs` keeps the state; the contact point comes from the hit log's
+  `HitContacts` (MA043). **Engine share** is what the engines still give (1 to 0.5): it limits only what they push in
+  `src/Allegiance.Core/Sim/ShipKinematics.cs`, so top speed falls with it. An **offline mount** does not fire.
+  `src/Allegiance.Server/Server.PartDamage.cs` reads the models at boot and tells the crew with `PART_DAMAGE_UPDATE` (225);
+  `src/Allegiance.ClientCore/State/PartDamageState.cs` keeps it for flight and fire. Without the ruleset nothing is read,
+  sent or hashed. Tests: `tests/Allegiance.Core.Tests/MA045PartDamageTests.cs`; shooting range and bot match:
+  `tools/ma045-part-damage-lab/`; report: `PART_DAMAGE_MA045A.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

@@ -54,7 +54,8 @@ public static class ShipKinematics
         float TurnTorqueYaw, float TurnTorquePitch, float TurnTorqueRoll,
         float AfterburnerMaxThrust,   // 0 => no afterburner
         float AfterburnerPower,       // current afterburner power 0..1
-        bool Ripcording);             // native m_pmodelRipcord != null
+        bool Ripcording,              // native m_pmodelRipcord != null
+        float EngineShare = 1f);      // MA-045: what damaged engines still give; 1 = native
 
     /// <summary>Effective max turn rate about an axis (yaw=0, pitch=1, roll=2).</summary>
     public static float MaxTurnRate(in Inputs i, int axis) => axis switch
@@ -87,7 +88,10 @@ public static class ShipKinematics
     public static void Step(in Inputs i, ref Vector3 velocity, Orientation orientation, float[] turnRates, float dT)
     {
         float thrust = i.Thrust;
-        float thrust2 = thrust * thrust;
+        // MA-045 — drag is derived from the hull's thrust (shipIGC.cpp:2930-2934), so damaged engines only limit what the
+        // engine can push: acceleration and top speed fall together. Lowering Thrust itself would keep the top speed.
+        float available = thrust * i.EngineShare;
+        float thrust2 = available * available;
         float thrustToVelocity = dT / i.Mass;        // Newtons → Δv; shipIGC.cpp:2868
 
         // ── manoeuvre: ramp turn rates toward the desired, clipped by torque ─
@@ -194,7 +198,7 @@ public static class ShipKinematics
             else if (r2 <= thrust2)
                 engineVector = localThrust * orientation;
             else
-                engineVector = (localThrust * orientation) * (thrust / MathF.Sqrt(r2));
+                engineVector = (localThrust * orientation) * (available / MathF.Sqrt(r2));
         }
 
         velocity += thrustToVelocity * (engineVector - drag);

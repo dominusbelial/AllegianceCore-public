@@ -105,6 +105,7 @@ public sealed partial class Game1
         }
 
         ConfigureOwnBooster(mine, up);
+        _ownSim.SetEngineShare(world.PartDamage.EngineShare(mine.ShipId));   // MA-045
 
         // Adopt the current ship cookie every frame (pick up SET_CLUSTER at join and
         // warp, and SHIP_RESET renewals) — the send path echoes this.

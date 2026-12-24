@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ma045-part-damage-lab</AssemblyName>
+    <RootNamespace>MA045PartDamageLab</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- MA-045 — the shooting range for part damage, and bot matches with the ruleset off and on. -->
+    <ProjectReference Include="..\allegiance-mcp\allegiance-mcp.csproj" />
+    <ProjectReference Include="..\..\src\Allegiance.Server\Allegiance.Server.csproj" />
+    <ProjectReference Include="..\..\src\Allegiance.SinglePlayer\Allegiance.SinglePlayer.csproj" />
+  </ItemGroup>
+</Project>
