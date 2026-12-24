@@ -31,12 +31,33 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
     public Vec At { get; init; } = new(0, 0, 4000);
     /// <summary>Do not wait for the full size: for checks of what exists, not of how it looks.</summary>
     public bool SmallSkyIsEnough { get; init; }
+
+    // SU1 — for the sun's proof (Sun.cs).
+    /// <summary>The new sun's flag and glare setting; null leaves both as they are.</summary>
+    public bool? Sun { get; init; }
+    public SunGlare Glare { get; init; } = SunGlare.Normal;
+    /// <summary>More ships, stations and rocks, placed from the pilot; the message id is the place in the list.</summary>
+    public IReadOnlyList<Body> Bodies { get; init; } = [];
+    /// <summary>A film: this many pictures, 1/30 s apart, each with its own view and bodies.</summary>
+    public int Frames { get; init; }
+    public Func<int, (Vec Forward, IReadOnlyList<Body> Bodies)>? Film { get; init; }
+    /// <summary>The ship in <see cref="Bodies"/> that is the pilot's target.</summary>
+    public int Target { get; init; } = -1;
+    /// <summary>The camera of a view with the HUD, but nothing of the HUD on it.</summary>
+    public bool NoMarks { get; init; }
 }
+
+/// <summary>Something in front of the pilot. <paramref name="At"/> counts from the pilot; <paramref name="Forward"/> is where it points.</summary>
+internal sealed record Body(BodyKind Kind, string Model, Vec At, Vec Forward, float Radius = 0, byte Side = 1, bool Cloaked = false);
+internal enum BodyKind { Ship, Station, Rock, Missile }
 
 /// <summary>The real client on a real map from a loopback server that stops after logon. The pilot's ship and the ship in
 /// front are then placed through the client's normal messages, so the same list gives the same views in every build.</summary>
 internal static class Views
 {
+    /// <summary>Height of the view in these pictures (native's 50 degrees).</summary>
+    public const float FieldOfView = 50f * MathF.PI / 180f;
+
     public static int Run(string art, string map, string output, int width, int height, IReadOnlyList<Shot> shots, bool timing = false,
         IAssetSource? assets = null, Action<Game1, Shot>? after = null)
     {
@@ -83,6 +104,9 @@ internal static class Views
     {
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
         private const short Id = 21000;
+        private const int FirstBody = 22000;
+        private int _filmed;
+        private long _resident, _streamed;
         private SimVec Origin => new(shots[_shot].At.X, shots[_shot].At.Y, shots[_shot].At.Z);
         private readonly Stopwatch _watch = Stopwatch.StartNew();
         private readonly List<double> _frames = [];
@@ -99,7 +123,7 @@ internal static class Views
 
         public override void Update(GameTime time)
         {
-            if (_watch.Elapsed.TotalSeconds > 60 + 25 * shots.Count) { Console.WriteLine($"[sk1] timed out at {shots[_shot].Name}"); game.Exit(); return; }
+            if (_watch.Elapsed.TotalSeconds > 60 + 25 * shots.Count + 2 * shots.Sum(s => s.Film is null ? 0 : s.Frames)) { Console.WriteLine($"[sk1] timed out at {shots[_shot].Name}"); game.Exit(); return; }
             if (Done || Get<object>("_state").ToString() != "Flying") return;
             var session = Get<ConnectionSession>("_session");
             lock (session.Gate)
@@ -115,13 +139,19 @@ internal static class Views
         private void Place(ClientWorld world, ShipEntity own, Shot shot)
         {
             Call("SelectSkyTier", shot.Tier);
-            Set("_briefingDismissed", true); Set("_hideHud", !shot.Hud); Set("_hudHidden", !shot.Hud);
+            if (shot.Sun is not null) Get<NativeShipRenderer>("_nativeShipRenderer").Look = ShipLook.Remodelled;   // classic without a remodel pack
+            Set("_briefingDismissed", true); Set("_hideHud", !shot.Hud || shot.NoMarks); Set("_hudHidden", !shot.Hud || shot.NoMarks);
             // Hiding the HUD keeps the mini-map. It has nothing to draw while the map's graph is away; the first frames need it.
             var graph = typeof(ClientWorld).GetProperty("Graph")!;
             _graph ??= graph.GetValue(world);
             graph.SetValue(world, shot.Hud || _count < 4 ? _graph : null);
             Set("_cameraMode", shot.Hud ? CameraMode.Chase : CameraMode.Cockpit);
-            var facing = Facing(shot.Forward);
+            var facing = Facing(shot.Film is { } turn ? turn(_filmed).Forward : shot.Forward);
+            if (shot.Sun is { } sun)
+            {
+                Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SunKey, sun);
+                Get<UpscalingSettings>("_upscaling").SunGlare = shot.Glare;
+            }
             var hull = core.HullTypes[own.HullId];
             _time += 16;
             var pose = new Ship(own.ShipId, hull, Origin, SimVec.Zero, facing);
@@ -133,6 +163,8 @@ internal static class Views
                 _entered = true; _count = 0; _began = Stopwatch.GetTimestamp(); _frames.Clear(); _last = _began;
                 world.Apply(new SetCluster { Ship = update, SectorId = shot.Sector });
                 if (shot.Model is not null) Meet(world, Id, shot.Model, 1, "Raider");
+                for (int i = 0; i < shot.Bodies.Count; i++)
+                    if (shot.Bodies[i] is { Kind: BodyKind.Ship } b) Meet(world, FirstBody + i, b.Model, b.Side, "Raider " + (i + 1));
                 if (shot.Fight)
                 {
                     Meet(world, Id + 1, "fig05", 1, "Scout"); Meet(world, Id + 2, "bom05b", 1, "Bomber");
@@ -149,6 +181,30 @@ internal static class Views
                 others.Add(Front(Id + 3, "fig30", facing, 20, 0.10f, new(0.45f, -0.10f)));
                 others.Add(Front(Id + 4, "fig05", facing, -30, 0.04f, new(-0.10f, 0.30f)));
             }
+            var bodies = shot.Film is { } film ? film(_filmed).Bodies : shot.Bodies;
+            for (int i = 0; i < bodies.Count; i++)
+            {
+                var b = bodies[i];
+                float[] at = [Origin.X + b.At.X, Origin.Y + b.At.Y, Origin.Z + b.At.Z], forward = [b.Forward.X, b.Forward.Y, b.Forward.Z];
+                float[] up = Math.Abs(b.Forward.Z) > 0.95f ? [1, 0, 0] : [0, 0, 1];
+                if (b.Kind == BodyKind.Rock)
+                    world.Apply(new ExportAsteroid { Asteroid = new(1f, at, up, forward, [0, 0, 1, 0], 0, 0, 0, (short)(FirstBody + i), 1000, (short)b.Radius, b.Model, b.Model + "bmp", "", shot.Sector, "Rock", 240) });
+                else if (b.Kind == BodyKind.Missile)
+                    world.Apply(new FireMissile { MissileTypeId = core.MissileTypes.Values.First().ExpendableTypeId, LauncherId = FirstBody, ClusterId = shot.Sector, TargetType = 0, TargetId = own.ShipId,
+                        Entries = [new(new SimVec(at[0], at[1], at[2]), new SimVec(forward[0], forward[1], forward[2]), SimVec.Zero, (short)(FirstBody + i))] });
+                else if (b.Kind == BodyKind.Station)
+                    world.Apply(new ExportStation { Station = new(at, up, forward, [0, 0, 1, 0], shot.Sector, b.Side, (short)(FirstBody + i),
+                        core.StationTypes.Values.First(t => t.ModelName.Trim() == b.Model).StationTypeId, 255, 255, "Outpost") });
+                else
+                {
+                    var o = new Orientation();
+                    o.Set(new SimVec(b.Forward.X, b.Forward.Y, b.Forward.Z), new SimVec(up[0], up[1], up[2]));
+                    others.Add(new Ship((short)(FirstBody + i), Hull(b.Model), new SimVec(at[0], at[1], at[2]), SimVec.Zero, o) { Controls = new ControlData(0, 0, 0, -1f), StateM = b.Cloaked ? ShipControlState.CloakActive : 0 });
+                }
+            }
+            if (shot.Target >= 0)
+                Set("_autoTarget", Activator.CreateInstance(Nullable.GetUnderlyingType(typeof(Game1).GetField("_autoTarget", Hidden)!.FieldType)!, Hidden | BindingFlags.Public | BindingFlags.CreateInstance, null,
+                    [Enum.Parse(typeof(Game1).GetNestedType("TargetKind", Hidden | BindingFlags.Public)!, "Ship"), (short)(FirstBody + shot.Target), "Raider", OrderChange.CidNone, true, (short)-1], null)!);
             if (others.Count > 0) world.Apply(HeavyShipsUpdate.FromShips(_time, Origin, [.. others]));
         }
 
@@ -182,16 +238,38 @@ internal static class Views
             var sky = Get<ProceduralSkyRenderer?>("_proceduralSky");
             var shot = shots[_shot];
             bool settled = shot.Tier != "procedural" || sky is { Settled: true } || (shot.SmallSkyIsEnough && sky?.Light is not null);
-            if (_count < (timing ? 120 : 40) || seconds < (timing ? 2.5 : 1.2) || !settled) return;
-            Save(game, Path.Combine(output, shot.Name + ".png"));
+            // The maps of rocks, ships and stations stream in; half-loaded ones look different.
+            if (shot.Bodies.Count > 0 && !timing && _filmed == 0)
+            {
+                long resident = Get<HdMaterialRenderer>("_hdMaterials").ResidentBytes;
+                if (resident != _resident) (_resident, _streamed) = (resident, now);
+                bool packs = Environment.GetEnvironmentVariable("ALLEGIANCE_HD_PACK_PATH") is not null;
+                settled &= seconds > (_shot == 0 ? 14 : 4) && (seconds > 40 || ((resident > 0 || !packs) && Stopwatch.GetElapsedTime(_streamed, now).TotalSeconds > 2.5));
+            }
+            if (_count < (!timing ? 40 : shot.Bodies.Count > 50 ? 28 : 200) || seconds < (timing ? 2.5 : 1.2) || !settled) return;
+            if (shot.Film is not null)
+            {
+                Save(game, Path.Combine(output, $"{shot.Name}-{_filmed:000}.png"));
+                if (++_filmed < shot.Frames) return;
+                _filmed = 0;
+            }
+            else Save(game, Path.Combine(output, shot.Name + ".png"));
             after?.Invoke(game, shot);
-            var sorted = _frames.Skip(30).Order().ToArray();
+            var sorted = _frames.Skip(timing && shot.Bodies.Count > 50 ? 8 : 30).Order().ToArray();
             Console.WriteLine($"[sk1] {shot.Name} sector {shot.Sector} {shot.Tier}: settled {settled} after {seconds:0.0} s, frames {sorted.Length}, "
                 + $"median {sorted[sorted.Length / 2]:0.0} ms, worst {_frames.Max():0.0} ms, first {string.Join(' ', _frames.Take(6).Select(x => x.ToString("0")))}, sky on card {(sky?.TextureBytes ?? 0) / 1048576.0:0.0} MB");
             var session = Get<ConnectionSession>("_session");
             lock (session.Gate)
                 for (short i = Id; i < Id + 5; i++)
                     if (session.World.Ships.ContainsKey(i)) session.World.Apply(new ShipDelete { ShipId = i, Sdr = ShipDelete.SdrTerminate });
+            lock (session.Gate)
+                for (int i = 0; i < shot.Bodies.Count; i++)
+                {
+                    short id = (short)(FirstBody + i);
+                    if (shot.Bodies[i].Kind == BodyKind.Ship) session.World.Apply(new ShipDelete { ShipId = id, Sdr = ShipDelete.SdrTerminate });
+                    else foreach (string list in new[] { "_stations", "_asteroids", "_missiles" })
+                        ((System.Collections.IDictionary)typeof(ClientWorld).GetField(list, Hidden)!.GetValue(session.World)!).Remove(id);
+                }
             _entered = false;
             if (++_shot == shots.Count) { _shot--; Done = true; Console.WriteLine("SK1_VIEWS_DONE"); game.Exit(); }
         }

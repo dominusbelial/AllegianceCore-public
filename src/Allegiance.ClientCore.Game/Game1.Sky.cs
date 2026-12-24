@@ -70,20 +70,20 @@ public sealed partial class Game1
         _hdSky.Planet.Preparation = _nativeSky.Planet.Preparation = _blackSky.Planet.Preparation = _sectorTextures;
     }
 
-    /// <summary>The float scene target and the grain at the output belong to the procedural sky; the other tiers keep
-    /// the output they had.</summary>
+    /// <summary>The float scene target and the grain at the output belong to the procedural sky and to SU1's sun; without
+    /// them the other tiers keep the output they had.</summary>
     private void SyncSkyOutput()
     {
-        if (ProceduralSkyOn && _post is null)
+        if ((ProceduralSkyOn || SunOn) && _post is null)
         {
             _post = new VfxPostProcessor(GraphicsDevice, _shaders!);
             _post.SetHdr(_visuals.HdrPipeline);
         }
-        _post?.SetSmooth(ProceduralSkyOn);
+        _post?.SetSmooth(ProceduralSkyOn || SunOn);
         _postWidth = 0;   // the next frame sizes the targets again
         SyncHdrState();
-        if (ProceduralSkyOn)
-            Console.WriteLine("[sky] procedural: " + ((FloatScene, _post!.Grainy) switch
+        if (ProceduralSkyOn || SunOn)
+            Console.WriteLine((ProceduralSkyOn ? "[sky] procedural: " : "[sun] ") + ((FloatScene, _post!.Grainy) switch
             {
                 (true, true) => "float scene target with grain at the output",
                 (true, false) => "float scene target, but no grain (shader unavailable): dark gradients may show steps",

@@ -80,6 +80,8 @@ About 30 optional visual effects (main menu Options -> Visuals, or --visuals) ar
 described in docs/VISUAL_OPTIONS.md in the source distribution.
 A new computed sky for each sector: Options, Visuals, Sky (key Y), or
 --sky procedural. It needs no sky files.
+A new, glowing sun for that sky and the black one: Options, Visuals, New sun.
+Sun glare on the same page makes it weaker (off, low, normal).
 Music stays silent when real flight/station beds are absent; no generated tones.
 
 Troubleshooting:

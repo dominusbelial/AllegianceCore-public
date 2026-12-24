@@ -45,7 +45,9 @@
                ../Allegiance.ClientCore.Game/Audio/SoundManager.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundManager.LookPacks.cs;
                ../Allegiance.ClientCore.Game/LookPacks/**;
-               ../Allegiance.ClientCore.Game/Rendering/Sky/**;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/Procedural*.cs;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/SunOcclusion.cs;
                ../Allegiance.ClientCore.Game/Rendering/LookPackArt.cs;
                ../Allegiance.ClientCore.Game/Audio/Music.cs;
                ../Allegiance.ClientCore.Game/Audio/AudioDevice.cs;

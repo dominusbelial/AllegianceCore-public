@@ -5,8 +5,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Sky;
 
 /// <summary>
 /// SK1's simple sun: a disc and a small glow in the sector's light colour, at the direction that lights the hulls.
-/// A stand-in: SU1 puts its own methods in <see cref="ProceduralSkyRenderer.SunDisc"/> and
-/// <see cref="ProceduralSkyRenderer.SunGlow"/> and this class goes. It never uses the native flare pictures.
+/// It is what the procedural sky shows while <c>visuals.space.sun</c> is off; with it on, <see cref="SunRenderer"/> takes both
+/// draw slots and nothing of this one is drawn. It never uses the native flare pictures.
 /// </summary>
 internal sealed class ProceduralSun(GraphicsDevice gd, SkyEffect effect) : IDisposable
 {

@@ -86,6 +86,17 @@ public sealed partial class Game1
         _sceneMotion.Reset(); _sceneGameSeconds = 0; _sceneMissionGeneration = -1; _skySector = -1;
     }
 
+    private Rendering.Sky.SunRenderer? _flightSun;
+
+    /// <summary>SU1 — the new sun in its cheap form: disc and halo, nothing that needs a test of what covers it.</summary>
+    private void SyncBrowserSun()
+    {
+        if (_flightSky is null) return;
+        bool on = _visuals.IsOn(VisualFlags.SunKey);
+        _flightSky.Sun = on ? _flightSun ??= new(GraphicsDevice) { Cheap = true } : null;
+        if (_sceneGlimpses is not null) _sceneGlimpses.SunState = on ? 1 : 0;
+    }
+
     private void EnsureSceneRenderers()
     {
         bool hadSky = _flightSky is not null;
@@ -105,6 +116,7 @@ public sealed partial class Game1
             _sceneNozzleGlow = new(GraphicsDevice, _sceneTextures);
             _sceneRibbons = new(GraphicsDevice);
         }
+        SyncBrowserSun();
         // P1123 — no glimpse resources or destination preparation while disabled.
         // Live Options toggles can create this owner after the scene is resident.
         if (_visuals.IsOn(VisualFlags.AlephGlimpseKey) && _sceneGlimpses is null)
@@ -127,6 +139,7 @@ public sealed partial class Game1
             // The fallback tier remembers unavailable moon files. Recreate it
             // once at verified promotion; never retry a decode in a steady frame.
             _flightSky!.Dispose(); _flightSky = new BlackSkyRenderer(GraphicsDevice, _assets);
+            SyncBrowserSun();
             _sceneGlimpses?.InvalidateAll(); _skySector = -1; _skyTextureRevision = -1;
         }
         _sceneSparks = new(GraphicsDevice, _sceneTextures!);

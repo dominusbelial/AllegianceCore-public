@@ -492,6 +492,9 @@ public sealed class AlephGlimpseRenderer : IDisposable
         short WarpId, Texture2D Target, float Dist, float WarpRadius, Vector3 Direction,
         float Strength, float Opacity, float RadiusFactor);
 
+    /// <summary>SU1 — a number for the sun's flag and glare setting: a change makes every prepared picture anew.</summary>
+    public int SunState { get; set; }
+
     /// <summary>
     /// Render (once) the destination sector's sky into its cached target, using
     /// the shared tier renderer. The renderer's cluster is switched to the
@@ -502,7 +505,8 @@ public sealed class AlephGlimpseRenderer : IDisposable
     private bool EnsureTarget(ISkyRenderer sky, short destSector, DataClusterIGC destCluster, Vector3 lookDirection)
     {
         int signature = (Visuals?.IsOn(VisualFlags.SimStarsKey) == true ? 1 : 0)
-            | (Visuals?.IsOn(VisualFlags.SimGlareKey) == true ? 2 : 0);
+            | (Visuals?.IsOn(VisualFlags.SimGlareKey) == true ? 2 : 0)
+            | (SunState << 2);   // SU1
         if (signature != _visualSignature)
         {
             foreach (var entry in _cache.Values) entry.Rendered = false;
@@ -542,7 +546,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
         // sky renderer). Transparent clear + the colorkeyed dome/planet let the
         // empty sky show as transparent for the composite.
         sky.Draw(view, proj, Vector3.Zero, new SpaceVisualFrame(Visuals, 0, true, AdvanceHistory: false));
-        if (sky.FillsGlimpse) RoundOff();
+        if (sky.FillsGlimpse || SunState > 0) RoundOff();   // SU1 — no glow may reach the edge of the picture
         _gd.SetRenderTargets(savedTargets);
 
         e.Cluster = destCluster;

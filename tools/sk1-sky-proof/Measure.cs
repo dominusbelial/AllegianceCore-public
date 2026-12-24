@@ -40,7 +40,7 @@ internal static class Measure
     public static float Contrast(float a, float b) => (Math.Max(a, b) + 0.05f) / (Math.Min(a, b) + 0.05f);
 
     /// <summary>OKLab: equal distances look equally different.</summary>
-    private static Vector3 Lab(Vector3 display)
+    public static Vector3 Lab(Vector3 display)
     {
         var c = Decode(display);
         float l = MathF.Cbrt(0.4122214708f * c.X + 0.5363325363f * c.Y + 0.0514459929f * c.Z);
@@ -98,6 +98,41 @@ internal static class Measure
         }
         for (int i = 0; i < print.Length; i++) print[i] = Lab(print[i] / hits[i]);
         return new(cluster.ClusterId, cluster.Name ?? "", look, top, 100f * bright / lums.Count, red, Contrast(LitHull(look), patch), nearest, worst, print);
+    }
+
+    /// <summary>SU1 — sky, sun and the light over the scene together, from <see cref="SunLimits.ClearDegrees"/> on: the same limits as for the sky alone
+    /// (shared rule 5). Every place of the sky counts, so the cloud next to the sun is in it.</summary>
+    public static (float Bright, float Red, float Hull, float Marker, string Worst) WithSun(DataClusterIGC cluster, SunGlare glare, int size = 64)
+    {
+        var look = SectorLook.From(cluster);
+        var sky = ProceduralSky.Create(look, size, 1, cloudsOnly: true)!;
+        var lums = new List<float>(); var broad = new List<float>(); var seen = new HashSet<int>(); float red = 0;
+        var field = new SkyField(look);
+        float usual = field.ShoulderAt(-look.CloudDirection);
+        for (int f = 0; f < 6; f++)
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    var (m, r, d) = ProceduralSky.Sides[f];
+                    var toward = Vector3.Normalize(m + r * ((2 * x + 1f) / size - 1) + d * ((2 * y + 1f) / size - 1));
+                    float degrees = MathF.Acos(Math.Clamp(Vector3.Dot(toward, look.SunDirection), -1f, 1f)) * 180f / MathF.PI;
+                    if (look.HasSun && degrees < SunLimits.ClearDegrees) continue;
+                    var c = ProceduralSky.Unpack(sky.Faces[f][(y + ProceduralSky.Border) * sky.Stride + x + ProceduralSky.Border]);
+                    if (look.HasSun)
+                    {
+                        c += look.Sun.Shown(degrees, glare);
+                        c += (Vector3.One - Vector3.Min(c, Vector3.One)) * look.Sun.Glow * (SunLimits.Veil(look.Sun) * SunLimits.GlowShare(glare) * SunProfile.Veil(degrees));
+                    }
+                    c = Vector3.Min(c, Vector3.One);
+                    lums.Add(Luminance(c));
+                    if (field.ShoulderAt(toward) <= usual) broad.Add(lums[^1]);
+                    red = Math.Max(red, c.X - Math.Max(c.Y, c.Z));
+                    seen.Add((int)(c.X * 63) << 12 | (int)(c.Y * 63) << 6 | (int)(c.Z * 63));
+                }
+        lums.Sort(); broad.Sort();
+        var labs = seen.Select(k => Lab(new Vector3(k >> 12, k >> 6 & 63, k & 63) / 63f)).ToArray();
+        var worst = Markers.Select(m => (Distance: labs.Min(l => Vector3.Distance(l, Lab(m.Colour))), m.Name)).Min();
+        return (lums[(int)(lums.Count * 0.9999f)], red, Contrast(LitHull(look), broad[(int)(broad.Count * 0.998f)]), worst.Distance, worst.Name);
     }
 
     /// <summary>How different two skies look: the mean colour distance over 96 parts of the sphere, against the light both have.</summary>

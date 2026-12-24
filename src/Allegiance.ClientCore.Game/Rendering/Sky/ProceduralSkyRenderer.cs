@@ -6,10 +6,6 @@ using Vec = System.Numerics.Vector3;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering.Sky;
 
-/// <summary>What a body in the sky needs to draw itself. View and projection are the sky's own: the viewer stands at
-/// the origin and the far plane is far away.</summary>
-public readonly record struct SkyDraw(Matrix View, Matrix Projection, SectorLook Look, SkyLight Light);
-
 /// <summary>
 /// SK1: the procedural sky (<c>--sky procedural</c>). It computes each sky once, on a background thread, and per frame
 /// only draws six finished pictures and the stars. It loads no art.
@@ -69,12 +65,22 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     private Entry? _drawn;
     private long _clock;
 
-    /// <summary>The sun's disc: behind a planet. SU1 replaces both.</summary>
+    /// <summary>The sun's disc: behind a planet. SK1's simple one unless <see cref="UseSun"/> gave another.</summary>
     public Action<SkyDraw>? SunDisc { get; set; }
     /// <summary>Between the disc and its glow, so that a planet can cover the sun. Empty until SK3B.</summary>
     public Action<SkyDraw>? Planet { get; set; }
-    /// <summary>The part of the sun's glow that lies in the sky, over a planet. SU1 replaces it.</summary>
+    /// <summary>The part of the sun's glow that lies in the sky, over a planet.</summary>
     public Action<SkyDraw>? SunGlow { get; set; }
+
+    /// <summary>SU1 — draw this sun instead of SK1's simple one; null brings that back.</summary>
+    internal void UseSun(SunRenderer? sun)
+    {
+        if (_glowingSun == sun) return;
+        _glowingSun = sun;
+        SunDisc = sun is null ? _sun.DrawDisc : sun.DrawDisc;
+        SunGlow = sun is null ? _sun.DrawGlow : sun.DrawGlow;
+    }
+    private SunRenderer? _glowingSun;
 
     /// <param name="small">Smaller skies: Android and <c>--sky-lowres</c>. Machines with few cores get them too.</param>
     public ProceduralSkyRenderer(GraphicsDevice gd, bool small)
@@ -351,7 +357,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
             DrawStars(entry, view, skyProjection, all, keep: glimpse);
             if (frame.Streaks && !glimpse) DrawTails(entry, view, skyProjection, frame);
 
-            var body = new SkyDraw(view, skyProjection, entry.Look, entry.Light!);
+            var body = new SkyDraw(view, skyProjection, entry.Look, entry.Light!, glimpse);
             SunDisc?.Invoke(body);
             Planet?.Invoke(body);
             SunGlow?.Invoke(body);

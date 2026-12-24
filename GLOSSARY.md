@@ -3733,7 +3733,7 @@ list in **reverse**.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs`: the clouds in three **sky families** (emission, wisps, dust).
     `SkyNoise.cs` and `SkyMath.cs` keep the arithmetic the same on every processor.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSky.cs`: the finished sky, its stars, **SkyLight** (average light per
-    direction, without the sun) and **SkyLimits** (the **readability budget**).
+    direction, without the sun; `SkyLight.cs`) and **SkyLimits** (the **readability budget**; `SkyLimits.cs`).
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSkyRenderer.cs`: worker, upload in slices, cross-fade and the draw
     slots `SunDisc`, `Planet`, `SunGlow`. `src/Allegiance.ClientCore.Game/Game1.Sky.cs`: which tier exists, live switching, dust tint.
   - Grain at the output, the only place that adds any: `src/Allegiance.ClientCore.Game/Shaders/TonemapGrain.fx`.
@@ -3747,6 +3747,19 @@ list in **reverse**.
   The *entrance* is the disc that takes a ship through: 0.4 of the drawn rim, where every look's wall crosses the aleph's plane
   (native `Igc/modelIGC.cpp:127-130`). Star and bomb countdown are the classic ones (`effect/alephgeo.cpp:157-208`).
   Proof: `tools/al1-aleph-proof/Program.cs`. Report `ALEPH_LOOK_AL1.md`.
+- **New sun (SU1)** — `visuals.space.sun`, default OFF, for the procedural and the black sky. Replaces SK1's simple sun and, on the
+  black sky, the native flare (native `effect/efimage.cpp:600-613,704-749`). Drawing only.
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunLook.cs`: **sun look** (kind, size and glow, from the sector look alone), its
+    fall-off (`SunProfile`) and the fairness limits (`SunLimits`).
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunRenderer.cs`: core, halo and wide glow in the sky, the **veil** (the part of
+    the glow over the scene) and the **mark shade** (a soft dark spot under a HUD mark on the burnt-out core).
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunOcclusion.cs`: the **sun test**: silhouettes of what is in front in a 32x32
+    picture, averaged to one texel on the graphics card and never read back. Cloaked ships do not count.
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunRim.cs`: the **sun rim** on HD-lit hulls near the sun's direction; shader
+    `src/Allegiance.ClientCore.Game/Shaders/NativePbrSun.fx`, made by `tools/su1-rim-shader/derive.py`.
+  - `src/Allegiance.ClientCore.Game/Game1.Sun.cs`: frame hooks, and **Sun glare** (off, low, normal), saved in the graphics settings.
+  - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/SunTests.cs`. Captures, contrast, cost and the check on a graphics card:
+    `tools/sk1-sky-proof/Sun.cs` (`sun ...`). Report: `SUN_SU1.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse

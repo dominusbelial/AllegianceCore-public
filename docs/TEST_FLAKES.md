@@ -13979,3 +13979,17 @@ Fast sweep: 19,841 cases, 4 failed, on a machine shared with another task. One f
 | `LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire` | kill credit not decoded, 32 s | pass 3/3 |
 
 43 executions passed the time limit; all passed in one run of their own, many still above 10 s under the same load.
+
+## SU1 Fast sweep (2026-12-24)
+
+20,250 cases, 5 failed, tools build 0 failed. Host load 68 to 105 on 16 cores, from other work.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; the known hashes |
+| `Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state` | 1,352 B over 10,000 frames | pass 3/3 |
+| `ProbeCombatLiveTests.Lethal_hit_kills_probe_removes_from_sector_and_broadcasts_destroy_to_same_side_peer` | failed after 26 s | pass 3/3 |
+| `P1100RenderSnapshotTests.Prepared_frame_pixels_HUD_and_commands_survive_receive_rotation` classic | **new signature**: the command strings differ at position 238, 34 s | pass 3/3 |
+
+`CrossSideCombatVisibilityLiveTests.CrossSide_sector_stays_correct_across_warp_return` (quarantined) failed once and passed on the retry.
+51 executions passed the time limit; they were not rerun alone.

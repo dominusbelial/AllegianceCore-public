@@ -57,7 +57,7 @@ public sealed partial class Game1
         var sky = ActiveSkyTier();
         var shown = ProceduralSkyOn ? _skySectorProcedural : ReferenceEquals(sky, _hdSky) ? _skySectorHd : ReferenceEquals(sky, _blackSky) ? _skySectorBlack : _skySectorNative;
         if (shown != cluster) return false;
-        return (_alephSky ??= new AlephSkyCube(GraphicsDevice)).Update(sky, cluster.ClusterId, _visuals, _nowSeconds);
+        return (_alephSky ??= new AlephSkyCube(GraphicsDevice)).Update(sky, cluster.ClusterId, _visuals, _nowSeconds, _alephGlimpseRenderer.SunState);
     }
 
     /// <summary>The glimpse of the next sector. Classic draws it over the finished picture. A new look prepares it before the

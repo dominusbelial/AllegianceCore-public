@@ -136,6 +136,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
 | Sim stars (`simStars`) | Sparse, neutral stars at infinity behind everything. | on | not measured | — |
+| New sun (`space.sun`) | A bright sun with a wide glow, different in each sector. Ships, stations and rocks in front of it hide it, and with HD lighting their edges light up. **Sun glare** on the same page sets the glow: off (disc only), low or normal. | off | software rendering: +2 to +9 ms at 1920x1080, +31 to +45 ms at 3840x2160 | `--sky procedural` or `black`; Effects detail Low draws a cheaper form |
 | Star streaks (`starStreaks`) | Short tails on the stars while you turn the view. | on | not measured | — |
 | Subtle dust (`subtleDust`) | Faint dust grains drifting ahead of the eye; density follows the Debris setting. | on | not measured | — |
 
@@ -212,7 +213,7 @@ are listed.
 Everything back to the 2001 look, plus the original's effect and sky tiers:
 
 ```
---visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,constructionHandoff=off,hangar.loadoutV2=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
+--visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,constructionHandoff=off,hangar.loadoutV2=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
 ```
 
 Restart needed: yes, if HDR scene was on (the float scene target is built at
@@ -224,7 +225,7 @@ Better light, engines, explosions and damage. It leaves out the switches that ar
 (the Jet HUD, the cockpit cabin, the darker Sim palette):
 
 ```
---visuals space.hdrPipeline=on,space.hdrAces=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
+--visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
 ```
 
 Notes:
@@ -243,7 +244,7 @@ Turn off the effects a report measured as costly, and the ones that only add
 drawing on top of the original:
 
 ```
---visuals explosions.ejecta=off,engine.factionTint=off,subtleDust=off,starStreaks=off,ships.fullDetail=off,cockpit-interior=off,cockpit-displays=off,asteroids.remodel=off,space.simPalette=off,viewRange=10000,radialVisibility=on --fx native --sky black --bloom off
+--visuals explosions.ejecta=off,space.sun=off,engine.factionTint=off,subtleDust=off,starStreaks=off,ships.fullDetail=off,cockpit-interior=off,cockpit-displays=off,asteroids.remodel=off,space.simPalette=off,viewRange=10000,radialVisibility=on --fx native --sky black --bloom off
 ```
 
 Also set **Effects detail** to **Low** in the in-flight Ctrl+F6 panel (drops soft

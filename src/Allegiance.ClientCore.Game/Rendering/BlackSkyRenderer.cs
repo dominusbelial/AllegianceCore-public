@@ -85,6 +85,10 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
     private readonly GalaxyFieldRenderer _galaxies;
     private readonly GiantObjectRenderer _giants;
 
+    /// <summary>SU1 — the glowing sun, drawn instead of the native flare or the sim glare; null = those.</summary>
+    internal Sky.SunRenderer? Sun { get; set; }
+    private Sky.SectorLook _look;
+
     private readonly bool _moonsOn;
     private readonly bool _distantObjectsOn;
     private readonly bool _galaxiesOn;
@@ -134,6 +138,7 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
         _spaceCluster = cluster;
         _planet.SetCluster(cluster);
 
+        _look = Sky.SectorLook.From(cluster);
         var toward = TowardLight(cluster);
         _lensFlare.SetLightDirection(toward);
         _moons.SetCluster(cluster);
@@ -196,7 +201,14 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
             if (_galaxiesOn) _galaxies.Draw(view, skyProj, cameraEye, ObjectDist);
             // The sun/lens flare: additive screen-space, drawn last so it reads
             // over the other sky elements (the opaque scene still draws over it).
-            _lensFlare.Draw(view, skyProj, frame.SimGlare);
+            if (Sun is { } sun)   // SU1 — the same place in the order
+            {
+                view.Translation = Vector3.Zero;
+                var body = new Sky.SkyDraw(view, skyProj, _look, null, Glimpse: !frame.AdvanceHistory);
+                sun.DrawDisc(body);
+                sun.DrawGlow(body);
+            }
+            else _lensFlare.Draw(view, skyProj, frame.SimGlare);
         }
         finally
         {

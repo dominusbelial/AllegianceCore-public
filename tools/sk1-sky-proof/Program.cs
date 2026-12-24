@@ -165,12 +165,14 @@ switch (args[0])
     case "compare":
         Console.WriteLine($"{Path.GetFileName(args[1])} - {Path.GetFileName(args[2])}: {Check.Compare(args[1], args[2])}");
         break;
+    // sun <view> <out dir> <WxH> [...]: SU1's views and numbers (Sun.cs).
+    case "sun": return SunProof.Run(art, args[1..], Sectors);
     // looks <map>: the description of every sector.
     case "looks":
         foreach (var c in Sectors(args[1]))
         {
             var look = SectorLook.From(c);
-            Console.WriteLine($"{c.ClusterId} {c.Name,-12} {c.PosterName,-8} {look.Family,-8} sun {look.SunDirection:0.00} {look.HasSun} {look.SunColour:0.00} cloud {look.CloudColour:0.00} at {look.CloudDirection.X},{look.CloudDirection.Y},{look.CloudDirection.Z}");
+            Console.WriteLine($"{c.ClusterId} {c.Name,-12} {c.PosterName,-8} {look.Family,-8} sun {look.SunDirection:0.00} {look.HasSun} {look.SunColour:0.00} cloud {look.CloudColour:0.00} at {look.CloudDirection.X},{look.CloudDirection.Y},{look.CloudDirection.Z}; {look.Sun.Kind} glow {look.Sun.Glow:0.00} core {look.Sun.CoreDegrees:0.0} halo {look.Sun.Halo:0.00} wide {look.Sun.Wide:0.00}");
         }
         break;
     // grid <out.jpg> <cell width> <columns> picture.png[@x,y,w,h]...

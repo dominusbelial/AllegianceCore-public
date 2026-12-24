@@ -8,42 +8,6 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Sky;
 internal readonly record struct SkyStar(Vector3 Direction, Vector3 Colour, float Size);
 
 /// <summary>
-/// The average light of a sky per direction, stars and clouds without the sun (shared rule 4), for SK2.
-/// Nine linear-light coefficients per channel in the usual order (1, y, z, x, xy, yz, 3z²-1, xz, x²-y²).
-/// </summary>
-public sealed class SkyLight
-{
-    private readonly Vector3[] _c;
-    internal SkyLight(Vector3[] coefficients) => _c = coefficients;
-    public IReadOnlyList<Vector3> Coefficients => _c;
-
-    /// <summary>Average linear light over the whole sky.</summary>
-    public Vector3 Mean => _c[0] * 0.282095f;
-
-    /// <summary>Average linear light, cosine weighted, that a surface with this normal receives: a white surface
-    /// would show this colour.</summary>
-    public Vector3 Toward(Vector3 n)
-    {
-        var sum = Vector3.Zero;
-        for (int i = 0; i < 9; i++) sum += _c[i] * (Basis(i, n) * (i == 0 ? 1f : i < 4 ? 2f / 3f : 0.25f));
-        return Vector3.Max(sum, Vector3.Zero);
-    }
-
-    internal static float Basis(int i, Vector3 d) => i switch
-    {
-        0 => 0.282095f,
-        1 => 0.488603f * d.Y,
-        2 => 0.488603f * d.Z,
-        3 => 0.488603f * d.X,
-        4 => 1.092548f * d.X * d.Y,
-        5 => 1.092548f * d.Y * d.Z,
-        6 => 0.315392f * (3f * d.Z * d.Z - 1f),
-        7 => 1.092548f * d.X * d.Z,
-        _ => 0.546274f * (d.X * d.X - d.Y * d.Y),
-    };
-}
-
-/// <summary>
 /// SK1: the finished sky of one sector, computed once, before any graphics call. Six square pictures, one per side of
 /// a cube, each with a border that continues the sky past the edge: filtering at an edge therefore reads real sky on
 /// both sides and shows no seam. It needs no cube-map support and no shader, so it is the same on every head.
@@ -179,7 +143,7 @@ internal sealed class ProceduralSky
         return new(MathF.Sqrt(linear.X), MathF.Sqrt(linear.Y), MathF.Sqrt(linear.Z));
     }
 
-    internal static float Luminance(Vector3 linear) => 0.2126f * linear.X + 0.7152f * linear.Y + 0.0722f * linear.Z;
+    internal static float Luminance(Vector3 linear) => SkyMath.Luminance(linear);
 
     private static uint Pack(Vector3 display)
     {
@@ -235,48 +199,4 @@ internal sealed class ProceduralSky
         }
         return [.. stars];
     }
-}
-
-/// <summary>
-/// The readability budget of everything behind the hulls (shared rule 5). SU1 and SK2 must meet these with every
-/// switch on. <c>tools/sk1-sky-proof measure</c> checks them for every sector of every map.
-/// </summary>
-public static class SkyLimits
-{
-    /// <summary>Luminance of the sunlit part of a hull under a white sun, measured in the client
-    /// (<c>sk1-sky-proof hulls</c>): the brightest quarter of a fighter, scout, bomber or miner starts at 0.13 to 0.28.</summary>
-    public const float LitHull = 0.13f;
-
-    /// <summary>Where the shoulder of this sector's clouds ends, in linear luminance. It follows from <see cref="MinHullContrast"/>: a dim or
-    /// coloured sun leaves the hulls darker, so the clouds behind them must be darker too. Native ambient is 0.25
-    /// (Igc/clusterIGC.h:331-334).</summary>
-    internal static float ShoulderFor(SectorLook look)
-    {
-        var sun = new Vector3(MathF.Sqrt(look.SunColour.X), MathF.Sqrt(look.SunColour.Y), MathF.Sqrt(look.SunColour.Z));
-        var lit = Vector3.Min(sun * 0.75f + new Vector3(0.25f), Vector3.One);
-        float most = (LitHull * ProceduralSky.Luminance(lit * lit) + 0.05f) / MinHullContrast - 0.05f;
-        // The square law reads dark values about a quarter brighter than the screen shows them, and even a dense cloud only gets
-        // two thirds of the way up the shoulder.
-        return Math.Max(most, 0.012f) * 1.25f * 1.17f;
-    }
-
-    /// <summary>Display value no colour channel of a cloud can pass.</summary>
-    internal const float ChannelPeak = 0.6f;
-
-    // What a finished sky has to meet, stars and sun left out. Luminance is relative (sRGB decoded, white = 1).
-    /// <summary>The brightest ten-thousandth of the sky.</summary>
-    public const float MaxLuminance = 0.13f;
-    /// <summary>From here on a sky counts as bright, and only this share of it may be.</summary>
-    public const float BrightLuminance = 0.06f;
-    public const float MaxBrightPercent = 3f;
-    /// <summary>How far red may lead the next channel, as displayed (0..1). Red markers and explosions lead by more than twice that.</summary>
-    public const float MaxRedLead = 0.30f;
-    /// <summary>Contrast between the sunlit part of a hull and the brightest ten-degree patch of cloud. The
-    /// few degrees around a star inside a cloud are left out: they have <see cref="MaxLuminance"/>, and a hull in front of one shows as
-    /// a dark shape with a bright edge.</summary>
-    public const float MinHullContrast = 1.35f;
-    /// <summary>Distance in OKLab between any HUD marker or text colour and any colour of the sky.</summary>
-    public const float MinMarkerDistance = 0.15f;
-    /// <summary>Mean colour difference of two linked sectors, as a share of their light.</summary>
-    public const float MinNeighbourDifference = 0.30f;
 }

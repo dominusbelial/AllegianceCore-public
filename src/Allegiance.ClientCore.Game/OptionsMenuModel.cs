@@ -111,6 +111,8 @@ public sealed class OptionsMenuModel
         CycleAntialiasing,
         /// <summary>SK1 — the next sky tier.</summary>
         CycleSkyTier,
+        /// <summary>SU1 — the next glare strength of the new sun.</summary>
+        CycleSunGlare,
         /// <summary>MA-039 — port additions: record my matches, and how much the folder may hold.</summary>
         ToggleRecordMatches,
         CycleRecordingLimit,
@@ -152,6 +154,8 @@ public sealed class OptionsMenuModel
         bool? HdrSceneActive = null,
         // SK1 — the sky tier; null hides the row (the browser has one sky).
         string? SkyTier = null,
+        // SU1 — the glare strength of the new sun; null hides the row (the browser keeps no graphics settings).
+        Rendering.Sky.SunGlare? SunGlare = null,
         Antialiasing? Antialiasing = null,
         // MA-016 — voice captions; null where the client has none (browser), which
         // leaves the row out.
@@ -323,6 +327,13 @@ public sealed class OptionsMenuModel
                 "procedural" => "new - a computed sky for each sector",
                 _ => "black - stars and planets",
             }, OptionsCommand.CycleSkyTier, 'Y'), null));
+        if (state.SunGlare is { } glare)   // SU1
+            rows.Add((new Row("Sun glare: " + glare switch
+            {
+                Rendering.Sky.SunGlare.Off => "off - the sun's disc only",
+                Rendering.Sky.SunGlare.Low => "low",
+                _ => "normal",
+            } + (state.Visuals?.IsOn(VisualFlags.SunKey) == true ? "" : " (inactive: needs New sun)"), OptionsCommand.CycleSunGlare), null));
         if (state.Antialiasing is { } aa)
             // Native GetAAString uses this parenthesized menu form
             // (WinTrek/WinTrek.cpp:5964-5967). P1057 limits choices to 0/2/4/8.

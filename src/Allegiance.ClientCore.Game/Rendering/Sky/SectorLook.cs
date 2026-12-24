@@ -34,6 +34,9 @@ public readonly record struct SectorLook(
     short SectorId, uint Seed, Vector3 SunDirection, bool HasSun, Vector3 SunColour,
     Vector3 CloudColour, Vector3 SecondColour, float Brightness, SkyFamily Family, Vector3 CloudDirection)
 {
+    /// <summary>SU1 — the sector's sun, from the values above and nothing else.</summary>
+    public SunLook Sun => SunLook.From(this);
+
     /// <summary>The cloud keeps at least this angle (cosine) from the sun, so SU1's glow never lands on the core.</summary>
     public const float MaxSunCosine = 0.55f;
 
@@ -128,7 +131,7 @@ public readonly record struct SectorLook(
     private static Vector3 Peak(Vector3 c) => c / Math.Max(c.X, Math.Max(c.Y, Math.Max(c.Z, 1e-4f)));
 
     /// <summary>Display colour with its brightest channel at 1.</summary>
-    private static Vector3 FromHue(float hue, float saturation)
+    internal static Vector3 FromHue(float hue, float saturation)
     {
         hue -= MathF.Floor(hue);
         float r = Math.Clamp(Math.Abs(hue * 6f - 3f) - 1f, 0f, 1f);

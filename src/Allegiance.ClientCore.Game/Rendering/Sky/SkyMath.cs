@@ -9,6 +9,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Sky;
 /// </summary>
 internal static class SkyMath
 {
+    public static float Luminance(Vector3 linear) => 0.2126f * linear.X + 0.7152f * linear.Y + 0.0722f * linear.Z;
     public static float Dot(Vector3 a, Vector3 b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
     public static float Dot(Vector2 a, Vector2 b) => a.X * b.X + a.Y * b.Y;
     public static Vector3 Cross(Vector3 a, Vector3 b) => new(a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);

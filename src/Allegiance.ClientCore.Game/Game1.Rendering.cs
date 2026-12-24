@@ -443,6 +443,7 @@ public sealed partial class Game1
                 // never blooms. Soft particles are active only in Enhanced with
                 // the depth shader + target ready.
                 var outputViewport = GraphicsDevice.Viewport;
+                if (!VrRepeatPass) PrepareSun();   // SU1 — before the targets are sized: it may ask for a finer one
                 bool fsr = !VrEyePass && PrepareUpscaling(outputViewport.Width, outputViewport.Height);
                 // P984 — the HDR scene path is active only when the flag is on AND
                 // the float target + output transform really exist (VfxPostProcessor
@@ -502,9 +503,11 @@ public sealed partial class Game1
                 RenderTarget2D? colourTarget = sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : null);
                 if (!VrRepeatPass) _hudTargetModelPreview = RenderTargetModelPreview(cameraEye, view, colourTarget)
                     ? _targetModelPreviewRenderer.Target : null;
-                // AL1 — both may leave another render target bound.
+                // AL1 — both may leave another render target bound. Before the sun test: their pictures of the sky show an uncovered sun.
                 if (!VrRepeatPass && (UpdateAlephSky() | DrawAlephGlimpsesInScene(view, proj, cameraEye, prepareOnly: true)))
                     GraphicsDevice.SetRenderTarget(colourTarget);
+                _hdMaterials.Rim = _sunRim;   // SU1 — the scene only: no edge in the target pane or the hangar
+                if (!VrRepeatPass && TestSun()) GraphicsDevice.SetRenderTarget(colourTarget);   // nothing is drawn there yet
                 GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Black, 1f, 0);
                 GraphicsDevice.BlendState = BlendState.Opaque;
                 GraphicsDevice.DepthStencilState = DepthStencilState.Default;
@@ -1509,6 +1512,8 @@ public sealed partial class Game1
                 _drawShieldFlares.AddRange(_shieldFlareParticles.Enumerate());
                 _shieldFlareRenderer.Draw(_drawShieldFlares, cameraEye, view, proj);
 
+                DrawSunVeil(view, proj);   // SU1 — last in the scene, before the output passes; the HUD comes after them
+
                 // P547 — bloom composite: bright-pass → blur → additive over the
                 // FINAL target (backbuffer or the capture target), then the
                 // radar + HUD + SpriteBatch overlays below draw on top of it so
@@ -2020,29 +2025,37 @@ public sealed partial class Game1
             _shipRenderer.DrawDepth(model, world, view, projection, scale, depthEffect, near, far, trueDepth);
         foreach (var (geo, world, scale, modelStem) in _drawNativeShipDepth)   // P566
             _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far, trueDepth, modelStem);
-        foreach (var (world, variant, nativeWorld, nativeScale, modelStem, detail) in _drawRookDepth)
-        {
-            // P567 — the depth pass draws a rock from its native .mdl mesh with the
-            // same raw-winding culling as the color pass (CullCounterClockwiseFace),
-            // falling back to the imported variant (then procedural) as the color
-            // pass does, so the soft-particle depth silhouette always matches.
-            var nativeGeo = _asteroidsNative ? _nativeAsteroidRenderer.GeometryFor(modelStem) : null;
-            if (nativeGeo is not null)
-                _nativeAsteroidRenderer.DrawDepth(nativeGeo, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem, detail);
-            else
-                _asteroidRenderers[variant].DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
-        }
-        foreach (var (world, nativeWorld, nativeScale, modelStem) in _drawStationDepth)
-        {
-            // P564 — the depth pass draws a station from its native .mdl mesh with the
-            // same raw-winding culling as the colour pass, falling back to the
-            // procedural placeholder as the colour pass does, so the soft-particle
-            // depth silhouette always matches what the player sees.
-            if (!string.IsNullOrEmpty(modelStem) && _nativeStationRenderer.MeshFor(modelStem) is { } ng)
-                _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem);
-            else
-                _stationRenderer.DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
-        }
+        foreach (var rock in _drawRookDepth) DrawRockDepth(rock, view, projection, depthEffect, near, far, trueDepth);
+        foreach (var station in _drawStationDepth) DrawStationDepth(station, view, projection, depthEffect, near, far, trueDepth);
+    }
+
+    private void DrawRockDepth(in (Matrix World, int Variant, Matrix NativeWorld, float NativeScale, string ModelStem, Rendering.RockDetail Detail) rock,
+        Matrix view, Matrix projection, Effect depthEffect, float near, float far, bool trueDepth)
+    {
+        var (world, variant, nativeWorld, nativeScale, modelStem, detail) = rock;
+        // P567 — the depth pass draws a rock from its native .mdl mesh with the
+        // same raw-winding culling as the color pass (CullCounterClockwiseFace),
+        // falling back to the imported variant (then procedural) as the color
+        // pass does, so the soft-particle depth silhouette always matches.
+        var nativeGeo = _asteroidsNative ? _nativeAsteroidRenderer.GeometryFor(modelStem) : null;
+        if (nativeGeo is not null)
+            _nativeAsteroidRenderer.DrawDepth(nativeGeo, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem, detail);
+        else
+            _asteroidRenderers[variant].DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
+    }
+
+    private void DrawStationDepth(in (Matrix World, Matrix NativeWorld, float NativeScale, string? ModelStem) station,
+        Matrix view, Matrix projection, Effect depthEffect, float near, float far, bool trueDepth)
+    {
+        var (world, nativeWorld, nativeScale, modelStem) = station;
+        // P564 — the depth pass draws a station from its native .mdl mesh with the
+        // same raw-winding culling as the colour pass, falling back to the
+        // procedural placeholder as the colour pass does, so the soft-particle
+        // depth silhouette always matches what the player sees.
+        if (!string.IsNullOrEmpty(modelStem) && _nativeStationRenderer.MeshFor(modelStem) is { } ng)
+            _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem);
+        else
+            _stationRenderer.DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
     }
 
     /// <summary>P628 — register a far-tier sprite livery texture once per hull
@@ -2110,6 +2123,7 @@ public sealed partial class Game1
         _drawRookDepth.Clear();
         _drawStationDepth.Clear();
         _drawNativeShipDepth.Clear();   // P566
+        ClearSunCovers();   // SU1
 
         // Ships — mirror the color pass's skip-cockpit-own-hull rule; the color
         // loop re-derives the identical deterministic pose/world transform when
@@ -2135,6 +2149,7 @@ public sealed partial class Game1
                 && _nativeShipRenderer.MeshFor(nref.ModelStem!, nref.Look) is { } ngeo)
             {
                 _drawNativeShipDepth.Add((ngeo, worldMat, nref.NativeScale, nref.ModelStem));
+                if (CoversSun(id, xnaPos - cameraEye, depthRadius)) _sunShips.Add(_drawNativeShipDepth.Count - 1);
             }
             else
             {
@@ -2142,6 +2157,7 @@ public sealed partial class Game1
                 if (shipModel is null) continue;
                 float scale = _shipScaleById.TryGetValue(id, out var s) && s > 0f ? s : 1f;
                 _drawShipDepth.Add((shipModel, worldMat, scale));
+                if (CoversSun(id, xnaPos - cameraEye, depthRadius)) _sunContentShips.Add(_drawShipDepth.Count - 1);
             }
         }
 
@@ -2182,6 +2198,7 @@ public sealed partial class Game1
             float meshRadius = _nativeAsteroidRenderer.MeshRadius(modelStem);
             float nativeScale = Rendering.NativeAsteroidResolver.ScaleForRadius(rRadius, meshRadius);
             _drawRookDepth.Add((rWorld, variant, rWorldNoScale, nativeScale, modelStem, detail));
+            if (CoversSun(rXnaPos - cameraEye, rRadius)) _sunRocks.Add(_drawRookDepth.Count - 1);
         }
 
         // Stations — same sector-filter as the color pass; record the depth world.
@@ -2240,6 +2257,7 @@ public sealed partial class Game1
                 stem = sModel;
             }
             _drawStationDepth.Add((sWorld, nativeWorld, nativeScale, stem));
+            if (CoversSun(sXnaPos - cameraEye, sRadius)) _sunStations.Add(_drawStationDepth.Count - 1);
         }
     }
 
@@ -2575,6 +2593,7 @@ public sealed partial class Game1
             missionCountdown: hud.Info.Countdown,
             buffers: _hudSnapshotBuffers);
         _hudRenderer.TargetPaneApart = _vrEyesDrawn && VrHudZoned(model);
+        DrawSunShades();   // SU1 — under the marks of both HUD styles
         ActiveHud.Draw(model, new(GraphicsDevice.Viewport, _hudTargetModelPreview, _hudSettings.SelectionBracketOn, _hudSettings.ColorBlindSafe));
         KeepVrHudModel(model);
         DrawTargetNoMatchFeedback();

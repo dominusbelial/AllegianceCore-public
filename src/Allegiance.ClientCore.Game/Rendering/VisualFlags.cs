@@ -101,6 +101,11 @@ public static class VisualFlags
     /// <see cref="HdrPipelineKey"/> is on).</summary>
     public const string HdrAcesKey = "space.hdrAces";
 
+    /// <summary>SU1 — a glowing sun chosen per sector, hidden by what stands in front of it, with light over the scene and bright rims
+    /// on hulls against it. Replaces the simple sun of the procedural sky and the flare of the black one. Native draws eight
+    /// flat, additive flare pictures without testing what covers the sun (<c>effect/efimage.cpp:573-760</c>). See <see cref="Sky.SunLook"/>.</summary>
+    public const string SunKey = "space.sun";
+
     /// <summary>P989 — the FS2-Open-flavoured "sim" colour grade: the filmic
     /// (ACES-approximate) curve at exposure 0.9 with world saturation 0.75 and a
     /// restrained bloom (threshold 1.2 linear, contribution 0.08). It DRIVES the
@@ -281,6 +286,12 @@ public static class VisualFlags
             VisualFlagKind.Toggle,
             Hotkey: 'P',
             RequiresKey: HdrPipelineKey),
+        // SU1 — off until the owner has judged it.
+        new VisualFlag(
+            SunKey,
+            "New sun",
+            "a glowing sun per sector that ships and rocks can hide (new and black sky)",
+            VisualFlagKind.Toggle),
         // P997 review — native keeps the 10 s shrink tail around the new station.
         new VisualFlag(
             ConstructionHandoffKey,

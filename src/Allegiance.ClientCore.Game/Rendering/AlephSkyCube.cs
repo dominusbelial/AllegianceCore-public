@@ -42,9 +42,9 @@ public sealed class AlephSkyCube : IDisposable
 
     /// <summary>Draw at most one face. Changes the render target, so the caller binds its own next.</summary>
     /// <returns>True when a face was drawn.</returns>
-    public bool Update(ISkyRenderer sky, short sector, VisualOptions visuals, double seconds)
+    public bool Update(ISkyRenderer sky, short sector, VisualOptions visuals, double seconds, int sunState = 0)
     {
-        int signature = (visuals.IsOn(VisualFlags.SimStarsKey) ? 1 : 0) | (visuals.IsOn(VisualFlags.SimGlareKey) ? 2 : 0);
+        int signature = (visuals.IsOn(VisualFlags.SimStarsKey) ? 1 : 0) | (visuals.IsOn(VisualFlags.SimGlareKey) ? 2 : 0) | (sunState << 2);
         if (sector != _sector || signature != _signature || !ReferenceEquals(sky, _renderer))
         {
             _sector = sector; _signature = signature; _renderer = sky;

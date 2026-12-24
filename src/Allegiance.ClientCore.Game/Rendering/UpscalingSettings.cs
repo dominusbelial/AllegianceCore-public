@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SunGlareLevel = Allegiance.ClientCore.MonoGame.Rendering.Sky.SunGlare;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
@@ -12,6 +13,8 @@ public sealed class UpscalingSettings
     public Antialiasing Antialiasing { get; set; }
     /// <summary>SK1 — the sky: black, native, hd or procedural. <c>--sky</c> wins for one start.</summary>
     public string Sky { get; set; } = "black";
+    /// <summary>SU1 — how strong the glow of the new sun is: Off, Low or Normal.</summary>
+    public SunGlareLevel SunGlare { get; set; } = SunGlareLevel.Normal;
     public UpscalingMode Upscaling { get; set; }
     public FsrPreset Preset { get; set; } = FsrPreset.Quality;
     /// <summary>0 = no sharpening, 1 = strongest RCAS lobe.</summary>
@@ -44,6 +47,7 @@ public sealed class UpscalingSettings
     {
         Antialiasing = AntialiasingOptions.Normalize(Antialiasing);
         Sky = Game1.LaunchOptions.EffectiveSkyTier(Sky);
+        if (!Enum.IsDefined(SunGlare)) SunGlare = SunGlareLevel.Normal;
         if (!Enum.IsDefined(Effects)) Effects = Allegiance.ClientCore.State.EffectsDetail.Medium;
         if (!Enum.IsDefined(Upscaling)) Upscaling = UpscalingMode.Off;
         if (!Enum.IsDefined(Preset)) Preset = FsrPreset.Quality;

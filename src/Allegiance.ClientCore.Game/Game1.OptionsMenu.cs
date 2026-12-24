@@ -152,6 +152,7 @@ public sealed partial class Game1
                     { Console.WriteLine($"[antialiasing] cannot save graphics preferences: {e.Message}"); }
                     break;
                 case OptionsMenuModel.OptionsCommand.CycleSkyTier: CycleSkyTier(); break;
+                case OptionsMenuModel.OptionsCommand.CycleSunGlare: CycleSunGlare(); break;
                 case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
                 case OptionsMenuModel.OptionsCommand.CycleRecordingLimit: CycleRecordingLimit(); break;
 #endif
@@ -228,6 +229,7 @@ public sealed partial class Game1
 #if !BROWSER
             , Antialiasing: _upscaling.Antialiasing
             , SkyTier: _skyTier
+            , SunGlare: _upscaling.SunGlare
             , HasRockRemodels: _nativeAsteroidRenderer?.Remodel is { HasRocks: true }
             , RecordMatches: MatchRecordingAvailable ? _optionsPrefs.RecordMatches : null
             , RecordingLimitMb: _optionsPrefs.RecordingLimitMb

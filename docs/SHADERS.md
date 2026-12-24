@@ -12,6 +12,7 @@ never needs a shader compiler.
 | `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
 | `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
+| `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |
 
 Sources: `src/Allegiance.ClientCore.Game/Shaders/*.fx` (documentation / the
@@ -58,6 +59,9 @@ techniques yet, so the browser draws no damage wear.
 `tools/sk1-grain-shader/derive.py` (`--check` confirms the file).
 `AlephLook.ogl.mgfxo` (AL1) was not compiled from its `.fx`. `tools/al1-aleph-shader/derive.py` translates the source to GLSL
 and writes the container; `--check` confirms the file. There is no browser form: the browser draws the simple meshes.
+
+`NativePbrSun.ogl.mgfxo` (SU1) is made from the GLSL in `NativePbr.ogl.mgfxo` by `tools/su1-rim-shader/derive.py`; `--check`
+confirms the file. Run it again after every change of `NativePbr.ogl.mgfxo`. The stock file is not touched.
 
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.
