@@ -728,7 +728,7 @@ assigned, before the stage message had to be there. **Fixed:** it now waits for 
 Seven were the batch's own: `P1189ModeOffPinTests` (2), `P1168bReturnPinTests` (4) and `MA042RecordedTrafficTests`. RM1 puts the map's name in a fixed-width field of the match settings. With only that name switched off all seven old
 values match, so they were taken again; 3 of 3. `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` took a variable called `view` in the sky proof tool for a camera; renamed. Alone:
 `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` and `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` 3 of 3; `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner`
-failed 2 of 3 alone too, listed before; TF12 looks for the cause.
+failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in the test: an accelerating missile can pass through a station between two checks (`FLAKY_TESTS_TF12.md`).
 
 **Forty-sixth sweep (2026-12-24, `cda35ba52`, MA037, AL2, HM1):** 20,693 tests in 827 s, 3 failures; 19 over the 10 s limit on a busy machine, two of them `MA037ChallengeStartTests` (11 to 12 s); all 310 tool projects built.
 `PackagingManifestTests.Artwork_manifest_matches…` was the batch's own: MA037's `_introPointer.X` ends like the artwork file `pointer.x`, and the list tool matches word ends; field renamed. `CrossSideCombatVisibilityLiveTests.Fire_is_not_relayed_to_peers_in_other_sectors`:
