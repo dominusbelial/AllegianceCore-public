@@ -302,6 +302,9 @@ public sealed class P1166InfectionMeterTests
             };
         }
 
+        private IReadOnlyList<ContentPack> NeededContent => (IReadOnlyList<ContentPack>)typeof(Srv).GetField("_neededContent",
+            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(Server)!;
+
         public static ZombieModeConfig On => new() { Enabled = true };
         public Mission Mission => Server.Missions[0];
 
@@ -317,12 +320,8 @@ public sealed class P1166InfectionMeterTests
                 Time = 1u, DwCookie = uint.MaxValue, CrcFileList = -1, SteamAuthTicket = new byte[16],
                 SteamAuthTicketLength = 0, SteamID = 1ul, DrmHash = "p1166",
                 // MA-042: a zombie server asks for its rules; saying them at once keeps every other packet comparable.
-                Terms = Config.Games[0].ZombieEnabled ? new GameTerms
-                {
-                    Rulesets = KnownRulesets.All,
-                    Content = (IReadOnlyList<ContentPack>)typeof(Allegiance.Server.Server).GetField("_neededContent",
-                        System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(Server)!,
-                } : null,
+                Terms = Config.Games[0].ZombieEnabled || NeededContent.Count > 0
+                    ? new GameTerms { Rulesets = KnownRulesets.All, Content = NeededContent } : null,
             });
             var ack = LogonAck.Decode(SentTo(conn, LogonAck.Fmid)[^1]);
             Assert.True(ack.FValidated, ack.CharNameOrFailureReason);

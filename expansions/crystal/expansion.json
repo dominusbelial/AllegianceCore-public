@@ -10,8 +10,10 @@
     "projectile": [1010, 1049],
     "hull": [1500, 1549]
   },
-  // Tech bits no stock record uses. 399 = "grown by the crystal"; 396-398 are kept free for the cure and later tiers.
+  // Tech bits no stock record uses. 399 = "grown by the crystal"; 398 = the cure (P1189); 396 and 397 are free for later tiers.
   "reservedTechBits": [396, 397, 398, 399],
+  // Bits no record gives: the server does, in zombie games (Server.Cure.cs). P1190 adds a development with effect 398 and empties this list.
+  "techBitsGrantedByServer": [398],
 
   // PLACEHOLDER ART: our model name -> the stock model that stands in until a real file with our name exists.
   "modelFallbacks": { "cryfig01": "fig30" },

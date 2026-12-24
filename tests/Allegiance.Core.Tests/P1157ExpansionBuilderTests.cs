@@ -97,7 +97,8 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
         var a = ExpansionBuilder.Build(stock, folder);
         var b = ExpansionBuilder.Build(stock, folder);
         Assert.Equal(a.Bytes, b.Bytes);
-        Assert.Equal(new[] { IgcObjectType.ProjectileType, IgcObjectType.PartType, IgcObjectType.HullType, IgcObjectType.Civilization },
+        Assert.Equal(new[] { IgcObjectType.ProjectileType, IgcObjectType.ProjectileType, IgcObjectType.PartType, IgcObjectType.PartType,
+            IgcObjectType.HullType, IgcObjectType.Civilization },
             a.Added.Select(x => x.Type));
         // Any content change must show in the version.
         Edit(folder, "TypesOfProjectiles", r => r[0]!["set"]!["POWER"] = 13);
@@ -114,7 +115,7 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
         { "attributes with the right id, wrong name", "needs exactly one GlobalAttributes row with the same id and name, found 0" },
         { "attributes with the right name, wrong id", "no civilization or development with id 151" },
         { "attributes twice", "found 2" },
-        { "missing projectile", "points at missing projectile '1011'" },
+        { "missing projectile", "points at missing projectile '1019'" },
         { "missing preferred part", "points at missing part '1012'" },
         { "missing pod", "points at missing hull '34'" },
         { "missing station", "points at missing station '27'" },
@@ -131,7 +132,9 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
         { "copyFrom finds nothing", "copyFrom must match exactly one stock row, matched 0" },
         { "copyFrom is ambiguous", "copyFrom must match exactly one stock row, matched 2" },
         { "unreserved tech bit", "uses new tech bit 390, which is not reserved" },
-        { "tech nobody grants", "needs tech bit 398, which nothing grants" },
+        { "tech nobody grants", "needs tech bit 397, which nothing grants" },
+        { "server bit that is not reserved", "bit 390 is not in reservedTechBits" },
+        { "server bit that a record gives", "a record already gives bit 399" },
         { "model without a file or stand-in", "has no modelFallbacks entry" },
         { "texture without a file or stand-in", "has no textureFallbacks entry" },
         { "stand-in that is not stock", "'nosuchmodel' is not a stock model" },
@@ -164,7 +167,7 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
             case "attributes with the right id, wrong name": Set("GlobalAttributes", "COPY OF NAME", "Crystal"); break;
             case "attributes with the right name, wrong id": Set("GlobalAttributes", "ID", 151); break;
             case "attributes twice": Repeat("GlobalAttributes"); break;
-            case "missing projectile": Set("Weapons", "PROJECTILE TYPE ID", 1011); break;
+            case "missing projectile": Set("Weapons", "PROJECTILE TYPE ID", 1019); break;
             case "missing preferred part": Set("TypesOfShips", "PREFERRED PART TYPES", new JsonArray(1012)); break;
             case "missing pod": Set("Civilizations", "POD HULL TYPE ID", 34); break;
             case "missing station": Set("Civilizations", "INITIAL STATION TYPE ID", 27); break;
@@ -181,7 +184,9 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
             case "copyFrom finds nothing": Edit(f, "ShipsSFX", r => r[0]!["copyFrom"]!["ID"] = 516); break;
             case "copyFrom is ambiguous": Edit(f, "Hardpoints", r => r[0]!["copyFrom"]!.AsObject().Remove("FRAME NAME")); break;
             case "unreserved tech bit": Set("Weapons", "TECH REQUIRED", new JsonArray(390)); break;
-            case "tech nobody grants": Set("Weapons", "TECH REQUIRED", new JsonArray(398)); break;
+            case "tech nobody grants": Set("Weapons", "TECH REQUIRED", new JsonArray(397)); break;
+            case "server bit that is not reserved": EditManifest(f, m => m["techBitsGrantedByServer"] = new JsonArray(398, 390)); break;
+            case "server bit that a record gives": EditManifest(f, m => m["techBitsGrantedByServer"] = new JsonArray(398, 399)); break;
             case "model without a file or stand-in": Set("TypesOfShips", "MODEL NAME", "cryfig02"); break;
             case "texture without a file or stand-in": Set("TypesOfProjectiles", "TEXTURE NAME", "nosuch"); break;
             case "stand-in that is not stock": EditManifest(f, m => m["modelFallbacks"]!["cryfig01"] = "nosuchmodel"); break;
@@ -201,7 +206,7 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
     {
         byte[] stock = SyntheticStock();
         string f = CopyCrystal(stock);
-        Edit(f, "Weapons", r => r[0]!["set"]!["PROJECTILE TYPE ID"] = 1011);
+        Edit(f, "Weapons", r => r[0]!["set"]!["PROJECTILE TYPE ID"] = 1019);
         Edit(f, "Civilizations", r => r[0]!["set"]!["POD HULL TYPE ID"] = 34);
         Assert.Equal(2, Assert.Throws<ExpansionException>(() => ExpansionBuilder.Build(stock, f)).Problems.Count);
     }
@@ -259,7 +264,7 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
 
         // Independent of the builder's own check: the stock body is a literal prefix of the new body.
         Assert.True(File.ReadAllBytes(pathOne).AsSpan(8).StartsWith(before.AsSpan(8)));
-        Assert.Equal([(IgcObjectType.ProjectileType, 1010), (IgcObjectType.PartType, 1010),
+        Assert.Equal([(IgcObjectType.ProjectileType, 1010), (IgcObjectType.ProjectileType, 1011), (IgcObjectType.PartType, 1010), (IgcObjectType.PartType, 1011),
             (IgcObjectType.HullType, 1500), (IgcObjectType.Civilization, 150)], one.Added);
         // The command line does the same.
         Assert.Equal(0, Tools.Core2Txt.Program.Main(["Expand", CrystalFolder(), stockPath, Path.Combine(_root, "cli")]));
@@ -303,5 +308,20 @@ public sealed class P1157ExpansionBuilderTests : IDisposable
         var obtainable = core.Developments.Values.Select(d => d.TtbmEffects)
             .Concat(core.StationTypes.Values.SelectMany(s => new[] { s.TtbmEffects, s.TtbmLocal }));
         Assert.All(obtainable, mask => Assert.Equal(0, mask[49] & 0x01)); // bit 399
+
+        // P1189 — the Cure Lance: the hive Lance's numbers under ids of its own, and a tech bit that no record gives.
+        var cure = Assert.IsType<DataPartTypeIGC.Weapon>(core.PartTypes[1011].Type);
+        Assert.Equal((lance.DtimeReady, lance.DtimeBurst, lance.EnergyPerShot, lance.CAmmoPerShot, (short)1011),
+            (cure.DtimeReady, cure.DtimeBurst, cure.EnergyPerShot, cure.CAmmoPerShot, cure.ProjectileTypeId));
+        var cureShot = core.ProjectileTypes[1011];
+        Assert.Equal((shot.Power, shot.DamageType, shot.Speed, shot.Lifespan, shot.TextureName),
+            (cureShot.Power, cureShot.DamageType, cureShot.Speed, cureShot.Lifespan, cureShot.TextureName));
+        Assert.True(cureShot.Color[2] > cureShot.Color[0]);
+        Assert.True(core.HullTypes[515].CanMountPart(core.PartTypes[1011], 0));
+        var bit = new byte[TechTreeBitMask.ByteCount];
+        bit[398 / 8] = 0x80 >> (398 % 8);
+        Assert.Equal(bit, core.PartTypes[1011].TtbmRequired);
+        Assert.All(obtainable.Concat(core.Civilizations.Values.SelectMany(c => new[] { c.TtbmBaseTechs, c.TtbmNoDevTechs })),
+            mask => Assert.Equal(0, mask[398 / 8] & bit[398 / 8]));
     }
 }

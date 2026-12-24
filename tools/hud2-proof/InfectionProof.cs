@@ -3,7 +3,7 @@ using Allegiance.ClientCore.MonoGame.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-// P1170 — the infection gauge against every HUD scene, by pixels:
+// P1170 — the infection gauge (P1189: and the cure gauge) against every HUD scene, by pixels:
 //
 //   hud2-proof --infection <WxH> <Classic|Modern|Compact> [<Size>] [<png dir>]
 //
@@ -41,7 +41,7 @@ sealed partial class Proof
         captions.LineStarted(2, "vo_ma_asseskicked", "Pilot");
         captions.Update(0);
         foreach (string scenario in Scenarios)
-        foreach (var infection in new HudInfection[] { new(20, 50, false), new(62, 50, true), new(88, 50, true) })
+        foreach (var infection in new HudInfection[] { new(20, 50, false), new(62, 50, true), new(88, 50, true), new(88, 50, true, Cure: true) })
         {
             var plain = Scenario(scenario, run.Width, run.Height);
             var model = HudModel.Create(plain.Telemetry is { } f ? f with { Infection = infection } : null, plain.Context);
@@ -74,14 +74,14 @@ sealed partial class Proof
             if (run.Directory is { } directory)
             {
                 Directory.CreateDirectory(directory);
-                using var file = File.Create(Path.Combine(directory, $"{scenario}-{infection.Percent}-{run.Width}x{run.Height}-{run.Style}.png"));
+                using var file = File.Create(Path.Combine(directory, $"{scenario}-{(infection.Cure ? "cure-" : "")}{infection.Percent}-{run.Width}x{run.Height}-{run.Style}.png"));
                 target.SaveAsPng(file, run.Width, run.Height);
             }
             if (box.IsEmpty != !model.InstrumentsVisible || hud.InfectionBox != box)
                 Fail(scenario, $"gauge at {box}, then {hud.InfectionBox}, with instruments {(model.InstrumentsVisible ? "on" : "off")}");
             if (box.IsEmpty) continue;
             shown++;
-            Console.WriteLine($"INFECTION {scenario} {infection.Percent} [{box.X},{box.Y} {box.Width}x{box.Height}]");
+            Console.WriteLine($"INFECTION {scenario} {(infection.Cure ? "cure " : "")}{infection.Percent} [{box.X},{box.Y} {box.Width}x{box.Height}]");
             if (!new Rectangle(0, 0, run.Width, run.Height).Contains(box)) { Fail(scenario, $"{box} leaves the window"); continue; }
             foreach (var caption in hud.CaptionBoxes)
                 if (caption.Intersects(box)) Fail(scenario, $"the caption {caption} covers {box}");

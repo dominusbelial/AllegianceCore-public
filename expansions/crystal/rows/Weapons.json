@@ -27,5 +27,34 @@
       "TECH REQUIRED": [399],
       "TECH EFFECT": []
     }
+  },
+  {
+    "note": "Cure Lance (P1189), for the human side: the hive Lance's rate, energy and mount. Tech bit 398 is given by the server, in zombie games only, until P1190 adds the development that has it as its effect.",
+    "set": {
+      "ID": 1011,
+      "READY TIME": 0.25,
+      "BURST TIME": 0.5,
+      "ENERGY PER SHOT": 24,
+      "DISPERSION": 0,
+      "AMMO PER SHOT": 0,
+      "PROJECTILE TYPE ID": 1011,
+      "ACTIVATE SFX ID": 104,
+      "SHOT SFX ID": 24,
+      "BURST SFX ID": 64,
+      "MASS": 1,
+      "SIGNATURE": 2,
+      "SUCCESSOR PART ID": -1,
+      "PART MASK": 1,
+      "INVENTORY MODEL": "invsweapon",
+      "PRICE": 0,
+      "TIME TO BUILD": 0,
+      "MODEL NAME": "wep07",
+      "ICON NAME": "part",
+      "NAME": "Cure Lance",
+      "DESCRIPTION": "Turns converted pilots human again.",
+      "GROUP": 0,
+      "TECH REQUIRED": [398],
+      "TECH EFFECT": []
+    }
   }
 ]

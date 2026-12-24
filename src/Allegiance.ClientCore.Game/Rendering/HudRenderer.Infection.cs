@@ -32,11 +32,11 @@ public partial class HudRenderer
     protected void PlaceInfection(HudModel model, Viewport viewport)
     {
         InfectionBox = Rectangle.Empty;
-        if (model.Infection is null) return;
+        if (model.Infection is not { } infection) return;
         var (font, scale, line, bar, pad) = InfectionText();
         // As wide as its widest words, so it does not jump while the number changes.
-        float text = MathF.Max(font.MeasureString(HudInfection.Labels[100]).X,
-            MathF.Max(font.MeasureString(HudInfection.CriticalAdvice).X, font.MeasureString(HudInfection.FadesAdvice).X)) * scale;
+        float text = 0f;
+        foreach (string words in infection.Widest) text = MathF.Max(text, font.MeasureString(words).X * scale);
         int width = (int)MathF.Ceiling(text + 2 * pad), height = (int)MathF.Ceiling(2 * line + bar + 2 * pad);
         var room = InfectionRoom(viewport);
         float top = MathF.Min(room.Middle - height / 2f, room.Floor - height - 3f);

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "ledgerRows": 368,
+  "ledgerRows": 369,
   "oracleSha": "85ec8623",
   "settings": [
     {
@@ -4087,13 +4087,24 @@
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
     {
+      "id": "ZombieModeConfig.CuringPartIds",
+      "kind": "property",
+      "path": "games[].zombieMode.curingPartIds",
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:17",
+      "consumer": "RS-H17",
+      "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
+    },
+    {
       "id": "ZombieModeConfig.FullAtHullShare",
       "kind": "property",
       "path": "games[].zombieMode.fullAtHullShare",
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ZombieModeConfig.cs:16",
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:20",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4104,7 +4115,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ZombieModeConfig.cs:19",
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:23",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4115,7 +4126,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ZombieModeConfig.cs:22",
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:26",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4126,7 +4137,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ZombieModeConfig.cs:25",
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:29",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },
@@ -4137,7 +4148,7 @@
       "status": "refused-at-startup",
       "activation": "value",
       "sensitive": false,
-      "source": "src/Allegiance.Server/ZombieModeConfig.cs:28",
+      "source": "src/Allegiance.Server/ZombieModeConfig.cs:32",
       "consumer": "RS-H17",
       "reason": "resolution is implemented; backend consumer is not implemented in RS-H17"
     },

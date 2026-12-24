@@ -382,13 +382,13 @@ Bots may join both sides. `maxTeamImbalance` is not applied; `maxPlayersPerTeam`
 AI side then has 1.5 seats per human, at least 5, and a lone human gets a small filler of bots. A new secret needs a
 restart of the server and of the driver. See [the perpetual battle page](PUBLIC_PERPETUAL_BATTLE.md#humans-vs-ai).
 
-### Zombie mode (P1166, P1168, experimental)
+### Zombie mode (P1166, P1168, P1189, experimental)
 
 Off by default. Set it per game; the values shown are the defaults:
 
 ```json
 "games": [ { "name": "Hive", "zombieMode": {
-  "enabled": true, "infectingPartIds": [1010],
+  "enabled": true, "infectingPartIds": [1010], "curingPartIds": [1011],
   "fullAtHullShare": 0.5, "holdAtLevel": 0.5, "fadeDelaySeconds": 3, "fadeSeconds": 60,
   "immuneClasses": ["capital", "miner", "constructor", "lifepod", "gunner"] } } ]
 ```
@@ -409,6 +409,13 @@ side and floats in a pod. Computer pilots always keep their side. A connected bo
 `playLog.botNames`, so a human whose name matches that list is not converted either. The server log counts all of this per
 match (`[infection]`). Every client needs the server's static core file, or it refuses to join.
 
+**The cure.** Guns in `curingPartIds` do the same to a converted pilot's ship, with the same numbers: the meter fills, fades,
+holds, and ends at a hive station. When it is full the ship explodes and the pilot is back in a pod on the side they were
+converted from, with one chat line for everybody; without a base or a free place there they only lose the ship. Part 1011
+is the Cure Lance of the crystal core. In a zombie game the server gives its tech bit (398) to the human side for free: the
+`humanSide` of a Humans vs AI game, otherwise every side whose race does not start with an infecting gun. On bots, drones
+and pilots who were never converted it is an ordinary gun. An empty list turns the cure off. A gun cannot be in both lists.
+
 ### What a game needs from its players (MA-042)
 
 A game with zombie rules, a named ruleset or an expansion core lists what a client must have, and the server refuses a
@@ -416,7 +423,8 @@ client that lacks it, at logon and when a dropped player comes back. The sentenc
 PCrys001.igc and the PCrys001 models to join: this server uses them and your artwork folder does not have them." The game
 lists of the desktop and the browser client show the same before joining.
 
-- Zombie games need `zombie-1`. There is nothing to set. Clients from before MA-042 are told to update.
+- Zombie games need `zombie-2` (`zombie-1` was the rules before the cure). There is nothing to set. Older clients are told to
+  update; a new client still joins a `zombie-1` server.
 - `"games": [ { "ruleset": "modern-0" } ]` names a ruleset. `modern-0` changes no rule; it only keeps out clients that do
   not know the name. The server does not start with a name it does not know. The Rust server does not support the option.
 - An expansion core and its models are compared by content, not by file name, so a server and its players need the same

@@ -4,6 +4,22 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1189 — the Cure Lance (2026-12-23)
+
+One Fast sweep, 19,875 cases, 987.6 s, on a machine shared with other sessions: 6 failed, 9 not executed, 27 over the 10 s limit (all 27 pass 3/3 alone).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch, same hashes |
+| `P974ClientConnectTests.Shutdown_during_connect_rejects_a_late_real_socket_before_starting_workers` | `TimeoutException` | pass 3/3; ledgered |
+| `MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` | the missile ended after 1109 m of 1849 m | pass 3/3; ledgered |
+| `MinerDecisionCycleLiveTests.Accepted_return_to_base_slot_cleared_on_dock` | null base slot | pass 3/3; ledgered |
+| `MA039BRecordedLayoutTests.Every_recorded_message_is_still_read_and_written_as_in_the_recordings_of_players` | the new flag in `INFECTION_UPDATE` | P1189's own; fixed, pass 3/3 |
+
+**New entry**, Live, not in the sweep: `MA039LiveMatchRecordingTests.A_whole_match_against_bots_replays_to_the_same_final_state_and_the_next_match_too`
+failed 3 of 6 runs with P1189 and 1 of 5 on the commit before it. The first match is recorded as 28 to 30 s long where the test wants at least 30; in passing runs
+on that commit it is about 45 s.
+
 ## MA-042 — ruleset and content handshake (2026-12-23)
 
 One Fast sweep, 19,583 cases, on a machine shared with other sessions (load about 180 on 16 cores): 19,560 passed, 14 failed, 9 not

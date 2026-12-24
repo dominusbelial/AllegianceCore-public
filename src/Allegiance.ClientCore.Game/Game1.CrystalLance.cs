@@ -17,9 +17,11 @@ namespace Allegiance.ClientCore.MonoGame;
 /// to projectile types whose core texture is <see cref="ProjectileVisual.LaserStreakTexture"/>; every other gun
 /// takes its usual path whether the flag is on or off. Three parts, all keyed on that type:
 /// the beam (<see cref="CrystalLanceBeams"/>, <see cref="LaserStreakRenderer"/>), one shot per press, and
-/// shots drawn and sounded only when the server fires them.
+/// shots drawn and sounded only when the server fires them. P1189 — the Cure Lance is the same in blue: its
+/// projectile names the same texture and another colour.
 /// <para>Dev hook, inert when unset: <b>ALLEGIANCE_LASER_PROOF</b> = <c>TRIGGER_SEC:DIST</c> fires a volley of
-/// three beams every second at the point DIST units ahead of where the camera first looked.</para>
+/// three beams every second at the point DIST units ahead of where the camera first looked. <c>:blue</c> after it makes
+/// the second of each three a Cure Lance's.</para>
 /// </summary>
 public sealed partial class Game1
 {
@@ -110,17 +112,17 @@ public sealed partial class Game1
     }
 
     // ── ALLEGIANCE_LASER_PROOF ──────────────────────────────────────────────
-    private static readonly (double Trigger, float Distance)? LanceProof = ParseLanceProof();
+    private static readonly (double Trigger, float Distance, bool Blue)? LanceProof = ParseLanceProof();
     private long _lanceProofStartMs = -1;
     private Matrix? _lanceProofCamera;   // the camera's world matrix at the trigger
 
-    private static (double, float)? ParseLanceProof()
+    private static (double, float, bool)? ParseLanceProof()
     {
         var parts = (Environment.GetEnvironmentVariable("ALLEGIANCE_LASER_PROOF") ?? "").Split(':');
-        return parts.Length == 2
+        return parts.Length is 2 or 3
             && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double trigger)
             && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float distance)
-            ? (trigger, distance) : null;
+            ? (trigger, distance, parts.Length == 3 && parts[2] == "blue") : null;
     }
 
     private void CaptureLanceProof(XnaVec cameraEye, Matrix view)
@@ -147,7 +149,8 @@ public sealed partial class Game1
                 if (traveled >= reach) continue;
                 var dir = -offsets[i] / reach;
                 _flightEffects.CrystalLance.Capture(new LanceRoundKey(default, (short)i, volley, -1),
-                    target + offsets[i] + dir * traveled, dir * speed, elapsed, new XnaVec(1f, 0.04f, 0f), own: false);
+                    target + offsets[i] + dir * traveled, dir * speed, elapsed,
+                    proof.Blue && i == 1 ? new XnaVec(0.08f, 0.4f, 1f) : new XnaVec(1f, 0.04f, 0f), own: false);
             }
     }
 }

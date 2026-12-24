@@ -47,6 +47,29 @@ public class P1164CrystalLanceTests
         Near(muzzle + Forward * 250f, beams.Beams[0].Head);   // the round itself never bends
     }
 
+    /// <summary>P1189 — a Cure Lance's beam is the same beam; only its light is cold.</summary>
+    [Fact]
+    public void A_blue_beam_differs_only_in_colour()
+    {
+        var blue = new Vector3(0.08f, 0.4f, 1f);
+        CrystalLanceBeams Shoot(Vector3 color)
+        {
+            var beams = new CrystalLanceBeams();
+            for (float age = 0.1f; age < 0.3f; age += Dt)
+            {
+                beams.Capture(new LanceRoundKey(default, 1011, 0, 7), Forward * Speed * age, Forward * Speed, age, color, true);
+                beams.Advance(Dt, Ship);
+            }
+            return beams;
+        }
+        var (red, cold) = (Shoot(Red), Shoot(blue));
+        Assert.Equal(red.Beams.Select(b => b with { Color = blue }), cold.Beams);
+        Assert.Equal(red.Glints.Select(g => g with { Color = default }), cold.Glints.Select(g => g with { Color = default }));
+        Assert.Equal(Red + new Vector3(0f, 0.3f, 0.12f), red.Glints[0].Color);
+        Assert.True(cold.Glints[0].Color.Z > cold.Glints[0].Color.X);
+        Assert.True(CrystalLanceBeams.IsBlue(blue) && !CrystalLanceBeams.IsBlue(Red));
+    }
+
     // The server keeps one ship update per tick, so a single one is not enough to carry a press or its release.
     [Fact]
     public void Ship_updates_repeat_only_around_a_Lance_press()

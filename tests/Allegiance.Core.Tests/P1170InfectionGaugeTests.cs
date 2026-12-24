@@ -27,6 +27,10 @@ public sealed class P1170InfectionGaugeTests
         Assert.Equal("0C00DF00FDFF3E3201000300", Convert.ToHexString(bytes));          // P1168b: a second flag, no new bytes
         Assert.True(InfectionUpdate.Decode(bytes) is { Holding: true, Carried: true });
         Assert.False(back.Carried);
+        bytes = new InfectionUpdate { ShipId = -3, LevelPercent = 62, HoldPercent = 50, HiveSideId = 0, Holding = true, Cure = true }.Encode();
+        Assert.Equal("0C00DF00FDFF3E3200000500", Convert.ToHexString(bytes));          // P1189: a third one
+        Assert.True(InfectionUpdate.Decode(bytes) is { Holding: true, Carried: false, Cure: true });
+        Assert.False(back.Cure);
         Assert.Throws<ArgumentException>(() => InfectionUpdate.Decode(bytes.AsSpan(0, 11)));
         Assert.Throws<ArgumentException>(() => InfectionUpdate.Decode(new ShieldFlare().Encode().AsSpan(0, 12)));
         Assert.Equal("INFECTION_UPDATE", FedMessageCatalog.Name(InfectionUpdate.Fmid));

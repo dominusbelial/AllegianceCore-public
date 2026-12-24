@@ -3006,6 +3006,14 @@ list in **reverse**.
   `SideAfterInfection` puts everybody back on the human side in the next match. Tests:
   `tests/Allegiance.Core.Tests/P1168bReturnTests.cs`, `tests/Allegiance.Core.Tests/P1168bReturnPinTests.cs` (mode off:
   same packets); report: `ZOMBIE_RECONNECT_P1168B.md`.
+- **Cure / Cure Lance (P1189)** — port-only, zombie games only: the infection the other way round.
+  `src/Allegiance.Server/Server.Cure.cs` says who can be cured (`ConvertedPilot`, from P1168b's memory) and gives the human
+  side the gun's tech bit 398 (`OfferCure`; P1190 replaces it with research). A ship has one meter, marked as infection or
+  cure (`src/Allegiance.Server/InfectionMeter.cs`), so both are never pending; `EndInfectedShip` sends the pilot home. The gun
+  and its blue shot are part and projectile 1011 in `expansions/crystal/rows/`; the beam is P1164's in another colour. Same
+  message and gauge as below, with a flag bit (ruleset `zombie-2`). Tests: `tests/Allegiance.Core.Tests/P1189CureTests.cs`,
+  `tests/Allegiance.Core.Tests/P1189ModeOffPinTests.cs` (mode off: same packets); captures:
+  `tools/p1170-infection-proof/Cure.cs`; report: `CURE_LANCE_P1189.md`.
 - **Infection gauge (P1170)** — `src/Allegiance.Server/Server.InfectionGauge.cs` sends the port-only
   `INFECTION_UPDATE(223)` (`src/Allegiance.Core/Wire/InfectionUpdate.cs`: level, hold point, hive side, why it ended) to the
   infected pilot alone, at most five times a second while it changes; nothing outside zombie games. The client keeps
@@ -5441,7 +5449,7 @@ list in **reverse**.
   locally and never committed. `expansions/crystal/expansion.json` reserves ids and
   tech bits and names stand-in art; `expansions/crystal/rows/` holds the rows
   (civ 150 Crystal Parasite, hull 1500, Lance part and projectile 1010, tech bit
-  399). `tools/core2txt/ExpansionBuilder.cs` checks and compiles,
+  399; Cure Lance 1011, tech bit 398, which only the server gives: `techBitsGrantedByServer`). `tools/core2txt/ExpansionBuilder.cs` checks and compiles,
   `tools/build-crystal-core.sh` runs it and can make a playable artwork overlay.
   Off by default: `staticCore=PCrys001.igc` turns it on. The client's hull tables
   follow the mission's core (`UseCatalogHulls`,

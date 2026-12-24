@@ -8,7 +8,8 @@ using Allegiance.Core.Wire;
 namespace Allegiance.Server;
 
 /// <summary>P1168 — what a full infection meter does (port-only, <c>games[].zombieMode</c>): the ship ends
-/// through the ordinary kill path, and a human pilot then changes to the attacker's side.</summary>
+/// through the ordinary kill path, and a human pilot then changes to the attacker's side. P1189 — a full cure
+/// takes the same way back, to the side the pilot was converted from.</summary>
 public sealed partial class Server
 {
     // The gunner whose carrier is ending through infection, while its own ejection runs.
@@ -25,13 +26,14 @@ public sealed partial class Server
         var away = pilot is null ? AwayPilot(ship) : null;   // P1168b: inside the reconnect grace
         string name = away?.Name ?? PeerName(ship) ?? ship.Name ?? $"Ship {ship.Id}";
         bool human = away is not null || pilot is { } peer && !IsComputerPilot(peer, name);
-        string? noSeat = NoSeatOnHive(mission, full.HiveSideId);
+        string? noSeat = NoSeatOn(mission, full.HiveSideId, full.Cure ? "the human side" : "the hive");
         bool converts = human && noSeat is null;
 
-        if (converts) meter.Converted++;
+        if (converts && full.Cure) meter.Cured++;
+        else if (converts) meter.Converted++;
         else if (human) meter.NoSeat++;
         else meter.WouldHaveConverted++;
-        string outcome = converts ? "converted" : human ? $"ship lost, pilot keeps their side ({noSeat})"
+        string outcome = converts ? full.Cure ? "cured" : "converted" : human ? $"ship lost, pilot keeps their side ({noSeat})"
             : "would have converted (computer pilot)" + (noSeat is null ? "" : $", but {noSeat}");
         Console.WriteLine(FormattableString.Invariant(
             $"[infection] ship {ship.Id} side {oldSide} -> side {full.HiveSideId}: {outcome}, {full.Seconds:0.0}s from first hit to full; match so far {meter.Tally}"));
@@ -40,7 +42,7 @@ public sealed partial class Server
         KillInfectedShip(mission, ship, full.Attacker);
         if (away is not null)
         {
-            if (converts && mission.Stage == MissionStage.Started) ConvertAwayPilot(mission, away, oldSide, full.HiveSideId);
+            if (converts && mission.Stage == MissionStage.Started) ConvertAwayPilot(mission, away, oldSide, full.HiveSideId, full.Cure);
             return;
         }
         // The kill can win the match, which moves every peer to the next mission.
@@ -52,7 +54,7 @@ public sealed partial class Server
         SendExplosionEvent(_peerShips.Where(kv => ReferenceEquals(kv.Value.Ship.Sector, sector)).Select(kv => kv.Key).ToArray(),
             hull.HasCapability(DataHullTypeIGC.HabmFighter) ? ExplosionType.SmallShip : ExplosionType.BigShip,
             sector.Id, position, velocity, hull.Length);
-        ConvertPilot(mission, ship, conn, oldSide, full.HiveSideId, name);
+        ConvertPilot(mission, ship, conn, oldSide, full.HiveSideId, name, full.Cure);
     }
 
     /// <summary>The ordinary kill event. Native ends everybody aboard first (FedSrv/FedSrv.CPP:11678-11684)
@@ -83,33 +85,40 @@ public sealed partial class Server
         crew.TurretId = null;
     }
 
-    private void ConvertPilot(Mission mission, Ship ship, ConnectionId conn, short oldSide, short hiveSide, string name)
+    private void ConvertPilot(Mission mission, Ship ship, ConnectionId conn, short oldSide, short newSide, string name, bool cure)
     {
-        RememberConversion(mission, _peerIdentities.GetValueOrDefault(conn)?.Sub, name, oldSide, hiveSide);   // P1168b
-        _podTrips.End(ship, mission.LastUpdate, "converted");
+        string? account = _peerIdentities.GetValueOrDefault(conn)?.Sub;
+        if (cure) RememberCure(mission, account, name);
+        else RememberConversion(mission, account, name, oldSide, newSide);   // P1168b
+        _podTrips.End(ship, mission.LastUpdate, cure ? "cured" : "converted");
         // The old side "saw" this ship because it was its own. The status sweep of this same tick would
-        // otherwise tell it which hive station the pilot is in.
+        // otherwise tell it which station of the new side the pilot is in.
         foreach (var side in mission.Sides)
         {
             ship.SideVisibility.SetSideVisibility(side.Id, false);
             _crossSideShipStatusSeen.Remove((side.Id, ship.Id));
         }
         // The client drops its map when it leaves a side, so nothing counts as already sent. Without this
-        // an aleph the old side knew would stay missing when the hive finds it.
+        // an aleph the old side knew would stay missing when the new side finds it.
         _crossSideDiscoverySent.RemovePeer(conn);
         _stationIdentitySent.RemoveWhere(e => e.Recipient == conn);
         _crossSideMineExportSent.RemoveWhere(e => e.Recipient == conn);
         _buildingEffectExportSent.RemoveWhere(e => e.Recipient == conn);
 
-        TryJoinSideCore(ship, hiveSide, announce: true, converting: true);
+        TryJoinSideCore(ship, newSide, announce: true, converting: true);
 
-        string hive = mission.Sides.First(s => s.Id == hiveSide).Name ?? "the hive";
-        TellEveryPilot(mission, $"{name} was infected and has joined {hive}.");
+        AnnounceConversion(mission, name, newSide, cure);
 
-        // The switch skipped this check: judged before the pilot has a seat on the hive, a match against
+        // The switch skipped this check: judged before the pilot has the new seat, a match against
         // computer pilots alone would end as a draw.
         if (!SideHasNonGhostPlayers(mission, oldSide))
             DeactivateSideForPeerDeparture(mission, mission.Sides.FirstOrDefault(s => s.Id == oldSide));
+    }
+
+    private void AnnounceConversion(Mission mission, string name, short newSide, bool cure)
+    {
+        string side = mission.Sides.First(s => s.Id == newSide).Name ?? (cure ? "the human side" : "the hive");
+        TellEveryPilot(mission, cure ? $"{name} was cured and is back home with {side}." : $"{name} was infected and has joined {side}.");
     }
 
     /// <summary>One addressed line each, as native's server notices (FedSrv/FedSrv.CPP:2525-2526). By default
@@ -121,14 +130,14 @@ public sealed partial class Server
     }
 
     /// <summary>Why nobody can join this side now, or null. The full-team count is native's
-    /// (FedSrv/fsmission.cpp:4626-4635); team balance does not stop an infection.</summary>
-    private string? NoSeatOnHive(Mission mission, short hiveSide)
+    /// (FedSrv/fsmission.cpp:4626-4635); team balance does not stop an infection or a cure.</summary>
+    private string? NoSeatOn(Mission mission, short side, string called)
     {
-        if (mission.Sides.FirstOrDefault(s => s.Id == hiveSide) is not { Active: true }
-            || RestartStation(mission, hiveSide) is null) return "the hive has no station left";
+        if (mission.Sides.FirstOrDefault(s => s.Id == side) is not { Active: true }
+            || RestartStation(mission, side) is null) return $"{called} has no station left";
         int seated = _peerShips.Values.Count(l => ReferenceEquals(l.Ship.Mission, mission)
-            && l.Ship.SideId == hiveSide && l.PlayerScore.Deaths <= mission.Lives);
-        return seated >= GameSettingsSafe(mission).MaxPlayersPerTeam ? "the hive is full" : null;
+            && l.Ship.SideId == side && l.PlayerScore.Deaths <= mission.Lives);
+        return seated >= GameSettingsSafe(mission).MaxPlayersPerTeam ? $"{called} is full" : null;
     }
 
     /// <summary>Bots are connections too. With a bot secret configured only that login counts (P1156); without one

@@ -19,5 +19,26 @@
       "MODEL NAME": "",
       "TEXTURE NAME": "laserstreak"
     }
+  },
+  {
+    "note": "Cure Lance shot (P1189). The Lance's numbers, copied on purpose as start values; only the colour differs. The blue keeps the beam's shape: P1164 draws both by the texture name.",
+    "set": {
+      "ID": 1011,
+      "POWER": 12.8,
+      "BLAST POWER": 0,
+      "BLAST RADIUS": 0,
+      "SPEED": 625,
+      "LIFE SPAN": 1,
+      "DAMAGE TYPE": 3,
+      "ABSOLUTE": true,
+      "DIRECTIONAL": false,
+      "WIDTH": 3,
+      "AMBIENT SFX ID": -1,
+      "COLOR R G B A PCT": [0.08, 0.4, 1, 1],
+      "RADIUS": 2,
+      "ROTATION": 0,
+      "MODEL NAME": "",
+      "TEXTURE NAME": "laserstreak"
+    }
   }
 ]

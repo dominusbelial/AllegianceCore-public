@@ -71,6 +71,9 @@ public sealed class CrystalLanceBeams
     public IReadOnlyList<Beam> Beams => _beams;
     public IReadOnlyList<Glint> Glints => _glints;
 
+    /// <summary>P1189 — the Cure Lance: the same beam, its warm highlights mirrored to cold ones.</summary>
+    public static bool IsBlue(Vector3 color) => color.Z > color.X;
+
     /// <summary>Drop every beam and flash (sector change, flag off). The press latch stays: a key held
     /// through a warp is still the same press.</summary>
     public void Reset()
@@ -173,7 +176,7 @@ public sealed class CrystalLanceBeams
             }
             _beams.Add(new Beam(s.Head - dir * length, s.Head, s.Color, s.Own));
             if (!s.Ended && !s.Released)
-                _glints.Add(new Glint(s.Source, 7f, 14f, s.Color + new Vector3(0f, 0.3f, 0.12f)));
+                _glints.Add(new Glint(s.Source, 7f, 14f, s.Color + (IsBlue(s.Color) ? new Vector3(0.12f, 0.3f, 0f) : new Vector3(0f, 0.3f, 0.12f))));
         }
         foreach (var key in _done) _streaks.Remove(key);
 
@@ -187,7 +190,7 @@ public sealed class CrystalLanceBeams
                 continue;
             }
             _flashes[i] = (position, color, age);
-            _glints.Add(new Glint(position, 34f, 54f, (color + new Vector3(0f, 0.35f, 0.15f)) * (1f - age / FlashSeconds)));
+            _glints.Add(new Glint(position, 34f, 54f, (color + (IsBlue(color) ? new Vector3(0.15f, 0.35f, 0f) : new Vector3(0f, 0.35f, 0.15f))) * (1f - age / FlashSeconds)));
         }
         _frame++;
     }

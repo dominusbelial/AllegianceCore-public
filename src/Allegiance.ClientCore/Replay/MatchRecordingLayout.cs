@@ -1,3 +1,5 @@
+using Allegiance.Core.Wire;
+
 namespace Allegiance.ClientCore.Replay;
 
 /// <summary>
@@ -17,6 +19,7 @@ public static class MatchRecordingLayout
     public static readonly IReadOnlyDictionary<ushort, byte> Changed = new Dictionary<ushort, byte>
     {
         // [SomeMessage.Fmid] = 2,   // task: what changed
+        [InfectionUpdate.Fmid] = 2,   // P1189: a flag says the meter is a cure's; an older game would show an infection
     };
 
     /// <summary>What the head of a file has room for.</summary>

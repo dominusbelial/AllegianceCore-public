@@ -6,13 +6,17 @@ namespace Allegiance.Core.Content;
 /// and both numbers may be listed when the build still plays the old one.</summary>
 public static class KnownRulesets
 {
-    /// <summary>Zombie games (<c>games[].zombieMode</c>, P1166 to P1170).</summary>
-    public static readonly Ruleset Zombie = new("zombie", 1);
+    /// <summary>Zombie games (<c>games[].zombieMode</c>, P1166 to P1170). 2 added the cure (P1189): a client that only
+    /// knows 1 would tell a hive pilot who is being cured to dock against an infection.</summary>
+    public static readonly Ruleset Zombie = new("zombie", 2);
+
+    /// <summary>A server from before the cure never sends anything this build does not show.</summary>
+    public static readonly Ruleset ZombieBeforeCure = new("zombie", 1);
 
     /// <summary>Changes nothing. It exists so the handshake can be used before the first real one.</summary>
     public static readonly Ruleset Unchanged = new("modern", 0);
 
-    public static readonly IReadOnlyList<Ruleset> All = [Zombie, Unchanged];
+    public static readonly IReadOnlyList<Ruleset> All = [Zombie, ZombieBeforeCure, Unchanged];
 
     /// <summary>The ones a host names in <c>games[].ruleset</c>. The others follow from a setting of their own.</summary>
     public static readonly IReadOnlyList<Ruleset> Named = [Unchanged];

@@ -4,14 +4,14 @@ using Allegiance.Core.Wire;
 
 namespace Allegiance.Server;
 
-/// <summary>P1170 — tells an infected pilot, and nobody else, how full their meter is:
+/// <summary>P1170 — tells an infected pilot (P1189: or one who is being cured), and nobody else, how full their meter is:
 /// <see cref="InfectionUpdate"/> (223), at most five times a second while it changes and once when it ends.
 /// Runs only when a zombie game is configured.</summary>
 public sealed partial class Server
 {
     private const double InfectionSendSeconds = 0.2;
 
-    private readonly record struct InfectionSent(Ship Ship, byte Level, bool Holding, bool Carried, short Hive, double At);
+    private readonly record struct InfectionSent(Ship Ship, byte Level, bool Holding, bool Carried, bool Cure, short Hive, double At);
 
     private readonly Dictionary<ConnectionId, InfectionSent> _infectionSent = new();
     private readonly Dictionary<Ship, InfectionEnd> _infectionEnds = new(ReferenceEqualityComparer.Instance);
@@ -26,7 +26,7 @@ public sealed partial class Server
     }
 
     /// <summary>The full reading goes out before <see cref="InfectionFilled"/>, so the pilot's client knows
-    /// which side is the hive before any change of side reaches it.</summary>
+    /// which side they are about to join before any change of side reaches it.</summary>
     private void SendFullInfection(Ship victim)
     {
         foreach (var (peer, live) in _peerShips)
@@ -43,12 +43,12 @@ public sealed partial class Server
             if (known) EndInfection(peer, ship);
             return;
         }
-        var next = new InfectionSent(ship, InfectionUpdate.Percent(state.Level), state.Holding, IsCarrying(ship), state.HiveSideId, _simNow);
+        var next = new InfectionSent(ship, InfectionUpdate.Percent(state.Level), state.Holding, IsCarrying(ship), state.Cure, state.HiveSideId, _simNow);
         if (known && (next with { At = sent.At } == sent || (!now && _simNow - sent.At < InfectionSendSeconds - 1e-6))) return;
         _infectionSent[peer] = next;
         SendPeer(peer, FedPacket.Pack([new InfectionUpdate
         {
-            ShipId = ship.Id, LevelPercent = next.Level, Holding = next.Holding, Carried = next.Carried, HiveSideId = next.Hive,
+            ShipId = ship.Id, LevelPercent = next.Level, Holding = next.Holding, Carried = next.Carried, Cure = next.Cure, HiveSideId = next.Hive,
             HoldPercent = InfectionUpdate.Percent(state.HoldAt),
         }.Encode()]));
     }

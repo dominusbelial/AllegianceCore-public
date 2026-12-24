@@ -70,6 +70,45 @@ public sealed class P1170InfectionStateTests
         Assert.Equal([InfectionState.HoldingWarning], Warnings(w));
     }
 
+    /// <summary>P1189 — a converted pilot under a Cure Lance: the same steps, in words of their own.</summary>
+    [Theory]
+    [InlineData(false, InfectionState.CureHoldingWarning, InfectionState.CureCriticalWarning)]
+    [InlineData(true, InfectionState.CureCarriedWarning, InfectionState.CureCarriedCriticalWarning)]
+    public void A_cure_has_its_own_warnings_and_ends_with_the_pilot_at_home(bool carried, string holding, string critical)
+    {
+        var w = World();
+        w.Apply(new JoinSide { ShipId = Me, SideId = Hive });
+        void Cure(int level) => w.Apply(new InfectionUpdate { ShipId = Me, LevelPercent = (byte)level, HoldPercent = 50,
+            Holding = level >= 50, Carried = carried, Cure = true, HiveSideId = Home });
+        Cure(30);
+        Assert.True(w.Infection is { Active: true, Cure: true });
+        Assert.Empty(Warnings(w));
+        Cure(60);
+        Assert.Equal([holding], Warnings(w));
+        Assert.False(w.Infection.IsOutdated(holding));
+        Assert.True(w.Infection.IsOutdated(InfectionState.HoldingWarning) && w.Infection.IsOutdated(InfectionState.CriticalWarning));
+        Cure(90);
+        Assert.Equal([critical], Warnings(w));
+        Assert.True(w.Infection.IsOutdated(holding) && !w.Infection.IsOutdated(critical));
+        Assert.Null(Notice(w));
+        End(w, InfectionReason.Docked);                            // the hive's own station stops it
+        Assert.Equal(InfectionState.CureStoppedNotice, Notice(w));
+        Assert.True(w.Infection.IsOutdated(critical));
+
+        Cure(100);
+        Assert.Equal([critical], Warnings(w));
+        End(w, InfectionReason.Death);
+        w.Apply(new JoinSide { ShipId = Me, SideId = Home });
+        Assert.Equal(InfectionState.HomeNotice, Notice(w));
+        Assert.Null(Notice(w));
+        Assert.False(w.Infection.Active || w.Infection.Cure);
+        Infect(w, 100, holding: true);                             // and infected again
+        Assert.Equal([InfectionState.CriticalWarning], Warnings(w));
+        End(w, InfectionReason.Death);
+        w.Apply(new JoinSide { ShipId = Me, SideId = Hive });
+        Assert.Equal(InfectionState.HiveNotice, Notice(w));
+    }
+
     [Fact]
     public void An_outdated_warning_leaves_the_screen()
     {

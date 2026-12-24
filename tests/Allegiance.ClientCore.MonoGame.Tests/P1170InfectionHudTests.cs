@@ -40,6 +40,21 @@ public sealed class P1170InfectionHudTests
             Assert.Equal(text, HudFormat.Printable(text));
     }
 
+    /// <summary>P1189 — the cure gauge has a name and advice of its own, on the same bar.</summary>
+    [Theory]
+    [InlineData(20, false, false, "BEING CURED 20%", HudInfection.FadesAdvice)]
+    [InlineData(60, true, false, "BEING CURED 60%", HudInfection.StopAdvice)]
+    [InlineData(90, true, false, "BEING CURED 90%", HudInfection.CriticalStopAdvice)]
+    [InlineData(90, true, true, "BEING CURED 90%", HudInfection.CarriedStopAdvice)]
+    public void The_cure_gauge_has_words_of_its_own(byte percent, bool holding, bool carried, string label, string advice)
+    {
+        var cure = new HudInfection(percent, 50, holding, carried, Cure: true);
+        Assert.Equal((label, advice), (cure.Label, cure.Advice));
+        Assert.Contains(advice, cure.Widest);
+        foreach (string text in new[] { label, advice, InfectionState.CureHoldingWarning, InfectionState.CureCriticalWarning, InfectionState.CureCarriedWarning,
+            InfectionState.CureCarriedCriticalWarning, InfectionState.CureStoppedNotice, InfectionState.HomeNotice }) Assert.Equal(text, HudFormat.Printable(text));
+    }
+
     [Fact]
     public void The_gauge_shows_only_in_flight_and_only_while_infected()
     {
@@ -105,5 +120,6 @@ public sealed class P1170InfectionHudTests
         Assert.DoesNotContain("_FAIL", log);
         Assert.Contains("errors=0", log);
         Assert.Contains("INFECTION flight 62 [", log);
+        Assert.Contains("INFECTION flight cure 88 [", log);
     }
 }

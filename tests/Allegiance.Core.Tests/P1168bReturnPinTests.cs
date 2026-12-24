@@ -100,14 +100,7 @@ public sealed class P1168bReturnPinTests
                 Assert.Equal("humans vs ai", game);
                 continue;
             }
-            // GH1 came after them too: "this ship entered your sector", one guaranteed message in a packet of its own.
-            if (packet.Length >= 6 && BitConverter.ToUInt16(packet, 2) == SingleShipUpdate.Fmid
-                && BitConverter.ToInt16(packet, 4) == SingleShipUpdate.ArrivalTarget)
-            {
-                Assert.Equal(packet.Length - FedPacket.CrcWidth, BitConverter.ToUInt16(packet, 0));
-                continue;
-            }
-            bytes.AddRange(packet);
+            if (!PinnedTraffic.IsArrival(packet)) bytes.AddRange(packet);
         }
         return $"{seats}{bytes.Count} {Convert.ToHexString(SHA256.HashData(bytes.ToArray()))[..16]}";
     }

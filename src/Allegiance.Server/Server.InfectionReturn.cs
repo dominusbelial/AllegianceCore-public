@@ -19,6 +19,8 @@ public sealed partial class Server
         /// <summary>The infection they left with. The clock stands still while they are away.</summary>
         public double Level;
         public short LevelHive;
+        /// <summary>P1189 — that level is a cure's, on a hive ship, and <see cref="LevelHive"/> the side it leads to.</summary>
+        public bool Cure;
         /// <summary>The ship that has or had it. Resuming that same ship is no return: its meter never stopped.</summary>
         public Ship? Ship;
         /// <summary>It is on a newer ship than the one they left. Docking no longer cures it.</summary>
@@ -67,7 +69,7 @@ public sealed partial class Server
     {
         if (name.Length == 0 || ship.Mission is not { } mission || InfectionOf(ship) is not { Level: > 0 } state) return;
         var pilot = ReturnFor(mission, account, name);
-        (pilot.Level, pilot.LevelHive, pilot.Ship) = (state.Level, state.HiveSideId, ship);
+        (pilot.Level, pilot.LevelHive, pilot.Cure, pilot.Ship) = (state.Level, state.HiveSideId, state.Cure, ship);
         Console.WriteLine(FormattableString.Invariant(
             $"[infection] '{ConsoleText(name)}' left ship {ship.Id} at {state.Level:P0}; it waits for them until the match ends"));
     }
@@ -100,19 +102,21 @@ public sealed partial class Server
         foreach (var pilot in all)
         {
             if (pilot.Level <= 0 || PeerOf(mission, pilot.Account, pilot.Name)?.Ship is not { } ship) continue;
+            // P1189 — the hive is gone and they were seated at home: nothing left to cure.
+            if (ship.SideId is >= 0 && pilot.Cure != (pilot.HiveSide == ship.SideId)) { pilot.Level = 0; continue; }
             if (!pilot.Carried && ReferenceEquals(ship, pilot.Ship) && meter.Of(ship, now).Level > 0)
             {
                 pilot.Level = 0;                                  // resumed in time: the meter goes on as before
                 continue;
             }
             pilot.Carried = true;
-            if (meter.Of(ship, now) is { Level: > 0 } state) (pilot.Level, pilot.LevelHive) = (state.Level, state.HiveSideId);
+            if (meter.Of(ship, now) is { Level: > 0 } state) (pilot.Level, pilot.LevelHive, pilot.Cure) = (state.Level, state.HiveSideId, state.Cure);
             else if (!ship.Dead && ship.Sector is not null && ship.StationId is null && ship.SideId is >= 0
                 && !GameSettingsSafe(mission).ZombieMode!.IsImmune(ship))
             {
-                meter.Restore(ship, pilot.Level, pilot.LevelHive, now);
+                meter.Restore(ship, pilot.Level, pilot.LevelHive, pilot.Cure, now);
                 Console.WriteLine(FormattableString.Invariant(
-                    $"[infection] '{ConsoleText(pilot.Name)}' flies again, ship {ship.Id}: still infected, {pilot.Level:P0}"));
+                    $"[infection] '{ConsoleText(pilot.Name)}' flies again, ship {ship.Id}: {(pilot.Cure ? "the cure is still at work" : "still infected")}, {pilot.Level:P0}"));
             }
             else continue;
             pilot.Ship = ship;
@@ -145,6 +149,13 @@ public sealed partial class Server
         (pilot.HiveSide, pilot.Level, pilot.Carried) = (hiveSide, 0, false);
     }
 
+    /// <summary>P1189 — cured: nothing holds them in the hive any more, and they can be infected again.</summary>
+    private void RememberCure(Mission mission, string? account, string name)
+    {
+        var pilot = ReturnFor(mission, account, name);
+        (pilot.HiveSide, pilot.Level, pilot.Carried) = (null, 0, false);
+    }
+
     /// <summary>The human whose ship waits out the reconnect grace, unless they are already back in another one.</summary>
     private ParkedPeer? AwayPilot(Ship ship)
     {
@@ -156,12 +167,13 @@ public sealed partial class Server
     }
 
     /// <summary>The meter filled while the pilot was away. Their ship is gone, so their seat ends now, as at the end
-    /// of the grace period, and they come back to the hive.</summary>
-    private void ConvertAwayPilot(Mission mission, ParkedPeer away, short oldSide, short hiveSide)
+    /// of the grace period, and they come back to the hive, or home if it was a cure.</summary>
+    private void ConvertAwayPilot(Mission mission, ParkedPeer away, short oldSide, short newSide, bool cure)
     {
-        RememberConversion(mission, away.Identity?.Sub, away.Name, oldSide, hiveSide);
-        string hive = mission.Sides.First(s => s.Id == hiveSide).Name ?? "the hive";
-        TellEveryPilot(mission, $"{away.Name} was infected and has joined {hive}.");
+        if (cure) RememberCure(mission, away.Identity?.Sub, away.Name);
+        else RememberConversion(mission, away.Identity?.Sub, away.Name, oldSide, newSide);
+        away.Live.LastSideId = newSide;   // P1189: the join check goes by it once a pilot is no longer remembered as converted
+        AnnounceConversion(mission, away.Name, newSide, cure);
         _parkedShips.Remove(ParkedKey(mission.Cookie, away.Name));
         Interlocked.Increment(ref _reconnectExpiredTotal);
         RetireDepartedPeer(away.Live, away.Reason, away.Name);

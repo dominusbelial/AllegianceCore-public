@@ -26,6 +26,8 @@ public sealed class ExpansionManifest
     /// <summary>Id space → inclusive [first, last].</summary>
     public Dictionary<string, int[]> ReservedIds { get; init; } = new();
     public int[] ReservedTechBits { get; init; } = [];
+    /// <summary>P1189 — reserved bits that the server gives, so no record has to.</summary>
+    public int[] TechBitsGrantedByServer { get; init; } = [];
     /// <summary>Our model name → the stock model that stands in for it.</summary>
     public Dictionary<string, string> ModelFallbacks { get; init; } = new();
     /// <summary>Our shot texture name → the stock shot texture that stands in for it (files are <c>NAMEbmp.mdl</c>).</summary>
@@ -408,6 +410,9 @@ public static class ExpansionBuilder
                         || (column == "TECH EFFECT" && table is "Developments" or "TypesOfStations"))
                         granted.Add(bit);
                 }
+        foreach (int bit in manifest.TechBitsGrantedByServer)
+            if (!manifest.ReservedTechBits.Contains(bit)) problems.Add($"techBitsGrantedByServer: bit {bit} is not in reservedTechBits");
+            else if (!granted.Add(bit)) problems.Add($"techBitsGrantedByServer: a record already gives bit {bit}");
         foreach (int bit in manifest.ReservedTechBits.Where(used.Contains))
             problems.Add($"reservedTechBits: bit {bit} is already used by the stock core");
         foreach (var row in rows)

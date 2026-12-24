@@ -132,6 +132,18 @@ public class ClientWorldEjectTests
         Assert.True(world.Ships[me].HasPendingEject);
     }
 
+    /// <summary>P1189: a converted or cured pilot is docked in the tick they eject; their next launch must not fly itself home.</summary>
+    [Fact]
+    public void Docking_ends_a_pending_eject_and_undocking_does_not()
+    {
+        var (world, me) = SeatedOwnShip();
+        world.Apply(Eject.Decode(OwnEject(me).Encode()));
+        world.Apply(new DockedNotify { StationId = -1 });
+        Assert.True(world.Ships[me].HasPendingEject);
+        world.Apply(new DockedNotify { StationId = 100 });
+        Assert.False(world.Ships[me].HasPendingEject);
+    }
+
     [Fact]
     public void RemoteShipEject_SwapsHullButDoesNotLatchAutopilot()
     {

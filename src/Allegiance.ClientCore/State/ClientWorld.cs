@@ -4630,6 +4630,9 @@ public sealed partial class ClientWorld
         var e = Upsert(id);
         bool wasDocked = e.StationId >= 0;
         e.StationId = notify.StationId;
+        // P1189 — a converted or cured pilot is docked in the tick they eject. Native has the autopilot on by then
+        // (appmsg.cpp:230-237) and the dock ends it; a latch kept until the next launch would fly the new ship home.
+        if (notify.StationId >= 0) e.HasPendingEject = false;
         // P719 — SIM-0388/0389: the LOCAL ship docked (entering the hangar),
         // native plays dockedSound + salWelcomeHomeSound (trekigc.cpp:2859-2860).
         // Edge-triggered on StationId going from none to a real station.

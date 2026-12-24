@@ -6,16 +6,17 @@ namespace Allegiance.Server;
 internal enum InfectionEnd { Docked, Death, ShipChanged, Faded }
 
 /// <summary>P1166 — a pilot's meter is full. <paramref name="HiveSideId"/> is the attacker's side when the
-/// filling hit landed; <paramref name="Seconds"/> is the time from the first infecting hit.</summary>
-internal readonly record struct InfectionFull(Ship Victim, Ship Attacker, short HiveSideId, short WeaponPartId, double Time, double Seconds);
+/// filling hit landed; <paramref name="Seconds"/> is the time from the first infecting hit. With
+/// <paramref name="Cure"/> (P1189) it is a cure, and the side is the one the pilot was converted from.</summary>
+internal readonly record struct InfectionFull(Ship Victim, Ship Attacker, short HiveSideId, short WeaponPartId, double Time, double Seconds, bool Cure = false);
 
 /// <summary>P1166 — how infected a ship is: 0 clean, 1 full. A holding meter no longer fades; it holds from
 /// <paramref name="HoldAt"/>. <paramref name="HiveSideId"/> is the side of the last infecting hit, or of the
-/// one that filled it.</summary>
-internal readonly record struct InfectionLevel(double Level, bool Holding, double HoldAt = 0, short HiveSideId = -1);
+/// one that filled it. <paramref name="Cure"/> (P1189): the ship is being cured, and the side is the pilot's old one.</summary>
+internal readonly record struct InfectionLevel(double Level, bool Holding, double HoldAt = 0, short HiveSideId = -1, bool Cure = false);
 
 /// <summary>P1166 — the infection table of one mission: how much hull the infecting guns have taken from each
-/// ship. Knows only the meter; <c>Server.Infection.cs</c> decides which hits count. Sim thread only.</summary>
+/// ship. P1189 — a ship has one meter, which either infects or cures, so both can never be pending. Knows only the meter; <c>Server.Infection.cs</c> decides which hits count. Sim thread only.</summary>
 internal sealed class InfectionMeter(ZombieModeConfig rules)
 {
     // Hull is a float fraction, so ten hits of 5 % add up to slightly less than half.
@@ -26,7 +27,7 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
         public double Level, FirstHit, LastHit;
         public short HullId, HiveSideId;
         public short? SideId;
-        public bool Full;
+        public bool Full, Cure;
     }
 
     private readonly Dictionary<Ship, Entry> _ships = new(ReferenceEqualityComparer.Instance);
@@ -35,16 +36,18 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
     public int Count => _ships.Count;
 
     /// <summary>P1168 — how this match's full meters ended, for the log.</summary>
-    public int Converted, WouldHaveConverted, NoSeat;
-    public string Tally => $"{Converted} converted, {WouldHaveConverted} computer pilots would have, {NoSeat} had no hive to join";
+    public int Converted, WouldHaveConverted, NoSeat, Cured;
+    public string Tally => $"{Converted} converted, {WouldHaveConverted} computer pilots would have, {NoSeat} had no side to join, {Cured} cured";
 
-    public void Hit(double now, Ship victim, Ship attacker, short weaponPartId, double hullLost)
+    /// <param name="cureTo">P1189 — null for an infecting hit, or the side a curing one brings the pilot back to.</param>
+    public void Hit(double now, Ship victim, Ship attacker, short weaponPartId, double hullLost, short? cureTo = null)
     {
-        if (attacker.SideId is not { } hive) return;
-        if (!_ships.TryGetValue(victim, out var e) || !Current(victim, e) || LevelAt(e, now) <= 0)
+        if ((cureTo ?? attacker.SideId) is not { } hive) return;
+        bool cure = cureTo is not null;
+        if (!_ships.TryGetValue(victim, out var e) || !Current(victim, e) || e.Cure != cure || LevelAt(e, now) <= 0)
         {
             _filled.RemoveAll(f => ReferenceEquals(f.Victim, victim));
-            _ships[victim] = e = new Entry { FirstHit = now, HullId = victim.HullType.HullId, SideId = victim.SideId };
+            _ships[victim] = e = new Entry { FirstHit = now, HullId = victim.HullType.HullId, SideId = victim.SideId, Cure = cure };
         }
         else e.Level = LevelAt(e, now);
         e.LastHit = now;
@@ -54,19 +57,19 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
         if (e.Level < 1 - Rounding) return;
         e.Level = 1;
         e.Full = true;
-        _filled.Add(new(victim, attacker, hive, weaponPartId, now, now - e.FirstHit));
+        _filled.Add(new(victim, attacker, hive, weaponPartId, now, now - e.FirstHit, cure));
     }
 
     public InfectionLevel Of(Ship ship, double now)
     {
         if (!_ships.TryGetValue(ship, out var e) || !Current(ship, e)) return default;
         double level = LevelAt(e, now);
-        return level <= 0 ? default : new(level, Holds(level), rules.HoldAtLevel, e.HiveSideId);
+        return level <= 0 ? default : new(level, Holds(level), rules.HoldAtLevel, e.HiveSideId, e.Cure);
     }
 
     /// <summary>P1168b — give a ship the infection its pilot brought back; the three-second wait starts again.</summary>
-    public void Restore(Ship ship, double level, short hiveSideId, double now) =>
-        _ships[ship] = new Entry { Level = level, FirstHit = now, LastHit = now, HullId = ship.HullType.HullId, SideId = ship.SideId, HiveSideId = hiveSideId };
+    public void Restore(Ship ship, double level, short hiveSideId, bool cure, double now) =>
+        _ships[ship] = new Entry { Level = level, FirstHit = now, LastHit = now, HullId = ship.HullType.HullId, SideId = ship.SideId, HiveSideId = hiveSideId, Cure = cure };
 
     /// <summary>Forget a ship, with any full meter not yet taken. Returns the level it had.</summary>
     public double Clear(Ship ship, double now)

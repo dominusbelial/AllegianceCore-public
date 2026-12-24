@@ -3,9 +3,12 @@
 // wire. Only the last step is faked: a JOIN_SIDE put in where the server's would arrive, because the
 // conversion itself is P1168.
 //
-//   p1170-infection-proof <output dir> [--sizes 1920x1080,800x480] [--returning infected|converted]
+//   p1170-infection-proof <output dir> [--sizes 1920x1080,800x480] [--returning infected|converted | --cure]
 //
 // --returning (P1168b): the pilot was infected or converted, quit, and now starts the game again.
+//
+// --cure (P1189): a real conversion, the cure gauge, the way home, and the two Lances' beams side by side; see Cure.cs.
+// It needs the crystal core: tools/build-crystal-core.sh --overlay, then ALLEGIANCE_ARTWORK_PATH=<that folder>.
 //
 // Writes one picture per state, style and size, and checks what each one shows.
 // Run it from the repository root, with a display (Xvfb is enough).
@@ -45,29 +48,35 @@ new IntroPreferences().Save(player);
 KeyBindingStore.Instance.Map.ResetToDefaults();
 
 string art = ExternalPaths.Resolve(ExternalResourceKind.Artwork);
-var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(art, "PCore001.igc")));
-short gun = core.PartTypes.Values.OrderBy(p => p.PartId).First(p => p.Type is DataPartTypeIGC.Weapon).PartId;
+bool cure = args.Contains("--cure");
+string coreFile = cure ? "PCrys001.igc" : "PCore001.igc";
+var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(art, coreFile)));
+short gun = cure ? (short)1010 : core.PartTypes.Values.OrderBy(p => p.PartId).First(p => p.Type is DataPartTypeIGC.Weapon).PartId;
 using var server = new Srv { SpawnInitialMinersAtBoot = false };
 server.Boot(new Allegiance.Server.ServerConfig
 {
-    ArtPath = art, StaticCore = "PCore001.igc", Port = 0,
+    ArtPath = art, StaticCore = coreFile, Port = 0,
     Games = [new Allegiance.Server.GameConfig { Name = "P1170 infection", Map = "m2scatter.igc", Teams = 2,
-        CivIds = [1, 3], SideNames = ["Humans", "Hive"], GameLengthSeconds = 1800, MaxTeamImbalance = 0x7fff,
+        CivIds = cure ? [1, 150] : [1, 3], SideNames = ["Humans", "Hive"], GameLengthSeconds = 1800, MaxTeamImbalance = 0x7fff,
         ZombieMode = new() { Enabled = true, InfectingPartIds = [gun], FadeDelaySeconds = 60 } }]
 });
 server.Missions[0].Stage = MissionStage.Started;
 int returningAt = Array.IndexOf(args, "--returning");
 string? returning = returningAt >= 0 ? args[returningAt + 1] : null;
+var others = cure ? CureScenes.EnterOthers(server, core) : [];
 if (returning is not null) FirstVisit(server, core, gun, returning == "converted" ? 0.6f : 0.35f);
 using var stop = new CancellationTokenSource();
 var onServer = new ConcurrentQueue<Action>();
 var ticker = new Thread(() =>
 {
-    while (!stop.IsCancellationRequested)
+    var clock = Stopwatch.StartNew();
+    for (long tick = 1; !stop.IsCancellationRequested; tick++)
     {
         while (onServer.TryDequeue(out var act)) act();
+        CureScenes.EveryTick?.Invoke();
         server.TickSim();
-        Thread.Sleep(20);
+        // Beams need real speed; everything else only has to move on.
+        Thread.Sleep(cure ? (int)Math.Max(0, tick * 50 - clock.ElapsedMilliseconds) : 20);
     }
 });
 ticker.Start();
@@ -82,7 +91,7 @@ try
         WindowWidth = sizes[0].X, WindowHeight = sizes[0].Y, AutoProof = plan
     });
     game.Content.RootDirectory = content;
-    var proof = new InfectionScenes(game, plan, server, onServer, gun, output, sizes, returning);
+    var proof = new InfectionScenes(game, plan, server, onServer, gun, output, sizes, returning, cure);
     game.Components.Add(proof);
     game.Run();
     failures = proof.Failures + (proof.Finished ? 0 : 1);
@@ -91,6 +100,7 @@ finally
 {
     stop.Cancel();
     ticker.Join();
+    foreach (var other in others) other.Dispose();
     Directory.Delete(profile, true);
 }
 Console.WriteLine(failures == 0 ? "P1170_PASS" : $"P1170_FAIL {failures}");
@@ -139,8 +149,8 @@ static void FirstVisit(Srv server, StaticCore core, short gun, float share)
     Wait(() => Pilot("P1170 pilot") is null);
 }
 
-sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, ConcurrentQueue<Action> onServer, short gun,
-    string output, Point[] sizes, string? returning) : DrawableGameComponent(game)
+sealed partial class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, ConcurrentQueue<Action> onServer, short gun,
+    string output, Point[] sizes, string? returning, bool cure) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -157,7 +167,7 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
     private Rectangle Gauge => Get<HudRenderer>(Get<HudSettings>("_hudSettings").Style == HudStyle.Modern
         ? "_modernHudRenderer" : "_hudRenderer").InfectionBox;
     private IEnumerable<string> Tips => Get<List<(string Text, double SetAt)>>("_criticalTips").Select(t => t.Text)
-        .Where(t => t.StartsWith("Infect", StringComparison.Ordinal));
+        .Where(t => t.StartsWith("Infect", StringComparison.Ordinal) || t.StartsWith("Cure", StringComparison.Ordinal));
     private string? Notice => (string?)Field("_infectionNotice").GetValue(game);
 
     private T World<T>(Func<Allegiance.ClientCore.State.ClientWorld, T> read)
@@ -175,10 +185,10 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
 
     public override void Update(GameTime gameTime)
     {
-        if (_watch.Elapsed.TotalSeconds > 170) throw new TimeoutException("the P1170 proof did not finish");
+        if (_watch.Elapsed.TotalSeconds > (cure ? 420 : 170)) throw new TimeoutException("the P1170 proof did not finish");
         if (_shot is not null || !_drawn || returning != "converted" && Get<object>("_state").ToString() != "Flying") return;
         _drawn = false;      // one step for every frame that was really drawn
-        _script ??= returning switch { "infected" => ReturnInfected(), "converted" => ReturnConverted(), _ => Script() };
+        _script ??= cure ? CureScript() : returning switch { "infected" => ReturnInfected(), "converted" => ReturnConverted(), _ => Script() };
         if (_script.MoveNext()) return;
         Finished = true;
         game.Exit();
@@ -215,16 +225,17 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
     }
 
     private Ship Mine() => server.Missions[0].Sectors.SelectMany(s => s.Models.OfType<Ship>())
-        .First(s => s.SideId == 0 && s.PilotType == Ship.PilotTypePlayer && s.Name != "Mate");
+        .First(s => s.Name == "P1170 pilot");
 
     /// <summary>One gun hit by a hive ship that takes this share of the hull; twice that goes on the meter.</summary>
-    private void Hit(float share) => onServer.Enqueue(() =>
+    private void Hit(float share) => Hit(share, gun, 1);
+    private void Hit(float share, short part, short attackerSide) => onServer.Enqueue(() =>
     {
         var victim = Mine();
-        var attacker = new Ship(31000, victim.HullType, default, default, Orientation.Identity) { SideId = 1 };
+        var attacker = new Ship(31000, victim.HullType, default, default, Orientation.Identity) { SideId = attackerSide };
         float probe = server.Missions[0].Core.Constants.DamageConstants[1][victim.HullType.DefenseType];
         victim.SetShieldFraction(0f);
-        victim.PendingHit = new(HitKind.Gun, null, 1, server.SimNow, gun);
+        victim.PendingHit = new(HitKind.Gun, null, 1, server.SimNow, part);
         victim.ReceiveDamage(1, share * victim.EffectiveMaxHitPoints() / probe / attacker.ExperienceMultiplier,
             server.SimNow, victim.Position, victim.Position, attacker);
     });
@@ -372,7 +383,7 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
     private void Dock()
     {
         var ship = Mine();
-        var home = ship.Mission!.Sectors.SelectMany(s => s.Stations).First(s => s.SideId == 0);
+        var home = ship.Mission!.Sectors.SelectMany(s => s.Stations).First(s => s.SideId == ship.SideId);
         ship.Mission.Site.DockWithStationEvent(ship, new DockStation(home));
     }
 }

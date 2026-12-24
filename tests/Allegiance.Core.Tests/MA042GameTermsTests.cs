@@ -231,19 +231,21 @@ public sealed class MA042GameTermsTests
         w.Send(5, Logon("OLD"));
         var ack = LastAck(w, 5);
         Assert.False(ack.FValidated);
-        Assert.StartsWith("Update your game to join: this server needs the zombie-1 rules", ack.CharNameOrFailureReason);
+        Assert.StartsWith("Update your game to join: this server needs the zombie-2 rules", ack.CharNameOrFailureReason);
         Assert.Equal([KnownRulesets.Zombie], ack.Terms!.Rulesets);
         Assert.Empty(w.SentTo(5, SideRoster.Fmid));
 
-        w.Send(5, Logon("OLD", terms: Terms([R("zombie-2")])));
-        Assert.StartsWith("You cannot join: this server still uses the zombie-1 rules", LastAck(w, 5).CharNameOrFailureReason);
+        w.Send(5, Logon("OLD", terms: Terms([R("zombie-3")])));
+        Assert.StartsWith("You cannot join: this server still uses the zombie-2 rules", LastAck(w, 5).CharNameOrFailureReason);
         w.Send(5, Logon("OLD", terms: Terms([R("other-3")])));
-        Assert.Contains("does not know this server's zombie-1 rules", LastAck(w, 5).CharNameOrFailureReason);
+        Assert.Contains("does not know this server's zombie-2 rules", LastAck(w, 5).CharNameOrFailureReason);
+        w.Send(5, Logon("OLD", terms: Terms([R("zombie-1")])));             // P1189: a client from before the cure
+        Assert.StartsWith("Update your game to join: this server uses the zombie-2 rules", LastAck(w, 5).CharNameOrFailureReason);
         // The name was never reserved, and the same connection may go on.
-        w.Send(6, Logon("OLD", terms: Terms([R("zombie-1")])));
+        w.Send(6, Logon("OLD", terms: Terms([R("zombie-2")])));
         Assert.True(LastAck(w, 6).FValidated);
         Assert.Null(LastAck(w, 6).Terms);
-        w.Send(5, Logon("SECOND", terms: Terms([R("zombie-1")])));
+        w.Send(5, Logon("SECOND", terms: Terms([R("zombie-2")])));
         Assert.True(LastAck(w, 5).FValidated);
     }
 
@@ -252,7 +254,7 @@ public sealed class MA042GameTermsTests
     public void Resume_asks_too_and_the_seat_stays_parked_for_its_owner()
     {
         using var w = new World(World.On, configure: c => c.Reconnect = new ReconnectConfig { Enabled = true, GraceSeconds = 30 });
-        var rules = Terms([R("zombie-1")]);
+        var rules = Terms([R("zombie-2")]);
         w.Send(7, Logon("RETURNS", 77, rules));
         short id = LastAck(w, 7).ShipID;
         w.Send(7, new PositionReq { SideId = 0 });

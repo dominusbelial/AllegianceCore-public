@@ -358,11 +358,12 @@ property,GameConfig,ZombieMode,public ZombieModeConfig? ZombieMode { get; set; }
 property,GameConfig,Ruleset,public string? Ruleset { get; set; },src/Allegiance.Server/ServerConfig.cs:247,,,supported,RS-H17,RS-H17,MA-042 named ruleset (C# only; default none); Rust refuses it at startup
 property,ZombieModeConfig,Enabled,public bool Enabled { get; set; },src/Allegiance.Server/ZombieModeConfig.cs:10,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
 property,ZombieModeConfig,InfectingPartIds,public short[] InfectingPartIds { get; set; } = [1010];,src/Allegiance.Server/ZombieModeConfig.cs:13,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
-property,ZombieModeConfig,FullAtHullShare,public double FullAtHullShare { get; set; } = 0.5;,src/Allegiance.Server/ZombieModeConfig.cs:16,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
-property,ZombieModeConfig,HoldAtLevel,public double HoldAtLevel { get; set; } = 0.5;,src/Allegiance.Server/ZombieModeConfig.cs:19,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
-property,ZombieModeConfig,FadeDelaySeconds,public double FadeDelaySeconds { get; set; } = 3;,src/Allegiance.Server/ZombieModeConfig.cs:22,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
-property,ZombieModeConfig,FadeSeconds,public double FadeSeconds { get; set; } = 60;,src/Allegiance.Server/ZombieModeConfig.cs:25,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
-property,ZombieModeConfig,ImmuneClasses,public string[] ImmuneClasses { get; set; } = [.. KnownClasses];,src/Allegiance.Server/ZombieModeConfig.cs:28,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
+property,ZombieModeConfig,CuringPartIds,public short[] CuringPartIds { get; set; } = [1011];,src/Allegiance.Server/ZombieModeConfig.cs:17,,,supported,RS-H17,RS-H17,P1189 the Cure Lance (C# only)
+property,ZombieModeConfig,FullAtHullShare,public double FullAtHullShare { get; set; } = 0.5;,src/Allegiance.Server/ZombieModeConfig.cs:20,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
+property,ZombieModeConfig,HoldAtLevel,public double HoldAtLevel { get; set; } = 0.5;,src/Allegiance.Server/ZombieModeConfig.cs:23,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
+property,ZombieModeConfig,FadeDelaySeconds,public double FadeDelaySeconds { get; set; } = 3;,src/Allegiance.Server/ZombieModeConfig.cs:26,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
+property,ZombieModeConfig,FadeSeconds,public double FadeSeconds { get; set; } = 60;,src/Allegiance.Server/ZombieModeConfig.cs:29,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
+property,ZombieModeConfig,ImmuneClasses,public string[] ImmuneClasses { get; set; } = [.. KnownClasses];,src/Allegiance.Server/ZombieModeConfig.cs:32,,,supported,RS-H17,RS-H17,P1166 zombie games (C# only)
 property,GameConfig,HumansVsAi,public HumansVsAiConfig? HumansVsAi { get; set; },src/Allegiance.Server/ServerConfig.cs:238,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only; default absent); Rust refuses it at startup
 property,HumansVsAiConfig,HumanSide,public short HumanSide { get; set; },src/Allegiance.Server/HumansVsAiConfig.cs:8,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only)
 property,HumansVsAiConfig,AiSide,public short AiSide { get; set; } = 1;,src/Allegiance.Server/HumansVsAiConfig.cs:9,,,supported,RS-H17,RS-H17,P1156 Humans vs AI (C# only)

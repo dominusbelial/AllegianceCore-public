@@ -60,6 +60,10 @@ public sealed class LaserStreakRenderer : IDisposable
     public const float MinPixels = 5f;
     /// <summary>Colour of the hot centre line.</summary>
     public static readonly XnaVec CoreColor = new(1f, 0.85f, 0.8f);
+    /// <summary>P1189 — the same for a blue beam, the Cure Lance's.</summary>
+    public static readonly XnaVec BlueCoreColor = new(0.8f, 0.9f, 1f);
+
+    private static XnaVec HotCore(XnaVec beam) => CrystalLanceBeams.IsBlue(beam) ? BlueCoreColor : CoreColor;
 
     public void Begin(Matrix view, Matrix projection, int viewportHeight)
     {
@@ -81,6 +85,7 @@ public sealed class LaserStreakRenderer : IDisposable
         Reserve(ref _core, _ribbonVerts + (Segments + 1) * 2);
         Reserve(ref _ribbonIdx, _ribbonIndices + Segments * 6);
         int start = _ribbonVerts;
+        var core = HotCore(baseColor);
         for (int i = 0; i <= Segments; i++)
         {
             // Ring 1 sits a few units out, so the taper below stays short on a long beam.
@@ -96,7 +101,7 @@ public sealed class LaserStreakRenderer : IDisposable
             // The start fades in rather than narrowing: a tapered quad skews the
             // cross-section between its two triangles and kinks the core into an S.
             var color = new Color(i == 0 ? XnaVec.Zero : baseColor);
-            var hot = new Color(i == 0 ? XnaVec.Zero : CoreColor);
+            var hot = new Color(i == 0 ? XnaVec.Zero : core);
             _core[_ribbonVerts] = new VertexPositionColorTexture(p - side * half, hot, new Vector2(t, 0f));
             _ribbon[_ribbonVerts++] = new VertexPositionColorTexture(p - side * half, color, new Vector2(t, 0f));
             _core[_ribbonVerts] = new VertexPositionColorTexture(p + side * half, hot, new Vector2(t, 1f));

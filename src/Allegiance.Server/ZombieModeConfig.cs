@@ -12,6 +12,10 @@ public sealed class ZombieModeConfig
     /// <summary>Gun part ids that infect. 1010 is the Crystal Lance; a stock core has no such part.</summary>
     public short[] InfectingPartIds { get; set; } = [1010];
 
+    /// <summary>P1189 — gun part ids that bring a converted pilot back; 1011 is the Cure Lance. The numbers below are
+    /// the same for both directions. Empty: there is no cure.</summary>
+    public short[] CuringPartIds { get; set; } = [1011];
+
     /// <summary>Share of a ship's full hull these guns must remove to fill the meter.</summary>
     public double FullAtHullShare { get; set; } = 0.5;
 
@@ -34,6 +38,8 @@ public sealed class ZombieModeConfig
         static bool Share(double v) => double.IsFinite(v) && v is > 0 and <= 1;
         if (InfectingPartIds is null || (Enabled && InfectingPartIds.Length == 0) || InfectingPartIds.Any(id => id < 0))
             throw new InvalidDataException("games[].zombieMode.infectingPartIds needs at least one part id, none negative");
+        if (CuringPartIds is null || CuringPartIds.Any(id => id < 0 || InfectingPartIds.Contains(id)))
+            throw new InvalidDataException("games[].zombieMode.curingPartIds must not be negative, nor name a gun that infects");
         if (!Share(FullAtHullShare) || !Share(HoldAtLevel))
             throw new InvalidDataException("games[].zombieMode.fullAtHullShare and holdAtLevel must be above 0 and at most 1");
         if (!double.IsFinite(FadeDelaySeconds) || FadeDelaySeconds < 0 || !double.IsFinite(FadeSeconds) || FadeSeconds <= 0)
