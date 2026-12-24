@@ -20,6 +20,10 @@ using Srv = Allegiance.Server.Server;
 // Without a mode: the NG2 scenes. The NG2B shape modes fly one missile in from the left, one from
 // the right (as seen on screen) and one from the side facing away from the camera (NG2C) at a
 // fighter or at a capital ship. The NG2C modes pixels and survey need no server (Pixels.cs).
+// FX3: "looks <output-directory> ..." films the looks of visuals.shieldHits.look (LookStage.cs).
+if (args.Length > 1 && args[0] == "looks") return LookStage.Run("shield", args[1..]);
+// "looks-check" checks both new looks on a graphics device (LooksCheck.cs); FX3EffectLookTests runs it.
+if (args.Length > 0 && args[0] == "looks-check") { using var check = new LooksCheck(); check.Run(); return check.Passed ? 0 : 1; }
 string output = Path.GetFullPath(args.Length > 0 ? args[0] : ".scratch/ng2");
 Directory.CreateDirectory(output);
 string mode = args.Length > 1 ? args[1] : "";

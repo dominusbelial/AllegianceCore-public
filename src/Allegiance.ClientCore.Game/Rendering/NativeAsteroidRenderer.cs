@@ -196,6 +196,17 @@ public sealed class NativeAsteroidRenderer : IDisposable
         return NativeAsteroidResolver.ResolveTextureStem(mdl, overrideTextureName, modelStem, stem => _assets.Exists(stem + ".mdl"));
     }
 
+    /// <summary>FX3 — the surface of the drawn rock, in model units, or null when it is not drawn from a model here. Built on the
+    /// first question about a rock and kept with its mesh.</summary>
+    public RayMesh? SurfaceOf(string modelStem, RockDetail detail)
+    {
+        if (detail != RockDetail.Classic && Remodel?.SurfaceOf(modelStem) is { } remodelled) return remodelled;
+        if (_surfaces.TryGetValue(modelStem, out var known)) return known;
+        if (GeometryFor(modelStem) is null || !_parsed.TryGetValue(modelStem, out var mdl)) return null;
+        return _surfaces[modelStem] = RayMesh.From(mdl.Meshes);
+    }
+    private readonly Dictionary<string, RayMesh> _surfaces = new(StringComparer.OrdinalIgnoreCase);
+
     private void LogMissingModel(string stem, string why)
     {
         if (_missingModelLogged.Add(stem))

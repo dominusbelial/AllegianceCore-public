@@ -355,6 +355,17 @@ public sealed partial class NativeShipRenderer : IDisposable
         return _nozzles[modelStem] = EngineNozzles.Measure(mdl);
     }
 
+    /// <summary>FX3 — how far in front of its middle the drawn model ends on the ship's own axis, in model units: the place
+    /// where a mining beam leaves the hull. Measured once for each look on the mesh that is drawn; 0 when unknown.</summary>
+    public float NoseOf(string modelStem, ShipLook wanted)
+    {
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        if (_noses.TryGetValue(key, out float nose)) return nose;
+        if (MeshFor(modelStem, wanted) is null || !_parsed.TryGetValue(key, out var mdl)) return 0f;
+        return _noses[key] = ShipNose.Measure(mdl.Meshes);
+    }
+    private readonly Dictionary<LookKey, float> _noses = new();
+
     /// <summary>
     /// The native texture STEM for a hull's model, resolved from the model's own
     /// imported texture namespace(s) — see <see cref="NativeShipResolver.ResolveTextureStem"/>.

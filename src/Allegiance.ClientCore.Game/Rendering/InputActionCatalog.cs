@@ -635,6 +635,10 @@ public static class InputActionCatalog
     /// <summary>FX4 — steps through the shot looks (<c>visuals.shots.look</c>) in flight. A port addition.</summary>
     public const string CycleShotLook = "CycleShotLook";
 
+    /// <summary>FX3 — step through the looks of shield hits (<c>visuals.shieldHits.look</c>) and of the mining beam
+    /// (<c>visuals.miningBeam.look</c>) in flight. Port additions; not listed in the browser, which draws classic only.</summary>
+    public const string CycleShieldHitsLook = "CycleShieldHitsLook", CycleMiningBeamLook = "CycleMiningBeamLook";
+
     /// <summary>The action set with or without a remodel pack. Without one the look key does not exist, so it is not
     /// listed, cannot clash, and Alt+L still counts as L.</summary>
     internal static IReadOnlyList<InputActionDef> For(bool remodelPack) => remodelPack
@@ -648,10 +652,16 @@ public static class InputActionCatalog
     private static InputActionDef[] Looks =>
 #if !BROWSER
         Audio.SoundManager.NewMixSupported
-            ? [AlephLookAction, ShotLookAction, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: classic / new", A(Keys.M), null)] :
-        [AlephLookAction, ShotLookAction];
+            ? [AlephLookAction, ShotLookAction, .. EffectLookActions, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: classic / new", A(Keys.M), null)] :
+            [AlephLookAction, ShotLookAction, .. EffectLookActions];
+
+    private static InputActionDef[] EffectLookActions =>
+    [
+        new(CycleShieldHitsLook, "SYSTEM", "Next shield hit look: classic / a / b", A(Keys.H), null),
+        new(CycleMiningBeamLook, "SYSTEM", "Next mining beam look: classic / a / b", A(Keys.D), null),
+    ];
 #else
-        [AlephLookAction];   // the browser draws classic shots only
+        [AlephLookAction];   // the browser draws classic shots, hits and beams only
 #endif
 
     private static InputActionDef AlephLookAction

@@ -185,6 +185,15 @@ public static class VisualFlags
     /// is, how long it lives and from how far it is drawn do not read it. Desktop only: the browser has no such row.</summary>
     public const string ShotLookKey = "shots.look";
 
+    /// <summary>FX3 — how a shield hit looks: <see cref="ShieldHitLook"/>. <c>classic</c> is native's lens (NG2B, NG2C), unchanged; a
+    /// and b are the port's own, on the same shield shape. When, where and how long a hit shows, and four at most on a ship
+    /// (<c>WinTrek/trekigc.cpp:1626</c>), do not read it.</summary>
+    public const string ShieldHitsLookKey = "shieldHits.look";
+
+    /// <summary>FX3 — how a mining ship's beam looks: <see cref="MiningBeamLook"/>. <c>classic</c> is native's bolt (MB1,
+    /// <c>effect/efgeo.cpp:858-980</c>), unchanged; a and b are the port's own. Which ships show one does not read it.</summary>
+    public const string MiningBeamLookKey = "miningBeam.look";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -381,6 +390,11 @@ public static class VisualFlags
 #if !BROWSER
         // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
         new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        // FX3 — a is the default: the owner chose both on 2026-12-24. The order is that of ShieldHitLook and MiningBeamLook, and of Alt+H and Alt+D.
+        new VisualFlag(ShieldHitsLookKey, "Shield hits", "a cells, b ripples; Alt+H in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(MiningBeamLookKey, "Mining beam", "a blue arc, b golden drill; Alt+D in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.

@@ -1527,10 +1527,11 @@ public sealed partial class Game1
                         _shieldFlareParticles.Emit(hit.ShipId, struck.Center, struck.Orientation,
                             struck.Center + hit.Offset, ellipse, shieldRadius, meshRadius, struck.HullId);
                     }
-                _shieldFlareParticles.Follow(id => DrawnHull(id, me));
+                FollowShieldFlares(me);
                 _drawShieldFlares.Clear();
-                _drawShieldFlares.AddRange(_shieldFlareParticles.Enumerate());
-                _shieldFlareRenderer.Draw(_drawShieldFlares, cameraEye, view, proj);
+                _shieldFlareParticles.CopyTo(_drawShieldFlares);
+                if (!DrawShieldHitLook(me, cameraEye, view, proj))   // FX3
+                    _shieldFlareRenderer.Draw(_drawShieldFlares, cameraEye, view, proj);
 
                 DrawSunVeil(view, proj);   // SU1 — last in the scene, before the output passes; the HUD comes after them
 

@@ -14,6 +14,8 @@ public sealed class FlightEffectPools
     public ShieldFlareParticles Shields { get; } = new();
     public Flight.OwnShotEcho OwnShots { get; } = new();
     public WarpPulseController WarpPulses { get; } = new();
+    /// <summary>FX3 — empty unless <c>visuals.miningBeam.look</c> is a or b.</summary>
+    public MiningBeamTracker MiningBeams { get; } = new();
     /// <summary>P1164 — empty unless <c>visuals.crystalLance</c> is on.</summary>
     public CrystalLanceBeams CrystalLance { get; } = new();
     /// <summary>FX1 — null unless <c>visuals.explosions.ejecta</c> is live.</summary>
@@ -43,6 +45,7 @@ public sealed class FlightEffectPools
         if (reset) OwnShots.Reset(); else OwnShots.ClearRounds();
         WarpPulses.Reset();
         CrystalLance.Reset();
+        MiningBeams.Reset();
         Ejecta?.Reset();
         return true;
     }

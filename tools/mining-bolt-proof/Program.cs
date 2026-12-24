@@ -5,6 +5,8 @@
 //       renders frames with the mining state on, then off, then with the other miner
 //       removed, prints the renderer's own drawn-bolt count plus a pixel diff between
 //       the mining and idle frames, and writes PNGs.
+//   mining-bolt-proof looks OUT_DIR ...
+//       FX3 — films the looks of visuals.miningBeam.look; ng2-shield-flares-proof/LookStage.cs has the options.
 //
 // Run from the repository root with SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null, so the
 // software GL driver renders the real window/backbuffer.
@@ -43,6 +45,7 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+        if (args.Length > 1 && args[0] == "looks") return LookStage.Run("beam", args[1..]);
         string work = Path.GetFullPath(Path.Combine(".scratch", "mb1", Guid.NewGuid().ToString("N")));
         Directory.CreateDirectory(work);
         try { Run(args, work); return 0; }

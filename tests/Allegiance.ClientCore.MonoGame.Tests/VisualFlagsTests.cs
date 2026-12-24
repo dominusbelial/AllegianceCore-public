@@ -45,8 +45,8 @@ public sealed class VisualFlagsTests
         // AS2 — `asteroids.remodel` is default OFF: native draws its own rocks.
         // SK3B — `space.planets` is default OFF: native draws a flat picture.
         // AL1 — `aleph.look` has four names. AL2 — `a` is the default: the owner chose it on 2026-12-24.
-        // FX4 — `shots.look` is `a`: the owner chose it on 2026-12-24.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on", options.Describe());
+        // FX4, FX3 — `shots.look`, `shieldHits.look` and `miningBeam.look` are `a`: the owner chose them on 2026-12-24.
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a shieldHits.look=a miningBeam.look=a trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be

@@ -15,7 +15,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <see cref="ShipOrientation"/> (m_orientation), <see cref="HitWorldPos"/>
 /// (vecPosition), <see cref="Ellipse"/> (the shield ellipsoid),
 /// <see cref="Radius"/> (m_radius = 0.5·Length) and <see cref="MeshRadius"/>
-/// (m_radiusMesh).</summary>
+/// (m_radiusMesh). FX3: <see cref="Target"/> is the struck ship and <see cref="Seed"/> tells
+/// its hits apart; the classic lens uses neither.</summary>
 public readonly record struct ShieldFlareView(
     Vector3 Center,
     Vector3 Direction,
@@ -24,7 +25,9 @@ public readonly record struct ShieldFlareView(
     Vector3 HitWorldPos,
     Vector3 Ellipse,
     float Radius,
-    float MeshRadius);
+    float MeshRadius,
+    short Target = -1,
+    int Seed = 0);
 
 /// <summary>
 /// The pure, MonoGame-free flare pool for shield hits (P463b, P569, NG2) —
@@ -103,9 +106,11 @@ public sealed class ShieldFlareParticles
         public float Radius;
         public float MeshRadius;
         public float AgeSec;
+        public int Seed;
     }
 
     private readonly List<Slot> _slots;
+    private int _emitted;
 
     /// <summary>Construct an empty pool.</summary>
     public ShieldFlareParticles()
@@ -190,6 +195,7 @@ public sealed class ShieldFlareParticles
             Radius = radius,
             MeshRadius = meshRadius,
             AgeSec = 0f,
+            Seed = _emitted = (_emitted + 1) & 1023,
         });
         return true;
     }
@@ -244,13 +250,22 @@ public sealed class ShieldFlareParticles
     public IEnumerable<ShieldFlareView> Enumerate()
     {
         foreach (var s in _slots)
-        {
-            if (s.Hidden) continue;
-            float rem = (LifetimeSeconds - s.AgeSec) / LifetimeSeconds;
-            if (rem < 0f) rem = 0f;
-            yield return new ShieldFlareView(
-                s.Center, s.Direction, rem, s.ShipOrientation, s.HitWorldPos, s.Ellipse, s.Radius, s.MeshRadius);
-        }
+            if (!s.Hidden) yield return View(s);
+    }
+
+    /// <summary>FX3 — the same flares in the same order, without allocating.</summary>
+    public void CopyTo(List<ShieldFlareView> into)
+    {
+        foreach (var s in _slots)
+            if (!s.Hidden) into.Add(View(s));
+    }
+
+    private static ShieldFlareView View(in Slot s)
+    {
+        float rem = (LifetimeSeconds - s.AgeSec) / LifetimeSeconds;
+        if (rem < 0f) rem = 0f;
+        return new ShieldFlareView(
+            s.Center, s.Direction, rem, s.ShipOrientation, s.HitWorldPos, s.Ellipse, s.Radius, s.MeshRadius, s.Target, s.Seed);
     }
 
     /// <summary>Drop every live flare (used by tests to start clean).</summary>

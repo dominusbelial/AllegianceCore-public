@@ -3862,6 +3862,16 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Shaders/ShotLook.fx`; key, cache of styles and muzzle flash: `src/Allegiance.ClientCore.Game/Game1.ShotLooks.cs`.
   A *repair ring* (Nanite) is a ring of three turning pieces without a heart. Desktop only. Native: `Igc/projectileIGC.cpp:50-80`.
   Proof, cost and rules: `tools/fx4-shot-proof/Program.cs`. Report `SHOT_LOOKS_FX4.md`.
+- **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
+  choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
+  Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of
+  the classic lens: `src/Allegiance.ClientCore.Game/Rendering/ShieldHitRenderer.cs` with
+  `src/Allegiance.ClientCore.Game/Shaders/ShieldHit.fx`. The beam's quads, width rule and thrown-out sparks and dust:
+  `src/Allegiance.ClientCore.Game/Rendering/MiningBeam.cs`, drawn by `src/Allegiance.ClientCore.Game/Rendering/MiningBeamRenderer.cs`.
+  The *contact* is where the line first enters the drawn rock (`src/Allegiance.ClientCore.Game/Rendering/RayMesh.cs`); the beam
+  leaves the hull at the *drawn nose* (`src/Allegiance.ClientCore.Game/Rendering/ShipNose.cs`), not native's quarter of the length ahead of the
+  middle (`WinTrek/trekigc.cpp:2272-2276`). Low effects: classic hits, simple beam. Browser: classic only.
+  Proof: `tools/ng2-shield-flares-proof/LookStage.cs`, `tools/ng2-shield-flares-proof/LooksCheck.cs`. Report `EFFECT_LOOKS_FX3.md`.
 - **New sun (SU1)** — `visuals.space.sun`, default OFF, for the procedural and the black sky. Replaces SK1's simple sun and, on the
   black sky, the native flare (native `effect/efimage.cpp:600-613,704-749`). Drawing only.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunLook.cs`: **sun look** (kind, size and glow, from the sector look alone), its

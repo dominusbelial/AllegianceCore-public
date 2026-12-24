@@ -79,6 +79,7 @@ public sealed partial class Game1
             if (_cameraMode == CameraMode.DroneCockpit && bolt.ShipId == _commandee?.Id) continue;
             _drawMiningBolts.Add(bolt);
         }
+        if (DrawMiningBeamLook(cameraEye, view, projection)) return;   // FX3
         // Always call through: the renderer reports the drawn count (zero included) and
         // no-ops on an empty list.
         _miningBoltRenderer.Draw(_drawMiningBolts, cameraEye, view, projection);

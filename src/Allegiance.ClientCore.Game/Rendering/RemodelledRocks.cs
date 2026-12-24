@@ -130,6 +130,10 @@ public sealed class RemodelledRocks : IDisposable
         return true;
     }
 
+    /// <summary>FX3 — the surface of a loaded rock's light mesh. The full mesh differs from it by far less than the glow that
+    /// is put on it.</summary>
+    public RayMesh? SurfaceOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready ? rock.Surface : null;
+
     private void DrawMesh(Mesh mesh)
     {
         _gd.SetVertexBuffer(mesh.Vertices);
@@ -171,7 +175,7 @@ public sealed class RemodelledRocks : IDisposable
         public Mesh() => VertexSource = () => Vertices!;
     }
 
-    private sealed record Prepared(Mesh Close, Mesh Distance, string TextureStem, int Width, int Height, List<Rgba32[]> Levels);
+    private sealed record Prepared(Mesh Close, Mesh Distance, string TextureStem, int Width, int Height, List<Rgba32[]> Levels, RayMesh Surface);
 
     /// <summary>One rock: first the worker's result, then upload slices, then ready.</summary>
     private sealed class Rock(RemodelledRocks owner, string stem, float nativeRadius) : IHdUploadJob, IDisposable
@@ -182,6 +186,7 @@ public sealed class RemodelledRocks : IDisposable
         public string Stem => stem;
         public string TextureStem { get; private set; } = "";
         public Texture2D? Texture { get; private set; }
+        public RayMesh? Surface { get; private set; }
         public bool Ready { get; private set; }
         public long Bytes { get; private set; }
         public Mesh Mesh(RockDetail detail) => detail == RockDetail.Close ? _close! : _distance!;
@@ -229,7 +234,7 @@ public sealed class RemodelledRocks : IDisposable
         {
             var gd = owner._gd;
             TextureStem = data.TextureStem;
-            _close = data.Close; _distance = data.Distance;
+            _close = data.Close; _distance = data.Distance; Surface = data.Surface;
             _slices.Enqueue(() => Texture = new Texture2D(gd, data.Width, data.Height, true, SurfaceFormat.Color));
             int width = data.Width, height = data.Height;
             for (int level = 0; level < data.Levels.Count; level++)
@@ -297,8 +302,10 @@ public sealed class RemodelledRocks : IDisposable
         int width = pixels.Width, height = pixels.Height;
         for (int count = MipmapChain.LevelCount(width, height); levels.Count < count; MipmapChain.NextLevelSize(width, height, out width, out height))
             levels.Add(MipmapChain.Downsample(levels[^1], width, height));
-        return new(close, distance, texture, pixels.Width, pixels.Height, levels);
+        return new(close, distance, texture, pixels.Width, pixels.Height, levels, Surface(distance));
     }
+
+    private static RayMesh Surface(Mesh mesh) => new(Array.ConvertAll(mesh.Points!, p => p.Position), Array.ConvertAll(mesh.Points!, p => p.Normal), mesh.Order!);
 
     private static (Mesh Mesh, MdlFile File) ReadMesh(LookAssetSource pack, string stem, float nativeRadius)
     {
