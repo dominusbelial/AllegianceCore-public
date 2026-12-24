@@ -392,8 +392,8 @@ public sealed class MA041MovementReportTests
         Directory.CreateDirectory(dir);
         try
         {
-            var off = StateHashScenario.Run(new(), Path.Combine(dir, "off.alj"));
-            var on = StateHashScenario.Run(new() { MovementReport = true }, Path.Combine(dir, "on.alj"));
+            var off = StateHashScenario.Run(new() { DrainPerTick = true }, Path.Combine(dir, "off.alj"));
+            var on = StateHashScenario.Run(new() { MovementReport = true, DrainPerTick = true }, Path.Combine(dir, "on.alj"));
             Assert.True(off.StateRecords > 0 && off.OfferRecords > 0);
             Assert.Equal(off.HashRecords, on.HashRecords);
             Assert.Equal((off.CaptureDigest, off.WorldDigest), (on.CaptureDigest, on.WorldDigest));

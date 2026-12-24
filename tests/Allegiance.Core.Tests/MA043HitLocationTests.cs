@@ -408,8 +408,13 @@ public sealed class MA043HitLocationTests
         try
         {
             string log = Path.Combine(dir, "hits.jsonl");
-            var off = StateHashScenario.Run(new(), Path.Combine(dir, "off.alj"));
-            var on = StateHashScenario.Run(new() { HitLocationLog = log }, Path.Combine(dir, "on.alj"));
+            // TF14 — both runs wait for the publisher after every tick. Publishing is the
+            // one observable that depends on scheduling: a publisher that falls behind
+            // coalesces snapshots and sheds superseded pose frames (P608 latest-wins), so
+            // without the drains the compared packet set would measure how much CPU the
+            // publishing thread got, not whether the hit log changed the match.
+            var off = StateHashScenario.Run(new() { DrainPerTick = true }, Path.Combine(dir, "off.alj"));
+            var on = StateHashScenario.Run(new() { HitLocationLog = log, DrainPerTick = true }, Path.Combine(dir, "on.alj"));
             Assert.True(off.StateRecords > 0 && off.OfferRecords > 0);
             Assert.Equal(off.HashRecords, on.HashRecords);
             Assert.Equal((off.CaptureDigest, off.WorldDigest), (on.CaptureDigest, on.WorldDigest));

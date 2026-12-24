@@ -45,6 +45,25 @@ One Fast sweep, 21,041 cases, 797.3 s, factor 1.352: 2 failed, 9 not executed, 3
 | --- | --- | --- |
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch, same hashes |
 
+## TF14 — two old races in tests (2026-12-24)
+
+**Cause found for the MA043 row.** The published-packet digest of the two runs is not a function of the hit
+log: the server's single publishing thread (`BroadcastSnapshot.cs:117-119`) coalesces snapshots that are
+still pending and sheds superseded keyed streams (`:132-187`, `:294-312`), so the packet set depends on how
+much CPU that thread got. Journal records and the world digest were equal in every pair. Fixed in the test
+harness, not `src/`: `StateHashScenario.Options.DrainPerTick` waits for the publisher after each tick and the
+comparison turns it on for both runs. Details in `FLAKY_TESTS_TF14.md`.
+
+| Method | Before | After |
+| --- | --- | --- |
+| `MA043HitLocationTests.Tick_hashes_and_published_packets_are_identical_with_the_log_on` (stall probe: second run's publisher stalled 200 ms/snapshot, 3 runs each) | **3/3 fail**: `captureEqual=False`, run 2 `coalesced=29 dropped=644 published=3` of 32, records and world digest equal | **3/3 pass**: `coalesced=0 dropped=0 published=32`, `captureEqual=True` |
+| `MA043HitLocationTests` alone / with the damage, shield and nanite batch, host load 5.8-8.2 | 0 failed in 30 company runs (the ledger's 2 of 12 needed a higher load) | 0 failed in 16 company runs; alone 3/3 |
+
+`GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element",
+line 471): not reproduced, not changed. It reads `server.Ships.First(…)` right after the client-side
+assignment arrived; it should pump until the server holds that ship id (`Server.Ships` = `_peerShips.Values`,
+`Server.cs:1019`).
+
 ## MA-018B — the server says how long it holds a ship (2026-12-24)
 
 One Fast sweep, 20,744 cases, 975 s, on a machine shared with another session: 10 failed, 9 not executed, 37 over the 12.85 s limit (not rerun, none of them MA-018B's own).

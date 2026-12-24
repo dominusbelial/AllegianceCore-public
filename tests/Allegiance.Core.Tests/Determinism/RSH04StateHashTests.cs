@@ -81,7 +81,7 @@ public sealed class RSH04StateHashTests
     private static StateHashScenario.Result RunHere(StateHashScenario.Options options)
     {
         string tape = Path.Combine(ScratchDirectory(), "tape-" + Guid.NewGuid().ToString("N") + ".alj");
-        try { return StateHashScenario.Run(options, tape); }
+        try { return StateHashScenario.Run(options with { DrainPerTick = true }, tape); }
         finally { if (File.Exists(tape)) File.Delete(tape); }
     }
 

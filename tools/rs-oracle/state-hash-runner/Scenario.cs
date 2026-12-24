@@ -48,6 +48,12 @@ public static class StateHashScenario
         public bool Journal { get; init; } = true;
         /// <summary>MA043 — write the developer hit log here; it must change nothing.</summary>
         public string? HitLocationLog { get; init; }
+        /// <summary>TF14 — wait for the publisher after every tick before the next one is
+        /// simulated. The publisher sheds superseded keyed streams and coalesces snapshots
+        /// when it falls behind (P608/P788c latest-wins), so without this the set of
+        /// published packets depends on how much CPU the publishing thread got, not on the
+        /// option under test. Costs timing only: the drain is excluded from the tick mean.</summary>
+        public bool DrainPerTick { get; init; }
         /// <summary>MA041 — switch the movement report on; it must change nothing.</summary>
         public bool MovementReport { get; init; }
         /// <summary>Dump the boot-time static world (rocks/treasures) for field-level diffs.</summary>
@@ -158,6 +164,7 @@ public static class StateHashScenario
 
             long allocStart = GC.GetAllocatedBytesForCurrentThread();
             var tickClock = System.Diagnostics.Stopwatch.StartNew();
+            long drainTicks = 0;
             for (int tick = 0; tick < options.Ticks; tick++)
             {
                 now = tick / 20d;
@@ -170,11 +177,21 @@ public static class StateHashScenario
                 if (tick == 20)
                     ((ITransportSite)server.TestHost).OnPeerLeft(new ConnectionId(900));
                 server.TickSim();
+                // TF14 — observation, not simulation: every frame of this tick reaches the
+                // wire before the next tick exists, so no scheduler-dependent shedding or
+                // coalescing can change what the caller compares.
+                if (options.DrainPerTick)
+                {
+                    long drainStart = System.Diagnostics.Stopwatch.GetTimestamp();
+                    server.TestPublisher?.Flush();
+                    drainTicks += System.Diagnostics.Stopwatch.GetTimestamp() - drainStart;
+                }
             }
             tickClock.Stop();
             long allocated = GC.GetAllocatedBytesForCurrentThread() - allocStart;
             server.FlushBroadcastSnapshots();
-            tickMeanMs = tickClock.Elapsed.TotalMilliseconds / Math.Max(1, options.Ticks);
+            tickMeanMs = Math.Max(0, tickClock.Elapsed.TotalMilliseconds
+                - drainTicks * 1000d / System.Diagnostics.Stopwatch.Frequency) / Math.Max(1, options.Ticks);
             allocatedPerTick = allocated / Math.Max(1, options.Ticks);
             captureDigest = CaptureDigest(captured);
             // The same canonical world digest with the recorder ON or OFF: the hash
