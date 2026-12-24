@@ -266,7 +266,7 @@ public static class ScreenActions
         "loadout.Title", "loadout.Money", "loadout.HullHeading", "loadout.SlotHeading",
         "loadout.Hull", "loadout.Preview", "loadout.Slot", "loadout.Offer", "loadout.Stat",
         "loadout.Price", "loadout.Default", "loadout.Revert", "loadout.Buy", "loadout.Launch",
-        "loadout.Back", "loadout.Undock",
+        "loadout.Back", "loadout.Undock", "loadout.Compare",
     ];
 
     public static string IntroRow(int index) =>

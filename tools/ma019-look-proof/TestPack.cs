@@ -100,7 +100,7 @@ internal static class TestPack
         return result;
     }
 
-    private static byte[] Flip(byte[] rgba)
+    internal static byte[] Flip(byte[] rgba)
     {
         var result = new byte[rgba.Length];
         int stride = Size * 4;
@@ -108,7 +108,7 @@ internal static class TestPack
         return result;
     }
 
-    private static void Maps(string folder, byte[] colour)
+    internal static void Maps(string folder, byte[] colour)
     {
         Directory.CreateDirectory(folder);
         Dds(Path.Combine(folder, "basecolor.dds"), 3, Size, colour);

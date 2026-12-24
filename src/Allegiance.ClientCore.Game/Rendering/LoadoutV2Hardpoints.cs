@@ -10,7 +10,11 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 public readonly record struct LoadoutV2PreviewCamera(short HullId, Matrix World, Matrix View, Matrix Projection);
 
 public sealed record LoadoutV2HardpointMarker(Vector2 Point, bool Occluded, bool IsTurret,
-    IReadOnlyList<Vector2?> Arc, Vector2? AxisEnd, bool ArcLimitKnown, string Label, string? GunnerName);
+    IReadOnlyList<Vector2?> Arc, Vector2? AxisEnd, bool ArcLimitKnown, string Label, string? GunnerName)
+{
+    /// <summary>MA-022 — the part of the preview the ship is drawn in, when that is not all of it.</summary>
+    public TouchRect? Area { get; init; }
+}
 
 /// <summary>
 /// Pure, cached CVH geometry and projection. Positions use HullWeaponPositions,

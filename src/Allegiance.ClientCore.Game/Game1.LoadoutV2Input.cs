@@ -59,6 +59,7 @@ public partial class Game1
         // Native slot MouseEnter cues mouseoverSound (WinTrek/load.cpp:233-237).
         if (result.HoverCue) UiSounds?.PlayMouseOver();
         if (mySe is not null) ApplyLoadoutV2Request(result.Request, mySe);
+        CloseComparisonAtLaunch();
     }
 
     /// <summary>Buy, Launch and Back on the old screen's own paths: native
@@ -66,6 +67,7 @@ public partial class Game1
     /// (WinTrek/load.cpp:1511-1531,1498-1509,1533-1538).</summary>
     private void ApplyLoadoutV2Request(LoadoutV2Request request, ShipEntity mySe)
     {
+        if ((request & LoadoutV2Request.Compare) != 0) Comparison?.Toggle();   // MA-022
         if ((request & LoadoutV2Request.Undock) != 0) UndockFromLoadout();
         if ((request & LoadoutV2Request.Buy) != 0) BuyFromHangar(mySe);
         if ((request & LoadoutV2Request.Launch) != 0) LaunchFromHangar(mySe);
@@ -96,6 +98,7 @@ public partial class Game1
         if (!LoadoutV2InputLive(composing: false) || _loadoutV2Layout is not { } layout
             || LoadoutV2ModelFor(_shopModel) is not { } model) return;
         ApplyLoadoutV2Request(LoadoutV2InputRouter.Tap(model, layout, x, y), mySe);
+        CloseComparisonAtLaunch();
     }
 
     /// <summary>The docked key block while the V2 screen is shown: the router

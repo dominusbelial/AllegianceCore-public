@@ -46,6 +46,20 @@ sweep, 1 s and 2 s alone.
 | `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | raw-aligned refusal not seen | pass 3/3; ledgered |
 | `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | "Sequence contains no matching element" at line 471 | pass 2/3; ledgered method, but earlier entries failed on the time range. `src/Allegiance.Core` and `src/Allegiance.Server` are unchanged by MA-039b |
 
+## MA022 — look comparison in the loadout screen (2026-12-23)
+
+One Fast sweep: **19,621 cases, 4 failed, 9 not executed, 1033.4 s, FAIL**. SDK 10.0.405, shared machine under load. No failure is in
+an MA022 test.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; same hashes as MA041 | Ledgered golden mismatch |
+| `ShopLauncherMountNumberingLiveTests.ShopBuyOrder_LauncherGrantedAtMount0_LocksAndFires_Live` | default `ExpandedPartData` | pass / pass / pass | Ledgered launcher-receipt flake |
+| `StationCombatLiveTests.Cross_side_missile_hits_station_shield_exact_fraction_armor_untouched` | "cross-side missile must actually hit the station" (20 s) | pass / pass / pass | Ledgered |
+
+17 Fast executions exceeded the limit, none in the MA022 tests. New by name: `MA049CoreCheckerTests.Shipped_cores_have_no_errors_as_binary_or_text`
+part 18 (18.0 s).
+
 ## MA041 — unusual movement report (2026-12-23)
 
 One Fast sweep: **19,400 cases, 4 failed, 9 not executed, 1203.5 s, FAIL** (infrastructure checks PASS; calibrated limit

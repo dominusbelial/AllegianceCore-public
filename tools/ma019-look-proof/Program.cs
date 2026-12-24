@@ -18,6 +18,14 @@
 //       MA-020: times the first and later switches with that many ships in view (36), with pictures.
 //   ma019-look-proof hangar OUT_DIR WIDTHxHEIGHT classic|modern
 //       MA-020: joins a real server, switches the look in the hangar and saves both pictures.
+//   ma019-look-proof still OUT_DIR WIDTHxHEIGHT classic|modern
+//       MA-022: the loadout screen with the comparison closed, with a fixed ship angle: picture hash and frame times.
+//   ma019-look-proof shapes OUT_DIR
+//       MA-022: a remodel pack of generated shapes (boxes and wedges in the size of each ship). No game art in it.
+//   ma019-look-proof compare OUT_DIR WIDTHxHEIGHT classic|modern MODEL[,MODEL] [pbr|classic|off]
+//       MA-022: joins a real server, opens the comparison for each ship, and saves pictures and frame times.
+//   ma019-look-proof compare-check
+//       MA-022: the comparison in the real client with a made-up pack in a temporary folder. Run by MA022LookComparisonTests.
 //   ma019-look-proof memory CIV,CIV [HULL...]
 //       Memory and load time of each named ship, then of every ship those civilizations can own, in both looks.
 //
@@ -58,6 +66,10 @@ internal static class Program
                 case ["battle", var replay, var output, var every]: new Battle(work).Parity(replay, output, int.Parse(every)); break;
                 case ["fleet", var output, var size, .. var rest]: new Battle(work).Fleet(Path.GetFullPath(output), size, rest); break;
                 case ["hangar", var output, var size, var hud]: new Battle(work).Hangar(Path.GetFullPath(output), size, hud); break;
+                case ["still", var output, var size, var hud]: Still.Run(work, Path.GetFullPath(output), size, hud); break;
+                case ["shapes", var output]: ShapePack.Build(Path.GetFullPath(output)); break;
+                case ["compare", var output, var size, var hud, var models, .. var rest]: new Compare(work).Pictures(Path.GetFullPath(output), size, hud, models.Split(','), rest.FirstOrDefault() ?? "off"); break;
+                case ["compare-check"]: new Compare(work).Check(); break;
                 case ["check"]: using (var check = new LookCheck(work)) check.Check(); break;
                 case ["inspect", var output, var size, var hull, .. var rest]: Inspect(Path.GetFullPath(output), size, hull, rest.FirstOrDefault() ?? "pbr", work); break;
                 case ["memory", var civs, .. var hulls]: using (var memory = new MemoryReport()) memory.Run(civs, hulls); break;

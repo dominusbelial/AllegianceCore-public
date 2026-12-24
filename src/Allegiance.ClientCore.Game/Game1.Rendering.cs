@@ -3047,8 +3047,10 @@ public sealed partial class Game1
     /// stays readable over the moving preview. No space scene — one model + one
     /// light.
     /// </summary>
-    private Rendering.LoadoutV2PreviewCamera DrawDockedHullPreview(GameTime gameTime, Rendering.ShopModel shop)
+    private Rendering.LoadoutV2PreviewCamera DrawDockedHullPreview(GameTime gameTime, Rendering.ShopModel shop,
+        TouchRect? compare = null)
     {
+        _lookComparisonHalf = null;
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _hullPreviewSpin = Rendering.DockedHullOrbit.Advance(_hullPreviewSpin, dt);
 
@@ -3074,6 +3076,7 @@ public sealed partial class Game1
         // P565 — honour the per-hull art override in the hangar preview too (ShipsNativeFor).
         if (ShipsNativeFor(hullId))
         {
+            if (compare is { } area && DrawLookComparison(hullId, area) is { } compared) return compared;
             var nref = ResolveNativeShip(hullId);
             if (nref is not null && _nativeShipRenderer.MeshFor(nref.ModelStem!, nref.Look) is { } ngeo)
             {

@@ -3797,6 +3797,14 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.ShipLook.cs`. Not native. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA020LiveLookTests.cs`; battle comparison, timing, test pack and
   captures: `tools/ma019-look-proof/Program.cs`; report: `LIVE_LOOK_SWITCH_MA020.md`.
+- **Look comparison (MA-022)** — the button "Compare looks" on the ship preview of the loadout screen (Loadout V2, only with
+  a remodel pack) draws the ship in the pane twice, classic left and remodelled right: one world matrix, one camera, one
+  light, the classic model's scale. State and framing, without graphics:
+  `src/Allegiance.ClientCore.Game/Rendering/LookComparison.cs`; game side:
+  `src/Allegiance.ClientCore.Game/Game1.LookComparison.cs`. Both looks load through the MA-020 queue. It never changes the
+  saved look and closes at launch. Not native: its pane shows one model (`WinTrek/load.cpp:860-935`). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/MA022LookComparisonTests.cs`; GL check and captures (`compare-check`,
+  `compare`): `tools/ma019-look-proof/Compare.cs`; report: `HANGAR_COMPARE_MA022.md`.
 - **Crystal Lance (P1164)** — the crystal race's laser; not native. Flag `visuals.crystalLance`, default off.
   A projectile type whose texture is named `laserstreak` (*Laser streak*,
   `src/Allegiance.Core/Visual/ProjectileVisual.cs`; no stock type uses it) is drawn as one red beam with a

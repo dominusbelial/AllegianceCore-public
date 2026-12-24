@@ -23,8 +23,9 @@ public sealed partial class NativeShipRenderer
     internal const int MaxLookJobs = 3;
 
     private readonly Dictionary<string, ShipLook> _shown = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, HdUploadPriority> _lookQueue = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, LookJob> _lookJobs = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<LookKey, HdUploadPriority> _lookQueue = new();
+    private readonly Dictionary<LookKey, LookJob> _lookJobs = new();
+    private readonly HashSet<string> _classicPrepared = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<LookKey, string[]> _lookStems = new();
 
     /// <summary>The look the player asked for. Without a remodel pack every ship is classic anyway.</summary>
@@ -72,6 +73,24 @@ public sealed partial class NativeShipRenderer
         foreach (string stem in modelStems) RequestLook(stem, HdUploadPriority.Prewarm);
     }
 
+    /// <summary>MA-022 — false when it is already certain that this ship has no remodel. Looks into the pack: ask once per ship.</summary>
+    public bool MayHaveRemodel(string modelStem)
+        => _remodel is not null && !_noRemodel.Contains(modelStem) && (HasUsableRemodel(modelStem) || _remodel.Provides(modelStem + ".mdl"));
+
+    /// <summary>MA-022 — whether both looks of a ship can be drawn now without loading anything. What is missing is
+    /// requested and arrives in the background. The classic look needs this too: a player who flies the remodels may
+    /// never have drawn it. Leaves <see cref="Look"/> and the shown looks alone.</summary>
+    public bool BothLooksReady(string modelStem)
+    {
+        if (_remodel is null || _noRemodel.Contains(modelStem) || MeshFor(modelStem) is null) return false;
+        if (!_hd.Streaming) return LookFor(modelStem, ShipLook.Remodelled) == ShipLook.Remodelled;
+        bool classic = _classicPrepared.Contains(modelStem);
+        if (!classic) Request(new(ShipLook.Classic, modelStem), HdUploadPriority.Visible);
+        RequestLook(modelStem, HdUploadPriority.Visible);
+        if (!classic || !HasUsableRemodel(modelStem)) return false;
+        return MapsSettled(modelStem, ShipLook.Classic) & MapsSettled(modelStem, ShipLook.Remodelled);   // ask for both
+    }
+
     /// <summary>Whether it is known if this ship type has a usable remodel.</summary>
     public bool LookDecided(string modelStem)
         => _remodel is null || _noRemodel.Contains(modelStem) || _models.ContainsKey(new(ShipLook.Remodelled, modelStem));
@@ -97,11 +116,11 @@ public sealed partial class NativeShipRenderer
     {
         while (_lookQueue.Count > 0 && _lookJobs.Count < MaxLookJobs)
         {
-            var (stem, priority) = _lookQueue.MaxBy(q => q.Value);
-            _lookQueue.Remove(stem);
-            var overrides = Overrides(stem);
-            var job = new LookJob(this, stem, Task.Run(() => Prepare(stem, overrides))) { Priority = priority };
-            _lookJobs[stem] = job;
+            var (key, priority) = _lookQueue.MaxBy(q => q.Value);
+            _lookQueue.Remove(key);
+            var overrides = Overrides(key.Stem);
+            var job = new LookJob(this, key, Task.Run(() => Prepare(key, overrides))) { Priority = priority };
+            _lookJobs[key] = job;
             _hd.AddUpload(job);
         }
     }
@@ -112,9 +131,13 @@ public sealed partial class NativeShipRenderer
 
     private void RequestLook(string stem, HdUploadPriority priority)
     {
-        if (LookDecided(stem)) return;
-        if (_lookJobs.TryGetValue(stem, out var job)) { if (priority > job.Priority) job.Priority = priority; }
-        else if (!_lookQueue.TryGetValue(stem, out var queued) || priority > queued) _lookQueue[stem] = priority;
+        if (!LookDecided(stem)) Request(new(ShipLook.Remodelled, stem), priority);
+    }
+
+    private void Request(LookKey key, HdUploadPriority priority)
+    {
+        if (_lookJobs.TryGetValue(key, out var job)) { if (priority > job.Priority) job.Priority = priority; }
+        else if (!_lookQueue.TryGetValue(key, out var queued) || priority > queued) _lookQueue[key] = priority;
     }
 
     private bool MapsSettled(string modelStem, ShipLook look)
@@ -127,12 +150,13 @@ public sealed partial class NativeShipRenderer
     /// <summary>The same work without waiting for a frame: the Hull Inspector, tools and recorded benchmarks.</summary>
     private void LoadLookNow(string stem)
     {
-        _lookQueue.Remove(stem);
-        if (_lookJobs.TryGetValue(stem, out var running)) { _hd.RemoveUpload(running); running.Dispose(); }
+        var key = new LookKey(ShipLook.Remodelled, stem);
+        _lookQueue.Remove(key);
+        if (_lookJobs.TryGetValue(key, out var running)) { _hd.RemoveUpload(running); running.Dispose(); }
         var overrides = Overrides(stem);
-        var read = new Task<PreparedShip>(() => Prepare(stem, overrides));
+        var read = new Task<PreparedShip>(() => Prepare(key, overrides));
         read.RunSynchronously();   // the task keeps a failure for the job to report
-        using var job = new LookJob(this, stem, read);
+        using var job = new LookJob(this, key, read);
         while (job.Step() != HdUploadStep.Finished) { }
     }
 
@@ -152,6 +176,27 @@ public sealed partial class NativeShipRenderer
     private sealed record PreparedTexture(LookKey Key, MdlTexture? Pixels);
 
     private sealed record PreparedShip(MdlFile File, PreparedMesh Mesh, PreparedMesh?[] Levels, PreparedTexture[] Textures, string[] Stems, double Milliseconds);
+
+    private PreparedShip Prepare(LookKey key, string[] overrides)
+        => key.Look == ShipLook.Classic ? PrepareClassic(key.Stem, overrides) : Prepare(key.Stem, overrides);
+
+    /// <summary>MA-022 — what the first classic draw of a ship would load or build: its textures and HD vertex buffers.
+    /// The mesh itself is there already. A texture that cannot be read is left to that draw, which reports it.</summary>
+    private PreparedShip PrepareClassic(string stem, string[] overrides)
+    {
+        long started = Stopwatch.GetTimestamp();
+        bool Exists(string texture) => _assets.Exists(texture + ".mdl");
+        var file = MdlFile.Parse(AssetSources.ReadAllBytes(_assets, stem + ".mdl"));
+        var names = HdPrewarm.TextureStems(file, new(stem, null), Exists)
+            .Concat(overrides.Where(Exists)).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+        var textures = new List<PreparedTexture>();
+        foreach (string texture in names)
+            try { textures.Add(new(new(ShipLook.Classic, texture), DecodeOffThread(_assets, texture))); }
+            catch (Exception) { }
+        var listed = names.Where(t => _hd.SharedPack.Pack.Lists(stem, t)).ToLookup(_hd.SharedPack.HasReversedRows);
+        var mesh = PrepareMesh(file.Meshes, null, listed[false].Any(), listed[true].Any());
+        return new(file, mesh, [], [.. textures], names, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+    }
 
     /// <summary>Read a remodel whole, or not at all: a mesh without its texture would wear the classic one, which does
     /// not fit it. Touches no graphics object and nothing the drawing thread changes.</summary>
@@ -180,7 +225,7 @@ public sealed partial class NativeShipRenderer
             if (!maps.Pack.Lists(stem, texture)) continue;
             if (maps.HasReversedRows(texture)) reversed = true; else plain = true;
         }
-        var mesh = PrepareMesh(file.Meshes, file.LodLevels, plain, reversed);
+        var mesh = PrepareMesh(file.Meshes, NativeShipResolver.LevelsForRadius(stem, file), plain, reversed);
         var levels = file.LodLevels.Select(level =>
         {
             try { return PrepareMesh(level.Meshes, null, plain, reversed); }
@@ -215,11 +260,13 @@ public sealed partial class NativeShipRenderer
 
     // ── on the drawing thread ───────────────────────────────────────────
 
-    /// <summary>One remodel on its way to the GPU. Nothing is visible to the caches until it is complete.</summary>
-    private sealed class LookJob(NativeShipRenderer owner, string stem, Task<PreparedShip> prepared) : IHdUploadJob, IDisposable
+    /// <summary>One remodel, or what the classic look still lacks (MA-022), on its way to the GPU. Nothing is visible to the caches until it is complete.</summary>
+    private sealed class LookJob(NativeShipRenderer owner, LookKey own, Task<PreparedShip> prepared) : IHdUploadJob, IDisposable
     {
         public HdUploadPriority Priority { get; set; } = HdUploadPriority.Visible;
         public bool Drawable => false;
+        private readonly string stem = own.Stem;
+        private bool Classic => own.Look == ShipLook.Classic;
         private Task<PreparedShip>? _prepared = prepared;
         private IEnumerator<bool>? _upload;
         private readonly List<GraphicsResource> _made = [];
@@ -238,7 +285,12 @@ public sealed partial class NativeShipRenderer
                 double ms = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
                 _milliseconds += ms; _worst = Math.Max(_worst, ms); _slices++;
                 if (more) return HdUploadStep.Progress;
-                Console.WriteLine($"[look] '{stem}' remodel ready: prepared in {_read:F0} ms, uploaded in {_milliseconds:F1} ms, {_slices} slices, worst {_worst:F1} ms");
+                if (Classic) owner._classicPrepared.Add(stem);
+                Console.WriteLine($"[look] '{stem}' {(Classic ? "classic look" : "remodel")} ready: prepared in {_read:F0} ms, uploaded in {_milliseconds:F1} ms, {_slices} slices, worst {_worst:F1} ms");
+            }
+            catch (Exception) when (Classic)
+            {
+                owner._classicPrepared.Add(stem);   // the draw loads what it can and reports the rest
             }
             catch (Exception e)
             {
@@ -261,7 +313,7 @@ public sealed partial class NativeShipRenderer
                 var (key, pixels) = ship.Textures[i];
                 ship.Textures[i] = null!;   // released as soon as it is uploaded
                 if (owner._textures.ContainsKey(key)) continue;
-                pixels ??= NativeStationTexture.Decode(gd, owner._remodel!, key.Stem);
+                pixels ??= NativeStationTexture.Decode(gd, Classic ? owner._assets : owner._remodel!, key.Stem);
                 var texture = textures[key] = Made(new Texture2D(gd, pixels.Width, pixels.Height));
                 int stride = pixels.Width * 4, rows = Math.Max(1, HdSlicePlan.SliceBytes / stride);
                 for (int y = 0; y < pixels.Height; y += rows)
@@ -270,6 +322,17 @@ public sealed partial class NativeShipRenderer
                     texture.SetData(0, new Rectangle(0, y, pixels.Width, count), pixels.Rgba, y * stride, count * stride);
                     yield return true;
                 }
+            }
+            if (Classic)
+            {
+                VertexBuffer? pbr = null, legacyPbr = null, legacyClassic = null;
+                foreach (bool _ in Fill(ship.Mesh.Pbr, b => pbr = b)) yield return true;
+                foreach (bool _ in Fill(ship.Mesh.LegacyPbr, b => legacyPbr = b)) yield return true;
+                foreach (bool _ in Fill(ship.Mesh.LegacyClassic, b => legacyClassic = b)) yield return true;
+                // Whatever a draw has made in the meantime stays; the spare one goes with this job.
+                Keep(textures);
+                foreach (var used in owner._models[own].Materials.Adopt(pbr, legacyPbr, legacyClassic)) _made.Remove(used);
+                yield break;
             }
             NativeShipGeometry? mesh = null;
             foreach (bool _ in Buffers(ship.Mesh, -1, made => mesh = made)) yield return true;
@@ -281,15 +344,19 @@ public sealed partial class NativeShipRenderer
                     foreach (bool _ in Buffers(prepared, i, made => level = made)) yield return true;
                 levels.Add(level!);   // null: the caller uses the base mesh
             }
-            var own = new LookKey(ShipLook.Remodelled, stem);
-            // Another ship may have brought a shared texture in the meantime; the spare one goes with this job.
-            foreach (var (key, texture) in textures)
-                if (owner._textures.TryAdd(key, texture)) _made.Remove(texture);
+            Keep(textures);
             owner._parsed[own] = ship.File;
             owner._lookStems[own] = ship.Stems;
             owner._lodLevels[own] = levels;
             owner._models[own] = mesh!;
             _made.RemoveAll(r => r is not Texture2D);
+        }
+
+        /// <summary>Another ship may have brought a shared texture in the meantime; the spare one goes with this job.</summary>
+        private void Keep(Dictionary<LookKey, Texture2D> textures)
+        {
+            foreach (var (key, texture) in textures)
+                if (owner._textures.TryAdd(key, texture)) _made.Remove(texture);
         }
 
         private IEnumerable<bool> Buffers(PreparedMesh mesh, int level, Action<NativeShipGeometry> done)
@@ -333,7 +400,7 @@ public sealed partial class NativeShipRenderer
         /// <summary>Drop what did not make it into the caches.</summary>
         public void Dispose()
         {
-            if (owner._lookJobs.TryGetValue(stem, out var listed) && ReferenceEquals(listed, this)) owner._lookJobs.Remove(stem);
+            if (owner._lookJobs.TryGetValue(own, out var listed) && ReferenceEquals(listed, this)) owner._lookJobs.Remove(own);
             foreach (var resource in _made) resource.Dispose();
             _made.Clear();
             _upload = null; _prepared = null;

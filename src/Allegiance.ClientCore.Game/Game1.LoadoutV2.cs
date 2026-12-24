@@ -79,7 +79,7 @@ public partial class Game1
         }
         _loadoutV2Frame = LoadoutV2Presentation.Build(_loadoutV2Model,
             Sheet(shop.CurrentHullId, shop.CurrentParts), Sheet(shop.EffectiveHullId, shop.ChosenParts),
-            LoadoutV2InputRouter, LoadoutV2Input.Hint(action => KeyOf(action).Label));
+            LoadoutV2InputRouter, LoadoutV2Input.Hint(action => KeyOf(action).Label), Comparison);
     }
 
     private void DrawLoadoutV2(GameTime gameTime, ShopModel shop)
@@ -99,7 +99,7 @@ public partial class Game1
         {
             GraphicsDevice.Viewport = new Viewport((int)preview.X, (int)preview.Y,
                 (int)preview.Width, (int)preview.Height);
-            camera = DrawDockedHullPreview(gameTime, shop);
+            camera = DrawDockedHullPreview(gameTime, shop, _loadoutV2Frame.Comparing ? _loadoutV2Layout.CompareArea : null);
         }
         finally { GraphicsDevice.Viewport = viewport; }
         _loadoutV2Renderer ??= new LoadoutV2Renderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig);
@@ -125,7 +125,8 @@ public partial class Game1
                 hardpoints = new LoadoutV2Hardpoints(previewHull, cvh);
                 _loadoutV2Hardpoints[previewHull.HullId] = hardpoints;
             }
-            _loadoutV2Marker = hardpoints.Project(slots[selectedSlot], camera, preview);
+            _loadoutV2Marker = hardpoints.Project(slots[selectedSlot], camera, _lookComparisonHalf ?? preview);
+            if (_loadoutV2Marker is not null && _lookComparisonHalf is { } half) _loadoutV2Marker = _loadoutV2Marker with { Area = half };
         }
         // P1042 — the loadout chrome is drawn by the active screen skin. Classic/Modern
         // forward the untouched P1014 drawing; Jet re-inks the same presentation through

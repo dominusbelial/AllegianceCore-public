@@ -263,39 +263,11 @@ var kinds = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic | B
     {
         Directory.CreateDirectory(output);
         int[] window = size.Split('x').Select(int.Parse).ToArray();
-        foreach (string name in new[] { "GRAPHICS", "HUD" }) Environment.SetEnvironmentVariable($"ALLEGIANCE_{name}_SETTINGS", Path.Combine(work, name + ".json"));
-        Environment.SetEnvironmentVariable("ALLEGIANCE_KEYMAP", Path.Combine(work, "keymap.json"));
-        using var server = new Allegiance.Server.Server { SpawnInitialMinersAtBoot = false };
-        server.Boot(new Allegiance.Server.ServerConfig
-        {
-            ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0, SideSelectAutoSeatSeconds = 30,
-            Games = [new() { Name = "Hangar", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"], MaxTeamImbalance = 0x7fff }],
-        });
-        server.Missions[0].Stage = MissionStage.Started;
-        string content = Path.Combine(work, "Content");
-        Program.CopyContent(content);
-        _game = new Game1(new Game1.LaunchOptions
-        {
-            PlayerName = "Pilot", DirectHost = "127.0.0.1", DirectPort = server.BoundPort, WindowWidth = window[0], WindowHeight = window[1],
-            AutoProof = new Allegiance.ClientCore.MonoGame.LiveProof.AutoProofPlan { AutoSide = 0, AutoReady = true },
-        });
-        _game.Content.RootDirectory = content;
-        using var game = _game;
-        var clock = Stopwatch.StartNew();
-        void Until(Func<bool> done, double seconds)
-        {
-            for (double end = clock.Elapsed.TotalSeconds + seconds; !done();)
-            {
-                if (clock.Elapsed.TotalSeconds > end) throw new TimeoutException("hangar");
-                server.TickSim(); game.RunOneFrame(); Thread.Sleep(5);
-            }
-        }
-        Until(() => Field<bool>("_dockedActive"), 40);
-        var skins = Field<HudSkinSwitcher>("_hudSkins");
-        skins.Request(hud); skins.ApplyPending();
-        Set("_hangarOnly", false);   // the loadout screen, as F4 opens it
-        double from = clock.Elapsed.TotalSeconds;
-        Until(() => clock.Elapsed.TotalSeconds > from + 3, 20);
+        using var client = new HangarClient(work, window, hud);
+        _game = client.Game;
+        var game = _game;
+        void Until(Func<bool> done, double seconds) => client.Until(done, seconds);
+        client.OpenLoadout();
         void Save(string name)
         {
             Set("_hullPreviewSpin", 0.8f);

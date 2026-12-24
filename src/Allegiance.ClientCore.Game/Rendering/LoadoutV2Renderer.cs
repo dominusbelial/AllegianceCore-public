@@ -94,6 +94,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
                     case LoadoutV2Layout.Kind.Revert:
                     case LoadoutV2Layout.Kind.Buy:
                     case LoadoutV2Layout.Kind.Launch:
+                    case LoadoutV2Layout.Kind.Compare:
                         bool hovered = hover == element || frame.ActionFocus == element.Kind;
                         Fill(element.Bounds, hovered ? accent * .23f : background);
                         Outline(element.Bounds, hovered ? accent : accent * .5f);
@@ -101,11 +102,20 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
                         {
                             LoadoutV2Layout.Kind.Buy => frame.Buy,
                             LoadoutV2Layout.Kind.Launch => frame.Launch,
+                            LoadoutV2Layout.Kind.Compare => frame.Compare ?? new(""),
                             _ => new LoadoutV2Text(element.Kind.ToString()),
                         };
                         Text(label, bounds, style, scale, centered: true);
                         break;
                 }
+            }
+            if (frame.Comparing)
+            {
+                var (classic, remodelled) = LookComparison.Halves(layout.CompareArea);
+                float height = 24 * layout.Scale;
+                Text(new("CLASSIC"), new(classic.X, classic.Y, classic.Width, height), style, layout.Scale, centered: true);
+                Text(new("REMODELLED"), new(remodelled.X, remodelled.Y, remodelled.Width, height), style, layout.Scale, centered: true);
+                Fill(new(remodelled.X, remodelled.Y, 1, remodelled.Height), accent * .35f);
             }
             // P1015: the hint is the live key map (LoadoutV2Input.Hint); the literal
             // is the P1014 text for callers that still mirror the old shop keys.
@@ -138,7 +148,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
         var device = batch.GraphicsDevice;
         var savedClip = device.ScissorRectangle;
         var savedRasterizer = device.RasterizerState;
-        var preview = layout.ShipPreview;
+        var preview = marker.Area ?? layout.CompareArea;
         device.ScissorRectangle = new Rectangle((int)preview.X + 1, (int)preview.Y + 1,
             (int)preview.Width - 2, (int)preview.Height - 2);
         var accent = InkColor(LoadoutV2Ink.Accent, style) * (marker.Occluded ? .4f : 1f);

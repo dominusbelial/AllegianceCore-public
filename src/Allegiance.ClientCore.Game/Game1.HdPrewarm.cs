@@ -25,6 +25,7 @@ public sealed partial class Game1
         _hdUploadFrame = _hudFrame;
         SyncRockRemodel();
         UpdateHdPrewarm();
+        UpdateLookComparison();            // MA-022
         _nativeShipRenderer.PumpLooks();   // MA-020
         if (HasShipLooks && _hdMaterials.Streaming)
             _hdMaterials.WarmShader(_nativeShipRenderer.HdSourceOf(ShipLook.Remodelled), _visuals.IsOn(VisualFlags.ShipDamageWearKey));

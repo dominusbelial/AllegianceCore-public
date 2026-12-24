@@ -28,6 +28,8 @@ public enum LoadoutV2Request
     Leave = 4,
     /// <summary>Leave with the actual ship, through the existing docked action.</summary>
     Undock = 8,
+    /// <summary>MA-022 — open or close the look comparison.</summary>
+    Compare = 16,
 }
 
 /// <summary>
@@ -83,7 +85,10 @@ public sealed class LoadoutV2Input
     [
         LoadoutV2Layout.Kind.Default, LoadoutV2Layout.Kind.Revert,
         LoadoutV2Layout.Kind.Buy, LoadoutV2Layout.Kind.Launch,
+        LoadoutV2Layout.Kind.Compare,   // MA-022 — last, and only when the layout has it
     ];
+
+    private static int ActionCount(LoadoutV2Layout? layout) => layout is { CompareBar.Width: > 0 } ? ActionKinds.Length : ActionKinds.Length - 1;
 
     private LoadoutV2Model? _model;
     private LoadoutV2Keys _held;
@@ -99,7 +104,7 @@ public sealed class LoadoutV2Input
     public int SlotFocus { get; private set; }
     /// <summary>Focused picker row: 0 is the "empty slot" row, i ≥ 1 is offer i − 1.</summary>
     public int OfferFocus { get; private set; }
-    /// <summary>Focused button, an index into Default / Revert / Buy / Launch.</summary>
+    /// <summary>Focused button, an index into Default / Revert / Buy / Launch (/ Compare).</summary>
     public int ActionFocus { get; private set; }
     /// <summary>The focused button while <see cref="Column"/> is the button row.</summary>
     public LoadoutV2Layout.Kind? FocusedAction =>
@@ -124,10 +129,10 @@ public sealed class LoadoutV2Input
     /// offsets, so a wheel past the end never accumulates hidden travel.
     /// </summary>
     public LoadoutV2Layout Arrange(float width, float height, float uiScale,
-        int hullRows, int slotRows, int offerRows, int openSlot, int statCount)
+        int hullRows, int slotRows, int offerRows, int openSlot, int statCount, bool compare = false)
     {
         var layout = LoadoutV2Layout.Compute(width, height, uiScale, hullRows, slotRows, offerRows,
-            openSlot, HullScroll, SlotScroll, OfferScroll, statCount);
+            openSlot, HullScroll, SlotScroll, OfferScroll, statCount, compare);
         HullScroll = layout.HullScroll;
         SlotScroll = layout.SlotScroll;
         OfferScroll = layout.OfferScroll;
@@ -191,12 +196,13 @@ public sealed class LoadoutV2Input
         int horizontal = (Edge(keys.Right, was.Right) ? 1 : 0) - (Edge(keys.Left, was.Left) ? 1 : 0);
         int hull = (Edge(keys.NextHull, was.NextHull) ? 1 : 0) - (Edge(keys.PreviousHull, was.PreviousHull) ? 1 : 0);
         bool picker = model.OpenSlot is not null;
+        ActionFocus = Math.Min(ActionFocus, ActionCount(layout) - 1);
         if (Column == LoadoutV2Column.Actions && !picker)
         {
             // The button row is horizontal: both arrow pairs walk it. Q/E and
             // the shoulders still change the hull.
             int step = vertical + horizontal;
-            if (step != 0) ActionFocus = Math.Clamp(ActionFocus + Math.Sign(step), 0, ActionKinds.Length - 1);
+            if (step != 0) ActionFocus = Math.Clamp(ActionFocus + Math.Sign(step), 0, ActionCount(layout) - 1);
         }
         else
         {
@@ -318,7 +324,8 @@ public sealed class LoadoutV2Input
         element is { Kind: LoadoutV2Layout.Kind.Hull or LoadoutV2Layout.Kind.Slot or LoadoutV2Layout.Kind.Offer
             or LoadoutV2Layout.Kind.Default or LoadoutV2Layout.Kind.Revert
             or LoadoutV2Layout.Kind.Buy or LoadoutV2Layout.Kind.Launch
-            or LoadoutV2Layout.Kind.Back or LoadoutV2Layout.Kind.Undock } ? element : null;
+            or LoadoutV2Layout.Kind.Back or LoadoutV2Layout.Kind.Undock
+            or LoadoutV2Layout.Kind.Compare } ? element : null;
 
     /// <summary>Clamp the view state to the model's current rows; a new model
     /// (new dock, or the same shop after a tech change) starts on the chosen hull
@@ -422,6 +429,8 @@ public sealed class LoadoutV2Input
                 return ClosePicker(model) ? LoadoutV2Request.None : LoadoutV2Request.Leave;
             case LoadoutV2Layout.Kind.Undock:
                 return LoadoutV2Request.Undock;
+            case LoadoutV2Layout.Kind.Compare:   // a view, so an open part list stays open
+                return LoadoutV2Request.Compare;
             case LoadoutV2Layout.Kind.Hull:
                 ClosePicker(model);
                 Column = LoadoutV2Column.Hulls;
@@ -456,6 +465,7 @@ public sealed class LoadoutV2Input
                 return LoadoutV2Request.None;
             case LoadoutV2Layout.Kind.Buy: return LoadoutV2Request.Buy;
             case LoadoutV2Layout.Kind.Launch: return LoadoutV2Request.Launch;
+            case LoadoutV2Layout.Kind.Compare: return LoadoutV2Request.Compare;
             default: return LoadoutV2Request.None;
         }
     }

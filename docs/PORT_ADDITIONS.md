@@ -29,6 +29,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Remodelled ship look | presentation | `ALLEGIANCE_REMODEL_PACK_PATH` | unset (classic look only) | `src/Allegiance.Core/ExternalPaths.cs:48` | `TWO_ART_SOURCES_MA019.md` |
 | Ship look switch | presentation, input | `Alt+L` (`SwitchShipLook`); Ctrl+F6 row "Ship look"; exists only with a remodel pack | classic | `src/Allegiance.ClientCore.Game/Rendering/InputActionCatalog.cs:628` | `LIVE_LOOK_SWITCH_MA020.md` |
 | Saved ship look | presentation | `player.json:ShipLook` | absent (classic) | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:131` | `LIVE_LOOK_SWITCH_MA020.md` |
+| Look comparison in the loadout screen | presentation, input | button "Compare looks" on the ship preview; exists only with a remodel pack, in Loadout V2 | closed | `src/Allegiance.ClientCore.Game/Game1.LookComparison.cs:14` | `HANGAR_COMPARE_MA022.md` |
 | Station damage wear | presentation | `visuals.stations.damageWear` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:355` | `DAMAGE_WEAR_DW1.md` |
 | Remodelled asteroids | presentation | `visuals.asteroids.remodel` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:361` | `REMODELLED_ASTEROIDS_AS2.md` |
 | Cockpit interior | presentation | `visuals.cockpit-interior` | off | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:368` | `COCKPIT_INTERIOR_MA027.md` |

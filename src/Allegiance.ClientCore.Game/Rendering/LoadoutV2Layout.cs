@@ -17,6 +17,8 @@ public sealed class LoadoutV2Layout
     {
         Title, Money, HullHeading, SlotHeading, Hull, Preview, Slot, Offer, Stat,
         Price, Default, Revert, Buy, Launch, Back, Undock,
+        /// <summary>MA-022 — the look comparison; only with a remodel pack.</summary>
+        Compare,
     }
 
     /// <summary>
@@ -31,6 +33,10 @@ public sealed class LoadoutV2Layout
     public TouchRect Header { get; private init; }
     public TouchRect HullList { get; private init; }
     public TouchRect ShipPreview { get; private init; }
+    /// <summary>MA-022 — the comparison control on top of the preview (empty when it is not offered), and the rest of the
+    /// preview below it.</summary>
+    public TouchRect CompareBar { get; private init; }
+    public TouchRect CompareArea { get; private init; }
     public TouchRect SlotList { get; private init; }
     public TouchRect StatsBar { get; private init; }
     public TouchRect PriceBox { get; private init; }
@@ -74,7 +80,7 @@ public sealed class LoadoutV2Layout
     /// </summary>
     public static LoadoutV2Layout Compute(float width, float height, float uiScale,
         int hullRowCount, int slotRowCount, int offerRowCount, int expandedSlot = -1,
-        int hullScroll = 0, int slotScroll = 0, int offerScroll = 0, int statCount = 8)
+        int hullScroll = 0, int slotScroll = 0, int offerScroll = 0, int statCount = 8, bool compare = false)
     {
         if (!float.IsFinite(width) || width < 640f)
             throw new ArgumentOutOfRangeException(nameof(width));
@@ -149,7 +155,11 @@ public sealed class LoadoutV2Layout
             hullViewport.Width, headingHeight));
         Add(Kind.SlotHeading, new(slots.X + inset, slots.Y + inset,
             slotViewport.Width, headingHeight));
-        Add(Kind.Preview, preview);
+        var compareBar = compare ? new TouchRect(preview.X + inset, preview.Y + inset, preview.Width - 2f * inset, 30f * scale) : default;
+        var compareArea = compare ? new TouchRect(preview.X, compareBar.Bottom + 4f * scale, preview.Width,
+            preview.Bottom - compareBar.Bottom - 4f * scale) : preview;
+        if (compare) Add(Kind.Compare, compareBar);
+        Add(Kind.Preview, compareArea);
         for (int i = 0; i < Math.Min(hullCapacity, hullRowCount - hs); i++)
             Add(Kind.Hull, Row(hullViewport, i), hs + i);
         for (int i = 0; i < slotCapacity; i++)
@@ -183,7 +193,7 @@ public sealed class LoadoutV2Layout
         return new()
         {
             Viewport = new(0, 0, width, height), Header = header, HullList = hulls,
-            ShipPreview = preview, SlotList = slots, StatsBar = stats, PriceBox = price,
+            ShipPreview = preview, CompareBar = compareBar, CompareArea = compareArea, SlotList = slots, StatsBar = stats, PriceBox = price,
             ButtonRow = buttons, Footer = footer, HullViewport = hullViewport,
             SlotViewport = slotViewport, OfferViewport = offerViewport,
             Regions = Array.AsReadOnly(new[] { header, hulls, preview, slots, stats, price, buttons, footer }),

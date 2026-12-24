@@ -672,7 +672,8 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
             {
                 if (element.Kind is not (LoadoutV2Layout.Kind.Buy or LoadoutV2Layout.Kind.Launch
                     or LoadoutV2Layout.Kind.Default or LoadoutV2Layout.Kind.Revert
-                    or LoadoutV2Layout.Kind.Back or LoadoutV2Layout.Kind.Undock)) continue;
+                    or LoadoutV2Layout.Kind.Back or LoadoutV2Layout.Kind.Undock
+                    or LoadoutV2Layout.Kind.Compare)) continue;
                 var box = new RectangleF(element.Bounds.X, element.Bounds.Y, element.Bounds.Width, element.Bounds.Height);
                 bool hovered = frame.Hover == element;
                 string id = ScreenActions.LoadoutElement(element.Kind);

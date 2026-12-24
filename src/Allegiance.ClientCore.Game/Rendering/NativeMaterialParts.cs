@@ -79,6 +79,15 @@ public sealed class NativeMaterialParts : IDisposable
         _reread = reread;
     }
 
+    /// <summary>MA-022 — take HD vertex buffers that were built ahead, except those a draw has made already. Returns
+    /// the ones taken.</summary>
+    internal IEnumerable<VertexBuffer> Adopt(VertexBuffer? pbr, VertexBuffer? legacyPbr, VertexBuffer? legacyClassic)
+    {
+        if (_pbr is null && pbr is not null) yield return _pbr = pbr;
+        if (_legacyPbr is null && legacyPbr is not null) yield return _legacyPbr = legacyPbr;
+        if (_legacyClassic is null && legacyClassic is not null) yield return _legacyClassic = legacyClassic;
+    }
+
     /// <summary>MA-020 — the arrays while a buffer is built. Released again at once when they can be reread.</summary>
     private (VertexPositionNormalTexture[] Vertices, uint[] Indices) Source()
         => _vertices is not null ? (_vertices, _indices!) : _reread!();
