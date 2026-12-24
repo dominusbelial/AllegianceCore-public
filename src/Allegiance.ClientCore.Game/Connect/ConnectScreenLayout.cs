@@ -163,12 +163,22 @@ public static class ConnectScreenLayout
             : returnToLobby ? ConnectAbortDestination.Lobby
             : ConnectAbortDestination.Exit;
 
+    /// <summary>BR2 — the action-button row's height and top y, as pure
+    /// functions so the bottom band can end above the row without moving the
+    /// row (the connect screen's 800x480 bug: the password line at h-66 lay
+    /// on the button row). <see cref="ComputeButtons"/> derives the row from
+    /// these, so what the band clears is what gets drawn.</summary>
+    public const float ButtonRowHeight = 40f;
+
+    public static float ButtonsTop(float viewportHeight)
+        => viewportHeight - SafeBottom(viewportHeight) - ButtonRowHeight;
+
     public static IReadOnlyList<(Button Kind, FRect Rect)> ComputeButtons(float viewportWidth, float viewportHeight)
     {
         const float gap = 10f;
-        const float btnH = 40f;
+        const float btnH = ButtonRowHeight;
         const float minW = 74f;
-        float y = viewportHeight - SafeBottom(viewportHeight) - btnH;
+        float y = ButtonsTop(viewportHeight);
 
         var widths = new float[ButtonDefs.Length];
         float total = 0f;

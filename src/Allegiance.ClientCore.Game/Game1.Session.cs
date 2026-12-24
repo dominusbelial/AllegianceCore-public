@@ -1055,9 +1055,11 @@ public sealed partial class Game1
             if (_detailsActive && _visibleRows.Count > 0)
             {
                 var sel = _displayServers[_visibleRows[Math.Clamp(_selectedIndex, 0, _visibleRows.Count - 1)]];
-                // BR1 — a long address takes a line of its own (then "..." if
-                // it is still wider than the panel), like the list's rows.
-                detailsLines = LobbyBandLayout.FitAddressLines(DetailsLines(sel), charWidth,
+                // BR2 — every line wider than the panel wraps between words,
+                // indented like its value (the ADDRESS line keeps BR1's
+                // own-line-then-"..." rule); the page count below is the
+                // wrapped count, so the indicator counts the wrapped lines.
+                detailsLines = LobbyBandLayout.WrapDetailsLines(DetailsLines(sel), charWidth,
                     MathF.Min(400f, w * 0.34f) - 28f);
                 // GD1 — sized against the bottom band (buttons / password /
                 // key hints): the panel ends above the footer at every window
@@ -1175,8 +1177,12 @@ public sealed partial class Game1
             {
                 float right = detailsPanel == default ? w - 30f : detailsPanel.X - 10f;   // never over the details
                 var sentence = Wrapped(lacking, right - 70f);
-                // BR1 — above the band, also when its lines wrapped.
-                float top = MathF.Min(h - (lobbyRequires ? 102 : 76), band.Top - 6f) - sentence.Count * _hudSmall.LineSpacing;
+                // BR1 — above the band, also when its lines wrapped. BR2 — the
+                // band's top ends above the button row on the connect screen
+                // (the lifted password block), so the sentence clears the
+                // buttons there too; the pure anchor is LobbyBandLayout's.
+                float bottom = LobbyBandLayout.TermsBlockBottom(h, lobbyRequires, band.Top);
+                float top = bottom - sentence.Count * _hudSmall.LineSpacing;
                 _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)top - 4, (int)(right - 30f), (int)(sentence.Count * _hudSmall.LineSpacing) + 8),
                     new Color(0.014f, 0.020f, 0.029f, 0.92f));
                 for (int i = 0; i < sentence.Count; i++)

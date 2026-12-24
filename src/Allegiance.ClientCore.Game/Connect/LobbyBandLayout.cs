@@ -62,6 +62,19 @@ public static class LobbyBandLayout
     /// segment's measured width).</summary>
     public const float PasswordSegmentGap = 40f;
 
+    /// <summary>BR2 — the orange "missing pack" sentence's clearances: its
+    /// block ends <see cref="TermsBandGap"/> px above the band's top, and
+    /// (the pre-BR1 anchors, Game1.Session.cs DrawLobby) at h-76, or h-102
+    /// when the requirement line shares the band.</summary>
+    public const float TermsBandGap = 6f;
+    public const float TermsDesktopInset = 76f;
+    public const float TermsRequirementInset = 102f;
+
+    /// <summary>The indent a wrapped panel line's continuation falls back to
+    /// when the value column is too deep for the longest word: the same
+    /// 2-space indent the ADDRESS value takes on its own line (BR1).</summary>
+    public const int WrappedValueMinIndent = 2;
+
     /// <summary>The password line starts at x=40 and keeps 40 px on the
     /// right, so the two segments share w-80 px.</summary>
     public const float PasswordLeft = 40f;
@@ -194,6 +207,20 @@ public static class LobbyBandLayout
         float passwordBottom = viewportHeight - PasswordInset;
         if (footerLines.Count > 1)
             passwordBottom = Math.Min(passwordBottom, footerTop - lineSpacing);
+        // BR2 — on the connect screen the block must not land on the action
+        // button row (the buttons never move): when the edit line would
+        // overlap it, the whole block lifts so it ends directly above the row,
+        // and the requirement line, the orange sentence and the details panel
+        // stack above it in turn through Top. A block that is already clear of
+        // the row (at 1920x1080 the line sits BELOW the buttons) keeps its
+        // pre-BR2 place, so 1920x1080 is unchanged.
+        if (connect)
+        {
+            float buttonsTop = ConnectScreenLayout.ButtonsTop(viewportHeight);
+            float buttonsBottom = buttonsTop + ConnectScreenLayout.ButtonRowHeight;
+            if (passwordBottom < buttonsBottom && passwordBottom + lineSpacing > buttonsTop)
+                passwordBottom = buttonsTop - lineSpacing;
+        }
         float passwordTop = passwordBottom - (rememberWrapped ? lineSpacing : 0f);
 
         float requirementY = float.NaN;
@@ -237,6 +264,107 @@ public static class LobbyBandLayout
             return result;
         }
         return lines;
+    }
+
+    /// <summary>
+    /// BR2 — the bottom y of the orange "missing pack" sentence block: the
+    /// higher of its pre-BR1 anchor (h-76, or h-102 with the requirement
+    /// line) and <see cref="TermsBandGap"/> px above the band's top. The band's
+    /// top already ends above the button row on the connect screen (BR2 lifts
+    /// the password block there), so the sentence clears the buttons wherever
+    /// the band does; the anchors keep 1920x1080 (and the desktop path)
+    /// exactly as before.
+    /// </summary>
+    public static float TermsBlockBottom(float viewportHeight, bool passwordRequired, float bandTop)
+        => MathF.Min(viewportHeight - (passwordRequired ? TermsRequirementInset : TermsDesktopInset),
+            bandTop - TermsBandGap);
+
+    /// <summary>
+    /// BR2 — every details-panel line that is wider than the panel wraps
+    /// BETWEEN WORDS, continuation lines indented like their value (the
+    /// column the value starts in — the panel's own continuation convention,
+    /// "         (missing)"). The ADDRESS line keeps BR1's rule (its own
+    /// line, then "..."). When the value column cannot hold the longest word,
+    /// the continuation indent falls back to <see cref="WrappedValueMinIndent"/>
+    /// spaces; a word wider than the panel even at that indent is shortened
+    /// with a trailing "..." — the panel never shows text outside its box.
+    /// Lines that fit are returned byte-identical, and a list whose lines all
+    /// fit is the same instance (1920x1080 unchanged). The page count fed to
+    /// <see cref="ConnectScreenLayout.DetailsPanel"/> is this list's count, so
+    /// the "1-6 of 17 PageDown" indicator counts the wrapped lines.
+    /// </summary>
+    public static IReadOnlyList<string> WrapDetailsLines(IReadOnlyList<string> lines,
+        float charWidth, float innerWidth)
+    {
+        var fitted = FitAddressLines(lines, charWidth, innerWidth);   // BR1 keeps its rule
+        int avail = (int)(innerWidth / charWidth);
+        if (avail <= 0) return fitted;
+        bool wrapped = false;
+        var result = new List<string>(fitted.Count);
+        foreach (string line in fitted)
+        {
+            if (line.Length <= avail) { result.Add(line); continue; }
+            wrapped = true;
+            result.AddRange(WrapPanelLine(line, avail));
+        }
+        return wrapped ? result : fitted;
+    }
+
+    /// <summary>BR2 — one too-wide panel line, wrapped between whole words.
+    /// The first line keeps the label prefix verbatim; the continuations take
+    /// the value's column as their indent (or the 2-space fallback when the
+    /// longest word cannot fit there).</summary>
+    private static List<string> WrapPanelLine(string line, int avail)
+    {
+        // The value column: after the first ":" and its spaces ("GAME:    ",
+        // "PASSWORD: "). A line without a colon (the "(state)" continuations)
+        // keeps its leading spaces as its indent.
+        int colon = line.IndexOf(':');
+        int valueStart = colon < 0 ? 0 : colon + 1;
+        while (valueStart < line.Length && line[valueStart] == ' ') valueStart++;
+        string prefix = line[..valueStart];
+        string[] words = line[valueStart..].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0) return [line];
+
+        int indent = valueStart;
+        int longest = 0;
+        foreach (string word in words) longest = Math.Max(longest, word.Length);
+        if (indent + longest > avail) indent = WrappedValueMinIndent;
+
+        // First line: the prefix plus as many whole words as fit.
+        var first = new System.Text.StringBuilder(prefix);
+        int wi = 0;
+        for (; wi < words.Length; wi++)
+        {
+            int add = first.Length == prefix.Length ? words[wi].Length : 1 + words[wi].Length;
+            if (first.Length + add > avail) break;
+            if (first.Length > prefix.Length) first.Append(' ');
+            first.Append(words[wi]);
+        }
+        var result = new List<string> { first.ToString().TrimEnd() };
+
+        // Continuations: whole words at the indent, each fitting avail.
+        while (wi < words.Length)
+        {
+            var cont = new System.Text.StringBuilder();
+            cont.Append(' ', indent);
+            bool firstOnLine = true;
+            while (wi < words.Length)
+            {
+                string word = words[wi];
+                int room = avail - indent;
+                if (word.Length > room)
+                    word = room <= 3 ? "..." : word[..(room - 3)].TrimEnd() + "...";
+                int add = firstOnLine ? word.Length : 1 + word.Length;
+                if (!firstOnLine && cont.Length + add > avail) break;
+                if (!firstOnLine) cont.Append(' ');
+                cont.Append(word);
+                firstOnLine = false;
+                wi++;
+            }
+            result.Add(cont.ToString());
+        }
+        return result;
     }
 
     /// <summary>Greedy pack: hints keep their order, a hint never splits; a

@@ -116,6 +116,9 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         Show("browser", () => Browser(details: false));
         Show("details", () => Browser(details: true));
         Show("details_end", () => Set("_detailsScroll", 999));   // GD1: the last page, where the panel has more than one
+        Show("connect", () => Connect(details: false));           // BR2: the start screen of Android, with its buttons
+        Show("connect_details", () => Connect(details: true));
+        _steps.Enqueue(() => Set("_connectStore", null));
         Show("findserver", FindServer);
         Show("joinlink", JoinLinkPage);
         if (pack is not null) Show("skirmish_pack", () => Skirmish(pack));
@@ -177,6 +180,19 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         Set("_detailsActive", details);
         Set("_selectedIndex", 0);
         EnumField("_state", "Lobby");
+    }
+
+    private void Connect(bool details)
+    {
+        Browser(details);
+        Set("_lobbyResultData", Listings().Select(l => l with { PasswordRequired = true }).ToList());
+        Set("_connectStore", new NoStore());
+    }
+
+    private sealed class NoStore : IConnectStore
+    {
+        public ConnectProfile Load() => new();
+        public void Save(ConnectProfile profile) { }
     }
 
     private void FindServer()

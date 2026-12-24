@@ -4465,6 +4465,17 @@ list in **reverse**.
   wired in `Game1.Session.cs` (`DrawLobby`) with
   `Connect/ConnectScreenLayout.cs` (`DetailsBandTop`/`DetailsPanel` grown-band
   parameter); report: `BROWSER_LINES_BR1.md`.
+- **Connect screen lift and panel line wrap (BR2)** — on the connect screen
+  the password block lifts to end directly above the action-button row (the
+  row never moves; at 1920x1080 the pre-BR2 line sits below the row, so the
+  lift never fires and 1920 stays unchanged), and every details-panel line
+  wider than the panel wraps BETWEEN WORDS, indented like its value (the
+  ADDRESS line keeps BR1's own-line-then-"..." rule); the panel's page count
+  counts the wrapped lines. Pure decisions in
+  `src/Allegiance.ClientCore.Game/Connect/LobbyBandLayout.cs` (`Layout` block
+  lift, `TermsBlockBottom`, `WrapDetailsLines`) and
+  `Connect/ConnectScreenLayout.cs` (`ButtonsTop`/`ButtonRowHeight`); report:
+  `CONNECT_SCREEN_BR2.md`.
 - **Lobby availability and enrollment retry (P1004)** — native running-game
   joiner default, server aggregate/per-mission capacity, advisory team-slot status
   and truthful HTTP/transport/empty/filter messages in
