@@ -68,6 +68,22 @@ above 100). Allegiance.Core.Tests alone took 1602.7 s.
 | `LiveSuicideShipDeleteTests.Combat_death_produces_ship_delete_to_same_audience` | no SHIP_DELETE within 900 ticks | pass 3/3; ledgered |
 | `MissionRotationLiveTests.Finished_mission_rotates_to_fresh_notstarted_and_new_joiner_starts` | empty collection | pass 3/3; ledgered |
 
+## P1172 — fair sides after a conversion (2026-12-24)
+
+Fast sweep: 20,089 cases, 6 failed, 9 not executed, 1,292.3 s, load average up to about 80 because other tasks ran on the machine. 52 executions went over the
+limit (15.2 s in this run).
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3, the known host rasterisation difference |
+| `P1096HudTextLayoutTests.Repeated_crowded_frames_reuse_placement_storage` | expected 0 bytes allocated, got 1928 | pass 3/3; ledgered |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | `Worse` instead of `Muted` | pass 3/3; ledgered |
+| `MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` | destroyed 1,663.7 m from launch, not 1,848.6 m | pass 3/3; ledgered earlier-destruction signature |
+| `P847MissionRulesCertifyTests.Side_leave_pays_the_leavers_money_out_immediately` | timed out connecting to its own loopback server, after 24 s | pass 3/3 (0.7 s). **New:** a connect timeout under load; no server code changed |
+
+`P1071PerpetualLiveTests.Public_example_boots_legal_seeded_civs_and_cap_auto_next_starts_second_match` (Live) is no flake: it expects
+`maxConnectionsPerIp` 32, and `docker/public/server.perpetual.example.json` says 64. **Open.**
+
 ## P1156B1 — Humans vs AI, bot side (2026-12-23)
 
 One Fast sweep, 19,648 cases, 1,321.0 s, on a shared machine (load 40 to 80): 19,634 passed, 5 failed, 9 not executed; 28 over the time

@@ -15,6 +15,10 @@ internal sealed record HumansVsAiMode(short HumanSide, short AiSide, int MinAi =
     /// filler would step aside for.</summary>
     internal int HumanSideSeats(int maxPerTeam) => Math.Min(MinHumanSide, Math.Max(1, maxPerTeam - 1));
 
+    /// <summary>P1172 — a zombie game keeps one hive seat free as well: the server converts nobody into a full side
+    /// (<c>Server.NoSeatOn</c>), and only then does a bot step aside.</summary>
+    internal int HiveSeats(int humans, int maxPerTeam) => AiSeats(humans, Math.Max(1, maxPerTeam - 1));
+
     internal static (short Human, short Ai) ParseSides(string text)
     {
         var parts = text.Split(':');

@@ -1,4 +1,5 @@
 using Allegiance.Core;
+using Allegiance.Core.Content;
 using Allegiance.Core.Identity;
 using Allegiance.Core.Model;
 using Allegiance.ClientCore.Session;
@@ -36,6 +37,27 @@ internal sealed partial class BotManager
                     + $"{BotLogonSecret.BotVariable} is the server's botAuthenticationSecret, that the game has humansVsAi, "
                     + "and that the server is new enough (P1156b).");
         }
+    }
+
+    /// <summary>P1172 — the server named the zombie rules when this driver logged on (MA-042).</summary>
+    internal bool ZombieGame
+    {
+        get
+        {
+            var probe = Probe;
+            lock (probe.Gate) return probe.RequiredTerms?.Rulesets.Any(r => r.Name == KnownRulesets.Zombie.Name) == true;
+        }
+    }
+
+    /// <summary>P1172 — in the middle of a strike: a wave of the research commander, a raid, or the finale's bombers and
+    /// their escorts. A pilot in a pod has already lost that ship. The caller holds <c>_gate</c>.</summary>
+    private static bool IsStriking(ActiveBot bot, HashSet<short> wave) => !bot.IsPod
+        && (bot.FinaleBomberReserved || bot.FinaleBomberActive || bot.FinaleEscort || wave.Contains(bot.ShipId));
+
+    private HashSet<short> StrikeWave(short side)
+    {
+        lock (_researchGate)
+            return _researchTactics.TryGetValue(side, out var tactics) ? tactics.Policy.StrikeMembers() : [];
     }
 
     /// <summary>The server's present <c>maxPlayersPerTeam</c>, from the mission definition.</summary>
@@ -122,13 +144,14 @@ internal sealed partial class BotManager
         // Snapshot owned combat clients before the probe gate, matching the
         // behavior loop's lock order. Commander/research peers live only in
         // _commanders and never enter this removal inventory.
-        Dictionary<string, (bool Protected, string Role)> owned;
+        Dictionary<string, (bool Protected, string Role, bool Striking)> owned;
+        HashSet<short>? wave = _humansVsAi is { } mode && ZombieGame ? StrikeWave(mode.AiSide) : null;
         lock (_gate) owned = _bots.Where(IsParticipating).ToDictionary(b => b.Name, b =>
         {
             var hull = Catalog.RepresentativeCore().HullTypes[b.HullId];
             bool economic = b.Behavior != "combat" || hull.HasCapability(DataHullTypeIGC.HabmMiner)
                 || hull.HasCapability(DataHullTypeIGC.HabmBuilder);
-            return (economic, b.Role);
+            return (economic, b.Role, wave is not null && IsStriking(b, wave));
         }, StringComparer.OrdinalIgnoreCase);
         var probe = Probe;
         lock (probe.Gate)
@@ -148,7 +171,7 @@ internal sealed partial class BotManager
                         bool ours = owned.TryGetValue(name, out var local) && bot;
                         return new BackfillPilot(name, side, bot, !ours || local.Protected || world.TeamLeaderShipIdFor(side) == s.ShipId,
                             ours ? local.Role : bot ? "commander/external" : "human", ours,
-                            !world.Roster.ReadyByShipId.TryGetValue(s.ShipId, out bool ready) || ready);
+                            !world.Roster.ReadyByShipId.TryGetValue(s.ShipId, out bool ready) || ready, ours && local.Striking);
                     }).ToArray(), reason);
             var names = world.Ships.Values.Where(s => s.Player is { IsHuman: true })
                 .ToDictionary(s => s.Player!.CharacterName, s => s.ShipId, StringComparer.OrdinalIgnoreCase);

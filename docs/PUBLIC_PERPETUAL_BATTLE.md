@@ -132,6 +132,16 @@ The driver prints a line whenever a number changes:
 `ai now` is everybody on the AI side, converted humans included. `filler` is the bots on the human side. Each join and quit
 still prints its `[backfill]` line.
 
+**In a zombie game** (`games[].zombieMode`) the driver learns the rules from the server and needs no option (P1172):
+
+- **Humans of both sides count**, so a conversion changes no size. The converted pilot takes a seat of the AI side and a bot
+  there leaves: one that is not on a strike if there is one, never the commander or an economy client.
+- **The human side** is filled to `--min-human-side` again at once. A seat left by a disconnect still waits 30 seconds.
+- **The AI side stays one seat below `maxPlayersPerTeam`**, because the server converts nobody into a full side. Leave room
+  above the size you expect: at the limit, a second pilot infected within about a second only loses the ship.
+- The line ends with the number of converted humans, who are part of `humans` and of `ai now`:
+  `[humans-vs-ai] humans 8 ai target 12 ai now 12 filler 1 converted 3`
+
 Update the server before the driver. `transport.maxConnectionsPerIp` must cover all bots of one host: at most
 `maxPlayersPerTeam` + `--min-human-side`, plus a few for reconnects.
 

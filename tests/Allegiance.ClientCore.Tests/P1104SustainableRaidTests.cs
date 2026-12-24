@@ -197,6 +197,7 @@ public sealed class P1104SustainableRaidTests
             Assert.Equal(3, policy.StrikeSector);
             Assert.Empty(policy.TakeStrikeEvents());
         }
+        Assert.Equal(new short[] { 1, 2, 4, 5 }, policy.StrikeMembers().Order());   // P1172: raid and wave, not the home defender (3)
         Assert.Equal(new short[] { 1, 2 }, orders.Where(o => o.Target == 91).Select(o => o.Recipient));
         Assert.Equal(new short[] { 4, 5 }, orders.Where(o => o.Target == 80).Select(o => o.Recipient));
         var solo = new ResearchTactics();

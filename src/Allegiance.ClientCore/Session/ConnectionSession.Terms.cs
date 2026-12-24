@@ -14,6 +14,9 @@ public sealed partial class ConnectionSession
     /// folder, sets its own.</summary>
     public Func<GameTerms, GameTerms> InstalledTerms { get; set; } = InstalledContent.Answer;
 
+    /// <summary>What the server of this connection said it needs; null for an ordinary game, which says nothing.</summary>
+    public GameTerms? RequiredTerms { get; private set; }
+
     /// <summary>Why the link could not be restored, when the server said so; null for an ordinary loss.</summary>
     public string? LossReason { get; private set; }
 

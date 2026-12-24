@@ -493,7 +493,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-033 | Conquest baseline for bots | P8 | infra | S | none |
 | MA-034 | Conquest fix: launch strikes earlier | P8 | infra | M | MA-033 |
 | MA-035 ★ | Watch bots and describe what looks wrong | P8 | infra | S | none |
-| MA-036 | **Server side done** (P1156, `HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `HUMANS_VS_AI_BOTS_P1156B1.md`); difficulty and an AI commander for the humans are P1156B2. Humans against AI mode | P8 | ruleset | M | MA-034 |
+| MA-036 | **Server side done** (P1156, `HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `HUMANS_VS_AI_BOTS_P1156B1.md`), also after conversions in a zombie game (P1172, `FAIR_SIDES_P1172.md`); difficulty and an AI commander for the humans are P1156B2. Humans against AI mode | P8 | ruleset | M | MA-034 |
 | MA-037 | Weekly challenge | P8 | presentation | M | MA-033 |
 | MA-038 | Delay and loss comparison | P9 | infra | M | none |
 | MA-039 | Record and rewatch my match | P9 | presentation | M | none |

@@ -44,7 +44,7 @@ public sealed class P1071PerpetualLiveTests(ITestOutputHelper output)
         Assert.True(config.PlayLog.Enabled);
         Assert.True(config.LiveSettings!.AutoNextMatch!.Enabled);
         Assert.Equal(30, config.LiveSettings.AutoNextMatch.IntermissionSeconds);
-        Assert.Equal(32, config.Transport!.MaxConnectionsPerIp);
+        Assert.Equal(64, config.Transport!.MaxConnectionsPerIp);
         // Local bindings replace only deployment paths/identity. The full 3600s
         // cap and 30s intermission remain intact; TickSim runs without cadence sleep.
         config.ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork);

@@ -25,7 +25,7 @@ internal sealed class BackfillDriver
     private double _generationAt;
     private readonly HumansVsAiMode? _humansVsAi;
     private readonly SteadyHumanCount _humans = new();
-    private (int, int, int, int) _reported = (-1, 0, 0, 0);
+    private (int, int, int, int, int) _reported = (-1, 0, 0, 0, 0);
 
     internal BackfillDriver(BotManager manager, HumansVsAiMode humansVsAi) : this(manager, humansVsAi.MinAi) => _humansVsAi = humansVsAi;
 
@@ -107,7 +107,9 @@ internal sealed class BackfillDriver
         foreach (short side in roster.Sides)
         {
             if (_pending.ContainsKey(side) || _settle.GetValueOrDefault(side) > now) continue;
-            var decision = _policy.Decide(side, roster.Pilots, now, targets?.GetValueOrDefault(side, 1));
+            var decision = targets is null ? _policy.Decide(side, roster.Pilots, now)
+                : _policy.Decide(side, roster.Pilots, now, targets.Seats.GetValueOrDefault(side, 1),
+                    side == _humansVsAi!.AiSide ? targets.AiKeep : 0, targets.NobodyMissing);
             if (decision is null) { _protectedLogged.Remove(side); continue; }
             if (decision.Action == "protected")
             {
@@ -142,7 +144,7 @@ internal sealed class BackfillDriver
         }
         if (!_finaleArmed && _pending.Count == 0 && roster.Sides.Length >= 2 && roster.Sides.All(side =>
             _humansVsAi is not null && side != _humansVsAi.AiSide
-            || roster.Pilots.Count(p => p.Side == side) >= (targets?.GetValueOrDefault(side) ?? _seats)
+            || roster.Pilots.Count(p => p.Side == side) >= (targets?.Seats.GetValueOrDefault(side) ?? _seats)
             && roster.Pilots.Any(p => p.Side == side && p.Owned && !p.Protected)))
         {
             _manager.ArmBackfillFinale();
@@ -150,20 +152,33 @@ internal sealed class BackfillDriver
         }
     }
 
-    /// <summary>P1156b — the seats of each side for the humans present, reported when any number changes.</summary>
-    private Dictionary<short, int> HumansVsAiTargets(BackfillPilot[] pilots, double now)
+    /// <param name="AiKeep">Bots on the AI side stay up to this size.</param>
+    /// <param name="NobodyMissing">No human left the game lately.</param>
+    private sealed record Targets(Dictionary<short, int> Seats, int AiKeep = 0, bool NobodyMissing = false);
+
+    /// <summary>P1156b — the seats of each side for the humans present, reported when any number changes. P1172 — in a
+    /// zombie game the humans of both sides count, so a conversion changes no size: the converted pilot takes a seat
+    /// of the hive, and a bot there gives one up.</summary>
+    private Targets HumansVsAiTargets(BackfillPilot[] pilots, double now)
     {
         var mode = _humansVsAi!;
+        bool zombie = _manager.ZombieGame;
         int cap = _manager.MaxPlayersPerTeam();
-        int humans = pilots.Count(p => p.Side == mode.HumanSide && !p.Bot && p.Ready);
-        int target = mode.AiSeats(_humans.Update(humans, now), cap);
-        var state = (humans, target, pilots.Count(p => p.Side == mode.AiSide), pilots.Count(p => p.Side == mode.HumanSide && p.Bot));
+        int converted = zombie ? pilots.Count(p => p.Side == mode.AiSide && !p.Bot && p.Ready) : 0;
+        int humans = pilots.Count(p => p.Side == mode.HumanSide && !p.Bot && p.Ready) + converted;
+        int steady = _humans.Update(humans, now);
+        int Ai(int count) => zombie ? mode.HiveSeats(count, cap) : mode.AiSeats(count, cap);
+        int target = Ai(steady);
+        var state = (humans, target, pilots.Count(p => p.Side == mode.AiSide), pilots.Count(p => p.Side == mode.HumanSide && p.Bot), converted);
         if (state != _reported)
         {
             _reported = state;
-            Console.WriteLine($"[humans-vs-ai] humans {state.humans} ai target {state.target} ai now {state.Item3} filler {state.Item4}");
+            Console.WriteLine($"[humans-vs-ai] humans {state.humans} ai target {state.target} ai now {state.Item3} filler {state.Item4}"
+                + (zombie ? $" converted {converted}" : ""));
         }
-        return new() { [mode.AiSide] = target, [mode.HumanSide] = mode.HumanSideSeats(cap) };
+        var seats = new Dictionary<short, int> { [mode.AiSide] = target, [mode.HumanSide] = mode.HumanSideSeats(cap) };
+        // A human who just joined raises the target in a few seconds; a bot sent away now would be missed then.
+        return zombie ? new(seats, Ai(humans), humans >= steady) : new(seats);
     }
 
     private static void Log(BackfillDecision d, string action) =>

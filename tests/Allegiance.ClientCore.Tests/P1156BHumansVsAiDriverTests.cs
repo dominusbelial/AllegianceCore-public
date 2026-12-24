@@ -113,9 +113,9 @@ public sealed class P1156BHumansVsAiSizeTests
 [Collection("LiveNetwork"), Trait("Tier", "Live"), Trait("Requires", "Artwork")]
 public sealed class P1156BHumansVsAiDriverTests(ITestOutputHelper output)
 {
-    private const string Key = "p1156b-bot-key-for-tests";
+    internal const string Key = "p1156b-bot-key-for-tests";
 
-    private sealed class Match : IAsyncDisposable
+    internal sealed class Match : IAsyncDisposable
     {
         internal readonly P1072WebSocketBotsLiveTests.Rig Rig;
         internal readonly BotManager Manager;
@@ -125,7 +125,7 @@ public sealed class P1156BHumansVsAiDriverTests(ITestOutputHelper output)
         private readonly Task _driving;
         private readonly HumansVsAiMode _mode;
 
-        internal Match(HumansVsAiMode mode, int limit = 32, string key = Key)
+        internal Match(HumansVsAiMode mode, int limit = 32, string key = Key, Action<Allegiance.Server.ServerConfig>? configure = null)
         {
             _mode = mode;
             Rig = new(configure: c =>
@@ -133,6 +133,7 @@ public sealed class P1156BHumansVsAiDriverTests(ITestOutputHelper output)
                 c.BotAuthenticationSecret = Key;
                 c.Games[0].HumansVsAi = new() { HumanSide = mode.HumanSide, AiSide = mode.AiSide };
                 c.Games[0].MaxPlayersPerTeam = limit;
+                configure?.Invoke(c);
             });
             _environment = DriverEnvironment.Activate(new Dictionary<string, string?>
             {
@@ -170,7 +171,9 @@ public sealed class P1156BHumansVsAiDriverTests(ITestOutputHelper output)
                 Assert.Equal(seats, Seats());
         }
 
-        internal async Task Join(params string[] names)
+        internal Task Join(params string[] names) => JoinOn(_mode.HumanSide, names);
+
+        internal async Task JoinOn(short side, params string[] names)
         {
             foreach (string name in names)
             {
@@ -181,7 +184,7 @@ public sealed class P1156BHumansVsAiDriverTests(ITestOutputHelper output)
                 await Rig.Until(() => human.Ack is { FValidated: true });
                 human.SendPositionReq(-1);
                 await Rig.Until(() => human.World.MySideId is >= 0 && human.World.MyShipId is not null);
-                Assert.Equal((short?)_mode.HumanSide, human.World.MySideId);
+                Assert.Equal((short?)side, human.World.MySideId);
                 human.SendPlayerReady(true, human.World.MyShipId!.Value);
             }
         }

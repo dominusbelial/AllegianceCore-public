@@ -3014,6 +3014,12 @@ list in **reverse**.
   message and gauge as below, with a flag bit (ruleset `zombie-2`). Tests: `tests/Allegiance.Core.Tests/P1189CureTests.cs`,
   `tests/Allegiance.Core.Tests/P1189ModeOffPinTests.cs` (mode off: same packets); captures:
   `tools/p1170-infection-proof/Cure.cs`; report: `CURE_LANCE_P1189.md`.
+- **Fair sides (P1172)** — the bot driver in a zombie game (`BotManager.ZombieGame`, from the server's `zombie` ruleset,
+  `ConnectionSession.RequiredTerms`). The AI target counts the humans of both sides, so a conversion changes no size: a
+  bot of the hive gives its seat to the converted pilot, one on a strike last (`IsStriking` in
+  `tools/allegiance-mcp/BotManager.Backfill.cs`), commander and economy never. A seat left by a change of side is filled
+  without the grace, one hive seat stays free (`HiveSeats` in `tools/allegiance-mcp/HumansVsAiMode.cs`). Tests:
+  `tests/Allegiance.ClientCore.Tests/P1172FairSidesTests.cs`; report: `FAIR_SIDES_P1172.md`.
 - **Infection gauge (P1170)** — `src/Allegiance.Server/Server.InfectionGauge.cs` sends the port-only
   `INFECTION_UPDATE(223)` (`src/Allegiance.Core/Wire/InfectionUpdate.cs`: level, hold point, hive side, why it ended) to the
   infected pilot alone, at most five times a second while it changes; nothing outside zombie games. The client keeps

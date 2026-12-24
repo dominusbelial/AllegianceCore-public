@@ -1669,6 +1669,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                         if (answer.Terms is { } needs)
                         {
                             _world.RequiredContent = needs.Content;
+                            RequiredTerms = needs;
                             if (AnswerTerms(needs)) break;
                         }
                     }

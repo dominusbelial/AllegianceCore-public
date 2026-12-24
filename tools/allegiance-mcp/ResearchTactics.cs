@@ -166,6 +166,8 @@ internal sealed class ResearchTactics
     internal SustainableRaid.Event[] TakeRaidEvents() => _firstRaid?.TakeEvents() ?? [];
     internal bool StrikeWaveActive => _waveMembers.Count > 0 && _strikeTarget is not null;
     internal short StrikeSector => _strikeSector;
+    /// <summary>P1172 — the ships now out on a committed wave, its escorts, and the ordinary raid.</summary>
+    internal HashSet<short> StrikeMembers() => [.. _waveMembers, .. _escorts.Keys, .. ActiveRaid?.Members ?? []];
     private Target? _rally;
     private double _rallySince = double.NaN;
     private double _committedAt = double.NaN;
