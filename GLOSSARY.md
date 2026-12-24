@@ -5357,6 +5357,13 @@ list in **reverse**.
   `GameParamsRequest`), `src/Allegiance.Server/LobbyHeartbeat.cs`
   (`LobbyGameParams.FromMission`), `src/Allegiance.Server/Server.cs`
   (`LiveGameParams`). Report `docs/reports/P806_SCREENS_LOBBY_COMMANDER.md`.
+- **Event message (MA-054, port addition)** — one short JSON message to an
+  operator-set chat webhook when a zone event is published (created) or cancelled
+  (deleted before its start); off by default, sent beside the requests, and the
+  address is a secret that never reaches a log. Key:
+  `src/Allegiance.Lobby/Events/EventMessageSender.cs`, `EventMessage.cs`,
+  `EventMessageSettings.cs`. Operator text: `docker/README.md`. Report:
+  `EVENT_MESSAGE_MA054.md`.
 - **Directory chat (P871, port extension)** — authenticated directory-wide chat
   relay with sequences, own-echo suppression and per-account mute. **Native has
   no lobby/directory chat** (every native chat target is in-mission,

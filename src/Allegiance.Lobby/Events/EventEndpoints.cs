@@ -40,12 +40,22 @@ public static class EventEndpoints
                 return await next(ctx);
             });
 
-        ops.MapPost("/", (CreateBody body, EventStore events, TimeProvider time) =>
-            Handle(events.Create(body.ToRequest(), time.GetUtcNow().ToUnixTimeSeconds())));
+        ops.MapPost("/", (CreateBody body, EventStore events, EventMessageSender messages, TimeProvider time) =>
+        {
+            // MA-054 — there is no draft state: a stored event is public at once, so
+            // creating it is publishing it.
+            var result = events.Create(body.ToRequest(), time.GetUtcNow().ToUnixTimeSeconds(), out var created);
+            if (created is not null) messages.Published(created);
+            return Handle(result);
+        });
         ops.MapPut("/{id}", (string id, UpdateBody body, EventStore events, TimeProvider time) =>
             Handle(events.Update(id, body.ToRequest(), time.GetUtcNow().ToUnixTimeSeconds())));
-        ops.MapDelete("/{id}", (string id, EventStore events) =>
-            events.Delete(id) ? Results.Ok(new { ok = true }) : Results.NotFound());
+        ops.MapDelete("/{id}", (string id, EventStore events, EventMessageSender messages) =>
+        {
+            if (events.Remove(id) is not { } removed) return Results.NotFound();
+            messages.Cancelled(removed);
+            return Results.Ok(new { ok = true });
+        });
     }
 
     /// <summary>The configurable Zone web link surfaced for the client's online

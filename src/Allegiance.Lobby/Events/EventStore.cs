@@ -68,8 +68,7 @@ public sealed class EventStore
         using var dr = cmd.ExecuteReader();
         while (dr.Read())
         {
-            var r = ReadRow(dr);
-            rows.Add(new EventContracts.ZoneEvent(r[0], r[1], r[2], r[3], r[4], r[5], SplitFiles(r[6]), long.Parse(r[7], CultureInfo.InvariantCulture)));
+            rows.Add(FromRow(ReadRow(dr)));
         }
         return rows;
     }
@@ -78,25 +77,32 @@ public sealed class EventStore
     public EventContracts.ZoneEvent? Get(string id)
     {
         var r = Row("SELECT id,date,time,name,description,signup_url,files,created_at FROM events WHERE id=@p0", id);
-        return r is null ? null
-            : new EventContracts.ZoneEvent(r[0], r[1], r[2], r[3], r[4], r[5], SplitFiles(r[6]), long.Parse(r[7], CultureInfo.InvariantCulture));
+        return r is null ? null : FromRow(r);
     }
+
+    private static EventContracts.ZoneEvent FromRow(string[] r) =>
+        new(r[0], r[1], r[2], r[3], r[4], r[5], SplitFiles(r[6]), long.Parse(r[7], CultureInfo.InvariantCulture));
 
     /// <summary>Create an event — native operator management (the club feed's
     /// authoring side). Returns an error string when validation fails.</summary>
-    public EventContracts.EventActionResult Create(EventContracts.CreateEventRequest req, long now)
+    public EventContracts.EventActionResult Create(EventContracts.CreateEventRequest req, long now) => Create(req, now, out _);
+
+    /// <summary>As above, and hands back the stored event (<c>null</c> on failure).</summary>
+    public EventContracts.EventActionResult Create(EventContracts.CreateEventRequest req, long now, out EventContracts.ZoneEvent? created)
     {
+        created = null;
         string? err = Validate(req.Date, req.Time, req.Name, req.Description, req.SignUpUrl, req.Files);
         if (err is not null) return EventContracts.EventActionResult.Fail(err);
-        string id = SqId();
+        var e = new EventContracts.ZoneEvent(SqId(), req.Date.Trim(), req.Time.Trim(), req.Name.Trim(), req.Description.Trim(),
+            req.SignUpUrl.Trim(), req.Files, now);
         using var c = Open(); using var tx = c.BeginTransaction();
         using (var ins = Command(c, """
             INSERT INTO events(id,date,time,name,description,signup_url,files,created_at)
             VALUES(@p0,@p1,@p2,@p3,@p4,@p5,@p6,@p7)
-            """, id, req.Date.Trim(), req.Time.Trim(), req.Name.Trim(), req.Description.Trim(), req.SignUpUrl.Trim(),
-            string.Join("\n", req.Files), now))
+            """, e.Id, e.Date, e.Time, e.Name, e.Description, e.SignUpUrl, string.Join("\n", e.Files), e.CreatedAt))
         { ins.Transaction = tx; ins.ExecuteNonQuery(); }
         tx.Commit();
+        created = e;
         return EventContracts.EventActionResult.Success;
     }
 
@@ -118,14 +124,14 @@ public sealed class EventStore
     }
 
     /// <summary>Delete an event — operator only. Returns <c>false</c> when absent.</summary>
-    public bool Delete(string id)
+    public bool Delete(string id) => Remove(id) is not null;
+
+    /// <summary>Delete an event and return what was stored; <c>null</c> when absent. One
+    /// statement, so of two simultaneous calls only one gets the event.</summary>
+    public EventContracts.ZoneEvent? Remove(string id)
     {
-        using var c = Open(); using var tx = c.BeginTransaction();
-        using var del = Command(c, "DELETE FROM events WHERE id=@p0", id);
-        del.Transaction = tx;
-        int affected = del.ExecuteNonQuery();
-        tx.Commit();
-        return affected > 0;
+        var r = Row("DELETE FROM events WHERE id=@p0 RETURNING id,date,time,name,description,signup_url,files,created_at", id);
+        return r is null ? null : FromRow(r);
     }
 
     private static string? Validate(string date, string time, string name, string description, string signUpUrl, IReadOnlyList<string> files)

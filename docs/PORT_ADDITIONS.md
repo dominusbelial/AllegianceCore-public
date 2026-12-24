@@ -336,6 +336,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Lobby update advertisement | infra | `lobby.currentClientVersion`, `minimumClientVersion`, `updateFeedUrl` | null | `src/Allegiance.Lobby/LobbySettings.cs:33` | `docs/reports/P810_AUTO_UPDATE.md` |
 | Lobby core/map catalogs | infra | `lobby.gameCores`, `gameMaps` | empty | `src/Allegiance.Lobby/LobbySettings.cs:48` | `docs/reports/P871_REPORT.md` |
 | Lobby Zone web link | infra | `lobby.zoneWebUrl` | empty | `src/Allegiance.Lobby/LobbySettings.cs:58` | `docs/reports/P820B_SQUAD_GAMES_EVENTS.md` |
+| Lobby event message | infra | `lobby.eventMessage.url` (secret), `allowPrivateAddresses` | empty (off) / false | `src/Allegiance.Lobby/Events/EventMessageSettings.cs:8` | `EVENT_MESSAGE_MA054.md` |
 | Lobby protocol version | infra | `lobby.lobbyProtocolVersion` | current protocol version | `src/Allegiance.Lobby/LobbySettings.cs:66` | `docs/reports/P894_REPORT.md` |
 | Lobby server allow/block list | infra | `lobby.allowedServers`, `serverFilterMode` | empty / allow | `src/Allegiance.Lobby/LobbySettings.cs:75` | `docs/reports/P894_REPORT.md` |
 | Lobby percent-load formula | infra | `lobby.gameFactor`, `maxLoad` | 5 / 300 | `src/Allegiance.Lobby/LobbySettings.cs:87` | `docs/reports/P894_REPORT.md` |

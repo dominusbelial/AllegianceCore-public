@@ -144,6 +144,32 @@ game server enforces `minimumClientVersion` at logon (`ALLEGIANCE_MINIMUM_CLIENT
 advertises its `lobby.location` string, and its `lobby.minimumClientVersion` is now the
 same enforced value.
 
+### Event messages to a chat channel (MA-054)
+
+The lobby can post one short message when an operator publishes an event, and one when
+an event is cancelled. It is off until an address is set:
+
+1. Create an incoming webhook in your chat service and copy its `https` address.
+2. Put `ALLEGIANCE_LOBBY_EVENT_MESSAGE_URL=<address>` in the private, ignored `.env`
+   file beside the compose file. Outside Compose, set `Lobby__EventMessage__Url`.
+3. Recreate the lobby (`docker compose up -d lobby`). Its log says `Event messages are on.`
+
+The address is a secret, because it contains the webhook's key. The lobby never writes it
+to a log or shows it on a page; `docker compose config` and `docker inspect` do print it.
+Set `ALLEGIANCE_LOBBY_PUBLIC_URL` too (`PUBLIC_HOST` on the public host), as the link in
+the message is built from it.
+
+- Creating an event (`POST /api/events`) publishes it. Editing sends nothing. Deleting an
+  event that has not started yet sends the cancellation; deleting an old one sends nothing.
+- Enter dates as `2026-11-05` and times as `19:00`: they are read as **UTC**. `19:00 +02:00`
+  is converted. Anything else is repeated as you typed it, and `start` is `null`.
+- Three tries of at most 5 s, with pauses of 2 s and 10 s, then one log line. Redirects are
+  not followed and `HTTPS_PROXY` is not used.
+- Private, loopback and link-local receivers are refused unless
+  `ALLEGIANCE_LOBBY_EVENT_MESSAGE_ALLOW_PRIVATE=true`. Plain `http` works only for loopback
+  and only with that setting.
+- Waiting messages are kept in memory: a restart never repeats one, but can lose one.
+
 The lobby's `Lobby:Identity` configuration also supports `PublicUrl`, `Store`
 (`Sqlite` or `Postgres`), `ConnectionString`, `SigningKeyFile`, `PublicKeyFile`,
 `OperatorAccountIds`, and provider blocks `GitHub`, `Google`, `Steam`. Provider

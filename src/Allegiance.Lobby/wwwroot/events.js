@@ -70,6 +70,7 @@ async function refresh() {
   }
   for (const e of rows) {
     const tr = document.createElement('tr');
+    tr.id = 'event-' + e.id;
     tr.appendChild(cell(e.date || ''));
     tr.appendChild(cell(e.time || ''));
     const nameTd = document.createElement('td');
@@ -81,6 +82,13 @@ async function refresh() {
     tr.appendChild(descTd);
     tr.appendChild(filesCell(e.files || []));
     tbody.appendChild(tr);
+  }
+  // MA-054: a chat message links to one event (#event-<id>). The rows arrive after
+  // the page, so the browser cannot jump there by itself.
+  const linked = location.hash && document.getElementById(location.hash.slice(1));
+  if (linked && linked.parentElement === tbody) {
+    linked.style.outline = '2px solid currentColor';
+    linked.scrollIntoView({ block: 'center' });
   }
   statusEl.textContent = 'Updated ' + new Date().toLocaleTimeString();
 }

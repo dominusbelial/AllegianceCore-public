@@ -56,6 +56,12 @@ services:
       # m_maxLoad=300; lobby/server.h:17,70-73). Advertised, not enforced.
       Lobby__GameFactor: "${ALLEGIANCE_LOBBY_GAME_FACTOR:-5}"
       Lobby__MaxLoad: "${ALLEGIANCE_LOBBY_MAX_LOAD:-300}"
+      # MA-054 — one short message to a chat webhook when an event is published or
+      # cancelled. Empty (the default) = off. The address is a SECRET: set it in your
+      # environment or a private .env file, never here. See docker/README.md.
+      Lobby__EventMessage__Url: "${ALLEGIANCE_LOBBY_EVENT_MESSAGE_URL:-}"
+      # true = the receiver may be on a loopback, private or link-local address.
+      Lobby__EventMessage__AllowPrivateAddresses: "${ALLEGIANCE_LOBBY_EVENT_MESSAGE_ALLOW_PRIVATE:-false}"
       # Providers are deliberately off. Enable explicitly with credentials from
       # your environment or a private, ignored compose override; see docker/README.md.
       Lobby__Identity__GitHub__Enabled: "false"

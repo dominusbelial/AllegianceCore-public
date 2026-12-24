@@ -70,6 +70,9 @@ services:
       Lobby__Identity__GitHub__Enabled: "false"
       Lobby__Identity__Google__Enabled: "false"
       Lobby__Identity__Steam__Enabled: "false"
+      # MA-054: optional chat webhook for events; empty = off. A secret, supplied on the host.
+      Lobby__EventMessage__Url: "${ALLEGIANCE_LOBBY_EVENT_MESSAGE_URL:-}"
+      Lobby__EventMessage__AllowPrivateAddresses: "${ALLEGIANCE_LOBBY_EVENT_MESSAGE_ALLOW_PRIVATE:-false}"
       ALLEGIANCE_ARTWORK_PATH: /artwork
     volumes:
       - lobby-identity:/identity

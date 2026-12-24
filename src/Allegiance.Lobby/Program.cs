@@ -59,6 +59,13 @@ builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<CareerStore>();
 builder.Services.AddSingleton<SquadStore>();
 builder.Services.AddSingleton<Allegiance.Lobby.Events.EventStore>();
+// MA-054 — the optional chat message about events; Url is a secret, never log it.
+var eventMessage = new EventMessageSettings();
+builder.Configuration.GetSection("Lobby:EventMessage").Bind(eventMessage);
+builder.Services.AddSingleton(eventMessage);
+builder.Services.AddSingleton(EventMessageTiming.Default);
+builder.Services.AddSingleton<EventMessageSender>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<EventMessageSender>());
 builder.Services.AddSingleton<DirectoryChat>();
 builder.Services.AddSingleton<GameCreationStore>();
 builder.Services.AddSingleton<IdentitySigningKey>();
