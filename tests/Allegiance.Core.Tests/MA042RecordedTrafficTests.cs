@@ -43,7 +43,11 @@ public sealed class MA042RecordedTrafficTests
     /// <summary>Four logons, a fight, a duplicate name, a wrong version, a drop and a resume.</summary>
     private static List<string> ServerSide()
     {
-        using var w = new World(null, configure: c => c.Reconnect = new ReconnectConfig { Enabled = true, GraceSeconds = 30 });
+        using var w = new World(null, configure: c =>
+        {
+            c.ArtPath = PinnedTraffic.OwnCoreArtPath();
+            c.Reconnect = new ReconnectConfig { Enabled = true, GraceSeconds = 30 };
+        });
         var (human, hive, _) = w.Fight();
         w.Hit(human, hive, 0.2f);
         w.Tick(10);

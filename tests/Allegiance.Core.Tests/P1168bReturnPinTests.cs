@@ -34,6 +34,7 @@ public sealed class P1168bReturnPinTests
     {
         using var w = new World(null, configure: c =>
         {
+            c.ArtPath = PinnedTraffic.OwnCoreArtPath();
             c.Reconnect = new() { Enabled = game != "plain", GraceSeconds = 2 };
             c.Games[0].AllowDefections = game != "no defections";
             if (game != "humans vs ai") return;

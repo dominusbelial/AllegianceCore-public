@@ -37,6 +37,14 @@ had no pursuer behind it (`escape=false` on all 1000 decision ticks). A test fau
 the bot first and the pursuer after it, each with an explicit side, asserts the ships the seats landed on, and waits for
 the drop and the damage as states instead of one wall-clock run.
 
+## OS4 — the push off a rock is drawn as a glide (2026-12-24)
+
+One Fast sweep, 21,041 cases, 797.3 s, factor 1.352: 2 failed, 9 not executed, 34 over the 13.519 s limit, none of the slow ones OS4's own.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch, same hashes |
+
 ## MA-018B — the server says how long it holds a ship (2026-12-24)
 
 One Fast sweep, 20,744 cases, 975 s, on a machine shared with another session: 10 failed, 9 not executed, 37 over the 12.85 s limit (not rerun, none of them MA-018B's own).
@@ -799,6 +807,12 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `LiveCombatWireTests.Moving_target_streams…` and `ChaffTests.Live_firing_mounted_probe_launcher…`. The fifth,
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
+
+**Fiftieth sweep** (2026-12-24, integration host, `c7cc72bf7`: SH1, SS2, OS3, SD1, TF13), 21,037 cases, 757 s: 7 failed, all 3/3 alone.
+`MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` has its ledgered early end (1,433 m of 1,848 m).
+The other six are recorded traffic (`P1189ModeOffPinTests` stock, `P1168bReturnPinTests` ×4, `MA042RecordedTrafficTests`), a test fault: servers share
+one core by its path, some tests put their own ship types in it, and since SH1 the starting scout depends on what is for sale (hull 85 was, by then).
+Reproduced with 145 classes in 79 s; these three classes now read a core of their own (`PinnedTraffic.OwnCoreArtPath`), and the same 145 pass.
 
 **Forty-ninth sweep (2026-12-24, `b855f3bef`, MA018B, OS1, OS2):** 21,020 tests in 761 s, one failure: the known `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine"), 3 of 3 alone. 14 over the 10 s limit on a busy machine; all 315 tool projects built.
 
