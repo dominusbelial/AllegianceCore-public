@@ -416,7 +416,6 @@ btncancelchangesbmp.mdl
 btncdkeybmp.mdl
 btncdownarrowbmp.mdl
 btnchangewing2.png
-btnchangewing3bmp.mdl
 btnchangewingbmp.mdl
 btncheckbmp.mdl
 btnclosepanebmp.mdl
@@ -684,7 +683,6 @@ combostartingmoney.png
 comboteamlives.png
 combototalmoney.png
 combotreasures.png
-commandbkgndbmp.mdl
 comqueuedbmp.mdl
 concloakbmp.mdl
 concommdisplaybmp.mdl

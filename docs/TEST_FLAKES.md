@@ -466,6 +466,11 @@ tests in 737.6 s, four failures, all listed before and 3/3 alone: `CrossSideComb
 `MissionRotationLiveTests.Finished_mission_rotates…`, `LiveShieldRegenBroadcastTests.Stationary_ship_streams…` and
 `LiveRelaunchTests.Depleted_lander…`. MA022 changes the hangar screen only.
 
+**2026-12-23, twenty-seventh sweep (CB1 on `a773f61d3`, workstation, tools build beside it):** 19,882 tests in 800.4 s, three failures. One was
+CB1's own: `PackagingManifestTests.Artwork_manifest_matches…`, because the packing lists lacked the four command bar pictures; **fixed** by
+rebuilding the lists, 3/3. The others are listed before and 3/3 alone: `P871bCreateGameClientTests.Ready_joins_the_created_mission…` and
+`P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines…`.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;

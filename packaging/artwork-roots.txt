@@ -8,8 +8,12 @@ CortUI/classic/inventorybottom.png
 CortUI/classic/inventorylinebkgnd.png
 CortUI/classic/inventorytop.png
 CortUI/classic/mountingbar.png
+CortUI/common/btnchangewing3.png
+CortUI/common/commandbkgnd.png
 CortUI/common/conautopilot.png
 CortUI/common/convectorlock.png
+CortUI/common/recipients.png
+CortUI/common/verbs.png
 EF1005.ogg
 EnergyGaugebmp.mdl
 Fighterbmp.mdl
@@ -225,7 +229,6 @@ bom400.mdl
 bom400bmp.mdl
 bomberbmp.mdl
 boundsalert.ogg
-btnchangewing3bmp.mdl
 btnexitgamebmp.mdl
 build.mdl
 bulletbmp.mdl
@@ -377,7 +380,6 @@ colonialambient_7.ogg
 colonialambient_8.ogg
 colonialambient_9.ogg
 comacceptbmp.mdl
-commandbkgndbmp.mdl
 comqueuedbmp.mdl
 concloakbmp.mdl
 concommdisplaybmp.mdl
