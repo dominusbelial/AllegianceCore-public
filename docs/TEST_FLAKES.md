@@ -652,6 +652,9 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-fourth sweep (2026-12-24, `efe3e21d2`, P1156B2, TF10, SC1):** 20,562 tests in 791 s, 2 failures, both listed before and 3 of 3 alone; 14 over the 10 s limit on a busy machine; all 303 tool
+projects built. `P467E2eGunDamageDevLiveTests.Completing_dev_143…` (its only round missed; the test does not clear the random rocks, a suspect) and `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines…` (ore 0 after 35 s).
+
 **Forty-third sweep (2026-12-24, `bedbecd38`, WP1, BR3, SK2, TF8, SI1):** 20,520 tests in 772 s, 3 failures, all caused by the batch and fixed after it; 14 over the 10.6 s limit on a busy machine
 (the ones rerun alone take 1 to 9 s); all 303 tool projects built.
 `P1189ModeOffPinTests.Zombie_mode_off_is_byte_identical` (both cores): WP1 moves the warps of this map. With that one step off the old values match, so the values were taken again; 3 of 3.
