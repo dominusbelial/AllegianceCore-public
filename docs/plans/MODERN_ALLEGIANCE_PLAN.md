@@ -35,7 +35,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **What already exists.** More than people often assume:
 
-- The port reproduces 98.20 % of tracked native behaviour, weighted (`README.md:147`). It ran 394 connections with a median server tick of 16.2 ms *(reported, `docs/PERFORMANCE.md:71`)*.
+- The port reproduces 98.20 % of tracked native behaviour, weighted (`README.md:142`). It ran 394 connections with a median server tick of 16.2 ms *(reported, `docs/PERFORMANCE.md:71`)*.
 - All shipped training missions (three tracked rows are still partial), a skirmish mode with three difficulty levels, full key rebinding, stick and throttle profiles, and a colour-blind palette for the Modern HUD.
 - Accounts, careers, ranks, leaderboards, squads, events and lobby chat.
 - An HDR scene with bloom, 3-D sound with Doppler, layered engine sounds, HD textures and an experimental PBR path.
@@ -44,11 +44,11 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **What is missing.** Five gaps matter most:
 
-1. **The first hour.** Desktop has no quick play, nothing bridges training to a real match, and general explanations of ships, parts and tech are missing.
-2. **A visible choice of look.** Classic and remodelled ships cannot be swapped while the game runs, or compared in the hangar.
-3. **Watching.** A spectator still needs a ship, or administrator rights. Players cannot record or replay a match from the menu.
-4. **A ruleset mechanism.** The word does not appear in the code. Until it does, no gameplay experiment has a safe home.
-5. **A way in for contributors.** There are no issue templates, and `CONTRIBUTING.md` covers parity work only.
+1. **The first hour.** Desktop quick play (MA-007) and First Flight (MA-008) are built, but nothing connects the lessons to a live online match, and no plain-language explanation of parts, tech or HUD gauges exists yet. The five playtest reports (MA-009) and a reconnect default (MA-017) are also open.
+2. **A visible choice of look.** This gap is closed for ships: looks swap live since MA-020 and compare in the hangar since MA-022. What remains is light and sound: no light from the sector sky (MA-025), only stand-in music (MA-026), and no shadows.
+3. **Watching.** Recording and rewatching work from the menu since MA-039. A fair live seat is still missing: no spectator seat for ordinary players, no agreed delay or fog rule (MA-040), and no standing promise that old recordings keep opening.
+4. **A ruleset mechanism.** The name and handshake exist since MA-042, and `modern-0` changes nothing. The content is missing: collision parts are not fully named (MA-044 is partly done), and no two-part damage prototype or its judgement exists (MA-045, MA-046).
+5. **A way in for contributors.** There are still no issue templates, and `CONTRIBUTING.md` covers parity work only.
 
 **Phases.** Each one ends on exit criteria, not on a date.
 
@@ -66,7 +66,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 ## 2. Rules every task follows
 
 1. **Native rules by default.** A rule change ships only inside a named, opt-in ruleset. It is prototyped against bots, then judged by a two-match 200v200 A/B and by veterans.
-2. **New presentation starts off**, behind a `visuals.*` flag in `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:158`. The default flips only after a real test and a recorded approval.
+2. **New presentation starts off**, behind a `visuals.*` flag in `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:62-66`. The default flips only after a real test and a recorded approval.
 3. **Looks are equal.** Classic and remodelled looks play identically. No look, skin or flag may reveal more than another.
 4. **One task proves one thing.** Every task states its scope, what is out of scope, and how it is verified.
 5. **HUD work covers Classic and Modern** (`AGENTS.md`). Shared behaviour goes in the shared model.
@@ -91,14 +91,14 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 **Port today**
 
 - Missions 2, 3, 4, 5, 6, 8 and 10 are ported, for example `src/Allegiance.ClientCore/Training/Mission2.cs:14`. The training matrix has three partial rows left: TRN-0106, TRN-0111 and TRN-0118 (`docs/parity/training-matrix.csv`).
-- Skirmish offers Easy, Normal and Hard (`src/Allegiance.SinglePlayer/SkirmishOptions.cs:7`). These change bot accuracy, reaction and aggression (`:137-143`), but not strategy.
+- Skirmish offers Easy, Normal and Hard (`src/Allegiance.SinglePlayer/SkirmishOptions.cs:7`). These change bot accuracy, reaction and aggression (`:149-155`), but not strategy.
 - A fresh profile gets a one-time key hint (`src/Allegiance.ClientCore.Game/Rendering/ControlHint.cs:22`). The shop has hover information (`src/Allegiance.ClientCore.Game/Rendering/ShopHover.cs:23`).
 
 **Gap**
 
 - First Flight (MA-008) connects the lessons to an Easy skirmish (`src/Allegiance.ClientCore/Training/FirstFlight.cs:14`), but nothing connects them to a live online match.
 - No plain-language answer to "what is this for?" on parts, tech and HUD gauges.
-- No training entry was found in the browser client's pages, although its project compiles the training code (`src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj:62`).
+- No training entry was found in the browser client's pages, although its project compiles the training code (`src/Allegiance.ClientCore.Game.Browser/Allegiance.ClientCore.Game.Browser.csproj:66`).
 
 **Recommended direction.** Build one short guided mission, "First Flight", on the existing training engine, ending in an easy skirmish. Label it as a port addition. Then add explanations, starting with one screen.
 
@@ -114,15 +114,15 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **Port today**
 
-- Full rebinding on F6 (`src/Allegiance.ClientCore.Game/Rendering/InputActionCatalog.cs:430`) and two keyboard layouts (`src/Allegiance.ClientCore.Game/Rendering/InputLayouts.cs:10-27`).
+- Full rebinding on F6 (`src/Allegiance.ClientCore.Game/Rendering/InputActionCatalog.cs:8`) and two keyboard layouts (`src/Allegiance.ClientCore.Game/Rendering/InputLayouts.cs:10-27`).
 - **Stick and throttle profiles exist.** They match devices by name and support split stick and throttle (`src/Allegiance.ClientCore.Game/Flight/JoystickBindings.cs`, `JoystickDeviceProfile` and `JoystickBindingResolver`). Two devices ship as built-in profiles. Players bind axes, buttons and hat directions on the joystick page (F6, then J), which saves to `joystick.json`.
 - Three HUD skins sit in an ordered registry (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinSwitcher.cs:40-67`). Jet is behind a flag.
-- `ColorBlindSafe` is stored (`src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:70`), used by Modern (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:168`), and since MA-012 used by the Classic HUD too (`src/Allegiance.ClientCore.Game/Rendering/RadarBracketRenderer.cs:407`).
+- `ColorBlindSafe` is stored (`src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:83`), used by Modern (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:184`), and since MA-012 used by the Classic HUD too (`src/Allegiance.ClientCore.Game/Rendering/RadarBracketRenderer.cs:407`).
 
 **Gap**
 
 - The colour-blind option reaches Classic since MA-012 (`src/Allegiance.ClientCore.Game/Rendering/RadarBracketRenderer.cs:407`); Jet is still out of scope.
-- The graphics panel is a keyboard row list (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:315`). No way to use it from a gamepad was found.
+- The graphics panel is a keyboard row list (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:312-317`). No way to use it from a gamepad was found.
 - Captions for voice lines exist since MA-016, off by default (`src/Allegiance.ClientCore.Game/Game1.OptionsMenu.cs:82`), but most warning, station and miner lines still have no text to show.
 - User skins load from a `skins` folder since MA-048: `HudSkinFolder` calls `HudSkinCatalog.TryAdd` (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinFolder.cs:42`) and refuses a bad file with its reason.
 
@@ -137,11 +137,11 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **Port today**
 
-- A lobby directory. Its server list is in memory (`src/Allegiance.Lobby/ServerRegistry.cs:54`), while accounts, careers and squads are in a database (`src/Allegiance.Lobby/Identity/IdentityStore.cs:71-78`).
+- A lobby directory. Its server list is in memory (`src/Allegiance.Lobby/ServerRegistry.cs:56`), while accounts, careers and squads are in a database (`src/Allegiance.Lobby/Identity/IdentityStore.cs:71-78`).
 - All eleven native Yes/No/Don't-care filters (`src/Allegiance.ClientCore.Game/LobbyGameSort.cs:238-281`), opened from the desktop lobby (`src/Allegiance.ClientCore.Game/Game1.Session.cs:531`).
 - **Persistent squads** (`src/Allegiance.Lobby/Squad/SquadEndpoints.cs:26-87`; client in `src/Allegiance.ClientCore.Game/Game1.Squads.cs`).
 - Quick play in the browser and, since MA-007, on the desktop (`src/Allegiance.ClientCore.Game/Game1.QuickPlay.cs:25`). Its flow model is shared code (`src/Allegiance.ClientCore.Game/Rendering/QuickPlayFlow.cs:6-27`).
-- Reconnect grace, off by default on the server (`src/Allegiance.Server/ServerConfig.cs:1494`). The client side exists (`src/Allegiance.ClientCore/Session/ConnectionSession.cs:347`). The browser always arms it (`src/Allegiance.ClientCore.Browser/Pages/Menu.Online.cs:278`), and desktop only on request (`src/Allegiance.ClientCore.Game/Game1.Session.cs:1316`).
+- Reconnect grace, off by default on the server (`src/Allegiance.Server/ServerConfig.cs:1489-1493`). The client side exists (`src/Allegiance.ClientCore/Session/ConnectionSession.cs:347`). The browser always arms it (`src/Allegiance.ClientCore.Browser/Pages/Menu.Online.cs:287`), and desktop only on request (`src/Allegiance.ClientCore.Game/Game1.Session.cs:1347`).
 - Player-hosted games with NAT traversal *(reported, `docs/reports/NAT_TRAVERSAL_P936.md`)*.
 - On Quest, "Play Online" opens the connect screen (`src/Allegiance.ClientCore.Android/AndroidGameBoot.cs:52-60`). This has not been proven on a device.
 
@@ -168,10 +168,10 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 
 **Port today**
 
-- The camera sits a fixed 14 m ahead on every hull (`src/Allegiance.ClientCore.Game/Rendering/CockpitCamera.cs:43`). No code in `src/` reads `cockpt`. This is a small parity gap of its own.
-- All HUD data already passes through one shared model (`src/Allegiance.ClientCore.Game/Rendering/HudModel.cs:503`), so instruments need no new game data.
+- The camera sits a fixed 14 m ahead on every hull (`src/Allegiance.ClientCore.Game/Rendering/CockpitCamera.cs:44`). No code in `src/` reads `cockpt`. This is a small parity gap of its own.
+- All HUD data already passes through one shared model (`src/Allegiance.ClientCore.Game/Rendering/HudModel.cs:353`), so instruments need no new game data.
 - The skin registry accepts more skins. It still expects Classic and Modern in fixed positions (`src/Allegiance.ClientCore.Game/Rendering/Skins/HudSkinSwitcher.cs:45-48`).
-- The browser client does not use the registry (`src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs:884-932`). A cockpit starts as desktop and VR only.
+- The browser client does not use the registry (`src/Allegiance.ClientCore.Game.Browser/Game1.Flight.cs:884-930`). A cockpit starts as desktop and VR only.
 
 **Gap.** A plain interior with contact protection and one live display exist since MA-027 and MA-028, both off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:206,210`); no player has flown them yet, and no hull's own eye point is read (MA-029 is open).
 
@@ -194,7 +194,7 @@ The main risk is fairness. A canopy can hide a contact that Classic shows. The p
 
 - An OpenXR library used by the desktop and Android clients. Loader names cover Linux, Windows and Android (`src/Allegiance.ClientCore.Vr/VrOptions.cs:28-34`).
 - A layered HUD drawn at real depths: aim, target markers, flight ring and display zones (`src/Allegiance.ClientCore.Game/Game1.VrHud.cs:382-470`).
-- Touch controller flight and seated recentre (`src/Allegiance.ClientCore.Game/Game1.VrInput.cs:124`).
+- Touch controller flight (`src/Allegiance.ClientCore.Game/Game1.VrInput.cs:11-17`) and seated recentre (`src/Allegiance.ClientCore.Game/Game1.Vr.cs:37`).
 
 **Gap**
 
@@ -215,8 +215,8 @@ The main risk is fairness. A canopy can hide a contact that Classic shows. The p
 
 **Port today**
 
-- `src/Allegiance.Core/Sim/Ship.cs:5730` ports the native damage path in order.
-- The same ten smoke steps start at 90 % hull (`src/Allegiance.ClientCore.Game/Flight/DamageDebrisTracker.cs:56-64`), on desktop (`src/Allegiance.ClientCore.Game/Game1.Rendering.cs:114`) and in the browser. They do not depend on the ship art, so **both looks already have a low-hull cue**.
+- `src/Allegiance.Core/Sim/Ship.cs:5742` ports the native damage path in order.
+- The same ten smoke steps start at 90 % hull (`src/Allegiance.ClientCore.Game/Flight/DamageDebrisTracker.cs:56-64`), on desktop (`src/Allegiance.ClientCore.Game/Game1.Rendering.cs:115`) and in the browser. They do not depend on the ship art, so **both looks already have a low-hull cue**.
 - The collision code knows which convex part was hit (`src/Allegiance.Core/Collision/CollisionEvent.cs:11`). Damage ignores it, and the hit message does not carry it (`src/Allegiance.Core/Wire/ProjectileHullHit.cs:44-59`).
 
 **P6-A, visible damage (presentation)**
@@ -245,7 +245,7 @@ Many native systems assume one hull value. A prototype must answer for each of t
 - **Collision hulls were mirrored left to right until P1171.** Native negates x when it loads a `.cvh` (`Allegiance/src/_Utility/HitTest.cpp:715`, `:735-737`); `src/Allegiance.Core/Collision/Collider.cs` now does the same, so a part that is "left" in native is "left" in the port. Hit logs made before P1171 have left and right swapped. Evidence: `COLLISION_MIRROR_P1171.md`.
 - **Stations and rocks collided unturned until HS1.** Native gives both hit tests the object's attitude (`Allegiance/src/Igc/stationIGC.cpp:58-62`, `asteroidigc.cpp:41-45`); the port now does too, and client and server agree on a spinning rock. Evidence: `TURNED_HIT_SHAPES_HS1.md`.
 - **A sub-hull index is geometry, not a part.** Weapon mounts have named frames (`src/Allegiance.Core/Collision/HullWeaponPositions.cs:41-53`). Engines have none in the collision file, though the visual models carry thrust frames (`Allegiance/src/effect/thinggeo.cpp:1428`).
-- **While the shield is up, native tests hits against an ellipse** (`Allegiance/src/Igc/shieldIGC.h:135`, `:143`), so there is no part to name. The port skips that shape switch (`src/Allegiance.Core/Sim/Ship.cs:6107`). Part damage must apply only to hits that reach the hull.
+- **While the shield is up, native tests hits against an ellipse** (`Allegiance/src/Igc/shieldIGC.h:135`, `:143`), so there is no part to name. The port skips that shape switch (`src/Allegiance.Core/Sim/Ship.cs:6151-6154`). Part damage must apply only to hits that reach the hull.
 - **A "you hit the engine" message only in the Modern HUD would break the equal-looks rule.** Hit location starts as a developer log.
 
 **Recommended direction.** DW2 audit (S), hit-location log (M), then a two-part prototype inside a ruleset (L), engines and weapons only. A six-part model is not planned.
@@ -260,14 +260,14 @@ Many native systems assume one hull value. A prototype must answer for each of t
 
 **Port today**
 
-- `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:158-260` holds the visual flags: 30 at the MA-024 audit (`VISUAL_FLAGS_AUDIT_MA024.md`). HDR is on by default (`:189`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:196-246`).
-- HD textures and PBR switch live (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:364-365`). HD textures with classic lighting are the default when the pack is installed *(reported, `docs/reports/HD5_CLASSIC_HD_DEFAULT.md`)*. PBR is experimental.
+- The visual flags live in one table (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:62-66`): 30 at the MA-024 audit (`VISUAL_FLAGS_AUDIT_MA024.md`). HDR is on by default (`:251-255`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:258-312`).
+- HD textures and PBR switch live (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:414-415`). HD textures with classic lighting are the default when the pack is installed *(reported, `docs/reports/HD5_CLASSIC_HD_DEFAULT.md`)*. PBR is experimental.
 - 3-D sound with rolloff and Doppler (`src/Allegiance.ClientCore.Game/Audio/Sound3D.cs:39`), layered ship sounds (`src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:23`) and a limit on simultaneous voices (`src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs:234`).
 - The Hull Inspector already orbits a ship and compares native with replacement art: M swaps, S shows both, H compares HD (`src/Allegiance.ClientCore.Game/Game1.Inspector.cs:594-602`; `docs/HULL_INSPECTOR.md`).
 
 **Gap**
 
-- **Ship meshes cannot be swapped live.** The art folder is fixed at launch (`src/Allegiance.ClientCore.Game/Assets/AssetSources.cs:31`), and the ship renderer caches every model by name from that one source (`src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs:57-62`).
+- **Ship meshes swap live since MA-020.** The renderer keeps one cache per look (`src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs:69-74`), and Alt+L or the graphics menu swaps every ship mid-match (`LIVE_LOOK_SWITCH_MA020.md`). The classic art folder is still fixed at launch (`src/Allegiance.ClientCore.Game/Assets/AssetSources.cs:31`); the second look comes from the remodel pack named in `local.env` (`TWO_ART_SOURCES_MA019.md`).
 - No shadow maps were found, and no light from the sky. PBR only has a small two-colour sheen (`src/Allegiance.ClientCore.Game/Shaders/NativePbr.fx:114-118`).
 - Music is a generated stand-in (`src/Allegiance.ClientCore.Game/Audio/PlaceholderMusicFactory.cs:14`). Two voice-overs are missing (`src/Allegiance.ClientCore.MonoGame/Content/voice-over-missing.txt`).
 - The remodel pack is outside this repository. Its coverage could not be checked.
@@ -283,9 +283,9 @@ Many native systems assume one hull value. A prototype must answer for each of t
 | Shadows | L | Cost in large battles; contacts lost in the dark |
 | Real music | S to add, plus artist work | Licensing |
 
-**Recommended direction.** Switch, then setting, then hangar comparison, then sky light. Leave shadows until sky light has been judged in a large battle.
+**Recommended direction.** Switch, setting and hangar comparison are done (MA-019 to MA-022); sky light comes next (MA-025). Leave shadows until sky light has been judged in a large battle.
 
-Two rules protect fairness. A look may replace models and textures, but **never collision files (`.cvh`) or core data (`.igc`)**: the client uses collision files for docking and muzzle positions (`src/Allegiance.ClientCore.Game/Game1.DockApproach.cs:29`), and the server loads its own copy (`src/Allegiance.Server/Server.Lifecycle.cs:1272`). Every new light or effect is also checked for whether distant ships become easier to spot.
+Two rules protect fairness. A look may replace models and textures, but **never collision files (`.cvh`) or core data (`.igc`)**: the client uses collision files for docking and muzzle positions (`src/Allegiance.ClientCore.Game/Game1.DockApproach.cs:29`), and the server loads its own copy (`src/Allegiance.Server/Server.Lifecycle.cs:878-884`). Every new light or effect is also checked for whether distant ships become easier to spot.
 
 ### P8. AI and single player
 
@@ -296,7 +296,7 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 **Port today**
 
-- Bots play full matches: economy, research, building, scouting and attack. A match can have an AI commander or the player as commander (`src/Allegiance.SinglePlayer/SkirmishOptions.cs:6`). Sizes run from 2v2 to 200v200 (`:5`, `:116-129`).
+- Bots play full matches: economy, research, building, scouting and attack. A match can have an AI commander or the player as commander (`src/Allegiance.SinglePlayer/SkirmishOptions.cs:6`). Sizes run from 2v2 to 200v200 (`:5`, `:131-142`).
 - The deathmatch bots do read hull when deciding to rearm (`tools/allegiance-mcp/BotManager.Routines.cs:281-284`).
 - The public battle fills empty seats with bots and gives those seats back to people (`docs/PUBLIC_PERPETUAL_BATTLE.md:47`).
 
@@ -330,7 +330,7 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 - The same model, with the native 20 m tolerance plus an allowance for delayed updates (`src/Allegiance.Server/Server.Dispatch.cs:2676-2738`). It also refuses a speed above the hull's limit and more travel than time allows; native checks distance only. MA-041 counts these corrections (`MOVEMENT_REPORT_MA041.md`).
 - TCP by default, with an optional UDP listener and automatic choice in the client (`docs/UDP_TRANSPORT.md`).
-- Smoother remote ships using server time, off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:167`; `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs:22`).
+- Smoother remote ships using server time, off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:229-233`; `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs:22`).
 - A free camera (`src/Allegiance.ClientCore.Game/Game1.Spectator.cs`) and a director camera (`src/Allegiance.ClientCore.Game/Game1.Director.cs`). Watching from no ship works in local skirmish (`src/Allegiance.ClientCore.Game/Game1.SkirmishObserver.cs:14`). Online, viewing any sector is for administrators only (`src/Allegiance.Server/Server.Spectate.cs:52`).
 - A versioned match recorder and a player for it (`src/Allegiance.ClientCore/Replay/WireRecording.cs:8-47`). Since MA-039 the player records their own matches and watches them from the menu (`src/Allegiance.ClientCore.Game/Game1.MatchRecording.cs:7`, `Game1.Rewatch.cs:14`), and since MA-039B newer versions play older recordings when their messages still fit (`OLDER_RECORDINGS_MA039B.md`). The benchmark still records too (`src/Allegiance.ClientCore.Game/Game1.Benchmark.cs:252`).
 
@@ -364,7 +364,7 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 - `tools/core2txt/README.md` describes a lossless text form of a core. Community cores can be edited as tables.
 - The client loads the server's named core from its **own** folder (`src/Allegiance.ClientCore/State/ClientMissionCoreCache.cs:10-18`). Nothing is downloaded.
-- Generated maps with seeds (`src/Allegiance.Core/MapGen/MissionMapGenerator.cs`), a model import and export workflow (`docs/GUIDE.md:590`) and per-hull art overrides (`src/Allegiance.ClientCore.Game/Rendering/ShipArtOverride.cs:30`).
+- Generated maps with seeds (`src/Allegiance.Core/MapGen/MissionMapGenerator.cs`), a model import and export workflow (`docs/GUIDE.md:679-687`) and per-hull art overrides (`src/Allegiance.ClientCore.Game/Rendering/ShipArtOverride.cs:30`).
 - A layered asset source that puts one folder over another, used today for the sky pack only (`src/Allegiance.ClientCore.Game/Assets/LayeredAssetSource.cs:12`; `src/Allegiance.ClientCore.Game/Assets/AssetSources.cs:41`).
 
 **Gap.** Look packs load from a folder and toggle in the client since MA-047 (`src/Allegiance.ClientCore.Game/LookPacks/LookPackCheck.cs:21`), and a map viewer exists since MA-052 (`tools/mapview/`). Still missing: a rules pack format, any map or core editor, and a content library.
@@ -412,6 +412,8 @@ Tasks MA-001 to MA-006. Exit when:
 - A person who did not write the kit has finished one starter issue using only public documents.
 - Every open task shows whether it is free, taken or reserved.
 
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — the plan is published and MA-004 to MA-006 are done. Open — no starter issue finished by an outsider is recorded, and the free/taken/reserved board lives on the hosting service, so the repository cannot confirm it.
+
 **Phase 1: The first hour**
 
 Tasks MA-007 to MA-018. Exit when:
@@ -420,6 +422,8 @@ Tasks MA-007 to MA-018. Exit when:
 - First Flight can be completed in both HUD styles and hands over to an Easy skirmish.
 - At least five new or returning players have tried it, and their reports are filed as issues.
 - Reconnect has an A/B result and a recorded decision, whichever way it goes.
+
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — desktop quick play (MA-007) and First Flight (MA-008) are built. Open — no first-hour playtest reports (MA-009), no reconnect A/B or decision (MA-017, MA-018), and both built tasks still wait for a person.
 
 **Phase 2: Two looks, one match**
 
@@ -430,6 +434,8 @@ Tasks MA-019 to MA-032. Exit when:
 - The cockpit interior passes its contact-protection test, or is shelved with the reason written down.
 - The VR HUD passes its size tests, and one Quest run is recorded.
 
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — looks swap live and compare in the hangar (MA-020 to MA-022), and the information audit is done (MA-024). Open — the cockpit interior has not been flown (MA-027, MA-028), the VR HUD has not been looked at in a headset (MA-030), and no Quest run is recorded (MA-032).
+
 **Phase 3: Play and watch**
 
 Tasks MA-033 to MA-041. Exit when:
@@ -439,6 +445,8 @@ Tasks MA-033 to MA-041. Exit when:
 - A player can record and rewatch their own match from the menu.
 - Spectating has an agreed information rule before any code for a live seat is merged.
 
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — a player can record and rewatch from the menu (MA-039), and the conquest baseline is recorded (MA-033). Open — no conquest fix yet (MA-034), no reviewed humans-against-AI session (MA-036), and no fair-spectating rule (MA-040).
+
 **Phase 4: The Modern ruleset**
 
 Tasks MA-042 to MA-046. Exit when:
@@ -447,12 +455,16 @@ Tasks MA-042 to MA-046. Exit when:
 - The prototype has a bot comparison, a two-match 200v200 A/B and a written veteran verdict.
 - Domingo has decided to continue, change or drop it. **Dropping it is a valid result.**
 
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — with no ruleset chosen, behaviour and traffic are unchanged (MA-042). Open — collision parts are not fully named (MA-044 is partly done), and the two-part prototype and its judgement are not started (MA-045, MA-046).
+
 **Phase 5: Made by the community**
 
 Tasks MA-047 to MA-054. Exit when:
 
 - Someone outside the core team has published a look pack and a core that others can install from written instructions.
 - Every item in the library has a recorded author and licence.
+
+Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — look packs, the core checker, core compare, the core guide and the map viewer exist (MA-047 to MA-052). Open — no outsider has published a pack or core from written instructions, and no content library with authors and licences exists.
 
 ## 5. Task backlog
 
@@ -625,7 +637,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Pillar / layer / effort:** P2 / presentation / S
 - **Depends on:** none
 - **Good for:** developer, colour review by veteran + Claude Code
-- **Scope:** Route Classic side and target colours through the same choice Modern uses (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:168`).
+- **Scope:** Route Classic side and target colours through the same choice Modern uses (`src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.cs:184`).
 - **Out of scope:** New palettes, Jet.
 - **Verification:** With the option off, Classic output is identical pixel for pixel. With it on, captures show friend, foe and neutral as distinct.
 
