@@ -4,6 +4,13 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## TF18B — the rejoin test: no dropped connection, a seating order (2026-12-24)
+
+`GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster`, 5 failures in 480 runs. **Cause found,
+test fixed:** its bots joined at the same time; when Bee was seated first, the test itself emptied side 1 and the match ended.
+Details at the top of [REJOIN_DROP_TF18.md](../REJOIN_DROP_TF18.md). TF18's "connection drops" below is wrong.
+New in the same batch, once: a `MissileBroadcastTests` missile position check; not looked into.
+
 ## TF18 — the rejoin test's missing ship: Bee's connection drops right after she seats (2026-12-24)
 
 Report: [REJOIN_DROP_TF18.md](../REJOIN_DROP_TF18.md). No sweep (the brief replaces the gate): only

@@ -479,14 +479,14 @@ public sealed class GameOverPlayersWireTests
         using var a = new FltBot();
         using var b = new FltBot();
         using var c = new FltBot();
-        a.Connect(server.BoundPort, "Ace");
-        a.SendLogonRequest(Request("Ace"));
-        b.Connect(server.BoundPort, "Bee");
-        b.SendLogonRequest(Request("Bee"));
-        c.Connect(server.BoundPort, "Cee");
-        c.SendLogonRequest(Request("Cee"));
-        int got = PumpUntil(server, () => a.ShipAssignment is not null && b.ShipAssignment is not null && c.ShipAssignment is not null, 8000);
-        Assert.True(got < 8000, "all bots must seat");
+        // One at a time: side 0, side 1, side 0. When all three asked at once, Bee was sometimes seated first; Ace was then
+        // alone on side 1, and moving Ace to side 0 below emptied it, which rightly ended the match.
+        foreach (var (bot, name) in new[] { (a, "Ace"), (b, "Bee"), (c, "Cee") })
+        {
+            bot.Connect(server.BoundPort, name);
+            bot.SendLogonRequest(Request(name));
+            Assert.True(PumpUntil(server, () => bot.ShipAssignment is not null, 8000) < 8000, $"{name} must seat");
+        }
         var mission = server.Missions[0];
         short side0 = mission.Sides[0].Id, side1 = mission.Sides[1].Id;
 

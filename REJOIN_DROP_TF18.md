@@ -1,5 +1,14 @@
 # TF18 — Why does a player drop out in the middle of a test?
 
+> **Solved on review (2026-12-24). No connection drops and the server is not at fault; the conclusions below are wrong.**
+> The test logged its three bots on at the same time. In about 1 of 100 runs the server handled Bee's side request first:
+> Bee on side 0, Ace alone on side 1. The test then moved Ace to side 0, which emptied side 1, and the match ended by
+> elimination, as it should. The finished match was replaced by a fresh one, so the test waited for a ship that was gone.
+> The `[conn-drop]` lines come about 290 lines **after** that, when the failed test disposes its bots.
+> All five failing runs of the second batch (480 runs, one console file each) show `[quitside] ship 8098 … SwitchingSides`
+> followed by `[sideinactive] side 1`; none of the 475 others does. With Bee forced to be first, the old test fails every time.
+> The bots now join one after another. (The sixth failure was a `MissileBroadcastTests` position check, not looked into.)
+
 `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` failed once in
 TF17's 480 batch runs: the test waited for a ship the server had already removed
 (`[quit] ship … left mission (reason LinkDead)`). TF18 reproduced it, followed the connection from
