@@ -323,7 +323,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     public bool Reconnecting => _reconnecting;
 
     /// <summary>P813c — the session's resume token (sent as
-    /// <c>LOGONREQ.ResumeToken</c> while auto-reconnect is on).</summary>
+    /// <c>LOGONREQ.ResumeToken</c> while auto-reconnect is on or asked for).</summary>
     public uint ResumeToken => _resumeToken;
 
     /// <summary>P813c — connection attempts made by the auto-reconnect loop.</summary>
@@ -349,8 +349,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         _resumeHost = host;
         _resumePort = port;
         _resumeName = playerName;
-        _reconnectWindowSeconds = windowSeconds > 0 ? windowSeconds : 5;
-        _autoReconnect = true;
+        EnableAutoReconnect(windowSeconds);
     }
 
     /// <summary>P813c — turn auto-reconnect on without naming an endpoint (the
@@ -359,6 +358,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     public void EnableAutoReconnect(double windowSeconds = 5)
     {
         _reconnectWindowSeconds = windowSeconds > 0 ? windowSeconds : 5;
+        _reconnectWhenOffered = false;
         _autoReconnect = true;
     }
 
@@ -476,6 +476,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             _resumeRequest = null;
             _resumeShipId = null;
             _reconnectExhausted = false;
+            TakeReconnectOffer(null);   // this server has not answered yet
             if (ReplayMilliseconds is not null)
             {
                 ReplayMilliseconds = null;
@@ -523,6 +524,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         if (preserveMission && !_worldHeld) _world.ResetPreservingMissionIdentity();
         else if (!preserveMission) _world.Reset();
         _pingEchoes.Clear();
+        _unansweredSince = null;
         _connectionGeneration = Interlocked.Increment(ref s_lastConnectionGeneration);
     }
 
@@ -628,8 +630,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     public void SendLogonRequest(LogonRequest req)
     {
         // P883: keep the chosen native mission cookie; reconnect has its own
-        // optional token field. Retain the request for retries.
-        if (_autoReconnect)
+        // optional token field. Retain the request for retries. MA-018B: the
+        // token goes out before the server has said whether it holds a seat.
+        if (_autoReconnect || _reconnectWhenOffered)
         {
             req.ResumeToken = _resumeToken;
             _resumeRequest = req;
@@ -649,7 +652,11 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         // Native sends its own time and gets it back with the answer (clintlib/clintlib.cpp:2072, appmsg.cpp:402).
         // Zero means "no client time" to ClientWorld.
         var msg = new Ping { TimeClient = Math.Max(1u, unchecked((uint)Environment.TickCount64)), TimeServer = 0u, Fmg = 0 };
-        Send(FedPacket.Pack(new[] { msg.Encode() }));
+        lock (_gate)
+        {
+            if (_transport?.IsConnected == true) _unansweredSince ??= Environment.TickCount64;
+            Send(FedPacket.Pack(new[] { msg.Encode() }));
+        }
     }
 
     /// <summary>Block until a LOGONACK arrives (or <paramref name="timeoutMs"/>). Returns the ACK.</summary>
@@ -1464,6 +1471,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                 return;
             }
             _lost = true;
+            if (_reconnectWhenOffered && !_autoReconnect) _ending = ReconnectEnding.NotOffered;
             notification = SessionLost;
         }
         notification?.Invoke();
@@ -1641,6 +1649,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             // m_cUnansweredPings on receipt, appmsg.cpp:25-46, clintlib.cpp:405).
             _lastServerMessageTick = Environment.TickCount64;
             _unansweredPings = 0;
+            _unansweredSince = null;
 
             foreach (var m in messages)
             {
@@ -1716,6 +1725,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                         _worldHeld = false;
                         _world.ResetPreservingMissionIdentity();
                     }
+                    if (answer.FValidated) TakeReconnectOffer(answer.ReconnectGraceMs);
                     _ack = answer;
                     _world.LogonShipId = _ack.ShipID;
                     // Native keeps the accepted name as its own (clintlib/appmsg.cpp:39-40):

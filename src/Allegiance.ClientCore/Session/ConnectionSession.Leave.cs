@@ -11,7 +11,7 @@ public sealed partial class ConnectionSession
         lock (_gate)
         {
             owner = _owner;
-            _autoReconnect = false;
+            _autoReconnect = _reconnectWhenOffered = false;
             if (_transport?.IsConnected == true) SendLogoff();
         }
         long deadline = Environment.TickCount64 + 2000;

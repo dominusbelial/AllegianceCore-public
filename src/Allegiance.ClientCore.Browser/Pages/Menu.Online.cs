@@ -284,8 +284,7 @@ public partial class Menu
                     ?? throw new InvalidDataException("Empty research briefing");
             };
             _playerActivity = new(); _ownReady = false;
-            session.EnableAutoReconnect();
-            session.ReconnectForPlayer = true;   // MA-018
+            session.ReconnectWhenOffered();   // MA-018B: for as long as this server says
             ResetReconnect(session);
             session.World.MissionCoreResolver = name => string.Equals(Path.GetFileNameWithoutExtension(name), Path.GetFileNameWithoutExtension(server.CoreFile), StringComparison.OrdinalIgnoreCase) ? core : null;
             // The complete verified starter snapshot already exists. Fetch a fresh

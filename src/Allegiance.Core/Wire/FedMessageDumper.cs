@@ -246,6 +246,7 @@ public static class FedMessageDumper
         v.AppendLine($"    timeServer={r.TimeServer}  shipID={r.ShipID}  validated={r.FValidated}  " +
                      $"retry={r.FRetry}  cookie=0x{r.Cookie:X2}");
         AppendTerms(v, r.Terms);
+        if (r.ReconnectGraceMs is { } grace) v.AppendLine($"    reconnectGraceMs={grace}");
         return v.ToString().TrimEnd();
     }
 

@@ -16,6 +16,8 @@ public enum ReconnectEnding
     /// <summary>The server gave a reason of its own.</summary>
     Refused,
     Cancelled,
+    /// <summary>MA-018B: this server holds no ships, so nothing was tried.</summary>
+    NotOffered,
 }
 
 public enum ReconnectAction { Cancel, Continue, JoinAgain, ServerList }
@@ -44,7 +46,8 @@ public sealed record ReconnectNotice(string Title, string Message, IReadOnlyList
     {
         int seconds = Math.Max(0, (int)Math.Ceiling(secondsLeft));
         const string about = "The game is frozen here. The server may hold your ship for a moment.";
-        return new(WaitingTitle, $"{about} {seconds} {(seconds == 1 ? "second" : "seconds")} left.", [ReconnectAction.Cancel])
+        string left = seconds == 0 ? "The time may be up. Still trying." : $"{seconds} {(seconds == 1 ? "second" : "seconds")} left.";
+        return new(WaitingTitle, $"{about} {left}", [ReconnectAction.Cancel])
         { Announcement = $"{WaitingTitle}. {about}" };
     }
 
@@ -68,6 +71,8 @@ public sealed record ReconnectNotice(string Title, string Message, IReadOnlyList
             "It may have stopped, or your network may be down. Check your network and join again, or pick another server."),
         ReconnectEnding.Refused => Failure("The server refused",
             $"It said: {(string.IsNullOrWhiteSpace(reason) ? "no reason given" : reason.Trim().TrimEnd('.'))}. Join again once that is solved, or pick another server."),
+        ReconnectEnding.NotOffered => Failure("Connection lost",
+            "This server does not hold your ship. Join again to get a new one, or pick another server."),
         _ => Failure("Stopped", "You stopped reconnecting. Join again, or pick another server."),
     };
 

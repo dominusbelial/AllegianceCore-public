@@ -45,22 +45,25 @@ public sealed class MA018ReconnectTests
         return server;
     }
 
-    private static bool Pump(Func<bool> done, params Srv[] servers)
+    private static bool Pump(Func<bool> done, params Srv[] servers) => Pump(2, done, servers);
+
+    private static bool Pump(int tickMs, Func<bool> done, params Srv[] servers)
     {
         long until = Environment.TickCount64 + 15_000;
         while (!done())
         {
             if (Environment.TickCount64 > until) return false;
             foreach (var server in servers) server.TickSim();
-            Thread.Sleep(2);
+            Thread.Sleep(tickMs);
         }
         return true;
     }
 
-    private static (ConnectionSession Session, short Ship) Seat(Srv server, Wire wire, double window, string? password = null)
+    private static (ConnectionSession Session, short Ship) Seat(Srv server, Wire wire, double? window, string? password = null)
     {
         var session = new ConnectionSession { ReconnectForPlayer = true };
-        session.EnableAutoReconnect(window);
+        if (window is { } seconds) session.EnableAutoReconnect(seconds);
+        else session.ReconnectWhenOffered();   // MA-018B: what the game does
         session.Connect(wire.Port, "MA018");
         session.SendLogonRequest(new LogonRequest
         {
@@ -289,6 +292,71 @@ public sealed class MA018ReconnectTests
         Assert.Null(session.Ending);
     }
 
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(5)]
+    [InlineData(20)]
+    public void Client_uses_the_time_the_server_holds_the_ship(double grace)
+    {
+        Require.Artwork();
+        using var server = Boot(grace);
+        using var wire = new Wire(server.BoundPort);
+        var (session, ship) = Seat(server, wire, null);
+        using var _ = session;
+        Assert.Equal(grace, session.OfferedReconnectSeconds);
+        wire.Swallow = true;
+        wire.Cut();
+        // At the real tick rate: the server's window is counted in ticks, and here it is as long as the client's.
+        Assert.True(Pump(50, () => session.ReconnectPending, server));
+        Assert.InRange(session.ReconnectSecondsLeft, grace - 1.5, grace);
+        Assert.True(Pump(50, () => server.ReconnectParkedShipCount == 1, server));
+        wire.Swallow = false;
+        Assert.True(Pump(50, () => !session.ReconnectPending, server));
+        Assert.Equal(ReconnectEnding.SameShip, session.Ending);
+        Assert.True(Pump(() => { lock (session.Gate) return session.World.MyShipId == ship; }, server));
+        Assert.Equal(grace, session.OfferedReconnectSeconds);
+        Assert.True(session.AutoReconnect);   // the next loss too
+    }
+
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void Client_asks_a_server_with_the_default_setting_and_takes_no_for_an_answer()
+    {
+        Require.Artwork();
+        using var server = Boot(null);
+        using var wire = new Wire(server.BoundPort);
+        var (session, id) = Seat(server, wire, null);
+        using var _ = session;
+        Assert.Equal(session.ResumeToken, server.Ships.Single(s => s.Ship.Id == id).ResumeToken);   // it did ask
+        Assert.Null(session.OfferedReconnectSeconds);
+        Assert.False(session.AutoReconnect);
+        wire.Cut();
+        Assert.True(Pump(() => session.Lost, server));
+        Assert.Equal(ReconnectEnding.NotOffered, session.Ending);
+        Assert.Equal((0, 0), (session.ReconnectRound, session.ResumeAttempts));
+    }
+
+    /// <summary>The line goes silent in flight and closes two seconds later: those two seconds are gone.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void Seconds_left_count_from_the_silence_not_from_the_close()
+    {
+        Require.Artwork();
+        using var server = Boot(20);
+        using var wire = new Wire(server.BoundPort);
+        var (session, _) = Seat(server, wire, null);
+        using var owned = session;
+        Assert.True(Pump(() => { lock (session.Gate) return session.World.Ships.TryGetValue(session.World.MyShipId!.Value, out var own) && own.Latest is not null; }, server));
+        wire.Mute = true;
+        long silent = Environment.TickCount64;
+        Assert.True(Pump(() => Environment.TickCount64 - silent > 2000, server));
+        wire.Swallow = true;
+        wire.Cut();
+        Assert.True(Pump(() => session.ReconnectPending, server));
+        double gone = (Environment.TickCount64 - silent) / 1000.0;
+        Assert.InRange(session.ReconnectSecondsLeft, 20 - gone - 0.75, 20 - gone + 0.25);
+    }
+
     [Fact]
     public void Every_ending_says_what_to_do_and_the_seconds_are_not_spoken()
     {
@@ -296,6 +364,7 @@ public sealed class MA018ReconnectTests
         Assert.Equal("Connection lost, reconnecting", waiting.Title);
         Assert.Contains("4 seconds left", waiting.Message);
         Assert.Contains("1 second left", ReconnectNotice.Waiting(0.4).Message);
+        Assert.EndsWith("The time may be up. Still trying.", ReconnectNotice.Waiting(0).Message);
         Assert.Equal(waiting.Announcement, ReconnectNotice.Waiting(1).Announcement);
         Assert.Equal([ReconnectAction.Cancel], waiting.Actions);
         foreach (var ending in Enum.GetValues<ReconnectEnding>())
@@ -329,6 +398,8 @@ public sealed class MA018ReconnectTests
         public ushort Port { get; }
         public volatile ushort Target;
         public volatile bool Swallow;
+        /// <summary>The line stays open and passes nothing on, in either direction.</summary>
+        public volatile bool Mute;
         public long BytesFromClient => Interlocked.Read(ref _bytes);
 
         private async Task Accept()
@@ -361,7 +432,7 @@ public sealed class MA018ReconnectTests
                 while (await from.ReceiveAsync(buffer) is > 0 and var n)
                 {
                     if (count) Interlocked.Add(ref _bytes, n);
-                    if (to is not null) await to.SendAsync(buffer.AsMemory(0, n));
+                    if (to is not null && !Mute) await to.SendAsync(buffer.AsMemory(0, n));
                 }
             }
             catch (Exception) { }   // cut

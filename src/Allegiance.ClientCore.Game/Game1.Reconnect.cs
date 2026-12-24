@@ -26,18 +26,16 @@ public partial class Game1
 
     private bool ReconnectBlocksInput => _reconnectNotice is not null;
 
-    /// <summary>The grace time of the server about to be joined, or null when none is offered. Lessons, a skirmish,
-    /// a game hosted here and benchmarks run on this machine and never reconnect. No message of the server names its
-    /// grace time today, so the only source is the setting P813c added for this.</summary>
-    private double? OfferedReconnectSeconds(bool training) =>
-        training || _trainingSession is not null || _embeddedHost is not null || _skirmish is not null || _benchmark is not null
-            ? null : ReconnectGraceSecondsFromEnvironment();
-
+    /// <summary>MA-018B — an online join reconnects if, and for as long as, the server's logon answer offers it
+    /// (<c>ConnectionSession.OfferedReconnectSeconds</c>). The variable is a test's own number and wins.</summary>
     private void ArmReconnect(bool training)
     {
         CloseReconnect();
         _reconnectSeen = _session.ReconnectRound;
-        if (OfferedReconnectSeconds(training) is not { } seconds) { _session.DisableAutoReconnect(); return; }
+        // These run on this machine and never reconnect.
+        if (training || _trainingSession is not null || _embeddedHost is not null || _skirmish is not null || _benchmark is not null)
+        { _session.DisableAutoReconnect(); return; }
+        if (ReconnectGraceSecondsFromEnvironment() is not { } seconds) { _session.ReconnectWhenOffered(); return; }
         _session.EnableAutoReconnect(seconds);
         _session.ReconnectForPlayer = true;
         Console.WriteLine($"[monogame] reconnect armed: {seconds:0.##} s (needs reconnect.enabled on the server)");

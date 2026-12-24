@@ -59,7 +59,8 @@ public sealed class MA018ReconnectScreenTests : IDisposable
         using var session = new ConnectionSession();
         var game = NewGame(HudStyle.Modern, session);
         Call(game, "ArmReconnect", false);
-        Assert.False(session.AutoReconnect);   // what every player has today
+        Assert.False(session.AutoReconnect);   // MA-018B: the server has not answered yet
+        Assert.True(session.ReconnectForPlayer);
 
         Environment.SetEnvironmentVariable(Variable, "5");
         Call(game, "ArmReconnect", false);
@@ -158,6 +159,92 @@ public sealed class MA018ReconnectScreenTests : IDisposable
         Assert.Equal("The server refused.", Get(game, "_lobbyError"));
     }
 
+    /// <summary>MA-018B — the ordinary way in: the game arms the session, the logon asks, the answer decides.</summary>
+    [Theory]
+    [InlineData(HudStyle.Classic, 5000u, null, "5 seconds left")]
+    [InlineData(HudStyle.Modern, 20_000u, null, "20 seconds left")]
+    [InlineData(HudStyle.Modern, 20_000u, "9", "9 seconds left")]   // a test's own number wins
+    public async Task Panel_counts_down_the_servers_time(HudStyle style, uint offer, string? variable, string expected)
+    {
+        Environment.SetEnvironmentVariable(Variable, variable);
+        await using var peer = new Peer { Offer = offer };
+        Game1 game = null!;
+        using var session = await peer.JoinAsync(s => Call(game = NewGame(style, s), "ArmReconnect", false));
+        Assert.Equal(session.ResumeToken, peer.Token);
+        peer.Answer = false;
+        peer.Cut();
+        await Until(() => session.ReconnectPending);
+        Assert.True(Update(game));
+        Assert.Contains(expected, Notice(game)!.Message);
+        session.CancelReconnect();
+    }
+
+    [Theory]
+    [InlineData(HudStyle.Classic)]
+    [InlineData(HudStyle.Modern)]
+    public async Task Server_without_an_offer_leaves_the_usual_screen(HudStyle style)
+    {
+        Environment.SetEnvironmentVariable(Variable, null);
+        await using var peer = new Peer();
+        Game1 game = null!;
+        using var session = await peer.JoinAsync(s => Call(game = NewGame(style, s), "ArmReconnect", false));
+        Assert.Equal(session.ResumeToken, peer.Token);
+        peer.Cut();
+        Assert.True(session.Lost);
+        Assert.False(Update(game));
+        Assert.Null(Notice(game));
+        Assert.Equal(1, peer.Logons);
+    }
+
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, "_skirmish")]
+    [InlineData(false, "_trainingSession")]
+    [InlineData(false, "_embeddedHost")]
+    [InlineData(false, "_benchmark")]
+    public async Task Games_on_this_computer_send_no_token_and_ignore_an_offer(bool training, string? field)
+    {
+        Environment.SetEnvironmentVariable(Variable, null);
+        await using var peer = new Peer { Offer = 5000 };
+        using var session = await peer.JoinAsync(s =>
+        {
+            var game = NewGame(HudStyle.Modern, s);
+            if (field is not null) Set(game, field, RuntimeHelpers.GetUninitializedObject(typeof(Game1).GetField(field, Hidden)!.FieldType));
+            Call(game, "ArmReconnect", training);
+        });
+        Assert.Equal(0u, peer.Token);
+        peer.Cut();
+        Assert.True(session.Lost);
+        Assert.Equal(1, peer.Logons);
+    }
+
+    /// <summary>MA-018B — what the seconds are counted from. The server was last heard three seconds before the loss.</summary>
+    [Theory]
+    [InlineData(true, null, 17)]     // flying: the server never pauses there
+    [InlineData(false, 2500, 17)]    // docked, and a ping stayed without an answer
+    [InlineData(false, 300, 20)]     // docked, the last ping is too young to say anything
+    [InlineData(false, null, 20)]    // docked, nobody had anything to say
+    [InlineData(true, null, 0, 40)]  // silent for longer than the server holds the ship: zero, but it still tries
+    public async Task Seconds_count_from_the_moment_the_line_dropped(bool flying, int? pingAgo, double expected, int heardAgo = 3)
+    {
+        await using var peer = new Peer { Offer = 20_000 };
+        using var session = await peer.JoinAsync(s => s.ReconnectWhenOffered());
+        peer.Answer = false;
+        lock (session.Gate)
+        {
+            object own = typeof(ClientWorld).GetMethod("Upsert", Hidden, [typeof(short)])!.Invoke(session.World, [(short)123])!;
+            typeof(ShipEntity).GetProperty("StationId")!.SetValue(own, (short)(flying ? -1 : 4));
+            void Field(string name, object? value) => typeof(ConnectionSession).GetField(name, Hidden)!.SetValue(session, value);
+            Field("_lastServerMessageTick", Environment.TickCount64 - heardAgo * 1000);
+            Field("_unansweredSince", pingAgo is { } ms ? Environment.TickCount64 - ms : null);
+        }
+        peer.Cut();
+        Assert.InRange(session.ReconnectSecondsLeft, Math.Max(0, expected - 0.5), expected);
+        await Until(() => session.ResumeAttempts > 0);
+        Assert.True(session.ReconnectPending);
+        session.CancelReconnect();
+    }
+
     private static async Task Until(Func<bool> done)
     {
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(10));
@@ -171,17 +258,23 @@ public sealed class MA018ReconnectScreenTests : IDisposable
         private bool _first = true;
         public bool Answer = true;
         public string? Refusal;
+        public uint? Offer;
+        public uint Token;
+        public int Logons;
         public string ProtocolName => "test";
         public bool IsConnected { get; private set; }
         public ConnectionId LocalId => ConnectionId.Server;
         public ushort BoundPort => 0;
 
-        public async Task<ConnectionSession> JoinAsync(double window)
+        public Task<ConnectionSession> JoinAsync(double window) =>
+            JoinAsync(s => { s.ReconnectForPlayer = true; s.EnableAutoReconnect(window); });
+
+        public async Task<ConnectionSession> JoinAsync(Action<ConnectionSession> arm)
         {
-            var session = new ConnectionSession { ReconnectForPlayer = true };
+            var session = new ConnectionSession();
             typeof(ConnectionSession).GetProperty("TransportFactoryForTesting", Hidden)!
                 .SetValue(session, (Func<ITransportSite, ITransport>)(site => { _site = site; return this; }));
-            session.EnableAutoReconnect(window);
+            arm(session);
             await session.ConnectAsync(6073, "MA018");
             session.SendLogonRequest(new LogonRequest { CharacterName = "MA018", FedsrvVer = LogonRequest.MsgVer, CrcFileList = -1 });
             Assert.True(session.Ack!.FValidated);
@@ -199,12 +292,15 @@ public sealed class MA018ReconnectScreenTests : IDisposable
         {
             foreach (byte[] message in FedPacket.Unpack(data))
             {
-                if (FedMessageHeader.Read(message).Fmid != LogonRequest.Fmid || !Answer) continue;
+                if (FedMessageHeader.Read(message).Fmid != LogonRequest.Fmid) continue;
+                Logons++;
+                Token = LogonRequest.Decode(message).ResumeToken;
+                if (!Answer) continue;
                 bool ok = Refusal is null;
                 string text = ok ? _first ? "MA018" : "Welcome back MA018" : Refusal!;
                 _first = false;
                 _site.OnReceive(ConnectionId.Server, FedPacket.Pack(new LogonAck
-                { FValidated = ok, ShipID = (short)(ok ? 123 : 0), CharNameOrFailureReason = text }.Encode()));
+                { FValidated = ok, ShipID = (short)(ok ? 123 : 0), CharNameOrFailureReason = text, ReconnectGraceMs = ok ? Offer : null }.Encode()));
             }
         }
         public void SendCoalescing(ConnectionId target, ReadOnlySpan<byte> data, int key) => Send(target, data, false);

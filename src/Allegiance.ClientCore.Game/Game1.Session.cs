@@ -1749,9 +1749,8 @@ public sealed partial class Game1
 
 
     /// <summary>P813c — the experimental reconnect-grace window (seconds) from
-    /// <c>ALLEGIANCE_RECONNECT_GRACE_SECONDS</c>; null (the default) = off, i.e.
-    /// the pre-P813c behaviour where a dropped session shows the disconnect
-    /// screen and stays there.</summary>
+    /// <c>ALLEGIANCE_RECONNECT_GRACE_SECONDS</c>, for tests; null (the default) =
+    /// the time the server offers in its logon answer (MA-018B).</summary>
     private static double? ReconnectGraceSecondsFromEnvironment()
     {
         var raw = Environment.GetEnvironmentVariable("ALLEGIANCE_RECONNECT_GRACE_SECONDS");

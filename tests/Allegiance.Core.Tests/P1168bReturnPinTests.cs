@@ -20,9 +20,9 @@ public sealed class P1168bReturnPinTests
 
     [SkippableTheory]
     [InlineData("plain", "BEN:0 mcp-x:1 mcp-y:1 ANN:0 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 562240 0BCA983DB2C49C16")]
-    [InlineData("grace", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 579251 16D546FE58C099D4")]
-    [InlineData("no defections", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491488 15171F9F1F17366B")]
-    [InlineData("humans vs ai", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491580 E211550E5DB9317D")]
+    [InlineData("grace", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 579323 D9AE44F370C579B0")]
+    [InlineData("no defections", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491560 BF00ACCAB818549C")]
+    [InlineData("humans vs ai", "ANN:0 BEN:0 mcp-x:1 mcp-y:1 | BEN:0 mcp-x:1 mcp-y:1 ANN:0 | mcp-x:1 mcp-y:1 ANN:0 BEN:0 | :0 :0 :1 :1 | :0 :1 :1 | :0 :1 :1 BEN:0 | 491652 656303CF761E451A")]
     public void Zombie_mode_off_is_byte_identical(string game, string expected)
     {
         string got = Run(game);

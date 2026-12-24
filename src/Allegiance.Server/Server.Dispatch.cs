@@ -248,6 +248,7 @@ public sealed partial class Server
                         FValidated = pendingLogon.Request.VersionMatches,
                         FRetry = false, // FedSrv.CPP:6081: version mismatch is not retryable.
                         Cookie = 0,
+                        ReconnectGraceMs = pendingLogon.Request.VersionMatches ? ReconnectOffer(pendingLogon.Request, pendingLogon.Mission) : null,
                     };
                     SendPeer(from, FedPacket.Pack(new[] { reack.Encode() }));
                     if (pendingLogon.Request.VersionMatches && _missions.Count > 0)
@@ -380,6 +381,7 @@ public sealed partial class Server
                     FValidated = validated,
                     FRetry = false, // FedSrv.CPP:6081: version mismatch is not retryable.
                     Cookie = 0,
+                    ReconnectGraceMs = validated ? ReconnectOffer(req, joinMission) : null,
                 };
                 SendPeer(from, FedPacket.Pack(new[] { ack.Encode() }));
                 Console.WriteLine($"[logon] {from} '{ConsoleText(req.CharacterName)}' validated={validated} -> " +

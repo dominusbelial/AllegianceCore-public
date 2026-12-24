@@ -121,6 +121,14 @@ public sealed partial class Server
             : "[boot] reconnect.enabled=false — native immediate ship removal on a drop (FedSrv.CPP:4549-4566, fsship.cpp:58-68)");
     }
 
+    /// <summary>MA-018B — what the logon answer says about a lost line: how long the ship is held, in milliseconds,
+    /// or null for a player it would not be held for (feature off, no resume token, or a game that does not let this
+    /// player in). Counted in game time like the window itself: a server that runs slow holds the ship longer than it
+    /// said, never shorter.</summary>
+    private uint? ReconnectOffer(LogonRequest req, Mission? mission) =>
+        _reconnectGraceEnabled && req.ResumeToken != 0 && JoinRefusal(mission, req.MissionPassword) is null
+            ? (uint)Math.Round(_reconnectGraceSeconds * 1000) : null;
+
     /// <summary>
     /// P813c — try to hold an unrequested drop's ship for the grace window.
     /// Returns false (and changes nothing) when the feature is off, the peer
@@ -236,12 +244,12 @@ public sealed partial class Server
             // stays resumable by its real owner. The old path removed the entry
             // and retired the victim's ship on a mere name claim, letting any
             // unauthenticated third party terminate the parked seat. The log
-            // never prints the expected token — only the claimant's own value
-            // and a short NON-REVERSIBLE tag of the parked one (TokenTag), so a
-            // log reader cannot lift the secret either.
+            // never prints a token, only short NON-REVERSIBLE tags (TokenTag), so a
+            // log reader cannot lift the secret either. MA-018B: every online
+            // player sends one now, so the claimant's own is as secret as the other.
             Interlocked.Increment(ref _reconnectRefusedTotal);
             Console.WriteLine($"[reconnect] {from} '{ConsoleLog.Sanitize(name)}' claims a parked seat with the wrong token "
-                + $"(claim 0x{req.ResumeToken:X8}, parked {TokenTag(parked.Token)}) — REFUSED; the parked ship {parked.Live.Ship.Id} "
+                + $"(claim {TokenTag(req.ResumeToken)}, parked {TokenTag(parked.Token)}) — REFUSED; the parked ship {parked.Live.Ship.Id} "
                 + "is untouched and stays resumable by its owner");
             return false;
         }
@@ -334,6 +342,7 @@ public sealed partial class Server
             FValidated = true,
             FRetry = false,
             Cookie = 0,
+            ReconnectGraceMs = ReconnectOffer(req, requestedMission),
         };
         SendPeer(from, FedPacket.Pack(new[] { ack.Encode() }));
         Console.WriteLine($"[reconnect] {from} '{ConsoleLog.Sanitize(name)}' RESUME — ship {live.Ship.Id} seat "

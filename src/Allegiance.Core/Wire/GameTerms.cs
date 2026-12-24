@@ -131,7 +131,12 @@ public sealed class GameTerms
 
     /// <summary>Finds the block among the tagged extensions from <paramref name="start"/> on. Null when there is none or
     /// it is malformed. The only extension without a length is LOGONREQ's P883 token.</summary>
-    internal static GameTerms? Find(ReadOnlySpan<byte> message, int start, uint fixedSizeTag = 0)
+    internal static GameTerms? Find(ReadOnlySpan<byte> message, int start, uint fixedSizeTag = 0) =>
+        TryDecode(FindBlock(message, start, Tag, fixedSizeTag));
+
+    /// <summary>The payload of the tagged, length-prefixed extension <paramref name="wanted"/>; empty when there is
+    /// none or a length before it runs past the message.</summary>
+    internal static ReadOnlySpan<byte> FindBlock(ReadOnlySpan<byte> message, int start, uint wanted, uint fixedSizeTag = 0)
     {
         long at = start;
         while (at >= 0 && at + 8 <= message.Length)
@@ -139,11 +144,11 @@ public sealed class GameTerms
             uint tag = BinaryPrimitives.ReadUInt32LittleEndian(message[(int)at..]);
             uint length = BinaryPrimitives.ReadUInt32LittleEndian(message[((int)at + 4)..]);
             if (fixedSizeTag != 0 && tag == fixedSizeTag) { at += 8; continue; }
-            if (at + 8 + length > message.Length) return null;
-            if (tag == Tag) return TryDecode(message.Slice((int)at + 8, (int)length));
+            if (at + 8 + length > message.Length) return default;
+            if (tag == wanted) return message.Slice((int)at + 8, (int)length);
             at += 8 + length;
         }
-        return null;
+        return default;
     }
 
     /// <summary>The block's payload, without tag and length.</summary>

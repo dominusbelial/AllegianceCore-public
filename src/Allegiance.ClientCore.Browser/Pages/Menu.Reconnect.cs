@@ -42,6 +42,12 @@ public partial class Menu
             }
             else if (!session.Lost && _onlineState == "Flight") _ = JsRuntime.InvokeVoidAsync("gameFlight.activate");
         }
+        else if (session is { Lost: true, Ending: ReconnectEnding.NotOffered } && _onlineState is "Sides" or "Hangar" or "Flight")
+        {
+            if (_reconnectNotice?.Failed == true) return;
+            _reconnectNotice = ReconnectNotice.Ended(ReconnectEnding.NotOffered);
+            _ = JsRuntime.InvokeVoidAsync("gameFlight.release");
+        }
         else if (_reconnectNotice is { Actions.Count: 0 } && Environment.TickCount64 >= _reconnectHideAt) _reconnectNotice = null;
     }
 

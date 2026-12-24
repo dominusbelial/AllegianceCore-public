@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Text;
 
 namespace Allegiance.Core.Wire;
@@ -20,8 +21,9 @@ namespace Allegiance.Core.Wire;
 /// with the rejection text and sends <c>fValidated = false</c>
 /// (<c>FedSrv.CPP:6076-6082</c>).
 ///
-/// PORT EXTENSION: <see cref="Terms"/>, a tagged block behind the var item. Native
-/// and older port clients find the var item by its offset and never look behind it.
+/// PORT EXTENSIONS: <see cref="Terms"/> and <see cref="ReconnectGraceMs"/>, tagged blocks
+/// behind the var item. Native (<c>clintlib/appmsg.cpp:34-67</c>) and older port clients find
+/// the var item by its offset and never look behind it.
 /// </summary>
 public sealed class LogonAck : IFedMessage
 {
@@ -38,6 +40,16 @@ public sealed class LogonAck : IFedMessage
     /// <summary>MA-042, only on a refusal: what this server needs. Null (the ordinary case) adds no bytes.</summary>
     public GameTerms? Terms;
 
+    /// <summary>MA-018B, only on an accepted logon: for how many milliseconds this server holds the ship of a player
+    /// whose line drops. Null (the default setting) adds no bytes. Block: tag, u32 length, u32 milliseconds; a later
+    /// build may put more behind them.</summary>
+    public uint? ReconnectGraceMs;
+
+    /// <summary>"MA18" as a little-endian u32.</summary>
+    public const uint ReconnectGraceTag = 0x3831414D;
+    /// <summary>The longest <c>reconnect.graceSeconds</c> a server accepts. A client takes a larger number for no offer.</summary>
+    public const uint MaxReconnectGraceMs = 300_000;
+
     public ushort GetFmid() => Fmid;
 
     public byte[] Encode()
@@ -46,7 +58,7 @@ public sealed class LogonAck : IFedMessage
             ? 0
             : 1 + TrimTrailingSpaces(CharNameOrFailureReason);
         byte[] terms = Terms?.Encode() ?? [];
-        var buf = new byte[FixedSize + blobLen + terms.Length];
+        var buf = new byte[FixedSize + blobLen + terms.Length + (ReconnectGraceMs is null ? 0 : 12)];
         WireWriter w = new(buf);
 
         w.WriteU16(0); // cbmsg placeholder
@@ -68,6 +80,12 @@ public sealed class LogonAck : IFedMessage
         w.WriteU16At(slotIb, ib);
         w.WriteU16At(slotCb, cb);
         w.WriteBytes(terms);
+        if (ReconnectGraceMs is { } grace)
+        {
+            w.WriteU32(ReconnectGraceTag);
+            w.WriteU32(4);
+            w.WriteU32(grace);
+        }
         w.WriteU16At(0, (ushort)w.Position);
         return buf;
     }
@@ -84,6 +102,7 @@ public sealed class LogonAck : IFedMessage
             throw new ArgumentException($"cbmsg={hdr.CbMsg} != buffer length {buf.Length}");
 
         VarItem it = VarItem.Read(buf.Slice(4));
+        int end = it.IsPresent ? Math.Max(FixedSize, it.Ib + it.Cb) : FixedSize;
 
         var ack = new LogonAck
         {
@@ -92,7 +111,8 @@ public sealed class LogonAck : IFedMessage
             FValidated   = buf[14] != 0,
             FRetry       = buf[15] != 0,
             Cookie       = buf[16],
-            Terms        = GameTerms.Find(buf, it.IsPresent ? Math.Max(FixedSize, it.Ib + it.Cb) : FixedSize),
+            Terms        = GameTerms.Find(buf, end),
+            ReconnectGraceMs = ReadReconnectGrace(buf, end),
         };
         if (it.IsPresent)
         {
@@ -101,6 +121,12 @@ public sealed class LogonAck : IFedMessage
             ack.CharNameOrFailureReason = Encoding.Latin1.GetString(data);
         }
         return ack;
+    }
+
+    private static uint? ReadReconnectGrace(ReadOnlySpan<byte> buf, int end)
+    {
+        var block = GameTerms.FindBlock(buf, end, ReconnectGraceTag);
+        return block.Length >= 4 && BinaryPrimitives.ReadUInt32LittleEndian(block) is > 0 and <= MaxReconnectGraceMs and var ms ? ms : null;
     }
 
     private static int TrimTrailingSpaces(string s)

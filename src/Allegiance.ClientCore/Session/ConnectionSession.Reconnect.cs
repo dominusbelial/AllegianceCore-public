@@ -5,7 +5,7 @@ using Allegiance.Core.Wire;
 namespace Allegiance.ClientCore.Session;
 
 /// <summary>MA-018 — what a person sees of the P813c reconnect: the frozen world, the time left, a way to stop, and
-/// how it ended. Everything is read from messages the server already sends.</summary>
+/// how it ended. MA-018B: the server's answer to the logon says whether it holds the ship, and for how long.</summary>
 public sealed partial class ConnectionSession
 {
     // Pauses between tries double from the first to the last value; a five-second window gets about seven tries.
@@ -15,6 +15,11 @@ public sealed partial class ConnectionSession
     private const int UnstableMs = 10_000;
     private const int AnswerWaitMs = 1500, ClockWaitMs = 750;
 
+    // A ping without an answer for this long means that the line is dead, not slow.
+    private const int PingAnswerMs = 1000;
+
+    private volatile bool _reconnectWhenOffered;
+    private long? _unansweredSince;   // the first ping since the server was last heard, guarded by _gate
     private volatile bool _reconnectPending;
     private volatile bool _worldHeld;
     private int _reconnectRound;
@@ -35,6 +40,34 @@ public sealed partial class ConnectionSession
     /// <summary>Counts losses that led to a reconnect, so a quick one between two frames is still noticed.</summary>
     public int ReconnectRound => Volatile.Read(ref _reconnectRound);
 
+    /// <summary>How long the server of this connection holds a lost ship; null when it did not say.</summary>
+    public double? OfferedReconnectSeconds { get; private set; }
+
+    /// <summary>MA-018B — reconnect if, and for as long as, the server offers it. The logon carries the resume token
+    /// before the answer is known; a server without the feature ignores it.</summary>
+    public void ReconnectWhenOffered()
+    {
+        lock (_gate)
+        {
+            _autoReconnect = false;
+            _reconnectWhenOffered = true;
+            ReconnectForPlayer = true;
+        }
+    }
+
+    private void TakeReconnectOffer(uint? milliseconds)   // holds _gate
+    {
+        double? seconds = milliseconds / 1000.0;
+        if (seconds is not null && seconds != OfferedReconnectSeconds) Console.WriteLine($"[reconnect] the server holds a lost ship for {seconds:0.##}s");
+        OfferedReconnectSeconds = seconds;
+        if (!_reconnectWhenOffered) return;   // off, or a window set by hand
+        if (seconds is { } window) _reconnectWindowSeconds = window;
+        _autoReconnect = seconds is not null;
+    }
+
+    /// <summary>Counted from the moment the line dropped, as well as that can be known (<see cref="LineDroppedTick"/>).
+    /// It can reach zero while tries go on: the server's own count starts when the server notices, which on a silent
+    /// line is up to half a minute later.</summary>
     public double ReconnectSecondsLeft =>
         _reconnectPending ? Math.Max(0, (Volatile.Read(ref _reconnectDeadline) - Environment.TickCount64) / 1000.0) : 0;
 
@@ -45,7 +78,7 @@ public sealed partial class ConnectionSession
     /// <summary>Do not reconnect: the next server offers no grace time.</summary>
     public void DisableAutoReconnect()
     {
-        _autoReconnect = false;
+        _autoReconnect = _reconnectWhenOffered = false;
         ReconnectForPlayer = false;
     }
 
@@ -65,13 +98,23 @@ public sealed partial class ConnectionSession
         return true;
     }
 
+    /// <summary>When the line dropped, read at the moment the loss is noticed. In flight the server never pauses, and
+    /// an unanswered ping proves silence: then it is the last time the server was heard. Otherwise the server just had
+    /// nothing to say, and the close that was noticed is the drop itself.</summary>
+    private long LineDroppedTick()   // holds _gate
+    {
+        long now = Environment.TickCount64;
+        bool flying = _world.MyShipId is { } me && _world.Ships.TryGetValue(me, out var own) && own.StationId < 0;
+        return flying || now - _unansweredSince >= PingAnswerMs ? _lastServerMessageTick : now;
+    }
+
     private void BeginReconnectRound()   // holds _gate
     {
         _ending = null;
         _endingReason = null;
         _nameInUse = _unreachable = false;
         _clockBeforeLoss = _serverClockMs;
-        Volatile.Write(ref _reconnectDeadline, Environment.TickCount64 + (long)(_reconnectWindowSeconds * 1000));
+        Volatile.Write(ref _reconnectDeadline, LineDroppedTick() + (long)(_reconnectWindowSeconds * 1000));
         _worldHeld = ReconnectForPlayer;
         _reconnectPending = true;
         Interlocked.Increment(ref _reconnectRound);

@@ -2976,8 +2976,17 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.Reconnect.cs` and
   `src/Allegiance.ClientCore.Game/Rendering/Screens/ReconnectScreenFrames.cs`;
   browser page: `src/Allegiance.ClientCore.Browser/Pages/Menu.Reconnect.cs`.
-  No server message says that a grace time is offered. Pictures:
-  `tools/ma018-reconnect-proof/`; report: `RECONNECT_MA018.md`.
+  Pictures: `tools/ma018-reconnect-proof/`; report: `RECONNECT_MA018.md`.
+- **Reconnect offer (MA-018B)** — with `reconnect.enabled` the logon answer ends
+  with the milliseconds the server holds a lost ship (`LogonAck.ReconnectGraceMs`,
+  block `MA18`, `src/Allegiance.Core/Wire/LogonAck.cs`; who gets it:
+  `ReconnectOffer` in `src/Allegiance.Server/Server.ReconnectGrace.cs`). Online
+  joins always send the resume token and follow the answer
+  (`ConnectionSession.ReconnectWhenOffered`); without an offer a loss is final at
+  once. The seconds left count from the drop (`LineDroppedTick`,
+  `src/Allegiance.ClientCore/Session/ConnectionSession.Reconnect.cs`). Tests:
+  `tests/Allegiance.Core.Tests/MA018BReconnectOfferTests.cs`; report:
+  `RECONNECT_OFFER_MA018B.md`. The Rust server does not send it.
 
 - **Client connection ownership (P974)** — explicit connect, initial join and
   reconnect share a cancellable owner in

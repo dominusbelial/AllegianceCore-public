@@ -34,21 +34,25 @@ public sealed partial class Server
         out DelPositionReqReason? refusal, string? password = null, string? callsign = null)
     {
         mission = ResolveJoinMission(cookie);
-        var reason = mission is null ? DelPositionReqReason.NoMission
-            : mission.Stage == MissionStage.Over ? DelPositionReqReason.ServerPaused : (DelPositionReqReason?)null;
-        // Native password gate follows mission lookup (FedSrv.CPP:648-661;
-        // _Utility/Utility.h:1389-1392 uses case-sensitive lstrcmpA).
-        if (reason is null && !string.IsNullOrEmpty(ParamsOf(mission!).StrGamePassword)
-            && !string.Equals(ParamsOf(mission!).StrGamePassword, password ?? "", StringComparison.Ordinal))
-        {
-            reason = DelPositionReqReason.BadPassword;
-            ReportPasswordRefusal(peer, callsign);
-        }
+        var reason = JoinRefusal(mission, password);
+        if (reason == DelPositionReqReason.BadPassword) ReportPasswordRefusal(peer, callsign);
         refusal = reason;
         if (reason is null) return true;
         SendPeer(peer, FedPacket.Pack([new DelPositionReq
         { ShipId = shipId, SideId = -1, Reason = reason.Value }.Encode()]));
         return false;
+    }
+
+    /// <summary>Why this mission does not let the player in; null when it does. Changes nothing.</summary>
+    private DelPositionReqReason? JoinRefusal(Mission? mission, string? password)
+    {
+        if (mission is null) return DelPositionReqReason.NoMission;
+        if (mission.Stage == MissionStage.Over) return DelPositionReqReason.ServerPaused;
+        // Native password gate follows mission lookup (FedSrv.CPP:648-661;
+        // _Utility/Utility.h:1389-1392 uses case-sensitive lstrcmpA).
+        string needed = ParamsOf(mission).StrGamePassword;
+        return string.IsNullOrEmpty(needed) || string.Equals(needed, password ?? "", StringComparison.Ordinal)
+            ? null : DelPositionReqReason.BadPassword;
     }
 
     /// <summary>

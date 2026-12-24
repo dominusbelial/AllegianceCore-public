@@ -4,6 +4,16 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## MA-018B — the server says how long it holds a ship (2026-12-24)
+
+One Fast sweep, 20,744 cases, 975 s, on a machine shared with another session: 10 failed, 9 not executed, 37 over the 12.85 s limit (not rerun, none of them MA-018B's own).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `MA039BRecordedLayoutTests.Every_recorded_message_is_still_read_and_written_as_in_the_recordings_of_players` | `LogonAck` sum `A7CD8AFF6E66F7B0`, now `DAC1C332B6F260F2` | fails; MA-018B's own: the optional field. Without that field in the sum it is the old value. The number stays 1 so that older recordings still open; new sum taken at the merge (proven with a 655 s recording from before the change) |
+| `P1189ModeOffPinTests` stock, crystal; `P1168bReturnPinTests` plain, grace, no defections, humans vs ai; `MA042RecordedTrafficTests.Nothing_set_is_byte_identical_to_the_commit_before` | other bytes | fail; they fail on the untouched base `70bd57ff0` too. MA-018B adds 12 bytes per logon answer in the four with the grace on. At the merge: with only the offer switched off all pass with the old values, then the four values were taken again, 3 of 3 runs |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch, same hashes |
+
 ## AL2 — look A is the default aleph (2026-12-24)
 
 One Fast sweep, 20,522 cases, 1,350.2 s, on a machine shared with other sessions: 7 failed, 9 not executed, 61 over the 14.4 s limit (not rerun).
@@ -723,6 +733,8 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `LiveCombatWireTests.Moving_target_streams…` and `ChaffTests.Live_firing_mounted_probe_launcher…`. The fifth,
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
+
+**Forty-eighth sweep (2026-12-24, `6378cfa3e`, SK3B, MA045A):** 20,857 tests in 779 s, one failure: `PackagingManifestTests` took MA-045A's constant `NoMount` for the artwork file `nomountbmp.mdl`; renamed to `NoneOffline` in `ca62ea2f2`, 41 tests pass. All 312 tool projects built.
 
 **Forty-seventh sweep (2026-12-24, `6e3b68e5d`, RM1, SK4, LM1, MA054, TF11):** 20,756 tests in 787 s, 11 failures; 14 over the 10 s limit on a busy machine; all 311 tool projects built.
 Seven were the batch's own: `P1189ModeOffPinTests` (2), `P1168bReturnPinTests` (4) and `MA042RecordedTrafficTests`. RM1 puts the map's name in a fixed-width field of the match settings. With only that name switched off all seven old

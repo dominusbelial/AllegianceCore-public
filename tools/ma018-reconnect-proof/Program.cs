@@ -1,4 +1,5 @@
 // MA018 — the real client window losing its connection to a real server in this process, in every HUD style.
+// MA018B — the client is told nothing: it takes the 20 seconds from the server's logon answer.
 // ALLEGIANCE_PLAYER_SETTINGS=<scratch>/player.json xvfb-run -a -s '-screen 0 1920x1080x24 -nolisten tcp' \
 //   dotnet run --project tools/ma018-reconnect-proof --no-build -- --out <directory> --width 1920 --height 1080
 using System.Diagnostics;
@@ -25,7 +26,7 @@ if (Environment.GetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS") is not { Le
     throw new InvalidOperationException("Set ALLEGIANCE_PLAYER_SETTINGS to a scratch player.json: this tool must not touch a real profile.");
 Directory.CreateDirectory(Path.GetDirectoryName(profile)!);
 new IntroPreferences { ShowStartupTrainingSuggestion = false, Pilot = "MA018Pilot" }.Save();
-Environment.SetEnvironmentVariable("ALLEGIANCE_RECONNECT_GRACE_SECONDS", "6");
+Environment.SetEnvironmentVariable("ALLEGIANCE_RECONNECT_GRACE_SECONDS", null);
 string output = Path.GetFullPath(Arg("--out", "docs/reports/MA018_assets"));
 Directory.CreateDirectory(output);
 int width = int.Parse(Arg("--width", "1920")), height = int.Parse(Arg("--height", "1080"));
@@ -98,22 +99,22 @@ sealed class Proof(Game1 game, Lobby lobby, string output, string size, string[]
         Console.WriteLine($"[ma018-proof] {name} {_skin} state={State} ending={Session.Ending} title='{Notice?.Title}' toast='{Get<string?>("_reconnectToast")}'");
     }
 
-    /// <summary>The four stages of one style on one picture: waiting, same ship, ship lost, server gone.</summary>
-    private void Sheet()
+    /// <summary>Stages of one style on one picture, two in a row.</summary>
+    private void Sheet(string name, params string[] stages)
     {
         var device = game.GraphicsDevice;
-        var pictures = new[] { "waiting", "same-ship", "ship-lost", "server-gone" }
+        var pictures = stages
             .Select(n => Texture2D.FromFile(device, Path.Combine(output, $"{n}_{_skin}_{size}.jpg"))).ToArray();
         int w = Math.Min(960, pictures[0].Width), h = w * pictures[0].Height / pictures[0].Width;
         var old = device.GetRenderTargets();
-        using var target = new RenderTarget2D(device, w * 2, h * 2);
+        using var target = new RenderTarget2D(device, w * 2, h * (stages.Length / 2));
         using var batch = new SpriteBatch(device);
         device.SetRenderTarget(target);
         batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp);
         for (int i = 0; i < pictures.Length; i++) batch.Draw(pictures[i], new Rectangle(i % 2 * w, i / 2 * h, w, h), Color.White);
         batch.End();
         device.SetRenderTargets(old);
-        using (var jpeg = File.Create(Path.Combine(output, $"sheet_{_skin}_{size}.jpg"))) target.SaveAsJpeg(jpeg, w * 2, h * 2);
+        using (var jpeg = File.Create(Path.Combine(output, $"{name}_{_skin}_{size}.jpg"))) target.SaveAsJpeg(jpeg, target.Width, target.Height);
         foreach (var picture in pictures) picture.Dispose();
     }
 
@@ -186,13 +187,28 @@ sealed class Proof(Game1 game, Lobby lobby, string output, string size, string[]
             foreach (var w in Press(Keys.Escape)) yield return w;
             yield return () => State == "Lobby";
             yield return After(0.3);
-            Sheet();
+            Sheet("sheet", "waiting", "same-ship", "ship-lost", "server-gone");
+
+            // The line goes silent for longer than the server holds the ship, and only then closes.
+            foreach (var w in Fly()) yield return w;
+            _server!.Line.Mute = true;
+            yield return After(LoopbackServer.GraceSeconds + 1);
+            _server.Line.Swallow = true;
+            _server.Line.Cut();
+            yield return () => Notice is not null;
+            yield return After(0.5);
+            foreach (var w in Shot("time-up")) yield return w;
+            foreach (var w in Press(Keys.Escape)) yield return w;
+            yield return () => State == "Lobby";
+            yield return After(0.3);
+            Sheet("offer", "waiting", "time-up");
         }
     }
 }
 
 sealed class LoopbackServer : IDisposable
 {
+    public const double GraceSeconds = 20;
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly Server _server = new();
     private readonly Thread _thread;
@@ -207,7 +223,7 @@ sealed class LoopbackServer : IDisposable
         _server.Boot(new ServerConfig
         {
             ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
-            Reconnect = new() { Enabled = true, GraceSeconds = 300 },
+            Reconnect = new() { Enabled = true, GraceSeconds = GraceSeconds },
             Games = [new GameConfig { Name = "Loopback match", Map = "XXV_simple.igc", Teams = 2, CivIds = [25, 3],
                 SideNames = ["Alpha", "Bravo"], AutoStart = false }],
         });
@@ -249,7 +265,7 @@ sealed class Line
     private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
     private readonly List<Socket> _open = [];
     private volatile bool _closed;
-    public volatile bool Swallow;
+    public volatile bool Swallow, Mute;
     public int Port { get; }
 
     public Line(int target)
@@ -280,10 +296,10 @@ sealed class Line
         }
     }
 
-    private static async Task Copy(Socket from, Socket? to)
+    private async Task Copy(Socket from, Socket? to)
     {
         var buffer = new byte[65536];
-        try { while (await from.ReceiveAsync(buffer) is > 0 and var n) if (to is not null) await to.SendAsync(buffer.AsMemory(0, n)); }
+        try { while (await from.ReceiveAsync(buffer) is > 0 and var n) if (to is not null && !Mute) await to.SendAsync(buffer.AsMemory(0, n)); }
         catch (Exception) { }   // cut
     }
 
