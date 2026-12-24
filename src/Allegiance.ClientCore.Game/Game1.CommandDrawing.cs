@@ -55,12 +55,24 @@ public sealed partial class Game1
             Draw(wing, CommandBarLayout.WingLeft, CommandBarLayout.WingTop, CommandBarButtons.WingSource(
                 State(CommandBarPart.Wing, 0).Inside ? CommandBarButtons.WingInside : CommandBarButtons.WingUp));
 
+        // The order's name in the pill (dialog.mdl:68-77): promptFont, yellowText (:27), centred on a
+        // whole pixel and at the box's top (engine/image.cpp:222-260). The names are shorter than the box.
+        if (_commandBarHoverState?.Text is { Length: > 0 } order && _nativeFonts is { } fonts)
+        {
+            var font = fonts.Get(NativeFont.PromptFont, 1f).Font;
+            _spriteBatch.DrawString(font, order, new Vector2(
+                left + CommandBarHover.TextLeft + (CommandBarHover.TextWidth - (int)font.MeasureString(order).X) / 2,
+                top + CommandBarHover.TextTop), PillText);
+        }
+
         string name = CommandBarLayout.WingNames[Math.Clamp(_commandWing, 0, CommandBarLayout.WingNames.Length - 1)];
         var size = _hudSmall.MeasureString(name);
         var (nameX, nameY, scale) = CommandBarLayout.WingCaption(size.X, size.Y);
         _spriteBatch.DrawString(_hudSmall, name, new Vector2(left + nameX, top + nameY), Color.White,
             0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
     }
+
+    private static readonly Color PillText = new(.878f, .573f, 0f);
 
     private void DrawCommandHud(Rendering.HudModel model, bool classicSummary)
     {

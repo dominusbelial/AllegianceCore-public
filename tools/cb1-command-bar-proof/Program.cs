@@ -4,7 +4,8 @@
 //
 //   cb1-command-bar-proof <output dir> [--sizes 1920x1080,800x480] [--styles classic,modern] [--pictures-only]
 //
-// Writes one picture per scene, style and size, and checks what each click did.
+// Writes one picture per scene, style and size, and checks what each click did. CB2 adds the
+// pill, the wing menu, the lines at the foot and the bytes a drawn frame allocates.
 // --pictures-only skips the checks (to photograph a build from before CB1).
 // Run it from the repository root, with a display (Xvfb is enough).
 using System.Collections;
@@ -87,6 +88,9 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private const short Miner = 900;
     private static readonly Point Away = new(-400, -400);
+    private readonly Action _drawBar = typeof(Game1).GetMethod("DrawCommandBar", Hidden)!.CreateDelegate<Action>(game);
+    private readonly Action _drawMenu = typeof(Game1).GetMethod("DrawWingMenu", Hidden)!.CreateDelegate<Action>(game);
+    private string? _measure;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
     private IEnumerator? _script;
     private string? _shot;
@@ -114,8 +118,26 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
         if (!_script.MoveNext()) { Finished = true; game.Exit(); }
     }
 
+    // P1060's rule: warm, then one window free of collections, and not one byte.
+    private void Measure(string what)
+    {
+        var batch = Get<SpriteBatch>("_spriteBatch");
+        void Run(int count)
+        {
+            for (int i = 0; i < count; i++) { batch.Begin(); _drawBar(); batch.End(); _drawMenu(); }
+        }
+        Run(300);
+        if (!GC.TryStartNoGCRegion(16 << 20)) throw new InvalidOperationException("no collection-free window");
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        Run(300);
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        GC.EndNoGCRegion();
+        Check(bytes == 0, $"{what}: 300 drawn frames of the bar and menu allocate {bytes} bytes");
+    }
+
     public override void Draw(GameTime gameTime)
     {
+        if (_measure is { } what) { _measure = null; Measure(what); }
         if (_shot is not { } name) return;
         _shot = null;
         var pp = GraphicsDevice.PresentationParameters;
@@ -134,6 +156,16 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
     private static Point Recipient(int column) => new(4 + 53 * column + 26, 8 + 10);
     private static readonly Point Wing = new(216 + 27, 8 + 10);
     private static Point Verb(int column) => new(2 + 30 * column + 15, 38 + 20);
+
+    private CommandBarWingMenu Menu => Get<CommandBarWingMenu>("WingMenu");
+    private Point Row(int row) => new(Menu.X + 20, Menu.Y + 1 + 14 * row + 7);
+    private string Word => Get<CommandBarHover>("CommandBarHover").Text;
+    private void Keys(params Microsoft.Xna.Framework.Input.Keys[] keys) => Field("_introProofKeys").SetValue(game, keys);
+
+    private void Screen(Point at, bool down, bool right = false) =>
+        Field("_proofMouse").SetValue(game, (MouseState?)new MouseState(at.X, at.Y, 0,
+            down ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released,
+            right ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released, ButtonState.Released));
 
     private void Mouse(Point panel, bool down)
     {
@@ -164,6 +196,18 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
         ((IList)Field("_commandGroup").GetValue(game)!).Clear();
     }
 
+    private static void Cargo(ConnectionSession session)
+    {
+        lock (session.Gate)
+        {
+            var world = session.World;
+            var own = world.Ships[world.MyShipId!.Value];
+            var part = own.Loadout![0];
+            own.GetType().GetProperty("Cargo")!.SetValue(own, Enumerable.Range(1, 4)
+                .Select(slot => part with { MountId = unchecked((byte)-slot), Amount = 3 }).ToArray());
+        }
+    }
+
     private void StopComposing() => Call("SetComposeState", NativeComposeState.NotComposing);
 
     private IEnumerator Script()
@@ -187,6 +231,12 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
         Call("ApplyCommandCameraMode", "ViewCommand");
         foreach (string style in styles)
         {
+            if (style == HudSkinIds.Jet)
+            {
+                // Jet is behind a flag that starts off.
+                object visuals = Field("_visuals").GetValue(game)!;
+                ((Dictionary<string, bool>)visuals.GetType().GetField("_toggles", Hidden)!.GetValue(visuals)!)[VisualFlags.JetSkinKey] = true;
+            }
             object skins = Field("_hudSkins").GetValue(game)!;
             skins.GetType().GetMethod("Request", [typeof(string)])!.Invoke(skins, [style]);
             Get<HudSettings>("_hudSettings").Skin = style;
@@ -205,13 +255,22 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
                 var slide = Stopwatch.StartNew();
                 while (slide.Elapsed.TotalSeconds < 1) yield return null;
                 string at = $"{style}-{size.X}x{size.Y}";
+                string drawn = ((HudSkinSwitcher)skins).Active.Renderer.Id;
+                if (drawn != style) { Console.WriteLine($"CB1 CHECK_FAILED {at}: the skin is {drawn}"); Failures++; }
                 Call("PushOrdinaryTip", "Enemy Scout was killed");
                 foreach (int i in Frames(3)) yield return i;
                 _shot = $"{at}-idle"; yield return null;
 
                 Mouse(Verb(4), false);
                 foreach (int i in Frames(3)) yield return i;
+                Check(Word == "Goto", $"{at}: the pill says Goto, not '{Word}'");
                 _shot = $"{at}-verb-hover"; yield return null;
+                Mouse(Verb(7), false);
+                foreach (int i in Frames(3)) yield return i;
+                Check(Word == "Mine", $"{at}: a grey order is named too ('{Word}')");
+                _shot = $"{at}-verb-disabled"; yield return null;
+                Mouse(Verb(4), false);
+                foreach (int i in Frames(3)) yield return i;
                 Mouse(Verb(4), true);
                 foreach (int i in Frames(3)) yield return i;
                 Check(Get<short>("_commandVerb") == 0, $"{at}: a verb does nothing while the button is held");
@@ -240,8 +299,44 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
 
                 int wing = Get<int>("_commandWing");
                 foreach (int i in Click(Wing)) yield return i;
-                Check(Get<int>("_commandWing") == (wing + 1) % 9, $"{at}: one click, one wing on");
-                _shot = $"{at}-wing-hover"; yield return null;
+                Check(Menu.IsOpen && Get<int>("_commandWing") == wing, $"{at}: the wing button opens its menu and changes nothing");
+                Check(Menu.X >= 0 && Menu.Y >= 0 && Menu.X + CommandBarWingMenu.Width <= size.X && Menu.Y + CommandBarWingMenu.Height <= size.Y,
+                    $"{at}: the menu is inside the window");
+                Screen(Row(6), false);
+                foreach (int i in Frames(3)) yield return i;
+                if (style != HudSkinIds.Jet) _measure = at;     // Jet draws its own bar
+                _shot = $"{at}-wing-menu"; yield return null;
+                // A press outside, on the open map: closed, and the map never has the button.
+                foreach (bool right in new[] { false, true })
+                {
+                    if (!Menu.IsOpen) foreach (int i in Click(Wing)) yield return i;
+                    var map = new Point(size.X / 2, size.Y / 4);
+                    bool reached = false;
+                    foreach (int step in Frames(9))
+                    {
+                        bool press = step is >= 2 and < 6;
+                        Screen(map, press && !right, press && right);
+                        yield return null;
+                        reached |= Get<bool>("_ptrLeftDown") || Get<bool>("_ptrRightDown");
+                    }
+                    Check(!Menu.IsOpen && !reached, $"{at}: a {(right ? "right" : "left")} press on the map closes the menu and goes no further");
+                }
+                foreach (int i in Click(Wing)) yield return i;
+                Keys(Microsoft.Xna.Framework.Input.Keys.Escape);
+                foreach (int i in Frames(5)) yield return i;
+                Check(!Menu.IsOpen && !Get<bool>("_mainMenuVisible") && Get<CameraMode>("_cameraMode") == CameraMode.Command,
+                    $"{at}: Escape closes the menu, not the view, and opens no other");
+                Keys();
+                foreach (int i in Frames(3)) yield return i;
+                Check(!Get<bool>("_mainMenuVisible"), $"{at}: letting Escape go does nothing");
+                foreach (int i in Click(Wing)) yield return i;
+                Screen(Row(1), false);
+                foreach (int i in Frames(2)) yield return i;
+                Screen(Row(1), true);
+                foreach (int i in Frames(2)) yield return i;
+                Screen(Row(1), false);
+                foreach (int i in Frames(2)) yield return i;
+                Check(!Menu.IsOpen && Get<int>("_commandWing") == 1, $"{at}: a click on a row chooses that wing");
                 Mouse(Away, false);
                 foreach (int i in Frames(3)) yield return i;
                 _shot = $"{at}-wing"; yield return null;
@@ -257,6 +352,18 @@ sealed class BarScenes(Game1 game, AutoProofPlan plan, string output, Point[] si
                 Commandee(null, "");
                 StopComposing();
                 Field("_commandWing").SetValue(game, 0);
+
+                // Cargo aboard: the long WEAPONS and CARGO lines, in the cockpit and with the bar.
+                Mouse(Away, false);
+                Cargo(session);
+                foreach (int i in Frames(3)) yield return i;
+                _shot = $"{at}-cargo"; yield return null;
+                Call("ApplyCommandCameraMode", "ViewCommand");
+                var gone = Stopwatch.StartNew();
+                while (gone.Elapsed.TotalSeconds < 1) yield return null;
+                Check(Get<CameraMode>("_cameraMode") == CameraMode.Cockpit, $"{at}: back in the cockpit");
+                _shot = $"{at}-cargo-cockpit"; yield return null;
+                Call("ApplyCommandCameraMode", "ViewCommand");
             }
         }
     }

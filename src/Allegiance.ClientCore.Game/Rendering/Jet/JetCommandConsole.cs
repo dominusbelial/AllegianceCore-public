@@ -123,14 +123,13 @@ public static class JetCommandConsole
         x >= cell.X && x < cell.X + cell.Width && y >= cell.Y && y < cell.Y + cell.Height;
 
     /// <summary>The action the production picker performs for a resolved control: the
-    /// wing advances to the next name, a verb arms that native CommandID, a recipient
+    /// wing opens its menu (CB2), a verb arms that native CommandID, a recipient
     /// selects that column. Pure, so the test can compare Jet's resolution with the
     /// Classic/Modern one without a graphics device.</summary>
-    public static string ActionWord(in JetCommandControl control, int currentWing)
+    public static string ActionWord(in JetCommandControl control)
         => control.Kind switch
         {
-            JetCommandControlKind.Wing => "wing " + CommandBarLayout.WingNames[
-                (currentWing + 1) % CommandBarLayout.WingNames.Length],
+            JetCommandControlKind.Wing => "wing menu",
             JetCommandControlKind.Verb => "verb " + HudConsoleFormat.Verb(CommandBarLayout.VerbCommandId(control.Index)),
             JetCommandControlKind.Recipient => "recipient " + CommandBarLayout.RecipientChatTarget(control.Index),
             _ => "none",

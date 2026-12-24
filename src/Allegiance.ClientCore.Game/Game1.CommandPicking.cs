@@ -49,6 +49,7 @@ public sealed partial class Game1
         if (PointerOverStarmap(ms))
         {
             _commandBarPressed = default;
+            LeaveCommandBar();
             _ptrLeftDown = _ptrRightDown = false;
             _ptrLeftWasDown = left; _ptrRightWasDown = right;
             return;

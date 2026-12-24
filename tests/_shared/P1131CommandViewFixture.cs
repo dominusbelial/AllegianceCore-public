@@ -117,7 +117,7 @@ public sealed class P1131CommandViewFixture : IDisposable
             f.SelectRectangle(); snapshots.Add(f.Snapshot("rectangle"));
             f.Shift(new(Game1.TargetKind.Ship,120,"Ship 120"),true);snapshots.Add(f.Snapshot("shift-add"));
             if(scenario=="bar")
-            { f.PickBar(220,10);snapshots.Add(f.Snapshot("wing"));f.PickBar(60,10);snapshots.Add(f.Snapshot("column"));f.PickBar(10,60);snapshots.Add(f.Snapshot("verb")); }
+            { f.Head.Call("ChooseWing",1);snapshots.Add(f.Snapshot("wing"));f.PickBar(60,10);snapshots.Add(f.Snapshot("column"));f.PickBar(10,60);snapshots.Add(f.Snapshot("verb")); }
             if(scenario == "build")
             {
                 f.Head.Set("_commandGroup",new List<Game1.AutopilotTarget>());

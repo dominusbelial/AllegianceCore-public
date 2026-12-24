@@ -217,10 +217,9 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
         }
 
         Assert.Equal(JetCommandConsole.RecipientCount + JetCommandConsole.VerbCount + 1, checkedControls);
-        Assert.Equal("verb attack", JetCommandConsole.ActionWord(new(JetCommandControlKind.Verb, 0), 0));
-        Assert.Equal("recipient Team", JetCommandConsole.ActionWord(new(JetCommandControlKind.Recipient, 2), 0));
-        Assert.Equal("wing attack", JetCommandConsole.ActionWord(new(JetCommandControlKind.Wing, 0), 0));
-        Assert.Equal("wing command", JetCommandConsole.ActionWord(new(JetCommandControlKind.Wing, 0), 8));
+        Assert.Equal("verb attack", JetCommandConsole.ActionWord(new(JetCommandControlKind.Verb, 0)));
+        Assert.Equal("recipient Team", JetCommandConsole.ActionWord(new(JetCommandControlKind.Recipient, 2)));
+        Assert.Equal("wing menu", JetCommandConsole.ActionWord(new(JetCommandControlKind.Wing, 0)));
     }
 
     [Fact]
@@ -747,7 +746,7 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
         JetCommandControl hit = JetCommandConsole.HitTest(x, y);
         Assert.Equal(JetCommandControlKind.Wing, hit.Kind);
         // The action is the wing's own (the combo advances to the next wing name).
-        Assert.Equal("wing command", JetCommandConsole.ActionWord(hit, 8));
+        Assert.Equal("wing menu", JetCommandConsole.ActionWord(hit));
     }
 
     [Fact]

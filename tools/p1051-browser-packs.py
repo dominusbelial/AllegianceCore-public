@@ -116,7 +116,7 @@ def main():
     # P1127: the same native text wave for compose start/printable key cues.
     # P1130: shared received-order / commandee handlers keep the native cues.
     # P1150: mountSound for the hangar's custom-loadout restore (load.cpp:2247).
-    for cue in ('newtargetneutral', 'text', 'accept', 'vo_sal_autopilotengage', 'mount'):
+    for cue in ('newtargetneutral', 'text', 'accept', 'vo_sal_autopilotengage', 'mount', 'mouseover'):
         cue_source = 'content/sounds/' + cue + '.xnb'
         cue_data = (args.content / ('Sounds/' + cue + '.xnb')).read_bytes()
         cue_sha = hashlib.sha256(cue_data).hexdigest()

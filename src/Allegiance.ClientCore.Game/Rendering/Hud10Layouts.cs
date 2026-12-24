@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
@@ -203,8 +204,8 @@ public static class CommandBarLayout
 
     // The selected wing's name. Native never shows it: the face of WingCombo ignores
     // SetString (effect/combopane.cpp:88-90). The port writes it (HUD-11) in the panel's own
-    // empty strip under the verbs, right of the pill native keeps for the verb's hover word
-    // (dialog.mdl:76-77,85; the pill in commandbkgnd.png ends at 203). Nothing else is drawn
+    // empty strip under the verbs, right of the pill with the verb's hover word
+    // (CommandBarHover; the pill in commandbkgnd.png ends at 203). Nothing else is drawn
     // inside the panel, so no window size can bring another text there; below the panel are the
     // tip lines (dialog.mdl:5347).
     public const int WingCaptionLeft = 205;
@@ -212,9 +213,10 @@ public static class CommandBarLayout
     public const int WingCaptionTop = VerbsTop + VerbsHeight;
     public const int WingCaptionHeight = PanelHeight - 4 - WingCaptionTop;
 
-    /// <summary>Native wing names <c>c_pszWingName</c> (Igc/common.cpp:23-33).</summary>
+    /// <summary>Native's ten wings, <c>c_pszWingName[c_widMax]</c> (Igc/common.cpp:23-35,
+    /// Igc/igc.h:505), in the order of the wing menu (WinTrek/console.cpp:755-763).</summary>
     public static readonly string[] WingNames =
-        ["command", "attack", "defend", "escort", "search", "alpha", "bravo", "charlie", "delta"];
+        [.. Enumerable.Range(0, SetWingId.WidMax).Select(wing => Allegiance.ClientCore.State.WingNames.For((short)wing))];
 
     public static float Left(int viewportWidth, float progress) =>
         viewportWidth / 2f + OffLeftFromCentre + (OnLeftFromCentre - OffLeftFromCentre) * Math.Clamp(progress, 0f, 1f);

@@ -292,7 +292,7 @@ public sealed partial class Game1
 
     private void DrawCargoHud(Rendering.HudModel model)
     {
-        if (!model.Visible || model.Context.CargoLine is not { } line) return;
+        if (!model.Visible || !model.Context.FootLinesVisible || model.Context.CargoLine is not { } line) return;
         float h = GraphicsDevice.Viewport.Height;
         float x = 20f, y = h - CargoLineFromFoot;
         // The ordinary (flat) path is one line; avoid an array per frame.
@@ -524,7 +524,7 @@ public sealed partial class Game1
 
     private void DrawFlightPartsHud(Rendering.HudModel model)
     {
-        if (!model.Visible || model.Context.FlightPartsLine is not { } text) return;
+        if (!model.Visible || !model.Context.FootLinesVisible || model.Context.FlightPartsLine is not { } text) return;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {

@@ -1837,6 +1837,7 @@ public sealed partial class Game1
             _hudRenderer.DrawDockedObjectives(_frameObjectives, GraphicsDevice.Viewport);
         }
         DrawFirstFlightPrompt();
+        DrawWingMenu();   // CB2
         DrawMainMenu();
         DrawHangarQuitConfirmation();
 
@@ -2588,7 +2589,7 @@ public sealed partial class Game1
             commandPaneSlide: _paneSlides.Progress(SlidingPane.CommandPane, _nowSeconds),
             commandWing: _commandWing,
             commandRecipientColumn: _commandRecipientColumn,
-            commandVerb: _commandVerb,
+            commandVerb: _commandVerb, commandHover: _commandBarHoverState?.Text ?? "",
             missionClockSeconds: hud.Info.Clock,
             missionCountdown: hud.Info.Countdown,
             buffers: _hudSnapshotBuffers);

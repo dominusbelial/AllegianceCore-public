@@ -13995,3 +13995,16 @@ Fast sweep: 19,841 cases, 4 failed, on a machine shared with another task. One f
 
 `CrossSideCombatVisibilityLiveTests.CrossSide_sector_stays_correct_across_warp_return` (quarantined) failed once and passed on the retry.
 51 executions passed the time limit; they were not rerun alone.
+
+## CB2 Fast sweep (2026-12-24)
+
+20,319 cases, 4 failed, 9 skipped, tools build 0 failed. Host load 50 to 120 on 16 cores, partly from other work.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not repeated, the known host rasterisation difference |
+| `ProbeCombatLiveTests.Lethal_hit_kills_probe_removes_from_sector_and_broadcasts_destroy_to_same_side_peer` | probe not killed, 27 s | pass 3/3, ledgered above |
+| `DirectNpcBuildOrderLiveTests.Commander_directs_builder_drone_to_build_creating_real_station` | no building effect, 7 s | pass 3/3, ledgered above |
+| `P910TrainingWireTests.Self_chat_cannot_send_an_order_past_the_training_receive_guard(style: Classic)` | Training run beside a P912 window, not the Fast sweep | pass 3/3, ledgered above |
+
+52 executions passed the time limit; the five HUD ones took 5 to 9 s alone, the rest were not repeated.

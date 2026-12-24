@@ -926,6 +926,12 @@ public sealed partial class JetHudRenderer
         const float scale = 1f;
         float textHeight = _painter.Measure("X", large: false, scale).Y;
         _painter.Text("CMD", new(left, top - textHeight - 3f), large: false, scale, _painter.Primary);
+        // CB2 — the order under the mouse. Jet's cells fill the panel, so its name goes in the
+        // caption row, centred where native's pill is.
+        if (model.Context.CommandHover is { Length: > 0 } hover)
+            _painter.Text(hover, new(left + CommandBarHover.TextLeft
+                + (CommandBarHover.TextWidth - _painter.Measure(hover, large: false, scale).X) / 2f, top - textHeight - 3f),
+                large: false, scale, _painter.Hot);
 
         _painter.FillPlate(panel, 0.72f);
         int selectedRecipient = model.Context.CommandRecipientColumn;

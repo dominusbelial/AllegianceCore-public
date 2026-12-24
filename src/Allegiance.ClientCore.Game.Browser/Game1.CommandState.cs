@@ -35,7 +35,23 @@ public sealed partial class Game1
     private float CommandOwnRadius => HullLength(_session.World.Ships.GetValueOrDefault(_session.World.MyShipId ?? -1)?.HullId ?? -1) / 2;
     // The browser has no VR: its HUD is always laid out in the canvas.
     private Microsoft.Xna.Framework.Graphics.Viewport HudViewport => GraphicsDevice.Viewport;
-    private MouseState ReadCommandMouse() => new(_flightPointerX, _flightPointerY, 0,
+    private NativeFonts? _nativeFonts;
+    private Microsoft.Xna.Framework.Audio.SoundEffect? _commandOverSound;
+    internal Audio.IUiSoundSink? _uiSoundOverride;   // the desktop's test seam
+    private void PlayCommandBarOver()
+    {
+        if (_uiSoundOverride is { } sink) sink.PlayMouseOver();
+        else if (_menuAudio is not null) _commandOverSound?.Play();
+    }
+    private void PlayCommandBarClick()
+    {
+        if (_uiSoundOverride is { } sink) sink.PlayMapClick();
+        else _menuAudio?.StartSoundId(Allegiance.Core.Audio.NativeSoundCatalog.IdOf("mouseclickSound"));
+    }
+    private static (Color Back, Color Ink, Color Marked, Color Light, Color Shadow, Color Dark) WingMenuColours => NativeWingMenuColours;
+    // Everybody but the open wing menu reads the mouse here (CB2).
+    private MouseState ReadCommandMouse() => WingMenu.Filter(ReadRawMouse());
+    private MouseState ReadRawMouse() => new(_flightPointerX, _flightPointerY, 0,
         (_mouseButtons & 1) != 0 ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released,
         (_mouseButtons & 2) != 0 ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released, ButtonState.Released);
     private void StopOtherCommandCameras() => Watch.Stop();
@@ -62,18 +78,16 @@ public sealed partial class Game1
     public void FlightPointer(int x, int y) { _flightPointerX = x; _flightPointerY = y; }
     private void HandleBrowserCommandPointer(bool suppressed)
     {
-        bool left = (_mouseButtons & 1) != 0, right = (_mouseButtons & 2) != 0;
+        var pointer = ReadCommandMouse();
+        bool left = pointer.LeftButton == ButtonState.Pressed, right = pointer.RightButton == ButtonState.Pressed;
         if ((_pointerLocked && !CommandCameraActive) || suppressed || _flightPointerX < 0)
         {
             _commandBarPressed = default;
+            LeaveCommandBar();
             _ptrLeftDown = _ptrRightDown = false;
             _ptrLeftWasDown = left; _ptrRightWasDown = right;
             return;
         }
-        var pointer = new MouseState(_flightPointerX, _flightPointerY, 0,
-            left ? ButtonState.Pressed : ButtonState.Released,
-            ButtonState.Released, right ? ButtonState.Pressed : ButtonState.Released,
-            ButtonState.Released, ButtonState.Released);
         HandlePointerPickClick(pointer, left, right);
     }
     private bool PointerOverStarmap(MouseState mouse)
@@ -140,6 +154,7 @@ public sealed partial class Game1
     // WinTrek.cpp:10469-10488: command wheel uses the same bounded zoom law as desktop.
     public void CommandWheel(float notches)
     {
+        if (WingMenu.IsOpen) { WingMenu.StepWheel(_flightPointerX, _flightPointerY); return; }
         if (_cameraMode == CameraMode.Command && !ChatOwnsKeyboard && !KeyHelpOpen && !_ptrLeftDown
             && !ActionDown(_flightKeys, "ZoomIn") && !ActionDown(_flightKeys, "ZoomOut"))
             _commandCamera.ZoomWheel(notches);

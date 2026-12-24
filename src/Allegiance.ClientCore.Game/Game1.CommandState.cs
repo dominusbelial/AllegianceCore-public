@@ -30,6 +30,13 @@ public sealed partial class Game1
     private bool CommandHudSuppressed => _hudHidden || _directorActive;
     private bool CommandPaneAllowed => !TrainingActive || _trainingCommandPane;
     private bool CommandBarIsJet => _hudSkins?.Active.Renderer.Id == HudSkinIds.Jet;
+    private void PlayCommandBarOver() => UiSounds?.PlayMouseOver();
+    private void PlayCommandBarClick() => UiSounds?.PlayMapClick();   // mouseclickSound
+    // Jet has the same menu in its own two colours.
+    private (Color Back, Color Ink, Color Marked, Color Light, Color Shadow, Color Dark) WingMenuColours =>
+        CommandBarIsJet && _jetPalettes?.Active.Renderer is Rendering.Jet.JetHudRenderer { Painter: var jet }
+            ? (jet.Plate, jet.Primary, Color.Lerp(jet.Plate, jet.Primary, .3f), jet.Dim, jet.Dim, jet.Dim)
+            : NativeWingMenuColours;
     private float CommandOwnRadius => _myRenderRadius;
     private MouseState ReadCommandMouse() => ReadProofMouse();
     private void StopOtherCommandCameras() { _directorActive = false; _freeCamActive = _orbitCamActive = false; }

@@ -28,7 +28,7 @@ public sealed class P1131CommandViewTests
         Assert.Equal(new short[]{100,101,110},group.Select(x=>x.Id));
         f.Shift(new(Game1.TargetKind.Ship,120,"Ship 120"),true);Assert.Equal(4,group.Count);
         f.Shift(new(Game1.TargetKind.Ship,101,"Ship 101"),true);Assert.Equal(new short[]{100,110,120},group.Select(x=>x.Id));
-        Assert.False(f.PickBar(220,10,.5f));Assert.True(f.PickBar(220,10));Assert.Equal(5,f.Head.Get("_commandRecipientColumn"));
+        Assert.False(f.PickBar(220,10,.5f));Assert.True(f.PickBar(220,10));f.Head.Call("ChooseWing",1);Assert.Equal(5,f.Head.Get("_commandRecipientColumn"));
         Assert.True(f.PickBar(60,10));Assert.Equal(1,f.Head.Get("_commandRecipientColumn"));
         Assert.True(f.PickBar(10,60));Assert.Equal(OrderChange.CidAttack,f.Head.Get("_commandVerb"));
     }

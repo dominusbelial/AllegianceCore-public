@@ -74,8 +74,9 @@ public partial class Game1
             var size = _hudSmall.MeasureString(text);
             _captionClear.Add(new(12, (int)y - 6, (int)size.X + 24, (int)size.Y + 12));
         }
-        if (model.Context.FlightPartsLine is { } parts) Row(parts, height - FlightPartsLineFromFoot);
-        if (model.Context.CargoLine is { } cargo) Row(cargo, height - CargoLineFromFoot);
+        bool foot = model.Context.FootLinesVisible;
+        if (foot && model.Context.FlightPartsLine is { } parts) Row(parts, height - FlightPartsLineFromFoot);
+        if (foot && model.Context.CargoLine is { } cargo) Row(cargo, height - CargoLineFromFoot);
         float top = ChatPaneLayout.BottomFromTop + 6;
         foreach (string line in model.Context.CommandLines)
         {

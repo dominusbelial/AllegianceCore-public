@@ -651,8 +651,9 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         {
             string radar = $"RADAR {RadarLod.Label(model.Context.RadarMode)}";
             DrawMeasuredText(_small, radar, new(20, h - 54 * _scale), Muted, centerAtScale: false, maxWidth: leftWidth);
-            if (model.Context.CargoLine is { } cargo) { DrawMeasuredText(_small, cargo, new(20, h - 132 * _scale), Muted, centerAtScale: false, maxWidth: leftWidth); Mark("Inventory cargo slots"); }
-            if (model.Context.FlightPartsLine is { } parts) { DrawMeasuredText(_small, parts, new(20, h - 158 * _scale), Accent, centerAtScale: false, maxWidth: leftWidth); }
+            bool foot = model.Context.FootLinesVisible;
+            if (foot && model.Context.CargoLine is { } cargo) { DrawMeasuredText(_small, cargo, new(20, h - 132 * _scale), Muted, centerAtScale: false, maxWidth: leftWidth); Mark("Inventory cargo slots"); }
+            if (foot && model.Context.FlightPartsLine is { } parts) { DrawMeasuredText(_small, parts, new(20, h - 158 * _scale), Accent, centerAtScale: false, maxWidth: leftWidth); }
         }
         // HUD-11 — below the native chat pane (its bottom is always 126 px from
         // the top, dialog.mdl:5394), so the summary never overprints it.

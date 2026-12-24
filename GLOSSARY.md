@@ -1462,6 +1462,14 @@ list in **reverse**.
   here" for drawing, hover and clicks; `HandleCommandBarMouse` in `Game1.Commanding.cs` holds the press.
   The art is `CortUI/common/*.png` (`HudNativeTextures.CommandBarArt`), not the older `*bmp.mdl` files.
   Tests: `tests/_shared/CB1CommandBarTests.cs`; proof: `tools/cb1-command-bar-proof/Program.cs`.
+- **Command bar pill, sounds and wing menu (CB2)** — `src/Allegiance.ClientCore.Game/Rendering/CommandBarHover.cs` holds the order
+  name in the blue pill (native `HoverPaneColumns`, `effect/efpane.cpp:692-880`);
+  `src/Allegiance.ClientCore.Game/Rendering/CommandBarWingMenu.cs` is the popup of ten wings (native `engine/menu.cpp`,
+  `engine/popup.cpp`): size, placement, rows, keys, and which mouse presses it keeps from the map.
+  `src/Allegiance.ClientCore.Game/Game1.CommandBarMenu.cs` joins them to the frame in both heads and plays the native
+  mouse-over and click sounds (`WinTrek/trekmdl.cpp:662-663,708-709`). `HudContext.FootLinesVisible` hides the port's
+  WEAPONS/CARGO lines while the bar is out.
+  Tests: `tests/_shared/CB2CommandBarTests.cs`; same proof tool.
 - **Browser command camera (P1131)** — both heads compile the tactical camera transitions/framing,
   drag/group selection, native command bar and waypoint/build pick path in
   `src/Allegiance.ClientCore.Game/Game1.Commanding.cs`, `Game1.CommandPicking.cs` and

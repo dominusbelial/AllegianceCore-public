@@ -12,7 +12,7 @@ public sealed partial class Game1
     private bool ChatFlying => Flying;
     private static bool ChatInTeamLobby => false;
     private bool ChatDocked => HangarVisible;
-    private bool ChatTextBlocked => KeyHelpOpen;
+    private bool ChatTextBlocked => KeyHelpOpen || WingMenu.OwnsKeys;
     private bool ChatInputBlocked => KeyHelpOpen;
     private bool ChatHelpVisible => KeyHelpOpen;
     private static bool ChatBriefingVisible => false;
@@ -60,6 +60,10 @@ public sealed partial class Game1
     {
         if (_flightSession is null || HangarVisible || KeyHelpOpen) return false;
         var keys = BrowserKeyboard.State(codes);
+        // CB2 — the wing menu eats every key, and one pressed on it until it is let go.
+        bool menu = WingMenu.IsOpen;
+        StepWingMenuKeys(ref keys);
+        if (menu || WingMenu.OwnsKeys) { _browserChatPrevious = keys; return true; }
         bool consumed = ChatOwnsKeyboard;
         if (ActionDown(keys, "CancelChat") && !ActionDown(_browserChatPrevious, "CancelChat") && consumed)
             CloseFlightCompose();

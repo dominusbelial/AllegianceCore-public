@@ -330,14 +330,15 @@ public sealed partial class Game1
     }
 
     /// <summary>The bar's share of the left mouse button; true when the view must not see it.
-    /// A recipient or verb acts when the button is let go on it (engine/button.cpp:731-744), the
-    /// wing combo when it goes down (effect/combopane.cpp:359-365).</summary>
+    /// A recipient or verb acts when the button is let go on it (engine/button.cpp:731-744); the
+    /// wing button opens its menu when it goes down (effect/combopane.cpp:359-365).</summary>
     private bool HandleCommandBarMouse(MouseState mouse, bool left)
         => HandleCommandBarMouseAt(mouse, left, HudViewport.Width, HudViewport.Height,
             _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
 
     private bool HandleCommandBarMouseAt(MouseState mouse, bool left, int width, int height, float progress)
     {
+        TrackCommandBar(mouse, width, height, progress);
         if (_commandBarPressed.Part != Rendering.CommandBarPart.None)
         {
             if (left) return true;
@@ -365,41 +366,44 @@ public sealed partial class Game1
         {
             var world = _session.World;
             short me = world.MyShipId ?? -1;
-            int Of(Allegiance.ClientCore.State.ShipEntity ship) =>
+            // This runs every frame: over the interface the loops below would box an enumerator (CB2).
+            var ships = (Dictionary<short, Allegiance.ClientCore.State.ShipEntity>)world.Ships;
+            static int Of(Allegiance.ClientCore.State.ShipEntity ship, short me) =>
                 ship.ShipId == me ? Rendering.CommandBarButtons.LegalVerbs(PlayerInfo.PilotTypePlayer)
                 : ship.Player is { } pilot ? Rendering.CommandBarButtons.LegalVerbs(pilot.PilotType)
                 : Rendering.CommandBarButtons.AllVerbs;
-            int One(short id) => world.Ships.TryGetValue(id, out var ship) ? Of(ship) : 0;
+            static int One(Allegiance.ClientCore.State.ClientWorld world, short id, short me) =>
+                world.Ships.TryGetValue(id, out var ship) ? Of(ship, me) : 0;
 
             int verbs = 0;
             if (_commandGroup.Count == 0 && _commandRecipientColumn >= 4)
             {
-                foreach (var ship in world.Ships.Values)
-                    if (ship.SideId == world.MySideId && ship.WingId == _commandWing) verbs |= Of(ship);
+                foreach (var ship in ships.Values)
+                    if (ship.SideId == world.MySideId && ship.WingId == _commandWing) verbs |= Of(ship, me);
                 return verbs;
             }
             if (LiveComposeState is NativeComposeState.Chat or NativeComposeState.Shell or NativeComposeState.Quick)
             {
                 if (_chatRecipient.Count > 0)
                 {
-                    foreach (short id in _chatRecipient.Ships) verbs |= One(id);
+                    foreach (short id in _chatRecipient.Ships) verbs |= One(world, id, me);
                     return verbs;
                 }
                 var channel = _chatRecipient.Target;
                 world.Ships.TryGetValue(me, out var own);
-                foreach (var ship in world.Ships.Values)
+                foreach (var ship in ships.Values)
                     if (channel switch
                     {
                         ChatTarget.Everyone => true,
                         ChatTarget.FriendlySector => ship.SideId == world.MySideId && ship.SectorId == own?.SectorId,
                         ChatTarget.Wing => ship.SideId == world.MySideId && ship.WingId == own?.WingId,
                         _ => ship.SideId == world.MySideId,
-                    }) verbs |= Of(ship);
+                    }) verbs |= Of(ship, me);
                 return verbs;
             }
-            foreach (var target in _commandGroup) verbs |= One(target.Id);
+            foreach (var target in _commandGroup) verbs |= One(world, target.Id, me);
             if (_commandGroup.Count == 0)
-                verbs = _commandee is { } commandee ? One(commandee.Id) : Rendering.CommandBarButtons.LegalVerbs(PlayerInfo.PilotTypePlayer);
+                verbs = _commandee is { } commandee ? One(world, commandee.Id, me) : Rendering.CommandBarButtons.LegalVerbs(PlayerInfo.PilotTypePlayer);
             return verbs;
         }
     }
@@ -419,9 +423,10 @@ public sealed partial class Game1
         var button = CommandBarHit(mouse, width, height, progress, out _);
         if (button.Part == Rendering.CommandBarPart.Wing)
         {
-            _commandWing = (_commandWing + 1) % Rendering.CommandBarLayout.WingNames.Length;
-            _commandRecipientColumn = 4 + _commandWing;
-            Console.WriteLine($"[monogame] command wing -> {Rendering.CommandBarLayout.WingNames[_commandWing]}");
+            // A right-button drag in the view has the mouse (engine/pane.cpp:685-723).
+            if (_ptrRightDown) return true;
+            WingMenu.Open(mouse, width, height);
+            _commandBarInside = default;
             return true;
         }
         if (button.Part == Rendering.CommandBarPart.Verb)
@@ -429,6 +434,8 @@ public sealed partial class Game1
             int verb = button.Column;
             // A disabled button takes the click and does nothing (engine/button.cpp:736).
             if (!CommandBarIsJet && (LegalCommandVerbs() & 1 << Rendering.CommandBarLayout.VerbCommandId(verb)) == 0) return true;
+            // Every button of the bar clicks (WinTrek/trekmdl.cpp:662-663), and the verb adds its own cue.
+            PlayCommandBarClick();
             // SIM-0317 — native OnVerbButton plays chatKeySound only away from
             // the shell state (console.cpp:1266), then arms the selected verb.
             playVerb?.Invoke();
@@ -443,6 +450,7 @@ public sealed partial class Game1
         if (button.Part == Rendering.CommandBarPart.Recipient)
         {
             int recipient = button.Column;
+            PlayCommandBarClick();
             _commandRecipientTab = recipient;
             // P784/P818 — native OnRecipientButton (console.cpp:1134-1192): Shell
             // swallows the press; from NotComposing it STARTS a chat compose;

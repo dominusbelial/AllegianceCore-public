@@ -167,9 +167,8 @@ public sealed class CB1CommandBarTests
             Assert.Equal(c, bar.Get("_commandRecipientTab"));
         }
         bar.Click(new(CommandBarPart.Recipient, 2));
-        int wing = (int)bar.Get("_commandWing")!;
-        bar.Click(new(CommandBarPart.Wing, 0));
-        Assert.Equal((wing + 1) % 9, bar.Get("_commandWing"));
+        bar.View.Head.Call("ChooseWing", 6);   // CB2: a row of the wing menu
+        Assert.Equal(6, bar.Get("_commandWing"));
         Assert.Equal(2, bar.Get("_commandRecipientTab"));
     }
 

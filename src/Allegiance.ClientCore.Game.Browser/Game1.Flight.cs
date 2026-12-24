@@ -357,7 +357,9 @@ public sealed partial class Game1
         var world = _session.World;
         if (world.MyShipId is not { } id || !world.Ships.TryGetValue(id, out var own))
         { _lastFlightKeys = rawKeys; return; }
-        HandleCommandKeys(rawKeys, helpOwnsKeys || ChatOwnsKeyboard, (float)_flightElapsedSeconds);
+        StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(SlidingPane.CommandPane, _nowSeconds));
+        if (helpOwnsKeys) WingMenu.Close();
+        HandleCommandKeys(rawKeys, helpOwnsKeys || ChatOwnsKeyboard || _wingMenuFrame, (float)_flightElapsedSeconds);
         if (!TryBrowserRenderPose(own, out var up)) { _lastFlightKeys = rawKeys; return; }
         UpdateHudAutoLevel(time.TotalGameTime.TotalSeconds);
         UpdateBrowserHudFeedback();
@@ -375,7 +377,7 @@ public sealed partial class Game1
         if (!Flying && !CommandCameraActive) { _lastFlightKeys = rawKeys; _autoPilotEngaged = false; return; }
         if (BrowserAutopilotTarget is { Kind: TargetKind.Warp } warpTarget && world.Warps.TryGetValue(warpTarget.Id, out var oldWarp) && oldWarp.ClusterId != own.SectorId)
             _autoPilotEngaged = false;
-        bool composing = UpdateFlightChat(rawKeys);
+        bool composing = UpdateFlightChat(rawKeys) | _wingMenuFrame;
         var keys = helpOwnsKeys || composing ? default : rawKeys;
         UpdateChatComposition();
         UpdateCommanderBuildOrders();
@@ -556,6 +558,8 @@ public sealed partial class Game1
         if (_flightLoaded) return;
         _targetChime = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/newtargetneutral");
         _chatKeySound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/text");
+        try { _commandOverSound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/mouseover"); }
+        catch (Exception error) { Console.WriteLine("[browser] No mouse-over sound in this build: " + error.Message); }   // packs from before CB2
         _commandAcceptedSound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/accept");
         _commandIssuedSound = Content.Load<Microsoft.Xna.Framework.Audio.SoundEffect>("Sounds/vo_sal_autopilotengage");
         // Browser packs carry native materials. Select that path explicitly so
@@ -577,6 +581,7 @@ public sealed partial class Game1
         var gauges = GaugeTextures.Load(GraphicsDevice, _assets);
         var nativeFonts = new NativeFonts(Enum.GetValues<NativeFont>().ToDictionary(font => font,
             font => (Content.Load<SpriteFont>(NativeFontCatalog.Spec(font).Asset1x), Content.Load<SpriteFont>(NativeFontCatalog.Spec(font).Asset2x))));
+        _nativeFonts = nativeFonts;
         var locks = LockTextures.Load(GraphicsDevice, _assets);
         var status = StatusTextures.Load(GraphicsDevice, _assets);
         var indicators = IndicatorTextures.Load(GraphicsDevice, _assets);
@@ -889,6 +894,7 @@ public sealed partial class Game1
             commandLines: BuildCommandHudLines(),
             commandPaneSlide: _paneSlides.Progress(SlidingPane.CommandPane, _nowSeconds),
             commandWing: _commandWing, commandRecipientColumn: _commandRecipientColumn, commandVerb: _commandVerb,
+            commandHover: _commandBarHoverState?.Text ?? "",
             centreReticleInWorld: false, flightReferenceInWorld: false, diagnostics: null, hidden: false,
             trainingOverlayId: 0, showJoystickIndicator: true, controlHint: null,
             orderArrows: commands.Arrows,
@@ -926,6 +932,7 @@ public sealed partial class Game1
                 Rendering.Screens.PanelScreenFrames.QuickChatFrame(quickNode, _qcMenuPath, GraphicsDevice.Viewport, _hudSmall));
         foreach (string warning in _stationNotices) world.PostSystemLine(warning);
         _stationNotices.Clear();
+        DrawWingMenu();   // CB2: above everything
         FlightFrames++;
     }
 }

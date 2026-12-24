@@ -424,6 +424,9 @@ public sealed partial class Game1
             Console.WriteLine("[monogame] team lobby: local ship is on no side (-2) — team screen (pick a side)");
         }
         var ks = _benchmark is null ? ReadProofKeyboard() : new KeyboardState();
+        // CB2 — the open wing menu has the mouse and the keyboard to itself (engine/popup.cpp).
+        StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
+        StepWingMenuKeys(ref ks);
         // Authoritative undock retires the hangar even when a modal pane
         // consumes this frame before UpdateFlying reaches HandleDockedScreen.
         ClearUndockedHangar();
@@ -570,6 +573,7 @@ public sealed partial class Game1
         bool backDown = GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed;
         bool backBtn = backDown && !_padBackWasDown;
         _padBackWasDown = backDown;
+        if (backBtn && WingMenu.IsOpen) { WingMenu.Close(); backBtn = false; }   // Back is the pad's Escape
         if ((esc && !_escWasDown) || backBtn)
         {
             // UX-1 — the docked-screen panes join the Escape chain. Investment
@@ -724,7 +728,7 @@ public sealed partial class Game1
         HandleConsoleKeys(ks, _chatActive || _qcMenuOpen || _keyBindVisible || _mainMenuVisible,
             (float)gameTime.ElapsedGameTime.TotalSeconds);
 
-        HandleCommandKeys(ks, _chatActive || _qcMenuOpen || _keyBindVisible || _mainMenuVisible || _investActive,
+        HandleCommandKeys(ks, _chatActive || _qcMenuOpen || _keyBindVisible || _mainMenuVisible || _investActive || _wingMenuFrame,
             (float)gameTime.ElapsedGameTime.TotalSeconds);
 
         // P265 — B scoreboard toggle (mnemonic: BoaRd / scoreBoaRd). B is an
@@ -1242,7 +1246,7 @@ public sealed partial class Game1
         // help overlay joins them while open (the native help pane owns the
         // keyboard, effect/help.cpp). P761 — the character-sheet profile editor
         // is a composing surface too (typing the description must not fly).
-        bool composing = _chatActive || _qcMenuOpen || quickChatConsumedFrame || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _playerPingsVisible || _helpVisible || _pilotProfile.Editing;
+        bool composing = _chatActive || _qcMenuOpen || quickChatConsumedFrame || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _playerPingsVisible || _helpVisible || _pilotProfile.Editing || _wingMenuFrame;
         // Investment is modal in flight and command view; ordinary docked
         // command acceptance below must still run when this overlay is closed.
         if ((_investActive || ActionDown(ks, "ToggleInvestmentPane")) && HandleInvestmentScreen(ks, composing)) return;

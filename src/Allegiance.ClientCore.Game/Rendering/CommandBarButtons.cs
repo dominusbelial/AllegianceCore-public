@@ -53,18 +53,15 @@ public static class CommandBarButtons
     /// or building accepts none (:1582); the client is not told that state.</summary>
     public static int LegalVerbs(byte pilotType) => pilotType switch
     {
-        Ship.PilotTypeMiner => Bits(OrderChange.CidGoto, OrderChange.CidJoin, OrderChange.CidMine),
-        Ship.PilotTypeWingman => Bits(OrderChange.CidGoto, OrderChange.CidAttack, OrderChange.CidPickup, OrderChange.CidRepair),
-        Ship.PilotTypeLayer or Ship.PilotTypeBuilder => Bits(OrderChange.CidGoto, OrderChange.CidJoin, OrderChange.CidBuild),
-        Ship.PilotTypeCarrier => Bits(OrderChange.CidGoto, OrderChange.CidJoin),
-        PlayerInfo.PilotTypePlayer or PlayerInfo.PilotTypePlayer + 1 => AllVerbs & ~Bits(OrderChange.CidMine, OrderChange.CidBuild),
+        Ship.PilotTypeMiner => Goto | Join | 1 << OrderChange.CidMine,
+        Ship.PilotTypeWingman => Goto | 1 << OrderChange.CidAttack | 1 << OrderChange.CidPickup | 1 << OrderChange.CidRepair,
+        Ship.PilotTypeLayer or Ship.PilotTypeBuilder => Goto | Join | 1 << OrderChange.CidBuild,
+        Ship.PilotTypeCarrier => Goto | Join,
+        PlayerInfo.PilotTypePlayer or PlayerInfo.PilotTypePlayer + 1 =>
+            AllVerbs & ~(1 << OrderChange.CidMine | 1 << OrderChange.CidBuild),
         _ => AllVerbs,
     };
 
-    private static int Bits(params ReadOnlySpan<short> ids)
-    {
-        int bits = 0;
-        foreach (short id in ids) bits |= 1 << id;
-        return bits;
-    }
+    // Constants, because the bar asks every frame: a list of ids built a new object each time (CB2).
+    private const int Goto = 1 << OrderChange.CidGoto, Join = 1 << OrderChange.CidJoin;
 }

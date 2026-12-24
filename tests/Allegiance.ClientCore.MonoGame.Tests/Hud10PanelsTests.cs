@@ -113,6 +113,8 @@ public class Hud10PanelsTests
         Assert.Equal((short)0, CommandBarLayout.VerbCommandId(9));
         Assert.Equal("command", CommandBarLayout.WingNames[0]);
         Assert.Equal("delta", CommandBarLayout.WingNames[8]);
+        Assert.Equal("echo", CommandBarLayout.WingNames[9]);
+        Assert.Equal(10, CommandBarLayout.WingNames.Length);
     }
 
     // ── 4. Money creditbox (dialog.mdl:1885-1908,5199-5203,5368)

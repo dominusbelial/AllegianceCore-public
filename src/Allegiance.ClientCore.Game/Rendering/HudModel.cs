@@ -275,6 +275,9 @@ public sealed record HudContext
     /// handler armed (0 = <c>c_cidNone</c>, 1..9 = attack..build, <c>console.cpp:1276</c>).
     /// Presentation only.</summary>
     public int CommandVerb { get; init; }
+    /// <summary>CB2 — the name of the order under the mouse (<see cref="CommandBarHover"/>), empty
+    /// for none, for the Jet <c>CMD</c> console. Classic and Modern draw the native pill.</summary>
+    public string CommandHover { get; init; } = "";
     /// <summary>P1040 — the shared mission clock in seconds
     /// (<see cref="MissionClock.DisplaySeconds"/>: remaining for a countdown game, elapsed
     /// otherwise, WinTrek.cpp:8128-8143). Null when the world has no mission/elapsed
@@ -298,6 +301,12 @@ public sealed record HudContext
     /// tips, vote). Null when the client did not supply one.</summary>
     public HudConsoleText? Console { get; init; }
     public string? CargoLine { get; init; }
+    /// <summary>CB2 — whether the port's own WEAPONS and CARGO lines at the foot show (Classic and
+    /// Modern). Native has no such lines, and in the command view it shows nothing of the cockpit's
+    /// at any size: that group is <c>ofInCockpit | ofInChase</c> and only the command bar and the
+    /// command view's own panes are left (dialog.mdl:5387-5416). At 800x480 the lines ran across the
+    /// bar. They stay away until the bar has slid out.</summary>
+    public bool FootLinesVisible => !CommandView && CommandPaneSlide <= 0f;
     public string? FlightPartsLine { get; init; }
     public IReadOnlyList<string> CommandLines { get; init; } = Array.Empty<string>();
     public bool InventoryVisible { get; init; }

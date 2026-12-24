@@ -35,7 +35,7 @@ public static class HudModelAdapter
         float commandPaneSlide = 0f,
         int commandWing = 0,
         int commandRecipientColumn = 0,
-        int commandVerb = 0,
+        int commandVerb = 0, string commandHover = "",
         int? missionClockSeconds = null,
         bool missionCountdown = false,
         bool centreReticleInWorld = false,
@@ -83,7 +83,7 @@ public static class HudModelAdapter
             CommandPaneSlide = commandPaneSlide,
             CommandWing = commandWing,
             CommandRecipientColumn = commandRecipientColumn,
-            CommandVerb = commandVerb,
+            CommandVerb = commandVerb, CommandHover = commandHover,
             MissionClockSeconds = missionClockSeconds,
             MissionCountdown = missionCountdown
         }, buffers);
