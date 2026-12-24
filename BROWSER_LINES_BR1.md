@@ -124,3 +124,8 @@ projects touched were built; no fast suite, no bot matches, per the limits).
   inner width at 800x480 — pre-existing; only the address was in scope.
 - The MA-042 terms sentence can sit flush against a lifted requirement line at small line
   spacings — no overlap, 0 px gap at worst; left as is.
+
+## Added at the review
+
+Real client pictures at 800x480 (Classic, Modern) and 1024x768 showed that the orange sentence about a missing pack still kept its old place and ran over the
+wrapped password lines. It now ends above the grown band. In the client a letter is 11 px wide, not 8.43, so 1024x768 wraps too.

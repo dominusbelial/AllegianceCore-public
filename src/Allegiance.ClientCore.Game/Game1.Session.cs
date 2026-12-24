@@ -1175,7 +1175,8 @@ public sealed partial class Game1
             {
                 float right = detailsPanel == default ? w - 30f : detailsPanel.X - 10f;   // never over the details
                 var sentence = Wrapped(lacking, right - 70f);
-                float top = h - (lobbyRequires ? 102 : 76) - sentence.Count * _hudSmall.LineSpacing;
+                // BR1 — above the band, also when its lines wrapped.
+                float top = MathF.Min(h - (lobbyRequires ? 102 : 76), band.Top - 6f) - sentence.Count * _hudSmall.LineSpacing;
                 _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)top - 4, (int)(right - 30f), (int)(sentence.Count * _hudSmall.LineSpacing) + 8),
                     new Color(0.014f, 0.020f, 0.029f, 0.92f));
                 for (int i = 0; i < sentence.Count; i++)

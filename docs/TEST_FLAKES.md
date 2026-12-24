@@ -599,6 +599,9 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Thirty-seventh sweep (2026-12-24, `271bce663`, AL1 aleph looks, TF4, MT1):** 20,253 tests in 770 s, no failures. 9 executions passed the time limit. All 299 tool
+project builds pass.
+
 **TF4 (2026-12-24), two combat tests that sometimes saw no damage** (`COMBAT_TESTS_TF4.md`). **Fixed:** the map adds rocks at random places at each start, and in 1 of 8
 starts one jammed the Wingman at its own starting point. `NpcWingmanAttackLiveTests.Wingman_engages…` and `LiveCombatWireTests.Moving_target_streams…` now remove
 those rocks first; the first takes 333 ticks every time (20 of 20 each, 5 of 5 together). For the second the cause is likely, not seen.
