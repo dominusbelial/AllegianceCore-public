@@ -354,12 +354,12 @@ public sealed partial class Game1
     private void DrawSkirmishStatus()
     {
         if (_skirmish is null || _benchmark is not null || (LocalSpectating && (_helpVisible || _keyBindVisible || _creditsVisible))) return;
-        string status = _skirmish.Failure ?? (_skirmish.Paused ? "PAUSED"
+        string status = _skirmish.Failure ?? _skirmish.Notice ?? (_skirmish.Paused ? "PAUSED"
             : $"Skirmish [{_skirmish.Options.Speed} speed] - " + (_skirmish.Options.Commander == SkirmishCommander.You
                 ? "You command | I invest | F3 command view" : "AI commander active"));
         if (_seatChange is not null) status = "Changing seat (waiting for a playable match)...";
         if (_skirmishError.Length > 0) status = _skirmishError;
-        if (_skirmish.Options.HostLan) status = _skirmish.Failure ?? _skirmish.LanStatus;
+        if (_skirmish.Options.HostLan) status = _skirmish.Failure ?? _skirmish.Notice ?? _skirmish.LanStatus;
         else status += LocalSpectating
             ? "   Ctrl+1 Join Alpha   Ctrl+2 Join Bravo   Ctrl+P Pause   Ctrl+F10 End"
             : "   Esc menu: change seat   Ctrl+P Pause   Ctrl+F10 End";

@@ -144,6 +144,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Skirmish tech mode | ruleset | `SkirmishOptions.TechMode` | research | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:66` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
 | Skirmish bot gunners | ruleset | `SkirmishOptions.BotGunners` | true | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:71` | `docs/reports/P814_BOT_TURRET_GUNNERS.md` |
 | In-process skirmish bots | ruleset | `SkirmishOptions.InProcessBots`, `ALLEGIANCE_SKIRMISH_INPROC` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:76` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Skirmish tells late bots from stopped bots | presentation | none; `SkirmishBotsHost.AnswerLimit` | silent bots reported after 60 s, a stopped worker at once | `tools/allegiance-mcp/SkirmishBotsHost.cs:38` | `BOT_WORKER_MESSAGE_SW1.md` |
 | Offline panel host | ruleset | `SkirmishOptions.OfflinePanel` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:82` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
 | Skirmish bot count override | ruleset | `SkirmishOptions.BotCounts` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:90` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
 | Pace home departures | ruleset | `SkirmishOptions.PaceHomeDepartures` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:92` | `docs/reports/HOME_SECTOR_SATURATION_P1106.md` |

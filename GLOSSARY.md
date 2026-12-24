@@ -4583,6 +4583,13 @@ list in **reverse**.
   worker passes and individual bot decisions. The skirmish heartbeat reports the
   worst worker streak and the affected bots. A recoverable host warning appears at
   three failures. Proof in `docs/reports/BOT_DECISION_HEALTH_P1095.md`.
+- **Bot health: late, silent, stopped (SW1)** — `SkirmishBotsHealth` in
+  `tools/allegiance-mcp/WorkerSupervisor.Health.cs`, sent with every skirmish heartbeat.
+  *Slow* keeps the last known numbers and shows nothing; *NotAnswering* (60 s,
+  `SkirmishBotsHost.AnswerLimit`) shows a message that ends with the next good answer;
+  *Recovering* shows a notice; only *Stopped* is final and fails pending commands. A late
+  question stays open, so its answer still counts. Proof tools: `tools/sw1-bot-health-proof/`
+  (timings), `tools/sw1-message-proof/` (window). Report: `BOT_WORKER_MESSAGE_SW1.md`.
 - **Skirmish bots in-process (P1114)** — `SkirmishOptions.InProcessBots` (default off,
   `ALLEGIANCE_SKIRMISH_INPROC=1` for tests) hosts the bot driver on threads in the game
   process instead of launching the `allegiance-mcp` child. The library entry point is

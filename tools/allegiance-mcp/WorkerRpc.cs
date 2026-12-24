@@ -111,17 +111,25 @@ internal sealed class ProcessWorker : IWorker
         try
         {
             await _write.WaitAsync(ct);
-            try
-            {
-                if (!Alive) throw new IOException(Failure ?? "worker exited");
-                await _process.StandardInput.WriteLineAsync(JsonSerializer.Serialize(new { jsonrpc = "2.0", id, method, @params = parameters }).AsMemory(), ct);
-                await _process.StandardInput.FlushAsync(ct);
-            }
-            finally { _write.Release(); }
+            // SW1 — the caller may stop waiting, but a line that has begun is finished: half a request in a
+            // full pipe would end the protocol, and with it a worker that was only slow.
+            await SendAsync(JsonSerializer.Serialize(new { jsonrpc = "2.0", id, method, @params = parameters })).WaitAsync(ct);
             return await pending.Task.WaitAsync(ct);
         }
         catch (IOException ex) { Fail(ex.Message); throw; }
         finally { _pending.TryRemove(id, out _); }
+    }
+
+    // The caller holds _write; it is released when the whole line is in the pipe.
+    private async Task SendAsync(string line)
+    {
+        try
+        {
+            if (!Alive) throw new IOException(Failure ?? "worker exited");
+            await _process.StandardInput.WriteLineAsync(line);
+            await _process.StandardInput.FlushAsync();
+        }
+        finally { _write.Release(); }
     }
 
     public void Dispose()

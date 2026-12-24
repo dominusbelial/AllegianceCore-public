@@ -21,9 +21,10 @@ internal sealed partial class WorkerSupervisor : IDisposable
     private static readonly HashSet<string> ToolNames = McpTools.Definitions(supervisor: true).Select(t => t.Name).ToHashSet();
     private static readonly JsonElement EmptyArgs = JsonSerializer.SerializeToElement(new { });
 
-    internal WorkerSupervisor(IEnumerable<IWorker> workers, bool coordinate = true)
+    internal WorkerSupervisor(IEnumerable<IWorker> workers, bool coordinate = true, Func<int, IWorker>? recoveryFactory = null)
     {
         _workers = workers.ToArray();
+        (_workerFactory, _recoveryEnabled) = (recoveryFactory, recoveryFactory is not null);
         _coordinator = new(BotManager.DefenseSettings.Read(DriverEnvironment.Get),
             string.Equals(DriverEnvironment.Get("ALLEGIANCE_BOT_SYNC_WINGS"), "on", StringComparison.OrdinalIgnoreCase));
         _coordination = coordinate ? CoordinateAsync() : Task.CompletedTask;
@@ -37,7 +38,7 @@ internal sealed partial class WorkerSupervisor : IDisposable
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromSeconds(90));
             await Task.WhenAll(workers.Select(w => w.CallAsync("__ping", EmptyArgs, timeout.Token)));
-            return new(workers) { _workerFactory = i => ProcessWorker.Start(host, port, i, count, transport), _recoveryEnabled = recovery, _recoveryDeadline = TimeSpan.FromSeconds(recoveryDeadlineSeconds) };
+            return new(workers, recoveryFactory: i => ProcessWorker.Start(host, port, i, count, transport)) { _recoveryEnabled = recovery, _recoveryDeadline = TimeSpan.FromSeconds(recoveryDeadlineSeconds) };
         }
         catch { foreach (var worker in workers) worker.Dispose(); throw; }
     }
@@ -221,15 +222,14 @@ internal sealed partial class WorkerSupervisor : IDisposable
             {
                 using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 timeout.CancelAfter(1500);
-                WorkerReply[] replies;
-                try { replies = await FanOut("__perf", args, timeout.Token); }
-                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                // SW1 — each worker has its own answer: a late one must not take the others' numbers with it.
+                var replies = await Task.WhenAll(_workers.Select(async w =>
                 {
-                    replies = _workers.Select(w => new WorkerReply(true, JsonSerializer.SerializeToElement(new { error = "worker stats timed out", worker = w.Index + 1 }))).ToArray();
-                }
-                var report = JsonNode.Parse(SupervisorResults.MergePerf(replies, WorkerStatus(), LostBots()).GetRawText())!.AsObject();
-                report["fleet"] = JsonSerializer.SerializeToNode(FleetStatus());
-                return Result(JsonSerializer.SerializeToElement(report), replies.All(r => r.IsError));
+                    try { return await SafeCall(w, "__perf", args, timeout.Token); }
+                    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                    { return new WorkerReply(true, JsonSerializer.SerializeToElement(new { error = "worker stats timed out", worker = w.Index + 1 })); }
+                }));
+                return Result(PerfReport(replies, WorkerStatus()), replies.All(r => r.IsError));
             }
             if (name == "get_side_intel")
             {

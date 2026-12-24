@@ -98,14 +98,14 @@ internal static class MatchRun
             while (true)
             {
                 deadline.Token.ThrowIfCancellationRequested();
-                // The host calls the bots dead after one health reply later than 1.5 s (WorkerSupervisor.HandleAsync,
-                // get_perf_stats) and after 15 s without one, but keeps the match running. Only a process that is
-                // really gone, or a stopped server, ends the measurement; a late reply is written down.
+                // SW1: a late health reply is only a state of the host, not a failure, and long silence can end.
+                // A process that is really gone, or a stopped server, ends the measurement; the first late reply is written down.
                 if (host.Failure is { } failure)
                 {
                     if (failure.StartsWith("Embedded server stopped") || BotProcessGone(host)) throw new IOException(failure);
-                    if (lateReply is null) Record(new { kind = "late-reply", t = Now(), failure = lateReply = failure });
                 }
+                if (lateReply is null && host.BotsHealth != Allegiance.Tools.McpSpawner.SkirmishBotsHealth.Running)
+                    Record(new { kind = "late-reply", t = Now(), failure = lateReply = host.Failure ?? "late health reply" });
                 double t;
                 MissionStage stage;
                 object? sides = null;
@@ -120,7 +120,7 @@ internal static class MatchRun
                 }
                 foreach (var line in tail.Read())
                     if (BotLines.Any(line.StartsWith)) Record(new { kind = "bot", t, line });
-                decisionCpuMs = Math.Max(decisionCpuMs, DecisionCpuMs(host.Stats));   // a late reply carries no numbers
+                decisionCpuMs = Math.Max(decisionCpuMs, DecisionCpuMs(host.Stats));
                 bool over = stage == MissionStage.Over, capped = started is not null && t >= cap;
                 if (sides is not null)
                 {

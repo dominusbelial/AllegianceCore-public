@@ -13839,3 +13839,17 @@ Outside the Fast sweep:
   and Modern, fails 3/3 on the base as well: it calls `LeaveSideForSwitch` with the wrong number of arguments.
 - `MA039LiveMatchRecordingTests.A_whole_match_against_bots_replays_to_the_same_final_state_and_the_next_match_too`: under
   load the recording was 29.4 s instead of at least 30, once on the base and once with GH1.
+
+## SW1 Fast sweep (2026-12-23)
+
+Fast sweep: 19,841 cases, 4 failed, on a machine shared with another task. One failure was new and in SW1's own test; it is fixed.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | Fast: the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not repeated, the known host rasterisation difference |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | Fast: collection empty | pass 3/3, ledgered above |
+| `SW1BotHealthTests.A_recovery_shows_that_the_bots_restart_and_never_tells_the_player_to_leave` | Fast: the test expected the old workers gone the moment the notice shows | test corrected to wait; pass 3/3, and once on two crowded cores |
+| `P1093SkirmishStopTests`, `slow` and `Repeated_stops...` | Live: 1 to 2 of 5 fail in 3 of 4 class runs | the untouched base commit fails the same two cases, in 2 of 3 class runs |
+| `P900FleetRecoveryLiveTests` | Live: 10 of 11 `driver output closed`, the missing `Microsoft.Extensions.*` assemblies noted under P1094-P1097 | 11 of 11 pass with those assemblies copied beside the test for one run |
+
+19 Fast cases passed over the 10 s limit; all took 10 s or less in one run alone.

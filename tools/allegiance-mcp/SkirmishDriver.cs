@@ -59,7 +59,8 @@ internal static class SkirmishDriver
         public Task ReadyAsync(int[] processIds, JsonElement scenario, CancellationToken ct) =>
             SendAsync(new { type = "ready", pids = processIds, scenario }, ct);
 
-        public Task HealthAsync(bool healthy, JsonElement stats, int[] processIds, CancellationToken ct) =>
-            SendAsync(new { type = "health", healthy, stats, pids = processIds }, ct);
+        public Task HealthAsync(SkirmishBotsHealth health, JsonElement stats, int[] processIds, CancellationToken ct) =>
+            SendAsync(new { type = "health", healthy = health is SkirmishBotsHealth.Running or SkirmishBotsHealth.Slow,
+                state = health.ToString(), stats, pids = processIds }, ct);
     }
 }

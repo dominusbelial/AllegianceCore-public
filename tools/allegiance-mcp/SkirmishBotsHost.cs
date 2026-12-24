@@ -12,8 +12,9 @@ public interface ISkirmishBotsObserver
 {
     /// <summary>The fleet is spawned. <paramref name="processIds"/> is empty for an in-process run.</summary>
     Task ReadyAsync(int[] processIds, JsonElement scenario, CancellationToken ct);
-    /// <summary>The periodic heartbeat: the workers' merged performance report.</summary>
-    Task HealthAsync(bool healthy, JsonElement stats, int[] processIds, CancellationToken ct);
+    /// <summary>The periodic heartbeat: the workers' merged performance report, with a late
+    /// worker's last known numbers.</summary>
+    Task HealthAsync(SkirmishBotsHealth health, JsonElement stats, int[] processIds, CancellationToken ct);
 }
 
 /// <summary>
@@ -27,6 +28,15 @@ public interface ISkirmishBotsObserver
 /// </summary>
 public sealed class SkirmishBotsHost : IAsyncDisposable
 {
+    /// <summary>SW1 — how long one heartbeat waits for answers before it goes out without them.</summary>
+    internal static readonly TimeSpan AnswerPatience = TimeSpan.FromMilliseconds(1500);
+    /// <summary>
+    /// SW1 — how long living bots may stay silent before the player is told, and how long a command waits
+    /// for them. Measured: with four busy programs per core a working worker needed up to 25.6 s for one
+    /// answer, with eight 45.8 s (<c>BOT_WORKER_MESSAGE_SW1.md</c>). The bots run at idle priority.
+    /// </summary>
+    public static readonly TimeSpan AnswerLimit = TimeSpan.FromSeconds(60);
+
     private readonly WorkerSupervisor _supervisor;
     private readonly ISkirmishBotsObserver _observer;
     private readonly Func<short?>? _focus;
@@ -94,7 +104,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         try
         {
             await host.SpawnAsync(counts, options.PaceHome, ct);
-            host.StartHealth();
+            host.StartHealth(AnswerPatience, AnswerLimit, TimeSpan.FromSeconds(2));
             return host;
         }
         catch
@@ -137,7 +147,15 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         await _observer.ReadyAsync(ProcessIds, result.Data, ct);
     }
 
-    private void StartHealth()
+    /// <summary>The heartbeat alone, over a supervisor the caller owns until it is handed in here.</summary>
+    internal static SkirmishBotsHost Watch(WorkerSupervisor supervisor, ISkirmishBotsObserver observer, TimeSpan patience, TimeSpan answerLimit, TimeSpan pause)
+    {
+        var host = new SkirmishBotsHost(supervisor, observer, null, null);
+        host.StartHealth(patience, answerLimit, pause);
+        return host;
+    }
+
+    private void StartHealth(TimeSpan patience, TimeSpan answerLimit, TimeSpan pause)
     {
         var lifetime = _lifetime = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
         _health = Task.Run(async () =>
@@ -146,18 +164,18 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             {
                 while (!lifetime.IsCancellationRequested)
                 {
-                    var stats = WorkerReply.FromTool(await _supervisor.HandleAsync("get_perf_stats", null, lifetime.Token));
-                    await _observer.HealthAsync(_supervisor.Healthy && !stats.IsError, stats.Data, ProcessIds, lifetime.Token);
+                    var (health, stats) = await _supervisor.ReadHealthAsync(patience, answerLimit, lifetime.Token);
+                    await _observer.HealthAsync(health, stats, ProcessIds, lifetime.Token);
                     if (_focus is { } focus) await _supervisor.SetFocusSectorAsync(focus(), lifetime.Token);
-                    await Task.Delay(2000, lifetime.Token);
+                    await Task.Delay(pause, lifetime.Token);
                 }
             }
             catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
             catch (Exception ex)
             {
-                // The child driver exits here; the host sees the same unhealthy
-                // heartbeat instead of a silent stall.
-                try { await _observer.HealthAsync(false, JsonSerializer.SerializeToElement(new { error = ex.Message }), [], lifetime.Token); }
+                // Nobody watches the bots after this; the host is told so instead of
+                // seeing a silent stall.
+                try { await _observer.HealthAsync(SkirmishBotsHealth.Stopped, JsonSerializer.SerializeToElement(new { error = ex.Message }), [], lifetime.Token); }
                 catch (OperationCanceledException) { }
                 catch (IOException) { }
             }

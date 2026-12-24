@@ -47,9 +47,16 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
     public bool Paused => _server.SinglePlayerPaused;
     public double SimulationSeconds => _server.SimNow;
     public string DirectoryPath { get; }
+    /// <summary>The state in the newest heartbeat. SW1: <see cref="SkirmishBotsHealth.Slow"/> is not a failure.</summary>
+    public SkirmishBotsHealth BotsHealth => (SkirmishBotsHealth)Volatile.Read(ref _botsHealth);
+    private int _botsHealth;
+    /// <summary>What the player is told is broken. A stop is final; silence ends with the next good answer.</summary>
     public string? Failure => Volatile.Read(ref _failure)
-        ?? (_ready.Task.IsCompletedSuccessfully && Environment.TickCount64 - Interlocked.Read(ref _heartbeat) > 15000
-            ? "Bot driver has not responded for 15 seconds" : null);
+        ?? (BotsHealth == SkirmishBotsHealth.NotAnswering || _ready.Task.IsCompletedSuccessfully
+            && Environment.TickCount64 - Interlocked.Read(ref _heartbeat) > SkirmishBotsHost.AnswerLimit.TotalMilliseconds
+            ? "The bots are not answering. If this message stays, exit and start a new skirmish." : null);
+    /// <summary>SW1 — something the player should know that needs nothing from them.</summary>
+    public string? Notice => BotsHealth == SkirmishBotsHealth.Recovering ? "The bots are restarting. The match goes on." : null;
     public bool BotsAlive => _ready.Task.IsCompletedSuccessfully && _disposed == 0 && Failure is null;
     /// <summary>P1114 — the game's own process hosts the bots; no pid is reported.
     /// Latched at construction so a later environment change cannot split the mode.</summary>
@@ -73,6 +80,23 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         // server resolver uses (client + bot reserve), not a flat "cores - 2".
         Budget = SkirmishBudget.ForOptions(Options, Environment.ProcessorCount);
         DirectoryPath = directory;
+    }
+
+    /// <summary>SW1 — a host with bots reported ready and no server loop, for tests that send their own heartbeats.</summary>
+    internal static SkirmishHost ForHealthTests()
+    {
+        var host = new SkirmishHost(new() { InProcessBots = true }, Path.Combine(Path.GetTempPath(), SkirmishRunFiles.Prefix + Guid.NewGuid().ToString("N")));
+        Directory.CreateDirectory(host.DirectoryPath);
+        Interlocked.Exchange(ref host._heartbeat, Environment.TickCount64);
+        host._ready.TrySetResult();
+        return host;
+    }
+    /// <summary>SW1 — a command that waits for the driver's reply.</summary>
+    internal Task<string?> PendingForHealthTests()
+    {
+        var pending = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _pending[Interlocked.Increment(ref _request)] = pending;
+        return pending.Task;
     }
 
     public static Task<SkirmishHost> StartAsync(SkirmishOptions options, string? driverPath = null,
@@ -236,9 +260,9 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         return Task.CompletedTask;
     }
 
-    Task ISkirmishBotsObserver.HealthAsync(bool healthy, JsonElement stats, int[] processIds, CancellationToken ct)
+    Task ISkirmishBotsObserver.HealthAsync(SkirmishBotsHealth health, JsonElement stats, int[] processIds, CancellationToken ct)
     {
-        ReadHealth(JsonSerializer.SerializeToElement(new { healthy, stats, pids = processIds }));
+        ReadHealth(health, stats);
         return Task.CompletedTask;
     }
 
@@ -286,14 +310,21 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         foreach (var (_, pending) in _pending) pending.TrySetResult(message);
     }
 
-    // The heartbeat's healthy bit tracks the driver process and RPC. A decision
-    // streak is recoverable and must not fault a pending command or the match.
-    internal void ReadHealth(JsonElement root)
+    // "state" is SW1's; without it the older healthy bit tells running from stopped.
+    internal void ReadHealth(JsonElement root) => ReadHealth(root.TryGetProperty("state", out var state)
+        ? Enum.Parse<SkirmishBotsHealth>(state.GetString()!)
+        : root.GetProperty("healthy").GetBoolean() ? SkirmishBotsHealth.Running : SkirmishBotsHealth.Stopped, root.GetProperty("stats").Clone());
+
+    // Only a stop fails the match and its pending commands. Late or silent workers and
+    // a recovery can all end well, and so can a decision streak.
+    private void ReadHealth(SkirmishBotsHealth health, JsonElement stats)
     {
         Interlocked.Exchange(ref _heartbeat, Environment.TickCount64);
-        var stats = root.GetProperty("stats").Clone();
-        lock (_statsGate) _stats = stats;
-        if (!root.GetProperty("healthy").GetBoolean())
+        Volatile.Write(ref _botsHealth, (int)health);
+        // Workers that ended or are being replaced have no numbers: the last known ones stay.
+        if (health is not (SkirmishBotsHealth.Stopped or SkirmishBotsHealth.Recovering))
+            lock (_statsGate) _stats = stats;
+        if (health == SkirmishBotsHealth.Stopped)
         {
             Fail("A bot worker stopped. Exit and start a new skirmish.");
             return;
@@ -383,7 +414,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                     await _driver.StandardInput.FlushAsync(ct);
                 }
                 finally { _writes.Release(); }
-                var error = await reply.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
+                var error = await reply.Task.WaitAsync(SkirmishBotsHost.AnswerLimit, ct);
                 if (error is not null) throw new IOException(error);
             }
             lock (_simGate)
