@@ -347,6 +347,11 @@ before. `StationCombatLiveTests.Shield_regenerates_over_real_ticks` (shot never 
 3/3 alone: `P1074KeyboardTests.Engaged_browser_autopilot…` (null reference), `BotFlightTests.Bot_trajectory_matches…` (tick 4) and
 `WarpTransitServerTests.ShipInsideWarp…`.
 
+**2026-12-23, twenty-third sweep (LF1 on `62f2eab4c`, workstation):** 19,678 tests in 772.4 s, three failures, all 3/3 alone. Two
+listed before: `FO1FlareOcclusionAsyncTests.Refresh_rate_is_kept…` and `SideEliminationLiveTests.Debug_mode_elimination…`. One new:
+`P1023PreLogonTimeoutTests.Greeted_peer_that_never_logs_on_is_dropped…` failed after 18 ms. Test fault: its loop ended when no peer was
+pending or connected, which also holds before the server has accepted the connection. Fixed: it now waits until the server has seen the peer.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 

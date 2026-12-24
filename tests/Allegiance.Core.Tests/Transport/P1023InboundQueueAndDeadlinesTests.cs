@@ -459,13 +459,16 @@ public sealed class P1023PreLogonTimeoutTests
             var sw = System.Diagnostics.Stopwatch.StartNew();
             // Tick from the start: the peer only enters the pre-logon set when its
             // PeerJoinedEvt drains. Run the full window (or until the drop lands).
-            while (sw.ElapsedMilliseconds < 2500)
+            bool joined = false; // both counts are also 0 before the server has accepted the connection
+            while (sw.ElapsedMilliseconds < (joined ? 2500 : 10_000))
             {
                 WriteData(client, packet);
                 booted.Server.TickSim();
-                if (booted.Server.PreLogonPendingCount == 0 && booted.Transport.LiveConnectionCount() == 0) break;
+                if (!joined && booted.Server.PreLogonPendingCount == 1) { joined = true; sw.Restart(); }
+                if (joined && booted.Server.PreLogonPendingCount == 0 && booted.Transport.LiveConnectionCount() == 0) break;
                 Thread.Sleep(50);
             }
+            Assert.True(joined, "the server must have seen the peer");
             Assert.Equal(0, booted.Server.PreLogonPendingCount);
             Assert.True(SpinWait.SpinUntil(() => booted.Transport.LiveConnectionCount() == 0, 2000),
                 "the connection must be closed, not merely forgotten");
