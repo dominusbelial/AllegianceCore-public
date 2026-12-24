@@ -93,7 +93,7 @@ sealed class Proof(Game1 game, ConnectionSession session, string output) : Drawa
     {
         var type = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!;
         var category = Enum.Parse(typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!, kind);
-        return Activator.CreateInstance(type, category, id, name, OrderChange.CidNone, true)!;
+        return Activator.CreateInstance(type, category, id, name, OrderChange.CidNone, true, (short)-1)!;
     }
 
     public override void Initialize() { DrawOrder = int.MaxValue; base.Initialize(); }

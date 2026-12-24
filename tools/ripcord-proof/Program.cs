@@ -235,7 +235,7 @@ abstract class ProofBase : DrawableGameComponent
     {
         var kindType = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!;
         var targetType = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!;
-        object value = Activator.CreateInstance(targetType, Enum.Parse(kindType, "Ship"), shipId, $"Ship {shipId}", (short)-1, true)!;
+        object value = Activator.CreateInstance(targetType, Enum.Parse(kindType, "Ship"), shipId, $"Ship {shipId}", (short)-1, true, (short)-1)!;
         Set("_autoTarget", value);
     }
 

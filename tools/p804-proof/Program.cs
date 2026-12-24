@@ -133,7 +133,7 @@ sealed class P804Proof(Game1 game, Srv server, Mission mission, string output, s
         var kindType = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!;
         var targetType = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!;
         object k = Enum.Parse(kindType, kind);
-        return Activator.CreateInstance(targetType, k, id, name, (short)-1, true)!;
+        return Activator.CreateInstance(targetType, k, id, name, (short)-1, true, (short)-1)!;
     }
 
     private void KeepPose()

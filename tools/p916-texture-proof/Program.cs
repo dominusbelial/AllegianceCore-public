@@ -119,7 +119,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, string style, str
                 if (preview == "preview")
                 {
                     var kind = Enum.ToObject(typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!, 1);
-                    var target = Activator.CreateInstance(typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!, [kind, (short)900, "P916 station", OrderChange.CidNone, false])!;
+                    var target = Activator.CreateInstance(typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!, [kind, (short)900, "P916 station", OrderChange.CidNone, false, (short)-1])!;
                     Set("_autoTarget", target);
                 }
             }
@@ -155,7 +155,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, string style, str
                 Property(targetShip, "Latest", ServerShipUpdate.FromModel(targetId, targetFixture, own.Latest.Time));
                 ((IDictionary)world.Ships)[targetId] = targetShip;
                 var kind = Enum.ToObject(typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!, 0);
-                var target = Activator.CreateInstance(typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!, [kind, targetId, "P920 fighter", OrderChange.CidNone, false])!;
+                var target = Activator.CreateInstance(typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!, [kind, targetId, "P920 fighter", OrderChange.CidNone, false, (short)-1])!;
                 Set("_autoTarget", target);
             }
             if (++_frames == 1) Console.WriteLine($"[p916] hull={type.HullId} model={type.ModelName} length={type.Length} fraction={fixture.Fraction} style={style} diagnostic={diagnostic} hd={up.HdTextures} effects={up.Effects}");

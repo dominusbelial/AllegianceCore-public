@@ -205,7 +205,7 @@ sealed class Hud13Proof(Game1 game, Srv server, Mission mission, string output, 
             ?? throw new MissingMemberException("Game1.AutopilotTarget");
         object kind = Enum.Parse(kindType, "Ship");
         object value = Activator.CreateInstance(targetType,
-            kind, target.Id, $"Ship {target.Id}", (short)-1, true)!;
+            kind, target.Id, $"Ship {target.Id}", (short)-1, true, (short)-1)!;
         Set("_autoTarget", value);
         Console.WriteLine($"[hud13] selected target {target.Id}");
     }

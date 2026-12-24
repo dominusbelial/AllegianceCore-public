@@ -299,7 +299,7 @@ sealed class Scenes(Game1 game, OpenRecorder recorder) : GameComponent(game)
     {
         var targetType = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic | BindingFlags.Public)!;
         var kindType = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic | BindingFlags.Public)!;
-        var target = Activator.CreateInstance(targetType, Enum.Parse(kindType, kind), id, "P1054 chart aleph", OrderChange.CidNone, true);
+        var target = Activator.CreateInstance(targetType, Enum.Parse(kindType, kind), id, "P1054 chart aleph", OrderChange.CidNone, true, (short)-1);
         typeof(Game1).GetMethod("EngageAutopilotToward", Hidden)!.Invoke(game, [target, "P1054 recorder"]);
     }
 

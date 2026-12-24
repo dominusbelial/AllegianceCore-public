@@ -173,7 +173,7 @@ sealed class Hud20Proof(Game1 game, Srv server, Mission mission, string output) 
             ?? throw new MissingMemberException("Game1.AutopilotTarget");
         object kind = Enum.Parse(kindType, "Ship");
         object value = Activator.CreateInstance(targetType,
-            kind, target.Id, $"Ship {target.Id}", (short)-1, true)!;
+            kind, target.Id, $"Ship {target.Id}", (short)-1, true, (short)-1)!;
         Set("_autoTarget", value);
         Console.WriteLine($"[hud20] selected enemy ship {target.Id}");
     }
@@ -184,7 +184,7 @@ sealed class Hud20Proof(Game1 game, Srv server, Mission mission, string output) 
         var targetType = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!;
         object kind = Enum.Parse(kindType, "Station");
         object value = Activator.CreateInstance(targetType,
-            kind, stationId, name, (short)-1, true)!;
+            kind, stationId, name, (short)-1, true, (short)-1)!;
         Set("_autoTarget", value);
         Console.WriteLine($"[hud20] selected station {stationId} '{name}'");
     }

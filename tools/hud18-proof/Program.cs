@@ -136,7 +136,7 @@ sealed class Hud18Proof(Game1 game, Srv server, Mission mission, string output, 
         var kindType = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!;
         var targetType = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!;
         object k = Enum.Parse(kindType, kind);
-        object value = Activator.CreateInstance(targetType, k, id, name, (short)-1, true)!;
+        object value = Activator.CreateInstance(targetType, k, id, name, (short)-1, true, (short)-1)!;
         Set("_autoTarget", value);
         Console.WriteLine($"[hud18] selected {kind} {id} '{name}'");
     }

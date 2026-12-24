@@ -121,7 +121,7 @@ sealed class SwitchProof(Game1 game, string output, bool restart) : GameComponen
                     var targetType = typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!;
                     var kindType = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!;
                     _target = Activator.CreateInstance(targetType, Enum.Parse(kindType, "Station"), station.StationId,
-                        station.Name, (short)-1, true);
+                        station.Name, (short)-1, true, (short)-1);
                     Set("_autoTarget", _target);
                 }
                 Call("SetComposeState", NativeComposeState.Chat);

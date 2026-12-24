@@ -89,7 +89,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, bool noPack, Acti
             {
                 var kind = Enum.ToObject(typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic)!, targetKind);
                 Set("_autoTarget", Activator.CreateInstance(typeof(Game1).GetNestedType("AutopilotTarget", BindingFlags.NonPublic)!,
-                    [kind, (short)902, "P922 " + Kind, OrderChange.CidNone, false])!);
+                    [kind, (short)902, "P922 " + Kind, OrderChange.CidNone, false, (short)-1])!);
                 _heldArt = null;
             }
             typeof(Game1).GetMethod("GatherRenderPoses", Hidden)!.Invoke(game, [time, 0]);
