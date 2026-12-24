@@ -211,9 +211,19 @@ public class MissileLockLiveTests
     }
 
     /// <summary>The lock console tips in the client chat log, in arrival order.</summary>
-    private static List<string> LockTips(ConnectionSession session) =>
-        session.World.Events.Chats.Select(c => c.Message)
-            .Where(m => m.StartsWith("Missile lock") || m.StartsWith("Partial missile lock")).ToList();
+    private static List<string> LockTips(ConnectionSession session)
+    {
+        lock (session.Gate)
+            return session.World.Events.Chats.Select(c => c.Message)
+                .Where(m => m.StartsWith("Missile lock") || m.StartsWith("Partial missile lock")).ToList();
+    }
+
+    /// <summary>The client's lock, never from the middle of an update: the receive thread stores the new lock first
+    /// and posts its tip after (ClientWorld.cs Apply(MissileLockUpdate)), both under the session's Gate.</summary>
+    private static float LockFraction(ConnectionSession session)
+    {
+        lock (session.Gate) return session.World.MissileLock.LockFraction;
+    }
 
     /// <summary>P1020 — tick the server ONE sim step at a time and, after each step,
     /// wait until the client world holds the lock value that step produced (the wire
@@ -236,7 +246,7 @@ public class MissileLockLiveTests
             n++;
             float expected = MissileLockUpdate.From(ship.Id, -1, ship.MissileLock, Vector3.Zero, "").LockFraction;
             var wait = System.Diagnostics.Stopwatch.StartNew();
-            while (session.World.MissileLock.LockFraction != expected)
+            while (LockFraction(session) != expected)
             {
                 Assert.True(wait.Elapsed < TimeSpan.FromSeconds(10),
                     $"tick {n}: client never applied the server's lock frame (server {expected:F3}, client {session.World.MissileLock.LockFraction:F3})");

@@ -41,8 +41,10 @@ public sealed class FO1FlareOcclusionAsyncTests
 
     private static Color[]? MustNotRead(Rectangle _) => throw new InvalidOperationException("synchronous readback");
 
+    // Always a fake clock, standing still unless a test advances it. On the real one, a test thread that waits 20 ms
+    // for a processor inside a fake call trips the watchdog, and the probe turns itself off.
     private static FlareOcclusionProbe Async(FakeGpu gpu, Clock? clock = null, List<string>? log = null)
-        => new(FlareOcclusionMode.Async, MustNotRead, gpu, clock is null ? null : clock.Now, log is null ? null : log.Add);
+        => new(FlareOcclusionMode.Async, MustNotRead, gpu, (clock ?? new Clock()).Now, log is null ? null : log.Add);
 
     // Same order as Game1: begin, sample, then the flare asks.
     private static bool Frame(FlareOcclusionProbe probe, short warp = 7)

@@ -245,7 +245,8 @@ public sealed class ShopLauncherMountNumberingLiveTests
         Assert.Equal(Ship.ClampPartAmount(hull, psh.Mission!.Core, lo.Part, lo.Ammo), launcher.Amount);
         Assert.Equal(kit.Count, psh.Parts.Count(p => p.PartId != lo.Part.PartId));  // the kit parts also mounted
 
-        // The client's authoritative granted loadout carries it at mount 0 too.
+        // The client's authoritative granted loadout carries it at mount 0 too, once the grant has crossed the wire.
+        ClientReceipt.Drain(server, session);
         var granted = session.World.Ships[myId].Loadout;
         Assert.NotNull(granted);
         var grantedMag = granted!.FirstOrDefault(p => p.PartId == lo.Part.PartId);

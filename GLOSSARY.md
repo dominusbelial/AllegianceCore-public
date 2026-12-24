@@ -5434,6 +5434,10 @@ list in **reverse**.
   in `tests/Allegiance.ClientCore.Tests/P807GameOverHandoffTests.cs`.
   Investigation and qualification: `docs/reports/P807_HANDOFF_HANG_P960.md`;
   the historical workstation-only two-handoff timeout remains unconfirmed.
+- **Client receipt / empty space (TF1)** — two helpers for live tests. `tests/_shared/ClientReceipt.cs` waits until the
+  client has read all the server sent so far: a marker behind the last message, no extra tick, no sleep.
+  `tests/Allegiance.Core.Tests/EmptySpace.cs` removes the rocks the server adds at random to a file map's empty sectors
+  (`src/Allegiance.Core/Model/Mission.FileMap.cs`). Causes and numbers: `FLAKY_TESTS_TF1.md`.
 - **Allocation and wire observation boundaries (P1060)** —
   `tests/Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs` protects
   strict per-thread zero-byte measurements from GC allocation-context retirement;

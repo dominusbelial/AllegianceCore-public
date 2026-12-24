@@ -135,7 +135,7 @@ public sealed class P761bCommandRelayTests
         // (FedSrv.CPP:13695-13732) and B's client applies it to A's ship
         // (appmsg.cpp:1831-1855), giving the team pane the text it sorts by.
         n = 0;
-        while (b.World.AcceptedCommandText(aShip) == "" && n++ < 8000) { server.TickSim(); Thread.Sleep(1); }
+        while (TextOf(b, aShip) == "" && n++ < 8000) { server.TickSim(); Thread.Sleep(1); }
         Assert.Equal("attack relayB", b.World.AcceptedCommandText(aShip));
         // P761c — A's own text comes from the client-local MyAcceptedCommand (set
         // by SendOrderChange's local Apply), never from a server echo: native's
@@ -209,7 +209,7 @@ public sealed class P761bCommandRelayTests
             (IgcObjectType)(-1), -1);
 
         n = 0;
-        while (b.World.AcceptedCommandText(aShip) == "" && n++ < 8000)
+        while (TextOf(b, aShip) == "" && n++ < 8000)
         { server.TickSim(); Thread.Sleep(1); }
         Assert.Equal($"goto {station.Name}", b.World.AcceptedCommandText(aShip));
         Assert.Equal((short)IgcObjectType.Station, b.World.Ships[aShip].AcceptedTargetType);
@@ -223,6 +223,13 @@ public sealed class P761bCommandRelayTests
         Assert.Equal(station.StationId, a.World.MyAcceptedCommand.Value.TargetId);
         // The own ship's entity slot is NOT the server echo's (native skips it).
         Assert.Null(a.World.Ships[aShip].AcceptedTargetType);
+    }
+
+    /// <summary>The verb and its target are separate fields, written one after the other on the receive thread under
+    /// the session's Gate (ClientWorld.Orders.cs Apply(OrderChange)). Read without it, the text can be the bare verb.</summary>
+    private static string TextOf(ConnectionSession session, short shipId)
+    {
+        lock (session.Gate) return session.World.AcceptedCommandText(shipId);
     }
 
     private static void Logon(ConnectionSession session, string name)

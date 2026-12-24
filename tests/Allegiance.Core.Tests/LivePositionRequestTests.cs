@@ -241,6 +241,9 @@ public class LivePositionRequestTests
         int got = PumpUntil(server,
             () => SideOfShip(ShipOf(server, bId)) == side1 && b.JoinSides.Any(j => j.SideId == side1), 800);
         Assert.True(got < 800, "auto-accept did not seat the requester on the empty side");
+        // JOIN_SIDE is the first of several messages; SET_TEAM_LEADER follows in one of its own (Server.Lobby.cs
+        // TryJoinSideCore). Read them all, which also makes the two "nothing was sent" checks below mean something.
+        ClientReceipt.Drain(server, m => b.Pings.Any(p => p.TimeServer == m));
 
         Assert.Equal(side1, SideOfShip(ShipOf(server, bId)));
         Assert.Equal(bId, Side(server, side1).LeaderShipId);          // first player → leader

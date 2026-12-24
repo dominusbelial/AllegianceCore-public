@@ -493,6 +493,7 @@ public class P780PodRescueProbeLiveTests
         };
         server.Boot(Config());
         foreach (var __m in server.Missions) __m.Stage = MissionStage.Started;  // P180: bypass the ready-up lobby
+        EmptySpace.ClearRocks(server);   // or one may lie between the pod and the probe
 
         ctx.PodBot = new FltBot(); ctx.DeployerBot = new FltBot();
         ctx.PodBot.Connect(server.BoundPort, "P780POD");

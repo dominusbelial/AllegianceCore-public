@@ -77,9 +77,12 @@ public class ChatTargetComposeLiveTests
             {
                 sessions[i].Connect(server.BoundPort, names[i]);
                 sessions[i].SendLogonRequest(Request(names[i]));
+                // One at a time. The server seats round-robin in the order the logons reach it, and only the first
+                // of three is certain of a teammate: were the sender second, it would sit alone.
+                var s = sessions[i];
+                PumpUntil(server, () => s.World.MyShipId is not null, 8000);
+                Assert.True(s.World.MyShipId is not null, $"{names[i]} must be assigned a ship");
             }
-            PumpUntil(server, () => sessions.All(s => s.World.MyShipId is not null), 8000);
-            Assert.True(sessions.All(s => s.World.MyShipId is not null), "all three sessions must be assigned a ship");
 
             // Side membership from each session's own ClientWorld PlayerInfo.
             static short SideOf(ConnectionSession s) =>
@@ -89,8 +92,8 @@ public class ChatTargetComposeLiveTests
                 "each session needs its own PlayerInfo before we can group sides");
 
             short[] sides = sessions.Select(SideOf).ToArray();
-            // Round-robin seating (3 peers / 2 teams) always gives the sender a
-            // same-side teammate (pigeonhole) and leaves exactly one cross-side.
+            // Round-robin seating (3 peers / 2 teams) gives the first-seated sender a
+            // same-side teammate (the third) and leaves exactly one cross-side.
             var sender = sessions[0];
             short senderSide = sides[0];
             int teammateIdx = -1, enemyIdx = -1;
@@ -124,9 +127,8 @@ public class ChatTargetComposeLiveTests
 
             // ⭐ The cross-side enemy never sees it — the whole point of the
             // Team default (previously Everyone leaked the line to the enemy).
-            // Delivery to the teammate and the enemy's pass-over happen in the
-            // same synchronous relay tick, so this is asserted once the teammate
-            // has it.
+            // Asserted once the enemy has read everything the server sent it.
+            ClientReceipt.Drain(server, sessions);
             Assert.DoesNotContain(enemy.World.Events.Chats, c => c.Message == "TEAM FROM CLIENT");
             Console.WriteLine($"LIVE-P456: sender side {senderSide}, teammate side {sides[teammateIdx]}, " +
                               $"enemy side {sides[enemyIdx]}; teammate got Team chat, enemy did not — RESULT PASS");

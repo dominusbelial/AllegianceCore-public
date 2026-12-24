@@ -125,6 +125,9 @@ public class WarpTransitServerTests
             () => bot.Assignments.Count >= 2 && bot.Assignments[^1].SectorId != initialSector,
             4000);
 
+        // SET_CLUSTER is the first message about the crossing; the SHIP_STATUS checked in (b) is sent after it.
+        ClientReceipt.Drain(server, m => bot.Pings.Any(p => p.TimeServer == m));
+
         Assert.True(bot.Assignments.Count >= 2,
             $"ship never crossed (got {bot.Assignments.Count} SET_CLUSTER, sectors=[{string.Join(",", bot.Assignments.Select(a => a.SectorId))}])");
         var second = bot.Assignments[^1];

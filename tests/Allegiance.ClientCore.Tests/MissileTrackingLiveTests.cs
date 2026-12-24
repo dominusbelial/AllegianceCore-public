@@ -61,6 +61,16 @@ public class MissileTrackingLiveTests
         return n;
     }
 
+    /// <summary>One tick, then wait until the client has read it. A missile lives for a few dozen ticks; a free-running
+    /// pump can fly the whole flight while the client's receive thread waits for a processor. In step, every
+    /// broadcast frame is one the client has seen, and nothing changes its world while the test looks at it.</summary>
+    private static int LockstepUntil(Srv server, ConnectionSession session, Func<bool> done, int max)
+    {
+        int n = 0;
+        while (!done() && n < max) { server.TickSim(); n++; ClientReceipt.Drain(server, session); }
+        return n;
+    }
+
     private static readonly FieldInfo ShipSpawnerField =
         typeof(Srv).GetField("ShipSpawner", BindingFlags.Instance | BindingFlags.NonPublic)
         ?? throw new InvalidOperationException("Allegiance.Server.Server.ShipSpawner field not found");
@@ -136,7 +146,7 @@ public class MissileTrackingLiveTests
 
         // (1) The missile appears in the client's world (via 70 creation and/or
         // the first 205 update).
-        int created = PumpUntil(server, () => session.World.Missiles.Count > 0, 3000);
+        int created = LockstepUntil(server, session, () => session.World.Missiles.Count > 0, 3000);
         Assert.True(created < 3000, "missile never appeared in client world");
         var entity = Assert.Single(session.World.Missiles).Value;
         Assert.Equal(firedTypeId, entity.TypeId);
@@ -145,7 +155,7 @@ public class MissileTrackingLiveTests
 
         // (2) The missile MOVES across the per-tick 205 stream — the crux proof.
         var firstPos = entity.Position;
-        int moved = PumpUntil(server, () =>
+        int moved = LockstepUntil(server, session, () =>
         {
             if (session.World.Missiles.Count == 0) return false;   // already removed — treat as not-proven
             var p = Assert.Single(session.World.Missiles).Value.Position;
@@ -156,7 +166,7 @@ public class MissileTrackingLiveTests
 
         // (3) The missile is removed once it expires or strikes the target
         // (server sends MISSILE_DESTROYED(83); the world removes it by id).
-        int removed = PumpUntil(server, () => session.World.Missiles.Count == 0, 2000);
+        int removed = LockstepUntil(server, session, () => session.World.Missiles.Count == 0, 2000);
         Assert.True(removed < 2000, "missile must disappear from the client world after expiry/destruction");
 
         Console.WriteLine($"MISSTRACK-CLIENT-LIVE: missile {entity.MissileId} type {entity.TypeId} appeared, moved " +

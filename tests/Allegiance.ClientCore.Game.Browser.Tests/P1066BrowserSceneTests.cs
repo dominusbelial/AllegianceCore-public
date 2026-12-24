@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Allegiance.ClientCore.Browser.Assets;
 using Allegiance.ClientCore.MonoGame;
 using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
 using Allegiance.Core.Sim;
@@ -11,6 +12,7 @@ using SimVec = Allegiance.Core.Collision.Vector3;
 
 namespace Allegiance.ClientCore.Browser.Tests;
 
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1066BrowserSceneTests
 {
     private static readonly DataHullTypeIGC Hull = default(DataHullTypeIGC) with
@@ -104,9 +106,14 @@ public sealed class P1066BrowserSceneTests
         var world = World(); var own = world.Ships[1]; var effects = new BrowserSceneEffects();
         var orientation = Orientation.Identity; double now = 0;
         for (int i = 0; i < 300; i++) Step();
-        long bytes = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++) Step();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - bytes);
+        long bytes;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) Step();
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, bytes);
         void Step()
         {
             now += 1 / 60d;

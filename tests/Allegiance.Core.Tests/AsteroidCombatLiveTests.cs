@@ -158,7 +158,7 @@ public sealed class AsteroidCombatLiveTests
 
     /// <summary>A booted 3-bot / 2-side live server plus the resolved roles and the
     /// single synthetic asteroid (id 6401) placed in sector 0 by the ShipSpawner
-    /// (the demo map has zero rocks, so this is the only one in the universe). Slot
+    /// (the only one in the universe: the map's generated rocks are removed). Slot
     /// 0 = <b>side A</b> at the origin identity (nose → −z); slot 1 = <b>side B</b>
     /// cross-side; slot 2 = <b>side A</b> same-side observer. Tests reposition a
     /// shooter ahead of the rock (along −z) and fire real missiles at it; the rock
@@ -212,6 +212,7 @@ public sealed class AsteroidCombatLiveTests
         };
         seat.Server.Boot(Config());
         foreach (var __m in seat.Server.Missions) __m.Stage = MissionStage.Started;  // P180: test assumes an immediately-flyable mission; bypass ready-up
+        EmptySpace.ClearRocks(seat.Server);   // nothing but this test's own rock may stop a missile
         var port = seat.Server.BoundPort;
 
         var bots = new[] { new FltBot(), new FltBot(), new FltBot() };

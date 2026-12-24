@@ -1,5 +1,6 @@
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.MonoGame.Tests;
 using Allegiance.Core;
 using Allegiance.Core.Rendering;
 using Allegiance.Core.Sim;
@@ -10,6 +11,7 @@ using SimVec = Allegiance.Core.Collision.Vector3;
 namespace Allegiance.ClientCore.Scene.Tests;
 
 // Compiled against both the desktop MonoGame and browser KNI scene helpers.
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class P1066NativeSceneTests
 {
     [Fact]
@@ -107,9 +109,14 @@ public sealed class P1066NativeSceneTests
         var output = new List<AmbientDustView>(300); var strobes = new List<NavStrobeView>(3);
         var orientation = Orientation.Identity; var projection = Matrix.CreatePerspectiveFieldOfView(1, 1.5f, 1, 10000);
         for (int i = 0; i < 100; i++) Prepare();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 1000; i++) Prepare();
-        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+        long bytes;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 1000; i++) Prepare();
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
+        Assert.Equal(0, bytes);
         void Prepare()
         {
             _ = NativeScene.Light(null);

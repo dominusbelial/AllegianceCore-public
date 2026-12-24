@@ -11,6 +11,7 @@
     <Compile Include="../_shared/NG2CFlareStateTests.cs" Link="_shared/NG2CFlareStateTests.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Using Include="Xunit" />
+    <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs" Link="NoGcAllocationWindow.cs" />
     <Compile Include="../_shared/P1132AutoLaunchLoadoutTests.cs" Link="_shared/P1132AutoLaunchLoadoutTests.cs" />
     <Compile Include="../_shared/P1131CommandViewFixture.cs" Link="_shared/P1131CommandViewFixture.cs" />
     <Compile Include="../_shared/P1131BSceneFixture.cs" Link="_shared/P1131BSceneFixture.cs" />

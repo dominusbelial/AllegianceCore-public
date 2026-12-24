@@ -7,6 +7,13 @@ using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.Tests;
 
+/// <summary>Joining and reconnecting run on the shared thread pool (ConnectionSession.Ownership.cs RunBackground). Beside
+/// the other classes of this project a queued job waited up to 7 seconds for a thread (measured, TF1), and a join that
+/// has no thread yet looks like one that hangs. So this class has the pool to itself.</summary>
+[CollectionDefinition("P974", DisableParallelization = true)]
+public sealed class P974Collection;
+
+[Collection("P974")]
 public sealed class P974SessionOwnershipTests
 {
     private static void Factory(ConnectionSession session, Func<ITransportSite, ITransport> factory)

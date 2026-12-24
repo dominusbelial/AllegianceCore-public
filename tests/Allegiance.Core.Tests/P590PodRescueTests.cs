@@ -77,6 +77,7 @@ public class P590PodRescueTests
         };
         server.Boot(Config());
         foreach (var m in server.Missions) m.Stage = MissionStage.Started;   // P180 immediate-flyable
+        EmptySpace.ClearRocks(server);   // or one may lie between a rescuer and the pod
 
         var podBot = new FltBot();
         podBot.Connect(server.BoundPort, podName);

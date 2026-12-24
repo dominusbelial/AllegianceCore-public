@@ -25,6 +25,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests.Skins;
 /// the 0 B/frame gate all run without a graphics device. The closure tests use the
 /// real <see cref="ClientWorld"/> wire messages the shared model reads.</para>
 /// </summary>
+[Collection(AllocationMeasurementCollection.Name)]
 public sealed class JetTargetLockTests(ITestOutputHelper output)
 {
     private const short Sector = 10;
@@ -605,9 +606,13 @@ public sealed class JetTargetLockTests(ITestOutputHelper output)
         // is not a frame cycle. Shared window and source audit: JetAllocationWindow.
         Draw(JetAllocationWindow.WarmupFrames);
         Assert.True(surface.Texts > 0 && surface.Lines > 0);
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        Draw(JetAllocationWindow.MeasuredFrames);
-        long bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        long bytes;
+        using (new NoGcAllocationWindow())
+        {
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            Draw(JetAllocationWindow.MeasuredFrames);
+            bytes = GC.GetAllocatedBytesForCurrentThread() - before;
+        }
         output.WriteLine($"P1037 JetHudRenderer.Draw (target+lock+lead+orders+block): {bytes} B / {JetAllocationWindow.MeasuredFrames} frames = {bytes / (double)JetAllocationWindow.MeasuredFrames} B/frame");
         Assert.Equal(0, bytes);
     }

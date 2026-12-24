@@ -61,6 +61,7 @@
     <Compile Include="../_shared/RZ1RockSizeTests.cs" Link="_shared/RZ1RockSizeTests.cs" />
     <Compile Include="../_shared/NG2CFlareStateTests.cs" Link="_shared/NG2CFlareStateTests.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
+    <Compile Include="../_shared/ClientReceipt.cs" Link="_shared/ClientReceipt.cs" />
     <!-- P1049b: collection names alone do not serialize process-global training/input state. -->
     <Compile Include="../Allegiance.ClientCore.Tests/TrainingTestCollection.cs" Link="_shared/TrainingTestCollection.cs" />
     <Compile Include="../_shared/P911ArenaFiringRange.cs" Link="_shared/P911ArenaFiringRange.cs" />

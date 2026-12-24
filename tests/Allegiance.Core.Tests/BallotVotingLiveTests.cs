@@ -353,6 +353,8 @@ public class BallotVotingLiveTests
                    && b.SetTeamLeaders.Any(t => t.ShipId == bId && t.SideId == side0),
                 800);
             Assert.True(transferred < 800, "passing mutiny did not transfer leadership to the initiator");
+            // B has its SET_TEAM_LEADER; the SET_WINGIDs asserted below may still be on their way, to A above all.
+            ReceiveThroughCurrentTick(server, a, b);
             Assert.Equal(bId, SideOf(server, side0).LeaderShipId);
             // SIM-0507/SIM-0800 — native SetLeader puts the new commander on the
             // COMMAND WING (0) and tells the side via SET_WINGID(106)
@@ -400,6 +402,7 @@ public class BallotVotingLiveTests
             }, 800);
             Assert.True(resolved < 800, "failed mutiny ballot never resolved (fresh #mutiny still blocked)");
             Assert.Equal(aId, SideOf(server, side0).LeaderShipId);         // leadership unchanged
+            ReceiveThroughCurrentTick(server, a, b);
             Assert.Empty(b.SetTeamLeaders);
         }
     }
@@ -522,6 +525,8 @@ public class BallotVotingLiveTests
                && b.SideInactiveBroadcasts.Any(si => si.SideId == side0),
             800);
         Assert.True(deactivated < 800, "passed resign did not deactivate the side and end the mission");
+        // One of the tick's messages has arrived; the ones asserted below are still on their way.
+        ReceiveThroughCurrentTick(server, a, b);
 
         Assert.False(sideUnderTest.Active);                             // side inactive (fsmission.cpp:5325)
         Assert.Equal(MissionStage.Over, missionUnderTest.Stage);        // win-by-elimination → draw (0 alive sides)
@@ -596,6 +601,8 @@ public class BallotVotingLiveTests
         int over = PumpUntil(server, () => missionUnderTest.Stage == MissionStage.Over, 800);
         Assert.True(over < 800, "accepted draw did not end the mission");
         Assert.Equal(MissionStage.Over, missionUnderTest.Stage);
+        // The server's stage flips before its announcement has crossed the wire.
+        ReceiveThroughCurrentTick(server, a, b);
         // SIM-0814 — the mission-wide AcceptDraw announcement carries side NAMES
         // (native: chattarget != CHAT_TEAM → "<name>:" prefix, fsmission.cpp:
         // 6018-6020). Only Alpha was eligible to vote on the accept ballot.

@@ -124,6 +124,65 @@ more cases had no result.
 
 The other 380 cases without a result passed in separate processes. Six Fast executions exceeded the limit, none of them new tests.
 
+## TF1 — causes and fixes for load-only failures (2026-12-23)
+
+The tests of the TF1 brief, each with its cause. Report: [FLAKY_TESTS_TF1.md](../FLAKY_TESTS_TF1.md). "Provoked" means the suspected delay was
+put in on purpose in a scratch copy, 40 runs, four at a time. No time limit, retry, sleep or weaker check was used.
+
+**The client had not read it yet.** Fix: `tests/_shared/ClientReceipt.cs`, wait until the client has read all that was sent.
+
+- `BallotVotingLiveTests.Draw_end_to_end…`: read the client's lists after a fixed number of ticks. Plain runs 13/40 failed → 0/40; provoked
+  40/40 → 0/40. Same fix in `Resign_passing…` (2/40 → 0/40) and `Mutiny_passing…` (0/40 and 3/40 → 0/40; provoked 10/40 → 0/40).
+- `DockedStationUpdateLiveTests` (both `Docked_player…` tests): cleared the list while an old update was on its way, and counted ticks for an
+  update that a busy publisher may leave out. Plain 3/40 and 3/40 → 0/40; provoked 31/40 and 40/40 → 0/40.
+- `ShopLauncherMountNumberingLiveTests.ShopBuyOrder…`: read the loadout early. Plain 5/40 → 0/40; provoked 40/40 → 0/40.
+- `WarpTransitServerTests.ShipInsideWarp…`: SET_CLUSTER and SHIP_STATUS leave one after the other; the test looked between them. Plain
+  0/40 → 0/40; with 15 ms between the two, 12/40 → 0/40, with the usual "old sector only" message.
+- `LivePositionRequestTests.Empty_side_request…`: counted messages before the last had arrived. Plain 2/40 → 0/40.
+- `MissileTrackingLiveTests.FiredMissile…`: the server flew the missile further than the client had read. Plain 0/40 → 0/40; provoked
+  16/40 → 0/40.
+- `ChatTargetComposeLiveTests.ComposeDefault_Team…`: three logons at once, seats by luck. Fix: one at a time. Plain 0/40 → 0/40; in 120
+  boots with the old order the first client got the second seat 16 times, which is the order that breaks it.
+
+**Read in the middle of an update.** Fix: read under the session's `Gate`.
+
+- `P761bCommandRelayTests.QueuedStationGoto…`: saw the order before its text. Plain 0/40 → 0/40; provoked 36/40 → 0/40.
+- `MissileLockLiveTests.MissileLock_Builds…`: saw a half-filled lock. Plain 0/40 → 0/40; provoked 21/40 → 0/40.
+
+**A rock in the way.** `XXV_simple.igc` has no rocks, so the server adds 321 at random places at every boot, as native does
+(`Allegiance/src/Igc/missionigc.cpp:3978-4007`). Fix: `EmptySpace.ClearRocks`.
+
+- `NpcWingmanDefendLiveTests.Defender_disengages…`, `AsteroidCombatLiveTests.Lethal_hit…` and `Same_side…`, `P590PodRescueTests.Proactive…`,
+  `P780PodRescueProbeLiveTests.Own_side_pod…`: 150 boots each, 1, 3, 5, 1 and 0 failed; without rocks 0 of 750. P780 did not fail by
+  itself; a rock placed by hand in the pod's way makes it fail as the older entries say. Other tests that fly or shoot on this map may have the same cause (not checked).
+
+**No free thread, or a slow one.**
+
+- `P974SessionOwnershipTests` (whole class): joins run on the shared thread pool. In a run of the project a queued job waited 7.2 s for a thread. Fix:
+  the class runs alone. Plain 0/40 → 0/40; with a neighbour that holds the pool, 25/40 and 20/40 for two methods → 0/40.
+- `P1097SectorTextureTests` (whole class): the same with picture decoding, same fix. Provoked 40/40 for three methods, 4/40 for a fourth → 0/40.
+- `FO1FlareOcclusionAsyncTests.Refresh_rate…`: the probe turns itself off after one 20 ms stall and the test ran on the real clock. Fix: the
+  fake clock. With one 25 ms stall 40/40 → 0/40, with the usual "1 test issued".
+
+**A garbage collection during the measurement** (P1060). Fix: P1060's `NoGcAllocationWindow` and its collection.
+
+- `P1066NativeSceneTests.Warm_shared_light…`, `P1066BrowserSceneTests.Warm_browser_effect_preparation…`,
+  `JetTargetLockTests.Draw_with_a_locked…`: plain 0/40 → 0/40 each. With forced collections `Warm_shared_light…`
+  failed 2 of 280 runs of the MonoGame project (3,056 B, the usual number, and 3,728 B with 8 collections inside the window). The other
+  two never failed here; they get the same fix because they measure in the same way. A collection adds bytes only rarely, and why is not known.
+
+**Not solved.** `DeadLatchRespawnLiveTests.Remote_client_sees…` is a **game fault**, see the report; the test is unchanged.
+`DeadLatchRespawnLiveTests.Own_ship_sim_resumes…` failed 2/40 ("server rejected 1 native poses"), cause unknown.
+`P1091HudOverlapTests`: the picture differs by at most 2 of 255 per colour; proposal in the report.
+
+One Fast sweep with these changes: 19,380 tests, 4 failed, 9 not executed, 1,064.6 s, FAIL (P744 factor 1.519, limit 15.189 s; 20 cases over it).
+
+| Method | Sweep | Alone | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows…` 1920/default Classic and Modern | `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3 | Ledgered, same hashes |
+| `NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines` | never docked again (line 201), 47 s | pass 3/3 | Ledgered |
+| `P1042bScreenChromeTests.View_and_career_chrome_allocate_nothing_per_frame` | 8,016 B against zero | pass 3/3 | Ledgered allocation family, not guarded yet |
+
 ## MA031 — VR comfort and fallback (2026-12-23)
 
 One Fast sweep: **19,237 cases, 15 failed, 1146.1 s, FAIL** (calibrated limit 15.177 s, P744 factor 1.518). SDK 10.0.405,

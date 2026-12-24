@@ -61,6 +61,12 @@ public sealed class DockedStationUpdateLiveTests
         return n;
     }
 
+    /// <summary>Wait, without ticking, until the bot has read all the server sent. Also keeps the pump from outrunning
+    /// the publisher: a tick that finds it busy drops the previous tick's unsent stream frames, and a station
+    /// update is one (BroadcastSnapshot.cs Submit), sent only every tenth tick.</summary>
+    private static void ReadAll(Srv server, FltBot bot) =>
+        ClientReceipt.Drain(server, m => bot.Pings.Any(p => p.TimeServer == m));
+
     private static byte Percent(float f) => (byte)(f * 240.0f + 0.5f);
 
     private static Station CreateSyntheticStation(
@@ -163,6 +169,7 @@ public sealed class DockedStationUpdateLiveTests
         // Wait out any join-dirty immediate burst, then reset so every update
         // we measure is post-damage.
         PumpUntil(server, () => bot.StationsUpdates.Count > 0, 2000);
+        ReadAll(server, bot);   // an update from before the damage must not arrive after the reset
         bot.ResetStationsUpdates();
 
         typeof(Station).GetProperty(nameof(Station.ArmorFraction))!.SetValue(station, 0.70f);
@@ -175,18 +182,8 @@ public sealed class DockedStationUpdateLiveTests
         while (!arrived && ticks < maxTicks)
         {
             server.TickSim();
-            Thread.Sleep(1);
+            ReadAll(server, bot);
             ticks++;
-            arrived = bot.StationsUpdates.Any(u => HasEntry(u, station.StationId));
-        }
-        // The broadcast publisher (snapshot default, f4d9263d) sends on its own
-        // thread: an update the server emitted on the last allowed tick may still be
-        // in flight. Wait briefly in wall time WITHOUT ticking — the cadence bound
-        // (sent within maxTicks) is unchanged.
-        var drain = System.Diagnostics.Stopwatch.StartNew();
-        while (!arrived && drain.ElapsedMilliseconds < 500)
-        {
-            Thread.Sleep(5);
             arrived = bot.StationsUpdates.Any(u => HasEntry(u, station.StationId));
         }
 
@@ -206,7 +203,7 @@ public sealed class DockedStationUpdateLiveTests
         while (keepTicks < keepMax)
         {
             server.TickSim();
-            Thread.Sleep(1);
+            ReadAll(server, bot);
             keepTicks++;
         }
         Assert.True(bot.StationsUpdates.Count > updatesBefore,
@@ -256,6 +253,7 @@ public sealed class DockedStationUpdateLiveTests
             "P132 own-side rule must keep the station visible even with zero scanner range");
 
         PumpUntil(server, () => bot.StationsUpdates.Count > 0, 2000);
+        ReadAll(server, bot);   // an update from before the damage must not arrive after the reset
         bot.ResetStationsUpdates();
 
         typeof(Station).GetProperty(nameof(Station.ArmorFraction))!.SetValue(station, 0.65f);
@@ -268,18 +266,8 @@ public sealed class DockedStationUpdateLiveTests
         while (!arrived && ticks < maxTicks)
         {
             server.TickSim();
-            Thread.Sleep(1);
+            ReadAll(server, bot);
             ticks++;
-            arrived = bot.StationsUpdates.Any(u => HasEntry(u, station.StationId));
-        }
-        // The broadcast publisher (snapshot default, f4d9263d) sends on its own
-        // thread: an update the server emitted on the last allowed tick may still be
-        // in flight. Wait briefly in wall time WITHOUT ticking — the cadence bound
-        // (sent within maxTicks) is unchanged.
-        var drain = System.Diagnostics.Stopwatch.StartNew();
-        while (!arrived && drain.ElapsedMilliseconds < 500)
-        {
-            Thread.Sleep(5);
             arrived = bot.StationsUpdates.Any(u => HasEntry(u, station.StationId));
         }
 

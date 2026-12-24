@@ -6,6 +6,13 @@ using Allegiance.TestInfra;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
 
+/// <summary>Decoding runs on the shared thread pool (SectorTexturePreparation.Offer). While tests
+/// of other classes hold the pool's threads, a decode does not even start before these waits end. So this class has the
+/// pool to itself.</summary>
+[CollectionDefinition("P1097", DisableParallelization = true)]
+public sealed class P1097Collection;
+
+[Collection("P1097")]
 public sealed class P1097SectorTextureTests
 {
     // OpenRead can be held across a promotion/reset without sleeping in the game thread.
