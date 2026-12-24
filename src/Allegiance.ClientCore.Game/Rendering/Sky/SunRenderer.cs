@@ -71,6 +71,9 @@ internal sealed class SunRenderer : IDisposable
     /// <summary>The same, but never quite dark: the wide glow is light scattered all over the sky and stays when the sun is covered.</summary>
     public Texture2D? WideVisibility { get; set; }
 
+    /// <summary>SK3B — how much of the present sector's sun its planet leaves uncovered, for what is drawn after the sky.</summary>
+    public float Seen { get; set; } = 1f;
+
     /// <summary>The core. It takes no part in the test: what covers it is drawn over it.</summary>
     public void DrawDisc(SkyDraw sky)
     {
@@ -88,9 +91,9 @@ internal sealed class SunRenderer : IDisposable
         var sun = sky.Look.Sun;
         // The look through an aleph gets the halo only: a glow across the sky would be a coloured disc in the opening.
         if (!Cheap && !sky.Glimpse)
-            Draw(sky.View, sky.Projection, Toward(sky.Look), _wide, WideVisibility ?? _white, SunProfile.WideEnd, Xna(sun.Glow) * (sun.Wide * share), Add);
+            Draw(sky.View, sky.Projection, Toward(sky.Look), _wide, WideVisibility ?? _white, SunProfile.WideEnd, Xna(sun.Glow) * (sun.Wide * share * MathHelper.Lerp(SunLimits.WideFloor, 1f, sky.SunSeen)), Add);
         Draw(sky.View, sky.Projection, Toward(sky.Look), _halo, sky.Glimpse ? _white : Visibility ?? _white,
-            SunProfile.HaloEnd * sun.CoreDegrees, Xna(sun.Glow) * (sun.Halo * share), Add);
+            SunProfile.HaloEnd * sun.CoreDegrees, Xna(sun.Glow) * (sun.Halo * share * sky.SunSeen), Add);
     }
 
     /// <summary>The part of the glow that lies over the scene. Only with a test of what covers the sun: without one it would shine
@@ -104,7 +107,7 @@ internal sealed class SunRenderer : IDisposable
         var (depth, blend, raster, sampler, second) = (_gd.DepthStencilState, _gd.BlendState, _gd.RasterizerState, _gd.SamplerStates[0], _gd.SamplerStates[1]);
         _gd.DepthStencilState = DepthStencilState.None;
         _gd.RasterizerState = RasterizerState.CullNone;
-        Draw(view, NativeSkyPlacement.SkyProjection(projection), Toward(look), _veil, seen, SunProfile.VeilEnd, Xna(sun.Glow) * (SunLimits.Veil(sun) * share), Screen);
+        Draw(view, NativeSkyPlacement.SkyProjection(projection), Toward(look), _veil, seen, SunProfile.VeilEnd, Xna(sun.Glow) * (SunLimits.Veil(sun) * share * Seen), Screen);
         (_gd.DepthStencilState, _gd.BlendState, _gd.RasterizerState, _gd.SamplerStates[0], _gd.SamplerStates[1]) = (depth, blend, raster, sampler, second);
     }
 
@@ -120,7 +123,7 @@ internal sealed class SunRenderer : IDisposable
         var (depth, blended, raster, sampler, second) = (_gd.DepthStencilState, _gd.BlendState, _gd.RasterizerState, _gd.SamplerStates[0], _gd.SamplerStates[1]);
         _gd.DepthStencilState = DepthStencilState.None;
         _gd.RasterizerState = RasterizerState.CullNone;
-        Put(Matrix.Identity, Matrix.CreateOrthographicOffCenter(0, viewport.Width, viewport.Height, 0, -1, 1), _shade, Visibility ?? _white, new Vector3(strength), Darken);
+        Put(Matrix.Identity, Matrix.CreateOrthographicOffCenter(0, viewport.Width, viewport.Height, 0, -1, 1), _shade, Visibility ?? _white, new Vector3(strength * Seen), Darken);
         (_gd.DepthStencilState, _gd.BlendState, _gd.RasterizerState, _gd.SamplerStates[0], _gd.SamplerStates[1]) = (depth, blended, raster, sampler, second);
     }
 

@@ -132,6 +132,8 @@ public class P547ShaderTests
                 Path.Combine(outDir, "NativePbrSky.ogl.mgfxo"), Path.Combine(outDir, "NativePbrSky.fx.sha256")),
             ("LinearDepth", Path.Combine(shaderDir, "LinearDepth.fx"),
                 Path.Combine(outDir, "LinearDepth.ogl.mgfxo"), Path.Combine(outDir, "LinearDepth.fx.sha256")),
+            ("Planet", Path.Combine(shaderDir, "Planet.fx"),   // SK3B
+                Path.Combine(outDir, "Planet.ogl.mgfxo"), Path.Combine(outDir, "Planet.fx.sha256")),
             ("SoftParticle", Path.Combine(shaderDir, "SoftParticle.fx"),
                 Path.Combine(outDir, "SoftParticle.ogl.mgfxo"), Path.Combine(outDir, "SoftParticle.fx.sha256")),
             ("TonemapGrain", Path.Combine(shaderDir, "TonemapGrain.fx"),   // SK1

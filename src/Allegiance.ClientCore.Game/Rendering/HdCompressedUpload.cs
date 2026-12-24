@@ -7,7 +7,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <summary>DesktopGL bridge for BC formats absent from MonoGame 3.8.5.1's enum.
 /// MonoGame owns the texture lifetime/binding/samplers; GL receives BC blocks.
 /// No SetData/GetData/FromStream call may be made on the returned wrapper.</summary>
-public sealed class HdCompressedUpload
+public sealed partial class HdCompressedUpload
 {
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr Proc(string name);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Integer(uint name, out int value);
@@ -17,6 +17,7 @@ public sealed class HdCompressedUpload
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Parameter(uint target, uint name, int value);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate IntPtr StringAt(uint name, uint index);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate uint Error();
+    private readonly Proc _proc;
     private readonly Integer _integer;
     private readonly Bind _bind;
     private readonly Upload _upload;
@@ -35,6 +36,7 @@ public sealed class HdCompressedUpload
         _integer = Load<Integer>("glGetIntegerv"); _bind = Load<Bind>("glBindTexture");
         _upload = Load<Upload>("glCompressedTexImage2D"); _error = Load<Error>("glGetError");
         _uploadPart = Load<UploadPart>("glCompressedTexSubImage2D"); _parameter = Load<Parameter>("glTexParameteri");
+        _proc = proc;
         var at = Load<StringAt>("glGetStringi");
         _integer(0x821D, out int count);
         for (uint i = 0; i < count; i++) _extensions.Add(Marshal.PtrToStringAnsi(at(0x1F03, i)) ?? "");

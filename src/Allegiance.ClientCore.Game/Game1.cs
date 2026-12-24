@@ -2165,6 +2165,7 @@ public sealed partial class Game1 : Game
         DisposeSkirmish();
         _alephGlimpseRenderer?.Dispose(); // borrows the active tier for destination skies
         _proceduralSky?.Dispose();
+        ReleasePlanets();   // SK3B
         _sun?.Dispose();   // SU1
         _sunTest?.Dispose();
         _blackSky?.Dispose();

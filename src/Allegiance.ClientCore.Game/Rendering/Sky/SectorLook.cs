@@ -37,6 +37,9 @@ public readonly record struct SectorLook(
     /// <summary>SU1 — the sector's sun, from the values above and nothing else.</summary>
     public SunLook Sun => SunLook.From(this);
 
+    /// <summary>SK3B — the sector's planet, or null where the map has none.</summary>
+    public PlanetLook? Planet { get; init; }
+
     /// <summary>The cloud keeps at least this angle (cosine) from the sun, so SU1's glow never lands on the core.</summary>
     public const float MaxSunCosine = 0.55f;
 
@@ -93,7 +96,7 @@ public readonly record struct SectorLook(
 
         return new SectorLook(cluster.ClusterId, seed, sun, hasSun, Linear(lightColour), Linear(cloud),
             Linear(FromHue(mood.SecondHue, mood.SecondSaturation)), random.Range(0.9f, 1.1f), family,
-            PlaceCloud(ref random, sun, hasSun));
+            PlaceCloud(ref random, sun, hasSun)) { Planet = PlanetLook.From(cluster, seed) };
     }
 
     /// <summary>Most flying is near the sector plane, so the cloud sits within about 25 degrees of it, away from the sun.</summary>

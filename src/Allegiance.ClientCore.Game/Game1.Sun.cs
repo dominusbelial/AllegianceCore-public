@@ -55,8 +55,10 @@ public sealed partial class Game1
             _sunLook = _frame.Sky is { } sector ? SectorLook.From(sector) : null;
             _sunTest?.Forget();
         }
+        PreparePlanet();   // SK3B — it may cover the sun
+        if (_sun is not null) _sun.Seen = _planetSunSeen;
         _sunRim = on && !_sun!.Cheap && _sunLook is { HasSun: true } look && SunLimits.GlowShare(_sun.Glare) is > 0f and var share
-            ? SunRim.For(look, share) : null;
+            ? SunRim.For(look, share * _planetSunSeen) : null;
         _sunTested = on && !_sun!.Cheap && _sun.Glare != SunGlare.Off && _sunLook is { HasSun: true }
             && _post?.LinearDepthEffect is not null && Vector3.Dot(SunToward, Matrix.Invert(_frameCamera.View).Forward) > -0.5f;
         if (!_sunTested) _sunTest?.Forget();   // the glow is out of sight, or there is no test

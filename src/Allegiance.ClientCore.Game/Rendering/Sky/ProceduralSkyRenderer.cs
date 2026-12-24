@@ -67,10 +67,13 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
 
     /// <summary>The sun's disc: behind a planet. SK1's simple one unless <see cref="UseSun"/> gave another.</summary>
     public Action<SkyDraw>? SunDisc { get; set; }
-    /// <summary>Between the disc and its glow, so that a planet can cover the sun. Empty until SK3B.</summary>
+    /// <summary>Between the disc and its glow, so that a planet can cover the sun (SK3B, <see cref="PlanetRenderer"/>). Empty while its flag is off.</summary>
     public Action<SkyDraw>? Planet { get; set; }
     /// <summary>The part of the sun's glow that lies in the sky, over a planet.</summary>
     public Action<SkyDraw>? SunGlow { get; set; }
+
+    /// <summary>SK3B — how much of the present sector's sun its planet leaves uncovered.</summary>
+    public float SunSeen { get; set; } = 1f;
 
     /// <summary>SU1 — draw this sun instead of SK1's simple one; null brings that back.</summary>
     internal void UseSun(SunRenderer? sun)
@@ -362,7 +365,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
             DrawStars(entry, view, skyProjection, all, keep: glimpse);
             if (frame.Streaks && !glimpse) DrawTails(entry, view, skyProjection, frame);
 
-            var body = new SkyDraw(view, skyProjection, entry.Look, entry.Light!, glimpse);
+            var body = new SkyDraw(view, skyProjection, entry.Look, entry.Light!, glimpse, glimpse ? 1f : SunSeen);
             SunDisc?.Invoke(body);
             Planet?.Invoke(body);
             SunGlow?.Invoke(body);

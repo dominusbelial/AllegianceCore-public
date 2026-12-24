@@ -16,13 +16,16 @@ public static class SkyLimits
     /// coloured sun leaves the hulls darker, so the clouds behind them must be darker too. Native ambient is 0.25
     /// (Igc/clusterIGC.h:331-334).</summary>
     internal static float ShoulderFor(SectorLook look)
+        // The square law reads dark values about a quarter brighter than the screen shows them, and even a dense cloud only gets
+        // two thirds of the way up the shoulder.
+        => Math.Max(MostBehind(look), 0.012f) * 1.25f * 1.17f;
+
+    /// <summary>The brightest luminance behind a sunlit hull of this sector that still leaves <see cref="MinHullContrast"/>.</summary>
+    internal static float MostBehind(SectorLook look)
     {
         var sun = new Vector3(MathF.Sqrt(look.SunColour.X), MathF.Sqrt(look.SunColour.Y), MathF.Sqrt(look.SunColour.Z));
         var lit = Vector3.Min(sun * 0.75f + new Vector3(0.25f), Vector3.One);
-        float most = (LitHull * SkyMath.Luminance(lit * lit) + 0.05f) / MinHullContrast - 0.05f;
-        // The square law reads dark values about a quarter brighter than the screen shows them, and even a dense cloud only gets
-        // two thirds of the way up the shoulder.
-        return Math.Max(most, 0.012f) * 1.25f * 1.17f;
+        return (LitHull * SkyMath.Luminance(lit * lit) + 0.05f) / MinHullContrast - 0.05f;
     }
 
     /// <summary>Display value no colour channel of a cloud can pass.</summary>

@@ -142,6 +142,14 @@ internal static class Measure
         return (lums[(int)(lums.Count * 0.9999f)], red, Contrast(LitHull(look), broad[(int)(broad.Count * 0.998f)]), worst.Distance, worst.Name);
     }
 
+    /// <summary>SK3B — distance from the nearest marker colour to any of these pixels.</summary>
+    public static float Nearest(IEnumerable<Vector3> pixels, float dim)
+    {
+        var labs = pixels.Select(c => { c = Vector3.Min(c * dim, Vector3.One) * 63f; return (int)c.X << 12 | (int)c.Y << 6 | (int)c.Z; }).Distinct()
+            .Select(k => Lab(new Vector3(k >> 12, k >> 6 & 63, k & 63) / 63f)).ToArray();
+        return Markers.Min(m => labs.Min(l => Vector3.Distance(l, Lab(m.Colour))));
+    }
+
     /// <summary>How different two skies look: the mean colour distance over 96 parts of the sphere, against the light both have.</summary>
     public static float Apart(Reading a, Reading b)
     {

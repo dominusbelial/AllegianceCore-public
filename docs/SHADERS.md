@@ -13,6 +13,7 @@ never needs a shader compiler.
 | `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
 | `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
+| `Planet.fx` | The sector's planet (SK3B): ground, water, night glow, clouds with shadow and air along the view ray, one technique per world. |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |
 
 Sources: `src/Allegiance.ClientCore.Game/Shaders/*.fx` (documentation / the
@@ -66,6 +67,10 @@ confirms the file. Run it again after every change of `NativePbr.ogl.mgfxo`. The
 `NativePbrSky.ogl.mgfxo` (SK2) is made the same way by `tools/sk2-sky-shader/derive.py`. It holds the sun shader's hull lighting
 with the `#ifdef SKY_LIGHT` lines of `NativePbr.fx` switched on; the stock and sun shaders are built without them. Run it again after
 every change of `NativePbr.ogl.mgfxo` or `NativePbrSun.fx`.
+
+`Planet.ogl.mgfxo` (SK3B) was not compiled from its `.fx`. `tools/planet-shader/derive.py` translates the source to GLSL and writes
+the container; `--check` confirms the file. It reads cube maps at a chosen mip level: `GL_ARB_shader_texture_lod` on the desktop,
+`GL_EXT_shader_texture_lod` in OpenGL ES. There is no browser form.
 
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.

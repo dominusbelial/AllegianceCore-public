@@ -118,6 +118,11 @@ public static class VisualFlags
     /// <see cref="Sky.HullLight"/>.</summary>
     public const string SkyLightKey = "space.skyLight";
 
+    /// <summary>SK3B — the sector's planet as a real globe with ground, clouds, air and night side, lit by the sector's sun. Native draws a
+    /// flat, unlit picture that faces the camera (<c>effect/efimage.cpp:528-565</c>). Needs the procedural sky, and the private planet
+    /// pack for more than native's picture. See <see cref="Sky.PlanetLook"/>.</summary>
+    public const string PlanetsKey = "space.planets";
+
     /// <summary>P989 — the FS2-Open-flavoured "sim" colour grade: the filmic
     /// (ACES-approximate) curve at exposure 0.9 with world saturation 0.75 and a
     /// restrained bloom (threshold 1.2 linear, contribution 0.08). It DRIVES the
@@ -318,6 +323,12 @@ public static class VisualFlags
             SkyLightKey,
             "Sky light",
             "the sky colours ships, stations and rocks (new sky and HD lighting only)",
+            VisualFlagKind.Toggle),
+        // SK3B — off until the owner has judged it.
+        new VisualFlag(
+            PlanetsKey,
+            "Planets",
+            "the sector's planet as a real globe with a night side (new sky only)",
             VisualFlagKind.Toggle),
         // P997 review — native keeps the 10 s shrink tail around the new station.
         new VisualFlag(

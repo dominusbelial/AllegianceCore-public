@@ -17,12 +17,12 @@ internal sealed class ProceduralSun(GraphicsDevice gd, SkyEffect effect) : IDisp
     private readonly VertexPositionColorTexture[] _quad = new VertexPositionColorTexture[4];
 
     // Nearly white in the middle, as every bright source looks.
-    public void DrawDisc(SkyDraw sky) => Draw(sky, _disc, DiscDegrees, 0.75f);
-    public void DrawGlow(SkyDraw sky) => Draw(sky, _glow, GlowDegrees, 0.15f);
+    public void DrawDisc(SkyDraw sky) => Draw(sky, _disc, DiscDegrees, 0.75f, 1f);
+    public void DrawGlow(SkyDraw sky) => Draw(sky, _glow, GlowDegrees, 0.15f, sky.SunSeen);
 
-    private void Draw(in SkyDraw sky, Texture2D texture, float degrees, float white)
+    private void Draw(in SkyDraw sky, Texture2D texture, float degrees, float white, float seen)
     {
-        if (!sky.Look.HasSun) return;
+        if (!sky.Look.HasSun || seen <= 0f) return;
         var toward = new Vector3(sky.Look.SunDirection.X, sky.Look.SunDirection.Y, sky.Look.SunDirection.Z);
         var side = Vector3.Normalize(Vector3.Cross(Math.Abs(toward.Z) > 0.9f ? Vector3.UnitX : Vector3.UnitZ, toward));
         var top = Vector3.Cross(toward, side);
@@ -36,7 +36,7 @@ internal sealed class ProceduralSun(GraphicsDevice gd, SkyEffect effect) : IDisp
         }
         gd.BlendState = BlendState.Additive;
         gd.SamplerStates[0] = SamplerState.LinearClamp;
-        effect.Prepare(texture, Vector3.One, sky.View, sky.Projection, Matrix.Identity).CurrentTechnique.Passes[0].Apply();
+        effect.Prepare(texture, new Vector3(seen), sky.View, sky.Projection, Matrix.Identity).CurrentTechnique.Passes[0].Apply();
         gd.DrawUserPrimitives(PrimitiveType.TriangleStrip, _quad, 0, 2);
     }
 

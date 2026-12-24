@@ -175,6 +175,9 @@ public static class SunLimits
     /// <summary>The most a frame's mean displayed brightness may rise when the sun comes into view.</summary>
     public const float MaxMeanRise = 0.20f;
 
+    /// <summary>What is left of the wide glow when the sun is fully covered: that light is scattered all over the sky.</summary>
+    public const float WideFloor = 0.35f;
+
     /// <summary>Share of the glow that each setting keeps.</summary>
     public static float GlowShare(SunGlare glare) => glare switch { SunGlare.Off => 0f, SunGlare.Low => 0.5f, _ => 1f };
 }

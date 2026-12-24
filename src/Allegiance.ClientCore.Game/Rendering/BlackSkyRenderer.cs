@@ -36,7 +36,7 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
     /// uses for its planet (<c>NativeSkyRenderer.StarRadius</c>), sitting just
     /// beyond the farthest star band (6000) so the planet reads clear of the
     /// stars.</summary>
-    private const float PlanetDist = 6650f;
+    internal const float PlanetDist = 6650f;
 
     /// <summary>Moon/distant-object shell distance — just beyond the planet so
     /// the moons hug the planet's neighbourhood and the distant objects sit

@@ -205,6 +205,8 @@ switch (args[0])
     case "sun": return SunProof.Run(art, args[1..], Sectors);
     // light <view> [...]: SK2's views and numbers (SkyLit.cs).
     case "light": return SkyLit.Run(art, args[1..], Sectors);
+    // planet <view> [...]: SK3B's views and numbers (Planet.cs).
+    case "planet": return PlanetProof.Run(art, args[1..], Sectors);
     // looks <map>: the description of every sector.
     case "looks":
         foreach (var c in Sectors(args[1]))

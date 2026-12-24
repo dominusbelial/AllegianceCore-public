@@ -20,7 +20,7 @@ internal sealed class SunOcclusion : IDisposable
     /// <summary>The glow follows the covered share within about this time, so that passing rocks do not make it flicker.</summary>
     internal const float SettleSeconds = 0.10f;
     /// <summary>What is left of the wide glow when the sun is fully covered.</summary>
-    internal const float WideFloor = 0.35f;
+    internal const float WideFloor = SunLimits.WideFloor;
 
     private readonly GraphicsDevice _gd;
     private readonly SpriteBatch _batch;

@@ -3830,6 +3830,20 @@ list in **reverse**.
   - TF9: `tests/Allegiance.ClientCore.MonoGame.Tests/ShippedSkyCache.cs` computes each shipped sector's small sky once
     (64 a side, up to 4 threads) and shares it between the SU1 and SK2 sector tests; the quick set (every sky family plus
     the most extreme sectors) runs in the fast tier, the full 38-sector sweep in the Live tier.
+- **Planets (SK3B)** — `visuals.space.planets`, default OFF; acts only with the procedural sky. Drawing only. Native draws an unlit square
+  that faces the camera (`Igc/clusterIGC.cpp:45-58`, `effect/efimage.cpp:515-565`).
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/PlanetLook.cs`: **planet look** (world, direction, size), part of the sector look; the
+    table from native's planet pictures to the painted **worlds** (Ember, Tempest, Haven), the size factor per sector, and the
+    numbers of each world's air, clouds and glow, with its **dim** (brightness of the whole planet, within `SkyLimits`).
+  - **Planet pack**: private art, folder `planets/` in the remodel pack, made by `tools/planet-pack/make_pack.py`, read and checked by
+    `src/Allegiance.ClientCore.Game/Rendering/Sky/PlanetPack.cs`. Without it the client draws the map's own picture (`PlanetPoster`).
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/PlanetRenderer.cs`: loads the present sector's world in slices, frees the last one,
+    draws one quad with `src/Allegiance.ClientCore.Game/Shaders/Planet.fx` (made by `tools/planet-shader/derive.py`). Cube maps reach
+    the card through `src/Allegiance.ClientCore.Game/Rendering/HdCompressedUpload.Cube.cs`.
+  - `src/Allegiance.ClientCore.Game/Game1.Planet.cs`: frame hook, fallback, and how much of the sun the planet leaves uncovered
+    (`SkyDraw.SunSeen`), which the glow, the veil and the rims follow.
+  - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/PlanetTests.cs`. Captures, contrast, cost and the checks on a graphics card:
+    `tools/sk1-sky-proof/Planet.cs` (`planet ...`). Report: `PLANETS_SK3B.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse

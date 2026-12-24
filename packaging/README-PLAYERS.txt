@@ -83,6 +83,8 @@ A new computed sky for each sector: Options, Visuals, Sky (key Y), or
 A new, glowing sun for that sky and the black one: Options, Visuals, New sun.
 Sun glare on the same page makes it weaker (off, low, normal).
 Sky light on the same page lets that new sky colour ships, stations and rocks (HD lighting).
+Planets on the same page turns a sector's planet into a real globe in that sky (needs the planet pack;
+without it you see the map's own picture).
 Music stays silent when real flight/station beds are absent; no generated tones.
 
 Troubleshooting:

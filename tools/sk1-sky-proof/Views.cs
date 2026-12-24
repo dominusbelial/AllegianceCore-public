@@ -38,6 +38,23 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
     public SunGlare Glare { get; init; } = SunGlare.Normal;
     /// <summary>SK2 — the sky's light on hulls; null leaves it as it is.</summary>
     public bool? SkyLight { get; init; }
+    // SK3B — for the planets' proof (Planet.cs).
+    /// <summary>The planets' flag; null leaves it as it is.</summary>
+    public bool? Planet { get; init; }
+    /// <summary>The sector's data instead of the map's own: another planet, another sun.</summary>
+    public DataClusterIGC? Cluster { get; init; }
+    /// <summary>Degrees the planet has turned, brightness of the planet, and the cheap form; null leaves the client's own.</summary>
+    public double? Turned { get; init; }
+    /// <summary>The map's own planet picture instead, as without a planet pack.</summary>
+    public bool PlanetPicture { get; init; }
+    /// <summary>The HUD seen from the cockpit instead of from behind the ship.</summary>
+    public bool Inside { get; init; }
+    public float? Dim { get; init; }
+    /// <summary>Seconds on the planet's clock (clouds, lightning); in a film it runs at this speed, 30 pictures a second.</summary>
+    public double? Clock { get; init; }
+    public double ClockSpeed { get; init; } = 1;
+    public double TurnPerFrame { get; init; }
+    public EffectsDetail? Effects { get; init; }
     /// <summary>More ships, stations and rocks, placed from the pilot; the message id is the place in the list.</summary>
     public IReadOnlyList<Body> Bodies { get; init; } = [];
     /// <summary>A film: this many pictures, 1/30 s apart, each with its own view and bodies.</summary>
@@ -115,8 +132,10 @@ internal static class Views
         private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
         private const short Id = 21000;
         private const int FirstBody = 22000;
-        private int _filmed;
-        private long _resident, _streamed;
+        private int _filmed, _still;
+        private PlanetRenderer? _globe;
+        private readonly Dictionary<short, DataClusterIGC> _mapped = [];
+        private long _resident, _streamed, _lit;
         private SimVec Origin => new(shots[_shot].At.X, shots[_shot].At.Y, shots[_shot].At.Z);
         private readonly Stopwatch _watch = Stopwatch.StartNew();
         private readonly List<double> _frames = [];
@@ -157,7 +176,7 @@ internal static class Views
             var graph = typeof(ClientWorld).GetProperty("Graph")!;
             _graph ??= graph.GetValue(world);
             graph.SetValue(world, shot.Hud || _count < 4 ? _graph : null);
-            Set("_cameraMode", shot.Hud ? CameraMode.Chase : CameraMode.Cockpit);
+            Set("_cameraMode", shot.Hud && !shot.Inside ? CameraMode.Chase : CameraMode.Cockpit);
             var facing = Facing(shot.Film is { } turn ? turn(_filmed).Forward : shot.Forward);
             if (shot.Sun is { } sun)
             {
@@ -165,6 +184,19 @@ internal static class Views
                 Get<UpscalingSettings>("_upscaling").SunGlare = shot.Glare;
             }
             if (shot.SkyLight is { } lit) Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SkyLightKey, lit);
+            if (shot.Planet is { } planets) Get<VisualOptions>("_visuals").SetToggle(VisualFlags.PlanetsKey, planets);
+            if (shot.Effects is { } effects) Get<UpscalingSettings>("_upscaling").Effects = effects;
+            if (shot.PlanetPicture && Get<PlanetRenderer?>("_planets") is { } shown) { _globe = shown; Set("_planets", null!); }
+            else if (!shot.PlanetPicture && _globe is not null) { Set("_planets", _globe); _globe = null; }
+            if (Get<PlanetRenderer?>("_planets") is { } globe)
+            {
+                (globe.Turned, globe.Dim) = (shot.Turned is { } from ? from + _filmed * shot.TurnPerFrame : null, shot.Dim);
+                globe.Clock = shot.Clock is { } clock ? clock + _filmed / 30.0 * shot.ClockSpeed : null;
+            }
+            var clusters = (Dictionary<short, DataClusterIGC>)typeof(ClientWorld).GetField("_clusters", Hidden)!.GetValue(world)!;
+            _mapped.TryAdd(shot.Sector, clusters[shot.Sector]);
+            var wanted = shot.Cluster ?? _mapped[shot.Sector];
+            if (clusters[shot.Sector] != wanted) clusters[shot.Sector] = wanted;
             var hull = core.HullTypes[own.HullId];
             _time += 16;
             var pose = new Ship(own.ShipId, hull, Origin, SimVec.Zero, facing);
@@ -173,7 +205,7 @@ internal static class Views
             if (_entered && own.SectorId != shot.Sector) _entered = false;
             if (!_entered)
             {
-                _entered = true; _count = 0; _began = Stopwatch.GetTimestamp(); _frames.Clear(); _allocated.Clear(); _last = _began;
+                _entered = true; _count = 0; _lit = 0; _began = Stopwatch.GetTimestamp(); _frames.Clear(); _allocated.Clear(); _last = _began;
                 world.Apply(new SetCluster { Ship = update, SectorId = shot.Sector });
                 if (shot.Model is not null) Meet(world, Id, shot.Model, 1, "Raider");
                 for (int i = 0; i < shot.Bodies.Count; i++)
@@ -253,7 +285,9 @@ internal static class Views
             double seconds = Stopwatch.GetElapsedTime(_began, now).TotalSeconds;
             var sky = Get<ProceduralSkyRenderer?>("_proceduralSky");
             var shot = shots[_shot];
-            bool settled = shot.Tier != "procedural" || sky is { Settled: true } || (shot.SmallSkyIsEnough && sky?.Light is not null);
+            if (sky?.Light is null || shot.Cluster is { } own && sky.Look != SectorLook.From(own)) _lit = 0; else if (_lit == 0) _lit = now;   // the small sky is there and fades in
+            bool settled = shot.Tier != "procedural" || sky is { Settled: true } || (shot.SmallSkyIsEnough && _lit > 0 && Stopwatch.GetElapsedTime(_lit, now).TotalSeconds > 1);
+            if (shot.Planet == true && Get<PlanetRenderer?>("_planets") is { } planet) settled &= planet.Settled || sky?.Look?.Planet is not { } p || planet.Failed(p.World);
             // The maps of rocks, ships and stations stream in; half-loaded ones look different.
             if (shot.Bodies.Count > 0 && !timing && _filmed == 0)
             {
@@ -262,7 +296,8 @@ internal static class Views
                 bool packs = Environment.GetEnvironmentVariable("ALLEGIANCE_HD_PACK_PATH") is not null;
                 settled &= seconds > (_shot == 0 ? 14 : 4) && (seconds > 40 || ((resident > 0 || !packs) && Stopwatch.GetElapsedTime(_streamed, now).TotalSeconds > 2.5));
             }
-            if (_count < (!timing ? 40 : shot.Bodies.Count > 50 ? 28 : 200) || seconds < (timing ? 2.5 : 1.2) || !settled) return;
+            if (_count < (!timing ? 40 : shot.Bodies.Count > 50 ? 28 : 200) || seconds < (timing ? 2.5 : 1.2) || !settled) { _still = 0; return; }
+            if (!timing && _filmed == 0 && ++_still < 4) return;   // one slow frame can span a whole fade: that picture still shows its start
             if (shot.Film is not null)
             {
                 Save(game, Path.Combine(output, $"{shot.Name}-{_filmed:000}.png"));

@@ -14215,3 +14215,16 @@ Live classes that spawn bots, once each, three to six at a time (load 7 to 124 o
 - `SC4ShowcaseLiveTests` (open since P877) and `P700ShowcaseLiveTests.P994_seeded...` (intermittent arrival miss): failed once, not repeated.
 - `P778ABomberPushLiveTests.Staged_finale_pushers...`: 89.9 s against 80.4 s; the repeat passes.
 - `P1116OfflineSkirmishTests.Skirmish_boot_path_loads_no_aspnetcore_type` fails when other Live classes ran in the same process; run it alone.
+
+## SK3B Fast sweep (2026-12-24)
+
+20,586 cases, 2 failed, 972.8 s, tools build 0 failed, load average 20 to 50 because another task ran on the machine.
+55 executions went over the limit (14.7 s in this run), two of them SK3B's
+(`PlanetTests.Globe_light_cover_fallback_and_cost_hold_on_real_gl`, 28 and 44 s). They start the real client, so they are in the Live tier now.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | the known host rasterisation difference |
+
+`PlanetTests.Globe_light_cover_fallback_and_cost_hold_on_real_gl("gl")` failed once in its first three runs. **Not a flake:** its own check
+asked for empty memory although the small test files could already be loaded again. It now asks the old textures; pass 3/3.
