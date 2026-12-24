@@ -458,6 +458,9 @@ TF1 found and fixes, and pass 3/3 alone: `ShopLauncherMountNumberingLiveTests.Sh
 One was real: `MA039BRecordedLayoutTests.Every_recorded_message…` saw MA042's new block in the logon answer. The block is only on refusals, which
 a recording never holds, so its line was updated and the layout number kept; 3/3 after that.
 
+**2026-12-23, twenty-fifth sweep (P1168B, TF1 and MA033 together on `32b23cdf8`, workstation):** 19,816 tests in 796.5 s, one failure:
+`P985RemoteTimelineTests.Pose_queries_allocate_no_managed_bytes` (5,344 B against zero), listed before, 3/3 alone. It measures without P1060's guard.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 
