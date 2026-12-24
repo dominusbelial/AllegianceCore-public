@@ -4186,6 +4186,18 @@ list in **reverse**.
   `LayoutRows` pixels. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/VP1OptionsMenuScrollTests.cs`; report:
   `OPTIONS_SCROLL_VP1.md`.
+- **Options-line cut (VP2)** — an options-menu row whose line runs out of the window is
+  cut by `OptionsMenuModel.ClipLine` (`src/Allegiance.ClientCore.Game/OptionsMenuModel.cs`):
+  the name and state stay whole, the row's `Detail` (the explanation after the " - ") is
+  cut at a word and ends in "...", the "  (K)" key stays at the end; the selected row's
+  whole explanation is then wrapped (`OptionsMenuModel.WrapWords`) into the free space at
+  the page bottom, its room (the page's longest cut explanation) taken from `Scroll`'s
+  window, only where something was cut. Measured with the real font (`_hudSmall.MeasureString`,
+  `src/Allegiance.ClientCore.Game/Game1.OptionsMenu.cs` `DrawPrivacySettings`). The same
+  change makes the Sound page's 'M' act once (the row hotkey wins over the global music
+  toggle, SD1). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/VP2OptionsMenuLinesTests.cs`; report:
+  `OPTIONS_LINES_VP2.md`.
 - **Remote-ship server-time timeline (P985, experiment, default OFF)** —
   `visuals.remoteTimeline` selects `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs`,
   an eight-sample ring ordered by the server loop tick (mapped onto the local clock by

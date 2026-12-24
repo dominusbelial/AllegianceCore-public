@@ -81,7 +81,7 @@ public sealed partial class Game1
 
         var (w, h) = _optionsWindow;
         if (w <= 0) return;
-        int hit = _optionsMenu.HitRow(w, h, _introMouseAt.X, _introMouseAt.Y, CurrentOptionsState(), OptionsShareLine);
+        int hit = _optionsMenu.HitRow(w, h, _introMouseAt.X, _introMouseAt.Y, CurrentOptionsState(), OptionsShareLine, _optionsDetailRoom);
         if (hit >= 0 && (_introPointerMoved || _introClick) && !_optionsDragging) _optionsMenu.Row0 = hit;
         if (_introClick) _optionsDragging = hit >= 0 && OptionsMenuModel.SliderPercent(_introMouseAt.X, w) is not null;
         if (!_introMouseDown) _optionsDragging = false;

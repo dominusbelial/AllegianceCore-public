@@ -91,23 +91,29 @@ public sealed class OptionsMenuModel
     /// (<c>ChallengeScreenModel.Window</c>, ChallengeScreenModel.cs:183-190):
     /// the highlight is never above the window's first row nor below its last.
     /// When the page fits, the window is the whole page at <see cref="LayoutRows"/>'
-    /// geometry — the pre-VP1 layout, unchanged.</summary>
-    public ScrollWindow Scroll(OptionsState state, float height, bool extraLine)
+    /// geometry — the pre-VP1 layout, unchanged. VP2 — <paramref name="detailRoom"/>
+    /// is the extra room kept for a cut row's wrapped explanation at the
+    /// bottom (0 when nothing on the page was cut, so a page that fits keeps the
+    /// pre-VP1 pixels in every case).</summary>
+    public ScrollWindow Scroll(OptionsState state, float height, bool extraLine, float detailRoom = 0f)
     {
         int count = Rows(state).Count;
         var (firstY, step) = LayoutRows(height, count);
         // The fit check counts the rows and the hint only: the sharing line is
         // an addition that may clip at the bottom exactly as it does today, so
         // a page that fits keeps the pre-VP1 pixels in every case.
-        bool fits = count == 0 || (firstY >= 0f && firstY + count * step + 44f <= height);
+        // Rows that would start under the title do not fit: the Visuals page's
+        // 40 rows ran through it at 1920x1080.
+        bool fits = count == 0 || (firstY >= ScrollTop && firstY + count * step + 44f + detailRoom <= height);
         if (fits)
         {
             _first = 0;
             return new ScrollWindow(firstY, step, 0, count, false, false, false);
         }
         // Scrolled: the sign under the rows, the hint under that, and (when the
-        // sharing line draws) its two lines too.
-        float bottom = extraLine ? 92f : 48f;
+        // sharing line draws) its two lines too. VP2 — plus the wrapped
+        // explanation's room, only on pages where something was cut.
+        float bottom = (extraLine ? 92f : 48f) + detailRoom;
         int visible = Math.Max(1, (int)((height - bottom - ScrollTop) / step));
         _first = Math.Clamp(_first, Math.Max(0, Row0 - visible + 1), Row0);
         _first = Math.Clamp(_first, 0, Math.Max(0, count - visible));
@@ -119,9 +125,9 @@ public sealed class OptionsMenuModel
     /// the very rectangles <c>DrawPrivacySettings</c> paints (x 60..width-60,
     /// 30 tall from the row's y - 4), so a click hits the row drawn there even
     /// when the page is scrolled.</summary>
-    public int HitRow(float width, float height, float x, float y, OptionsState state, bool extraLine)
+    public int HitRow(float width, float height, float x, float y, OptionsState state, bool extraLine, float detailRoom = 0f)
     {
-        var window = Scroll(state, height, extraLine);
+        var window = Scroll(state, height, extraLine, detailRoom);
         for (int place = 0; place < window.Count; place++)
         {
             var band = Band(window.FirstY + place * window.RowStep, width);
@@ -129,6 +135,67 @@ public sealed class OptionsMenuModel
                 return window.First + place;
         }
         return -1;
+    }
+
+    /// <summary>VP2 — one row as it will be drawn, after cutting. <see cref="Cut"/>
+    /// says the explanation was shortened; <see cref="Detail"/> is then the row's
+    /// WHOLE explanation, which the screen shows wrapped under the rows for the
+    /// selected row.</summary>
+    public readonly record struct DrawnLine(string Text, bool Cut, string? Detail);
+
+    /// <summary>VP2 — the line of one row as the screen draws it (the selection
+    /// prefix, the label and the "  (K)" key), cut to <paramref name="maxWidth"/>
+    /// when it does not fit. The NAME and the STATE always stay whole; the
+    /// explanation (everything after the " - " that follows them, <see
+    /// cref="Row.Detail"/>) is cut at a word and ends in "..."; the key in
+    /// brackets stays at the very end. A line with no explanation, or one whose
+    /// name and state alone overflow, is left whole — nothing may be cut that the
+    /// brief keeps whole. <paramref name="measure"/> is the real font measure
+    /// (the screen passes <c>_hudSmall.MeasureString</c>), never a guess per
+    /// letter.</summary>
+    public static DrawnLine ClipLine(string prefix, string label, string? detail, char hotkey,
+        float maxWidth, System.Func<string, float> measure)
+    {
+        string hot = hotkey == '\0' ? "" : $"  ({hotkey})";
+        string full = prefix + label + hot;
+        if (detail is not { Length: > 0 } || measure(full) <= maxWidth)
+            return new DrawnLine(full, false, null);
+        // The label ends with its explanation, so everything before the " - "
+        // that opens it is the name and the state — the part that stays whole.
+        int split = label.Length - detail.Length;
+        string head = split >= 3 && label.Substring(split - 3, 3) == " - "
+            ? label[..(split - 3)]
+            : label[..split].TrimEnd();
+        string stem = prefix + head + " - ";
+        if (measure(stem + "..." + hot) > maxWidth)
+            return new DrawnLine(full, false, null);   // the name alone overflows; leave it
+        string kept = "";
+        foreach (string word in detail.Split(' '))
+        {
+            string candidate = kept.Length == 0 ? word : kept + " " + word;
+            if (measure(stem + candidate + "..." + hot) > maxWidth) break;
+            kept = candidate;
+        }
+        return new DrawnLine(stem + kept + "..." + hot, true, detail);
+    }
+
+    /// <summary>VP2 — wrap <paramref name="text"/> at word boundaries so every
+    /// line measures at most <paramref name="maxWidth"/> with the real font
+    /// measure. A single word wider than the room stays on its own line (it is
+    /// never cut mid-word here; the row cut above already ends it in "...").</summary>
+    public static IReadOnlyList<string> WrapWords(string text, float maxWidth, System.Func<string, float> measure)
+    {
+        var lines = new List<string>();
+        string current = "";
+        foreach (string word in text.Split(' ', System.StringSplitOptions.RemoveEmptyEntries))
+        {
+            string candidate = current.Length == 0 ? word : current + " " + word;
+            if (measure(candidate) <= maxWidth) { current = candidate; continue; }
+            if (current.Length > 0) lines.Add(current);
+            current = word;
+        }
+        if (current.Length > 0) lines.Add(current);
+        return lines;
     }
 
     /// <summary>SD1 — where the bar of a volume row lies, left to right. Height and top come from the row.</summary>
@@ -208,9 +275,12 @@ public sealed class OptionsMenuModel
     }
 
     /// <summary>One menu line: its label (state included, like native's
-    /// <c>Get...MenuString()</c> helpers) and the command it issues
-    /// (<c>null</c> only for a header line).</summary>
-    public readonly record struct Row(string Label, OptionsCommand? Command, char Hotkey = '\0');
+    /// <c>Get...MenuString()</c> helpers), the command it issues
+    /// (<c>null</c> only for a header line) and — VP2 — the explanation part of
+    /// the label (everything after the " - " that follows the name and state),
+    /// which is the only part a too-long line may cut. Null when the line has
+    /// no explanation, so it can never be shortened.</summary>
+    public readonly record struct Row(string Label, OptionsCommand? Command, char Hotkey = '\0', string? Detail = null);
 
     /// <summary>The live switch states the labels render (and the toggles flip).</summary>
     public readonly record struct OptionsState(
@@ -401,7 +471,8 @@ public sealed class OptionsMenuModel
             {
                 float value = state.Visuals?.Value(definition.Key) ?? definition.DefaultValue;
                 rows.Add((new Row(
-                    $"{definition.Label}: {VisualOptions.Format(value)} m - {definition.Description}", null), definition.Key));
+                    $"{definition.Label}: {VisualOptions.Format(value)} m - {definition.Description}",
+                    null, '\0', definition.Description), definition.Key));
                 rows.Add((new Row(RangeStepLabel(definition, value, +1), OptionsCommand.RaiseVisualRange, 'U'), definition.Key));
                 rows.Add((new Row(RangeStepLabel(definition, value, -1), OptionsCommand.LowerVisualRange, 'D'), definition.Key));
             }
@@ -419,24 +490,37 @@ public sealed class OptionsMenuModel
                         : "";
                 rows.Add((new Row(
                     $"{definition.Label}: {VisualOptions.DescribeValue(definition, state.Visuals)} - {definition.Description}{note}",
-                    OptionsCommand.ToggleVisualFlag, definition.Hotkey), definition.Key));
+                    OptionsCommand.ToggleVisualFlag, definition.Hotkey, definition.Description + note), definition.Key));
             }
         }
         if (state.SkyTier is { } sky)   // SK1 — absent where a head has only one sky
-            rows.Add((new Row("Sky: " + sky switch
+        {
+            // VP2 — the name and the explanation stay separable: the label keeps
+            // the whole "name - explanation" wording, Detail carries the part a
+            // too-long line may cut.
+            string skyName = sky switch { "native" => "native", "hd" => "hd", "procedural" => "new", _ => "black" };
+            string skyNote = sky switch
             {
-                "native" => "native - the original nebula pictures",
-                "hd" => "hd - telescope pictures",
-                "procedural" => "new - a computed sky for each sector",
-                _ => "black - stars and planets",
-            }, OptionsCommand.CycleSkyTier, 'Y'), null));
+                "native" => "the original nebula pictures",
+                "hd" => "telescope pictures",
+                "procedural" => "a computed sky for each sector",
+                _ => "stars and planets",
+            };
+            rows.Add((new Row($"Sky: {skyName} - {skyNote}", OptionsCommand.CycleSkyTier, 'Y', skyNote), null));
+        }
         if (state.SunGlare is { } glare)   // SU1
+        {
+            string glareNote = state.Visuals?.IsOn(VisualFlags.SunKey) == true ? "" : " (inactive: needs New sun)";
+            // Only the "off" state carries an explanation; the others are short.
+            string? glareDetail = glare == Rendering.Sky.SunGlare.Off
+                ? "the sun's disc only" + glareNote : null;
             rows.Add((new Row("Sun glare: " + glare switch
             {
-                Rendering.Sky.SunGlare.Off => "off - the sun's disc only",
-                Rendering.Sky.SunGlare.Low => "low",
-                _ => "normal",
-            } + (state.Visuals?.IsOn(VisualFlags.SunKey) == true ? "" : " (inactive: needs New sun)"), OptionsCommand.CycleSunGlare), null));
+                Rendering.Sky.SunGlare.Off => "off - the sun's disc only" + glareNote,
+                Rendering.Sky.SunGlare.Low => "low" + glareNote,
+                _ => "normal" + glareNote,
+            }, OptionsCommand.CycleSunGlare, '\0', glareDetail), null));
+        }
         if (state.Antialiasing is { } aa)
             // Native GetAAString uses this parenthesized menu form
             // (WinTrek/WinTrek.cpp:5964-5967). P1057 limits choices to 0/2/4/8.

@@ -10,6 +10,11 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     private KeyboardState _iPrivacyKeys;
+    // VP2 — the room kept for a wrapped explanation at the bottom of the
+    // current page (0 where nothing was cut). DrawPrivacySettings sets it;
+    // ReadOptionsInput (Game1.SoundOptions.cs) passes the same room to HitRow so
+    // a click hits the row drawn there.
+    private float _optionsDetailRoom;
     // P757b — the options screen's preference snapshot. Loaded once when the
     // screen opens (never from Draw), so drawing does not touch player.json.
     private IntroPreferences _optionsPrefs = new();
@@ -187,6 +192,7 @@ public sealed partial class Game1
         }
 
         // ESC leaves a submenu; at the root it closes the menu (native OnCancel).
+        bool hotkeyRan = false;
         if (esc)
         {
             if (!_optionsMenu.Back()) _introView = IntroView.Main;
@@ -204,17 +210,21 @@ public sealed partial class Game1
                 if (_optionsMenu.CommandForHotkey((char)('A' + (k - Keys.A)), state) is { } cmd)
                 {
                     Run(cmd);
+                    hotkeyRan = true;
                     break;
                 }
             }
         }
 
         // The port's added benchmark-sharing panel moves to B (S is the native
-        // Sound Options hotkey now). Global music keys stay as they were.
+        // Sound Options hotkey now). Global music keys stay as they were — except
+        // the letter the page just used as a row hotkey: on the Sound page 'M'
+        // IS the Music row (WinTrek.cpp:4492), and acting on it twice switched
+        // the music back again, so nothing happened (SD1, SOUND_LARGE_BATTLES_SD1.md:224).
+        if (Press(Keys.M) && !hotkeyRan && OptionsMusic is not null) OptionsMusic.Toggle();
 #if !BROWSER
         if (Press(Keys.B)) { if (_benchmarkSharing?.Available == true) _sharePanel = true; }
 #endif
-        if (Press(Keys.M) && OptionsMusic is not null) OptionsMusic.Toggle();
         if (Press(Keys.OemPlus) && OptionsMusic is not null) OptionsMusic.VolumeUp();
         if (Press(Keys.OemMinus) && OptionsMusic is not null) OptionsMusic.VolumeDown();
         _iPrivacyKeys = keys;
@@ -405,7 +415,63 @@ public sealed partial class Game1
             _ => "Graphics / Sound / Game / Controls",
         };
         NoteOptionsWindow(width, height);
-        var scroll = _optionsMenu.Scroll(state, height, OptionsShareLine);
+        // VP2 — the room a row's line has: from the x 72 text anchor to the band's
+        // right edge (OptionsMenuModel.Band paints x 60..width-60). Measured with
+        // the real font, never a guess per letter.
+        float maxText = MathF.Max(0f, width - 60f - 72f);
+        System.Func<string, float> measure = s => _hudSmall.MeasureString(Rendering.FontText.Safe(_hudSmall, s)).X;
+        // VP2 — cut every row's line that runs out of the window. The selected
+        // row's whole explanation is then shown once, wrapped, in the free space
+        // at the bottom of the page. The room is that of the page's longest cut
+        // explanation, whichever row is selected: the list must not move under the
+        // pointer when the selection changes.
+        var drawn = new List<OptionsMenuModel.DrawnLine>(rows.Count);
+        IReadOnlyList<string> detailLines = Array.Empty<string>();
+        int detailLineCount = 0;
+        for (int i = 0; i < rows.Count; i++)
+        {
+#if !BROWSER
+            // The desktop HUD font lacks em dash; the drawn line (and its cut)
+            // uses the ASCII form the painter draws.
+            string label = rows[i].Label.Replace('\u2014', '-');
+#else
+            string label = rows[i].Label;
+#endif
+            var line = OptionsMenuModel.ClipLine(i == _optionsMenu.Row0 ? "> " : "  ",
+                label, rows[i].Detail, rows[i].Hotkey, maxText, measure);
+            drawn.Add(line);
+            if (!line.Cut) continue;
+            var wrapped = OptionsMenuModel.WrapWords(line.Detail!, maxText, measure);
+            detailLineCount = Math.Max(detailLineCount, wrapped.Count);
+            if (i == _optionsMenu.Row0) detailLines = wrapped;
+        }
+        float lineHeight = _hudSmall.LineSpacing;
+        // The detail block sits under whatever the page already parks at the
+        // bottom: the "more" sign and the hint when scrolled, the sharing line's
+        // two lines with them, the hint alone when the page fits. The room it
+        // needs can itself decide that a page which "fit" now scrolls, so the
+        // fit is probed first and the block re-placed if the answer changes.
+        var probe = _optionsMenu.Scroll(state, height, OptionsShareLine, 0f);
+        // The block's top below the last row, and the room it needs beyond what
+        // the page's own bottom already reserves (sign + hint, or + sharing line).
+        float DetailTop(bool scrolls) => scrolls
+            ? (OptionsShareLine ? 50f + 2f * lineHeight + 6f : 46f)
+            : (OptionsShareLine ? 60f + 2f * lineHeight + 6f : 40f);
+        float DetailRoomFor(bool scrolls) => detailLineCount == 0 ? 0f
+            : MathF.Max(0f, DetailTop(scrolls) + detailLineCount * (lineHeight + 4f)
+                - (scrolls ? (OptionsShareLine ? 92f : 48f) : 44f));
+        bool detailScrolls = probe.Scrolls;
+        float detailRoom = DetailRoomFor(detailScrolls);
+        var scroll = _optionsMenu.Scroll(state, height, OptionsShareLine, detailRoom);
+        if (scroll.Scrolls != detailScrolls && detailLineCount > 0)
+        {
+            // The room decided the page scrolls (or fits) the other way: re-place.
+            detailScrolls = scroll.Scrolls;
+            detailRoom = DetailRoomFor(detailScrolls);
+            scroll = _optionsMenu.Scroll(state, height, OptionsShareLine, detailRoom);
+        }
+        float detailTop = DetailTop(detailScrolls);
+        _optionsDetailRoom = detailRoom;
         var frameRows = new List<ScreenRow>();
         var plates = new List<ScreenPlate>();
         float y = scroll.FirstY;
@@ -428,15 +494,10 @@ public sealed partial class Game1
                     plates.Add(new(new RectangleF(bar.X, middle - bar.Height / 2, bar.Width * volumes[i] / 100f, bar.Height),
                         sel ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle, sel ? title : new Color(0.2f, 0.55f, 0.55f)));
             }
-            string hot = rows[i].Hotkey == '\0' ? "" : $"  ({rows[i].Hotkey})";
-            string label = rows[i].Label;
-#if !BROWSER
-            // The desktop HUD font lacks em dash. The existing Jet description
-            // otherwise crashes this page before its AA row can be used. Keep
-            // the model/commands intact and render that separator as ASCII.
-            label = label.Replace('\u2014', '-');
-#endif
-            frameRows.Add(BandedRow(rows[i].Label, (sel ? "> " : "  ") + label + hot, 72, y, band,
+            // VP2 — the drawn line, cut when it ran out of the window: the name
+            // and the state whole, the explanation cut at a word and ended in
+            // "...", the key in brackets still at the end.
+            frameRows.Add(BandedRow(rows[i].Label, drawn[i].Text, 72, y, band,
                 sel, sel ? ScreenInkRole.Title : ScreenInkRole.Plain, sel ? title : Color.White));
             y += scroll.RowStep;
         }
@@ -463,6 +524,12 @@ public sealed partial class Game1
             lines.Add(new("B: Anonymous benchmark sharing\n" + _benchmarkSharing.Status,
                 new Vector2(72, y + (scroll.Scrolls ? 50f : 60f)), 1f, ScreenInkRole.Plain, Color.White));
 #endif
+        // VP2 — the selected row's whole explanation, wrapped, in the free space
+        // at the bottom of the page (only where something was cut; its room was
+        // taken from the scroll window above).
+        for (int i = 0; i < detailLines.Count; i++)
+            lines.Add(new(detailLines[i], new Vector2(72, y + detailTop + i * (lineHeight + 4f)),
+                1f, ScreenInkRole.Dim, dim));
         DrawIntroSubView(BuildViewFrame("options", "Options", subtitle, frameRows, lines, plates,
             title, dim, Color.White));
     }
