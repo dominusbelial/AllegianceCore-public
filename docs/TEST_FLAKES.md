@@ -13725,3 +13725,16 @@ The Mission 4 abort is native heap corruption, not a stall. It resembles the une
 P918 review gate of 2026-11-03, which left no message. **Open:** cause unknown; the next one needs a core dump.
 Six more Fast cases passed over the 10 s limit (P814b, SC2 civ 25, P796 civ 35, P1000 civ 3, P999 civ 5,
 `PrivatePathGuardTests`); all passed 3/3 alone.
+
+## MA052 Fast sweep (2026-12-23)
+
+19,811 cases, 5 failed, 9 not executed, 1,188.6 s, load average up to 83 because another task ran on the machine.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3, the known host rasterisation difference |
+| `LivePositionRequestTests.Empty_side_request_auto_accepts` | filter not matched | pass 3/3 |
+| `SwapPartTests.SwapPart_swaps_two_occupied_slots_sectorwide_moves_and_silent_noop` | collection was not empty | pass 3/3 |
+| `MissileTrackWarningLiveTests.Warning_routes_by_the_source_ship_for_pilot_and_gunner(gunner: False)` | the pilot got no warning | pass 3/3 |
+
+48 executions went over the limit (18.2 s in this run).

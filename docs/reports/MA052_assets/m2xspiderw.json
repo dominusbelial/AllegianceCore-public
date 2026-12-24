@@ -1,0 +1,267 @@
+{
+  "map": "m2xspiderw.igc",
+  "core": "PCore001.igc",
+  "totals": {
+    "sectors": 13,
+    "warps": 44,
+    "bases": 2,
+    "asteroids": 134,
+    "asteroidsByKind": {
+      "Helium 3": 9,
+      "Plain, a base fits": 125
+    },
+    "links": 22,
+    "sectorsWithoutAsteroids": 12
+  },
+  "sides": [
+    {
+      "side": 1,
+      "bases": 1,
+      "startBases": 1
+    },
+    {
+      "side": 2,
+      "bases": 1,
+      "startBases": 1
+    }
+  ],
+  "sectors": [
+    {
+      "id": 1050,
+      "name": "Ganymede",
+      "warps": 4,
+      "bases": 1,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": [
+        1
+      ]
+    },
+    {
+      "id": 1051,
+      "name": "Organia",
+      "warps": 4,
+      "bases": 1,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": [
+        2
+      ]
+    },
+    {
+      "id": 1052,
+      "name": "Alderan",
+      "warps": 6,
+      "bases": 0,
+      "asteroids": 134,
+      "asteroidsByKind": {
+        "Helium 3": 9,
+        "Plain, a base fits": 125
+      },
+      "startOfSides": []
+    },
+    {
+      "id": 1053,
+      "name": "Omega",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1054,
+      "name": "Bug Nebula",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1055,
+      "name": "Tellus",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1056,
+      "name": "Cirrus",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1057,
+      "name": "Terra",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1058,
+      "name": "Aurora",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1059,
+      "name": "Rigel",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1060,
+      "name": "Plato",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1061,
+      "name": "Juniper",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    },
+    {
+      "id": 1062,
+      "name": "Gaia",
+      "warps": 3,
+      "bases": 0,
+      "asteroids": 0,
+      "asteroidsByKind": {},
+      "startOfSides": []
+    }
+  ],
+  "links": [
+    {
+      "from": 1050,
+      "to": 1057,
+      "bothWays": true
+    },
+    {
+      "from": 1050,
+      "to": 1054,
+      "bothWays": true
+    },
+    {
+      "from": 1050,
+      "to": 1059,
+      "bothWays": true
+    },
+    {
+      "from": 1050,
+      "to": 1060,
+      "bothWays": true
+    },
+    {
+      "from": 1051,
+      "to": 1055,
+      "bothWays": true
+    },
+    {
+      "from": 1051,
+      "to": 1058,
+      "bothWays": true
+    },
+    {
+      "from": 1051,
+      "to": 1062,
+      "bothWays": true
+    },
+    {
+      "from": 1051,
+      "to": 1061,
+      "bothWays": true
+    },
+    {
+      "from": 1052,
+      "to": 1056,
+      "bothWays": true
+    },
+    {
+      "from": 1052,
+      "to": 1053,
+      "bothWays": true
+    },
+    {
+      "from": 1052,
+      "to": 1061,
+      "bothWays": true
+    },
+    {
+      "from": 1052,
+      "to": 1060,
+      "bothWays": true
+    },
+    {
+      "from": 1052,
+      "to": 1059,
+      "bothWays": true
+    },
+    {
+      "from": 1052,
+      "to": 1062,
+      "bothWays": true
+    },
+    {
+      "from": 1053,
+      "to": 1054,
+      "bothWays": true
+    },
+    {
+      "from": 1053,
+      "to": 1055,
+      "bothWays": true
+    },
+    {
+      "from": 1054,
+      "to": 1055,
+      "bothWays": true
+    },
+    {
+      "from": 1056,
+      "to": 1057,
+      "bothWays": true
+    },
+    {
+      "from": 1056,
+      "to": 1058,
+      "bothWays": true
+    },
+    {
+      "from": 1057,
+      "to": 1058,
+      "bothWays": true
+    },
+    {
+      "from": 1059,
+      "to": 1060,
+      "bothWays": true
+    },
+    {
+      "from": 1061,
+      "to": 1062,
+      "bothWays": true
+    }
+  ],
+  "warnings": []
+}

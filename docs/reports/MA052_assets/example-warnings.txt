@@ -1,0 +1,21 @@
+example.igc: 4 sectors, 5 warps, 3 bases, 5 asteroids.
+  Helium 3: 1
+  Uranium: 1
+  Silicon: 1
+  Plain, a base fits: 1
+  Plain, no use: 1
+3 sectors have no asteroids in the file. The server puts random ones there when a game starts.
+Sizes and abilities of the bases come from PCore001.igc.
+
+  Sector     Warps  Bases  Asteroids  Start of
+  North          1      2          0  side 1
+  Centre         2      0          5
+  South          1      1          0  side 2
+  Forgotten      1      0          0
+
+Look at these:
+  - Nobody can reach Forgotten: no chain of warps leads there from any base.
+  - In North, the base "Garrison" (number 1) and the base "Garrison" (number 2) are inside each other: 283 apart, but they need 847.
+  - In Centre, the warp to North (number 2) and the warp to South (number 3) are inside each other: 123 apart, but they need 200.
+
+3 warnings. The picture is in example.html.

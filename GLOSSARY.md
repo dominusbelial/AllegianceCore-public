@@ -5389,6 +5389,13 @@ list in **reverse**.
   `src/Allegiance.Core/StaticCoreText/CoreTextProblems.cs` collects what the text reader
   otherwise stops at (the game passes none and still throws). Guide: `docs/CORE_CHECKER.md`.
   Tests: `tests/Allegiance.Core.Tests/MA049CoreCheckerTests.cs`.
+- **`tools/mapview` (MA-052)** — draws an `.igc` map as one self-contained page (sector
+  graph, and each sector to scale) and prints the counts as text or JSON. It reads the
+  file with `IgcReader` and `src/Allegiance.Core/Model/MissionMap.cs`, like the server;
+  base sizes and the start ability come from the core. What is counted and what gets a
+  warning: `tools/mapview/MapReport.cs`; the page: `tools/mapview/MapPage.cs`. Guide:
+  `docs/MAP_VIEWER.md`. Tests, one server boot per shipped map:
+  `tests/Allegiance.Core.Tests/MA052MapViewerTests.cs`.
 - **Expansion core (P1157/P1158)** — a stock static core plus our own rows, built
   locally and never committed. `expansions/crystal/expansion.json` reserves ids and
   tech bits and names stand-in art; `expansions/crystal/rows/` holds the rows

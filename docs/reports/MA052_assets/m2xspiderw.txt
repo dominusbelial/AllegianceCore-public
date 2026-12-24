@@ -1,0 +1,22 @@
+m2xspiderw.igc: 13 sectors, 44 warps, 2 bases, 134 asteroids.
+  Helium 3: 9
+  Plain, a base fits: 125
+12 sectors have no asteroids in the file. The server puts random ones there when a game starts.
+Sizes and abilities of the bases come from PCore001.igc.
+
+  Sector      Warps  Bases  Asteroids  Start of
+  Ganymede        4      1          0  side 1
+  Organia         4      1          0  side 2
+  Alderan         6      0        134
+  Omega           3      0          0
+  Bug Nebula      3      0          0
+  Tellus          3      0          0
+  Cirrus          3      0          0
+  Terra           3      0          0
+  Aurora          3      0          0
+  Rigel           3      0          0
+  Plato           3      0          0
+  Juniper         3      0          0
+  Gaia            3      0          0
+
+0 warnings. The picture is in m2xspiderw.html.

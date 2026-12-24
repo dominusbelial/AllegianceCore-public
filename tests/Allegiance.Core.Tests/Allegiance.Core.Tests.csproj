@@ -59,6 +59,7 @@
     <!-- P870: native Core2Text/Text2Core static-core text round trip tool -->
     <ProjectReference Include="..\..\tools\core2txt\core2txt.csproj" />
     <ProjectReference Include="..\..\tools\corecheck\corecheck.csproj" />
+    <ProjectReference Include="..\..\tools\mapview\mapview.csproj" />
     <!-- RS-H04: the proof runner (two fresh OS processes) is spawned from the test
          output. It is built with this project but NOT referenced at compile time (the
          test compiles its own copy of the tape reader, so referencing the runner's
