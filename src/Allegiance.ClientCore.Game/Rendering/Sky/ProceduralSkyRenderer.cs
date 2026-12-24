@@ -180,6 +180,11 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     /// <summary>Average light of the sky being drawn, stars and clouds without the sun (for SK2). Always taken from the
     /// small sky, which every machine computes alike whatever its full size is. Null until that is ready.</summary>
     public SkyLight? Light => _drawn?.Light;
+    /// <summary>SK2 — the same for a sector that need not be the one being drawn (the aleph glimpse switches). Null until its small sky is ready.</summary>
+    public SkyLight? LightOf(SectorLook look)
+    {
+        lock (_gate) return _skies.TryGetValue(look, out var entry) ? entry.Light : null;
+    }
     /// <summary>Multiplies the space dust, so that it belongs to the sector.</summary>
     public Vector3 DustTint
     {

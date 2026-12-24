@@ -82,6 +82,7 @@ A new computed sky for each sector: Options, Visuals, Sky (key Y), or
 --sky procedural. It needs no sky files.
 A new, glowing sun for that sky and the black one: Options, Visuals, New sun.
 Sun glare on the same page makes it weaker (off, low, normal).
+Sky light on the same page lets that new sky colour ships, stations and rocks (HD lighting).
 Music stays silent when real flight/station beds are absent; no generated tones.
 
 Troubleshooting:

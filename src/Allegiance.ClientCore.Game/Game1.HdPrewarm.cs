@@ -28,8 +28,8 @@ public sealed partial class Game1
         UpdateLookComparison();            // MA-022
         UpdateLookPacks();   // MA-047
         _nativeShipRenderer.PumpLooks();   // MA-020
-        if ((HasShipLooks || SunOn) && _hdMaterials.Streaming)
-            _hdMaterials.WarmShader(_nativeShipRenderer.HdSourceOf(ShipLook.Remodelled), _visuals.IsOn(VisualFlags.ShipDamageWearKey), SunOn);
+        if ((HasShipLooks || SunOn || SkyLightOn) && _hdMaterials.Streaming)
+            _hdMaterials.WarmShader(_nativeShipRenderer.HdSourceOf(ShipLook.Remodelled), _visuals.IsOn(VisualFlags.ShipDamageWearKey), SunOn, SkyLightOn);
         bool flying = _state == ClientState.Flying && !_dockedActive;
         double budget = flying ? WarmupFlightFrameMs : WarmupIdleFrameMs;
         double spent = _warmFrame == _hudFrame ? _warmBudget?.SpentMs ?? 0 : 0;

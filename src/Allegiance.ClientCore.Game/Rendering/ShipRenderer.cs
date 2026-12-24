@@ -174,7 +174,7 @@ public sealed class ShipRenderer
                     // 0.25 ambient, so lift to the documented floor (see
                     // ShipAmbientFloor). Keeps dark ships readable against
                     // space without adding specular or a headlight.
-                    basic.AmbientLightColor = Vector3.Max(basic.AmbientLightColor, ShipAmbientFloor);
+                    basic.AmbientLightColor = Sky.HullLight.ShipAmbient(lp);
                 }
                 else
                 {

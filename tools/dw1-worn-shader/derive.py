@@ -30,6 +30,7 @@ FLOAT1 = ["Opacity", "CompressedMaps", "RoughnessScale", "RoughnessBias", "Rough
           "TonemapThreshold", "TonemapSlope", "EnvSheen"]
 SAMPLERS = ["BaseSampler", "NormalSampler", "MetalSampler", "RoughSampler", "EmissionSampler"]
 BUFFER = "ps_uniforms_vec4"
+SKY_LIGHT = False   # tools/sk2-sky-shader/derive.py keeps the #ifdef SKY_LIGHT lines
 
 
 class Reader:
@@ -141,7 +142,8 @@ def function(fx, signature):
 
 def translate(hlsl):
     """The subset of HLSL these functions use."""
-    text = re.sub(r"//[^\n]*", "", hlsl)
+    text = re.sub(r"^#ifdef SKY_LIGHT\n(.*?)^#endif\n", r"\1" if SKY_LIGHT else "", hlsl, flags=re.M | re.S)
+    text = re.sub(r"//[^\n]*", "", text)
     for a, b in (("float2", "vec2"), ("float3", "vec3"), ("float4", "vec4"), ("lerp", "mix"), ("saturate", "sat"), ("tex2D", "texture2D")):
         text = re.sub(rf"\b{a}\b", b, text)
     # GLSL 1.10 has no implicit int to float, except where an int is meant (the light loop).

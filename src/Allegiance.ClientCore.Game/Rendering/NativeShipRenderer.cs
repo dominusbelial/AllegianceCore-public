@@ -383,13 +383,8 @@ public sealed partial class NativeShipRenderer : IDisposable
     /// Meshy and HD paths already apply; see the class doc for the native cite.</summary>
     internal static SectorLighting WithShipAmbientFloor(SectorLighting l)
     {
-        var a = l.Ambient;
-        var f = ShipRenderer.ShipAmbientFloor;
-        return l with
-        {
-            Ambient = new Allegiance.Core.Collision.Vector3(
-                MathF.Max(a.X, f.X), MathF.Max(a.Y, f.Y), MathF.Max(a.Z, f.Z)),
-        };
+        var a = Sky.HullLight.ShipAmbient(l);
+        return l with { Ambient = new Allegiance.Core.Collision.Vector3(a.X, a.Y, a.Z) };
     }
 
     private void LogMissingModel(string stem, string why)

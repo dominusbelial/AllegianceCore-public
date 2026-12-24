@@ -63,6 +63,10 @@ and writes the container; `--check` confirms the file. There is no browser form:
 `NativePbrSun.ogl.mgfxo` (SU1) is made from the GLSL in `NativePbr.ogl.mgfxo` by `tools/su1-rim-shader/derive.py`; `--check`
 confirms the file. Run it again after every change of `NativePbr.ogl.mgfxo`. The stock file is not touched.
 
+`NativePbrSky.ogl.mgfxo` (SK2) is made the same way by `tools/sk2-sky-shader/derive.py`. It holds the sun shader's hull lighting
+with the `#ifdef SKY_LIGHT` lines of `NativePbr.fx` switched on; the stock and sun shaders are built without them. Run it again after
+every change of `NativePbr.ogl.mgfxo` or `NativePbrSun.fx`.
+
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.
 

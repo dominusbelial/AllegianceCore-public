@@ -40,7 +40,12 @@ public static class SectorLightingEffect
         Vector3 Ambient,
         bool SpecularZero = true,
         bool ThirdLightEnabled = false,
-        bool LightingEnabled = true);
+        bool LightingEnabled = true)
+    {
+        /// <summary>SK2 — the light from the sky's bright side; used only with <see cref="ThirdLightEnabled"/>.</summary>
+        public Vector3 SkyDirection { get; init; }
+        public Vector3 SkyColor { get; init; }
+    }
 
     /// <summary>
     /// Pure derivation: turn a <see cref="SectorLighting"/> into the exact XNA
@@ -56,8 +61,12 @@ public static class SectorLightingEffect
             ToXna(lighting.AltColor),
             ToXna(lighting.Ambient),
             SpecularZero: true,
-            ThirdLightEnabled: false,
-            LightingEnabled: true);
+            ThirdLightEnabled: lighting.Sky is not null,
+            LightingEnabled: true)
+        {
+            SkyDirection = lighting.Sky is { } from ? -ToXna(from.Toward) : default,
+            SkyColor = lighting.Sky is { } sky ? ToXna(sky.Colour) : default,
+        };
 
     /// <summary>
     /// Program <paramref name="effect"/> with the sector's native bidirectional
@@ -68,7 +77,7 @@ public static class SectorLightingEffect
     /// to both. Specular is pinned to zero on both lights (native's
     /// <c>BidirectionalLightVertex</c> has no specular term) and the stock
     /// third light is disabled (native has no headlight/no third light) —
-    /// unless the caller re-enables it (none of the sector-lit passes do).
+    /// unless the lighting carries a sky light (SK2), which uses it.
     /// </summary>
     public static void Apply(BasicEffect effect, SectorLighting lighting)
     {
@@ -93,6 +102,10 @@ public static class SectorLightingEffect
         effect.DirectionalLight1.SpecularColor = Vector3.Zero;
         effect.DirectionalLight1.Enabled = true;
         effect.DirectionalLight2.Enabled = s.ThirdLightEnabled;
+        if (!s.ThirdLightEnabled) return;
+        effect.DirectionalLight2.Direction = s.SkyDirection;   // SK2
+        effect.DirectionalLight2.DiffuseColor = s.SkyColor;
+        effect.DirectionalLight2.SpecularColor = Vector3.Zero;
     }
 
     private static Vector3 ToXna(Allegiance.Core.Collision.Vector3 v) => new(v.X, v.Y, v.Z);

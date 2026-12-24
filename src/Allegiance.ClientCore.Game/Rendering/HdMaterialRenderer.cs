@@ -25,8 +25,8 @@ public sealed partial class HdMaterialRenderer : IDisposable
     public const double EvictionIdleSeconds = 2;
     private HdCompressedUpload? _compressed;
     private bool _compressedAttempted;
-    private Effect? _effect, _sunEffect;
-    private bool _shaderAttempted, _sunShaderAttempted;
+    private Effect? _effect, _sunEffect, _skyEffect;
+    private bool _shaderAttempted, _sunShaderAttempted, _skyShaderAttempted;
     private sealed record Resident(Texture2D[] Maps, long Bytes, int Quality)
     {
         public int Quality { get; set; } = Quality;
@@ -168,7 +168,10 @@ public sealed partial class HdMaterialRenderer : IDisposable
         if (maps is null) return false;
         // SU1 — only a hull near the direction of the sun, and never a see-through (cloaked) one.
         var rim = Rim is { } r && r.Touches(world.Translation - Matrix.Invert(view).Translation, modelRadius * scale, opacity) && SunShader() is not null ? Rim : null;
-        var e = rim is null ? _effect : _sunEffect!;
+        // SK2 — the sky's light has a shader of its own, which can draw the edge too. Without it the light of BasicEffect's kind is lost,
+        // but the ambient and second light still have the sky's colour.
+        var sky = lighting?.Sky is { } fill && SkyShader() is not null ? lighting.Value.Sky : null;
+        var e = sky is not null ? _skyEffect! : rim is null ? _effect : _sunEffect!;
         bool flashes = Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low };
         // P984 — technique choice: the HDR variants share every uniform with the
         // native HD-6 ones and only change the lighting domain / output.
@@ -177,9 +180,20 @@ public sealed partial class HdMaterialRenderer : IDisposable
             : (flashes ? "EffectLitPbr" : "NativePbr");
         // DW1 — an undamaged hull keeps the stock technique, so it cannot differ. The browser's
         // compiled effect predates the worn ones and also stays on the stock technique.
-        var worn = ShowsWear(material, wear) ? e.Techniques[technique + "Worn"] : null;
-        e.CurrentTechnique = worn ?? e.Techniques[technique];
-        if (rim is { } edge)
+        var worn = ShowsWear(material, wear) ? _effect.Techniques[technique + "Worn"] : null;
+        if (rim is null && sky is null) e.CurrentTechnique = worn ?? e.Techniques[technique];
+        if (sky is { } from)
+        {
+            // Like the sun techniques: wear and edge are in them, and change nothing at 0.
+            e.CurrentTechnique = e.Techniques[HdrOutput ? (flashes ? "EffectLitPbrHdrSky" : "NativePbrHdrSky") : (flashes ? "EffectLitPbrSky" : "NativePbrSky")];
+            e.Parameters["WearLook"].SetValue(worn is null ? Vector4.Zero : new Vector4(wear.Seams, wear.Edges, wear.Heavy, wear.Molten));
+            e.Parameters["SunRimToward"].SetValue(rim is { } r1 ? new Vector4(r1.Toward, 0) : Vector4.Zero);
+            e.Parameters["SunRimColour"].SetValue(rim is { } r2 ? new Vector4(r2.Colour, 0) : Vector4.Zero);
+            // A see-through hull is cloaked or fading: a reflection would draw its outline, as an edge would.
+            e.Parameters["SkyToward"].SetValue(new Vector4(from.Toward.X, from.Toward.Y, from.Toward.Z, opacity < 1f ? 0f : from.Reflection));
+            e.Parameters["SkyColour"].SetValue(new Vector4(from.Colour.X, from.Colour.Y, from.Colour.Z, 0));
+        }
+        else if (rim is { } edge)
         {
             // The sun techniques include the wear; at 0 it changes nothing.
             e.CurrentTechnique = e.Techniques[HdrOutput ? (flashes ? "EffectLitPbrHdrSun" : "NativePbrHdrSun") : (flashes ? "EffectLitPbrSun" : "NativePbrSun")];
@@ -205,7 +219,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         e.Parameters["KeyColor"].SetValue(light.KeyColor);
         e.Parameters["AltDirection"].SetValue(light.AltDirection);
         e.Parameters["AltColor"].SetValue(light.AltColor);
-        e.Parameters["Ambient"].SetValue(Vector3.Max(light.Ambient, ShipRenderer.ShipAmbientFloor));
+        e.Parameters["Ambient"].SetValue(lighting is null ? Vector3.Max(light.Ambient, ShipRenderer.ShipAmbientFloor) : Sky.HullLight.ShipAmbient(lighting));
         e.Parameters["CompressedMaps"].SetValue(material.Compressed ? 1f : 0f);
         e.Parameters["Opacity"].SetValue(Math.Clamp(opacity, 0, 1));
         // HD-6 — per-material tuning (native-faithful ambient + map curves +
@@ -223,7 +237,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         e.Parameters["Exposure"].SetValue(tuning.Exposure);
         e.Parameters["TonemapThreshold"].SetValue(tuning.TonemapThreshold);
         e.Parameters["TonemapSlope"].SetValue(tuning.TonemapSlope);
-        e.Parameters["EnvSheen"].SetValue(tuning.EnvSheen);
+        e.Parameters["EnvSheen"].SetValue(sky is null ? tuning.EnvSheen : 0f);   // SK2 — the reflection of the sky takes its place
         for (int i = 0; i < maps.Length; i++) e.Parameters[MapParameters[i]].SetValue(maps[i]);
         var sampler = _gd.SamplerStates[0];
         e.CurrentTechnique.Passes[0].Apply();
@@ -249,7 +263,14 @@ public sealed partial class HdMaterialRenderer : IDisposable
         return _sunEffect = _shaders.Load("Content/Shaders/NativePbrSun.ogl.mgfxo");
     }
 
-    private (bool Hdr, bool Flashes, bool Worn, bool Sun)? _shaderWarmFor;
+    private Effect? SkyShader()
+    {
+        if (_skyShaderAttempted) return _skyEffect;
+        _skyShaderAttempted = true;
+        return _skyEffect = _shaders.Load("Content/Shaders/NativePbrSky.ogl.mgfxo");
+    }
+
+    private (bool Hdr, bool Flashes, bool Worn, bool Sun, bool Sky)? _shaderWarmFor;
 
     /// <summary>MA-020 — draw one tiny triangle with the HD lighting technique that <paramref name="look"/>'s ships will
     /// use, into the kinds of target they are drawn to (the scene, and the target pane or the screen). The driver
@@ -258,10 +279,11 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// present settings. Call between frames, never while one is drawn.</summary>
     /// <param name="worn">Damage wear is on, so worn hulls need their own technique too.</param>
     /// <param name="sun">SU1 — the new sun is on, so hulls against it need theirs.</param>
-    public void WarmShader(HdPackSource? look, bool worn, bool sun = false)
+    /// <param name="sky">SK2 — the sky lights the hulls, with a shader for all of them.</param>
+    public void WarmShader(HdPackSource? look, bool worn, bool sun = false, bool sky = false)
     {
         if (Mode != HdDrawMode.Pbr) return;
-        var wanted = (HdrOutput, Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low }, worn, sun);
+        var wanted = (HdrOutput, Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low }, worn, sun, sky);
         if (_shaderWarmFor == wanted) return;
         _shaderWarmFor = wanted;
         LoadShader();
@@ -277,8 +299,10 @@ public sealed partial class HdMaterialRenderer : IDisposable
                 new(new(-1, -1, 0), Vector3.UnitZ, Vector2.Zero), new(new(-1, 1, 0), Vector3.UnitZ, Vector2.UnitY),
                 new(new(1, -1, 0), Vector3.UnitZ, Vector2.UnitX)], [0, 1, 2]));
             indices.SetData(new uint[] { 0, 1, 2 });
-            var effects = sun && SunShader() is { } withSun ? new[] { e, withSun } : [e];
-            foreach (var effect in effects)
+            var effects = new List<(Effect Effect, string Suffix)> { (e, "") };
+            if (sun && SunShader() is { } withSun) effects.Add((withSun, "Sun"));
+            if (sky && SkyShader() is { } withSky) effects.Add((withSky, "Sky"));
+            foreach (var (effect, _) in effects)
             {
                 foreach (string name in new[] { "World", "WorldViewProj", "NormalMatrix" }) effect.Parameters[name].SetValue(Matrix.Identity);
                 for (int i = 0; i < maps.Count; i++) effect.Parameters[MapParameters[i]].SetValue(maps[i]);
@@ -291,7 +315,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
                 _gd.BlendState = BlendState.Opaque;
                 _gd.DepthStencilState = DepthStencilState.Default;
                 _gd.RasterizerState = RasterizerState.CullNone;
-                foreach (var (effect, name) in effects.Select(x => (x, x == e ? technique : technique + "Sun")).Concat(worn ? [(e, technique + "Worn")] : []))
+                foreach (var (effect, name) in effects.Select(x => (x.Effect, technique + x.Suffix)).Concat(worn ? [(e, technique + "Worn")] : []))
                 {
                     if (effect.Techniques[name] is not { } pass) continue;
                     effect.CurrentTechnique = pass;
@@ -306,7 +330,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         }
         finally
         {
-            foreach (string name in MapParameters) { e.Parameters[name].SetValue((Texture2D?)null); _sunEffect?.Parameters[name].SetValue((Texture2D?)null); }
+            foreach (string name in MapParameters) { e.Parameters[name].SetValue((Texture2D?)null); _sunEffect?.Parameters[name].SetValue((Texture2D?)null); _skyEffect?.Parameters[name].SetValue((Texture2D?)null); }
             for (int i = 0; i < maps.Count; i++) { _gd.Textures[i] = null; maps[i].Dispose(); }
         }
         Console.WriteLine($"[look] HD lighting shader warmed in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");

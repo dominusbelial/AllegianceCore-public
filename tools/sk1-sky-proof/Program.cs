@@ -167,6 +167,8 @@ switch (args[0])
         break;
     // sun <view> <out dir> <WxH> [...]: SU1's views and numbers (Sun.cs).
     case "sun": return SunProof.Run(art, args[1..], Sectors);
+    // light <view> [...]: SK2's views and numbers (SkyLit.cs).
+    case "light": return SkyLit.Run(art, args[1..], Sectors);
     // looks <map>: the description of every sector.
     case "looks":
         foreach (var c in Sectors(args[1]))

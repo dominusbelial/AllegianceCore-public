@@ -3777,6 +3777,17 @@ list in **reverse**.
   - `src/Allegiance.ClientCore.Game/Game1.Sun.cs`: frame hooks, and **Sun glare** (off, low, normal), saved in the graphics settings.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/SunTests.cs`. Captures, contrast, cost and the check on a graphics card:
     `tools/sk1-sky-proof/Sun.cs` (`sun ...`). Report: `SUN_SU1.md`.
+- **Sky light (SK2)** — `visuals.space.skyLight`, default OFF; acts only with the procedural sky and HD lighting. Drawing only.
+  - `src/Allegiance.ClientCore.Game/Rendering/Sky/HullLight.cs`: **hull light**, from the sector look's `SkyLight`: tinted ambient,
+    a soft light from the sky's brightest side (`SkyFill` in `src/Allegiance.Core/Rendering/SectorLighting.cs`) and native's second light
+    in the sky's colour instead of constant blue (native `Igc/clusterIGC.h:321-334`). The key light stays native's.
+  - Both ways of drawing a model take it: HD maps through `src/Allegiance.ClientCore.Game/Shaders/NativePbrSky.fx` (with the reflection
+    on metal; made by `tools/sk2-sky-shader/derive.py`), all others as BasicEffect's third light
+    (`src/Allegiance.ClientCore.Game/Rendering/SectorLightingEffect.cs`).
+  - `src/Allegiance.ClientCore.Game/Game1.SkyLight.cs`: when it is on, and its fade-in. Hangar, target pane, cabin and particles
+    keep the plain sector light.
+  - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/HullLightTests.cs`. Captures, contrast, cost and the check on a graphics card:
+    `tools/sk1-sky-proof/SkyLit.cs` (`light ...`). Report: `SKY_LIGHT_SK2.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse

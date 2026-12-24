@@ -106,6 +106,11 @@ public static class VisualFlags
     /// flat, additive flare pictures without testing what covers the sun (<c>effect/efimage.cpp:573-760</c>). See <see cref="Sky.SunLook"/>.</summary>
     public const string SunKey = "space.sun";
 
+    /// <summary>SK2 — ships, stations and asteroids are lit by the computed sky of their sector instead of native's flat ambient and
+    /// constant blue second light (<c>Igc/clusterIGC.h:321-334</c>). Needs the procedural sky and HD lighting. See
+    /// <see cref="Sky.HullLight"/>.</summary>
+    public const string SkyLightKey = "space.skyLight";
+
     /// <summary>P989 — the FS2-Open-flavoured "sim" colour grade: the filmic
     /// (ACES-approximate) curve at exposure 0.9 with world saturation 0.75 and a
     /// restrained bloom (threshold 1.2 linear, contribution 0.08). It DRIVES the
@@ -291,6 +296,12 @@ public static class VisualFlags
             SunKey,
             "New sun",
             "a glowing sun per sector that ships and rocks can hide (new and black sky)",
+            VisualFlagKind.Toggle),
+        // SK2 — off until the owner has judged it.
+        new VisualFlag(
+            SkyLightKey,
+            "Sky light",
+            "the sky colours ships, stations and rocks (new sky and HD lighting only)",
             VisualFlagKind.Toggle),
         // P997 review — native keeps the 10 s shrink tail around the new station.
         new VisualFlag(

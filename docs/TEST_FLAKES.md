@@ -14040,3 +14040,19 @@ Fast sweep: 19,841 cases, 4 failed, on a machine shared with another task. One f
 
 Outside the sweep: `P926MapRotationLiveTests.Showcase_marches_fights_and_completes_three_map_rotations` (Live) fails with
 `reached.Count` 0 for 2, on WP1 and on the untouched base `02e92a2ba` alike. **Open.**
+
+## SK2 Fast sweep (2026-12-24)
+
+20,340 cases, 8 failed, tools build 0 failed. Host load 20 to 80 on 16 cores, from other work.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; the known hashes |
+| `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` | a variable named `view` in `tools/sk1-sky-proof/SkyLit.cs` | **Fixed:** this task's own, renamed; pass 3/3 |
+| `P1017BuyFlowLiveTests.Money_change_while_docked_flips_need_and_buy_Live` | `Muted` expected, `Worse` seen, 3 s | pass 3/3 |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | `Assert.True`, 5 s | pass 3/3 |
+| `P1065BotIdentityTests.Fixture_uses_the_brokers_canonical_identity_version_and_password_and_cleans_messages` | `TimeoutException`, 15 s | pass 3/3 |
+| `Transport.P1051ResumeAuthenticationTests.Valid_WS_resume_retires_both_prelogon_deadlines_and_restores_human_classification` | 8096 vs null | pass 3/3 |
+| `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | **new signature**: "Sequence contains no matching element", 272 ms | pass 3/3 |
+
+48 executions passed the time limit; they were not rerun alone.

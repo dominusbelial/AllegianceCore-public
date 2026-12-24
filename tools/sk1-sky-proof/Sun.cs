@@ -26,7 +26,7 @@ internal static class SunProof
     }
 
     /// <summary>The view like the target: sun in the upper right corner, rocks against it, a station and a fighter lit from its side.</summary>
-    private static Shot Target(string name, short sector, Vector3 sun)
+    public static Shot Target(string name, short sector, Vector3 sun)
     {
         var bodies = new List<Body>
         {

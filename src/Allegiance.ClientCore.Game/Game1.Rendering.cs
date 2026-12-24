@@ -444,6 +444,7 @@ public sealed partial class Game1
                 // the depth shader + target ready.
                 var outputViewport = GraphicsDevice.Viewport;
                 if (!VrRepeatPass) PrepareSun();   // SU1 — before the targets are sized: it may ask for a finer one
+                if (!VrRepeatPass) PrepareHullLight();   // SK2
                 bool fsr = !VrEyePass && PrepareUpscaling(outputViewport.Width, outputViewport.Height);
                 // P984 — the HDR scene path is active only when the flag is on AND
                 // the float target + output transform really exist (VfxPostProcessor
@@ -660,7 +661,7 @@ public sealed partial class Game1
                                 if (lev > 0)
                                     drawGeo = _nativeShipRenderer.LodLevel(nref.ModelStem!, lev - 1, nref.Look) ?? ngeo0;
                             }
-                            _nativeShipRenderer.Draw(drawGeo, ntex0, worldMat, view, proj, modelOp, nref.NativeScale, _sectorLighting, nref.ModelStem, nref.TextureStem,
+                            _nativeShipRenderer.Draw(drawGeo, ntex0, worldMat, view, proj, modelOp, nref.NativeScale, _hullLighting, nref.ModelStem, nref.TextureStem,
                                 wear: ShipWear(id, modelOp), wanted: nref.Look);
                             _lodDrawCalls++;
                         }
@@ -688,7 +689,7 @@ public sealed partial class Game1
                                 if (_standInLoggedShips.Add(id))
                                     Console.WriteLine($"[client] P607 unresolvable ship #{id} (no native art, no Meshy pack) — rendering procedural stand-in");
                             }
-                            _shipRenderer.Draw(drawModel, worldMat, view, proj, modelOp, scale, shipTex, _sectorLighting);
+                            _shipRenderer.Draw(drawModel, worldMat, view, proj, modelOp, scale, shipTex, _hullLighting);
                             _lodDrawCalls++;
                         }
                     }
@@ -772,7 +773,7 @@ public sealed partial class Game1
                         float nativeScale = nativeGeo.ScaleForRadius(rRadius);
                         string? texStem = _nativeAsteroidRenderer.TextureStemFor(modelStem, textureName);
                         var nativeTex = texStem is null ? null : _nativeAsteroidRenderer.TextureFor(texStem);
-                        _nativeAsteroidRenderer.Draw(nativeGeo, nativeTex, rWorldNoScale, view, proj, nativeScale, _sectorLighting, modelStem, texStem, detail);
+                        _nativeAsteroidRenderer.Draw(nativeGeo, nativeTex, rWorldNoScale, view, proj, nativeScale, _hullLighting, modelStem, texStem, detail);
                     }
                     else
                     {
@@ -780,7 +781,7 @@ public sealed partial class Game1
                         // with the diffuse generated for its resource type, so a
                         // sector shows real shape + colour variety. Textures are
                         // built lazily and cached (a handful of types, not per rock).
-                        _asteroidRenderers[variant].Draw(rWorld, view, proj, EnsureAsteroidTexture(type), _sectorLighting);
+                        _asteroidRenderers[variant].Draw(rWorld, view, proj, EnsureAsteroidTexture(type), _hullLighting);
                     }
                 }
 
@@ -850,7 +851,7 @@ public sealed partial class Game1
                         var ntex = ntexStem is null ? null : _nativeStationRenderer.TextureFor(ntexStem);
                         float nscale = Rendering.NativeStationResolver.ScaleForRadius(sRadius, ngeo.MeshRadius);
                         var sWorldNS = sRot * Matrix.CreateTranslation(sXnaPos - cameraEye);
-                        _nativeStationRenderer.Draw(ngeo, ntex, sWorldNS, view, proj, nscale, _sectorLighting, sModel, ntexStem,
+                        _nativeStationRenderer.Draw(ngeo, ntex, sWorldNS, view, proj, nscale, _hullLighting, sModel, ntexStem,
                             StationWear(sId));
                         NativeScene.AppendStationLights(_nativeStationRenderer, sModel, sXnaPos, sRot,
                             sRadius, nscale, cameraEye, view, proj, GraphicsDevice.Viewport.Width, (float)_nowSeconds, _drawNavStrobes);
@@ -862,7 +863,7 @@ public sealed partial class Game1
                         var sTint = (_frame.Identity.Side ?? -1) == sSide
                             ? Rendering.StationRenderer.FriendlyColor
                             : Rendering.StationRenderer.EnemyColor;
-                        _stationRenderer.Draw(sWorld, view, proj, sTint, _sectorLighting);
+                        _stationRenderer.Draw(sWorld, view, proj, sTint, _hullLighting);
                     }
 
                 }
@@ -988,7 +989,7 @@ public sealed partial class Game1
                             if (geo is not null)
                             {
                                 var tex = _projectileModelRenderer.TextureFor(bVis.ModelName);
-                                _projectileModelRenderer.Draw(geo, tex, bXna - cameraEye, bXnaDir, bSpin, view, proj, modelName: bVis.ModelName, lighting: _sectorLighting);
+                                _projectileModelRenderer.Draw(geo, tex, bXna - cameraEye, bXnaDir, bSpin, view, proj, modelName: bVis.ModelName, lighting: _hullLighting);
                                 continue;
                             }
                             break; // missing mesh -> box
@@ -1109,7 +1110,7 @@ public sealed partial class Game1
                         // P337 — bind its real Meshy baseColor (by singleton
                         // model instance, like the P336 scale lookup).
                         var mTex = _missileTextureByModel.TryGetValue(mModel, out var mmt) ? mmt : null;
-                        DrawMissileContentModel(mModel, mWorld, view, proj, mTex, _sectorLighting);
+                        DrawMissileContentModel(mModel, mWorld, view, proj, mTex, _hullLighting);
                     }
                     else
                     {
@@ -1124,11 +1125,11 @@ public sealed partial class Game1
                         if (mGeo is not null)
                         {
                             var mTex = _nativeMissileRenderer.TextureFor(mName, mTexOverride);
-                            _nativeMissileRenderer.Draw(mWorld, view, proj, mName, mTex, _sectorLighting);
+                            _nativeMissileRenderer.Draw(mWorld, view, proj, mName, mTex, _hullLighting);
                         }
                         else
                         {
-                            _missileRenderer.Draw(mWorld, view, proj, _sectorLighting);
+                            _missileRenderer.Draw(mWorld, view, proj, _hullLighting);
                         }
                     }
                 }
@@ -1161,7 +1162,7 @@ public sealed partial class Game1
                     var renderer = ProbeRendererFor(pbType) ?? _probeRenderer;
                     float scale = _shopCatalog?.ProbeTypes?.TryGetValue(pbType, out var type) == true && renderer.MeshRadius > 0
                         ? type.Radius / renderer.MeshRadius : 1;
-                    renderer.Draw(Matrix.CreateScale(scale) * pbWorld, view, proj, pbTint, _sectorLighting);
+                    renderer.Draw(Matrix.CreateScale(scale) * pbWorld, view, proj, pbTint, _hullLighting);
                 }
 
                 if (_embeddedHost is not null)
@@ -1238,13 +1239,13 @@ public sealed partial class Game1
                     double age = _treasureAge.TryGetValue(it.Id, out double a) ? a : 0.0;
                     if (it.Visual.IsDecal)
                     {
-                        if (_nativeTreasureRenderer.DrawDecal(it.Visual, it.Id, it.Position - cameraEye, view, proj, _sectorLighting))
+                        if (_nativeTreasureRenderer.DrawDecal(it.Visual, it.Id, it.Position - cameraEye, view, proj, _hullLighting))
                             continue;
                     }
                     else
                     {
                         var tworld = Matrix.CreateTranslation(it.Position - cameraEye);
-                        if (_nativeTreasureRenderer.DrawModel(it.Visual, it.Id, tworld, view, proj, age, _sectorLighting))
+                        if (_nativeTreasureRenderer.DrawModel(it.Visual, it.Id, tworld, view, proj, age, _hullLighting))
                             continue;
                     }
                     // Fallback: the pre-P586 gold gem placeholder.
@@ -3250,7 +3251,7 @@ public sealed partial class Game1
                     SectorLightingEffect.Apply(basic, lp);   // P530 — native sector lighting
                     // P530 readability floor for the textured-Meshy content
                     // missiles, same as the ship path (see ShipAmbientFloor).
-                    basic.AmbientLightColor = Vector3.Max(basic.AmbientLightColor, Rendering.ShipRenderer.ShipAmbientFloor);
+                    basic.AmbientLightColor = Rendering.Sky.HullLight.ShipAmbient(lp);
                 }
                 else
                 {

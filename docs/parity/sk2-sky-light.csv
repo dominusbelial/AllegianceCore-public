@@ -1,0 +1,3 @@
+area,native_item,native_cite,port_status,port_cite_or_reason,weight,classification,evidence
+client,The key light keeps the sector's direction and colour,Igc/clusterIGC.h:306-318; WinTrek/WinTrek.cpp:3634-3640,implemented,src/Allegiance.ClientCore.Game/Rendering/Sky/HullLight.cs leaves the key light of SectorLighting as it is,1,behaviour,HullLightTests
+client,Models get a flat ambient of 0.25 and a constant blue second light,Igc/clusterIGC.h:321-334,n/a,SK2 visual departure asked for by the owner: visuals.space.skyLight takes the colours from the sector's computed sky; native's light is unchanged with the flag off,1,visual departure default off,HullLightTests; tools/sk1-sky-proof light

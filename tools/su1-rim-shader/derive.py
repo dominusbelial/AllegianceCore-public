@@ -24,11 +24,12 @@ sys.dont_write_bytecode = True
 _spec.loader.exec_module(dw1)
 
 SOURCE = dw1.SOURCE.with_name("NativePbrSun.fx")
+SHADER = "NativePbrSun"   # tools/sk2-sky-shader/derive.py builds NativePbrSky the same way
 # (technique, its stock technique, pixel shader, hdr, flashes)
-SUN = [("NativePbrSun", "NativePbr", "PSSun", False, False),
-       ("EffectLitPbrSun", "EffectLitPbr", "PSFlashSun", False, True),
-       ("NativePbrHdrSun", "NativePbrHdr", "PSHdrSun", True, False),
-       ("EffectLitPbrHdrSun", "EffectLitPbrHdr", "PSFlashHdrSun", True, True)]
+TECHNIQUES = [("NativePbrSun", "NativePbr", "PSSun", False, False),
+              ("EffectLitPbrSun", "EffectLitPbr", "PSFlashSun", False, True),
+              ("NativePbrHdrSun", "NativePbrHdr", "PSHdrSun", True, False),
+              ("EffectLitPbrHdrSun", "EffectLitPbrHdr", "PSFlashHdrSun", True, True)]
 ADDED = ["SunRimToward", "SunRimColour"]
 
 
@@ -69,10 +70,10 @@ def derive(data):
     new_buffer = dw1.name(dw1.BUFFER) + struct.pack("<Hi", len(slots) * 16, len(used)) + b"".join(used)
     stock = {t[0]: t for t, _ in techniques}
     new_shaders, new_techniques = [], []
-    for i, (technique, like, entry, hdr, flashes) in enumerate(SUN):
+    for i, (technique, like, entry, hdr, flashes) in enumerate(TECHNIQUES):
         _, vs, ps = stock[like]
         code = glsl(base, sun, hdr, flashes).encode("ascii")
-        new_shaders.append(b"\0" + dw1.name("NativePbrSun.fx") + dw1.name(entry) + struct.pack("<i", len(code)) + code
+        new_shaders.append(b"\0" + dw1.name(SHADER + ".fx") + dw1.name(entry) + struct.pack("<i", len(code)) + code
                            + shaders[ps][0][1] + bytes([1, len(buffers), 0]))
         new_techniques.append(dw1.name(technique) + struct.pack("<ii", 0, 1) + dw1.name("Pass0")
                               + struct.pack("<iii", 0, vs, len(shaders) + i) + bytes(3))
@@ -90,8 +91,8 @@ def derive(data):
 
 def main():
     files = {
-        dw1.CONTENT / "NativePbrSun.ogl.mgfxo": derive((dw1.CONTENT / "NativePbr.ogl.mgfxo").read_bytes()),
-        dw1.CONTENT / "NativePbrSun.fx.sha256": (hashlib.sha256(SOURCE.read_bytes()).hexdigest() + "\n").encode(),
+        dw1.CONTENT / (SHADER + ".ogl.mgfxo"): derive((dw1.CONTENT / "NativePbr.ogl.mgfxo").read_bytes()),
+        dw1.CONTENT / (SHADER + ".fx.sha256"): (hashlib.sha256(dw1.SOURCE.with_name(SHADER + ".fx").read_bytes()).hexdigest() + "\n").encode(),
     }
     if "--check" in sys.argv[1:]:
         stale = [p.name for p, want in files.items() if not p.exists() or p.read_bytes() != want]

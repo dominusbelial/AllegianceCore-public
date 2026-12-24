@@ -45,7 +45,7 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 **What is missing.** Five gaps matter most:
 
 1. **The first hour.** Desktop quick play (MA-007) and First Flight (MA-008) are built, but nothing connects the lessons to a live online match, and no plain-language explanation of parts, tech or HUD gauges exists yet. The five playtest reports (MA-009) and a reconnect default (MA-017) are also open.
-2. **A visible choice of look.** This gap is closed for ships: looks swap live since MA-020 and compare in the hangar since MA-022. What remains is light and sound: no light from the sector sky (MA-025), only stand-in music (MA-026), and no shadows.
+2. **A visible choice of look.** This gap is closed for ships: looks swap live since MA-020 and compare in the hangar since MA-022. Light from the sector sky exists since MA-025, off by default. What remains is sound and shadows: only stand-in music (MA-026), and no shadows.
 3. **Watching.** Recording and rewatching work from the menu since MA-039. A fair live seat is still missing: no spectator seat for ordinary players, no agreed delay or fog rule (MA-040), and no standing promise that old recordings keep opening.
 4. **A ruleset mechanism.** The name and handshake exist since MA-042, and `modern-0` changes nothing. The content is missing: collision parts are not fully named (MA-044 is partly done), and no two-part damage prototype or its judgement exists (MA-045, MA-046).
 5. **A way in for contributors.** There are still no issue templates, and `CONTRIBUTING.md` covers parity work only.
@@ -283,7 +283,7 @@ Many native systems assume one hull value. A prototype must answer for each of t
 | Shadows | L | Cost in large battles; contacts lost in the dark |
 | Real music | S to add, plus artist work | Licensing |
 
-**Recommended direction.** Switch, setting and hangar comparison are done (MA-019 to MA-022); sky light comes next (MA-025). Leave shadows until sky light has been judged in a large battle.
+**Recommended direction.** Switch, setting and hangar comparison are done (MA-019 to MA-022); sky light is built (MA-025, SK2) and waits to be judged. Leave shadows until sky light has been judged in a large battle.
 
 Two rules protect fairness. A look may replace models and textures, but **never collision files (`.cvh`) or core data (`.igc`)**: the client uses collision files for docking and muzzle positions (`src/Allegiance.ClientCore.Game/Game1.DockApproach.cs:29`), and the server loads its own copy (`src/Allegiance.Server/Server.Lifecycle.cs:878-884`). Every new light or effect is also checked for whether distant ships become easier to spot.
 
@@ -751,13 +751,13 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Out of scope:** Fixing what is found.
 - **Verification:** A table with evidence per flag. Each "yes" becomes an issue.
 
-#### MA-025 Light from the sector sky
+#### MA-025 Light from the sector sky (done, needs a person)
 
 - **Pillar / layer / effort:** P7 / presentation / M
 - **Depends on:** MA-024
 - **Good for:** developer, look review by artist
 - **Scope:** Derive a small ambient light from each sector's sky and use it in the PBR path only, behind a flag.
-- **Out of scope:** Classic lighting, reflections, shadows.
+- **Out of scope:** Classic lighting, shadows. The owner's brief SK2 (2026-12-23) added a small reflection on metal and the same light for models without HD maps. See `SKY_LIGHT_SK2.md`.
 - **Verification:** Flag off is identical. Captures in a bright, a dark and a coloured sector, with ship contrast measured against Classic.
 
 #### MA-026 Real music for one state

@@ -308,6 +308,8 @@ public sealed partial class Game1 : Game
     // P529 — the current local sector's lighting, computed once per frame from
     // the local ship's cluster and applied to every asteroid draw that frame.
     private Allegiance.Core.Rendering.SectorLighting? _sectorLighting;
+    /// <summary>SK2 — the same for solid models: with the sky's light in it while that is on.</summary>
+    private Allegiance.Core.Rendering.SectorLighting? _hullLighting;
     private readonly List<(short Id, SimVec Pos, Orientation Ori, float Radius, string TextureName)> _drawWarps = new();
     /// <summary>P758 — per-warp bomb countdowns (seconds until the carried
     /// detonation deadline), snapshotted under the session gate each frame for

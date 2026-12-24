@@ -274,6 +274,10 @@ float4 WearLook;
 #define MOLTEN_FULL 0.95
 #define MOLTEN_HDR 4.0
 #define OWN_LIGHT 8.0
+#ifdef SKY_LIGHT
+// SK2 — Shaders/NativePbrSky.fx only.
+float3 SkyOnHull(float3 n,float3 v,float3 albedo,float metal,float rough,bool hdr);
+#endif
 float4 WornPixel(VOUT i, bool hdr, bool flashes)
 {
     float3 n=normalize(i.Normal);
@@ -325,6 +329,9 @@ float4 WornPixel(VOUT i, bool hdr, bool flashes)
         float hem=saturate(reflect(-v,n).y*0.5+0.5);
         color+=facing*facing*facing*lerp(float3(0.05,0.06,0.08),alt*0.4,hem)*metal*EnvSheen;
     }
+#ifdef SKY_LIGHT
+    color+=SkyOnHull(n,v,albedo,metal,rough,hdr);
+#endif
     if (flashes) {
         for (int j=0; j<4; j++) {
             float3 delta=FlashPositions[j].xyz-i.WorldPosition;

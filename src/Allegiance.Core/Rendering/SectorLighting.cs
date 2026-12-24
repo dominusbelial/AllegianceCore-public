@@ -2,6 +2,13 @@ namespace Allegiance.Core.Rendering;
 
 using Allegiance.Core.Collision;
 
+/// <summary>SK2 — a third light, from the brightest side of the sky. Native has none (see <see cref="SectorLighting"/>).</summary>
+/// <param name="Toward">Unit vector toward that side.</param>
+/// <param name="Colour">Its colour as displayed on white.</param>
+/// <param name="RaisedAmbient">The readable ambient floor of ships and HD models in the sky's colour, as bright as the plain one.</param>
+/// <param name="Reflection">Strength of its reflection on metal (HD lighting only).</param>
+public readonly record struct SkyFill(Collision.Vector3 Toward, Collision.Vector3 Colour, Collision.Vector3 RaisedAmbient, float Reflection);
+
 /// <summary>
 /// P529 — the pure, GPU-free bridge between a cluster's sector lighting map
 /// data (<c>DataClusterIGC.LightDirection</c> / <c>LightColor</c>) and the two
@@ -33,6 +40,10 @@ public readonly record struct SectorLighting(
     Collision.Vector3 AltColor,
     Collision.Vector3 Ambient)
 {
+    /// <summary>SK2 — the part of the light that comes from a computed sky, or null for native's light alone (always, unless the
+    /// client's sky light is on).</summary>
+    public SkyFill? Sky { get; init; }
+
     /// <summary>Native bidirectional ambient (<c>clusterIGC.h:331-334</c>),
     /// applied equally to the lit and backlit faces.</summary>
     public const float BidirectionalAmbient = 0.25f;

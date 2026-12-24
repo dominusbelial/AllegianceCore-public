@@ -36,6 +36,8 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
     /// <summary>The new sun's flag and glare setting; null leaves both as they are.</summary>
     public bool? Sun { get; init; }
     public SunGlare Glare { get; init; } = SunGlare.Normal;
+    /// <summary>SK2 — the sky's light on hulls; null leaves it as it is.</summary>
+    public bool? SkyLight { get; init; }
     /// <summary>More ships, stations and rocks, placed from the pilot; the message id is the place in the list.</summary>
     public IReadOnlyList<Body> Bodies { get; init; } = [];
     /// <summary>A film: this many pictures, 1/30 s apart, each with its own view and bodies.</summary>
@@ -48,7 +50,7 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
 }
 
 /// <summary>Something in front of the pilot. <paramref name="At"/> counts from the pilot; <paramref name="Forward"/> is where it points.</summary>
-internal sealed record Body(BodyKind Kind, string Model, Vec At, Vec Forward, float Radius = 0, byte Side = 1, bool Cloaked = false);
+internal sealed record Body(BodyKind Kind, string Model, Vec At, Vec Forward, float Radius = 0, byte Side = 1, bool Cloaked = false, float Throttle = -1f);
 internal enum BodyKind { Ship, Station, Rock, Missile }
 
 /// <summary>The real client on a real map from a loopback server that stops after logon. The pilot's ship and the ship in
@@ -110,6 +112,8 @@ internal static class Views
         private SimVec Origin => new(shots[_shot].At.X, shots[_shot].At.Y, shots[_shot].At.Z);
         private readonly Stopwatch _watch = Stopwatch.StartNew();
         private readonly List<double> _frames = [];
+        private readonly List<long> _allocated = [];
+        private long _allocatedAt;
         private long _last, _began;
         private bool _frozen, _entered;
         private int _shot, _count;
@@ -152,6 +156,7 @@ internal static class Views
                 Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SunKey, sun);
                 Get<UpscalingSettings>("_upscaling").SunGlare = shot.Glare;
             }
+            if (shot.SkyLight is { } lit) Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SkyLightKey, lit);
             var hull = core.HullTypes[own.HullId];
             _time += 16;
             var pose = new Ship(own.ShipId, hull, Origin, SimVec.Zero, facing);
@@ -160,7 +165,7 @@ internal static class Views
             if (_entered && own.SectorId != shot.Sector) _entered = false;
             if (!_entered)
             {
-                _entered = true; _count = 0; _began = Stopwatch.GetTimestamp(); _frames.Clear(); _last = _began;
+                _entered = true; _count = 0; _began = Stopwatch.GetTimestamp(); _frames.Clear(); _allocated.Clear(); _last = _began;
                 world.Apply(new SetCluster { Ship = update, SectorId = shot.Sector });
                 if (shot.Model is not null) Meet(world, Id, shot.Model, 1, "Raider");
                 for (int i = 0; i < shot.Bodies.Count; i++)
@@ -199,7 +204,7 @@ internal static class Views
                 {
                     var o = new Orientation();
                     o.Set(new SimVec(b.Forward.X, b.Forward.Y, b.Forward.Z), new SimVec(up[0], up[1], up[2]));
-                    others.Add(new Ship((short)(FirstBody + i), Hull(b.Model), new SimVec(at[0], at[1], at[2]), SimVec.Zero, o) { Controls = new ControlData(0, 0, 0, -1f), StateM = b.Cloaked ? ShipControlState.CloakActive : 0 });
+                    others.Add(new Ship((short)(FirstBody + i), Hull(b.Model), new SimVec(at[0], at[1], at[2]), SimVec.Zero, o) { Controls = new ControlData(0, 0, 0, b.Throttle), StateM = b.Cloaked ? ShipControlState.CloakActive : 0 });
                 }
             }
             if (shot.Target >= 0)
@@ -233,6 +238,9 @@ internal static class Views
             game.GraphicsDevice.GetBackBufferData(new Rectangle(0, 0, 1, 1), new Color[1], 0, 1);
             long now = Stopwatch.GetTimestamp();
             _frames.Add(Stopwatch.GetElapsedTime(_last, now).TotalMilliseconds);
+            // Before this script's own work: what the client allocated on its thread since the last frame, message handling included.
+            _allocated.Add(GC.GetAllocatedBytesForCurrentThread() - _allocatedAt);
+            _allocatedAt = GC.GetAllocatedBytesForCurrentThread();
             _last = now; _count++;
             double seconds = Stopwatch.GetElapsedTime(_began, now).TotalSeconds;
             var sky = Get<ProceduralSkyRenderer?>("_proceduralSky");
@@ -257,7 +265,7 @@ internal static class Views
             after?.Invoke(game, shot);
             var sorted = _frames.Skip(timing && shot.Bodies.Count > 50 ? 8 : 30).Order().ToArray();
             Console.WriteLine($"[sk1] {shot.Name} sector {shot.Sector} {shot.Tier}: settled {settled} after {seconds:0.0} s, frames {sorted.Length}, "
-                + $"median {sorted[sorted.Length / 2]:0.0} ms, worst {_frames.Max():0.0} ms, first {string.Join(' ', _frames.Take(6).Select(x => x.ToString("0")))}, sky on card {(sky?.TextureBytes ?? 0) / 1048576.0:0.0} MB");
+                + $"median {sorted[sorted.Length / 2]:0.0} ms, worst {_frames.Max():0.0} ms, first {string.Join(' ', _frames.Take(6).Select(x => x.ToString("0")))}, sky on card {(sky?.TextureBytes ?? 0) / 1048576.0:0.0} MB, allocated per frame {_allocated.TakeLast(20).Order().ElementAt(Math.Min(10, _allocated.Count - 1))} bytes");
             var session = Get<ConnectionSession>("_session");
             lock (session.Gate)
                 for (short i = Id; i < Id + 5; i++)
