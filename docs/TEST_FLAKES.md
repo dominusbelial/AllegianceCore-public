@@ -520,6 +520,11 @@ CB1's own: `PackagingManifestTests.Artwork_manifest_matches…`, because the pac
 rebuilding the lists, 3/3. The others are listed before and 3/3 alone: `P871bCreateGameClientTests.Ready_joins_the_created_mission…` and
 `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines…`.
 
+**2026-12-23, twenty-eighth sweep (CB1 with its packing lists and MA052, `02e92a2ba`, workstation):** no failures; slow tests only.
+
+**2026-12-23, twenty-ninth sweep (P1156B1 and MA038, `f9064a2dc`, workstation, tools build beside it):** 20,040 tests in 769.8 s, one failure, listed
+before and 3/3 alone: `KillShipLiveTests.VictimShipEntity_MarkedDead_WhenRealKillCrossesTheWire`.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
