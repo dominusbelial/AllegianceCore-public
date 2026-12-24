@@ -536,6 +536,11 @@ All 147 tool projects build.
 `MA042RecordedTrafficTests.Nothing_set_is_byte_identical…` was real: it compares every packet, and GH1 added the arrival message. It now skips
 that message only, and all other packets still match the recording (3 of 3), as in `P1168bReturnPinTests`. All 295 tool project builds pass.
 
+**Thirty-second sweep (2026-12-23, `6d2a1a181`, SW1 bot worker message):** 20,103 tests in 773 s, two failures, both ledgered.
+`TeammatePositionBroadcastTests.Teammates_commanded_movement…` (no movement between two reads) passed 3 of 3 alone.
+`SideEliminationLiveTests.Debug_mode_elimination_still…` ("lethal hit must destroy the debug station") failed again once in three (18 s time-out), then
+passed six more runs alone (0.33 s each). All 297 tool project builds pass.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
