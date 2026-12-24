@@ -237,6 +237,7 @@ public sealed class MissileCombatTests
             return (ship, sector);
         };
         seat.Server.Boot(Config());
+        EmptySpace.ClearRocks(seat.Server);   // TF17: a rock drawn at boot on the launch line ended the missile before the enemy
         foreach (var __m in seat.Server.Missions) __m.Stage = MissionStage.Started;  // P180: test assumes an immediately-flyable mission; bypass ready-up
         var port = seat.Server.BoundPort;
 
@@ -357,7 +358,11 @@ public sealed class MissileCombatTests
         var mission = shooter.Mission!;
 
         var live = shooter.FireMissile(missile, mission.LastUpdate);
-        PumpUntil(seat.Server, () => enemy.ShieldFraction < 0.998f, 6000);
+        int absorbedTicks = PumpUntil(seat.Server, () => enemy.ShieldFraction < 0.998f, 6000);
+        // TF17 — the wait must end because the hit came, not because the ticks
+        // ran out; otherwise the fraction assert below reports a stale value.
+        Assert.True(absorbedTicks < 6000 || enemy.ShieldFraction < 0.998f,
+            "the missile must reach the enemy's shield within the wait");
 
         // (2) shield absorbed the exact computed fraction; hull untouched.
         Assert.Equal(1.0f - ga * expectedAbsorbed / enemyShieldGa, enemy.ShieldFraction, 3);
@@ -369,7 +374,9 @@ public sealed class MissileCombatTests
         float expLeak = ga * missile.Power * dtmHull / hull.HitPoints;
         float before = enemy.Fraction;
         var live2 = shooter.FireMissile(missile, mission.LastUpdate);
-        PumpUntil(seat.Server, () => enemy.Fraction < before - 0.005f, 6000);
+        int leakTicks = PumpUntil(seat.Server, () => enemy.Fraction < before - 0.005f, 6000);
+        Assert.True(leakTicks < 6000 || enemy.Fraction < before - 0.005f,
+            "the missile must reach the enemy's hull within the wait");
         Assert.Equal(before - expLeak, enemy.Fraction, 3);
         Assert.DoesNotContain(live2, live2.OwnerSector.Models);
         Console.WriteLine($"P91-SHIELD: absorbed {expectedAbsorbed:F3} (shield 1.0→{enemy.ShieldFraction:F3}, hull unchanged), " +

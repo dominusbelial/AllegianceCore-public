@@ -397,6 +397,12 @@ public class BotFlightTests
     {
         PumpUntil(server, () => bot.ShipAssignment is not null, 3000);
         var set = bot.ShipAssignment ?? throw new InvalidOperationException("no SET_CLUSTER");
+        // TF17 — the client-side assignment says nothing about the server's own
+        // live-ship table (Srv.Ships), which the transport drain fills on the
+        // server's thread; wait for the server's state first, the same shape
+        // TF15 gave GameOverPlayersWireTests.ServerSeat.
+        int n = PumpUntil(server, () => server.Ships.Any(s => s.Ship.Id == set.Ship.ShipId), 4000);
+        Assert.True(n < 4000, $"the server must hold ship {set.Ship.ShipId} before the test reads it");
         return server.Ships.Single(s => s.Ship.Id == set.Ship.ShipId);
     }
 }

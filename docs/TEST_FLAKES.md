@@ -4,6 +4,32 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## TF17 — the mounted-shield missile that died 1.25 m from the launcher (2026-12-24)
+
+Report: [FLAKY_TESTS_TF17.md](../FLAKY_TESTS_TF17.md). No sweep (the brief replaces the gate): only
+`Allegiance.Core.Tests` built (0 warnings, 0 errors); the named tests 3 times alone, plus the company
+batch (`MissileCombat + MissileBroadcast + ProjectileBroadcast + MissileLifetimeQueue +
+GameOverPlayers`) run 240 times before and 240 times after the change, four copies side by side.
+
+| Method | Before | After |
+| --- | --- | --- |
+| `MissileCombatTests.Cross_side_missile_against_a_mounted_shield_absorbs_then_leaks_exactly_like_a_weapon` | 1 fail in 240 (`Expected: 0.733, Actual: 1` — the shield never dropped) | 0 fail in 240; 3 of 3 alone |
+| `MissileCombatTests.Cross_side_missile_impact_deals_computed_hull_damage_and_broadcasts_destroy_to_same_side_peer` | 1 fail in 240 (`cross-side missile must actually hit the enemy`) | 0 fail in 240 |
+| `BotFlightTests.Two_bots_get_distinct_ships_and_fly_independently` (the only `PumpForShip` caller) | 0 fail in 240 (window did not open) | 0 fail in 240; 3 of 3 alone |
+| `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` | 0 fail in 240 | 1 fail in 240 — **separate, unrelated**: TF15's `ServerSeat` wait timed out because the awaited ship left the table mid-wait (`[quit] ship 8098 … reason LinkDead`); 3 of 3 alone; not investigated further |
+
+The shield test's wait returned because its tick limit ran out, not because the hit came: the missile
+died **1.25 m from the launcher on a drawn asteroid** (server log: fired at `Z = -4.66`, `hit` at
+`Z = -5.91`; the enemy was at `Z = -45`). Same cause as the TF15 row above — the map authors no rocks
+and every boot draws them (`map file seed=N (drawn)`), and rock placement excludes warps, stations and
+each other but **not the test's origin**. Not a game fault. `SeatThree` now clears the drawn rocks from
+the firing sector (the TF15 rule), which covers all four live tests in the class, and the shield test's
+two waits now assert the hit arrived instead of failing later on a stale fraction. `PumpForShip` now
+waits for the server's ship table like `ServerSeat` does (TF15 had already fixed `ServerSeat` itself).
+
+Every other test that fires along a line on a drawn map was checked: each clears its rocks already or measures something a rock
+cannot change. Details in the report.
+
 ## TF15 — a missile ended by a drawn asteroid, and reads of a table the server had not filled (2026-12-24)
 
 Report: [FLAKY_TESTS_TF15.md](../FLAKY_TESTS_TF15.md). No sweep (the brief replaces the gate): only
