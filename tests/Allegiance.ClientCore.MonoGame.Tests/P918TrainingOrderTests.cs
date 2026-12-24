@@ -221,8 +221,16 @@ public sealed class P918TrainingOrderTests : IDisposable
             new(ObjectType.Buoy, 7540), TrainingMissionIds.CmdGoto).Execute();
         Assert.Same(sideBuoy, c.Host.PlayerShip.QueuedShipTarget); Assert.Equal(1, sideBuoy.ConsumerCount);
         var server = typeof(TrainingHost).GetField("_server", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(c.Host)!;
-        server.GetType().GetMethod("LeaveSideForSwitch", BindingFlags.Instance | BindingFlags.NonPublic)!
-            .Invoke(server, [c.Host.Mission, c.Host.PlayerShip, (short)0, QuitSideReason.SwitchingSides]);
+        // Reflection does not apply default parameter values, so every parameter
+        // must be passed explicitly. Guard the count so a new server parameter
+        // fails with a clear message instead of TargetParameterCountException.
+        var leave = server.GetType().GetMethod("LeaveSideForSwitch", BindingFlags.Instance | BindingFlags.NonPublic)
+            ?? throw new InvalidOperationException("Server.LeaveSideForSwitch no longer exists; update this test.");
+        if (leave.GetParameters().Length != 5)
+            throw new InvalidOperationException(
+                $"Server.LeaveSideForSwitch now takes {leave.GetParameters().Length} parameters; " +
+                "this test passes 5 (mission, ship, oldSideId, reason, converting). Update the call.");
+        leave.Invoke(server, [c.Host.Mission, c.Host.PlayerShip, (short)0, QuitSideReason.SwitchingSides, false]);
         Assert.Equal(0, sideBuoy.ConsumerCount); Assert.Null(c.Host.PlayerShip.QueuedShipTarget);
         Assert.Null(c.Host.Mission.GetBuoy(7540));
 
