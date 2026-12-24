@@ -59,8 +59,14 @@ public sealed class MA042RecordedTrafficTests
         w.Send(8, Logon("RETURNS", 77));
         Assert.Equal(id, LogonAck.Decode(w.SentTo(8, LogonAck.Fmid)[^1]).ShipID);
         w.Tick(5);
-        return [.. w.Wire.OrderBy(p => p.Conn).Select(p => Line($"server>{p.Conn}", Convert.FromHexString(p.Hex)))];
+        // GH1 came after the recording: "this ship entered your sector", one guaranteed message in a packet of its own.
+        return [.. w.Wire.OrderBy(p => p.Conn).Select(p => (p.Conn, Packet: Convert.FromHexString(p.Hex))).Where(p => !IsArrival(p.Packet))
+            .Select(p => Line($"server>{p.Conn}", p.Packet))];
     }
+
+    private static bool IsArrival(byte[] packet) => packet.Length >= 6
+        && BitConverter.ToUInt16(packet, 2) == SingleShipUpdate.Fmid && BitConverter.ToInt16(packet, 4) == SingleShipUpdate.ArrivalTarget
+        && packet.Length - FedPacket.CrcWidth == BitConverter.ToUInt16(packet, 0);
 
     private static LogonRequest Logon(string name, uint token) => new()
     { CharacterName = name, FedsrvVer = LogonRequest.MsgVer, DwCookie = uint.MaxValue, CrcFileList = -1, ResumeToken = token, ClientVersion = "2.0.0" };

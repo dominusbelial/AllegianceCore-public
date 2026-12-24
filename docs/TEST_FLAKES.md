@@ -531,6 +531,11 @@ before and 3/3 alone: `KillShipLiveTests.VictimShipEntity_MarkedDead_WhenRealKil
 `LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire` failed once in three (32 s, the ledgered kill-credit time-out), then passed 6 of 6 alone at 0.4 s.
 All 147 tool projects build.
 
+**Thirty-first sweep (2026-12-23, `ec047f1d0`, GH1 ghost ships):** 20,096 tests in 755 s, three failures. `MissionRotationLiveTests.Finished_mission_rotates…`
+(empty collection, line 181) and `P855TrapHackTests.Out_of_range_wing_id…` (9 events against 8) are ledgered and passed 3 of 3 alone.
+`MA042RecordedTrafficTests.Nothing_set_is_byte_identical…` was real: it compares every packet, and GH1 added the arrival message. It now skips
+that message only, and all other packets still match the recording (3 of 3), as in `P1168bReturnPinTests`. All 295 tool project builds pass.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
