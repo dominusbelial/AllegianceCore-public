@@ -561,6 +561,10 @@ passed six more runs alone (0.33 s each). All 297 tool project builds pass.
 `ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide…` (logon drain order), `LiveCombatScoringTests.Real_two_peer_kill…` (no KILL_SHIP within
 its budget) and `NpcWingmanRangeMaintenanceLiveTests.Wingman_throttle_responds…` (32 expected, 16 read). All 297 tool project builds pass.
 
+**2026-12-24, GitHub run on `34ee5eddf`:** 13,696 tests, one failure, `P1048IngressAndLatencyTests.Loopback_WS_and_TCP_round_trip…` (5 expected,
+5.1953125 read), listed twice before with the same value. **Fixed:** the difference is 25 bytes in 128 rounds, one whole message. The server counts a write
+after it, so the reading before the first round could miss the last warm-up echo. The test now waits until the counter stands still.
+
 **2026-12-23, GitHub run on `ac7c9bd50`:** 13,541 tests, one failure, `P1042ScreenBoundaryTests.Jet_screen_draw_allocates_nothing_per_frame` (3,200 B
 against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three others: this test, `P1042bScreenChromeTests.View_and_career_chrome…`,
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;

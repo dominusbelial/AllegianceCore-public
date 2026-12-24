@@ -130,8 +130,19 @@ public sealed class P1048IngressAndLatencyTests(ITestOutputHelper output)
             if (websocket) { await P1048WebSocketTests.Send(wsClient, packet); Assert.Equal(packet, await P1048WebSocketTests.Read(wsClient)); }
             else { tcpClient.Send(ConnectionId.Server, packet, true); Assert.Equal(packet, await clientSite.Received.Reader.ReadAsync(deadline.Token)); }
         }
+        // The server counts a write after it, so the echo can be here before its bytes are counted.
+        async Task<long> SettledTcpBytes()
+        {
+            for (long last = tcp.TotalWrittenBytes; ; )
+            {
+                await Task.Delay(50, deadline.Token);
+                long next = tcp.TotalWrittenBytes;
+                if (next == last) return next;
+                last = next;
+            }
+        }
         for (int i = 0; i < 16; i++) { await Round(true); await Round(false); }
-        long read = meter!.ReadBytes, written = meter.WrittenBytes, tcpBefore = tcp.TotalWrittenBytes;
+        long tcpBefore = await SettledTcpBytes(), read = meter!.ReadBytes, written = meter.WrittenBytes;
         var wsTimes = new List<double>(); var tcpTimes = new List<double>();
         for (int i = 0; i < rounds; i++)
         {
@@ -143,7 +154,7 @@ public sealed class P1048IngressAndLatencyTests(ITestOutputHelper output)
         }
         double incoming = (meter.ReadBytes - read) / (double)rounds - packet.Length;
         double outgoing = (meter.WrittenBytes - written) / (double)rounds - packet.Length;
-        double tcpHeader = (tcp.TotalWrittenBytes - tcpBefore) / (double)rounds - packet.Length;
+        double tcpHeader = (await SettledTcpBytes() - tcpBefore) / (double)rounds - packet.Length;
         Assert.Equal(2, incoming); Assert.Equal(6, outgoing); Assert.Equal(5, tcpHeader);
         output.WriteLine($"Payload={packet.Length} bytes; rounds={rounds}; WS RTT p50={Percentile(wsTimes, .5):F4} ms p95={Percentile(wsTimes, .95):F4} ms; TCP RTT p50={Percentile(tcpTimes, .5):F4} ms p95={Percentile(tcpTimes, .95):F4} ms; measured WS client/server overhead={outgoing}/{incoming} bytes; measured TCP server overhead={tcpHeader} bytes. Plain loopback, sequential echoes, alternating order, 16 warmup rounds; no simulation/tick/TLS/proxy.");
         static double Percentile(List<double> values, double percentile) => values.Order().ElementAt((int)Math.Ceiling(values.Count * percentile) - 1);
