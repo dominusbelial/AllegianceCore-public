@@ -827,6 +827,10 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Fifty-first sweep** (2026-12-24, integration host, `b18fe432f`: OS4, VP1, SK3D, TF14 and the recorded-traffic fix), 752 s: 1 failed.
+`TeammatePositionBroadcastTests.Teammates_commanded_movement_is_broadcast_to_observers_but_enemy_movement_is_not`, no movement between two reads,
+ledgered; 3/3 alone. The six recorded-traffic failures of the fiftieth sweep are gone.
+
 **Fiftieth sweep** (2026-12-24, integration host, `c7cc72bf7`: SH1, SS2, OS3, SD1, TF13), 21,037 cases, 757 s: 7 failed, all 3/3 alone.
 `MissileBroadcastTests.Directly_fired_missile_broadcasts_create_to_teammate_and_destroy_to_whole_mission` has its ledgered early end (1,433 m of 1,848 m).
 The other six are recorded traffic (`P1189ModeOffPinTests` stock, `P1168bReturnPinTests` ×4, `MA042RecordedTrafficTests`), a test fault: servers share
