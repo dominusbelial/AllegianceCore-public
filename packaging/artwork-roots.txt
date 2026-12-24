@@ -1261,6 +1261,7 @@ nebplnt59bmp.mdl
 nebplnt60bmp.mdl
 nebplnt61bmp.mdl
 nebplnt62bmp.mdl
+nebplnt63.png
 nebplnt63bmp.mdl
 nervegasbmp.mdl
 neutralalephbmp.mdl
