@@ -15,7 +15,7 @@ internal static class ClientMissionCoreCache
         if (name.Length == 0 || name != Path.GetFileName(name) || name.Contains('\\')) return null;
         var root = ExternalPaths.Resolve(ExternalResourceKind.Artwork);
         if (root.Length == 0) return null;
-        var path = Path.Combine(root, name.EndsWith(".igc", StringComparison.OrdinalIgnoreCase) ? name : name + ".igc");
+        var path = Allegiance.Core.Content.ExpansionPack.Locate(root, name.EndsWith(".igc", StringComparison.OrdinalIgnoreCase) ? name : name + ".igc");
         // Client asset edits must reload even while another world owns the old
         // revision. Keep server named-core sharing separate from this file key.
         var file = new FileInfo(path);

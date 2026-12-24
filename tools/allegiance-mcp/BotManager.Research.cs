@@ -144,7 +144,7 @@ internal sealed partial class BotManager
                             {
                                 if (Path.GetFileName(briefing.Plan.Core) != briefing.Plan.Core)
                                     throw new InvalidDataException("research core must be a file basename");
-                                core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(Catalog.ArtRoot, briefing.Plan.Core + ".igc")));
+                                core = StaticCore.Load(IgcReader.ParseFile(Allegiance.Core.Content.ExpansionPack.Locate(Catalog.ArtRoot, briefing.Plan.Core + ".igc")));
                                 cores[briefing.Plan.Core] = core;
                             }
                             if (peer.World.Mission?.Stage == MissionStageMessage.StageStarted

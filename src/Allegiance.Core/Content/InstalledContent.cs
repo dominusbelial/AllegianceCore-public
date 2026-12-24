@@ -5,7 +5,7 @@ using Allegiance.Core.Wire;
 
 namespace Allegiance.Core.Content;
 
-/// <summary>MA-042 — the content in an artwork folder, as hashes. The server asks what its own core is, the client
+/// <summary>MA-042 — the content in an artwork folder and in the installed pack (P1191), as hashes. The server asks what its own core is, the client
 /// what it has of the things a server named.</summary>
 public static class InstalledContent
 {
@@ -35,7 +35,7 @@ public static class InstalledContent
     }
 
     /// <summary>This build's rulesets, and of the content in <paramref name="needs"/> the pieces that are installed. Only
-    /// names the server gave are looked at, only inside the artwork folder.</summary>
+    /// names the server gave are looked at, only inside the artwork folder and the installed pack.</summary>
     public static GameTerms Answer(string artwork, GameTerms needs) => new()
     {
         Rulesets = KnownRulesets.All,
@@ -70,7 +70,7 @@ public static class InstalledContent
     /// (<see cref="StaticCoreCache.TextDirectory"/>).</summary>
     public static string? HashCore(string artwork, string file)
     {
-        string path = Path.Combine(artwork, CoreFile(file));
+        string path = ExpansionPack.Locate(artwork, CoreFile(file));
         if (File.Exists(path)) return HashFile(path);
         string folder = StaticCoreCache.TextDirectory(path);
         if (!File.Exists(Path.Combine(folder, "Constants.csv"))) return null;
@@ -85,7 +85,7 @@ public static class InstalledContent
 
     private static string? HashModels(string artwork, string stem)
     {
-        string path = Path.Combine(artwork, stem + ".igc");
+        string path = ExpansionPack.Locate(artwork, stem + ".igc");
         if (HashCore(artwork, stem + ".igc") is not { } core || !File.Exists(Path.Combine(artwork, ExpansionCore.StockFile))) return null;
         string stamp = core + HashFile(Path.Combine(artwork, ExpansionCore.StockFile));
         string[] files;
@@ -127,7 +127,7 @@ public static class InstalledContent
         var lines = new StringBuilder();
         foreach (string name in names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase))
         {
-            string path = Path.Combine(folder, name);
+            string path = ExpansionPack.Locate(folder, name);
             if (!File.Exists(path)) return null;
             lines.Append(name.ToLowerInvariant()).Append('\0').Append(HashFile(path)).Append('\n');
         }

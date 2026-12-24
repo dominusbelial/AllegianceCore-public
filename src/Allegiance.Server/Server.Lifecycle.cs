@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Runtime;
 using System.Runtime.InteropServices;
 using Allegiance.Core;
+using Allegiance.Core.Content;
 using Allegiance.Core.Collision;
 using Allegiance.Core.MapGen;
 using Allegiance.Core.Model;
@@ -839,11 +840,24 @@ public sealed partial class Server
     private StaticCore LoadCore()
     {
         var corePath = Path.Combine(_config.ArtPath, _config.StaticCore);
+        _expansionPack = null;
+        string? packProblem = null;
+        if (_config.StaticCore == Path.GetFileName(_config.StaticCore) && !StaticCoreCache.Exists(corePath))
+        {
+            (var pack, packProblem) = ExpansionPack.Installed(_config.ArtPath);
+            if (pack?.NameOf(StaticCoreCache.TextDirectory(_config.StaticCore) + ".igc") is { } name)
+            {
+                _expansionPack = pack;
+                corePath = pack.PathOf(name)!;
+                Console.WriteLine($"[boot] {pack.Label}: the core and its collision files come from this pack");
+            }
+        }
         // Native cache lookup precedes file resolution (missionigc.cpp:2393-2406).
         try { _loadedCoreLease = StaticCoreCache.Shared.Load(corePath, corePath, _config.StaticCoreEncrypted); }
         catch (FileNotFoundException e)
         {
-            throw new InvalidDataException($"static core '{corePath}' not found under artPath", e);
+            throw new InvalidDataException($"static core '{corePath}' not found under artPath"
+                + (packProblem is null ? "" : $", and the crystal pack was not loaded: {packProblem}"), e);
         }
         var core = _loadedCoreLease.Core;
         Console.WriteLine($"[boot] static core '{_config.StaticCore}' loaded: version={core.Version}, " +
@@ -855,6 +869,20 @@ public sealed partial class Server
         foreach (var civ in core.Civilizations.OrderBy(kv => kv.Key))
             Console.WriteLine($"[boot]   civ {civ.Key,4}  '{civ.Value.Name}'");
         return core;
+    }
+
+    /// <summary>P1191 — the installed pack, when this server's core comes from it; null for every other core, so a stock
+    /// game never looks at a pack.</summary>
+    private ExpansionPack? _expansionPack;
+
+    /// <summary>A model's collision file: from the artwork folder (<c>&lt;artPath&gt;/&lt;modelName&gt;.cvh</c>), or from the
+    /// pack the core came from. Null when neither has it.</summary>
+    private CvhFile? LoadHull(string name)
+    {
+        var path = Path.Combine(_config.ArtPath, name + ".cvh");
+        if (File.Exists(path)) return CvhReader.Parse(File.ReadAllText(path));
+        return _expansionPack?.NameOf(name + ".cvh") is { } file
+            ? CvhReader.Parse(System.Text.Encoding.UTF8.GetString(_expansionPack.Read(file))) : null;
     }
 
     /// <summary>Only the core-download list remains deferred.</summary>
@@ -1282,11 +1310,7 @@ public sealed partial class Server
         // files sit flat at that root), parses it once and caches the
         // reconstructed bay geometry, so the per-tick carrier-landing pass
         // (Sector.ResolveCarrierLandings) never reparses frames.
-        var landingBays = new HullLandingBayCache(name =>
-        {
-            var p = Path.Combine(_config.ArtPath, name + ".cvh");
-            return File.Exists(p) ? CvhReader.Parse(File.ReadAllText(p)) : null;
-        });
+        var landingBays = new HullLandingBayCache(LoadHull);
         _landingBays = landingBays;   // P439: retain for the game-over mission rebuild
 
         // P550 — the station landing-bay resolver/cache, keyed by station type
@@ -1294,11 +1318,7 @@ public sealed partial class Server
         // convention as the carrier cache above (<artPath>/<modelName>.cvh); the
         // dock pass (Sector.ResolveDockCollisions) runs the native station
         // InGarage geometric test against this real capgarage data.
-        var stationLandingBays = new StationLandingBayCache(name =>
-        {
-            var p = Path.Combine(_config.ArtPath, name + ".cvh");
-            return File.Exists(p) ? CvhReader.Parse(File.ReadAllText(p)) : null;
-        });
+        var stationLandingBays = new StationLandingBayCache(LoadHull);
         _stationLandingBays = stationLandingBays;
 
         // P621 — the production resolver/cache for a model's .cvh collision
@@ -1311,22 +1331,14 @@ public sealed partial class Server
         // once (Collider.SupportCache). A model with no .cvh resolves null and
         // its collider falls back to a sphere, exactly as native
         // HitTest::Create falls back to htsDefault.
-        var collisionHulls = new CollisionHullCache(name =>
-        {
-            var p = Path.Combine(_config.ArtPath, name + ".cvh");
-            return File.Exists(p) ? CvhReader.Parse(File.ReadAllText(p)) : null;
-        });
+        var collisionHulls = new CollisionHullCache(LoadHull);
         _collisionHulls = collisionHulls;
 
         // P465c — the per-hull weapon-muzzle (hardpoint) offset cache, sharing
         // the landing-bay loader (the same <artPath>/<modelName>.cvh root), so
         // Weapon.FireWeapon spawns each round at its gun. Retained like
         // _landingBays so a game-over rebuild keeps the same cached offsets.
-        var weaponMuzzles = new WeaponMuzzleCache(name =>
-        {
-            var p = Path.Combine(_config.ArtPath, name + ".cvh");
-            return File.Exists(p) ? CvhReader.Parse(File.ReadAllText(p)) : null;
-        });
+        var weaponMuzzles = new WeaponMuzzleCache(LoadHull);
         _weaponMuzzles = weaponMuzzles;
 
         if (_config.Games.Count == 0)

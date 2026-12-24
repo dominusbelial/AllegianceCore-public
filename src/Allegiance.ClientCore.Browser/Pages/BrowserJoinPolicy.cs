@@ -61,5 +61,5 @@ public static class BrowserJoinPolicy
     }
 
     private static string NeedsDesktop(GameTerms needs) =>
-        $"This server needs {string.Join(" and ", needs.Content.Select(c => c.Label))}, which the browser game does not have. Use the desktop game to join.";
+        $"This server needs {string.Join(" and ", GameTermsCheck.Items(needs.Content).Select(i => i.Label))}, which the browser game does not have. Use the desktop game to join.";
 }

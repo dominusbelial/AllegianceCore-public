@@ -109,6 +109,11 @@ read (LF1), though native writes it and skips it on reading
 (`missionigc.cpp:1256-1258`): nothing uses that field (`mineigc.cpp:103-106` takes
 MINE RADIUS), and reading it leaves `.coremeta` without any table column.
 
+## Pack (P1191)
+
+`core2txt Pack <core.igc> <modelsDir> <artworkDir> <outDir>` puts a core and its models into the folder a player installs and
+writes its `pack.json`. Use `tools/build-crystal-pack.sh`; see `docs/CRYSTAL_PACK.md`.
+
 ## Game loading (P908)
 
 Export to `<artwork>/<core>` and configure the server's `staticCore` as

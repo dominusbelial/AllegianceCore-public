@@ -31,10 +31,14 @@ public sealed class SkirmishCore
 
     public string? RaceName(int id) => Array.Find(Civilizations, c => c.Id == id).Name;
 
-    /// <summary>The stock core, then every expansion core in the artwork folder.</summary>
-    public static IReadOnlyList<SkirmishCore> Installed(string? artwork = null) =>
-        [Stock, .. ExpansionCore.Discover(artwork ?? Allegiance.Core.ExternalPaths.Resolve(Allegiance.Core.ExternalResourceKind.Artwork))
-            .Select(e => new SkirmishCore(e))];
+    /// <summary>The stock core, then every expansion core in the artwork folder, then the installed pack's (P1191).</summary>
+    public static IReadOnlyList<SkirmishCore> Installed(string? artwork = null)
+    {
+        artwork ??= Allegiance.Core.ExternalPaths.Resolve(Allegiance.Core.ExternalResourceKind.Artwork);
+        var expansions = ExpansionCore.Discover(artwork);
+        if (ExpansionPack.Installed(artwork).Pack is { } pack) expansions = [.. expansions, pack.Expansion];
+        return [Stock, .. expansions.Select(e => new SkirmishCore(e))];
+    }
 
     /// <summary>Refuses to start an expansion whose files are not all there. The stock core keeps its own checks.</summary>
     public void RequireFiles(string artwork)

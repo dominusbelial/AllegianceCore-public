@@ -38,7 +38,12 @@ public static class AssetSources
     private static readonly Lazy<IAssetSource> LazyArtwork = new(() => (IAssetSource?)ArtworkManifest ?? DirectoryArtwork.Value);
 
     private static readonly Lazy<IAssetSource> LazyGame = new(() =>
-        SkyPackRoot is { } sky ? new LayeredAssetSource(new DirectoryAssetSource(sky), Artwork) : Artwork);
+        WithExpansion(SkyPackRoot is { } sky ? new LayeredAssetSource(new DirectoryAssetSource(sky), Artwork) : Artwork,
+            Allegiance.Core.Content.ExpansionPack.Installed(ResolveRoot()).Pack));
+
+    /// <summary>P1191 — the crystal pack goes UNDER everything else: it only adds files, so a stock file always wins.</summary>
+    public static IAssetSource WithExpansion(IAssetSource stock, Allegiance.Core.Content.ExpansionPack? pack) =>
+        pack is null ? stock : new LayeredAssetSource(stock, new ExpansionPackAssetSource(pack));
 
     /// <summary>Player bundles enforce the reviewed manifest for every desktop
     /// artwork consumer, including default-source helpers and startup audits.</summary>
@@ -56,7 +61,7 @@ public static class AssetSources
     /// <summary>The source the game reads through: the sky pack layered over the
     /// artwork (sky-pack files win; everything else falls through to the artwork),
     /// or just the artwork when no sky pack is configured — the sky renderers then
-    /// skip their layers exactly as before.</summary>
+    /// skip their layers exactly as before. An installed crystal pack comes last (P1191).</summary>
     public static IAssetSource Game => LazyGame.Value;
 
     /// <summary>MA-019 — the optional remodel-pack root (<c>ALLEGIANCE_REMODEL_PACK_PATH</c> or the

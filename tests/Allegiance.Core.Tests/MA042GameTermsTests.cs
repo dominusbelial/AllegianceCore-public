@@ -151,7 +151,7 @@ public sealed class MA042GameTermsTests
         var read = GameTerms.TryDecode([.. block.AsSpan(8), 1, 2, 3])!;
         Assert.Equal((ContentKind)77, read.Content[0].Kind);
         // content of a kind this build does not know is not installed, never "fine"
-        Assert.Equal("Install future to join: this server uses it and your artwork folder does not have it.",
+        Assert.Equal("Install future to join: this server uses it and you do not have it.",
             GameTermsCheck.Refusal(read, InstalledContent.Answer(Path.GetTempPath(), read)));
     }
 
@@ -184,19 +184,19 @@ public sealed class MA042GameTermsTests
         { [], 0, null, 0, null },
         { ["zombie-1"], 0, ["zombie-1", "modern-0"], 0, null },
         { ["zombie-1"], 0, null, 0, "Update your game to join: this server needs the zombie-1 rules, and your game cannot tell whether it has them." },
-        { ["zombie-1"], 2, null, 0, "Update your game to join: this server needs the zombie-1 rules, PCrys001.igc and the PCrys001 models, and your game cannot tell whether it has them." },
+        { ["zombie-1"], 2, null, 0, "Update your game to join: this server needs the zombie-1 rules and the PCrys001 pack, and your game cannot tell whether it has them." },
         { ["other-1"], 0, ["zombie-1"], 0, "Update your game to join: it does not know this server's other-1 rules." },
         { ["zombie-2"], 0, ["zombie-1"], 0, "Update your game to join: this server uses the zombie-2 rules and your game has zombie-1." },
         { ["zombie-1"], 0, ["zombie-2"], 0, "You cannot join: this server still uses the zombie-1 rules, which are older than your game's, and only its owner can change that." },
         { ["zombie-1"], 0, ["zombie-2", "zombie-1"], 0, null },
-        { [], 1, ["zombie-1"], 0, "Install PCrys001.igc to join: this server uses it and your artwork folder does not have it." },
-        { [], 2, ["zombie-1"], 0, "Install PCrys001.igc and the PCrys001 models to join: this server uses them and your artwork folder does not have them." },
+        { [], 1, ["zombie-1"], 0, "Install PCrys001.igc to join: this server uses it and you do not have it." },
+        { [], 2, ["zombie-1"], 0, "Install the PCrys001 pack to join: this server uses it and you do not have it. README-PLAYERS.txt says how." },
         { [], 1, ["zombie-1"], 1, null },
         { [], 2, ["zombie-1"], 1, null },
         { [], 1, ["zombie-1"], 2, "Install this server's copy of PCrys001.igc to join: yours is different." },
-        { [], 2, ["zombie-1"], 2, "Install this server's copy of PCrys001.igc and the PCrys001 models to join: yours are different." },
+        { [], 2, ["zombie-1"], 2, "Install this server's copy of the PCrys001 pack to join: yours is different. README-PLAYERS.txt says how." },
         { ["other-1"], 1, ["zombie-1"], 0, "Update your game and install PCrys001.igc to join: it does not know this server's other-1 rules." },
-        { ["zombie-1"], 1, ["zombie-1"], 0, "Install PCrys001.igc to join: this server uses it and your artwork folder does not have it." },
+        { ["zombie-1"], 1, ["zombie-1"], 0, "Install PCrys001.igc to join: this server uses it and you do not have it." },
     };
 
     [Theory, MemberData(nameof(Cases))]

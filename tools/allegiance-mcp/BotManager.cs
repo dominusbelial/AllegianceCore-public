@@ -3942,7 +3942,7 @@ bool isThreat =
             geom = null;
             try
             {
-                var path = Path.Combine(Catalog.ArtRoot, stype.ModelName + ".cvh");
+                var path = Allegiance.Core.Content.ExpansionPack.Locate(Catalog.ArtRoot, stype.ModelName + ".cvh");
                 if (File.Exists(path))
                 {
                     var model = CvhReader.Parse(File.ReadAllText(path));

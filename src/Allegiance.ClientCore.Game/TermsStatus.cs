@@ -16,15 +16,12 @@ public sealed class TermsStatus(Func<GameTerms, GameTerms>? installed = null)
 
     /// <summary>The sentence to show for this game, or null when it can be joined or that is not known yet.</summary>
     public string? Problem(GameTerms? needs) =>
-        needs is not null && Has(needs) is { } has ? GameTermsCheck.Refusal(needs, has) : null;
+        needs is not null && Has(needs) is { } has ? ExpansionPack.Explain(GameTermsCheck.Refusal(needs, has), needs) : null;
 
-    /// <summary>"installed", "missing" or "different"; null while not known.</summary>
-    public string? State(GameTerms needs, ContentPack pack)
-    {
-        if (Has(needs) is not { } has) return null;
-        var mine = has.Content.FirstOrDefault(c => c.Kind == pack.Kind && string.Equals(c.Name, pack.Name, StringComparison.OrdinalIgnoreCase));
-        return mine is null ? "missing" : mine.Sha256 == pack.Sha256 ? "installed" : "different";
-    }
+    /// <summary>"installed", "missing", "incomplete" or "different" for one item of
+    /// <see cref="GameTermsCheck.Items"/>; null while not known.</summary>
+    public string? State(GameTerms needs, IReadOnlyList<ContentPack> item) =>
+        Has(needs) is { } has ? GameTermsCheck.State(item, has) : null;
 
     /// <summary>Look at the files again at the next question: the player may have installed something meanwhile. The old
     /// answer stays until the new one is there.</summary>

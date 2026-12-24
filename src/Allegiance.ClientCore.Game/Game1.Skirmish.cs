@@ -59,6 +59,9 @@ public sealed partial class Game1
             _skirmishRememberedApplied = true;
             // P1160b — one search per run of the game, when the screen is first needed.
             _skirmishScreen.Offer(SkirmishCore.Installed(_serverArtworkPath));
+            // P1191 — a pack that is there but was refused: say so here, where the player looks for the new race.
+            if (Allegiance.Core.Content.ExpansionPack.Installed(_serverArtworkPath ?? ExternalPaths.Resolve(ExternalResourceKind.Artwork)).Problem is { } problem)
+                _skirmishError = "The crystal pack was not loaded: " + problem;
             if (!_skirmishSeededByBenchmark && IntroPreferences.Load().Skirmish is { } remembered)
                 _skirmishScreen.ApplyRemembered(remembered);
         }

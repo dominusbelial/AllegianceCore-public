@@ -49,7 +49,7 @@ internal static class Catalog
 
     private static CoreEntry Entry(int generation, string root, string file)
     {
-        StaticCore Load(string name) => StaticCore.Load(IgcReader.ParseFile(Path.Combine(root, name)));
+        StaticCore Load(string name) => StaticCore.Load(IgcReader.ParseFile(ExpansionPack.Locate(root, name)));
         var core = new Lazy<StaticCore>(() => Load(file));
         return new(generation, root, file, core, new(() =>
             file == ExpansionCore.StockFile || !File.Exists(Path.Combine(root, ExpansionCore.StockFile)) ? null

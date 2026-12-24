@@ -29,14 +29,14 @@ public sealed class P1160BSkirmishLiveTests(P1160BExpansion expansion, ITestOutp
         Environment.SetEnvironmentVariable(Allegiance.Core.ExternalPaths.ArtworkEnvVar, expansion.Dir);
         try
         {
-            await Play(inProcess, SkirmishCore.Stock);
-            await Play(inProcess, expansion.Choice);
-            await Play(inProcess, SkirmishCore.Stock);
+            await Play(inProcess, SkirmishCore.Stock, output);
+            await Play(inProcess, expansion.Choice, output);
+            await Play(inProcess, SkirmishCore.Stock, output);
         }
         finally { Environment.SetEnvironmentVariable(Allegiance.Core.ExternalPaths.ArtworkEnvVar, artwork); }
     }
 
-    private async Task Play(bool inProcess, SkirmishCore core)
+    internal static async Task Play(bool inProcess, SkirmishCore core, ITestOutputHelper output)
     {
         bool hive = !core.IsStock;
         var options = new SkirmishOptions().On(core) with
@@ -55,6 +55,9 @@ public sealed class P1160BSkirmishLiveTests(P1160BExpansion expansion, ITestOutp
         });
         bool GunHit((short Side, short Hull, float Raw) h) => Math.Abs(h.Raw - P1160BExpansion.GunPower) < 0.01f;
         var bought = new ConcurrentDictionary<(short Side, short Hull), int>();
+        // P1191 — a side's research commander opens the core by itself. When it cannot, it never takes its seat.
+        var peerName = typeof(Srv).GetMethod("PeerName", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        bool commander = false;
         using var stop = new CancellationTokenSource();
         var watch = Stopwatch.StartNew();
         var poll = Task.Run(async () =>
@@ -64,6 +67,8 @@ public sealed class P1160BSkirmishLiveTests(P1160BExpansion expansion, ITestOutp
                 foreach (var (side, hull) in host.OnSimulation(server => server.Ships.Where(s => s.Ship.StationId is null)
                     .Select(s => (s.Ship.SideId ?? (short)-1, s.Ship.HullType.HullId)).ToArray()))
                     bought.TryAdd((side, hull), 0);
+                commander |= host.OnSimulation(server => server.Ships.Any(s => s.Ship.SideId == 0
+                    && peerName.Invoke(server, [s.Ship]) is string name && name.StartsWith("research-cmd0", StringComparison.Ordinal)));
                 if (hits.Count(h => h.Side == 0 && (!hive || h.Hull == P1160BExpansion.Fighter && GunHit(h))) >= 5) break;
                 await Task.Delay(250);
             }
@@ -78,6 +83,7 @@ public sealed class P1160BSkirmishLiveTests(P1160BExpansion expansion, ITestOutp
             + $"by the new fighter: {seen.Count(h => h.Hull == P1160BExpansion.Fighter)}");
         Assert.True(host.BotsAlive, host.Failure);
         Assert.Equal(0, host.OnSimulation(server => server.SimPassStageFailures));
+        Assert.True(commander, "the research commander of side 0 never joined");
         Assert.Contains(seen, h => h.Side == 0);
         if (hive)
         {

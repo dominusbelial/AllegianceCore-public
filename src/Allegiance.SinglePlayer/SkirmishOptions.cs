@@ -195,7 +195,7 @@ public sealed record SkirmishOptions
             if (!HostLan) throw new ArgumentException("Internet hosting requires the multiplayer host listeners.");
             Allegiance.Core.Transport.NatTraversalClient.ValidateLobbyUrl(InternetLobbyUrl);
         }
-        // P1160b — joining players and the panel's packed files only have the stock core (MA-042 and P1191 change that).
+        // P1160b — joining players and the panel's packed files only have the stock core (hosting an expansion from here is a task of its own; a dedicated server can).
         if (!Core.IsStock && (HostLan || HostInternet || OfflinePanel))
             throw new ArgumentException($"{Core.Name} can only be played in a local skirmish.");
         if (Core.RaceName(PlayerCiv) is not { } playerRace || Core.RaceName(EnemyCiv) is not { } enemyRace)

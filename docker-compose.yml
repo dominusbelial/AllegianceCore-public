@@ -115,6 +115,8 @@ services:
       - "${ALLEGIANCE_TRANSPORT_UDP_PORT:-6073}:${ALLEGIANCE_TRANSPORT_UDP_PORT:-6073}/udp"
     volumes:
       - trial-artwork:/artwork:ro
+      # P1191: optional crystal pack (a folder with pack.json). Used only with staticCore PCrys001.igc.
+      - ${ALLEGIANCE_CRYSTAL_PACK_PATH:-./docker/crystal-pack}:/crystal-pack:ro
       - ./docker/compose.server.json:/app/server.json:ro
       - lobby-trust:/lobby-trust:ro
       # Optional playLog storage: /server-identity/plays (same durable server data volume).
@@ -125,6 +127,7 @@ services:
       lobby:
         condition: service_healthy
     environment:
+      ALLEGIANCE_CRYSTAL_PACK_PATH: /crystal-pack
       # P1072: existing benchmark switch also enables transport egress records.
       ALLEGIANCE_BENCHMARK_METRICS: "${ALLEGIANCE_BENCHMARK_METRICS:-0}"
       # P1000/P1001: default-off core-derived commander/fleet strategy experiment.

@@ -112,6 +112,25 @@ to setup. The in-game menu also offers Pause and End skirmish.
 For a headless local benchmark run: Allegiance --skirmish-smoke 60 Small
 (replace Allegiance with Allegiance.exe on Windows).
 
+Crystal pack (optional)
+-----------------------
+A pack adds a new race. Servers that use it say so before you join. It never
+changes the normal game. Get the pack from whoever runs the server.
+To install:
+1. Close the game.
+2. Copy the pack's folder, named "crystal", into the folder "packs" beside player.json
+   (make "packs" if it is not there), so that this file exists:
+     Linux:   ~/.config/AllegianceCore/packs/crystal/pack.json
+     Windows: %APPDATA%\AllegianceCore\packs\crystal\pack.json
+     macOS:   ~/Library/Application Support/AllegianceCore/packs/crystal/pack.json
+3. Start the game. Single Player -> Skirmish now has a line "Content".
+To uninstall:
+1. Close the game.
+2. Delete the folder packs/crystal.
+3. Start the game. Everything is as it was before.
+If the pack cannot be used, the Skirmish screen says why. Copying the whole
+folder again usually helps.
+
 Training (offline)
 ------------------
 From the main menu choose Single Player, then Training on the chooser to

@@ -13898,3 +13898,15 @@ Fast sweep: 19,841 cases, 4 failed, on a machine shared with another task. One f
 | `P900FleetRecoveryLiveTests` | Live: 10 of 11 `driver output closed`, the missing `Microsoft.Extensions.*` assemblies noted under P1094-P1097 | 11 of 11 pass with those assemblies copied beside the test for one run |
 
 19 Fast cases passed over the 10 s limit; all took 10 s or less in one run alone.
+
+## P1191 Fast sweep (2026-12-23)
+
+19,870 cases, 4 failed, 9 skipped, tools build 0 failed. Host load 67 to 96 on 16 cores, from other work.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3, the known host rasterisation difference |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | `Assert.True`, 5 s | pass 3/3 |
+| `LiveCombatWireTests.Real_Bot_class_observes_its_own_kill_over_the_wire` | kill credit not decoded, 32 s | pass 3/3 |
+
+43 executions passed the time limit; all passed in one run of their own, many still above 10 s under the same load.

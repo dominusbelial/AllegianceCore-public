@@ -1671,6 +1671,8 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                             _world.RequiredContent = needs.Content;
                             RequiredTerms = needs;
                             if (AnswerTerms(needs)) break;
+                            // P1191 — the pack was looked at to answer, so this costs nothing here.
+                            answer.CharNameOrFailureReason = Allegiance.Core.Content.ExpansionPack.Explain(answer.CharNameOrFailureReason, needs);
                         }
                     }
                     _ack = answer;

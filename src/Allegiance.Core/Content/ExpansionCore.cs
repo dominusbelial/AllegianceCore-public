@@ -50,9 +50,6 @@ public sealed class ExpansionCore
             .Where(c => c.CivilizationId is >= 0 and < FirstSpecialRace && !stock.Civilizations.ContainsKey(c.CivilizationId))
             .OrderBy(c => c.CivilizationId).Select(c => ((int)c.CivilizationId, c.Name)).ToArray();
         if (races.Length == 0) return null;
-        static HashSet<string> Models(StaticCore c) => c.HullTypes.Values.Select(h => h.ModelName)
-            .Concat(c.StationTypes.Values.Select(s => s.ModelName))
-            .Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m!.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var stockModels = Models(stock);
         return new()
         {
@@ -63,6 +60,11 @@ public sealed class ExpansionCore
             NewModels = [.. Models(core).Where(m => !stockModels.Contains(m)).Order(StringComparer.Ordinal)],
         };
     }
+
+    /// <summary>The models of a core's hulls and stations.</summary>
+    internal static HashSet<string> Models(StaticCore core) => core.HullTypes.Values.Select(h => h.ModelName)
+        .Concat(core.StationTypes.Values.Select(s => s.ModelName))
+        .Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m!.Trim()).ToHashSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>The expansion cores in an artwork folder, by file name. A folder without the stock core, an
     /// unreadable file and every ordinary core give nothing.</summary>
@@ -103,9 +105,9 @@ public sealed class ExpansionCore
         return found;
     }
 
-    /// <summary>Files this core needs that the artwork folder does not have: the core itself, and for each of its
+    /// <summary>Files this core needs that neither the artwork folder nor the installed pack has: the core itself, and for each of its
     /// own models the shape the client draws (<c>.mdl</c>) and the one the server collides with (<c>.cvh</c>).</summary>
     public string[] MissingFiles(string artworkRoot) =>
         [.. NewModels.SelectMany(m => new[] { m + ".mdl", m + ".cvh" }).Prepend(FileName)
-            .Where(name => !File.Exists(Path.Combine(artworkRoot, name)))];
+            .Where(name => !File.Exists(ExpansionPack.Locate(artworkRoot, name)))];
 }

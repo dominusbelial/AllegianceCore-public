@@ -33,7 +33,7 @@ public static class GameTermsCheck
     {
         if (needs.IsEmpty) return null;
         if (has is null)
-            return $"Update your game to join: this server needs {List(needs.Rulesets.Select(r => $"the {r} rules").Concat(needs.Content.Select(c => c.Label)))}, "
+            return $"Update your game to join: this server needs {List(needs.Rulesets.Select(r => $"the {r} rules").Concat(Items(needs.Content).Select(i => i.Label)))}, "
                 + "and your game cannot tell whether it has them.";
 
         Ruleset? unknown = null, tooNew = null;
@@ -49,28 +49,57 @@ public static class GameTermsCheck
         // Nothing the player installs helps against an old server, so that is said first.
         if (tooNew is { } old) return $"You cannot join: this server still uses the {old} rules, which are older than your game's, and only its owner can change that.";
 
-        // Named in the server's order: the core, then its models.
-        var lacking = new List<ContentPack>();
-        int missing = 0;
-        foreach (var need in needs.Content)
-        {
-            var mine = has.Content.FirstOrDefault(c => c.Kind == need.Kind && string.Equals(c.Name, need.Name, StringComparison.OrdinalIgnoreCase));
-            if (mine is not null && string.Equals(mine.Sha256, need.Sha256, StringComparison.OrdinalIgnoreCase)) continue;
-            lacking.Add(need);
-            if (mine is null) missing++;
-        }
-        string names = List(lacking.Select(c => c.Label));
-        string install = lacking.Count == 0 ? "" : missing > 0 ? $"install {names}" : $"install this server's copy of {names}";
+        var lacking = Items(needs.Content).Select(i => (i.Label, i.Parts, State: State(i.Parts, has))).Where(i => i.State != Installed).ToArray();
+        bool different = lacking.All(i => i.State == Different);
+        string names = List(lacking.Select(i => i.Label));
+        string install = lacking.Length == 0 ? "" : different ? $"install this server's copy of {names}" : $"install {names}";
         if (unknown is { } rule)
             return $"Update your game{(install.Length > 0 ? " and " + install : "")} to join: it does not know this server's {rule} rules.";
         if (tooOld is { } older)
             return $"Update your game{(install.Length > 0 ? " and " + install : "")} to join: this server uses the {older.Need} rules and your game has {older.Have}.";
         if (install.Length == 0) return null;
         install = char.ToUpperInvariant(install[0]) + install[1..];
-        bool several = lacking.Count > 1 || lacking[0].Kind == ContentKind.Models;
-        if (missing == 0) return $"{install} to join: yours {(several ? "are" : "is")} different.";
+        bool several = lacking.Length > 1;
+        // A pack is a thing to get and copy, so the sentence also says where to read how.
+        string how = lacking.Any(i => i.Parts.Length > 1) ? $" {HowToInstall}" : "";
+        if (different) return $"{install} to join: yours {(several ? "are" : "is")} different.{how}";
         string them = several ? "them" : "it";
-        return $"{install} to join: this server uses {them} and your artwork folder does not have {(missing < lacking.Count ? "the right files" : them)}.";
+        string gap = lacking.All(i => i.State == Missing) ? $"you do not have {them}" : $"you do not have all of {them}";
+        return $"{install} to join: this server uses {them} and {gap}.{how}";
+    }
+
+    /// <summary>P1191 — where the three steps are. The file lies beside every installed game.</summary>
+    public const string HowToInstall = "README-PLAYERS.txt says how.";
+
+    public const string Installed = "installed", Missing = "missing", Incomplete = "incomplete", Different = "different";
+
+    internal static string PackLabel(string stem) => $"the {stem} pack";
+
+    /// <summary>P1191 — the content as the player gets it. A core and its own models are one item, a pack; the wire keeps
+    /// them apart, so that files installed by hand and an earlier build still match.</summary>
+    public static IEnumerable<(string Label, ContentPack[] Parts)> Items(IReadOnlyList<ContentPack> content)
+    {
+        static bool Belongs(ContentPack models, ContentPack core) => models.Kind == ContentKind.Models && core.Kind == ContentKind.Core
+            && string.Equals(models.Name, Path.GetFileNameWithoutExtension(core.Name), StringComparison.OrdinalIgnoreCase);
+        foreach (var item in content)
+        {
+            if (content.Any(core => Belongs(item, core))) continue;   // said with its core
+            var models = content.FirstOrDefault(m => Belongs(m, item));
+            yield return models is null ? (item.Label, [item]) : (PackLabel(models.Name), [item, models]);
+        }
+    }
+
+    /// <summary>How much of one item <paramref name="has"/> covers.</summary>
+    public static string State(IReadOnlyList<ContentPack> parts, GameTerms has)
+    {
+        int missing = 0, different = 0;
+        foreach (var need in parts)
+        {
+            var mine = has.Content.FirstOrDefault(c => c.Kind == need.Kind && string.Equals(c.Name, need.Name, StringComparison.OrdinalIgnoreCase));
+            if (mine is null) missing++;
+            else if (!string.Equals(mine.Sha256, need.Sha256, StringComparison.OrdinalIgnoreCase)) different++;
+        }
+        return missing == parts.Count ? Missing : missing > 0 ? Incomplete : different > 0 ? Different : Installed;
     }
 
     private static string List(IEnumerable<string> items)

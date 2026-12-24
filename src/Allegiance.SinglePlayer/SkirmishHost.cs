@@ -162,7 +162,13 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 start.Environment["ALLEGIANCE_ARTWORK_PATH"] = config.ArtPath;
                 // P1160b — the bots plan with the core this server runs. Never inherited: a stock match has no value.
                 if (o.Core.IsStock) start.Environment.Remove(SkirmishBotSettings.StaticCoreEnvVar);
-                else start.Environment[SkirmishBotSettings.StaticCoreEnvVar] = o.Core.FileName;
+                else
+                {
+                    start.Environment[SkirmishBotSettings.StaticCoreEnvVar] = o.Core.FileName;
+                    // P1191 — and the pack it may come from: the child runs in another folder, so it may find no local.env.
+                    if (Allegiance.Core.ExternalPaths.Resolve(Allegiance.Core.ExternalResourceKind.CrystalPack) is { Length: > 0 } pack)
+                        start.Environment[Allegiance.Core.ExternalPaths.CrystalPackEnvVar] = Path.GetFullPath(pack);
+                }
                 start.Environment["ALLEGIANCE_BOT_LOD"] = Environment.GetEnvironmentVariable("ALLEGIANCE_BOT_LOD") ?? "on";
                 start.Environment["ALLEGIANCE_LOCAL_PILOT"] = WirePilotName(commanderPilotName);
                 // Private child environment: never inherited from another local match.

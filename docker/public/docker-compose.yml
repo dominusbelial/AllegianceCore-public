@@ -91,6 +91,8 @@ services:
     command: ["--identity-issuer", "https://${PUBLIC_HOST:?set PUBLIC_HOST}"]
     volumes:
       - artwork:/artwork:ro
+      # P1191: optional crystal pack (a folder with pack.json). Used only with staticCore PCrys001.igc.
+      - ${ALLEGIANCE_CRYSTAL_PACK_PATH:-../crystal-pack}:/crystal-pack:ro
       - ./server.json:/app/server.json:ro
       - lobby-trust:/lobby-trust:ro
       # Optional playLog storage: /server-identity/plays (same durable server data volume).
@@ -101,6 +103,7 @@ services:
       lobby:
         condition: service_healthy
     environment:
+      ALLEGIANCE_CRYSTAL_PACK_PATH: /crystal-pack
       ALLEGIANCE_TRANSPORT_PROTOCOL: udp
       ALLEGIANCE_TRANSPORT_UDP_PORT: "6073"
       ALLEGIANCE_MINIMUM_CLIENT_VERSION: "${ALLEGIANCE_MINIMUM_CLIENT_VERSION:?set ALLEGIANCE_MINIMUM_CLIENT_VERSION}"

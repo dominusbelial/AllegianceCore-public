@@ -292,9 +292,9 @@ public static class ServerDirectorySearch
     /// per-listing fields). The player COUNT is shown; pilot NAMES are not part
     /// of the public listing (P761b privacy fix). Pure ASCII, one line per
     /// field.</summary>
-    /// <param name="content">MA-042: "installed", "missing" or "different" for a needed piece of content, or null while
+    /// <param name="content">MA-042: "installed", "missing", "incomplete" or "different" for a needed item, or null while
     /// that is not known yet.</param>
-    public static IReadOnlyList<string> DetailsLines(ServerListing l, Func<Allegiance.Core.Wire.ContentPack, string?>? content = null)
+    public static IReadOnlyList<string> DetailsLines(ServerListing l, Func<IReadOnlyList<Allegiance.Core.Wire.ContentPack>, string?>? content = null)
     {
         string addr = (string.IsNullOrWhiteSpace(l.Address) ? "?" : l.Address)
             + ":" + (l.Port > 0 ? l.Port.ToString(System.Globalization.CultureInfo.InvariantCulture) : "?");
@@ -312,10 +312,10 @@ public static class ServerDirectorySearch
         if (l.Terms is { } terms)
         {
             if (terms.Rulesets.Count > 0) lines.Add("RULES:   " + string.Join(", ", terms.Rulesets));
-            foreach (var pack in terms.Content)
+            foreach (var (label, parts) in Allegiance.Core.Content.GameTermsCheck.Items(terms.Content))
             {
-                lines.Add("NEEDS:   " + (pack.Kind == Allegiance.Core.Wire.ContentKind.Models ? pack.Name + " models" : pack.Label));
-                if (content?.Invoke(pack) is { } state) lines.Add($"         ({state})");   // the panel is narrow
+                lines.Add("NEEDS:   " + (label.StartsWith("the ", StringComparison.Ordinal) ? label[4..] : label));
+                if (content?.Invoke(parts) is { } state) lines.Add($"         ({state})");   // the panel is narrow
             }
         }
         if (l.PlayerHosted) lines.Add("CONNECT: player hosted, UDP direct via lobby");

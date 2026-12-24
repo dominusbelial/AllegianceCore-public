@@ -4588,6 +4588,14 @@ list in **reverse**.
   `Catalog.ExpansionOf` in `tools/allegiance-mcp/Catalog.cs` follow it for the run. An expansion race prefers its own
   fighter and guns (`tools/allegiance-mcp/TechLoadoutSelector.cs`); stock choices are pinned by
   `tests/Allegiance.ClientCore.Tests/P1160BLoadoutChoiceTests.cs`. Report: `EXPANSION_CORE_SKIRMISH_P1160B.md`.
+- **Crystal pack (P1191)** — one folder with an expansion core, its models and `pack.json` (name, size and SHA-256 of each
+  file), installed in `packs/crystal` beside `player.json` or named by `ALLEGIANCE_CRYSTAL_PACK_PATH`.
+  `src/Allegiance.Core/Content/ExpansionPack.cs` is the only reader: it checks everything, loads all or nothing, and refuses a
+  pack that brings a file the artwork folder has. `ExpansionPack.Locate` is how server, client core cache, hashes and bots
+  find a file; `src/Allegiance.ClientCore.Game/Assets/ExpansionPackAssetSource.cs` is the drawing layer, **under** the
+  artwork. The server uses the pack's `.cvh` only when its core came from the pack. Players see core and models as one item
+  (`GameTermsCheck.Items`); the wire keeps two. Builder: `tools/build-crystal-pack.sh`. Player guide: `docs/CRYSTAL_PACK.md`;
+  tests: `tests/Allegiance.ClientCore.Tests/P1191PackTests.cs`; report: `CRYSTAL_PACK_P1191.md`.
 - **Skirmish (offline single player)** — `src/Allegiance.SinglePlayer/`
   (`SkirmishHost.cs`, `SkirmishOptions.cs`), hosted from `Game1.Skirmish.cs`.
   All local start paths await the previous stop owner. Run-file retention and

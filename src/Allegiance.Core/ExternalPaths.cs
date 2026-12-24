@@ -21,6 +21,9 @@ public enum ExternalResourceKind
     /// <summary>MA-019 — optional second look for ships: replacement <c>.mdl</c> models and textures,
     /// plus an HD pack for them in <c>hd/</c>. Never collision files or cores.</summary>
     RemodelPack,
+    /// <summary>P1191 — the optional crystal pack: a new race's core and its models, read by server, client and bots
+    /// (<see cref="Content.ExpansionPack"/>). Installed by copying it to a fixed folder; no setting is needed.</summary>
+    CrystalPack,
 }
 
 /// <summary>
@@ -46,6 +49,9 @@ public static class ExternalPaths
     public const string HdPackEnvVar = "ALLEGIANCE_HD_PACK_PATH";
     public const string SkyPackEnvVar = "ALLEGIANCE_SKY_PACK_PATH";
     public const string RemodelPackEnvVar = "ALLEGIANCE_REMODEL_PACK_PATH";
+    public const string CrystalPackEnvVar = "ALLEGIANCE_CRYSTAL_PACK_PATH";
+    /// <summary>Names another <c>player.json</c>; what lies beside that file moves with it.</summary>
+    public const string PlayerSettingsEnvVar = "ALLEGIANCE_PLAYER_SETTINGS";
 
     /// <summary>Gitignored per-machine override file at the repo root
     /// (committed template: <c>local.env.example</c>). Keys are the same as the
@@ -62,6 +68,7 @@ public static class ExternalPaths
         ExternalResourceKind.SkyPack => SkyPackEnvVar,
         ExternalResourceKind.HdPack => HdPackEnvVar,
         ExternalResourceKind.RemodelPack => RemodelPackEnvVar,
+        ExternalResourceKind.CrystalPack => CrystalPackEnvVar,
         _ => NativeSourceEnvVar,
     };
 
@@ -81,6 +88,11 @@ public static class ExternalPaths
         if (!string.IsNullOrWhiteSpace(ev)) return ev.Trim();
         var local = ReadLocalConfig(EnvVar(kind), baseDirectory, currentDirectory);
         if (local is not null) return local;
+        if (kind == ExternalResourceKind.CrystalPack)
+        {
+            string installed = CrystalPackFolder(environment);
+            return Directory.Exists(installed) ? installed : "";
+        }
         string? folder = kind switch
         {
             ExternalResourceKind.Artwork => "artwork",
@@ -90,6 +102,17 @@ public static class ExternalPaths
         if (folder is null) return "";
         string bundled = Path.GetFullPath(Path.Combine(baseDirectory, folder));
         return Directory.Exists(bundled) ? bundled : "";
+    }
+
+    /// <summary>Where a player puts the crystal pack: <c>packs/crystal</c> beside <c>player.json</c>, like the
+    /// <c>skins</c> folder (MA-048). Installed games may lie in a folder nobody can write to.</summary>
+    public static string CrystalPackFolder(Func<string, string?> environment)
+    {
+        string? settings = environment(PlayerSettingsEnvVar);
+        string folder = string.IsNullOrWhiteSpace(settings)
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AllegianceCore")
+            : Path.GetDirectoryName(Path.GetFullPath(settings))!;
+        return Path.Combine(folder, "packs", "crystal");
     }
 
     /// <summary>True when <paramref name="kind"/> resolves to a directory that
@@ -118,7 +141,7 @@ public static class ExternalPaths
     /// it. Shared by <see cref="Require"/> (thrown) and the test skip helper
     /// (passed as the skip reason).</summary>
     public static string DescribeMissing(ExternalResourceKind kind) =>
-        $"Allegiance {(kind switch { ExternalResourceKind.Artwork => "artwork corpus", ExternalResourceKind.SkyPack => "sky pack", ExternalResourceKind.HdPack => "HD texture pack", ExternalResourceKind.RemodelPack => "remodel pack", _ => "native source" })} was not found. " +
+        $"Allegiance {(kind switch { ExternalResourceKind.Artwork => "artwork corpus", ExternalResourceKind.SkyPack => "sky pack", ExternalResourceKind.HdPack => "HD texture pack", ExternalResourceKind.RemodelPack => "remodel pack", ExternalResourceKind.CrystalPack => "crystal pack", _ => "native source" })} was not found. " +
         $"Set the {EnvVar(kind)} environment variable — or, for a local checkout, add " +
         $"'{EnvVar(kind)}=&lt;path&gt;' to the gitignored {LocalConfigFile} at the repo root " +
         $"(see {LocalConfigFile}.example) — to the directory containing it. " +

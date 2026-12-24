@@ -12,6 +12,8 @@ namespace Allegiance.Tools.Core2Txt;
 ///   core2txt SelfTest --all [artworkDir]    every static core in the corpus
 ///   core2txt Expand &lt;folder&gt; &lt;stock.igc&gt; &lt;outDir&gt; [--overlay [--art &lt;dir&gt;]]
 ///                                           stock core + new rows → expansion core (P1157)
+///   core2txt Pack &lt;core.igc&gt; &lt;modelsDir&gt; &lt;artworkDir&gt; &lt;outDir&gt;
+///                                           core + models → the pack a player installs (P1191)
 ///
 /// Mirrors native AllSrv -Core2Text / -Text2Core (FedSrv/FedSrv.CPP:10385-10480).
 /// </summary>
@@ -86,6 +88,8 @@ public static class Program
             }
             case "expand":
                 return Expand(args[1..]);
+            case "pack":
+                return Pack(args[1..]);
             default:
                 Console.Error.WriteLine($"unknown command '{args[0]}'");
                 return Usage();
@@ -127,12 +131,31 @@ public static class Program
         }
     }
 
+    /// <summary>P1191: build the crystal pack.</summary>
+    private static int Pack(string[] args)
+    {
+        if (args.Length != 4) return Usage();
+        try
+        {
+            var (pack, skipped) = PackBuilder.Build(args[0], args[1], args[2], args[3]);
+            foreach (string name in skipped) Console.WriteLine($"left out: {name}");
+            Console.WriteLine($"wrote {Path.GetFullPath(args[3])}: {pack.Label}, {pack.Names.Count} files");
+            return 0;
+        }
+        catch (Exception e) when (e is ExpansionException or IOException or UnauthorizedAccessException)
+        {
+            Console.Error.WriteLine($"error: pack not built: {e.Message}");
+            return 1;
+        }
+    }
+
     private static int Usage()
     {
         Console.Error.WriteLine(
             "usage: core2txt Core2Text <core.igc> [outDir] | Text2Core <textDir> [out.igc] | " +
             "SelfTest <core.igc>... | SelfTest --all [artworkDir] | " +
-            "Expand <folder> <stock.igc> <outDir> [--overlay [--art <dir>]]");
+            "Expand <folder> <stock.igc> <outDir> [--overlay [--art <dir>]] | " +
+            "Pack <core.igc> <modelsDir> <artworkDir> <outDir>");
         return 2;
     }
 }

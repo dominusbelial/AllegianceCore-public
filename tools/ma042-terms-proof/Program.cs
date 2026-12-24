@@ -6,7 +6,10 @@
 //   xvfb-run -a -s "-screen 0 1920x1080x24" dotnet run --project tools/ma042-terms-proof -- \
 //       --style classic|modern --width 1920 --height 1080 --out <folder> [--expansion-art <folder made by tools/build-crystal-core.sh --overlay>]
 //
-// Without --expansion-art the two content refusals are left out. Set ALLEGIANCE_PLAYER_SETTINGS to a scratch player.json.
+// P1191: --pack <folder> [--broken-pack <folder>] instead takes the core from a crystal pack over the stock artwork, joins
+// without it, with a broken one, and shows the Skirmish screen with each.
+//
+// Without --expansion-art or --pack the two content refusals are left out. Set ALLEGIANCE_PLAYER_SETTINGS to a scratch player.json.
 using System.Reflection;
 using Allegiance.ClientCore.MonoGame;
 using Allegiance.ClientCore.MonoGame.Discovery;
@@ -30,10 +33,13 @@ int width = int.Parse(Arg("--width") ?? "1920", System.Globalization.CultureInfo
 int height = int.Parse(Arg("--height") ?? "1080", System.Globalization.CultureInfo.InvariantCulture);
 
 using var zombies = new Host(ExternalPaths.Require(ExternalResourceKind.Artwork), ExpansionCore.StockFile, zombie: true);
-using var crystal = Arg("--expansion-art") is { } art ? new Host(art, "PCrys001.igc", zombie: false) : null;
+string? pack = Arg("--pack");
+Environment.SetEnvironmentVariable(ExternalPaths.CrystalPackEnvVar, pack ?? "none");
+using var crystal = pack is not null ? new Host(ExternalPaths.Require(ExternalResourceKind.Artwork), "PCrys001.igc", zombie: false)
+    : Arg("--expansion-art") is { } art ? new Host(art, "PCrys001.igc", zombie: false) : null;
 using var game = new Game1(new Game1.LaunchOptions { Intro = true, PlayerName = "Pilot", WindowWidth = width, WindowHeight = height });
 game.Content.RootDirectory = content;
-game.Components.Add(new Proof(game, style, $"{(style == HudStyle.Modern ? "modern" : "classic")}_{width}x{height}", output, zombies, crystal));
+game.Components.Add(new Proof(game, style, $"{(style == HudStyle.Modern ? "modern" : "classic")}_{width}x{height}", output, zombies, crystal, pack, Arg("--broken-pack")));
 game.Run();
 
 /// <summary>A real server on loopback, ticked by its own thread.</summary>
@@ -59,7 +65,7 @@ sealed class Host : IDisposable
     public void Dispose() { _stop = true; _loop.Join(2000); _server.Dispose(); }
 }
 
-sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host zombies, Host? crystal) : GameComponent(game)
+sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host zombies, Host? crystal, string? pack, string? broken) : GameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly System.Diagnostics.Stopwatch _watch = System.Diagnostics.Stopwatch.StartNew();
@@ -111,8 +117,15 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         Show("details", () => Browser(details: true));
         Show("findserver", FindServer);
         Show("joinlink", JoinLinkPage);
+        if (pack is not null) Show("skirmish_pack", () => Skirmish(pack));
+        if (broken is not null)
+        {
+            Show("skirmish_broken", () => Skirmish(broken));
+            Show("refused_broken", () => { Pack(broken); Join(crystal!, InstalledContent.Answer); });
+        }
         if (crystal is not null)
         {
+            _steps.Enqueue(() => Pack("none"));
             Show("refused_missing", () => Join(crystal, InstalledContent.Answer));
             Show("refused_different", () => Join(crystal, needs => new() { Rulesets = KnownRulesets.All, Content = [.. needs.Content.Select(c => c with { Sha256 = new string('0', 64) })] }));
         }
@@ -127,8 +140,19 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
         });
     }
 
-    private static readonly ListedContent[] Pack = [new((int)ContentKind.Core, "PCrys001.igc", new string('A', 64)), new((int)ContentKind.Models, "PCrys001", new string('B', 64))];
-    private static readonly GameTerms Needs = GameTerms.FromListing(null, Pack)!;
+    private static void Pack(string folder) => Environment.SetEnvironmentVariable(ExternalPaths.CrystalPackEnvVar, folder);
+
+    private void Skirmish(string folder)
+    {
+        Pack(folder);
+        Set("_skirmishRememberedApplied", false);
+        Set("_skirmishError", "");
+        EnumField("_state", "Intro");
+        EnumField("_introView", "SkirmishSetup");
+    }
+
+    private static readonly ListedContent[] Needed = [new((int)ContentKind.Core, "PCrys001.igc", new string('A', 64)), new((int)ContentKind.Models, "PCrys001", new string('B', 64))];
+    private static readonly GameTerms Needs = GameTerms.FromListing(null, Needed)!;
 
     private static ServerListing Listing(string id, string name, int players, string[]? rules, ListedContent[]? content) => new(
         id, name, "192.0.2.10", 6073, players, 32, name, content is null ? ExpansionCore.StockFile : "PCrys001.igc", "1", DateTimeOffset.UtcNow, DateTimeOffset.UtcNow,
@@ -137,7 +161,7 @@ sealed class Proof(Game1 game, HudStyle style, string tag, string output, Host z
 
     private static List<ServerListing> Listings() =>
     [
-        Listing("a", "Crystal Hive", 27, ["zombie-1"], Pack),
+        Listing("a", "Crystal Hive", 27, ["zombie-1"], Needed),
         Listing("b", "Infection night", 7, ["zombie-1"], null),
         Listing("c", "Plain war", 21, null, null),
         Listing("d", "Tomorrow's rules", 3, ["other-4"], null),

@@ -31,7 +31,7 @@ public sealed class MA042BrowserTermsTests
     public void Content_beyond_the_starter_pack_is_named()
     {
         var server = Server(null, [new(1, "PCrys001.igc", new('A', 64)), new(2, "PCrys001", new('A', 64))]);
-        Assert.Equal("This server needs PCrys001.igc and the PCrys001 models, which the browser game does not have. Use the desktop game to join.",
+        Assert.Equal("This server needs the PCrys001 pack, which the browser game does not have. Use the desktop game to join.",
             BrowserJoinPolicy.Refusal(Page, server, true));
         Assert.Empty(BrowserJoinPolicy.Installed(server.Terms(null)!).Content);
         // the lobby's JSON binds, and hostile names do not get through

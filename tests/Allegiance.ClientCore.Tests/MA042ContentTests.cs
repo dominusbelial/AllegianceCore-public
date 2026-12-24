@@ -99,16 +99,16 @@ public sealed class MA042ContentTests(P1160BExpansion expansion) : IClassFixture
     {
         Require.Artwork();
         using var server = Server();
-        string missing = "Install TestExp.igc and the TestExp models to join: this server uses them and your artwork folder does not have them.";
+        string missing = "Install the TestExp pack to join: this server uses it and you do not have it. README-PLAYERS.txt says how.";
         (string Folder, string? Sentence)[] cases =
         [
             (Folder(), null),
             (Stock, missing),
             ("", missing),
-            (Folder(d => File.AppendAllText(Path.Combine(d, "expfig01.mdl"), "x")), "Install this server's copy of the TestExp models to join: yours are different."),
-            (Folder(d => File.Delete(Path.Combine(d, "expfig01.cvh"))), "Install the TestExp models to join: this server uses them and your artwork folder does not have them."),
+            (Folder(d => File.AppendAllText(Path.Combine(d, "expfig01.mdl"), "x")), "Install this server's copy of the TestExp pack to join: yours is different. README-PLAYERS.txt says how."),
+            (Folder(d => File.Delete(Path.Combine(d, "expfig01.cvh"))), "Install the TestExp pack to join: this server uses it and you do not have all of it. README-PLAYERS.txt says how."),
             (Folder(d => { byte[] b = File.ReadAllBytes(Path.Combine(d, "TestExp.igc")); b[0]++; File.WriteAllBytes(Path.Combine(d, "TestExp.igc"), b); }),
-                "Install this server's copy of TestExp.igc to join: yours is different."),
+                "Install this server's copy of the TestExp pack to join: yours is different. README-PLAYERS.txt says how."),
             (Folder(d => File.WriteAllText(Path.Combine(d, "TestExp.igc"), "not a core")), null!),
         ];
         foreach (var (folder, sentence) in cases)
@@ -133,7 +133,7 @@ public sealed class MA042ContentTests(P1160BExpansion expansion) : IClassFixture
         session.SessionLost += () => lost.TrySetResult(true);
         typeof(ConnectionSession).GetMethod("StartReconnectLoop", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(session, null);
         Assert.True(await Pump(server, lost.Task));
-        Assert.StartsWith("Install TestExp.igc and the TestExp models to join", session.LossReason);
+        Assert.StartsWith("Install the TestExp pack to join", session.LossReason);
         Assert.Equal(1, session.ResumeAttempts);                                 // dialing again cannot help
     }
 
@@ -172,9 +172,9 @@ public sealed class MA042ContentTests(P1160BExpansion expansion) : IClassFixture
         await status.PrepareAsync([listing.Terms!]);
         var lines = ServerDirectorySearch.DetailsLines(listing, p => status.State(listing.Terms!, p));
         Assert.Contains("RULES:   zombie-1", lines);
-        Assert.Equal(["NEEDS:   PCrys001.igc", "         (different)", "NEEDS:   PCrys001 models", "         (missing)"],
-            lines.SkipWhile(l => !l.StartsWith("NEEDS", StringComparison.Ordinal)).Take(4));
-        Assert.Equal("Install PCrys001.igc and the PCrys001 models to join: this server uses them and your artwork folder does not have the right files.", status.Problem(listing.Terms));
+        Assert.Equal(["NEEDS:   PCrys001 pack", "         (incomplete)"],
+            lines.SkipWhile(l => !l.StartsWith("NEEDS", StringComparison.Ordinal)).Take(2));
+        Assert.Equal("Install the PCrys001 pack to join: this server uses it and you do not have all of it. README-PLAYERS.txt says how.", status.Problem(listing.Terms));
         // nothing announced, nothing shown
         Assert.DoesNotContain(ServerDirectorySearch.DetailsLines(Listing()), l => l.StartsWith("RULES") || l.StartsWith("NEEDS"));
         Assert.Null(Listing().Terms);

@@ -60,6 +60,7 @@ public sealed partial class ClientWorld : IDisposable
             // MA-042: an older server does not ask, so this is where a missing core shows.
             string file = GameTerms.Printable(Path.GetFileNameWithoutExtension(_mission.StaticCoreFile), GameTerms.MaxName) + ".igc";
             JoinError = $"Install {file} to join: this server uses it and your artwork folder does not have it.";
+            JoinError = ExpansionPack.Explain(JoinError, new() { Content = [new(ContentKind.Core, file, "")] });
             return;
         }
         // Native ResetStaticData compares versions before accepting local data

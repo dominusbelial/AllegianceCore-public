@@ -18,6 +18,10 @@ public sealed class StaticCoreCache
     private static string BinaryPath(string path) =>
         path.EndsWith(".igc", StringComparison.OrdinalIgnoreCase) ? path : path + ".igc";
 
+    /// <summary>Is there a core at this path, binary or text? The same test <see cref="Load"/> ends up making.</summary>
+    public static bool Exists(string path) =>
+        File.Exists(BinaryPath(path)) || File.Exists(Path.Combine(TextDirectory(BinaryPath(path)), "Constants.csv"));
+
     public static StaticCoreCache Shared { get; } = new();
     private readonly object _gate = new();
     private readonly Dictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);

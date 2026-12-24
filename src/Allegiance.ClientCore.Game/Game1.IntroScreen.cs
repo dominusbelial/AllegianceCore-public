@@ -1015,12 +1015,24 @@ public sealed partial class Game1
         if (message.Length == 0) message = _skirmishScreen.Options.Commander == Allegiance.SinglePlayer.SkirmishCommander.You
             ? "You command side 0. I: invest. F3: command view. Right-click: orders."
             : "Watch the battle or fly for Alpha. AI commanders manage both teams.";
+        // P1191 — a refused pack takes a sentence or two. Every other message fits one line and stands where it did.
+        // On a short window it shrinks until it fits between the last row and the footer.
+        var wrapped = Wrapped(message, w - 48f);
+        float size = 1f, messageY = layout.PilotY;
+        if (wrapped.Count > 1)
+        {
+            float top = layout.Rows[^1].Y + 4f + _hudSmall.LineSpacing;   // a row's words are taller than its box here
+            while (size > 0.6f && top + wrapped.Count * _hudSmall.LineSpacing * size > layout.FooterY)
+                wrapped = Wrapped(message, (w - 48f) / (size -= 0.05f));
+            messageY = Math.Max(top, Math.Min(layout.PilotY, layout.FooterY - 4f - wrapped.Count * _hudSmall.LineSpacing * size));
+        }
         var lines = new List<ScreenTextRun>
         {
-            new(message, new Vector2(24, layout.PilotY), 1f, ScreenInkRole.Warning, Color.Orange),
             new("UP/DOWN select   LEFT/RIGHT change   ENTER choose   ESC back",
                 new Vector2(24, layout.FooterY), 1f, ScreenInkRole.Dim, dimCol),
         };
+        for (int i = 0; i < wrapped.Count; i++)
+            lines.Insert(i, new(wrapped[i], new Vector2(24, messageY + i * _hudSmall.LineSpacing * size), size, ScreenInkRole.Warning, Color.Orange));
         DrawIntroSubView(BuildViewFrame("skirmish", "Single Player", "Skirmish",
             rows, lines, new List<ScreenPlate>(), titleCol, dimCol, textCol));
     }
