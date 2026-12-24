@@ -747,6 +747,11 @@ programs, direct `.x` import, native animation controls and `mdledit`'s
 image/test-scene viewer are outside this workflow. External glTF editors
 provide interactive model viewing and editing.
 
+**Cores.** Ships, guns, stations and research live in a core (`PCore001.igc`).
+[`EDIT_A_CORE.md`](EDIT_A_CORE.md) changes one value end to end with
+`tools/core2txt` and `tools/corecheck`; [`CORE_CHECKER.md`](CORE_CHECKER.md)
+explains the checker on its own.
+
 ---
 
 ## 6. Project layout and architecture

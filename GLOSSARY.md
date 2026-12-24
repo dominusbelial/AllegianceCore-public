@@ -5430,6 +5430,7 @@ list in **reverse**.
   `tests/Allegiance.Core.Tests/P870StaticCoreLoaderTests.cs`; edits of every launcher and
   every table against the sidecar: `tests/Allegiance.Core.Tests/LF1LauncherRowsTests.cs`,
   hangar over loopback: `tests/Allegiance.ClientCore.MonoGame.Tests/LF1LauncherHangarLiveTests.cs`.
+  Step-by-step guide to editing one value: `docs/EDIT_A_CORE.md` (MA-051).
 - **`tools/corecheck` (MA-049/MA-050)** — `check` lists everything wrong with a core
   in plain words, errors apart from warnings; `compare` lists what changed by item.
   Rules with their native lines: `tools/corecheck/CoreChecker.cs`. It has no parser of its
