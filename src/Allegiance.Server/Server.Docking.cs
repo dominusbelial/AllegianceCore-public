@@ -1716,6 +1716,7 @@ public sealed partial class Server
                 if (ReferenceEquals(peer.Value.Ship, child))
                 {
                     SendPeer(peer.Key, packet);
+                    ForgetArrivals(peer.Key);
                     SendTreasureSnapshot(peer.Key, target);
                     break;
                 }
@@ -2234,6 +2235,7 @@ public sealed partial class Server
         // native's own HACK comment announces to GetGroupMission(), not the
         // sector) so every peer drops the allied-dock state; SHIP_STATUS carries
         // the new docked-at-home state next tick.
+        ForgetArrival(ship);
         var del = new ShipDelete { ShipId = ship.Id, Sdr = ShipDelete.SdrDocked };
         byte[] packet = FedPacket.Pack([del.Encode()]);
         int recipients = 0;
@@ -2605,6 +2607,7 @@ public sealed partial class Server
         };
         var launchPacket = FedPacket.Pack(new[] { set.Encode() });
         SendPeer(from, launchPacket);
+        ForgetArrivals(from);
         // P891: native CFSPlayer::SetCluster copies the same guaranteed launch
         // burst to every child (FedSrv/fsship.cpp:918-929). A child's own pose
         // never substitutes for its source ship's launch pose. This scan runs

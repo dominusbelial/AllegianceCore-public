@@ -2519,6 +2519,15 @@ list in **reverse**.
 - **Broadcast** — sending ship/asteroid/station updates to peers, coalesced and
   interest-tiered. `Server.Broadcast.cs`, `BroadcastSnapshot.cs`,
   `Server.InterestTiers.cs`.
+- **Ship arrivals (GH1)** — which remote ships are in the viewer's sector, native's `GetCluster() != NULL`. The server
+  announces each ship that enters a viewer's sector with one guaranteed SINGLE_SHIP_UPDATE
+  (`SingleShipUpdate.ArrivalTarget`), before its first position: `src/Allegiance.Server/Server.Arrivals.cs`
+  (`AnnounceArrivals`; `ForgetArrivals` where SET_CLUSTER is sent, `ForgetArrival` where a kill or departure is sent).
+  The client keeps the set in `src/Allegiance.ClientCore/State/ClientWorld.SectorShips.cs`: a position update may only
+  move a ship in it, because a kill in the ordered lane can overtake an older position in the stream lane. Without
+  arrivals (older servers and recordings) a position still shows a ship, but never a dead one. Native:
+  `clintlib/appmsg.cpp:727,813,1160-1170`, `FedSrv/fsship.cpp:511-545,747-808`. The test proxy that holds back only the
+  position streams is `GH1LagProxy` in `tests/Allegiance.ClientCore.Tests/GH1GhostShipSupport.cs`.
 - **Lock-stepped pump (P1020)** — live-test pattern for a coalesced, latest-wins per-tick stream: tick the server
   once, wait until the client world holds that tick's value, then tick again, so every edge the server crosses is
   one the client observes (a free-running pump may deliver fewer frames than it ticks). Start the behaviour under

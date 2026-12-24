@@ -388,7 +388,8 @@ public sealed class DeadLatchRespawnLiveTests
         Console.WriteLine($"[P521-LIVE] FINAL: accepted={acceptedRespawn2} rejected={rejected} dropped[cookie]={droppedCookie}");
         Assert.True(acceptedRespawn1 > acceptedDied1 && acceptedRespawn2 > acceptedDied2,
             "accepted must climb after BOTH respawn+undock arcs (sim resumes both times)");
-        Assert.True(rejected == 0, $"server rejected {rejected} native poses across the death/respawn sequence");
+        Assert.True(rejected == 0, $"server rejected {rejected} native poses across the death/respawn sequence "
+            + $"(speed {Pu(server, "RejectedSpeed")}, envelope {Pu(server, "RejectedEnvelope")}, travel {Pu(server, "RejectedTravel")})");
 
         session.Shutdown();
     }
@@ -397,7 +398,7 @@ public sealed class DeadLatchRespawnLiveTests
     /// sees the victim A again after A dies and respawns. Both peers ride the same
     /// friendly garrison sector; A's real death latches <c>IsDead</c> on B (KILL_SHIP
     /// reaches same-sector peers), and when A respawns + undocks back into the shared
-    /// sector, B's in-cluster HeavyShipsUpdate(176) clears the latch so B sees A
+    /// sector, the server announces the arrival to B, which clears the latch so B sees A
     /// again — the remote counterpart of the own-ship fix.</summary>
     [Trait("Requires", "Artwork")]
     [SkippableFact]
@@ -461,7 +462,7 @@ public sealed class DeadLatchRespawnLiveTests
         Assert.True(aResp < 2500, "A never respawned docked after death");
         Console.WriteLine($"[P521-2C] B saw A die (IsDead latched) after {bSawDead} delivery polls; A respawned docked");
 
-        // ══ RESPAWN + UNDOCK: A undocks back into the shared sector → B's 176 must
+        // ══ RESPAWN + UNDOCK: A undocks back into the shared sector → its arrival must
         //    clear the latch so B sees A again. ══
         alpha.SendDocked(-1);
         int bSawBack = PumpUntil(server,

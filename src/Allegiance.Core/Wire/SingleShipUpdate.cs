@@ -20,6 +20,10 @@ public sealed class SingleShipUpdate : IFedMessage
 
     public short OtTarget;          // ObjectType of the target (0 = OT_ship)
     public short OidTarget;         // the ship id
+    /// <summary>GH1 — <see cref="OtTarget"/> of an update that announces a ship entering the recipient's sector. The
+    /// port's pose streams send 0 there, so the client can tell the two apart; native uses its only update for both
+    /// (clintlib/appmsg.cpp:1160-1170).</summary>
+    public const short ArrivalTarget = -1;
     public ServerShipUpdate Ship = null!;
     public bool BIsRipcording;
 

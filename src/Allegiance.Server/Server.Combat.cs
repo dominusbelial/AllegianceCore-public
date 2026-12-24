@@ -2130,6 +2130,7 @@ public sealed partial class Server
                 SendExplosionEvent(targets, shipType, victim.Sector!.Id, victim.Position, victim.Velocity, victim.HullType.Length);
             }
             foreach (var target in deleteTargets) SendPeer(target, deletePacket);
+            ForgetArrival(victim);
             Console.WriteLine($"[combat] ship {victim.Id} — SHIP_DELETE(20) {(deleteReason == ShipDelete.SdrKilled ? "SDR_KILLED" : "SDR_TERMINATE")} -> {deleteTargets.Length} mission peer(s)");
             // Finalization is simulation work, independent of whether anyone witnessed this sector.
             // In particular, a quiet layer consumption must remove the live unit (FedSrv.CPP:13842-13860).
@@ -3101,6 +3102,7 @@ public sealed partial class Server
             };
             var packet = FedPacket.Pack(new[] { set.Encode() });
             SendPeer(kv.Key, packet);
+            ForgetArrivals(kv.Key);
             // P1034 — passengers get the identical source-ship arrival
             // (native FedSrv/fsship.cpp:918-929).
             SendBoardedCluster(ship, sector, packet);
@@ -3161,6 +3163,7 @@ public sealed partial class Server
             targets.Add(kv.Key);
         }
         if (targets.Count == 0) return;
+        ForgetArrival(ship);
 
         var msg = new ShipDelete { ShipId = ship.Id, Sdr = sdr };
         byte[] packet = FedPacket.Pack(new[] { msg.Encode() });

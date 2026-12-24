@@ -20,8 +20,8 @@ namespace Allegiance.ClientCore.Tests;
 ///     cluster and sets the cookie there, appmsg.cpp:1042-1087) — sent on
 ///     respawn/launch/undock/warp/join; plus SHIP_RESET (server actively re-engaged
 ///     the ship's live pose);
-///   • REMOTE ship: an in-cluster HeavyShipsUpdate(176) (the server only carries
-///     ships genuinely flying in the recipient's own cluster, P375) or an identity
+///   • REMOTE ship: the server's announced arrival (GH1; it used to be any
+///     HeavyShipsUpdate(176), which a kill can overtake) or an identity
 ///     ExportShip (the server never re-exports a corpse; TCP in-order ⇒ a post-death
 ///     export is a respawn re-export).
 /// These mirror the exact sites that already clear <see cref="ShipEntity.IsGone"/>.
@@ -110,11 +110,11 @@ public sealed class DeadLatchRespawnTests
         Assert.False(w.Ships[7].IsNotVisible);
     }
 
-    /// <summary>⭐ REMOTE ship: an in-cluster HeavyShipsUpdate(176) after a death
-    /// is the respawn/re-entry signal — the server only carries ships genuinely
-    /// flying in the recipient's own cluster.</summary>
+    /// <summary>⭐ REMOTE ship (GH1): a HeavyShipsUpdate(176) after a death proves
+    /// nothing — it travels in the stream lane and can be older than the kill that
+    /// overtook it. The announced arrival is the respawn/re-entry signal.</summary>
     [Fact]
-    public void Remote_ship_heavy_ships_update_after_death_clears_the_death_latch()
+    public void Remote_ship_arrival_and_not_a_heavy_ships_update_clears_the_death_latch()
     {
         var w = new ClientWorld();
         w.Apply(OwnSetCluster(myId: 7));               // I am in sector 7 (176 derives sector)
@@ -122,10 +122,13 @@ public sealed class DeadLatchRespawnTests
         w.Apply(KillShip.FromVictim(9, IgcObjectType.Ship, 8));
         Assert.True(w.Ships[9].IsDead);
 
-        // The dead ship respawns and re-enters MY sector → 176 carries it.
         w.Apply(HeavyFor(sectorShipId: 9));
+        Assert.True(w.Ships[9].IsDead, "a position update must not revive a corpse");
+        Assert.True(w.Ships[9].IsNotVisible);
 
-        Assert.False(w.Ships[9].IsDead, "in-cluster 176 is the remote respawn signal");
+        // The dead ship respawns and re-enters MY sector → the server announces it.
+        w.Apply(new SingleShipUpdate { OtTarget = SingleShipUpdate.ArrivalTarget, OidTarget = 9, Ship = Pose(9, 702u) });
+        Assert.False(w.Ships[9].IsDead, "the arrival is the remote respawn signal");
         Assert.False(w.Ships[9].IsNotVisible);
     }
 

@@ -2397,6 +2397,7 @@ public sealed partial class ClientWorld
         _remoteRipcords.Clear();         // HUD-12 — remote ripcords do not survive a reset
         ClearRipcord();                  // P414 — drop any ripcord state on reconnect
 
+        ForgetSectorShips(newMatch: true);   // GH1
         _ships.Clear();
         RetireShipCaches();              // P975 — no per-ship interpolation/render state survives a world reset
         _scoreRoster = [];               // P774 — the ship table was cleared: no rows
@@ -2952,6 +2953,8 @@ public sealed partial class ClientWorld
         // Native treats EVERY SET_CLUSTER as a delete for every remote ship,
         // even when re-entering the same sector (appmsg.cpp:1009-1023).
         SectorGeneration++;
+        ForgetSectorShips();
+        _sectorShips[set.Ship.ShipId] = 0;
         foreach (var ship in _ships.Values)
             if (ship.ShipId != set.Ship.ShipId && ship.ShipId != MyShipId
                 && !OtherBotObserves(ship.SectorId))
@@ -3311,6 +3314,7 @@ public sealed partial class ClientWorld
 
     private void Apply(SingleShipUpdate update)
     {
+        if (update.OtTarget == SingleShipUpdate.ArrivalTarget) { ApplyArrival(update); return; }   // GH1
         MarkSnapshotDirty();
         var e = Upsert(update.OidTarget);
         if (_botWorld is not null && e.Latest is { } previous && previous.Time > update.Ship.Time) return;
@@ -3331,9 +3335,9 @@ public sealed partial class ClientWorld
         // position), so it can arrive for a ship that is NOT in our view — e.g.
         // a teammate who warped to another sector still gets a dirty SingleShip-
         // Update to us. Clearing IsGone here would un-hide a departed ship. The
-        // sector-correct "it is back in OUR view" signal is HeavyShipsUpdate
-        // (176, only ships in the recipient's own cluster) plus SetCluster/
-        // ExportShip, which is where IsGone is cleared.
+        // sector-correct "it is back in OUR view" signal is an arrival (GH1,
+        // ApplyArrival) plus SetCluster/ExportShip, which is where IsGone is
+        // cleared.
         // A docked commander's explicit sector preview is the exception: its
         // fresh same-side pose plus flying status identifies the viewed object.
         if (MyShipId is { } viewer && _ships.TryGetValue(viewer, out var own)
@@ -3370,6 +3374,10 @@ public sealed partial class ClientWorld
             || status.State is ShipStatusMessage.StateObserver or ShipStatusMessage.StateTurret
             || (e.PoseSectorId is { } posedSector && posedSector != status.SectorId)))
             RetireSectorPose(e);
+        // GH1 — a hidden status is only what the scanners last knew; the ship can still be flying here.
+        if (!status.Unknown && status.State is (ShipStatusMessage.StateDocked or ShipStatusMessage.StateObserver
+            or ShipStatusMessage.StateTurret))
+            _sectorShips.Remove(status.ShipId);
     }
 
     /// <summary>
@@ -3394,12 +3402,9 @@ public sealed partial class ClientWorld
     public bool TargetPoolsEmpty { get; private set; }
     public long MissileLockUpdates { get; private set; }
 
-    private void Apply(HeavyShipsUpdate heavy)
+    /// <summary>The sector whose ships the server streams to this viewer.</summary>
+    private short ViewedSector()
     {
-        TargetPoolUpdates++;
-        TargetPoolsEmpty = heavy.BpTargetHull == byte.MaxValue && heavy.BpTargetShield == byte.MaxValue;
-        HasTargetPools = heavy.BpTargetHull != byte.MaxValue && heavy.BpTargetShield != byte.MaxValue;
-        MarkSnapshotDirty();
         // P375 — HEAVY_SHIPS_UPDATE(176) is sent by the server for exactly the
         // ships in the RECIPIENT's OWN cluster (BroadcastShipsUpdate gathers
         // candidates from the peer's own sector), so every entry here — same-side
@@ -3428,81 +3433,80 @@ public sealed partial class ClientWorld
         if (TrainingCommandViewEnabled?.Invoke() == true && ViewedClusterId is { } viewed
             && MyShipId is { } viewerId && _ships.TryGetValue(viewerId, out var viewer) && viewer.StationId >= 0)
             ownSector = viewed;
-        ownSector = TelemetrySectorOverride ?? ownSector;
+        return TelemetrySectorOverride ?? ownSector;
+    }
 
+    /// <summary>Show a ship flying in the viewer's sector at this pose: an arrival, or a position update for a ship
+    /// that has arrived.</summary>
+    private void ShowInSector(ShipEntity e, short ownSector, ServerShipUpdate pose)
+    {
+        // P585/P599 — remember whether this ship was out of view (IsGone)
+        // OR had never been posed in our sector (no Latest yet) so a
+        // (re/first-)sighting here can be attributed as an aleph ARRIVAL
+        // below. The second clause is the P599 widening: an ENEMY crossing
+        // into our sector via an aleph is a FIRST-ever sighting (the entity
+        // may already exist from its cross-side EXPORT without ever having
+        // had a pose here).
+        bool wasGone = e.IsGone;
+        bool hadPose = e.Latest is not null;
+        e.SectorId = ownSector;   // P375 — every streamed ship is in our own cluster (see ViewedSector)
+        e.StatusSectorKnown = true;   // HUD-18 — in-cluster telemetry is a real sector
+        e.PoseSectorId = ownSector;
+        // The explicitly authorized local benchmark observer receives all ships
+        // in its requested sector; scanner-hidden status belongs to ordinary play.
+        if (TelemetrySectorOverride is not null) e.Unknown = false;
+        // Native sends in-cluster telemetry even for undetected ships.
+        // Only a spotted SHIP_STATUS may clear the scanner-hidden bit.
+        e.StationId = -1;
+        e.ParentId = -1;
+        e.BoardTurretId = -1;          // HUD-20 — flying free, not boarded
+        e.State = ShipStatusMessage.StateFlying;
+        e.Latest = pose;
+        e.LastUpdateTick = pose.Time;
+        // P448b — stamp the local arrival time and (re-)seed the dead-reckoner.
+        e.LatestArrivalTime = NowSeconds();
+        ReseedRemoteReckoner(e);
+        // P370/P521 — the ship is flying in our sector: neither gone nor dead.
+        e.IsGone = false;
+        e.IsDead = false;
+        // P373 — a ship returning to view can arrive with NO fresh EXPORT (the
+        // P369 cross-side identity latch is one-shot per (peer,ship)), so the
+        // first-sighting edge must be recognized here too. Gate on established
+        // identity: a not-yet-identified ship has a default SideId 0 that must not
+        // be misclassified; its cue fires from Apply(ExportShip) instead.
+        if (e.HasRealIdentity)
+            AnnounceNewContactIfNew(e);
+        // P585/P599 — a ship first or again sighted here, just past an aleph and
+        // moving outward, just ARRIVED through that aleph. The outward-velocity
+        // gate keeps a ship merely passing near an aleph from faking an arrival.
+        if ((wasGone || !hadPose) && ownSector != 0)
+            MaybeSignalArrival(ownSector, e.ShipId, e.Latest?.Position, pose.Velocity, e.IsMine);
+    }
+
+    private void Apply(HeavyShipsUpdate heavy)
+    {
+        TargetPoolUpdates++;
+        TargetPoolsEmpty = heavy.BpTargetHull == byte.MaxValue && heavy.BpTargetShield == byte.MaxValue;
+        HasTargetPools = heavy.BpTargetHull != byte.MaxValue && heavy.BpTargetShield != byte.MaxValue;
+        MarkSnapshotDirty();
+        short ownSector = ViewedSector();
         foreach (var entry in heavy.HeavyShipEntries)
         {
+            uint time = entry.Time(heavy.TimeReference);
+            // GH1 — an update never brings a ship into the sector (appmsg.cpp:811-816). It can be older than the
+            // kill or departure that was applied before it.
+            if (!AcceptsPosition(entry.ShipId, time)) continue;
             var e = Upsert(entry.ShipId);
             if (_botWorld is not null && e.Latest is { } previous
-                && (previous.Time > entry.Time(heavy.TimeReference)
-                    || (previous.Time == entry.Time(heavy.TimeReference) && e.PoseSectorId == ownSector && !e.IsNotVisible))) continue;
-            // P585/P599 — remember whether this ship was out of view (IsGone)
-            // OR had never been posed in our sector (no Latest yet) so a
-            // (re/first-)sighting here can be attributed as an aleph ARRIVAL
-            // below. The second clause is the P599 widening: an ENEMY crossing
-            // into our sector via an aleph is a FIRST-ever sighting (the server
-            // only sends cross-side ships while they fly in our sector, so the
-            // entity may already exist from its cross-side EXPORT without ever
-            // having had a pose here — the first 176 record is the sighting).
-            bool wasGone = e.IsGone;
-            bool hadPose = e.Latest is not null;
-            e.SectorId = ownSector;   // P375 — every 176 entry is in our own cluster (see above)
-            e.StatusSectorKnown = true;   // HUD-18 — in-cluster telemetry is a real sector
-            e.PoseSectorId = ownSector;
-            // The explicitly authorized local benchmark observer receives all ships
-            // in its requested sector; scanner-hidden status belongs to ordinary play.
-            if (TelemetrySectorOverride is not null) e.Unknown = false;
-            // Native sends in-cluster telemetry even for undetected ships.
-            // Only a spotted SHIP_STATUS may clear the scanner-hidden bit.
-            e.StationId = -1;
-            e.ParentId = -1;
-            e.BoardTurretId = -1;          // HUD-20 — flying free, not boarded
-            e.State = ShipStatusMessage.StateFlying;
-            e.Latest = ServerShipUpdate.FromValues(
-                entry.ShipId, entry.StateM, entry.Controls,
-                entry.Time(heavy.TimeReference),
+                && (previous.Time > time
+                    || (previous.Time == time && e.PoseSectorId == ownSector && !e.IsNotVisible))) continue;
+            ShowInSector(e, ownSector, ServerShipUpdate.FromValues(
+                entry.ShipId, entry.StateM, entry.Controls, time,
                 entry.Position(heavy.PositionReference),
                 entry.Orientation, entry.Velocity, entry.TurnRates,
                 entry.HullFraction, entry.ShieldFraction,
                 entry.AmmoFraction, entry.FuelFraction,
-                entry.EnergyFraction, entry.OreFraction, entry.Power);
-            e.LastUpdateTick = entry.Time(heavy.TimeReference);
-            // P448b — stamp the local arrival time and (re-)seed the dead-reckoner for
-            // each heavy/light (176) telemetry record.
-            e.LatestArrivalTime = NowSeconds();
-            ReseedRemoteReckoner(e);
-            // P370 — telemetry flowing for this ship proves it is in our view
-            // again (docked/warped ships are excluded from the sector's update
-            // list, so their records stop arriving); clear any transient "gone".
-            e.IsGone = false;
-            // P521 — HEAVY_SHIPS_UPDATE(176) is the remote counterpart of the
-            // respawn signal: the server only carries ships that are genuinely
-            // FLYING IN THE RECIPIENT'S OWN CLUSTER (P375), so a 176 entry for a
-            // ship we'd marked dead (SDR_KILLED) means it has respawned and
-            // re-entered our view with real presence. A docked/warped/dead ship is
-            // excluded from its sector's 176 list and TCP delivers in order, so
-            // this cannot un-hide a corpse from a stale or late packet (unlike
-            // SingleShipUpdate, which is sent for out-of-view teammates and is
-            // deliberately left alone — see Apply(SingleShipUpdate)).
-            e.IsDead = false;
-            // P373 — a ship returning to view can arrive via telemetry with NO
-            // fresh EXPORT (the P369 cross-side identity latch is one-shot per
-            // (peer,ship), re-sent only on the slow self-heal cadence), so the
-            // first-sighting edge must be recognized here too. Gate on the ship
-            // having established identity (EXPORT) — a not-yet-identified ship
-            // has a default SideId 0 that must not be misclassified; its cue
-            // fires from Apply(ExportShip) instead.
-            if (e.HasRealIdentity)
-                AnnounceNewContactIfNew(e);
-            // P585/P599 — a ship that was out of view (IsGone) or never seen in
-            // our sector before (no pose yet) is now (re/)first-sighted here;
-            // if it lies just past an aleph moving outward it just ARRIVED
-            // through that aleph. (P599 widened the arrival to first-ever
-            // sightings — an enemy crossing INTO our sector — and added the
-            // outward-velocity gate so a ship merely passing near an aleph
-            // never fakes an arrival.)
-            if ((wasGone || !hadPose) && ownSector != 0)
-                MaybeSignalArrival(ownSector, e.ShipId, e.Latest?.Position, entry.Velocity, e.IsMine);
+                entry.EnergyFraction, entry.OreFraction, entry.Power));
         }
 
         // P803 (SIM-0470) — the active-turret relay (native client half,
@@ -4446,6 +4450,7 @@ public sealed partial class ClientWorld
         if (m.LauncherId == MyShipId) OwnMissilesFired += m.Entries.Count;
         foreach (var e in m.Entries)
         {
+            _endedMissiles.Remove(e.MissileId);   // GH1 — the id is in use again
             _missiles[e.MissileId] = new MissileEntity
             {
                 MissileId = e.MissileId,
@@ -4486,11 +4491,14 @@ public sealed partial class ClientWorld
     /// FIRE_MISSILE creation — e.g. a peer that missed the one-shot — is hydrated
     /// straight from the update), refreshing the authoritative position/heading
     /// and stamping the receipt instant so the stale pruner knows it is alive.</summary>
+    /// <remarks>GH1 — an id that has ended here stays ended: MISSILE_DESTROYED overtakes this stream, and an older
+    /// record would put the missile back until <see cref="MissileStaleHorizonMs"/>.</remarks>
     private void Apply(MissileUpdate m)
     {
         long now = (long)(NowSeconds() * 1000);
         foreach (var r in m.Records)
         {
+            if (_endedMissiles.Contains(r.MissileId)) continue;
             if (!_missiles.TryGetValue(r.MissileId, out var missile))
                 _missiles[r.MissileId] = missile = new MissileEntity { MissileId = r.MissileId };
             missile.TypeId = r.TypeId;
@@ -4501,11 +4509,14 @@ public sealed partial class ClientWorld
         }
     }
 
+    private readonly HashSet<short> _endedMissiles = new();
+
     /// <summary>FM_S_MISSILE_DESTROYED(83) — the server's destruction notice:
     /// remove the missile by id (it has expired or been destroyed).</summary>
     private void Apply(MissileDestroyed m)
     {
         _missiles.Remove(m.MissileId);
+        _endedMissiles.Add(m.MissileId);
         _lastMissileEnd = (m.ClusterId, m.Position);
     }
 
@@ -4737,6 +4748,7 @@ public sealed partial class ClientWorld
                 if (id == MyShipId && child.ParentId != id)
                     RecordSoundEvent(ClientSoundEventKind.Boarded, pd.ShipId);
                 child.ParentId = id;
+                _sectorShips.Remove(pd.ShipId);   // GH1 — aboard: no longer a ship of its own (appmsg.cpp:813)
                 // HUD-20 — native stores the passenger's turret mount from this
                 // same list (`pshipChild->SetTurretID(ppd->turretID)`,
                 // appmsg.cpp:2073); 0xFF (NA) means the child is an observer
@@ -5134,6 +5146,7 @@ public sealed partial class ClientWorld
             // The victim stays in the entity table (that's the point of keying by
             // id — "did ship X die" stays answerable) but gains the death flag.
             e.IsDead = true;
+            _sectorShips.Remove(m.ShipId);   // GH1
             e.PoseSectorId = null;
             e.IsGone = true;   // P370 — a dead ship is also out of view (unified render exclusion)
             e.NewContactSounded = false;   // P373 — a corpse does NOT cue while dead (IsDead guards AnnounceNewContactIfNew); if it GENUINELY respawns (P521 clears IsDead on the real re-presence signal) re-entering view is a fresh sighting and cues again.
@@ -5449,6 +5462,7 @@ public sealed partial class ClientWorld
         // appmsg.cpp:455-495); pruning here also covers a departure that already
         // dropped it from the visible ship table.
         _remoteRipcords.Remove(m.ShipId);
+        if (m.ShipId != MyShipId) _sectorShips.Remove(m.ShipId);   // GH1 — appmsg.cpp:462-489
         if (!_ships.TryGetValue(m.ShipId, out var e)) return;
         if (_botWorld is not null && m.Sdr == ShipDelete.SdrLeftSector
             && MyShipId is { } viewer && _ships.TryGetValue(viewer, out var own)
@@ -5687,6 +5701,7 @@ public sealed partial class ClientWorld
         _remoteRipcords.Clear();         // HUD-12
         ClearRipcord();
 
+        ForgetSectorShips(newMatch: true);   // GH1
         _ships.Clear();
         RetireShipCaches();              // P975 — a rotation retires every per-ship cache
         _scoreRoster = [];               // P774 — the ship table was cleared: no rows

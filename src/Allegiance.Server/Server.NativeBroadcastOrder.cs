@@ -57,7 +57,7 @@ public sealed partial class Server
             Step("crossSideShipStatusSweep", SweepCrossSideShipStatuses);
             Step("shipDetection", SweepShipDetection);
             Step("broadcastShipStates", () => BroadcastShipStates((uint)TickIndex));
-            Step("broadcastShipsUpdate", () => BroadcastShipsUpdate((uint)TickIndex));
+            Step("broadcastShipsUpdate", SendShipsUpdate);
         }
         finally
         {

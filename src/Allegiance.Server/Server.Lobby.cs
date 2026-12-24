@@ -6099,6 +6099,7 @@ private void CompleteStartCountdown(Mission mission, double now)
             Cookie = NextCookie(EnsurePeerUpdate(from)),   // P507 — native's NewCookie(): the client echoes this in SHIP_UPDATE (fsship.cpp:767)
         };
         SendPeer(from, FedPacket.Pack(new[] { set.Encode() }));
+        ForgetArrivals(from);
         SendTreasureSnapshot(from, home);
 
     }

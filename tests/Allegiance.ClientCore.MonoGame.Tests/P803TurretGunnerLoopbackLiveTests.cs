@@ -188,7 +188,8 @@ public sealed class P803TurretGunnerLoopbackLiveTests
         lock (gunner.Gate)
         {
             Assert.True(gunner.World.Ships[gunnerId].StationId >= 0);
-            Assert.Null(gunner.World.Ships[pilotId].Latest);
+            // GH1: the pose it flew in with, before both docked, is announced reliably and may be kept, but nothing shows it.
+            Assert.False(gunner.World.Ships[pilotId].CanDrawInSector(gunner.World.Ships[gunnerId].SectorId));
         }
         pilot.SendDocked();
         int launchTicks = PumpUntil(server, () => carrierShip.StationId is null, 400);

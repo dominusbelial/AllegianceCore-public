@@ -78,6 +78,7 @@ public sealed partial class ClientWorld
         ship.StatusSectorKnown = carrier.StatusSectorKnown;   // HUD-18 — carrier's real sector
         ship.PoseSectorId = carrier.PoseSectorId ?? (carrier.SectorId >= 0 ? carrier.SectorId : null);
         ship.Unknown = false;
+        if (_sectorShips.ContainsKey(message.CarrierId)) _sectorShips.TryAdd(message.ShipId, 0);   // GH1
         var pose = ServerShipUpdate.FromValues(message.ShipId, previous?.StateM ?? 0,
             previous?.Controls ?? default, previous?.Time ?? 0, message.Position, message.Orientation,
             message.Velocity, [0, 0, 0], previous?.HullFraction ?? 1, previous?.ShieldFraction ?? 1,

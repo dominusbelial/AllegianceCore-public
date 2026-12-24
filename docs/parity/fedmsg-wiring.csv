@@ -60,7 +60,7 @@ FIRE_MISSILE,70,CS,"ServerHost, Server.Lifecycle",ConnectionSession (real client
 SIDE_TECH_CHANGE,75,S,"Server.Lifecycle, Server.Economy",ConnectionSession (real client),SideTechChange dev-tech mask stored (P284),appmsg.cpp:2431,done
 SIDE_ATTRIBUTE_CHANGE,76,S,Server.Economy,ConnectionSession (real client),SideAttributeChange multipliers stored (P446),appmsg.cpp:2441,done
 EJECT,77,S,"Server.Broadcast, Server.Combat",ConnectionSession (real client),Eject hull swap + lifepod pose + rescue autopilot (P540),appmsg.cpp:170,done
-SINGLE_SHIP_UPDATE,78,S,"ServerHost, Server.Lifecycle",ConnectionSession (real client),SingleShipUpdate pose upsert (dead-reckon),appmsg.cpp:1118,done
+SINGLE_SHIP_UPDATE,78,S,"ServerHost, Server.Lifecycle, Server.Arrivals",ConnectionSession (real client),SingleShipUpdate pose upsert (dead-reckon); GH1 an update marked as arrival brings a ship into the sector,appmsg.cpp:1118; appmsg.cpp:1160-1170; FedSrv/fsship.cpp:511-545; FedSrv/fsship.cpp:747-808,done
 SUICIDE,80,C,"(C) server handler: Server.Lobby, Server.Dispatch",client→server (sender),Client sends SUICIDE (SendSuicide),—,done
 FIRE_EXPENDABLE,82,C,"(C) server handler: Server.Dispatch, Server.ShipCommands",client→server (sender),Client sends FIRE_EXPENDABLE (SendFireExpendable),appmsg.cpp:1617,done
 MISSILE_DESTROYED,83,S,"ServerHost, Server.Lifecycle",ConnectionSession (real client),MissileDestroyed entity removed (P234),appmsg.cpp:1790,done
@@ -110,7 +110,7 @@ TREASURE_ACK,163,C,"(C) server handler: Server.Dispatch, Server.ShipCommands",cl
 ADD_PART,164,S,Server.ShipCommands,ConnectionSession (real client),"ClientWorld.FlightInterface.cs Apply(AddPart); native clintlib/appmsg.cpp:1384-1409, Igc/shipIGC.cpp:1567: merge matching socket or create with zero mount fraction; in-game unparented known ship/type. Authoritative self echo. P740FlightInterfaceTests: golden TCP, own/remote/cargo/merge/refusal.",appmsg.cpp:1384,done
 ENTER_LIFEPOD,166,S,Server.Combat,ConnectionSession (real client),own ship -> lifepod hull + 'You have entered a lifepod.' (appmsg.cpp:1945),appmsg.cpp:1945,done
 LIGHT_SHIPS_UPDATE,175,S,Server.Broadcast,ConnectionSession (real client),LightShipsUpdate pose refresh (visibility sync P347); P1009 test-only accounting audit preserves wire behavior (docs/reports/P990_OVERHEAD_P1009.md),appmsg.cpp:684; FedSrv/FedSrv.CPP:4182-4189,done
-HEAVY_SHIPS_UPDATE,176,S,"Server.Broadcast, Server.Docking",ConnectionSession (real client),HeavyShipsUpdate pose refresh (cross-side visibility P347/P375); P1009 test-only accounting audit preserves wire behavior (docs/reports/P990_OVERHEAD_P1009.md),appmsg.cpp:736; FedSrv/FedSrv.CPP:4179-4194,done
+HEAVY_SHIPS_UPDATE,176,S,"Server.Broadcast, Server.Docking",ConnectionSession (real client),HeavyShipsUpdate pose refresh (cross-side visibility P347/P375); P1009 test-only accounting audit preserves wire behavior (docs/reports/P990_OVERHEAD_P1009.md); GH1 moves only ships that have arrived and never revives one,appmsg.cpp:736; appmsg.cpp:813; FedSrv/FedSrv.CPP:4179-4194,done
 VIEW_CLUSTER,177,S,Server.ShipCommands,ConnectionSession (real client),Server-confirmed docked sector preview and command camera framing (P640),appmsg.cpp:443,done
 BOARD_NACK,178,S,"Server.Docking, Server.ShipCommands",ConnectionSession (real client),'Teleportation failed.' boarding-refusal line (appmsg.cpp:1899),appmsg.cpp:1899,done
 ASTEROIDS_UPDATE,179,S,Server.Broadcast,ConnectionSession (real client),AsteroidsUpdate live ore/health stored (P423),appmsg.cpp:607,done

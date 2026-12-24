@@ -13808,3 +13808,29 @@ Six more Fast cases passed over the 10 s limit (P814b, SC2 civ 25, P796 civ 35, 
 | `MissileTrackWarningLiveTests.Warning_routes_by_the_source_ship_for_pilot_and_gunner(gunner: False)` | the pilot got no warning | pass 3/3 |
 
 48 executions went over the limit (18.2 s in this run).
+
+## GH1 Fast sweep and live runs (2026-12-23)
+
+Fast sweep: 19,637 passed, 27 failed, 9 not executed; tools build 0 failed. 21 failures came from the first version of
+GH1 and are fixed (20 byte pins of the position pass, 1 recorded-message layout); all pass 3/3 with the tests unchanged.
+The other six:
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | Fast | fail 3/3, the known host rasterisation difference |
+| `Hud12bReviewFixTests.HUD_formatted_readouts_allocate_nothing_in_steady_state` | Fast: 7,648 B over 10,000 frames | pass 3/3 |
+| `FO1FlareOcclusionAsyncTests.The_flare_is_visible_until_the_answer_arrives_then_hidden(gpuFrames: 4)` | Fast: 0 instead of 1 | pass 3/3 |
+| `P975ReceiveContainmentTests.MalformedLogonAck_IsMandatory_AndDeliberatelyDisconnects` | Fast: no disconnect within 5 s | pass 3/3 |
+| `BallotVotingLiveTests.Draw_end_to_end_offer_then_accept_then_game_over` | Fast | pass 3/3 |
+
+Outside the Fast sweep:
+
+- `DeadLatchRespawnLiveTests.Own_ship_sim_resumes_and_accepted_climbs_after_death_respawn_undock`, "server rejected 1
+  native poses": 5 of 80 runs on the base, 3 of 160 with GH1, four at a time. It is the travel limit wherever the message
+  says so. Likely cause: the test runs the simulation faster than real time, so the client's clock falls behind.
+- `BroadcastTelemetryFixtureTests.Enabled_overhead_stays_under_one_percent_of_the_p95_tick`: 1.27 % on this host, also
+  1.39 % in one of three runs on the base.
+- **Open:** `P918TrainingOrderTests.Trainee_side_departure_and_mission_exit_retire_slots_and_registered_recipes`, Classic
+  and Modern, fails 3/3 on the base as well: it calls `LeaveSideForSwitch` with the wrong number of arguments.
+- `MA039LiveMatchRecordingTests.A_whole_match_against_bots_replays_to_the_same_final_state_and_the_next_match_too`: under
+  load the recording was 29.4 s instead of at least 30, once on the base and once with GH1.

@@ -59,6 +59,8 @@ public sealed partial class ClientWorld
         promoted.StatusSectorKnown = parent.StatusSectorKnown;   // HUD-18
         promoted.StationId = parent.StationId;
         promoted.State = parent.State;
+        // GH1 — the promoted pilot takes the hull's place in the sector.
+        if (_sectorShips.Remove(parent.ShipId, out uint arrived)) _sectorShips[promoted.ShipId] = arrived;
         promoted.IsDead = false;
         promoted.IsGone = false;
         if (parent.Latest is { } pose)

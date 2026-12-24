@@ -121,6 +121,7 @@ public sealed partial class ClientWorld
         ship.CarriedFlagSideId = -1;
         if (ship.Player is { } player) { player.ISide = -2; player.Money = 0; }
         ship.IsGone = true;
+        _sectorShips.Remove(message.ShipId);   // GH1
         ship.PoseSectorId = null;
         ship.SectorId = ship.StationId = ship.ParentId = -1;
         ship.BoardTurretId = -1;   // HUD-20 — leaving the side clears the boarded mount
@@ -163,6 +164,7 @@ public sealed partial class ClientWorld
         OwnMissilesFired = 0;
         InGame = false;
         SectorGeneration++;
+        ForgetSectorShips();   // GH1
         foreach (var ship in _ships.Values)
         {
             ship.PoseSectorId = null;

@@ -501,7 +501,7 @@ public sealed partial class Server
         // per-side broadcasts above). Runs every tick, the port's established
         // per-tick cadence; see BroadcastShipsUpdate for the heavy/light split
         // decision.
-        Step("broadcastShipsUpdate", () => BroadcastAfterMissionUpdate(() => BroadcastShipsUpdate((uint)TickIndex)));
+        Step("broadcastShipsUpdate", () => BroadcastAfterMissionUpdate(SendShipsUpdate));
         // P374 — per-side, change-driven sector-threat (ClusterWarning) sync:
         // for each side with seated peers, recompute each sector's friendly/enemy
         // asset mask from data this server already tracks (Sector._models ships'

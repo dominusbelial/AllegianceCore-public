@@ -37,6 +37,8 @@ public sealed partial class Server
         InitInterestTiers();
         _viewerPoseCadence.Clear();
         _emissionViewers.Clear();
+        _arrivalViewers.Clear();
+        _arrivalRosters.Clear();
         _missileViewers.Clear();
         _blastRoundViewers.Clear();
         _probeViewers.Clear();
@@ -58,6 +60,8 @@ public sealed partial class Server
         TickProfiler.WindowReported -= RequestUpdateAgeWindow;
         _viewerPoseCadence.Clear();
         _emissionViewers.Clear();
+        _arrivalViewers.Clear();
+        _arrivalRosters.Clear();
         _missileViewers.Clear();
         _blastRoundViewers.Clear();
         _probeViewers.Clear();
@@ -73,6 +77,7 @@ public sealed partial class Server
         // (a reconnect begins from fresh telemetry, like its cadence).
         _broadcastTelemetry?.RetirePeer(id);
         _emissionViewers.Remove(id);
+        ForgetArrivals(id);
         foreach (var pair in _missileViewers)
         {
             pair.Value.Remove(id);
