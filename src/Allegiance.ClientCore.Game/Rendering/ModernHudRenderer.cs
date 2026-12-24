@@ -807,11 +807,16 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
             Mark("Vote banner");
         }
         int criticalCount = console.CriticalTips.Count;
-        for (int slot = 0; slot < criticalCount; slot++)
+        // HM1 — stack the block by the real drawn line height instead of native's
+        // 14 px step (the port font is taller; the fixed step overpainted each
+        // line), keeping the native anchor, the four-slot limit and the chat-pane
+        // clearance (HudConsoleFormat.CriticalTipLineTops).
+        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount, _small.LineSpacing * _scale, _scale, ChatPaneLayout.BottomFromTop);
+        for (int slot = 0; slot < criticalTops.Count; slot++)
         {
             var tip = console.CriticalTips[criticalCount - 1 - slot];
             var tsz = _small.MeasureString(tip.Text);
-            DrawMeasuredText(_small, tip.Text, new(w / 2f - tsz.X / 2, HudConsoleFormat.CriticalTipTop(chatLines, slot) * _scale), red, fixedAnchor: true);
+            DrawMeasuredText(_small, tip.Text, new(w / 2f - tsz.X / 2, criticalTops[slot]), red, fixedAnchor: true);
         }
         if (criticalCount > 0) Mark("Critical tip text lines");
         int ordinary = 0;

@@ -200,9 +200,38 @@ public static class HudConsoleFormat
             + OrderIconBelowLine - OrderIconSize) * scale);
 
     /// <summary>Critical-tip slot top (px from the viewport top). Slot 0 is the
-    /// newest tip; older slots stack above it (dialog.mdl:2039-2078, :5173).</summary>
+    /// newest tip; older slots stack above it (dialog.mdl:2039-2078, :5173).
+    /// HM1 — this is the NATIVE anchor with native's 14 px step, kept for the
+    /// parity pins; the renderers draw with
+    /// <see cref="CriticalTipLineTops"/>, which steps by the real drawn line
+    /// height instead.</summary>
     public static float CriticalTipTop(int chatLines, int slot) =>
         CriticalTipTopBase + ChatLineYStep * chatLines - CriticalTipSpacing * slot;
+
+    /// <summary>HM1 — the top of every drawn critical-tip line, in screen pixels,
+    /// newest first. Native stacks the four slots 14 px apart (dialog.mdl:2075-2077)
+    /// because its medBoldVerdana is 14 px tall; the port's HUD font bakes a taller
+    /// line, so the fixed 14 px step overpainted each line above at every window
+    /// size and HUD scale (the 2026-12-24 four-line overlap). The block keeps the
+    /// native newest-line anchor, the native four-slot limit (console.cpp:590-593,
+    /// 726-729 — more messages scroll the oldest out before the model is built) and
+    /// steps by the real drawn line height <paramref name="lineHeight"/> (the font's
+    /// LineSpacing × the pane scale). When the taller block would run into the chat
+    /// pane — which ends <paramref name="chatPaneBottom"/> px below the top edge in
+    /// both skins (dialog.mdl:5394, ChatPaneLayout.BottomFromTop) — the whole block
+    /// shifts down by exactly that much, so the newest line never moves up and no
+    /// line ever crosses the pane.</summary>
+    public static IReadOnlyList<float> CriticalTipLineTops(int chatLines, int count, float lineHeight, float scale, float chatPaneBottom)
+    {
+        int lines = Math.Min(Math.Max(count, 0), CriticalTipSlots);
+        if (lines == 0) return Array.Empty<float>();
+        float newest = (CriticalTipTopBase + ChatLineYStep * chatLines) * scale;
+        float blockTop = newest - (lines - 1) * lineHeight;
+        float shift = MathF.Max(0f, chatPaneBottom - blockTop);
+        var tops = new float[lines];
+        for (int i = 0; i < lines; i++) tops[i] = newest + shift - i * lineHeight;
+        return tops;
+    }
 
     /// <summary>Vote banner top (px from the viewport top), chat-line dependent
     /// like native VoteTextImageYOffset (dialog.mdl:5174).</summary>

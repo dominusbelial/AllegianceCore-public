@@ -986,10 +986,15 @@ public partial class HudRenderer
                 (int)MathF.Ceiling(ripcordFont.LineSpacing * scale)));
         }
         int criticalCount = console.CriticalTips.Count;
-        for (int slot = 0; slot < criticalCount; slot++)
+        // HM1 — reserve the block at the same measured-line-height tops the
+        // draw pass uses (the tip font's own line height), so a clamped radar
+        // label can never slide into it.
+        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount,
+            NativeFontAt(NativeFont.MedBoldVerdana).LineSpacing * scale, scale, ChatPaneLayout.BottomFromTop);
+        for (int slot = 0; slot < criticalTops.Count; slot++)
         {
             var tip = console.CriticalTips[criticalCount - 1 - slot];
-            ReserveAnchor(tip.Text, w / 2f, HudConsoleFormat.CriticalTipTop(chatLines, slot) * scale, centered: true);
+            ReserveAnchor(tip.Text, w / 2f, criticalTops[slot], centered: true);
         }
         if (console.VoteText is { } vote)
             ReserveAnchor(vote, w / 2f, HudConsoleFormat.VoteTop(chatLines) * scale, centered: true);
@@ -1412,14 +1417,20 @@ public partial class HudRenderer
 
         // Critical tips — SideTop + CriticalTipImageYOffset (dialog.mdl:5173,
         // :5341; CriticalTipImage dialog.mdl:2039-2078). Slot 0 (newest) is at
-        // 50 + 12·NumChatLines from the top; older slots stack 14 px above it.
+        // 50 + 12·NumChatLines from the top; older slots stack above it. HM1 —
+        // the stack step is the tip font's own drawn line height, not native's
+        // 14 px: Modern's 14 pt mono bake is ~21-22 px tall and the fixed step
+        // overpainted each line. The block keeps the native anchor and the
+        // four-slot limit and clears the chat pane above
+        // (HudConsoleFormat.CriticalTipLineTops).
         int criticalCount = console.CriticalTips.Count;
         var criticalFont = NativeFontAt(NativeFont.MedBoldVerdana);
-        for (int slot = 0; slot < criticalCount; slot++)
+        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount, criticalFont.LineSpacing * scale, scale, ChatPaneLayout.BottomFromTop);
+        for (int slot = 0; slot < criticalTops.Count; slot++)
         {
             var tip = console.CriticalTips[criticalCount - 1 - slot];
             var tsz = criticalFont.MeasureString(tip.Text);
-            DrawMeasuredText(criticalFont, tip.Text, new(w / 2f - tsz.X / 2, HudConsoleFormat.CriticalTipTop(chatLines, slot)), red, fixedAnchor: true);
+            DrawMeasuredText(criticalFont, tip.Text, new(w / 2f - tsz.X / 2, criticalTops[slot]), red, fixedAnchor: true);
         }
         if (criticalCount > 0) ElementDrawn("Critical tip text lines");
 
