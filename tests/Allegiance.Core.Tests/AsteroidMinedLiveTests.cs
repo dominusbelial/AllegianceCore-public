@@ -157,6 +157,9 @@ public sealed class AsteroidMinedLiveTests
             return (ship, sector);
         };
         seat.Server.Boot(Config());
+        // The top-up rocks land at random places per boot (MissionMapGenerator.PopulateFileMapAsteroids,
+        // MissionMapGenerator.cs:1272-1296). One parked on the miner lets it mine a second rock and report it.
+        EmptySpace.ClearRocks(seat.Server);
         // Keep mining paused until all three roles have joined. Reader scheduling
         // must not consume ore or generate a partial-audience pre-test history.
         var port = seat.Server.BoundPort;

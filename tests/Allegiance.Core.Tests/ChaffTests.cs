@@ -443,6 +443,7 @@ public sealed class ChaffTests
         };
         seat.Server.Boot(Config());
         foreach (var __m in seat.Server.Missions) __m.Stage = MissionStage.Started;   // bypass ready-up (P180)
+        EmptySpace.ClearRocks(seat.Server);   // the shooter sits at the origin: a random rock there breaks the launch
         var port = seat.Server.BoundPort;
 
         var bots = new[] { new FltBot(), new FltBot(), new FltBot() };

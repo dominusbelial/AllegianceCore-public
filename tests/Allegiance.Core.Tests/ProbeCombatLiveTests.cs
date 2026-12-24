@@ -183,6 +183,7 @@ public sealed class ProbeCombatLiveTests
         };
         seat.Server.Boot(Config());
         foreach (var __m in seat.Server.Missions) __m.Stage = MissionStage.Started;  // P180: test assumes an immediately-flyable mission; bypass ready-up
+        EmptySpace.ClearRocks(seat.Server);   // a random top-up rock between the enemy and the probe eats the missile
         var port = seat.Server.BoundPort;
 
         var bots = new[] { new FltBot(), new FltBot(), new FltBot() };
@@ -217,10 +218,12 @@ public sealed class ProbeCombatLiveTests
     }
 
     /// <summary>The distance the firing ship parks behind the probe (ahead, in
-    /// −z) for a real missile impact, sized to a comfortable fraction of the
-    /// missile's reach.</summary>
-    private static float FireGap(DataMissileTypeIGC m)
-        => MathF.Min(0.3f * m.InitialSpeed * m.Lifespan, 150f);
+    /// −z) for a real missile impact: clear of the round's own launch jump
+    /// (<see cref="Ship.FireMissile"/> advances it by <c>InitialSpeed · random(0.1, 0.2)</c>,
+    /// Ship.cs:5063-5066, native clintlib.cpp:3137-3168) plus the probe's radius, and
+    /// well inside the missile's reach so the shot has room to fly.</summary>
+    private static float FireGap(DataMissileTypeIGC m, float targetRadius)
+        => 0.2f * m.InitialSpeed + targetRadius + MathF.Min(150f, 0.15f * m.InitialSpeed * m.Lifespan);
 
     /// <summary>⭐ A real cross-side missile hit on a real probe reduces the
     /// probe's <see cref="Probe.Fraction"/> by the exact decoded
@@ -233,7 +236,7 @@ public sealed class ProbeCombatLiveTests
     {
         Require.Artwork();
         var (missile, probeType, delta) = Nonlethal.Value;
-        float fireGap = FireGap(missile);
+        float fireGap = FireGap(missile, probeType.Radius);
         Assert.True(fireGap < missile.InitialSpeed * missile.Lifespan, "firing gap must be inside missile reach");
         using var seat = SeatThree(100f, Core().HullTypes.Values.OrderBy(h => h.HitPoints).First());
         var deployer = seat.Deployer;
@@ -281,7 +284,7 @@ public sealed class ProbeCombatLiveTests
     {
         Require.Artwork();
         var (missile, probeType, delta) = Nonlethal.Value;
-        float fireGap = FireGap(missile);
+        float fireGap = FireGap(missile, probeType.Radius);
         using var seat = SeatThree(100f, Core().HullTypes.Values.OrderBy(h => h.HitPoints).First());
         var deployer = seat.Deployer;
         var observer = seat.Observer;   // same side A as the deployer ⇒ same side as the probe
@@ -336,7 +339,7 @@ public sealed class ProbeCombatLiveTests
     {
         Require.Artwork();
         var (missile, probeType) = Lethal.Value;
-        float fireGap = FireGap(missile);
+        float fireGap = FireGap(missile, probeType.Radius);
         using var seat = SeatThree(100f, Core().HullTypes.Values.OrderBy(h => h.HitPoints).First());
         var deployer = seat.Deployer;
         var enemy = seat.Enemy;

@@ -103,8 +103,13 @@ public sealed class SideEliminationLiveTests
         return (best!.Value with { Dispersion = 0f }, defA, defS, ds, da);
     });
 
-    private static float FireGap(DataMissileTypeIGC m)
-        => MathF.Min(0.55f * m.InitialSpeed * m.Lifespan, 170f);
+    /// <summary>Distance the shooter parks behind the station's centre. The round does not start at the
+    /// ship: <see cref="Ship.FireMissile"/> advances it by <c>InitialSpeed · random(0.1, 0.2)</c> along its
+    /// forward (Ship.cs:5063-5066, native clintlib.cpp:3137-3168), so a ship parked at half the missile's
+    /// reach can launch the round PAST the station — the shot then flies away and the station lives.
+    /// The gap therefore clears the launch jump plus the station's radius, and stays well inside reach.</summary>
+    private static float FireGap(DataMissileTypeIGC m, float targetRadius)
+        => 0.2f * m.InitialSpeed + targetRadius + MathF.Min(150f, 0.15f * m.InitialSpeed * m.Lifespan);
 
     private static Cfg Config(int port = 0, bool debug = false) => new()
     {
@@ -258,6 +263,7 @@ public sealed class SideEliminationLiveTests
         };
         h.Server.Boot(Config());
         foreach (var __m in h.Server.Missions) __m.Stage = MissionStage.Started;  // P180: bypass ready-up
+        EmptySpace.ClearRocks(h.Server);   // a random top-up rock on the shot line absorbs the Combo missile
         var port = h.Server.BoundPort;
 
         h.Bots = new FltBot[specs.Length];
@@ -386,6 +392,7 @@ public sealed class SideEliminationLiveTests
         };
         h.Server.Boot(ConfigThree());
         foreach (var __m in h.Server.Missions) __m.Stage = MissionStage.Started;  // P180: bypass ready-up
+        EmptySpace.ClearRocks(h.Server);   // same as Seat: nothing but the placed base may stop the missile
         var port = h.Server.BoundPort;
 
         h.Bots = new FltBot[3];
@@ -425,7 +432,11 @@ public sealed class SideEliminationLiveTests
     private static void AimAndFire(Harness h, Ship shooter, Station target)
     {
         var (missile, _, _, _, _) = Combo.Value;
-        shooter.Position = target.Center + new Vector3(0f, 0f, FireGap(missile));
+        shooter.Position = target.Center + new Vector3(0f, 0f, FireGap(missile, target.Radius));
+        // The shot leaves along the ship's OWN orientation, and a bot peer's pose can land on the ship
+        // between the seat and this line: aim explicitly instead of trusting the spawn orientation.
+        shooter.Velocity = Vector3.Zero;
+        shooter.Orientation.Set((target.Center - shooter.Position).Normalize());
         shooter.FireMissile(missile, shooter.Mission!.LastUpdate);
     }
 
@@ -453,7 +464,8 @@ public sealed class SideEliminationLiveTests
 
         AimAndFire(h, shooter, bas);
         PumpUntil(h.Server, () => bas.Dead, 12000);
-        Assert.True(bas.Dead, "lethal cross-side hit must destroy the station");
+        Assert.True(bas.Dead, $"lethal cross-side hit must destroy the station (armor {bas.ArmorFraction:F2} shield {bas.ShieldFraction:F2}, " +
+            $"missiles {h.Sector.Models.OfType<Missile>().Count()}, shooter {shooter.Id} at {shooter.Position.Z:F0})");
         Assert.DoesNotContain(bas, h.Sector.StationRuntimes);   // killed station is gone — the elimination walk truly sees none left
 
         // Side B is now eliminated.
@@ -508,7 +520,9 @@ public sealed class SideEliminationLiveTests
         // Fire a real cross-side Combo missile at side C's only restart station
         // (same driver AimAndFire uses; the 2-side harness type is irrelevant).
         var (missile, _, _, _, _) = Combo.Value;
-        shooter.Position = bas.Center + new Vector3(0f, 0f, FireGap(missile));
+        shooter.Position = bas.Center + new Vector3(0f, 0f, FireGap(missile, bas.Radius));
+        shooter.Velocity = Vector3.Zero;   // same reason as AimAndFire: do not trust the pose a peer may have sent
+        shooter.Orientation.Set((bas.Center - shooter.Position).Normalize());
         shooter.FireMissile(missile, shooter.Mission!.LastUpdate);
         PumpUntil(h.Server, () => bas.Dead, 12000);
         Assert.True(bas.Dead, "lethal cross-side hit must destroy side C's only restart station");
