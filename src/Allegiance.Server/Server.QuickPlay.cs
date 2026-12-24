@@ -17,7 +17,7 @@ public sealed partial class Server
         var game = GameSettingsSafe(mission);
         foreach (var side in mission.Sides)
         {
-            if (BotsOnlySide(game, side.Id, from)) continue;   // P1156: a human's refusal is the human side's
+            if (BotsOnlySide(game, side.Id, from, mission, name)) continue;   // P1156: a human's refusal is the human side's
             if (CheckInitialPositionRequest(from, name, mission, side.Id) is { } denied)
             {
                 firstRefusal ??= denied;

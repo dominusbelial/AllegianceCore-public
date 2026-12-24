@@ -28,6 +28,18 @@ public sealed class P1170InfectionHudTests
             InfectionState.HiveNotice, InfectionState.CuredNotice }) Assert.Equal(text, HudFormat.Printable(text));
     }
 
+    [Theory]
+    [InlineData(20, false, HudInfection.FadesAdvice)]
+    [InlineData(50, true, HudInfection.CarriedAdvice)]
+    [InlineData(90, true, HudInfection.CarriedAdvice)]
+    public void A_brought_back_infection_is_not_sent_to_the_dock(byte percent, bool holding, string advice)
+    {
+        Assert.Equal(advice, new HudInfection(percent, 50, holding, Carried: true).Advice);
+        Assert.True(HudInfection.CarriedAdvice.Length <= HudInfection.CriticalAdvice.Length);     // fits the same line
+        foreach (string text in new[] { HudInfection.CarriedAdvice, InfectionState.CarriedWarning, InfectionState.CarriedCriticalWarning })
+            Assert.Equal(text, HudFormat.Printable(text));
+    }
+
     [Fact]
     public void The_gauge_shows_only_in_flight_and_only_while_infected()
     {

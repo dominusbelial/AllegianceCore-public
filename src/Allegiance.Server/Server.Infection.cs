@@ -26,6 +26,7 @@ public sealed partial class Server
         _infection.Clear();
         _infectionSent.Clear();
         _infectionEnds.Clear();
+        _infectionReturns.Clear();
         _zombieMode = _config.Games.Any(g => g.ZombieEnabled);
         foreach (var game in _config.Games.Where(g => g.ZombieEnabled))
         {
@@ -64,8 +65,9 @@ public sealed partial class Server
     {
         foreach (var (mission, meter) in _infection.ToArray())
         {
-            if (!_missions.Contains(mission)) { EndInfectionMatch(mission); continue; }
+            if (!_missions.Contains(mission)) { EndInfectionMatch(mission); _infectionReturns.Remove(mission); continue; }
             meter.Sweep(now, LogInfectionEnd);
+            CarryInfections(mission, meter, now);   // P1168b
             foreach (var full in meter.TakeFilled())
             {
                 if (InfectionOf(full.Victim).Level < 1) continue;   // an earlier handler ended this ship or the match
@@ -80,7 +82,7 @@ public sealed partial class Server
 
     private void LogInfectionEnd(Ship ship, InfectionEnd why, double level)
     {
-        _infectionEnds[ship] = why;   // P1170 tells the pilot
+        _infectionEnds[ship] = EndCarriedInfection(ship, why);   // P1170 tells the pilot
         Console.WriteLine(FormattableString.Invariant(
             $"[infection] ship {ship.Id}: meter cleared at {level:P0} ({why.ToString().ToLowerInvariant()})"));
     }

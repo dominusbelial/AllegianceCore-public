@@ -74,7 +74,8 @@ public sealed partial class Server
         ConnectionId Conn,
         QuitSideReason Reason,
         bool Ready,
-        Allegiance.Core.Identity.JoinIdentity? Identity = null);
+        Allegiance.Core.Identity.JoinIdentity? Identity = null,
+        bool ComputerPilot = false);   // P1168b: known in zombie games only
 
     /// <summary>P813c test seam — whether the experimental grace is armed.</summary>
     internal bool ReconnectGraceEnabled => _reconnectGraceEnabled;
@@ -126,7 +127,7 @@ public sealed partial class Server
     /// one of those cases the caller falls through to the native removal.
     /// </summary>
     private bool TryParkLiveShip(ConnectionId id, LiveShip live, QuitSideReason reason,
-        Allegiance.Core.Identity.JoinIdentity? identity = null)
+        Allegiance.Core.Identity.JoinIdentity? identity = null, bool computerPilot = false)
     {
         if (!_reconnectGraceEnabled) return false;
         if (live.ResumeToken == 0)
@@ -173,7 +174,7 @@ public sealed partial class Server
                 return false;
             }
             _parkedShips[key] = new ParkedPeer(live, name, live.ResumeToken, now + _reconnectGraceSeconds, id, reason,
-                _playerReady.TryGetValue(id, out var ready) && ready, identity);
+                _playerReady.TryGetValue(id, out var ready) && ready, identity, computerPilot);
         }
         Interlocked.Increment(ref _reconnectParkedTotal);
         Console.WriteLine($"[reconnect] peer {id} '{ConsoleLog.Sanitize(name)}' ship {live.Ship.Id} dropped UNREQUESTED — "
@@ -385,6 +386,7 @@ public sealed partial class Server
             Console.WriteLine($"[reconnect] '{ConsoleLog.Sanitize(parked.Name)}' did not return within "
                 + $"{_reconnectGraceSeconds:0.##}s — running the native drop removal for ship {parked.Live.Ship.Id} "
                 + "(SDR_LOGGEDOFF + departure, FedSrv.CPP:4549-4566)");
+            if (_zombieMode) NoteGraceEnded(parked);   // P1168b
             RetireDepartedPeer(parked.Live, parked.Reason, parked.Name);
         }
     }

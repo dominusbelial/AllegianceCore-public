@@ -40,13 +40,22 @@ public sealed partial class Server
     {
         var side = mission.Sides.FirstOrDefault(s => s.Id == sideId);
         var game = GameSettingsSafe(mission);
+        // P1168b — a converted pilot who comes back has a seat in the hive and nowhere else. It was theirs before,
+        // so a full team, a lock or a missing invitation does not close it.
+        if (side is not null && ship?.SideId is not >= 0 && HiveSeatOf(mission, peer, name) is { } hive)
+            return sideId == hive ? null : DelPositionReqReason.NoDefections;
         // P1156 — before every other rule, as native judges its bots-only team (FedSrv/FedSrv.CPP:6676-6688).
-        if (side is not null && BotsOnlySide(game, sideId, peer)) return DelPositionReqReason.BotsOnTeam0Only;
+        if (side is not null && BotsOnlySide(game, sideId, peer, mission, name)) return DelPositionReqReason.BotsOnTeam0Only;
         if (side is null || !side.Active) return DelPositionReqReason.SideGone;
         // Native checks remembered last side even after a quit to the lobby,
         // then refuses requests from players still on a real side (:4583-4590).
         short lastSide = ship is not null ? LiveOf(ship)?.LastSideId ?? ship.SideId ?? SideTeamLobby
             : _oldPlayerLastSideIds.GetValueOrDefault((mission, PlayerInvitationName(peer, name)), SideTeamLobby);
+        // P1168b — the last side is kept by name. It must not hold a pilot whose hive is gone, nor, in Humans vs AI,
+        // another account that now has a converted pilot's name: both sides would refuse them.
+        if (_zombieMode && (FindReturn(mission, peer, name) is { HiveSide: not null }
+            || game is { ZombieEnabled: true, HumansVsAi: not null } && ship is null && !(peer is { } p && _botAuthenticated.Contains(p))))
+            lastSide = SideTeamLobby;
         if (mission.Stage == MissionStage.Started && !game.DefectionsAllowed)
         {
             if (lastSide != SideTeamLobby && lastSide != sideId)

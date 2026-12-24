@@ -48,6 +48,28 @@ public sealed class P1170InfectionStateTests
         Assert.Equal([InfectionState.CriticalWarning], Warnings(w));
     }
 
+    /// <summary>P1168b — a pilot who quit while infected and came back is never told to dock.</summary>
+    [Fact]
+    public void A_brought_back_infection_warns_without_promising_a_cure()
+    {
+        var w = World();
+        void Carry(int level) => w.Apply(new InfectionUpdate
+            { ShipId = Me, LevelPercent = (byte)level, HoldPercent = 50, Holding = true, Carried = true, HiveSideId = Hive });
+        Carry(70);
+        Assert.True(w.Infection.Carried);
+        Assert.Equal([InfectionState.CarriedWarning], Warnings(w));
+        Assert.False(w.Infection.IsOutdated(InfectionState.CarriedWarning));
+        Carry(85);
+        Assert.Equal([InfectionState.CarriedCriticalWarning], Warnings(w));
+        Assert.True(w.Infection.IsOutdated(InfectionState.CarriedWarning));
+        End(w, InfectionReason.ShipChanged);                       // docked: still theirs, so no "cured"
+        Assert.Null(Notice(w));
+        Assert.False(w.Infection.Carried);
+        Assert.True(w.Infection.IsOutdated(InfectionState.CarriedCriticalWarning));
+        Infect(w, 60, holding: true);
+        Assert.Equal([InfectionState.HoldingWarning], Warnings(w));
+    }
+
     [Fact]
     public void An_outdated_warning_leaves_the_screen()
     {

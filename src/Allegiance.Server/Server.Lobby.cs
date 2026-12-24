@@ -909,6 +909,7 @@ public sealed partial class Server
 
     private void MigrateConnectedPeersIntoRotatedMission(Mission oldMission, Mission fresh)
     {
+        _infectionReturns.Remove(oldMission, out var infectionReturns);   // P1168b: nobody is infected in the next match
         // Side 1:1 verification (the new mission is assembled from the same
         // GameConfig, but confirm rather than assume).
         foreach (var os in oldMission.Sides)
@@ -965,6 +966,7 @@ public sealed partial class Server
                 .Where(t => t.Leader != default)
                 .ToDictionary(t => t.Side, t => t.Leader),
             OldOwnerSide = oldMission.MissionOwnerSideId,
+            InfectionReturns = infectionReturns,
         });
         if (completesSynchronously)
         {
@@ -997,6 +999,7 @@ public sealed partial class Server
         public required HashSet<short> FreshSideIds;
         public required Dictionary<short, ConnectionId> OldLeaderConns;
         public required short? OldOwnerSide;
+        public List<InfectionReturn>? InfectionReturns;   // P1168b
         // Phase 1 output (built incrementally across prep batches).
         public List<(ConnectionId Conn, LiveShip NewLive, short NewShipId, short SideId, LogonRequest Req, bool IsOldLeader)> Prepared = new();
         public int PrepCursor;
@@ -1097,6 +1100,7 @@ public sealed partial class Server
                 if (!(TimedAutoSeatEnabled && afk) && !tail.FreshSideIds.Contains(oldSide) && (_config.LiveSettings?.AutoNextMatch?.Enabled ?? true))
                     oldSide = tail.Fresh.Sides.OrderBy(side => tail.Prepared.Count(p => p.SideId == side.Id)
                         + tail.Migrants.Count(p => p.Live.Ship.SideId == side.Id)).ThenBy(side => side.Id).First().Id;
+                if (_zombieMode && oldSide >= 0) oldSide = SideAfterInfection(tail, conn, oldSide);   // P1168b
                 short newShipId = AllocateShipId();
                 LogonRequest req = _peerRequests.TryGetValue(conn, out var r) ? r
                     : new LogonRequest { CharacterName = _peerNames.TryGetValue(conn, out var nm) ? nm : $"Ship {live.Ship.Id}" };
@@ -2709,6 +2713,7 @@ private void CompleteStartCountdown(Mission mission, double now)
     private void LeaveSideForSwitch(Mission mission, Ship ship, short oldSideId, QuitSideReason reason, bool converting = false)
     {
         LiveShip? live = LiveOf(ship);
+        if (_zombieMode && !converting && ConnOf(ship) is { } leaver) NoteInfectedDeparture(leaver);   // P1168b
         // P1142 E-05/E-06 — native RemovePlayerFromSide's opening Disconnect
         // (fsmission.cpp:861: ppso->Disconnect(g.timeNow)): fold the leaver's
         // open played/command stints into the score baseline before anything
@@ -4829,7 +4834,7 @@ private void CompleteStartCountdown(Mission mission, double now)
         var settings = GameSettingsSafe(mission);
         foreach (var s in mission.Sides)
         {
-            if (BotsOnlySide(settings, s.Id, from)) continue;   // P1156: a human's refusal is the human side's
+            if (BotsOnlySide(settings, s.Id, from, mission, name)) continue;   // P1156: a human's refusal is the human side's
             if (CheckInitialPositionRequest(from, name, mission, s.Id) is { } r)
             {
                 firstRefusal ??= r != DelPositionReqReason.TeamFull ? r : null;

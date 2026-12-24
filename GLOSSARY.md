@@ -2974,6 +2974,13 @@ list in **reverse**.
   the hive, or a computer pilot: the pod stays on its own side. Gunners aboard get their own pod, as native
   does (`FedSrv.CPP:11678-11684`). Tests: `tests/Allegiance.Core.Tests/P1168ConversionTests.cs`; report:
   `CONVERSION_P1168.md`.
+- **Returning pilots (P1168b)** — port-only, zombie games only. `src/Allegiance.Server/Server.InfectionReturn.cs` remembers
+  per match who was converted (`HiveSeatOf`: the only side that takes them back, whatever its size or locks) and how
+  infected a pilot was when they left (**carried infection**: it goes on every ship they fly until it fades or that ship
+  is lost; docking does not cure it, and the HUD says so). A pilot is known by account, or by name without one.
+  `SideAfterInfection` puts everybody back on the human side in the next match. Tests:
+  `tests/Allegiance.Core.Tests/P1168bReturnTests.cs`, `tests/Allegiance.Core.Tests/P1168bReturnPinTests.cs` (mode off:
+  same packets); report: `ZOMBIE_RECONNECT_P1168B.md`.
 - **Infection gauge (P1170)** — `src/Allegiance.Server/Server.InfectionGauge.cs` sends the port-only
   `INFECTION_UPDATE(223)` (`src/Allegiance.Core/Wire/InfectionUpdate.cs`: level, hold point, hive side, why it ended) to the
   infected pilot alone, at most five times a second while it changes; nothing outside zombie games. The client keeps

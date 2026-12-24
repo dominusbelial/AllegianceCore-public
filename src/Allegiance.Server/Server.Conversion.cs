@@ -22,8 +22,9 @@ public sealed partial class Server
         if (ship.Mission is not { Stage: MissionStage.Started } mission || ship.Sector is not { } sector
             || ship.SideId is not { } oldSide) return;
         var pilot = ConnOf(ship);
-        string name = PeerName(ship) ?? ship.Name ?? $"Ship {ship.Id}";
-        bool human = pilot is { } peer && !IsComputerPilot(peer, name);
+        var away = pilot is null ? AwayPilot(ship) : null;   // P1168b: inside the reconnect grace
+        string name = away?.Name ?? PeerName(ship) ?? ship.Name ?? $"Ship {ship.Id}";
+        bool human = away is not null || pilot is { } peer && !IsComputerPilot(peer, name);
         string? noSeat = NoSeatOnHive(mission, full.HiveSideId);
         bool converts = human && noSeat is null;
 
@@ -37,6 +38,11 @@ public sealed partial class Server
 
         var (hull, position, velocity) = (ship.HullType, ship.Position, ship.Velocity);
         KillInfectedShip(mission, ship, full.Attacker);
+        if (away is not null)
+        {
+            if (converts && mission.Stage == MissionStage.Started) ConvertAwayPilot(mission, away, oldSide, full.HiveSideId);
+            return;
+        }
         // The kill can win the match, which moves every peer to the next mission.
         if (!converts || mission.Stage != MissionStage.Started || ConnOf(ship) is not { } conn
             || ship.Dead || !ship.HullType.HasCapability(DataHullTypeIGC.HabmLifepod)) return;
@@ -79,6 +85,7 @@ public sealed partial class Server
 
     private void ConvertPilot(Mission mission, Ship ship, ConnectionId conn, short oldSide, short hiveSide, string name)
     {
+        RememberConversion(mission, _peerIdentities.GetValueOrDefault(conn)?.Sub, name, oldSide, hiveSide);   // P1168b
         _podTrips.End(ship, mission.LastUpdate, "converted");
         // The old side "saw" this ship because it was its own. The status sweep of this same tick would
         // otherwise tell it which hive station the pilot is in.

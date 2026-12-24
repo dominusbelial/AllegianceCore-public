@@ -3,7 +3,9 @@
 // wire. Only the last step is faked: a JOIN_SIDE put in where the server's would arrive, because the
 // conversion itself is P1168.
 //
-//   p1170-infection-proof <output dir> [--sizes 1920x1080,800x480]
+//   p1170-infection-proof <output dir> [--sizes 1920x1080,800x480] [--returning infected|converted]
+//
+// --returning (P1168b): the pilot was infected or converted, quit, and now starts the game again.
 //
 // Writes one picture per state, style and size, and checks what each one shows.
 // Run it from the repository root, with a display (Xvfb is enough).
@@ -50,10 +52,13 @@ server.Boot(new Allegiance.Server.ServerConfig
 {
     ArtPath = art, StaticCore = "PCore001.igc", Port = 0,
     Games = [new Allegiance.Server.GameConfig { Name = "P1170 infection", Map = "m2scatter.igc", Teams = 2,
-        CivIds = [1, 3], SideNames = ["Humans", "Hive"], GameLengthSeconds = 1800,
+        CivIds = [1, 3], SideNames = ["Humans", "Hive"], GameLengthSeconds = 1800, MaxTeamImbalance = 0x7fff,
         ZombieMode = new() { Enabled = true, InfectingPartIds = [gun], FadeDelaySeconds = 60 } }]
 });
 server.Missions[0].Stage = MissionStage.Started;
+int returningAt = Array.IndexOf(args, "--returning");
+string? returning = returningAt >= 0 ? args[returningAt + 1] : null;
+if (returning is not null) FirstVisit(server, core, gun, returning == "converted" ? 0.6f : 0.35f);
 using var stop = new CancellationTokenSource();
 var onServer = new ConcurrentQueue<Action>();
 var ticker = new Thread(() =>
@@ -77,7 +82,7 @@ try
         WindowWidth = sizes[0].X, WindowHeight = sizes[0].Y, AutoProof = plan
     });
     game.Content.RootDirectory = content;
-    var proof = new InfectionScenes(game, plan, server, onServer, gun, output, sizes);
+    var proof = new InfectionScenes(game, plan, server, onServer, gun, output, sizes, returning);
     game.Components.Add(proof);
     game.Run();
     failures = proof.Failures + (proof.Finished ? 0 : 1);
@@ -91,8 +96,51 @@ finally
 Console.WriteLine(failures == 0 ? "P1170_PASS" : $"P1170_FAIL {failures}");
 return failures == 0 ? 0 : 1;
 
+// The same pilot name on an earlier connection: seated, hit in flight, and gone. One pilot stays on each side, or it would end the match.
+static void FirstVisit(Srv server, StaticCore core, short gun, float share)
+{
+    Ship? Pilot(string name) => server.Missions[0].Sectors.SelectMany(s => s.Models.OfType<Ship>()).FirstOrDefault(s => s.Name == name);
+    ConnectionSession Enter(string name, short side)
+    {
+        var client = new ConnectionSession();
+        client.World.MissionCoreResolver = _ => core;
+        client.Connect(server.BoundPort, name);
+        client.SendLogonRequest(new LogonRequest { CharacterName = name, FedsrvVer = LogonRequest.MsgVer, CrcFileList = -1,
+            DwCookie = uint.MaxValue, SteamAuthTicket = new byte[16] });
+        Wait(() => client.Ack is not null);
+        client.SendPositionReq(side);
+        Wait(() => client.World.MyShipId is not null && Pilot(name) is not null);
+        return client;
+    }
+    void Wait(Func<bool> done)
+    {
+        for (int i = 0; i < 5000 && !done(); i++) { server.TickSim(); Thread.Sleep(1); }
+        if (!done()) throw new TimeoutException("the first visit did not finish");
+    }
+    _ = Enter("Mate", 0);
+    _ = Enter("Hive one", 1);
+    using (var first = Enter("P1170 pilot", 0))
+    {
+        var ship = Pilot("P1170 pilot")!;
+        ship.ChangeHull(core.HullTypes.Values.OrderBy(h => h.HullId).First(h => h.HasCapability(DataHullTypeIGC.HabmFighter)
+            && !h.HasCapability(DataHullTypeIGC.HabmLifepod) && !h.HasCapability(DataHullTypeIGC.HabmMiner)
+            && !h.HasCapability(DataHullTypeIGC.HabmBuilder) && h is { DefenseType: 1, HitPoints: >= 200 }));
+        ship.StationId = null;
+        ship.SetFraction(1f);
+        for (int i = 0; i < 3; i++) server.TickSim();
+        var attacker = new Ship(31000, ship.HullType, default, default, Orientation.Identity) { SideId = 1 };
+        float probe = core.Constants.DamageConstants[1][ship.HullType.DefenseType];
+        ship.SetShieldFraction(0f);
+        ship.PendingHit = new(HitKind.Gun, null, 1, server.SimNow, gun);
+        ship.ReceiveDamage(1, share * ship.EffectiveMaxHitPoints() / probe / attacker.ExperienceMultiplier,
+            server.SimNow, ship.Position, ship.Position, attacker);
+        for (int i = 0; i < 3; i++) server.TickSim();
+    }
+    Wait(() => Pilot("P1170 pilot") is null);
+}
+
 sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, ConcurrentQueue<Action> onServer, short gun,
-    string output, Point[] sizes) : DrawableGameComponent(game)
+    string output, Point[] sizes, string? returning) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -128,9 +176,9 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
     public override void Update(GameTime gameTime)
     {
         if (_watch.Elapsed.TotalSeconds > 170) throw new TimeoutException("the P1170 proof did not finish");
-        if (_shot is not null || !_drawn || Get<object>("_state").ToString() != "Flying") return;
+        if (_shot is not null || !_drawn || returning != "converted" && Get<object>("_state").ToString() != "Flying") return;
         _drawn = false;      // one step for every frame that was really drawn
-        _script ??= Script();
+        _script ??= returning switch { "infected" => ReturnInfected(), "converted" => ReturnConverted(), _ => Script() };
         if (_script.MoveNext()) return;
         Finished = true;
         game.Exit();
@@ -167,7 +215,7 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
     }
 
     private Ship Mine() => server.Missions[0].Sectors.SelectMany(s => s.Models.OfType<Ship>())
-        .First(s => s.SideId == 0 && s.PilotType == Ship.PilotTypePlayer);
+        .First(s => s.SideId == 0 && s.PilotType == Ship.PilotTypePlayer && s.Name != "Mate");
 
     /// <summary>One gun hit by a hive ship that takes this share of the hull; twice that goes on the meter.</summary>
     private void Hit(float share) => onServer.Enqueue(() =>
@@ -266,6 +314,47 @@ sealed class InfectionScenes(Game1 game, AutoProofPlan plan, Srv server, Concurr
         Check(Gauge.IsEmpty && Notice is null, "after death: no gauge, no banner");
         _shot = $"after-death-{sizes[^1].X}x{sizes[^1].Y}";
         yield return null;
+    }
+
+    /// <summary>P1168b: flying again, still infected; the dock does not help.</summary>
+    private IEnumerator ReturnInfected()
+    {
+        Call("DismissBriefing");
+        while (!Get<bool>("_dockedActive") || !Get<bool>("_nativeHangarScreen")) yield return null;
+        Check(Percent == 0, "in the hangar: no reading");
+        foreach (var step in Launch()) yield return step;
+        foreach (var step in Until(() => Percent is 69 or 70 && World(w => w.Infection.Carried), "still infected after quitting")) yield return step;
+        yield return null;
+        foreach (var step in Pictures("returned", true)) yield return step;
+        onServer.Enqueue(Dock);
+        foreach (var step in Until(() => Get<bool>("_nativeHangarScreen"), "docked")) yield return step;
+        for (int i = 0; i < 30; i++) yield return null;
+        Check(Notice is null && Percent == 0, "docking does not say cured");
+        foreach (var step in Launch()) yield return step;
+        foreach (var step in Until(() => Percent is 69 or 70, "and it is still there after the dock")) yield return step;
+    }
+
+    /// <summary>P1168b: a converted pilot asks for the human side, is refused, and gets the hive.</summary>
+    private IEnumerator ReturnConverted()
+    {
+        IEnumerable Shots(string state)
+        {
+            foreach (var size in sizes)
+            {
+                Resize(size);
+                for (int i = 0; i < 10; i++) yield return null;
+                _shot = $"{state}-{size.X}x{size.Y}";
+                yield return null;
+            }
+        }
+        foreach (var step in Until(() => World(w => w.MyPositionRequestResult?.Reason) == DelPositionReqReason.NoDefections,
+            "the human side refuses them", 60)) yield return step;
+        foreach (var step in Shots("converted-refused")) yield return step;
+        plan.AutoSide = 1;
+        Field("_autoSideDone").SetValue(game, false);
+        foreach (var step in Until(() => World(w => w.MySideId) == 1 && Get<bool>("_nativeHangarScreen"), "the hive takes them", 60)) yield return step;
+        Call("DismissBriefing");
+        foreach (var step in Shots("converted-in-hive")) yield return step;
     }
 
     private IEnumerable Banner(string state)

@@ -64,6 +64,10 @@ internal sealed class InfectionMeter(ZombieModeConfig rules)
         return level <= 0 ? default : new(level, Holds(level), rules.HoldAtLevel, e.HiveSideId);
     }
 
+    /// <summary>P1168b — give a ship the infection its pilot brought back; the three-second wait starts again.</summary>
+    public void Restore(Ship ship, double level, short hiveSideId, double now) =>
+        _ships[ship] = new Entry { Level = level, FirstHit = now, LastHit = now, HullId = ship.HullType.HullId, SideId = ship.SideId, HiveSideId = hiveSideId };
+
     /// <summary>Forget a ship, with any full meter not yet taken. Returns the level it had.</summary>
     public double Clear(Ship ship, double now)
     {

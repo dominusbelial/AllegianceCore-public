@@ -11,7 +11,7 @@ public sealed partial class Server
 {
     private const double InfectionSendSeconds = 0.2;
 
-    private readonly record struct InfectionSent(Ship Ship, byte Level, bool Holding, short Hive, double At);
+    private readonly record struct InfectionSent(Ship Ship, byte Level, bool Holding, bool Carried, short Hive, double At);
 
     private readonly Dictionary<ConnectionId, InfectionSent> _infectionSent = new();
     private readonly Dictionary<Ship, InfectionEnd> _infectionEnds = new(ReferenceEqualityComparer.Instance);
@@ -43,12 +43,12 @@ public sealed partial class Server
             if (known) EndInfection(peer, ship);
             return;
         }
-        var next = new InfectionSent(ship, InfectionUpdate.Percent(state.Level), state.Holding, state.HiveSideId, _simNow);
+        var next = new InfectionSent(ship, InfectionUpdate.Percent(state.Level), state.Holding, IsCarrying(ship), state.HiveSideId, _simNow);
         if (known && (next with { At = sent.At } == sent || (!now && _simNow - sent.At < InfectionSendSeconds - 1e-6))) return;
         _infectionSent[peer] = next;
         SendPeer(peer, FedPacket.Pack([new InfectionUpdate
         {
-            ShipId = ship.Id, LevelPercent = next.Level, Holding = next.Holding, HiveSideId = next.Hive,
+            ShipId = ship.Id, LevelPercent = next.Level, Holding = next.Holding, Carried = next.Carried, HiveSideId = next.Hive,
             HoldPercent = InfectionUpdate.Percent(state.HoldAt),
         }.Encode()]));
     }

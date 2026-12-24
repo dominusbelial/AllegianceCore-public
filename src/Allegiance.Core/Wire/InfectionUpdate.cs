@@ -20,7 +20,7 @@ public enum InfectionReason : byte
 /// <summary>P1170 port extension <c>INFECTION_UPDATE</c> (223): the infection meter of a zombie game, sent
 /// only to the infected pilot. No native counterpart: native's ids end at 200, and 201 to 222 belong to the
 /// port (some retired). An older client files it under unknown ids and carries on.
-/// Layout: header(4), shipID(2), level %(1), hold-from %(1), hive side(2), flags(1: bit 0 = holding),
+/// Layout: header(4), shipID(2), level %(1), hold-from %(1), hive side(2), flags(1: bit 0 = holding, bit 1 = carried),
 /// reason(1) = 12 bytes.</summary>
 public sealed class InfectionUpdate : IFedMessage
 {
@@ -35,6 +35,8 @@ public sealed class InfectionUpdate : IFedMessage
     /// <summary>The side the infected pilot would join, -1 when the meter has ended.</summary>
     public short HiveSideId = -1;
     public bool Holding;
+    /// <summary>P1168b — the pilot quit while infected and brought it back: docking does not cure it.</summary>
+    public bool Carried;
     public InfectionReason Reason;
 
     public ushort GetFmid() => Fmid;
@@ -50,7 +52,7 @@ public sealed class InfectionUpdate : IFedMessage
         WireWriter w = new(bytes);
         w.WriteU16(FixedSize); w.WriteU16(Fmid); w.WriteI16(ShipId);
         w.WriteByte(LevelPercent); w.WriteByte(HoldPercent); w.WriteI16(HiveSideId);
-        w.WriteByte(Holding ? (byte)1 : (byte)0); w.WriteByte((byte)Reason);
+        w.WriteByte((byte)((Holding ? 1 : 0) | (Carried ? 2 : 0))); w.WriteByte((byte)Reason);
         return bytes;
     }
 
@@ -60,10 +62,13 @@ public sealed class InfectionUpdate : IFedMessage
         var hdr = FedMessageHeader.Read(bytes);
         if (hdr.Fmid != Fmid || hdr.CbMsg != FixedSize) throw new ArgumentException("Invalid INFECTION_UPDATE header");
         WireReader r = new(bytes); r.Advance(4);
-        return new InfectionUpdate
+        var m = new InfectionUpdate
         {
             ShipId = r.ReadI16(), LevelPercent = Math.Min(r.ReadByte(), (byte)100), HoldPercent = Math.Min(r.ReadByte(), (byte)100),
-            HiveSideId = r.ReadI16(), Holding = (r.ReadByte() & 1) != 0, Reason = (InfectionReason)r.ReadByte(),
+            HiveSideId = r.ReadI16(),
         };
+        byte flags = r.ReadByte();
+        (m.Holding, m.Carried, m.Reason) = ((flags & 1) != 0, (flags & 2) != 0, (InfectionReason)r.ReadByte());
+        return m;
     }
 }

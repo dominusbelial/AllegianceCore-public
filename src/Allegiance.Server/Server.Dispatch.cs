@@ -1092,7 +1092,8 @@ public sealed partial class Server
                             // in one packet -> 1024 whole-mission frames).
                             ConsoleLog.Write($"[posreq] {from}: chat budget exhausted — POSITIONREQ relay dropped (R1 F1 / H-24)");
                         }
-                        else if (targetSide.LeaderShipId is null || targetSide.AutoAccept)
+                        else if (targetSide.LeaderShipId is null || targetSide.AutoAccept
+                            || HiveSeatOf(mission, from, null) == pr.SideId)   // P1168b: a bot leader would never answer
                         {
                             // No leader on the target side yet (hence empty) → auto-
                             // accept immediately (native RequestPosition's leaderless

@@ -2434,6 +2434,7 @@ public sealed partial class Server
         _lastStatusTick.Remove(id);
         _lastClusterInfoTick.Remove(id);
         _lastPingQuery.Remove(id);
+        bool computerPilot = _zombieMode && NoteInfectedDeparture(id);   // P1168b: while the login is still known
         var parkedIdentity = _peerIdentities.GetValueOrDefault(id);   // P813c — a resumed seat keeps its verified account
         _peerIdentities.Remove(id);
         _peerRequests.Remove(id);   // P480 — forget the retained LogonRequest with the peer
@@ -2563,7 +2564,7 @@ public sealed partial class Server
         // removal below (the expiry behaviour) is deferred. A requested quit
         // (LOGOFF) never parks, and with the flag off this is a plain false, so
         // the path is the pre-P813c one byte-for-byte.
-        if (!requested && TryParkLiveShip(id, live, reason, parkedIdentity))
+        if (!requested && TryParkLiveShip(id, live, reason, parkedIdentity, computerPilot))
         {
             _peerNames.Remove(id);   // the RESUME re-registers both; the parked
             _playerReady.Remove(id); // lobby state comes back with the join burst
