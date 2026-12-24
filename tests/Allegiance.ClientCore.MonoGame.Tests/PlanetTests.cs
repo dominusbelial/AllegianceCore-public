@@ -27,10 +27,11 @@ public class PlanetTests
 
     [Theory]
     [InlineData("nebplnt01bmp", PlanetWorld.Haven)]
-    [InlineData("nebplnt35bmp", PlanetWorld.Haven)]
+    [InlineData("nebplnt35bmp", PlanetWorld.Rust)]
     [InlineData("nebplnt33bmp", PlanetWorld.Tempest)]
-    [InlineData("nebplnt19bmp", PlanetWorld.Tempest)]
-    [InlineData("nebplnt40bmp", PlanetWorld.Ember)]
+    [InlineData("nebplnt19bmp", PlanetWorld.Shatter)]
+    [InlineData("nebplnt40bmp", PlanetWorld.Rust)]
+    [InlineData("nebplnt55bmp", PlanetWorld.Shatter)]
     [InlineData("NEBPLNT45BMP", PlanetWorld.Ember)]
     [InlineData("nebplnt41bmp", null)]   // a nebula and two galaxies
     [InlineData("nebplnt42bmp", null)]
@@ -44,8 +45,11 @@ public class PlanetTests
     {
         for (int i = 0; i < 70; i++)
         {
-            var (world, share) = PlanetLook.ForPicture($"nebplnt{i:00}bmp");
+            var (world, share, older) = PlanetLook.ForPicture($"nebplnt{i:00}bmp");
             Assert.True(world is null ? i is 41 or 42 or 43 : share is > 0.3f and < 1f, $"{i}");
+            // An older pack has only the first three worlds.
+            Assert.InRange(older, PlanetWorld.Ember, PlanetWorld.Haven);
+            if (world <= PlanetWorld.Haven) Assert.Equal(world, older);
         }
         var own = PlanetLook.ForPicture("myplanetbmp");
         Assert.NotNull(own.World);
@@ -162,6 +166,92 @@ public class PlanetTests
                 Assert.Equal(1f, planet.SunSeen(look.SunDirection, 0.05f));   // no shipped map hides its sun
             }
         Assert.True(planets >= 20, $"{planets}");
+    }
+
+    /// <summary>SK3D — the three sectors that are being filmed keep their planets, and every world is used.</summary>
+    [SkippableFact]
+    public void The_new_worlds_are_on_the_shipped_maps_and_the_filmed_sectors_stay()
+    {
+        Require.Artwork();
+        string art = ExternalPaths.Require(ExternalResourceKind.Artwork);
+        PlanetWorld? Of(DataClusterIGC c) => SectorLook.From(c).Planet?.World;
+        var agreed = MissionMap.Load(IgcReader.ParseFile(Path.Combine(art, "m2xspiderw.igc"))).Clusters.ToDictionary(c => c.Name.Trim(), Of);
+        Assert.Equal(PlanetWorld.Haven, agreed["Alderan"]);
+        Assert.Equal(PlanetWorld.Tempest, agreed["Ganymede"]);
+        Assert.Null(agreed["Organia"]);
+        Assert.Equal(5, agreed.Values.OfType<PlanetWorld>().Distinct().Count());
+    }
+
+    /// <summary>SK3D — Ember, Tempest and Haven were approved as they are. Whoever changes them on purpose looks at them again
+    /// (<c>sk1-sky-proof planet same</c> compares pixels) and then puts the new value here.</summary>
+    [Fact]
+    public void The_first_three_worlds_are_drawn_as_before()
+    {
+        byte[] shader = File.ReadAllBytes(Path.Combine(Repo(), "src/Allegiance.ClientCore.MonoGame/Content/Shaders/Planet.ogl.mgfxo"));
+        Assert.Equal("3d2c8b08470ee3b8d6521bd5ab3630f411bbcb89d2e2a4717989d0dabce8b0a7", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(shader)));
+    }
+
+    /// <summary>SK3D — a height map with 16 bits of noise.</summary>
+    private static PlanetMap Heights(int size, Func<int, int, int, ushort> at)
+    {
+        using var file = new MemoryStream();
+        var w = new BinaryWriter(file);
+        w.Write(new byte[PlanetMap.Header]);
+        for (int face = 0; face < 6; face++)
+            for (int side = size, level = 0; side > 0; side /= 2, level++)
+                for (int i = 0; i < side * side; i++) w.Write(level == 0 ? at(face, i % side, i / side) : (ushort)0);
+        return new PlanetMap("height", size, size, 6, 0, file.ToArray());
+    }
+
+    [Fact]
+    public void Shatters_globe_lies_nowhere_under_its_ground_and_has_no_gaps()
+    {
+        const int size = 256;
+        const float relief = 0.06f;
+        var random = new Random(7);
+        var ground = new ushort[6 * size * size];
+        for (int i = 0; i < ground.Length; i++) ground[i] = (ushort)(random.Next(40) == 0 ? 65535 : random.Next(20000));
+        var corners = ShatterMesh.Corners(Heights(size, (f, x, y) => ground[(f * size + y) * size + x]), relief);
+        Assert.Equal(6 * ShatterMesh.PerFace, corners.Length);
+        var edges = new Dictionary<(int, int, int), Vector3>();
+        for (int face = 0; face < 6; face++)
+            for (int y = 0; y <= ShatterMesh.Cells; y++)
+                for (int x = 0; x <= ShatterMesh.Cells; x++)
+                {
+                    var corner = corners[face * ShatterMesh.PerFace + y * (ShatterMesh.Cells + 1) + x];
+                    // The texels around this corner, two to a square.
+                    for (int j = Math.Max(0, 2 * y - 2); j < Math.Min(size, 2 * y + 2); j++)
+                        for (int i = Math.Max(0, 2 * x - 2); i < Math.Min(size, 2 * x + 2); i++)
+                            Assert.True(corner.Length() >= 1f + relief * ground[(face * size + j) * size + i] / 65535f, $"{face} {x} {y}");
+                    if (x % ShatterMesh.Cells != 0 && y % ShatterMesh.Cells != 0) continue;
+                    var d = Vector3.Normalize(corner) * 10000f;
+                    var key = ((int)MathF.Round(d.X), (int)MathF.Round(d.Y), (int)MathF.Round(d.Z));
+                    if (edges.TryGetValue(key, out var other)) Assert.True(Vector3.Distance(corner, other) < 1e-5f, $"a gap at {face} {x} {y}");
+                    else edges[key] = corner;
+                }
+        Assert.Equal(12 * ShatterMesh.Cells - 12 + 8, edges.Count);
+
+        // Seen from outside every triangle runs the same way round.
+        var triangles = ShatterMesh.Triangles();
+        for (int face = 0; face < 6; face++)
+            for (int i = 0; i < triangles.Length; i += 3)
+            {
+                Vector3 At(int k) => corners[face * ShatterMesh.PerFace + triangles[i + k]];
+                var way = Vector3.Cross(Vector3.Normalize(At(1)) - Vector3.Normalize(At(0)), Vector3.Normalize(At(2)) - Vector3.Normalize(At(0)));
+                Assert.True(Vector3.Dot(way, At(0)) < 0f, $"{face} {i}");
+            }
+    }
+
+    [Fact]
+    public void Shatters_ring_turns_evenly_and_never_jumps()
+    {
+        for (double degrees = 0; degrees < 3000; degrees += 0.5)
+        {
+            float now = ShatterRing.Turned(degrees), next = ShatterRing.Turned(degrees + 0.5);
+            Assert.InRange(now, 0f, 1f);
+            float step = next - now;
+            Assert.Equal(0.5 * 10 / 24 / 360, step < 0 ? step + 1 : step, 5);
+        }
     }
 
     [Fact]

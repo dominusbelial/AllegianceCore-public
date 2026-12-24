@@ -14,6 +14,8 @@ never needs a shader compiler.
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
 | `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
 | `Planet.fx` | The sector's planet (SK3B): ground, water, night glow, clouds with shadow and air along the view ray, one technique per world. |
+| `PlanetRust.fx` | `Planet.fx` built for Rust (SK3D): its storm's lightning, thin dust and the glint of salt, which the first three worlds do not have. |
+| `PlanetShatter.fx` | Shatter (SK3D): ground without air, walked through the height map, with relief shadows; and its ring, in two parts. |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |
 
 Sources: `src/Allegiance.ClientCore.Game/Shaders/*.fx` (documentation / the
@@ -71,6 +73,8 @@ every change of `NativePbr.ogl.mgfxo` or `NativePbrSun.fx`.
 `Planet.ogl.mgfxo` (SK3B) was not compiled from its `.fx`. `tools/planet-shader/derive.py` translates the source to GLSL and writes
 the container; `--check` confirms the file. It reads cube maps at a chosen mip level: `GL_ARB_shader_texture_lod` on the desktop,
 `GL_EXT_shader_texture_lod` in OpenGL ES. There is no browser form.
+The script makes `PlanetRust.ogl.mgfxo` and `PlanetShatter.ogl.mgfxo` (SK3D) too, and follows their `#include` and `#ifdef` lines.
+`PlanetShown.fxh` holds the tone curve they share. The staleness record covers the `.fx` only; `--check` also covers what it includes.
 
 An effect's cache key is bytes 6–9 of the file. A modified copy needs a new key, or MonoGame returns the
 effect it already loaded.

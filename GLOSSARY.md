@@ -3877,7 +3877,8 @@ list in **reverse**.
 - **Planets (SK3B)** — `visuals.space.planets`, default OFF; acts only with the procedural sky. Drawing only. Native draws an unlit square
   that faces the camera (`Igc/clusterIGC.cpp:45-58`, `effect/efimage.cpp:515-565`).
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/PlanetLook.cs`: **planet look** (world, direction, size), part of the sector look; the
-    table from native's planet pictures to the painted **worlds** (Ember, Tempest, Haven), the size factor per sector, and the
+    table from native's planet pictures to the painted **worlds** (Ember, Tempest, Haven, and since SK3D Rust and Shatter; `Older` is the
+    world of SK3B for a pack without the new two), the size factor per sector, and the
     numbers of each world's air, clouds and glow, with its **dim** (brightness of the whole planet, within `SkyLimits`).
   - **Planet pack**: private art, folder `planets/` in the remodel pack, made by `tools/planet-pack/make_pack.py`, read and checked by
     `src/Allegiance.ClientCore.Game/Rendering/Sky/PlanetPack.cs`. Without it the client draws the map's own picture (`PlanetPoster`).
@@ -3888,6 +3889,11 @@ list in **reverse**.
     (`SkyDraw.SunSeen`), which the glow, the veil and the rims follow.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/PlanetTests.cs`. Captures, contrast, cost and the checks on a graphics card:
     `tools/sk1-sky-proof/Planet.cs` (`planet ...`). Report: `PLANETS_SK3B.md`.
+  - **Shatter (SK3D)**, the world without air: `src/Allegiance.ClientCore.Game/Rendering/Sky/ShatterRenderer.cs` draws the far part of its
+    **ring**, the globe, the near part; `src/Allegiance.ClientCore.Game/Rendering/Sky/ShatterMesh.cs` makes a globe that lies on the height
+    map; shader `src/Allegiance.ClientCore.Game/Shaders/PlanetShatter.fx`. **Rust (SK3D)** is `Planet.fx` built with `RUST`
+    (`src/Allegiance.ClientCore.Game/Shaders/PlanetRust.fx`). `tools/sk1-sky-proof/PlanetSame.cs`: checksums of the first three worlds.
+    Report: `PLANETS_SK3D.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse

@@ -55,6 +55,7 @@
                ../Allegiance.ClientCore.Game/Rendering/Sky/SunOcclusion.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/PlanetPack.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/PlanetRenderer.cs;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/Shatter*.cs;
                ../Allegiance.ClientCore.Game/Rendering/HdCompressedUpload.Cube.cs;
                ../Allegiance.ClientCore.Game/Rendering/LookPackArt.cs;
                ../Allegiance.ClientCore.Game/Audio/Music.cs;

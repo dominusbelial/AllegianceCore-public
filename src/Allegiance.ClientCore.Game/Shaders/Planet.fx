@@ -10,6 +10,9 @@
 //
 // Output is premultiplied (ONE, INVSRCALPHA): rgb is light as displayed, a is how much of the sky behind is hidden.
 //
+// Lines between #ifdef RUST and #endif belong to Rust alone (SK3D). PlanetRust.fx is this file with RUST defined, and
+// Planet.ogl.mgfxo is built without them, so the three worlds of SK3B keep the very same shader.
+//
 // Planet.ogl.mgfxo was not compiled from this file: tools/planet-shader/derive.py translates it (docs/SHADERS.md).
 // Keep to the subset of HLSL that script knows: write 2.0 for a float, float3(x, x, x) for a vector, texCUBElod only in the
 // functions below, no swizzled assignments, no matrices in the PS.
@@ -29,7 +32,7 @@ float4 CloudLight;  // colour of thick cloud; w = cover
 float4 CloudDark;   // colour of thin cloud; w = light on the clouds from the glow below
 float4 Dusk;        // w = light where the sun never comes
 float4 GlowA;       // dim, middle and strong night glow; w = strength
-float4 GlowB;
+float4 GlowB;       // w = strength of the glint of the salt (Rust)
 float4 GlowC;       // w = clock of the lightning in seconds
 float4 Turn;        // cosine and sine of how far the clouds are ahead of the ground, half a face in texels, 1 = shadows of the relief
 float4 Drift;       // how far the two copies are shifted along the flow, and the share of the second
@@ -47,6 +50,10 @@ textureCUBE ThinTexture;
 samplerCUBE ThinSampler = sampler_state { Texture = <ThinTexture>; MinFilter = LINEAR; MagFilter = LINEAR; MipFilter = LINEAR; AddressU = Clamp; AddressV = Clamp; };
 textureCUBE FlowTexture;
 samplerCUBE FlowSampler = sampler_state { Texture = <FlowTexture>; MinFilter = LINEAR; MagFilter = LINEAR; MipFilter = LINEAR; AddressU = Clamp; AddressV = Clamp; };
+#ifdef RUST
+textureCUBE RoughTexture;
+samplerCUBE RoughSampler = sampler_state { Texture = <RoughTexture>; MinFilter = LINEAR; MagFilter = LINEAR; MipFilter = LINEAR; AddressU = Clamp; AddressV = Clamp; };
+#endif
 
 struct VS_OUT { float4 Position : POSITION0; float4 Ray : TEXCOORD0; };
 
@@ -85,6 +92,9 @@ float2 Cloud(float3 d, float level, float3 flow, int world)
 float Thin(float3 d, float level, float3 flow, int world)
 {
     if (world == 0) return 0.0;
+#ifdef RUST
+    return texCUBElod(ThinSampler, float4(d, level)).r;
+#endif
     if (world == 2) return texCUBElod(ThinSampler, float4(d, level)).r;
     return lerp(texCUBElod(ThinSampler, float4(Moved(d, flow, Drift.x), level)).r, texCUBElod(ThinSampler, float4(Moved(d, flow, Drift.y), level)).r, Drift.z);
 }
@@ -139,18 +149,7 @@ float Flash(float number)
     return sqrt(lit) * Square(sin(3.14159 * part)) * (0.8 + 0.2 * sin(part * 31.0));
 }
 
-// From light to the screen: the curve and colour handling of the stills.
-float3 Shown(float3 light)
-{
-    float3 x = max(float3(dot(light, float3(0.6042, 0.2940, 0.0942)), dot(light, float3(0.1094, 0.7606, 0.1222)), dot(light, float3(0.0882, 0.1799, 0.7302))), 0.0000001);
-    float3 p = pow(x, float3(0.8117, 0.8117, 0.8117));
-    float3 d = 1.0947 * pow(p / (p + 0.16955), float3(3.43785, 3.43785, 3.43785));
-    float3 o = float3(dot(d, float3(1.6396, -0.5071, -0.1367)), dot(d, float3(-0.1759, 1.2124, -0.0396)), dot(d, float3(-0.1523, -0.2556, 1.4035)));
-    // The fit loses the weak channels of a dark, strong colour, such as cloud over lava.
-    float3 share = light / max(max(light.r, max(light.g, light.b)), 0.0000001);
-    o = max(o, share * share * (0.8 * max(o.r, max(o.g, o.b))));
-    return pow(clamp(o, 0.0, 1.0), float3(0.45455, 0.45455, 0.45455));
-}
+#include "PlanetShown.fxh"
 
 // ---- the planet
 
@@ -235,12 +234,28 @@ float4 Planet(float3 ray, int world)
             lit += Air.rgb * (water * sunlight * thin * 5.0 * smoothstep(-0.1, 0.5, mu) * pow(1.0 - max(dot(p, -d), 0.0), 4.0));
         }
 
+#ifdef RUST
+        // The salt shines where the sun is mirrored in it, dust and rock hardly do.
+        float rough = texCUBElod(RoughSampler, float4(p, level)).r;
+        float wide = Square(Square(rough));
+        float3 middle = normalize(sun - d);
+        float facing = max(dot(n, middle), 0.0);
+        float edge = 0.04 + 0.96 * pow(1.0 - max(dot(middle, -d), 0.0), 5.0);
+        lit += SunColour.rgb * sunAir * (GlowB.w * sunlight * day * open * shade * edge * wide * 0.25 / Square(facing * facing * (wide - 1.0) + 1.0));
+        // The storm drifts over the ground and takes its lightning along.
+        mask = Mask(AroundNorth(p), level);
+#endif
         float night = 1.0 - smoothstep(-0.10, 0.16, mu);
         float glow = mask.r;
         if (world == 0) lit += Glowing(glow) * (GlowA.w * glow * glow * lerp(0.007, 1.0, night));
+#ifndef RUST
         if (world != 1) lit += GlowA.rgb * ground * (CloudDark.w * 0.8 * night * Mask(p, 5.6).r);
+#endif
         if (world == 2) lit += lerp(GlowA.rgb, GlowC.rgb, saturate(glow * 1.3)) * (GlowA.w * glow * (1.0 - smoothstep(-0.10, 0.02, mu)));
         if (world == 1 && mu < -0.10 && glow > 0.0) lit += lerp(GlowA.rgb, GlowC.rgb, glow) * (GlowA.w * glow * Flash(mask.g) * (1.0 - smoothstep(-0.34, -0.12, mu)));
+#ifdef RUST
+        lit += lerp(GlowA.rgb, GlowC.rgb, glow) * (GlowA.w * glow * Flash(mask.g) * (1.0 - smoothstep(-0.24, -0.10, mu)));
+#endif
         colour = lit * hit;
         alpha = hit;
     }
@@ -285,11 +300,21 @@ float4 Planet(float3 ray, int world)
             }
             float3 sunAir = exp(-extinction * (thin * AirToward(x, Shape.y / thin, mu)));
             float day = saturate((dot(n, sunAt) + 0.16) / 1.16) * smoothstep(-0.09, 0.06, mu);
+#ifdef RUST
+            // The storm stands high and keeps the sun longer.
+            day = saturate((dot(n, sunAt) + 0.16) / 1.16) * smoothstep(-0.14, 0.02, mu);
+#endif
             float3 sky = (Air.rgb + Haze.rgb * 0.5) * (thin * 3.5 * smoothstep(-0.18, 0.5, mu)) + Dusk.w;
             float3 white = lerp(CloudDark.rgb, CloudLight.rgb, saturate(a * 0.55 + cover.g * 0.55));
             float3 lit = white * (SunColour.rgb * sunAir * (sunlight * day * lerp(0.30, 1.0, open)) + sky * sunlight);
             lit += white * Dusk.rgb * (SunColour.w * 1.25 * exp(-Square((mu - 0.02) / 0.085)) * lerp(0.45, 1.0, open));
+#ifdef RUST
+            // Lightning inside the storm lights the cloud around it.
+            lit += GlowA.rgb * (CloudDark.w * (1.0 - smoothstep(-0.24, -0.10, mu)) * Flash(Mask(at, 0.0).g) * Mask(at, 3.0).r * a * (0.5 + 0.9 * cover.g));
+#endif
+#ifndef RUST
             if (world != 1) lit += GlowA.rgb * (CloudDark.w * (1.0 - smoothstep(-0.1, 0.12, mu)) * Mask(p, 5.2).r * a * (0.5 + 0.9 * cover.g));
+#endif
             float cloth = saturate(a + veil * 0.5 * CloudLight.w);
             cloth = 1.0 - pow(1.0 - cloth * 0.985, 0.6 / max(dot(p, -d), 0.25) + 0.4);
             cloth *= lerp(0.22, 1.0, hit) * saturate((shell - sqrt(max(nearest, 0.0))) / (along * Eye.w));
@@ -323,6 +348,10 @@ float4 Planet(float3 ray, int world)
     return float4(Shown(colour) * Show.x, hidden) * Show.y;
 }
 
+#ifdef RUST
+float4 PSRust(VS_OUT i) : COLOR0 { return Planet(i.Ray.xyz, 3); }
+technique Rust { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSRust(); } }
+#else
 float4 PSEmber(VS_OUT i) : COLOR0 { return Planet(i.Ray.xyz, 0); }
 float4 PSTempest(VS_OUT i) : COLOR0 { return Planet(i.Ray.xyz, 1); }
 float4 PSHaven(VS_OUT i) : COLOR0 { return Planet(i.Ray.xyz, 2); }
@@ -330,3 +359,4 @@ float4 PSHaven(VS_OUT i) : COLOR0 { return Planet(i.Ray.xyz, 2); }
 technique Ember { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSEmber(); } }
 technique Tempest { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSTempest(); } }
 technique Haven { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSHaven(); } }
+#endif

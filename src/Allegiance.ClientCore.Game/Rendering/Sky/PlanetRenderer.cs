@@ -8,11 +8,12 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Sky;
 /// <summary>
 /// SK3B — draws the sector's planet with <c>Planet.fx</c>: a real globe on one square, lit by the sector's sun. It holds the maps of
 /// one world only, the present sector's. They are read on a background thread, handed to the graphics card a slice per
-/// frame, and the planet then fades in. Drawing allocates nothing.
+/// frame, and the planet then fades in. Drawing allocates nothing. SK3D: Rust has a form of the shader of its own, and Shatter a renderer
+/// (<see cref="ShatterRenderer"/>); both are made when such a sector is first entered.
 /// </summary>
 public sealed class PlanetRenderer : IDisposable
 {
-    public const string ShaderPath = "Content/Shaders/Planet.ogl.mgfxo";
+    public const string ShaderPath = "Content/Shaders/Planet.ogl.mgfxo", RustShaderPath = "Content/Shaders/PlanetRust.ogl.mgfxo";
     /// <summary>A full turn takes 40 minutes: visible when one looks for it.</summary>
     public const double DegreesPerSecond = 0.15;
     private const double DriftSeconds = 100, DriftLength = 0.05;
@@ -29,59 +30,84 @@ public sealed class PlanetRenderer : IDisposable
 
     private static readonly short[] Indices = [0, 1, 2, 2, 1, 3];
 
+    /// <summary>The planet shader, or its form for Rust, with its parameters.</summary>
+    private sealed class Air(Effect effect)
+    {
+        public readonly Effect Effect = effect;
+        public readonly EffectParameter ViewProj = P(effect, "ViewProj"), Eye = P(effect, "Eye"), Sun = P(effect, "Sun"), SunColour = P(effect, "SunColour"),
+            AirMix = P(effect, "Air"), Haze = P(effect, "Haze"), Soak = P(effect, "Soak"), Shape = P(effect, "Shape"), CloudLight = P(effect, "CloudLight"),
+            CloudDark = P(effect, "CloudDark"), Dusk = P(effect, "Dusk"), GlowA = P(effect, "GlowA"), GlowB = P(effect, "GlowB"), GlowC = P(effect, "GlowC"),
+            Turn = P(effect, "Turn"), Drift = P(effect, "Drift"), Show = P(effect, "Show");
+        /// <summary>In the order of the shader's textures, and which of <see cref="PlanetPack.Maps"/> each one is.</summary>
+        public readonly EffectParameter[] Maps = [P(effect, "ColourTexture"), P(effect, "HeightTexture"), P(effect, "MaskTexture"), P(effect, "CloudTexture"),
+            P(effect, "ThinTexture"), P(effect, "FlowTexture"), .. effect.Parameters["RoughTexture"] is { } rough ? new[] { rough } : []];
+        private static EffectParameter P(Effect effect, string name) => effect.Parameters[name] ?? throw new InvalidOperationException($"the planet shader has no {name}");
+    }
+
     private readonly GraphicsDevice _gd;
-    private readonly Effect _effect;
     private readonly HdCompressedUpload _gl;
     private readonly string _pack;
-    private readonly EffectParameter _viewProj, _eye, _sun, _sunColour, _air, _haze, _soak, _shape, _cloudLight, _cloudDark, _dusk, _glowA, _glowB, _glowC, _turn, _drift, _show;
-    private readonly EffectParameter[] _maps;
-    private readonly EffectTechnique[] _techniques;
+    private readonly Func<string, Effect?> _shader;
+    private readonly Air _first;
+    private Air? _rust;
+    private ShatterRenderer? _shatter;
+    private readonly EffectTechnique?[] _techniques = new EffectTechnique?[4];
     private readonly Corner[] _corners = new Corner[4];
     private readonly SamplerState[] _samplers = new SamplerState[PlanetPack.Maps.Length];
 
     private PlanetWorld? _world;
     private CancellationTokenSource? _stop;
-    private Task<PlanetMap?[]>? _reading;
+    private Task<(PlanetMap?[] Maps, Vec[]? Globe)>? _reading;
     private HdCompressedUpload.Cube?[]? _cubes;
     private long _began, _shown;
     private bool _complete;
     private float _halfFace = 512f;
     private readonly HashSet<PlanetWorld> _failed = [];
 
+    /// <param name="shader">Loads a compiled shader by its path, or gives null.</param>
     /// <param name="pack">The folder from <see cref="PlanetPack.Find"/>.</param>
-    public PlanetRenderer(GraphicsDevice gd, Effect effect, HdCompressedUpload gl, string pack)
+    public PlanetRenderer(GraphicsDevice gd, Func<string, Effect?> shader, HdCompressedUpload gl, string pack)
     {
-        (_gd, _effect, _gl, _pack) = (gd, effect, gl, pack);
-        (_viewProj, _eye, _sun, _sunColour) = (P("ViewProj"), P("Eye"), P("Sun"), P("SunColour"));
-        (_air, _haze, _soak, _shape) = (P("Air"), P("Haze"), P("Soak"), P("Shape"));
-        (_cloudLight, _cloudDark, _dusk) = (P("CloudLight"), P("CloudDark"), P("Dusk"));
-        (_glowA, _glowB, _glowC, _turn, _drift, _show) = (P("GlowA"), P("GlowB"), P("GlowC"), P("Turn"), P("Drift"), P("Show"));
-        _maps = [P("ColourTexture"), P("HeightTexture"), P("MaskTexture"), P("CloudTexture"), P("ThinTexture"), P("FlowTexture")];
-        _techniques = [T("Ember"), T("Tempest"), T("Haven")];
-        Build();
+        (_gd, _shader, _gl, _pack) = (gd, shader, gl, pack);
+        _first = new(shader(ShaderPath) ?? throw new InvalidOperationException("the planet shader is unavailable"));
+        for (int i = 0; i < 3; i++) _techniques[i] = T(_first.Effect, ((PlanetWorld)i).ToString());
+        Build(_first, _techniques.AsSpan(0, 3));
     }
 
     /// <summary>Drivers build a shader when it first draws, which takes a moment for one this long. Do it now, on one hidden pixel, not
     /// later in the frame in which the planet appears.</summary>
-    private void Build()
+    private void Build(Air air, ReadOnlySpan<EffectTechnique?> techniques)
     {
         var (targets, viewport, blend, depth, raster, sampler) = (_gd.GetRenderTargets(), _gd.Viewport, _gd.BlendState, _gd.DepthStencilState, _gd.RasterizerState, _gd.SamplerStates[0]);
         using var pixel = new RenderTarget2D(_gd, 1, 1);
         _gd.SetRenderTarget(pixel);
         (_gd.BlendState, _gd.DepthStencilState, _gd.RasterizerState) = (BlendState.AlphaBlend, DepthStencilState.None, RasterizerState.CullNone);
-        foreach (var technique in _techniques)
+        foreach (var technique in techniques)
         {
-            _effect.CurrentTechnique = technique;
-            _viewProj.SetValue(Matrix.Identity);
-            technique.Passes[0].Apply();
+            air.Effect.CurrentTechnique = technique;
+            air.ViewProj.SetValue(Matrix.Identity);
+            technique!.Passes[0].Apply();
             _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _corners, 0, 4, Indices, 0, 2);
         }
         _gd.SetRenderTargets(targets);
         (_gd.Viewport, _gd.BlendState, _gd.DepthStencilState, _gd.RasterizerState, _gd.SamplerStates[0]) = (viewport, blend, depth, raster, sampler);
     }
 
-    private EffectParameter P(string name) => _effect.Parameters[name] ?? throw new InvalidOperationException($"the planet shader has no {name}");
-    private EffectTechnique T(string name) => _effect.Techniques[name] ?? throw new InvalidOperationException($"the planet shader has no technique {name}");
+    private static EffectTechnique T(Effect effect, string name) => effect.Techniques[name] ?? throw new InvalidOperationException($"the planet shader has no technique {name}");
+
+    /// <summary>What Rust or Shatter needs besides its maps. In the frame its maps are read: the planet is not there yet.</summary>
+    private void Prepare(PlanetWorld world, Vec[]? globe)
+    {
+        if (world == PlanetWorld.Rust && _rust is null)
+        {
+            var rust = new Air(_shader(RustShaderPath) ?? throw new InvalidOperationException("its shader is unavailable"));
+            _techniques[(int)world] = T(rust.Effect, "Rust");
+            Build(rust, _techniques.AsSpan((int)world, 1));
+            _rust = rust;
+        }
+        if (globe is not null)
+            _shatter = new(_gd, _shader(ShatterRenderer.ShaderPath) ?? throw new InvalidOperationException("its shader is unavailable"), globe);
+    }
 
     /// <summary>Mission time: everybody in the game sees the same side.</summary>
     public double Seconds { get; set; }
@@ -97,6 +123,8 @@ public sealed class PlanetRenderer : IDisposable
     /// <summary>The planet is there and faded in.</summary>
     public bool Settled => _complete && Opacity >= 1f;
     public bool Failed(PlanetWorld world) => _failed.Contains(world);
+    /// <summary>Neither the sector's world nor the one an older pack has for it can be shown.</summary>
+    public bool Failed(PlanetLook planet) => _failed.Contains(planet.World) && _failed.Contains(planet.Older);
     internal PlanetWorld? Loaded => _complete ? _world : null;
     /// <summary>Graphics memory of the maps, in bytes.</summary>
     public long TextureBytes { get; private set; }
@@ -113,9 +141,11 @@ public sealed class PlanetRenderer : IDisposable
     }
 
     /// <summary>Once per frame: the world of the present sector, or null. Loads what is wanted and frees what is not.</summary>
-    public void Want(PlanetWorld? world)
+    /// <param name="older">The world to show when the pack does not have <paramref name="world"/>.</param>
+    public void Want(PlanetWorld? world, PlanetWorld? older = null)
     {
-        if (world is { } broken && _failed.Contains(broken)) world = null;
+        if (world is { } broken && _failed.Contains(broken)) world = older;
+        if (world is { } both && _failed.Contains(both)) world = null;
         if (world != _world)
         {
             Free();
@@ -124,7 +154,11 @@ public sealed class PlanetRenderer : IDisposable
             _began = Stopwatch.GetTimestamp();
             _stop = new CancellationTokenSource();
             var (pack, stop) = (_pack, _stop.Token);
-            _reading = Task.Run(() => PlanetPack.Read(pack, next, stop), stop);
+            _reading = Task.Run(() =>
+            {
+                var maps = PlanetPack.Read(pack, next, stop);
+                return (maps, next == PlanetWorld.Shatter ? ShatterMesh.Corners(maps[1]!, PlanetNumbers.Of(next).Shape.X) : null);
+            }, stop);
         }
         if (_world is not { } now || _complete) return;
         try
@@ -132,8 +166,9 @@ public sealed class PlanetRenderer : IDisposable
             if (_reading is { IsCompleted: true } done)
             {
                 _reading = null;
-                var maps = done.GetAwaiter().GetResult();
-                _halfFace = maps[0]!.Size * 0.5f;
+                var (maps, globe) = done.GetAwaiter().GetResult();
+                _halfFace = maps[0]!.Width * 0.5f;
+                Prepare(now, globe);
                 _cubes = new HdCompressedUpload.Cube?[maps.Length];
                 for (int i = 0; i < maps.Length; i++)
                     if (maps[i] is { } map) { _cubes[i] = new(_gl, _gd, map); TextureBytes += _cubes[i]!.Bytes; }
@@ -156,12 +191,13 @@ public sealed class PlanetRenderer : IDisposable
         catch (Exception e)
         {
             // Decoration: whatever is wrong with the files or the card, the game goes on with the map's own picture.
-            Console.WriteLine($"[planet] {now} cannot be shown ({e.Message}): the map's own planet picture instead");
+            string instead = older is { } known && known != now && !_failed.Contains(known) ? known.ToString() : "the map's own planet picture";
+            Console.WriteLine($"[planet] {now} cannot be shown ({e.Message}): {instead} instead");
             _failed.Add(now);
             Free();
         }
     }
-    private readonly TextureCube?[] _ready = new TextureCube?[PlanetPack.Maps.Length];
+    private readonly Texture?[] _ready = new Texture?[PlanetPack.Maps.Length];
 
     private void Free()
     {
@@ -169,9 +205,12 @@ public sealed class PlanetRenderer : IDisposable
         (_stop, _reading, _world, _shown, _complete, TextureBytes) = (null, null, null, 0, false, 0);
         if (_cubes is not null) foreach (var cube in _cubes) cube?.Dispose();
         _cubes = null;
+        _shatter?.Dispose();
+        _shatter = null;
         for (int i = 0; i < _ready.Length; i++)
         {
-            _maps[i].SetValue((Texture?)null);
+            if (i < _first.Maps.Length) _first.Maps[i].SetValue((Texture?)null);
+            if (i < _rust?.Maps.Length) _rust.Maps[i].SetValue((Texture?)null);
             _ready[i]?.Dispose();
             _ready[i] = null;
         }
@@ -207,13 +246,33 @@ public sealed class PlanetRenderer : IDisposable
     public void Draw(SkyDraw sky)
     {
         // Seen through an aleph another sector has no planet: only the present sector's maps are in memory.
-        if (sky.Glimpse || !_complete || sky.Look.Planet is not { } planet || planet.World != _world) return;
+        if (sky.Glimpse || !_complete || sky.Look.Planet is not { } planet || _world is not { } world || world != planet.World && world != planet.Older) return;
         if (_shown == 0) _shown = Stopwatch.GetTimestamp();
-        var numbers = PlanetNumbers.Of(planet.World);
+        var numbers = PlanetNumbers.Of(world);
         double seconds = Clock ?? Seconds;
         double turned = Turned ?? seconds * DegreesPerSecond;
         var (x, y, z) = Axes(planet.Direction, numbers.Latitude, numbers.Facing + (Turned is null ? planet.Longitude : 0) - turned, numbers.Roll);
         Vector3 Local(Vec v) => new(Vec.Dot(v, x), Vec.Dot(v, y), Vec.Dot(v, z));
+
+        // The sun's own colour on it, half as strong and at the same brightness: a tint, not another painting.
+        var light = SunProfile.CoreColour(sky.Look.Sun.Glow);
+        light *= light;
+        light = Vec.Lerp(Vec.One, light, 0.5f);
+        light /= Math.Max(SkyMath.Luminance(light), 0.05f);
+        float pixel = 2f / (sky.Projection.M22 * Math.Max(1, _gd.Viewport.Height)), dim = Dim ?? numbers.DimIn(sky.Look);
+        if (_shatter is not null)
+        {
+            for (int i = 0; i < 4; i++) _samplers[i] = _gd.SamplerStates[i];
+            _gl.Seamless(true);
+            try { _shatter.Draw(sky, planet, new((x, y, z), numbers, light, turned, pixel, _halfFace, dim, Opacity, Cheap), _ready); }
+            finally
+            {
+                _gl.Seamless(false);
+                for (int i = 0; i < 4; i++) { _gd.Textures[i] = null; _gd.SamplerStates[i] = _samplers[i]; }
+            }
+            return;
+        }
+        var air = world == PlanetWorld.Rust ? _rust! : _first;
 
         // Far enough away that a globe of radius 1 has the planet's width.
         float distance = 1f / MathF.Sin(planet.HalfAngle), reach = MathF.Tan(MathF.Asin(Math.Min(numbers.Top * 1.002f / distance, 0.995f)));
@@ -226,39 +285,34 @@ public sealed class PlanetRenderer : IDisposable
             _corners[i].Ray = Local(ray);
         }
 
-        _viewProj.SetValue(sky.View * sky.Projection);
-        _eye.SetValue(new Vector4(Local(-planet.Direction) * distance, 2f / (sky.Projection.M22 * Math.Max(1, _gd.Viewport.Height))));
-        _sun.SetValue(new Vector4(Local(sky.Look.SunDirection), numbers.Sun.X));
-        // The sun's own colour on it, half as strong and at the same brightness: a tint, not another painting.
-        var light = SunProfile.CoreColour(sky.Look.Sun.Glow);
-        light *= light;
-        light = Vec.Lerp(Vec.One, light, 0.5f);
-        light /= Math.Max(SkyMath.Luminance(light), 0.05f);
-        _sunColour.SetValue(new Vector4(light.X, light.Y, light.Z, numbers.Sun.Y));
-        _air.SetValue(Xna(numbers.Air)); _haze.SetValue(Xna(numbers.Haze)); _soak.SetValue(Xna(numbers.Soak)); _shape.SetValue(Xna(numbers.Shape));
-        _cloudLight.SetValue(Xna(numbers.CloudLight)); _cloudDark.SetValue(Xna(numbers.CloudDark)); _dusk.SetValue(Xna(numbers.Dusk));
-        _glowA.SetValue(Xna(numbers.GlowA)); _glowB.SetValue(new Vector4(numbers.GlowB.X, numbers.GlowB.Y, numbers.GlowB.Z, 0f));
-        _glowC.SetValue(new Vector4(numbers.GlowC.X, numbers.GlowC.Y, numbers.GlowC.Z, (float)(seconds % 4096)));
+        air.ViewProj.SetValue(sky.View * sky.Projection);
+        air.Eye.SetValue(new Vector4(Local(-planet.Direction) * distance, pixel));
+        air.Sun.SetValue(new Vector4(Local(sky.Look.SunDirection), numbers.Sun.X));
+        air.SunColour.SetValue(new Vector4(light.X, light.Y, light.Z, numbers.Sun.Y));
+        air.AirMix.SetValue(Xna(numbers.Air)); air.Haze.SetValue(Xna(numbers.Haze)); air.Soak.SetValue(Xna(numbers.Soak)); air.Shape.SetValue(Xna(numbers.Shape));
+        air.CloudLight.SetValue(Xna(numbers.CloudLight)); air.CloudDark.SetValue(Xna(numbers.CloudDark)); air.Dusk.SetValue(Xna(numbers.Dusk));
+        air.GlowA.SetValue(Xna(numbers.GlowA)); air.GlowB.SetValue(new Vector4(numbers.GlowB.X, numbers.GlowB.Y, numbers.GlowB.Z, numbers.Glint));
+        air.GlowC.SetValue(new Vector4(numbers.GlowC.X, numbers.GlowC.Y, numbers.GlowC.Z, (float)(seconds % 4096)));
         var ahead = CloudsAhead(turned, numbers.Drift);
-        _turn.SetValue(new Vector4(ahead.Cos, ahead.Sin, _halfFace, Cheap ? 0f : 1f));
+        air.Turn.SetValue(new Vector4(ahead.Cos, ahead.Sin, _halfFace, Cheap ? 0f : 1f));
         double part = seconds / DriftSeconds;
         double first = part - Math.Floor(part), second = part + 0.5 - Math.Floor(part + 0.5);
-        _drift.SetValue(new Vector4((float)((first - 0.5) * DriftLength), (float)((second - 0.5) * DriftLength), (float)Math.Abs(2 * first - 1), 0f));
-        _show.SetValue(new Vector4(Dim ?? numbers.DimIn(sky.Look), Opacity, 0f, 0f));
-        for (int i = 0; i < _maps.Length; i++) { _maps[i].SetValue(_ready[i]); _samplers[i] = _gd.SamplerStates[i]; }
+        air.Drift.SetValue(new Vector4((float)((first - 0.5) * DriftLength), (float)((second - 0.5) * DriftLength), (float)Math.Abs(2 * first - 1), 0f));
+        air.Show.SetValue(new Vector4(dim, Opacity, 0f, 0f));
+        for (int i = 0; i < air.Maps.Length; i++) { air.Maps[i].SetValue(_ready[i]); _samplers[i] = _gd.SamplerStates[i]; }
 
-        _effect.CurrentTechnique = _techniques[(int)planet.World];
+        var technique = air.Effect.CurrentTechnique = _techniques[(int)world]!;
         _gd.BlendState = BlendState.AlphaBlend;   // premultiplied
         _gl.Seamless(true);
         try
         {
-            _effect.CurrentTechnique.Passes[0].Apply();
+            technique.Passes[0].Apply();
             _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _corners, 0, 4, Indices, 0, 2);
         }
         finally
         {
             _gl.Seamless(false);
-            for (int i = 0; i < _maps.Length; i++) { _gd.Textures[i] = null; _gd.SamplerStates[i] = _samplers[i]; }
+            for (int i = 0; i < air.Maps.Length; i++) { _gd.Textures[i] = null; _gd.SamplerStates[i] = _samplers[i]; }
         }
     }
 

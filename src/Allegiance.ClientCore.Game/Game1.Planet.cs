@@ -40,7 +40,7 @@ public sealed partial class Game1
         {
             _planets.Seconds = _session.World.MissionElapsedSeconds() ?? _nowSeconds;
             _planets.Cheap = _upscaling.Effects == State.EffectsDetail.Low;
-            _planets.Want(planet?.World);
+            _planets.Want(planet?.World, planet?.Older);
         }
         if (_sunLook is { HasSun: true } look && planet is { } body && _planets is { Loaded: not null } shown)
         {
@@ -56,9 +56,9 @@ public sealed partial class Game1
         string? why = null;
         if (PlanetPack.Find(AssetSources.RemodelPackRoot) is not { } pack) why = "no planet pack (folder planets in the remodel pack)";
         else if (HdCompressedUpload.TryCreate() is not { Bptc: true } upload) why = "this graphics card cannot read the planet pack";
-        else if (_shaders?.Load(PlanetRenderer.ShaderPath) is not { } effect) why = "the planet shader is unavailable";
+        else if (_shaders is not { } shaders) why = "the planet shader is unavailable";
         else
-            try { return new PlanetRenderer(GraphicsDevice, effect, upload, pack); }
+            try { return new PlanetRenderer(GraphicsDevice, shaders.Load, upload, pack); }
             catch (InvalidOperationException e) { why = e.Message; }
         Console.WriteLine($"[planet] {why}: the map's own planet picture instead");
         return null;
@@ -68,7 +68,7 @@ public sealed partial class Game1
     private void DrawPlanet(SkyDraw sky)
     {
         if (sky.Glimpse) return;
-        if (_planets is not null && (sky.Look.Planet is not { } planet || !_planets.Failed(planet.World))) { _planets.Draw(sky); return; }
+        if (_planets is not null && (sky.Look.Planet is not { } planet || !_planets.Failed(planet))) { _planets.Draw(sky); return; }
         if (_frame.Sky is not { } sector) return;
         _planetPicture ??= new PlanetPoster(GraphicsDevice, _assets) { Preparation = _sectorTextures };
         if (_planetPictureFor != sector) { _planetPictureFor = sector; _planetPicture.SetCluster(sector); }

@@ -33,14 +33,16 @@ public sealed partial class HdCompressedUpload
     /// <summary>Nothing has gone wrong since the last look (proof tools).</summary>
     internal bool CleanErrors() => _error() == 0;
 
-    /// <summary>One cube map, filled in slices. Do not draw with it before <see cref="Done"/>.</summary>
+    /// <summary>One cube map, or the flat map of a ring, filled in slices. Do not draw with it before <see cref="Done"/>.</summary>
     public sealed class Cube : IDisposable
     {
         private readonly HdCompressedUpload _gl;
         private readonly PlanetMap _map;
         private int _face, _level, _row, _at = PlanetMap.Header;
-        public TextureCube Texture { get; }
-        public bool Done => _face == 6;
+        public Texture Texture { get; }
+        public bool Done => _face == _map.Faces;
+        private bool Flat => _map.Faces == 1;
+        private uint Target => Flat ? 0x0DE1u : CubeFace + (uint)_face;
         public long Bytes => _map.Data.Length - PlanetMap.Header;
 
         public Cube(HdCompressedUpload gl, GraphicsDevice gd, PlanetMap map)
@@ -48,23 +50,26 @@ public sealed partial class HdCompressedUpload
             (_gl, _map) = (gl, map);
             gl.LoadForCubes();
             // MonoGame owns the name; its own storage stays small, as for HdCompressedUpload.Streamed.
-            Texture = new TextureCube(gd, 4, true, SurfaceFormat.Dxt5);
+            Texture = Flat ? new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5) : new TextureCube(gd, 4, true, SurfaceFormat.Dxt5);
             try
             {
                 Bound(() =>
                 {
-                    for (int face = 0; face < 6; face++)
+                    for (_face = 0; _face < map.Faces; _face++)
                         for (int level = 0; level < map.Levels; level++)
                         {
-                            int side = map.Size >> level;
+                            var (width, height) = Side(level);
                             var (row, rows) = map.Shape(level);
-                            if (map.Bc == 0) gl._plain!(CubeFace + (uint)face, level, 0x822A, side, side, 0, Red, UShort, IntPtr.Zero);
-                            else gl._upload(CubeFace + (uint)face, level, Format(map.Bc, true), side, side, 0, row * rows, IntPtr.Zero);
+                            if (map.Bc == 0) gl._plain!(Target, level, 0x822A, width, height, 0, Red, UShort, IntPtr.Zero);
+                            else gl._upload(Target, level, Format(map.Bc, true), width, height, 0, row * rows, IntPtr.Zero);
                         }
+                    _face = 0;
                 });
             }
             catch { Texture.Dispose(); throw; }
         }
+
+        private (int Width, int Height) Side(int level) => (Math.Max(1, _map.Width >> level), Math.Max(1, _map.Height >> level));
 
         /// <summary>Hand over at most about this many bytes. Returns how many it was.</summary>
         public int Upload(int most)
@@ -77,13 +82,13 @@ public sealed partial class HdCompressedUpload
                 {
                     while (!Done && sent < most)
                     {
-                        int side = _map.Size >> _level;
+                        var (width, tall) = Side(_level);
                         var (row, rows) = _map.Shape(_level);
                         int count = Math.Clamp((most - sent) / row, 1, rows - _row), texels = _map.Bc == 0 ? 1 : 4;
-                        int height = Math.Min(count * texels, side - _row * texels);
+                        int height = Math.Min(count * texels, tall - _row * texels);
                         var from = pinned.AddrOfPinnedObject() + _at;
-                        if (_map.Bc == 0) _gl._plainPart!(CubeFace + (uint)_face, _level, 0, _row, side, height, Red, UShort, from);
-                        else _gl._uploadPart(CubeFace + (uint)_face, _level, 0, _row * texels, side, height, Format(_map.Bc, true), row * count, from);
+                        if (_map.Bc == 0) _gl._plainPart!(Target, _level, 0, _row, width, height, Red, UShort, from);
+                        else _gl._uploadPart(Target, _level, 0, _row * texels, width, height, Format(_map.Bc, true), row * count, from);
                         (_at, _row, sent) = (_at + row * count, _row + count, sent + row * count);
                         if (_row < rows) continue;
                         _row = 0;
@@ -98,15 +103,16 @@ public sealed partial class HdCompressedUpload
         private void Bound(Action action)
         {
             int id = (int)(TextureId?.GetValue(Texture) ?? throw new NotSupportedException("MonoGame texture handle"));
-            _gl._integer(CubeBinding, out int previous);
+            uint target = Flat ? 0x0DE1u : CubeMap;
+            _gl._integer(Flat ? 0x8069u : CubeBinding, out int previous);
             try
             {
                 for (int i = 0; i < 8 && _gl._error() != 0; i++) { }   // an earlier pass's error is not ours
-                _gl._bind(CubeMap, id);
+                _gl._bind(target, id);
                 action();
                 if (_gl._error() is not 0 and var error) throw new InvalidOperationException($"OpenGL refused a planet map (0x{error:X})");
             }
-            finally { _gl._bind(CubeMap, previous); }
+            finally { _gl._bind(target, previous); }
         }
 
         public void Dispose() => Texture.Dispose();

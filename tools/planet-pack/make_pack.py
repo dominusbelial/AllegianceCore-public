@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""SK3B: make the planet pack (`planets/` in a remodel pack) from the painted maps of the three worlds.
+"""SK3B, SK3D: make the planet pack (`planets/` in a remodel pack) from the painted maps of the five worlds.
 
-    make_pack.py MAPS_ROOT REMODEL_PACK_ROOT [--size 1024] [--worlds ember tempest haven] [--height bc4|r16]
+    make_pack.py MAPS_ROOT REMODEL_PACK_ROOT [--size 1024] [--worlds ember tempest haven rust shatter] [--height bc4|r16]
 
-MAPS_ROOT holds <world>/maps/{color,height,mask,cloud,flow}_{px,nx,py,ny,pz,nz}.{png,jpg}. Written, per world:
+MAPS_ROOT holds <world>/maps/{color,height,mask,cloud,flow}_{px,nx,py,ny,pz,nz}.{png,jpg} and shatter/maps/ring.png. Written, per world:
 
     planets/<world>/color.dds    BC7, sRGB        surface colour without clouds
-    planets/<world>/height.dds   BC4 or R16       height
-    planets/<world>/mask.dds     BC5              R night glow, G water (Haven) or lightning phase (Tempest)
-    planets/<world>/cloud.dds    BC5              R cover, G height
+    planets/<world>/height.dds   BC4 or R16       height. Without --height each world gets what it needs (HEIGHT)
+    planets/<world>/mask.dds     BC5              R night glow, G water (Haven) or lightning phase (Tempest, Rust); not Shatter
+    planets/<world>/cloud.dds    BC5              R cover, G height; not Shatter
     planets/<world>/thin.dds     BC4, half size   high thin cloud, where the world has any
     planets/<world>/flow.dds     BC5              R east, G north, where the world has a flow map
+    planets/<world>/rough.dds    BC4              roughness, for the salt of Rust and the glass of Shatter
+    planets/shatter/ring.dds     BC5, 8192 x 256  once round, outer edge on top: R covering, G brightness of the rock
 
-Each file is one cube map: six faces in the order px nx py ny pz nz, each with all mip levels. The roughness channel of the
-source masks is left out: the shader does not use it.
+Each file but the ring is one cube map: six faces in the order px nx py ny pz nz, each with all mip levels.
 
 The art is private: REMODEL_PACK_ROOT must be outside the repository. Needs numpy and OpenImageIO (pip has both; so does
 Blender's Python).
@@ -27,7 +28,9 @@ import struct
 import numpy as np
 
 FACES = ["px", "nx", "py", "ny", "pz", "nz"]
-WORLDS = ["ember", "tempest", "haven"]
+WORLDS = ["ember", "tempest", "haven", "rust", "shatter"]
+# Hard light on ground without air shows the steps of 8 bits (PLANETS_SK3D.md).
+HEIGHT = {"shatter": "r16"}
 DXGI = {"bc7": 99, "bc5": 83, "bc4": 80, "r16": 56}
 WEIGHTS = np.array([0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64], np.float32) / 64
 
@@ -47,6 +50,14 @@ def read(folder, name):
     return np.stack(out)
 
 
+def read_ring(path):
+    import OpenImageIO as oiio
+    image = oiio.ImageBuf(str(path))
+    if image.has_error or (image.spec().width, image.spec().height) != (8192, 256):
+        raise SystemExit(f"make_pack: cannot use {path.name}: {image.geterror() or 'it is not 8192 x 256'}")
+    return image.get_pixels(oiio.FLOAT)[:, :, :2]
+
+
 def decode(c): return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 def encode(c): return np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 0) ** (1 / 2.4) - .055)
 
@@ -58,9 +69,9 @@ def half(a):
 
 def blocks(a):
     """4x4 blocks as (count, 16, channels); the smallest levels repeat their edge."""
-    n = max(4, a.shape[0])
-    a = np.pad(a, ((0, n - a.shape[0]), (0, n - a.shape[1]), (0, 0)), mode="edge")
-    return a.reshape(n // 4, 4, n // 4, 4, -1).transpose(0, 2, 1, 3, 4).reshape(-1, 16, a.shape[2]).astype(np.float32)
+    h, w = (max(4, n) for n in a.shape[:2])
+    a = np.pad(a, ((0, h - a.shape[0]), (0, w - a.shape[1]), (0, 0)), mode="edge")
+    return a.reshape(h // 4, 4, w // 4, 4, -1).transpose(0, 2, 1, 3, 4).reshape(-1, 16, a.shape[2]).astype(np.float32)
 
 
 def bc7(a):
@@ -152,21 +163,32 @@ def level_bytes(a, form):
     return np.stack(words, 1).tobytes()
 
 
+def half_ring(a):
+    """The same for the ring: any shape, and the brightness counts where there is rock."""
+    a = np.concatenate([a[:, :, :1], a[:, :, :1] * a[:, :, 1:]], 2)
+    for axis in (0, 1):
+        if a.shape[axis] > 1:
+            a = (a.take(range(0, a.shape[axis], 2), axis) + a.take(range(1, a.shape[axis], 2), axis)) / 2
+    return np.concatenate([a[:, :, :1], a[:, :, 1:] / np.maximum(a[:, :, :1], 1e-6)], 2)
+
+
 def write_dds(path, faces, form):
-    size = faces.shape[1]
-    levels = int(math.log2(size)) + 1
-    if 1 << (levels - 1) != size:
+    """Six faces make a cube map, one makes a plain picture."""
+    size, width = faces.shape[1:3]
+    levels = int(math.log2(max(size, width))) + 1
+    if any(1 << int(math.log2(n)) != n for n in (size, width)):
         raise SystemExit("make_pack: the size must be a power of two")
+    cube = len(faces) == 6
     first = len(level_bytes(faces[0], form))
-    header = [124, 0xA1007, size, size, first, 0, levels] + [0] * 11
-    header += [32, 4, int.from_bytes(b"DX10", "little"), 0, 0, 0, 0, 0, 0x401008, 0xFE00, 0, 0, 0]
+    header = [124, 0xA1007, size, width, first, 0, levels] + [0] * 11
+    header += [32, 4, int.from_bytes(b"DX10", "little"), 0, 0, 0, 0, 0, 0x401008, 0xFE00 if cube else 0, 0, 0, 0]
     with open(path, "wb") as out:
-        out.write(b"DDS " + struct.pack("<31I", *header) + struct.pack("<5I", DXGI[form], 3, 4, 1, 0))
+        out.write(b"DDS " + struct.pack("<31I", *header) + struct.pack("<5I", DXGI[form], 3, 4 if cube else 0, 1, 0))
         for face in faces:
             for _ in range(levels):
                 out.write(level_bytes(face, form))
-                if face.shape[0] > 1:
-                    face = half(face)
+                if max(face.shape[:2]) > 1:
+                    face = half(face) if cube else half_ring(face)
     return path.stat().st_size
 
 
@@ -205,13 +227,19 @@ def world(job):
     def write(label, faces, form):
         sizes[label] = write_dds(folder / f"{label}.dds", faces, form)
     got = {m: read(maps, m) for m in ("color", "height", "mask", "cloud", "flow")}
-    for needed in ("color", "height", "mask", "cloud"):
+    airless = name == "shatter"
+    for needed in ("color", "height", "mask") if airless else ("color", "height", "mask", "cloud"):
         if got[needed] is None:
             raise SystemExit(f"make_pack: {name} has no complete {needed} map")
     write("color", fit(decode(got["color"]), size), "bc7")
-    write("height", fit(got["height"][..., :1], size), height_form)
+    write("height", fit(got["height"][..., :1], size), height_form or HEIGHT.get(name, "bc4"))
+    if name in ("rust", "shatter"):
+        write("rough", fit(got["mask"][..., :1], size), "bc4")
+    if airless:
+        write("ring", read_ring(maps / "ring.png")[None], "bc5")
+        return name, sizes
     mask = got["mask"][..., 1:]
-    if name == "tempest":
+    if name in ("tempest", "rust"):
         phase = np.stack([spread(f[:, :, 1], f[:, :, 0]) for f in mask])
         glow = fit(mask[..., :1], size)
         step = phase.shape[1] // size
@@ -231,7 +259,7 @@ def main():
     ap.add_argument("out", type=pathlib.Path)
     ap.add_argument("--size", type=int, default=1024)
     ap.add_argument("--worlds", nargs="*", default=WORLDS)
-    ap.add_argument("--height", choices=["bc4", "r16"], default="bc4")
+    ap.add_argument("--height", choices=["bc4", "r16"])
     a = ap.parse_args()
     if a.out.resolve().is_relative_to(pathlib.Path(__file__).resolve().parents[2]):
         ap.error("the art is private: choose a folder outside the repository")

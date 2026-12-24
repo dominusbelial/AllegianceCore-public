@@ -12,7 +12,10 @@ internal static class PlainPack
     private const int Size = 64;
 
     /// <summary>One cube map; every face has one value (red, green) or one grey colour, 0..255.</summary>
-    public static byte[] Cube(int dxgi, Func<int, (byte A, byte B)> face)
+    public static byte[] Cube(int dxgi, Func<int, (byte A, byte B)> face) => Picture(dxgi, face, cube: true);
+
+    /// <summary>SK3D — or one flat picture of one value.</summary>
+    public static byte[] Picture(int dxgi, Func<int, (byte A, byte B)> face, bool cube)
     {
         using var file = new MemoryStream();
         var w = new BinaryWriter(file);
@@ -20,9 +23,9 @@ internal static class PlainPack
         w.Write(0x20534444);
         foreach (int v in new[] { 124, 0xA1007, Size, Size, 0, 0, levels }) w.Write(v);
         for (int i = 0; i < 11; i++) w.Write(0);
-        foreach (int v in new[] { 32, 4, 0x30315844, 0, 0, 0, 0, 0, 0x401008, 0xFE00, 0, 0, 0, dxgi, 3, 4, 1, 0 }) w.Write(v);
+        foreach (int v in new[] { 32, 4, 0x30315844, 0, 0, 0, 0, 0, 0x401008, 0xFE00, 0, 0, 0, dxgi, 3, cube ? 4 : 0, 1, 0 }) w.Write(v);
         Span<byte> block = stackalloc byte[16];
-        for (int f = 0; f < 6; f++)
+        for (int f = 0; f < (cube ? 6 : 1); f++)
         {
             var (a, b) = face(f);
             block.Clear();
@@ -38,13 +41,15 @@ internal static class PlainPack
             }
             else (block[0], block[1], block[8], block[9]) = (a, a, b, b);
             for (int side = Size; side > 0; side /= 2)
-                for (int i = Math.Max(1, side / 4) * Math.Max(1, side / 4); i > 0; i--) w.Write(block[..(dxgi == 80 ? 8 : 16)]);
+                if (dxgi == 56) for (int i = side * side; i > 0; i--) w.Write((ushort)(a * 257));
+                else for (int i = Math.Max(1, side / 4) * Math.Max(1, side / 4); i > 0; i--) w.Write(block[..(dxgi == 80 ? 8 : 16)]);
         }
         return file.ToArray();
     }
 
     /// <summary>Colour per face from <paramref name="colour"/>, level ground, no clouds, no glow.</summary>
-    public static string Write(string root, Func<int, byte> colour)
+    /// <param name="ring">SK3D — how much Shatter's ring covers.</param>
+    public static string Write(string root, Func<int, byte> colour, byte ring = 255)
     {
         foreach (var world in Enum.GetValues<PlanetWorld>())
         {
@@ -52,7 +57,13 @@ internal static class PlainPack
             Directory.CreateDirectory(folder);
             void Save(string name, int dxgi, Func<int, (byte, byte)> face) => File.WriteAllBytes(Path.Combine(folder, name + ".dds"), Cube(dxgi, face));
             Save("color", 99, f => (colour(f), 0));
-            Save("height", 80, _ => (128, 0));
+            Save("height", world == PlanetWorld.Shatter ? 56 : 80, _ => (128, 0));
+            if (world is PlanetWorld.Rust or PlanetWorld.Shatter) Save("rough", 80, _ => (255, 0));
+            if (world == PlanetWorld.Shatter)
+            {
+                File.WriteAllBytes(Path.Combine(folder, "ring.dds"), Picture(83, _ => (ring, 255), cube: false));
+                continue;
+            }
             Save("mask", 83, _ => (0, 0));
             Save("cloud", 83, _ => (0, 0));
             if (world != PlanetWorld.Ember) Save("thin", 80, _ => (0, 0));
@@ -75,7 +86,7 @@ internal sealed class PlanetGlCheck : Game
 
     private void Must(bool good, string what) { Console.WriteLine($"[check] {(good ? "ok  " : "FAIL")} {what}"); if (!good) _bad++; }
 
-    private static void Load(PlanetRenderer planets, PlanetWorld world)
+    internal static void Load(PlanetRenderer planets, PlanetWorld world)
     {
         var limit = System.Diagnostics.Stopwatch.StartNew();
         while (planets.Loaded != world && !planets.Failed(world) && limit.Elapsed.TotalSeconds < 20) { planets.Want(world); Thread.Sleep(1); }
@@ -100,27 +111,29 @@ internal sealed class PlanetGlCheck : Game
     public int Check(string work, IEnumerable<(string Map, DataClusterIGC Cluster)> shipped)
     {
         RunOneFrame();
-        var effect = new Effect(GraphicsDevice, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Content/Shaders/Planet.ogl.mgfxo")));
-        _target = new(GraphicsDevice, Size, Size, false, SurfaceFormat.Vector4, DepthFormat.None);
+        // One effect per file, as the client's cache has it.
+        var effects = new Dictionary<string, Effect>();
+        Effect Shader(string path) => effects.TryGetValue(path, out var known) ? known : effects[path] = new Effect(GraphicsDevice, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, path)));
+        _target = new(GraphicsDevice, Size, Size, false, SurfaceFormat.Vector4, DepthFormat.Depth24);
         var gl = HdCompressedUpload.TryCreate();
         Must(gl is { Bptc: true }, "the card can read the pack");
         if (_bad > 0) return 1;
-        PlanetRenderer Pack(string name, Func<int, byte> colour) => new(GraphicsDevice, effect, gl!, PlainPack.Write(Path.Combine(work, name), colour)) { Turned = 0, Dim = 1f };
+        PlanetRenderer Pack(string name, Func<int, byte> colour, byte ring) => new(GraphicsDevice, Shader, gl!, PlainPack.Write(Path.Combine(work, name), colour, ring)) { Turned = 0, Dim = 1f };
         var home = shipped.First(s => s.Cluster.PlanetRadius > 0).Cluster;
         (SectorLook Look, Vec Forward) Pose(string picture, float phase, byte radius = 125, float elevation = 0)
         {
             var (cluster, forward) = PlanetProof.Posed(home, picture, phase, radius, elevation);
             return (SectorLook.From(cluster), forward);
         }
-        void Settle(PlanetRenderer p, SectorLook look, Vec forward) { Load(p, look.Planet!.Value.World); do { Draw(p, look, forward); Thread.Sleep(20); } while (p.Loaded is not null && !p.Settled); }
+        void Settle(PlanetRenderer p, SectorLook look, Vec forward) { Load(p, look.Planet!.Value.World); do { Draw(p, look, forward); Thread.Sleep(20); } while (p.Loaded is not null && !p.Settled); Draw(p, look, forward); }
 
         // sRGB: the light from half-bright ground is half that from white ground, once the light of the air is taken off.
-        var (day, ahead) = Pose("nebplnt40bmp", 0);
+        var (day, ahead) = Pose("nebplnt45bmp", 0);
         var light = new float[3];
         byte[] greys = [0, 188, 255];
         for (int i = 0; i < 3; i++)
         {
-            using var plain = Pack("grey" + i, _ => greys[i]);
+            using var plain = Pack("grey" + i, _ => greys[i], 0);
             Settle(plain, day, ahead);
             Read();
             light[i] = Light(At(Size / 2, Size / 2));
@@ -129,9 +142,9 @@ internal sealed class PlanetGlCheck : Game
         Must(half is > 0.46f and < 0.54f, $"colour is read as sRGB: ground stored as 188 gives {half:0.00} of the light of 255 (0.50 if decoded, 0.74 if not)");
 
         // Cube edges: between a white and a black face the card must blend over a texel, which is several pixels wide here.
-        using (var faces = Pack("faces", f => f is 4 or 5 ? (byte)255 : (byte)0))
+        using (var faces = Pack("faces", f => f is 4 or 5 ? (byte)255 : (byte)0, 0))
         {
-            var (large, toward) = Pose("nebplnt40bmp", 0, 255);
+            var (large, toward) = Pose("nebplnt45bmp", 0, 255);
             // The edge between +X and +Z is 45 degrees from the meridian that faces the viewer.
             faces.Turned = PlanetNumbers.Of(PlanetWorld.Ember).Facing - 45;
             Settle(faces, large, toward);
@@ -147,7 +160,8 @@ internal sealed class PlanetGlCheck : Game
             Must(blended >= 8, $"the edge between two faces is blended over {blended} pixels");
         }
 
-        using var planets = Pack("white", _ => 200);
+        // Without its ring, which is brighter on one side for reasons of its own (Shatter below).
+        using var planets = Pack("white", _ => 200, 0);
         // The sun's side, for every sector we ship, from the picture alone.
         float worst = 1; int seen = 0; string where = "";
         foreach (var (map, cluster) in shipped)
@@ -174,7 +188,7 @@ internal sealed class PlanetGlCheck : Game
         Must(seen >= 10 && worst > 0.94f, $"{seen} shipped sectors: the lit side faces the light of the hulls, worst cosine {worst:0.000} at {where}");
 
         // What is behind the globe is gone, on the night side too; beside it nothing changes.
-        foreach (string picture in new[] { "nebplnt40bmp", "nebplnt33bmp", "nebplnt09bmp" })
+        foreach (string picture in new[] { "nebplnt45bmp", "nebplnt33bmp", "nebplnt09bmp", "nebplnt36bmp", "nebplnt55bmp" })
         {
             var (night, to) = Pose(picture, 180);
             Settle(planets, night, to);
@@ -182,22 +196,30 @@ internal sealed class PlanetGlCheck : Game
             Must(At(Size / 2, Size / 2).X < 0.05f && Math.Abs(At(2, 2).X - 8f) < 0.01f, $"{night.Planet!.Value.World}: a sun of 8 behind the night side shows as {At(Size / 2, Size / 2).X:0.000}, beside it as {At(2, 2).X:0.0}");
         }
 
+        Shatter(work, Pack, Pose, Settle);
+
         // Drawing allocates nothing. The first frames build shaders and states.
-        var (steady, at) = Pose("nebplnt09bmp", 88);
-        Settle(planets, steady, at);
-        var frame = new SkyDraw(Matrix.CreateLookAt(Vector3.Zero, new(at.X, at.Y, at.Z), Vector3.UnitZ), _projection, steady, null);
-        void Frame() { planets.Want(PlanetWorld.Haven); planets.Seconds += 0.02; planets.Draw(frame); }
-        for (int i = 0; i < 40; i++) Frame();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++) Frame();
-        long each = (GC.GetAllocatedBytesForCurrentThread() - before) / 100;
-        Must(each == 0, $"{each} bytes allocated per frame");
+        foreach (string picture in new[] { "nebplnt36bmp", "nebplnt55bmp", "nebplnt09bmp" })
+        {
+            var (steady, at) = Pose(picture, 88);
+            Settle(planets, steady, at);
+            var world = steady.Planet!.Value.World;
+            GraphicsDevice.SetRenderTarget(_target);
+            var frame = new SkyDraw(Matrix.CreateLookAt(Vector3.Zero, new(at.X, at.Y, at.Z), Vector3.UnitZ), _projection, steady, null);
+            void Frame() { planets.Want(world, PlanetWorld.Haven); planets.Seconds += 0.02; planets.Draw(frame); }
+            for (int i = 0; i < 40; i++) Frame();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++) Frame();
+            long each = (GC.GetAllocatedBytesForCurrentThread() - before) / 100;
+            GraphicsDevice.SetRenderTarget(null);
+            Must(each == 0, $"{world}: {each} bytes allocated per frame");
+        }
 
         // One world at a time, and none where there is none.
         long one = planets.TextureBytes;
         // Ask the old textures themselves: these small files can be read before the call returns, and then the new ones are there already.
         var field = typeof(PlanetRenderer).GetField("_ready", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        var old = ((TextureCube?[])field.GetValue(planets)!).OfType<TextureCube>().ToArray();
+        var old = ((Texture?[])field.GetValue(planets)!).OfType<Texture>().ToArray();
         planets.Want(PlanetWorld.Ember);
         Must(planets.Loaded is null && old.Length > 0 && old.All(t => t.IsDisposed), "another sector's world: the old maps are freed at once");
         Load(planets, PlanetWorld.Ember);
@@ -214,17 +236,115 @@ internal sealed class PlanetGlCheck : Game
             ("an empty file", f => File.WriteAllBytes(f, [])),
         })
         {
-            using var spoiled = Pack("spoiled", _ => 200);
+            using var spoiled = Pack("spoiled", _ => 200, 0);
             spoil(Path.Combine(work, "spoiled/planets/haven/cloud.dds"));
             Load(spoiled, PlanetWorld.Haven);
             bool refused = spoiled.Failed(PlanetWorld.Haven) && spoiled.TextureBytes == 0;
             Load(spoiled, PlanetWorld.Ember);
             Must(refused && spoiled.Loaded == PlanetWorld.Ember, $"{what}: that world is refused, another one still loads");
         }
+        // SK3D: a pack of SK3B, and one whose new worlds are damaged, show the world that was there before.
+        foreach (var (what, spoil) in new (string, Action<string>)[]
+        {
+            ("a pack with three worlds", f => { Directory.Delete(Path.Combine(f, "rust"), true); Directory.Delete(Path.Combine(f, "shatter"), true); }),
+            ("a cube map where the ring belongs, a short map of Rust", f =>
+            {
+                File.Copy(Path.Combine(f, "haven/cloud.dds"), Path.Combine(f, "shatter/ring.dds"), true);
+                using var s = File.OpenWrite(Path.Combine(f, "rust/rough.dds")); s.SetLength(s.Length - 8);
+            }),
+        })
+        {
+            using var earlier = Pack("old", _ => 200, 0);
+            spoil(Path.Combine(work, "old/planets"));
+            foreach (string picture in new[] { "nebplnt36bmp", "nebplnt55bmp" })
+            {
+                var (look, to) = Pose(picture, 20);
+                var planet = look.Planet!.Value;
+                var limit = System.Diagnostics.Stopwatch.StartNew();
+                while (!earlier.Settled && limit.Elapsed.TotalSeconds < 20) { earlier.Want(planet.World, planet.Older); Draw(earlier, look, to); Thread.Sleep(5); }
+                Draw(earlier, look, to);   // the last picture of the loop can still be fading in
+                Read();
+                Must(earlier.Loaded == planet.Older && planet.Older <= PlanetWorld.Haven && !earlier.Failed(planet) && At(Size / 2, Size / 2).W > 0.9f, $"{what}: {planet.World}'s sector shows {earlier.Loaded}");
+                earlier.Want(null);
+            }
+        }
         Must(gl!.CleanErrors(), "no OpenGL error is left");
         Console.WriteLine(_bad == 0 ? "SK3B_GL_PASS" : "SK3B_GL_FAIL");
         return _bad == 0 ? 0 : 1;
     }
+
+    /// <summary>SK3D — the shadows of Shatter and its ring on each other, against plain geometry worked out here, and what stays of its depth.</summary>
+    private void Shatter(string work, Func<string, Func<int, byte>, byte, PlanetRenderer> pack, Func<string, float, byte, float, (SectorLook, Vec)> pose, Action<PlanetRenderer, SectorLook, Vec> settle)
+    {
+        const float height = 1.35f, ground = 1f + 0.06f * 128 / 255f;
+        foreach (var (phase, up) in new[] { (30f, -60f), (100f, -35f), (40f, 10f) })
+        {
+            var (look, to) = pose("nebplnt55bmp", phase, 125, up);
+            var planet = look.Planet!.Value;
+            Vector4[] Shot(byte ring)
+            {
+                using var planets = pack("ring" + ring, _ => 200, ring);
+                settle(planets, look, to);
+                Draw(planets, look, to, height);
+                return (Vector4[])Read().Clone();
+            }
+            Vector4[] with = Shot(255), without = Shot(0);
+            var n = PlanetNumbers.Of(PlanetWorld.Shatter);
+            var (x, y, z) = PlanetRenderer.Axes(planet.Direction, n.Latitude, n.Facing, n.Roll);
+            Vec Local(Vec v) => new(Vec.Dot(v, x), Vec.Dot(v, y), Vec.Dot(v, z));
+            Vec eye = Local(-planet.Direction) * (ShatterRing.Ground / MathF.Sin(planet.HalfAngle)), sun = Local(look.SunDirection);
+            Vec right = Vec.Normalize(Vec.Cross(to, Vec.UnitZ)), top = Vec.Cross(right, to);
+            float half = MathF.Tan(height / 2);
+            int litRing = 0, darkRing = 0, shaded = 0, plain = 0, wrong = 0;
+            for (int i = 0; i < with.Length; i++)
+            {
+                Vec d = Vec.Normalize(Local(to + right * ((i % Size + 0.5f) / Size * 2 - 1) * half + top * (1 - (i / Size + 0.5f) / Size * 2) * half));
+                float b = Vec.Dot(eye, d), q = b * b - eye.LengthSquared() + ground * ground, t = -eye.Y / d.Y;
+                Vec onRing = eye + d * t;
+                float across = onRing.Length();
+                bool ringThere = t > 0 && across > ShatterRing.Inner + 0.03f && across < ShatterRing.Outer - 0.03f, nearRing = t > 0 && across > ShatterRing.Inner - 0.03f && across < ShatterRing.Outer + 0.03f;
+                if (q < 0)
+                {
+                    if (!ringThere || b * b - eye.LengthSquared() + 1.07f * 1.07f > 0) continue;
+                    // Is the planet between this rock and the sun?
+                    float m = Vec.Dot(onRing, sun), beside = MathF.Sqrt(Math.Max(onRing.LengthSquared() - m * m, 0));
+                    if (Math.Abs(beside - 1.03f) < 0.03f && m < 0) continue;
+                    bool dark = m < 0 && beside < 1.03f;
+                    if (dark) darkRing++; else litRing++;
+                    if (with[i].Y > 0.05f == dark) wrong++;
+                    continue;
+                }
+                Vec p = eye + d * (-b - MathF.Sqrt(q));
+                if (nearRing && t < -b - MathF.Sqrt(q) || Vec.Dot(Vec.Normalize(p), sun) < 0.15f || q < 0.05f) continue;
+                float s = -p.Y / sun.Y, far = (p + sun * s).Length();
+                if (s > 0 && (Math.Abs(far - ShatterRing.Inner) < 0.05f || Math.Abs(far - ShatterRing.Outer) < 0.05f)) continue;
+                bool inShadow = s > 0 && far > ShatterRing.Inner && far < ShatterRing.Outer;
+                if (inShadow) shaded++; else plain++;
+                if (with[i].Y < without[i].Y * 0.8f != inShadow) wrong++;
+            }
+            int all = litRing + darkRing + shaded + plain;
+            Must(all > 600 && wrong <= all / 200, $"Shatter, sun at {phase:0} degrees: ring {litRing} lit and {darkRing} in the planet's shadow, ground {plain} plain and {shaded} in the ring's shadow, {wrong} pixels not as the sun has it");
+            _shaded += shaded; _dark += darkRing;
+        }
+        Must(_shaded > 100 && _dark > 100, $"together {_shaded} pixels in the ring's shadow and {_dark} in the planet's");
+
+        // The globe uses the depth of the picture and has to leave it empty: anything drawn later at any distance must show.
+        using var white = pack("depth", _ => 0, 255);
+        var (view, ahead) = pose("nebplnt55bmp", 88, 125, 0);
+        settle(white, view, ahead);
+        using var batch = new SpriteBatch(GraphicsDevice);
+        using var dot = new Texture2D(GraphicsDevice, 1, 1);
+        dot.SetData([Color.White]);
+        GraphicsDevice.SetRenderTarget(_target);
+        GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Transparent, 1f, 0);
+        white.Draw(new SkyDraw(Matrix.CreateLookAt(Vector3.Zero, new(ahead.X, ahead.Y, ahead.Z), Vector3.UnitZ), _projection, view, null));
+        batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, null, DepthStencilState.Default, RasterizerState.CullNone);
+        batch.Draw(dot, new Rectangle(0, 0, Size, Size), null, Color.White, 0f, Vector2.Zero, SpriteEffects.None, 0.99999f);
+        batch.End();
+        GraphicsDevice.SetRenderTarget(null);
+        Must(Read().All(p => p.X > 0.99f), "Shatter hides nothing that is drawn after it");
+    }
+    private int _shaded, _dark;
 
     /// <summary>Back from what is shown to light, for grey ground (the inverse of Shown in Planet.fx): the green channel after the inverse
     /// colour matrices.</summary>

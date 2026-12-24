@@ -14361,3 +14361,14 @@ were not rerun alone.
 The seven pin failures are not SS2's; SS2 does not touch the server. Its base named the map (RM1) before the values were taken again; that
 followed in `21422d477`. SH1 then changed all seven once more, because players start in another hull; with only that choice switched
 off all seven old values came back, and they were taken again.
+
+## SK3D Fast sweep (2026-12-24)
+
+20,910 cases, 2 failed, 9 not executed, tools build 0 failed (279 projects). 26 executions went over the limit (10 s in this run), none of them SK3D's.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; the known hashes |
+
+`PlanetTests.Globe_light_cover_fallback_and_cost_hold_on_real_gl("gl")` failed twice in its first three runs. **Not a flake:** its new check for older
+packs could read a picture in which the planet was still fading in. It now draws once more after the fade; pass 3/3.
