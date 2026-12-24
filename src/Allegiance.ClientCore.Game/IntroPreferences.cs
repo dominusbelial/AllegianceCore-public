@@ -101,8 +101,9 @@ public sealed class IntroPreferences
     /// (<c>WinTrek/WinTrek.cpp:4554-4560</c>).</summary>
     public Audio.SoundVolumes Volumes { get; set; } = Audio.SoundVolumes.Default;
 
-    /// <summary>SD1 — the new sound mix for large battles instead of today's. A port addition, off by default.</summary>
-    public bool NewSoundMix { get; set; }
+    /// <summary>SD1 — the sound mix for large battles instead of the classic one. A port addition; on by default since the owner
+    /// compared both by ear (2026-12-24).</summary>
+    public bool NewSoundMix { get; set; } = true;
 
     /// <summary>MA-031 — VR: darken the edges of the view while the ship turns or
     /// accelerates hard, and how much. A port addition, off by default.</summary>

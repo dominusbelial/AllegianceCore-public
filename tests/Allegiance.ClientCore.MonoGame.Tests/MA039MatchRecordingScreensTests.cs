@@ -191,7 +191,7 @@ public sealed class MA039MatchRecordingScreensTests : IDisposable
         }
         Assert.Equal(RewatchButton.None, RewatchControls.Hit(width / 2, 300, width));
         // SD1 — which sound mix plays is on its button; the button for the last seconds does not touch pause or speed.
-        Assert.Equal(("M mix: TODAY'S", "M mix: NEW", "one sound mix"), (controls.Label(RewatchButton.Mix, false, false),
+        Assert.Equal(("M mix: CLASSIC", "M mix: NEW", "one sound mix"), (controls.Label(RewatchButton.Mix, false, false),
             controls.Label(RewatchButton.Mix, false, true), controls.Label(RewatchButton.Mix, false)));
         controls.Press(RewatchButton.Again);
         controls.Press(RewatchButton.Mix);

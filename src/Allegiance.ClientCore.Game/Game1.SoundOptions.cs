@@ -13,7 +13,7 @@ public sealed partial class Game1
 {
     private bool _soundMixKeyHeld;
 
-    private static string SoundMixName(bool newMix) => newMix ? "NEW" : "TODAY'S";
+    private static string SoundMixName(bool newMix) => newMix ? "NEW" : "CLASSIC";
     private bool NewSoundMix => _sound?.NewMix ?? false;
 
     private void ApplySoundPreferences(IntroPreferences prefs)
@@ -39,7 +39,7 @@ public sealed partial class Game1
         ChangeSoundPreferences(p => p.NewSoundMix = sound.NewMix);
         _hudSkinNotice = "SOUND MIX: " + SoundMixName(sound.NewMix);
         _hudSkinNoticeUntil = _nowSeconds + 2;
-        Console.WriteLine($"[sound] mix -> {(sound.NewMix ? "new" : "today's")} (saved)");
+        Console.WriteLine($"[sound] mix -> {(sound.NewMix ? "new" : "classic")} (saved)");
     }
 
     partial void ChangeOptionsVolumes(SoundVolumes volumes)

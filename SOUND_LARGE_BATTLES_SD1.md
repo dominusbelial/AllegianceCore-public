@@ -3,7 +3,8 @@
 Base: `618eecc3a`, branch `claude/SD1`. Everything is uncommitted in the working tree.
 
 **I cannot hear.** Everything below is what the numbers show. Whether it sounds good is for the owner to judge.
-Today's mix is still the default. The new one is a switch.
+**Decided 2026-12-24:** the owner compared both in a replayed battle and chose the new mix. It is now the default on the desktop;
+M, Alt+M and the Sound options still switch back to the old one, now called "classic". The text below was written before that.
 
 ## What a player hears
 

@@ -325,7 +325,7 @@ public sealed partial class SoundManager
 
     private void ApplyBattleMix(float dt)
     {
-        if (_mixerOutput is { Failed: true }) { WarnOnce("the new sound mix lost its device; back to today's"); NewMix = false; return; }
+        if (_mixerOutput is { Failed: true }) { WarnOnce("the new sound mix lost its device; back to the classic one"); NewMix = false; return; }
         _mixClock += dt;
         _voiceAgeClock += dt;
         _eventRate *= MathF.Exp(-dt);   // events of about the last second

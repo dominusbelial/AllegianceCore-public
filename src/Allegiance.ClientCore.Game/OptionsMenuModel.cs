@@ -254,7 +254,7 @@ public sealed class OptionsMenuModel
                 if (state.Volumes is not null)
                     sound = [.. sound, new Row("Volumes >", OptionsCommand.OpenVolumesMenu, 'V')];
                 if (state.NewSoundMix is { } newMix)
-                    sound = [.. sound, new Row("Sound mix: " + (newMix ? "new, for large battles" : "today's"), OptionsCommand.ToggleSoundMix, 'X')];
+                    sound = [.. sound, new Row("Sound mix: " + (newMix ? "new, for large battles" : "classic"), OptionsCommand.ToggleSoundMix, 'X')];
                 return sound;
             case Page.Volumes:
                 var volumes = state.Volumes ?? Audio.SoundVolumes.Default;

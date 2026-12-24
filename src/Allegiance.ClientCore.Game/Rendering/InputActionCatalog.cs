@@ -645,7 +645,7 @@ public static class InputActionCatalog
     private static InputActionDef[] Looks =>
 #if !BROWSER
         Audio.SoundManager.NewMixSupported
-            ? [AlephLookAction, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: today's / new", A(Keys.M), null)] :
+            ? [AlephLookAction, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: classic / new", A(Keys.M), null)] :
 #endif
         [AlephLookAction];
 

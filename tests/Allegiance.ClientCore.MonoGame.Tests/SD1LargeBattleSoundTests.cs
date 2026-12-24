@@ -244,11 +244,11 @@ public sealed class SD1LargeBattleSoundTests
         {
             File.WriteAllText(path, "{\"Pilot\":\"old\"}");
             var prefs = IntroPreferences.Load(path);
-            Assert.Equal((SoundVolumes.Default, false), (prefs.Volumes, prefs.NewSoundMix));
-            (prefs.Volumes, prefs.NewSoundMix) = (volumes, true);
+            Assert.Equal((SoundVolumes.Default, true), (prefs.Volumes, prefs.NewSoundMix));
+            (prefs.Volumes, prefs.NewSoundMix) = (volumes, false);
             prefs.Save(path);
             prefs = IntroPreferences.Load(path);
-            Assert.Equal((volumes, true, "old"), (prefs.Volumes, prefs.NewSoundMix, prefs.Pilot));
+            Assert.Equal((volumes, false, "old"), (prefs.Volumes, prefs.NewSoundMix, prefs.Pilot));
             File.WriteAllText(path, "{\"Volumes\":{\"Effects\":300,\"Music\":-5}}");
             Assert.Equal(new SoundVolumes(100, 100, 100, 100, 0), IntroPreferences.Load(path).Volumes);
         }
@@ -264,7 +264,7 @@ public sealed class SD1LargeBattleSoundTests
         var menu = new OptionsMenuModel { Row0 = 1 };
         menu.Activate(Menu);
         var rows = menu.Rows(Menu);
-        Assert.Equal(("Volumes >", "Sound mix: today's"), (rows[^2].Label, rows[^1].Label));
+        Assert.Equal(("Volumes >", "Sound mix: classic"), (rows[^2].Label, rows[^1].Label));
         Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
         Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleSoundMix, menu.CommandForHotkey('X', Menu));
         Assert.StartsWith("Sound mix: new", menu.Rows(Menu with { NewSoundMix = true })[^1].Label);

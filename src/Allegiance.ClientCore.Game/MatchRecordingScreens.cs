@@ -200,7 +200,7 @@ public sealed class RewatchControls
         RewatchButton.Speed => $"F speed {Speed}x",
         RewatchButton.View => Director ? "V view: director" : "V view: own",
         RewatchButton.Again => $"R last {AgainSeconds} s",
-        RewatchButton.Mix => newMix is { } on ? "M mix: " + (on ? "NEW" : "TODAY'S") : "one sound mix",
+        RewatchButton.Mix => newMix is { } on ? "M mix: " + (on ? "NEW" : "CLASSIC") : "one sound mix",
         RewatchButton.Close => "ESC close",
         _ => "",
     };
