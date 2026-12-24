@@ -66,7 +66,7 @@ public sealed partial class Server
             if (game.HumansVsAi is { } mode)
             {
                 mode.Validate(game, _config.BotAuthenticationSecret);
-                Console.WriteLine($"[boot] humansVsAi human={mode.HumanSide} ai={mode.AiSide}");
+                Console.WriteLine($"[boot] humansVsAi human={mode.HumanSide} ai={mode.AiSide}{(mode.Difficulty is { } level ? $" difficulty={level}" : "")}");
             }
     }
 }

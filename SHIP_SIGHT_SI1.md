@@ -197,7 +197,7 @@ show whether kills or stuck ships changed.
 | Fast suite, once | 20,110 cases, 4 failed: 2 known picture hashes, 2 caused by SI1 (below) |
 | Fast tests of the three client projects again, after the fix | 4 failures: the 2 known hashes, and 2 that pass 3 of 3 alone |
 | `P928` Live goldens, 3 times | passed, unchanged |
-| Training with artwork, 3 times | TRAINING |
+| Training with artwork | the third repeat ran into the time limit; the reviewer ran the lessons once on the current base (`docs/TEST_FLAKES.md`) |
 | Desktop Live tests, once (not required) | 7 of 52 failed. All of them fail in the same way on the untouched base |
 | Browser client | builds; 680 of 680 tests |
 | Glossary links, port additions, parity tables | passed |

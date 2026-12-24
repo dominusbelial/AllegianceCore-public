@@ -10,7 +10,7 @@ while (( $# )); do
   case "$1" in
     --i-mean-it-host) bot_approved+=("$2");;
     --seats) bot_seats=$2;;
-    --humans-vs-ai|--min-ai|--ai-ratio|--min-human-side) bot_mode+=("$1" "$2");;
+    --humans-vs-ai|--difficulty|--ai-commander|--min-ai|--ai-ratio|--min-human-side) bot_mode+=("$1" "$2");;
     --transport|--ws-origin|--ws-ca-file|--ws-fraction) bot_extra+=("$1" "$2");;
     --ws-url) bot_ws_url=$2; bot_extra+=("$1" "$2");;
     *) echo "unknown spawner option: $1" >&2; exit 2;;

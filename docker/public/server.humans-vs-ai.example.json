@@ -26,9 +26,10 @@
   "updatesPerSecond": 20,
   "games": [
     {
-      // The game list shows "Humans vs AI: Public Battle".
+      // The game list shows "Humans vs AI (normal): Public Battle". "difficulty" is only this label: easy, normal or hard.
+      // Start the bot driver with the same --difficulty.
       "name": "Public Battle",
-      "humansVsAi": { "humanSide": 0, "aiSide": 1 },
+      "humansVsAi": { "humanSide": 0, "aiSide": 1, "difficulty": "normal" },
       "map": "XXV_simple.igc",
       "teams": 2,
       "civIds": [

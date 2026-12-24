@@ -7,6 +7,11 @@ namespace Allegiance.Tools.McpSpawner;
 /// for <c>--backfill-seats</c>. Port orchestration, no native rule.</summary>
 internal sealed record HumansVsAiMode(short HumanSide, short AiSide, int MinAi = 5, double Ratio = 1.5, int MinHumanSide = 3)
 {
+    /// <summary>P1156b2 — how the AI side flies. The bots beside the humans always fly at normal.</summary>
+    internal BotLevel Level { get; init; } = BotLevel.Normal;
+    /// <summary>P1156b2 — who runs the humans' economy.</summary>
+    internal AiCommander Commander { get; init; } = AiCommander.Auto;
+
     /// <summary>The tolerance keeps 10 humans x 1.1 at 11.</summary>
     internal int AiSeats(int humans, int maxPerTeam) =>
         Math.Min(maxPerTeam, Math.Max(MinAi, (int)Math.Min(int.MaxValue, Math.Ceiling(humans * Ratio - 1e-6))));

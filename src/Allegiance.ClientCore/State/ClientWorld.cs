@@ -1629,7 +1629,9 @@ public sealed partial class ClientWorld
     /// ballot text + id the server announced), kept deliberately small so the
     /// whole wire object isn't cached client-side. Consumed by the vote keys and
     /// a small HUD hint.</summary>
-    public sealed record PendingBallotView(short BallotId, string BallotText, uint TimeExpiration = uint.MaxValue);
+    /// <param name="MutinyBy">P1156b2 — the ship that asks for command; null for any other vote. Only a mutiny is
+    /// hidden from the leader (native fsmission.h:174).</param>
+    public sealed record PendingBallotView(short BallotId, string BallotText, uint TimeExpiration = uint.MaxValue, short? MutinyBy = null);
 
     /// <summary>Transient projectile instances, in arrival order, pruned by
     /// expiry via <see cref="PruneExpiredProjectiles"/>. A projectile carries no
@@ -4841,7 +4843,14 @@ public sealed partial class ClientWorld
         bool relationshipChanged = !hadPrevious || oldTarget != m.SidDonateTo;
 
         if (m.SidDonateTo == Na) _autoDonateTargetByShipId.Remove(m.SidDonateBy);
-        else _autoDonateTargetByShipId[m.SidDonateBy] = m.SidDonateTo;
+        else
+        {
+            _autoDonateTargetByShipId[m.SidDonateBy] = m.SidDonateTo;
+            // P1156b2 — two pilots never donate to each other: the recipient's own donation to this donor ends without
+            // a message (FedSrv/fsship.cpp:1313-1321).
+            if (_autoDonateTargetByShipId.TryGetValue(m.SidDonateTo, out short back) && back == m.SidDonateBy)
+                _autoDonateTargetByShipId.Remove(m.SidDonateTo);
+        }
 
         // P714 — native investorSound (appmsg.cpp:1227-1238): when a teammate
         // (not ourselves) begins donating to US and, after the change, we have
@@ -5112,7 +5121,7 @@ public sealed partial class ClientWorld
     /// are voting on (the port has no native-style ballot popup).</summary>
     private void Apply(Ballot m)
     {
-        _pendingBallots.Add(new PendingBallotView(m.BallotId, m.BallotText, m.TimeExpiration));
+        _pendingBallots.Add(new PendingBallotView(m.BallotId, m.BallotText, m.TimeExpiration, m.HideToLeader ? m.OidInitiator : null));
         _events.Record(new ChatMessage
         {
             Message = "[VOTE] " + m.BallotText,

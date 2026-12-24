@@ -3003,6 +3003,13 @@ list in **reverse**.
   logon and on every change. The finale is one-sided (`ShowcaseFinale.Settings.OneSided`). Tests:
   `tests/Allegiance.Core.Tests/P1156BBotLoginsTests.cs`, `tests/Allegiance.ClientCore.Tests/P1156BHumansVsAiDriverTests.cs`;
   scripted human for an unattended match: `tools/p1156b-human-pilot/Program.cs`; report: `HUMANS_VS_AI_BOTS_P1156B1.md`.
+- **Humans vs AI, levels and commander (P1156b2)** — `BotLevel` in `tools/allegiance-mcp/BotDifficulty.cs` is the one table of
+  easy, normal and hard for the driver (`--difficulty`) and the skirmish (`src/Allegiance.SinglePlayer/SkirmishOptions.cs`);
+  only the AI side gets the level. The server's `games[].humansVsAi.difficulty` is a **label** in `GameConfig.ListedName`.
+  **`HumanSideCommand`** (`tools/allegiance-mcp/HumanSideCommand.cs`, `tools/allegiance-mcp/BotManager.HumanSide.cs`) decides
+  whether the bot commander may spend beside the humans (`--ai-commander auto|on|off`; log lines `[ai-commander]`). A small AI
+  side strikes in **repeated runs** (`ShowcaseFinale.Settings.RepeatedRuns`) on top of MA-034's early strikes. Tests:
+  `tests/Allegiance.ClientCore.Tests/P1156B2LevelsTests.cs`; report: `HUMANS_VS_AI_LEVELS_P1156B2.md`.
 - **Infection meter / zombie mode (P1166)** — port-only ruleset, off by default
   (`games[].zombieMode`, `src/Allegiance.Server/ZombieModeConfig.cs`). `Ship.ReceiveDamage` raises
   `IIgcSite.HullDamagedEvent` (`src/Allegiance.Core/Sim/IIgcSite.cs`) with the gun part id and the share of

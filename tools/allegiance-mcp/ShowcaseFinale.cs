@@ -28,6 +28,9 @@ internal static class ShowcaseFinale
         public bool Enabled => AfterMinutes > 0;
         /// <summary>Early strikes size and commit their waves with P961's reachable-wing planner.</summary>
         internal bool CountsReachable => ReachableStrike || EarlyStrikes;
+        /// <summary>P1156b2 — a side too small for one destroying volley: fewer bombers, a run that only damages the
+        /// base, escorts, and the next run while it is still damaged.</summary>
+        internal bool RepeatedRuns => OneSided && EarlyStrikes;
         internal void Validate()
         {
             if (!double.IsFinite(AfterMinutes) || AfterMinutes < 0
@@ -58,8 +61,9 @@ internal static class ShowcaseFinale
     }
 
     /// <summary>P1156b — the AI side's finale. No kill floor: only this driver's own kills are counted, and four pilots
-    /// against one human and a wingman stayed below the usual five in five minutes for whole matches.</summary>
-    internal static readonly Settings HumansVsAi = new(OneSided: true, MinKillsLastFiveMinutes: 0);
+    /// against one human and a wingman stayed below the usual five in five minutes for whole matches. P1156b2 — with
+    /// MA-034's early strikes, whose wing follows the size of the team.</summary>
+    internal static readonly Settings HumansVsAi = new(OneSided: true, MinKillsLastFiveMinutes: 0, EarlyStrikes: true);
 
     internal sealed record Maturity(short Side, int CombatBots, int Relaunched, long Kills)
     {

@@ -2,7 +2,7 @@
 # Run on the bot host. Explicitly acknowledge every non-loopback target.
 set -euo pipefail
 if (( $# < 1 )); then
-  echo 'usage: bots-spawn-perpetual.sh SERVER [PORT] [CLIENT_VERSION] [--seats N | --humans-vs-ai HUMAN_SIDE:AI_SIDE [--min-ai N] [--ai-ratio R] [--min-human-side N]] [--transport tcp|udp|ws] [--ws-url URL] [--ws-origin ORIGIN] [--ws-ca-file PEM] [--ws-fraction 0..1] [--i-mean-it-host HOST]' >&2
+  echo 'usage: bots-spawn-perpetual.sh SERVER [PORT] [CLIENT_VERSION] [--seats N | --humans-vs-ai HUMAN_SIDE:AI_SIDE [--difficulty easy|normal|hard] [--ai-commander auto|on|off] [--min-ai N] [--ai-ratio R] [--min-human-side N]] [--transport tcp|udp|ws] [--ws-url URL] [--ws-origin ORIGIN] [--ws-ca-file PEM] [--ws-fraction 0..1] [--i-mean-it-host HOST]' >&2
   exit 2
 fi
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)

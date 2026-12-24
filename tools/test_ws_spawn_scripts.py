@@ -61,7 +61,7 @@ class WsSpawnScriptsTests(unittest.TestCase):
         self.assertIn('header_up X-Forwarded-Proto https', caddy)
 
     def test_humans_vs_ai_replaces_the_fixed_seats(self):
-        mode = ['--humans-vs-ai', '0:1', '--min-ai', '6', '--ai-ratio', '2', '--min-human-side', '4']
+        mode = ['--humans-vs-ai', '0:1', '--difficulty', 'hard', '--ai-commander', 'off', '--min-ai', '6', '--ai-ratio', '2', '--min-human-side', '4']
         result = self.run_script(['127.0.0.1', '6073', '2.0.0', *mode, '--transport', 'tcp'])
         self.assertEqual(0, result.returncode, result.stderr)
         self.assertEqual(['127.0.0.1', '6073', *mode, '--client-version', '2.0.0', '--transport', 'tcp'], json.loads(result.stdout)[1:])

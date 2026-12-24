@@ -1142,6 +1142,10 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         Send(FedPacket.Pack(new[] { msg.Encode() }));
     }
 
+    /// <summary>P1156b2 — the team leader gives command to a teammate (FM_CS_SET_TEAM_LEADER, FedSrv.CPP:7624-7687).</summary>
+    public void SendSetTeamLeader(short sideId, short shipId) =>
+        Send(FedPacket.Pack([new SetTeamLeader { SideId = sideId, ShipId = shipId }.Encode()]));
+
     /// <summary>Native lobby controls. Settings change only on the server echo;
     /// the server checks mission ownership / team leadership.</summary>
     public void SendLockLobby(bool locked) => Send(FedPacket.Pack([new LockLobby { FLock = locked }.Encode()]));

@@ -91,9 +91,11 @@ from the perpetual example only in names and in two settings:
   auto-seat give them the human side. A bot-like name does not help.
 - **Bots** may join both sides: the driver keeps a few beside the humans. A bot without the right secret counts as a human and ends up on the human side or is refused.
 - **Balance:** `maxTeamImbalance` and `quickPlayBalance` do nothing for humans here. `maxPlayersPerTeam` still limits both sides.
-- **Game list:** the name appears as "Humans vs AI: Public Battle".
+- **Game list:** the name appears as "Humans vs AI: Public Battle". With `"difficulty": "hard"` beside `humanSide` and `aiSide` it
+  is "Humans vs AI (hard): Public Battle". That setting is **only the label** (`easy`, `normal` or `hard`); the driver's
+  `--difficulty` makes the bots what they are. Set both alike: neither program can see the other's value.
 
-Boot prints `[boot] humansVsAi human=0 ai=1`, and each refusal prints `[sideselect] refused … BotsOnTeam0Only`.
+Boot prints `[boot] humansVsAi human=0 ai=1` (and `difficulty=hard` when set), and each refusal prints `[sideselect] refused … BotsOnTeam0Only`.
 
 ### The driver: an AI side that grows with the humans (P1156b)
 
@@ -107,9 +109,11 @@ ALLEGIANCE_BOT_SECRET=... tools/allegiance-mcp/scripts/bots-spawn-perpetual.sh S
 | Option | Default | Meaning |
 | --- | --- | --- |
 | `--humans-vs-ai H:A` | off | `0:1` or `1:0`, the same sides as in the server's `humansVsAi` |
-| `--min-ai N` | 5 | the AI side never has fewer seats |
-| `--ai-ratio R` | 1.5 | AI seats per human, rounded up |
+| `--difficulty L` | `normal` | `easy`, `normal` or `hard`: how the AI side flies and how large it is (see below) |
+| `--min-ai N` | by level: 4 / 5 / 8 | the AI side never has fewer seats |
+| `--ai-ratio R` | by level: 1 / 1.5 / 2 | AI seats per human, rounded up |
 | `--min-human-side N` | 3 | bots fill the human side up to this many seats, humans included |
+| `--ai-commander C` | `auto` | `auto`, `on` or `off`: the bot commander beside the humans (see below) |
 
 - **Sizes are seats and include the commander**, which stays docked and runs research, building and miners. So 5 AI seats are
   a commander and four pilots. Neither side's commander is ever removed: from three humans on, one bot stays beside them.
@@ -119,6 +123,9 @@ ALLEGIANCE_BOT_SECRET=... tools/allegiance-mcp/scripts/bots-spawn-perpetual.sh S
   that time. Somebody who drops and returns, or looks in for a moment, moves nobody.
 - **Who is a human** is decided by login, never by name. The server tells its logged-in bots which ships are bots
   (`BOT_LOGINS`, message 224; nobody else receives it). `--bot-names` is refused in this mode. The play log still goes by name.
+- **Strikes:** the AI side attacks a base as soon as it has bombers for it, not only in the final phase. The number of bombers
+  follows the size of the team. A small side also goes for a base that needs two runs, sends spare pilots along as
+  escorts, and may go with fewer bombers just after one of its own kills.
 - **Finale:** only the AI side gets one, from 30 minutes on. It waits neither for a ready human side nor for a number of kills.
 - **A wrong or missing secret stops the driver** and says what to check; so does a server without the mode or older than this
   one. Under systemd it is started again every 30 seconds and repeats the message until it is fixed.
@@ -131,6 +138,28 @@ The driver prints a line whenever a number changes:
 
 `ai now` is everybody on the AI side, converted humans included. `filler` is the bots on the human side. Each join and quit
 still prints its `[backfill]` line.
+
+**Levels** are those of the offline skirmish, from the same table (`tools/allegiance-mcp/BotDifficulty.cs`):
+
+| Level | Aim | Extra reaction | Aggression | Smallest AI side | Per human |
+| --- | --- | --- | --- | --- | --- |
+| `easy` | 0.55 | 0.4 s | 0.75 | 4 | 1 |
+| `normal` | 1 | none | 1 | 5 | 1.5 |
+| `hard` | 1.5 | none | 1.25 | 8 | 2 |
+
+- `--min-ai` and `--ai-ratio` win over the level. So do the environment variables `ALLEGIANCE_BOT_ACCURACY`,
+  `ALLEGIANCE_BOT_REACTION` and `ALLEGIANCE_BOT_AGGRESSION`.
+- A level gives no money, damage or knowledge. The bots beside the humans always fly as on `normal`.
+
+**The bot commander beside the humans** runs research, building and miners (`--ai-commander`):
+
+- `auto`: it stops as soon as a human commands and starts again 30 seconds after no human does. The team chat says so both
+  times. A human who wants to command types `#mutiny` in the chat; the bots vote yes when that is the only
+  human on the side. A commander who drops and returns gets the command back.
+- `on`: it also stops for a human commander, but starts again at once and never hands command over by itself.
+- `off`: there is no bot commander. The first human on the side commands.
+- **It never spends while a human commands**, unless that human donates to it automatically. The first pilot on a side is its
+  commander, so somebody who is there before the bots commands from the start.
 
 **In a zombie game** (`games[].zombieMode`) the driver learns the rules from the server and needs no option (P1172):
 

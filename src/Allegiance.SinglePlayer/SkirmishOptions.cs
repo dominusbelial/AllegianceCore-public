@@ -151,13 +151,21 @@ public sealed record SkirmishOptions
         SkirmishSize.Grand => "Grand runs 400 pilots - the rig's 200v200 Showcase preset. Expect heavy CPU use and automatic slow motion.",
         _ => ""
     };
-    public (float Accuracy, double Reaction, float Aggression) Knobs => Difficulty switch
+    /// <summary>From the table Humans vs AI uses too (<see cref="Allegiance.Tools.McpSpawner.BotLevel"/>).</summary>
+    public (float Accuracy, double Reaction, float Aggression) Knobs
     {
-        SkirmishDifficulty.Easy => (.55f, .4, .75f),
-        SkirmishDifficulty.Normal => (1, 0, 1),
-        SkirmishDifficulty.Hard => (1.5f, 0, 1.25f),
-        _ => throw new ArgumentOutOfRangeException(nameof(Difficulty))
-    };
+        get
+        {
+            var level = Difficulty switch
+            {
+                SkirmishDifficulty.Easy => Allegiance.Tools.McpSpawner.BotLevel.Easy,
+                SkirmishDifficulty.Normal => Allegiance.Tools.McpSpawner.BotLevel.Normal,
+                SkirmishDifficulty.Hard => Allegiance.Tools.McpSpawner.BotLevel.Hard,
+                _ => throw new ArgumentOutOfRangeException(nameof(Difficulty))
+            };
+            return (level.Accuracy, level.ReactionSeconds, level.Aggression);
+        }
+    }
 
     // SP-6 economy pace constants. Showcase mirrors the rig's authored showcase config
     // (docs/reports/P733_assets/rig-showcase-delta.json: incomeMultiplier 5000,

@@ -4,6 +4,17 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## P1156B2 — Humans vs AI levels (2026-12-24)
+
+One Fast sweep, 20,317 cases, 1513.6 s, on a machine shared with other sessions (load 30 to 90 on 16 cores): 4 failed, 9 not executed, 45 over the time limit,
+none of them P1156B2's own.
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `BS1BenchmarkSharingTests.Real_loopback_HTTP_transport_uploads_exact_preview` | `TimeoutException`, 8 s | pass 3/3; ledgered |
+| `LiveRelaunchTests.Depleted_lander_relaunches_off_carrier_with_slots_and_is_resupplied` | message cookie 2, pose cookie 1 | 2 of 3, then 2 of 20 failed; ledgered old race at 2 to 3 of 20 |
+
 ## AL1 — aleph looks (2026-12-24)
 
 One Fast sweep, 20,164 cases, 1574.9 s, on a machine shared with other sessions (load 40 to 110 on 16 cores): 9 failed, 9 not executed, 50 over the 19.845 s limit,

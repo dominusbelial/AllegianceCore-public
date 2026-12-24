@@ -226,6 +226,8 @@ internal sealed partial class BotManager : IDisposable
         _botTransport = (transport ?? BotTransportOptions.Read(DriverEnvironment.Get)).Validate();
         _backfill = backfill;
         _humansVsAi = humansVsAi;
+        _difficulty = BotDifficulty.FromEnvironment(humansVsAi?.Level);
+        _humanSideCommand = humansVsAi is null ? null : new(humansVsAi.Commander);
         _backfillClientVersion = clientVersion ?? "0.0.0";
         Partition = partition;
         _host = host;
@@ -277,7 +279,10 @@ internal sealed partial class BotManager : IDisposable
             if (paused) _clock.Stop(); else _clock.Start();
         }
     }
-    private readonly BotDifficulty _difficulty = BotDifficulty.FromEnvironment();
+    private readonly BotDifficulty _difficulty;
+    private readonly BotDifficulty _wingmen = BotDifficulty.FromEnvironment();
+    /// <summary>P1156b2 — a Humans vs AI level is the opponent's; the bots beside the humans keep normal.</summary>
+    internal BotDifficulty DifficultyFor(short side) => _humansVsAi is { } mode && side != mode.AiSide ? _wingmen : _difficulty;
     // P1114 — per manager, not per process: an in-process run cannot set
     // DOTNET_PROCESSOR_COUNT or ALLEGIANCE_BOT_COMPUTE_THREADS process-wide, and a
     // second host in the same process may size the bots differently.
@@ -597,7 +602,7 @@ internal sealed partial class BotManager : IDisposable
                 BotId = botId,
                 MedevacScout = medevacScout,
                 CanBuyRescueProbe = canBuyRescueProbe,
-                Difficulty = _difficulty,
+                Difficulty = DifficultyFor(actualSide),
                 TechLoadouts = behavior == "combat",
                 DefensiveMineDuty = defensiveMines,
                 AlephFieldDuty = alephFieldDuty,
@@ -652,7 +657,7 @@ internal sealed partial class BotManager : IDisposable
             {
                 Bot = b,
                 BotId = botId,
-                Difficulty = _difficulty,
+                Difficulty = DifficultyFor(actualSide),
                 ShipId = shipId,
                 Launched = true,
                 Parts = finalParts,
@@ -1866,7 +1871,7 @@ internal sealed partial class BotManager : IDisposable
                 _tickEngagers.Clear();
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
-                if (HumanCommands(0) && now >= _nextHumanDonation)
+                if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
                 {
                     _nextHumanDonation = now + 1;
                     DonateToHumanCommander(Probe);

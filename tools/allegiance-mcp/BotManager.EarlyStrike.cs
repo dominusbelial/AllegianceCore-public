@@ -70,17 +70,28 @@ internal sealed partial class BotManager
             ready = StrongestEarlyWing(plan, ready);
             if (ready.Length > plan.EarlyArmedPeak) { plan.EarlyArmedPeak = ready.Length; plan.EarlyGrowthAt = now; }
             var need = EarlyStrikeNeed(run, plan, side, plan.TargetTypeId, ready.Select(b => FinaleGrantedStrikeLoadout(b)).ToArray());
-            if (EarlyStrikePolicy.ShouldLaunch(true, ready.Length, need, FinaleWingCap(run, plan, side), now - plan.EarlyGrowthAt, now - since))
+            int cap = FinaleWingCap(run, plan, side);
+            bool opening = false;
+            if (run.Settings.RepeatedRuns)
+            {
+                need = EarlyStrikePolicy.OneRun(need, cap);
+                cap = Math.Min(cap, Math.Max(1, plan.EarlyWing));
+                opening = need is { LoadoutCount: > 0, CanKill: true } && ready.Length >= Math.Max(2, need.KillBombers)
+                    && run.Kills.Any(k => k.Side == side && now - k.At <= EarlyStrikePolicy.OpeningSeconds);
+            }
+            if (opening || EarlyStrikePolicy.ShouldLaunch(true, ready.Length, need, cap, now - plan.EarlyGrowthAt, now - since))
             {
                 plan.EarlyWave = true;
                 run.EarlySides.Add(side);
                 // Refits still at the dock would only trickle after the wave.
                 foreach (var late in wing.Where(b => b.FinaleBomberReserved && !ready.Contains(b))) ReleaseEarlyBot(late);
                 ArmFinaleSide(run, side, ready, now);
+                int escorts = run.Settings.RepeatedRuns ? SendEarlyEscorts(run, plan, wing, ready, now) : 0;
                 plan.EarlyRecallAt = now + 1.5 * travel + EarlyStrikePolicy.GatherSeconds;
                 Console.WriteLine($"[early-strike] side={side} launch t={now - run.Created:F0}s target=station#{plan.TargetId} "
                     + $"sector={plan.Sector} armed={ready.Length} kill={need.KillBombers} wanted={plan.EarlyWing} "
-                    + $"prepared={now - since:F0}s flight={travel:F0}s home={wing.Length - ready.Length}");
+                    + $"prepared={now - since:F0}s flight={travel:F0}s home={wing.Length - ready.Length - escorts}"
+                    + (run.Settings.RepeatedRuns ? $" escorts={escorts}{(opening ? " opening=true" : "")}" : ""));
             }
             else if (now - since >= EarlyStrikePolicy.PrepareSeconds && ready.Length == 0 || now - since >= EarlyStrikePolicy.GiveUpSeconds)
                 EndEarlyStrike(run, plan, side, now, $"stood down, {ready.Length} armed of {need.KillBombers}");
@@ -117,6 +128,8 @@ internal sealed partial class BotManager
         plan.TargetPosition = Vec3(target.Position);
         plan.ObservedTarget = plan.TargetHeldBySide = true;
         plan.EarlyWing = FinaleWingCap(run, plan, side);
+        if (run.Settings.RepeatedRuns)
+            plan.EarlyWing = EarlyStrikePolicy.Useful(EarlyStrikePolicy.OneRun(chosen.Need, plan.EarlyWing), plan.EarlyWing);
         plan.EarlyArmedPeak = 0;
         plan.PrearmAt ??= now;
         plan.EarlyGrowthAt = now;
@@ -205,7 +218,21 @@ internal sealed partial class BotManager
     private static StrikeVolley.Requirement EarlyStrikeNeed(FinaleRun run, FinalePlan plan, short side,
         short stationType, StrikeVolley.Loadout?[] weapons)
         => StrikeVolley.Profile(Catalog.RepresentativeCore(), stationType) is { } profile
-            ? StrikeVolley.Compute(profile, weapons, FinaleWingCap(run, plan, side)) : default;
+            ? StrikeVolley.Compute(profile, weapons, FinaleWingCap(run, plan, side)
+                * (run.Settings.RepeatedRuns ? EarlyStrikePolicy.MaxRuns : 1)) : default;
+
+    /// <summary>P1156b2 — the fighters that stayed out of the wing go with it.</summary>
+    private static int SendEarlyEscorts(FinaleRun run, FinalePlan plan, ActiveBot[] wing, ActiveBot[] bombers, double now)
+    {
+        var escorts = wing.Where(b => !b.IsPod && !b.FinaleBomberReserved && !bombers.Contains(b) && IsFinaleFighter(b))
+            .OrderBy(b => b.ShipId).Take(EarlyStrikePolicy.Escorts(wing.Length, bombers.Length)).ToArray();
+        foreach (var bot in escorts)
+        {
+            bot.FinaleEscort = true;
+            OrderFinaleWingBot(bot, run, plan, now);
+        }
+        return plan.EscortBudget = escorts.Length;
+    }
 
     // Bombers first, then whoever already carries station weapons. Pods join when they relaunch.
     private static void ReserveEarlyWing(FinalePlan plan, ActiveBot[] wing, double now)
@@ -215,6 +242,7 @@ internal sealed partial class BotManager
         foreach (var bot in wing.Where(b => !b.FinaleBomberReserved && !b.FinaleEscort)
                      .OrderByDescending(b => FinaleCarriesStrikeHardware(b, plan))
                      .ThenByDescending(b => b.Role.Equals("bomber", StringComparison.OrdinalIgnoreCase))
+                     .ThenBy(b => b.Finale?.Settings.RepeatedRuns == true && IsFinaleFighter(b))   // P1156b2: they can escort
                      .ThenBy(b => b.IsPod).ThenBy(b => b.ShipId).Take(plan.EarlyWing - reserved))
         {
             bot.FinaleBomberReserved = true;

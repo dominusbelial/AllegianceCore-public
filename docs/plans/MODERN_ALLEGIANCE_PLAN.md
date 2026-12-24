@@ -304,7 +304,7 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 - Bots seldom finish a conquest. `docs/reports/BOT_REVIEW_R1.md:11-21` names five causes: travel time, reserves, salvo range, recovery, and regrouping after the first wave. MA-033 fixed the starting point: 0 of 24 matches finished by conquest (`CONQUEST_BASELINE_MA033.md`).
 - Difficulty changes aim and pace, not decisions.
-- Humans against AI exists on the server since P1156 (`games[].humansVsAi`, off by default; `src/Allegiance.Server/HumansVsAiConfig.cs:6`; `HUMANS_VS_AI_P1156.md`), and the AI side grows with the humans (P1156B1). Difficulty, an AI commander for the humans and one real session are open (P1156B2).
+- Humans against AI exists on the server since P1156 (`games[].humansVsAi`, off by default; `src/Allegiance.Server/HumansVsAiConfig.cs:6`; `HUMANS_VS_AI_P1156.md`), and the AI side grows with the humans (P1156B1). Difficulty levels and an AI commander that steps aside for a human are done (P1156B2, `HUMANS_VS_AI_LEVELS_P1156B2.md`). One real session is open, and orders to humans are P1156c.
 - No challenge series or campaign was found.
 
 **Options**
@@ -509,7 +509,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-033 | **Done.** Conquest baseline for bots | P8 | infra | S | none |
 | MA-034 | Conquest fix: launch strikes earlier | P8 | infra | M | MA-033 |
 | MA-035 ★ | Watch bots and describe what looks wrong | P8 | infra | S | none |
-| MA-036 | **Server side done** (P1156, `HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `HUMANS_VS_AI_BOTS_P1156B1.md`), also after conversions in a zombie game (P1172, `FAIR_SIDES_P1172.md`); difficulty and an AI commander for the humans are P1156B2. Humans against AI mode | P8 | ruleset | M | MA-034 |
+| MA-036 | **Server side done** (P1156, `HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `HUMANS_VS_AI_BOTS_P1156B1.md`), also after conversions in a zombie game (P1172, `FAIR_SIDES_P1172.md`); **difficulty and an AI commander for the humans** (P1156B2, `HUMANS_VS_AI_LEVELS_P1156B2.md`); open: a real session, orders to humans (P1156c). Humans against AI mode | P8 | ruleset | M | MA-034 |
 | MA-037 | Weekly challenge | P8 | presentation | M | MA-033 |
 | MA-038 | **Done, needs a person: blind ratings from three pilots.** Delay and loss comparison | P9 | infra | M | none |
 | MA-039 | **Done.** Record and rewatch my match | P9 | presentation | M | none |

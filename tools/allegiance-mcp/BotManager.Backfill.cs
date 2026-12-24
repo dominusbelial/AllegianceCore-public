@@ -134,6 +134,7 @@ internal sealed partial class BotManager
         foreach (short side in ValidSides())
         {
             if (_loopCts.IsCancellationRequested) return;
+            if (!HasBotCommander(side)) continue;
             try { EnsureCommander(side); }
             catch (BackfillRetryPendingException) { } // other sides can still recover
         }

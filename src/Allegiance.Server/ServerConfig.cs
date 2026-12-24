@@ -243,8 +243,16 @@ public sealed class GameConfig
     public HumansVsAiConfig? HumansVsAi { get; set; }
 
     /// <summary>The name the game lists show. The mode goes first, so a narrow list cannot cut it off.</summary>
-    internal string ListedName => HumansVsAi is null || Name.Contains(HumansVsAiConfig.ListingLabel, StringComparison.OrdinalIgnoreCase)
-        ? Name : $"{HumansVsAiConfig.ListingLabel}: {Name}";
+    internal string ListedName
+    {
+        get
+        {
+            if (HumansVsAi is not { } mode) return Name;
+            string level = mode.Difficulty is { } difficulty ? $" ({difficulty})" : "";
+            return Name.Contains(HumansVsAiConfig.ListingLabel, StringComparison.OrdinalIgnoreCase)
+                ? Name + level : $"{HumansVsAiConfig.ListingLabel}{level}: {Name}";
+        }
+    }
 
     /// <summary>MA-042 — a named ruleset this game is played by, for example <c>modern-0</c>, which changes nothing
     /// (port-only). Players whose game does not know it are told so before they join. Absent: none.

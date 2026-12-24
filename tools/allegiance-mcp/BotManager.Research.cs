@@ -20,11 +20,12 @@ internal sealed partial class BotManager
     private readonly string? _humanCommanderName = DriverEnvironment.Get("ALLEGIANCE_SKIRMISH_COMMANDER");
     private readonly Dictionary<ConnectionSession, (long Generation, short Human)> _humanDonations = new();
     private double _nextHumanDonation;
-    private bool HumanCommands(short side) => side == 0 && !string.IsNullOrEmpty(_humanCommanderName);
+    private bool HumanCommands(short side) => side == 0 && !string.IsNullOrEmpty(_humanCommanderName)
+        || _humanSideCommand is { HumanCommands: true } && side == _humansVsAi!.HumanSide;   // P1156b2
 
     private void DonateToHumanCommander(ConnectionSession peer)
     {
-        if (!HumanCommands(0)) return;
+        if (string.IsNullOrEmpty(_humanCommanderName)) return;
         lock (peer.Gate)
         {
             var world = peer.World;
@@ -82,6 +83,7 @@ internal sealed partial class BotManager
                 lock (_researchPauseGate)
                 if (!_paused)
                 {
+                TickHumanSideCommand();
                 ResearchBriefing? probeBriefing;
                 lock (Probe.Gate) probeBriefing = Probe.World.ResearchBriefing;
                 if (probeBriefing is not null)
@@ -108,7 +110,7 @@ internal sealed partial class BotManager
                                 Console.WriteLine($"[deathmatch] research disabled for this mission: {economyWhy}");
                             }
                         }
-                    foreach (var side in ValidSides().Where(s => !HumanCommands(s) && (!HasMultipleEnemies || MultiSideActive(s))).OrderBy(s => s == ProbeSide ? 1 : 0))
+                    foreach (var side in ValidSides().Where(s => HasBotCommander(s) && !HumanCommands(s) && (!HasMultipleEnemies || MultiSideActive(s))).OrderBy(s => s == ProbeSide ? 1 : 0))
                     {
                         if (economyFree) break;
                         if (_loopCts.IsCancellationRequested) break;
@@ -138,6 +140,8 @@ internal sealed partial class BotManager
                         lock (peer.Gate)
                         {
                             var briefing = peer.World.ResearchBriefing;
+                            // P1156b2 — seating the peer may have taken seconds; look again before spending.
+                            if (HumanTookCommand(peer.World, side)) continue;
                             var initial = peer.World.InitialTechsFor(side);
                             if (briefing is null || briefing.SideId != side || initial is null) continue;
                             if (!cores.TryGetValue(briefing.Plan.Core, out var core) || core.Version != briefing.Plan.CoreVersion)

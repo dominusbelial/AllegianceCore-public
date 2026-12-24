@@ -27,6 +27,8 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
         (short Human, short Ai)? humansVsAi = null;
         int? minAi = null, minHumanSide = null;
         double? aiRatio = null;
+        BotLevel? level = null;
+        AiCommander? aiCommander = null;
         string[]? botNames = null;
         string? clientVersion = null;
         var transport = BotTransportOptions.Read(Environment.GetEnvironmentVariable);
@@ -65,6 +67,8 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
                         throw new ArgumentException("--ai-ratio requires a number greater than 0 and at most 10");
                     aiRatio = ratio;
                     break;
+                case "--difficulty": level = BotLevel.Parse(args[i + 1]); break;
+                case "--ai-commander": aiCommander = HumanSideCommand.Parse(args[i + 1]); break;
                 case "--client-version":
                     clientVersion = args[i + 1];
                     if (clientVersion.Length > 64 || !Version.TryParse(clientVersion.TrimStart('v', 'V'), out _))
@@ -110,10 +114,15 @@ internal sealed record DriverOptions(string Host, ushort Port, int Workers, Work
             if (backfillSeats is not null) throw new ArgumentException("--humans-vs-ai sizes the sides itself; use --min-ai, --ai-ratio and --min-human-side instead of --backfill-seats");
             if (botNames is not null) throw new ArgumentException("--humans-vs-ai tells bots by their login; --bot-names does not apply");
             mode = new(sides.Human, sides.Ai);
-            mode = mode with { MinAi = minAi ?? mode.MinAi, Ratio = aiRatio ?? mode.Ratio, MinHumanSide = minHumanSide ?? mode.MinHumanSide };
+            level ??= BotLevel.Normal;
+            mode = mode with
+            {
+                MinAi = minAi ?? level.MinAi, Ratio = aiRatio ?? level.AiRatio, MinHumanSide = minHumanSide ?? mode.MinHumanSide,
+                Level = level, Commander = aiCommander ?? mode.Commander,
+            };
         }
-        else if (minAi is not null || aiRatio is not null || minHumanSide is not null)
-            throw new ArgumentException("--min-ai, --ai-ratio and --min-human-side require --humans-vs-ai");
+        else if (minAi is not null || aiRatio is not null || minHumanSide is not null || level is not null || aiCommander is not null)
+            throw new ArgumentException("--difficulty, --ai-commander, --min-ai, --ai-ratio and --min-human-side require --humans-vs-ai");
         bool fills = backfillSeats is not null || mode is not null;
         if (fills && (worker is not null || skirmish is not null || workers != 1))
             throw new ArgumentException("--backfill-seats and --humans-vs-ai own one driver; cannot combine with worker/skirmish modes");

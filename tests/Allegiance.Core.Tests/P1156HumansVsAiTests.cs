@@ -245,6 +245,11 @@ public sealed class P1156HumansVsAiTests
 
         Assert.Equal("Plain", new GameConfig { Name = "Plain" }.ListedName);
         Assert.Equal("My humans vs ai night", new GameConfig { Name = "My humans vs ai night", HumansVsAi = new() }.ListedName);
+        foreach (string level in HumansVsAiConfig.Levels)                     // P1156b2
+        {
+            Assert.Equal($"Humans vs AI ({level}): Night", new GameConfig { Name = "Night", HumansVsAi = new() { Difficulty = level } }.ListedName);
+            Assert.Equal($"Humans vs AI night ({level})", new GameConfig { Name = "Humans vs AI night", HumansVsAi = new() { Difficulty = level } }.ListedName);
+        }
     }
 
     [Fact]
@@ -257,6 +262,12 @@ public sealed class P1156HumansVsAiTests
         void Bad(string part, GameConfig g, string? key = Key) =>
             Assert.Contains(part, Assert.Throws<InvalidDataException>(() => g.HumansVsAi!.Validate(g, key)).Message);
         Bad("2 teams", Game(3)); Bad("2 teams", Game(1));
+        foreach (string wrong in new[] { "", "Hard", "insane" })
+        {
+            var game = Game();
+            game.HumansVsAi!.Difficulty = wrong;
+            Bad("difficulty", game);
+        }
         Bad("aiSide", Game(2, 0, 0)); Bad("aiSide", Game(2, 0, 2)); Bad("aiSide", Game(2, -1, 1));
         foreach (string? key in new[] { null, "", "ABCDEFGHIJKL", "                    ", "<bot-authentication-secret>" })
             Bad("botAuthenticationSecret", Game(), key);

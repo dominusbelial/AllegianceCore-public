@@ -47,6 +47,18 @@ internal static class EarlyStrikePolicy
     internal static int WeakestAccepted(IReadOnlyCollection<int> kills)
         => kills.Distinct().OrderByDescending(k => (double)kills.Count(x => x <= k) / k).ThenBy(k => k).FirstOrDefault();
 
+    /// <summary>P1156b2 — a small side also takes on a base that needs this many runs.</summary>
+    internal const int MaxRuns = 2;
+    /// <summary>P1156b2 — a kill this recent means one defender fewer for a moment.</summary>
+    internal const double OpeningSeconds = 30;
+
+    /// <summary>P1156b2 — one run of several: never asks for more bombers than the side can send.</summary>
+    internal static StrikeVolley.Requirement OneRun(StrikeVolley.Requirement need, int cap)
+        => need with { KillBombers = Math.Min(need.KillBombers, Math.Max(1, cap)) };
+
+    /// <summary>P1156b2 — the pilots left over fly along as escorts. From eight pilots on, some stay home.</summary>
+    internal static int Escorts(int combatants, int bombers) => Math.Max(0, combatants - bombers - combatants / 8);
+
     /// <param name="ready">Armed, launched pilots with a known route to the target.</param>
     internal static bool ShouldLaunch(bool targetSeen, int ready, StrikeVolley.Requirement need, int cap,
         double secondsSinceGrowth, double secondsPreparing)

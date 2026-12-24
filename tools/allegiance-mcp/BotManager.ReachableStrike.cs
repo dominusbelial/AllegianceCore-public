@@ -170,13 +170,16 @@ internal sealed partial class BotManager
         var core = Catalog.RepresentativeCore();
         var reachable = ReachableFinaleWing(run, plan, side, armed, now, forRetarget);
         var profile = StrikeVolley.Profile(core, plan.TargetTypeId);
-        return profile is { } target ? FinaleAssembly.Compute(target,
+        var demand = profile is { } target ? FinaleAssembly.Compute(target,
             reachable.Select(b => FinaleGrantedStrikeLoadout(b)).ToArray(),
             reachable.Length, run.Settings.SurvivalMargin, plan.ReleaseLosses, plan.EngagingDefenders, plan.LandingShare,
             core.StationTypes[plan.TargetTypeId].ClassId == 0,
             // An early wave that can destroy the base goes; poor delivery last time is no reason to turn round.
             !run.Settings.EarlyStrikes ? 0 : plan.EarlyWave ? 1 : FinaleWingCap(run, plan, side))
             : default;
+        // P1156b2 — a small side does not wait for a volley it can never fly: a pair and whoever else can come goes.
+        return run.Settings.RepeatedRuns
+            ? demand with { MinimumUseful = Math.Min(demand.MinimumUseful, Math.Max(2, demand.Reachable)) } : demand;
     }
 
     private bool TryRetargetReachableFinale(FinaleRun run, FinalePlan plan, short side,
