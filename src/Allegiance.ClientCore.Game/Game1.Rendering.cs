@@ -903,6 +903,7 @@ public sealed partial class Game1
                 // remarks). Pruning + gather both ride the same Gate lock as
                 // every other world read.
                 _drawBolts.Clear();
+                _drawShotMoments.Clear();   // FX4
                 if (_frame.Ships.TryGetValue(me, out var source))
                 {
                     long projNow = _frameTimeMs;
@@ -941,6 +942,7 @@ public sealed partial class Game1
                         if (CaptureLanceRound(pj, visual, elapsed)) continue;   // P1164 — drawn as a beam below
 
                         _drawBolts.Add((pos, dir, len, spin, visual));
+                        AddShotMoment(pj.ProjectileTypeId, pj.ReceivedLocalMs, projNow, pj.Lifespan, pj.Spawn, pj.LauncherShip);
                     }
 
                     // P462 — the local own-shot echo's rounds render through
@@ -951,8 +953,16 @@ public sealed partial class Game1
                     // ShouldDropServerEcho), so it appears exactly once.
                     AddLocalBolts(projNow, anchorPos, cameraEye);
                 }
-                foreach (var (bPos, bDir, bLen, bSpin, bVis) in _drawBolts)
+                var shotLook = ActiveShotLook();   // FX4 — null draws every shot the classic way
+                if (shotLook is not null)
                 {
+                    shotLook.Simple = _upscaling.Effects == EffectsDetail.Low;
+                    shotLook.Begin(view, proj, GraphicsDevice.Viewport.Height);
+                }
+                for (int bolt = 0; bolt < _drawBolts.Count; bolt++)
+                {
+                    if (shotLook is not null && QueueShotLook(shotLook, bolt, cameraEye, me)) continue;
+                    var (bPos, bDir, bLen, bSpin, bVis) = _drawBolts[bolt];
                     var bXna = PoseConverter.ToXna(bPos);
                     var bXnaDir = new Vector3(bDir.X, bDir.Y, bDir.Z);
 
@@ -1017,6 +1027,7 @@ public sealed partial class Game1
                                  * Matrix.CreateTranslation(bXna - cameraEye);
                     _projectileRenderer.Draw(bWorld, boxTint, view, proj);
                 }
+                shotLook?.Draw(ShotLookShape.Of(_visuals));
 
                 // P462 — gather the local own-shot echo's live rounds into the
                 // projectile bolt draw list through the IDENTICAL path as the
@@ -1058,6 +1069,7 @@ public sealed partial class Game1
                             continue;
 
                         _drawBolts.Add((pos, dir, len, spin, visual));
+                        AddShotMoment(lr.ProjectileTypeId, lr.EmittedLocalMs, nowLocalMs, lr.Lifespan, lr.Position, me);
                     }
                 }
 

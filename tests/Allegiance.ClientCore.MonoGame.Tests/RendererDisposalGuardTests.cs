@@ -62,6 +62,7 @@ public class RendererDisposalGuardTests
         "_volumetricNearRenderer",  // FX2 — near-quality raymarch of the ejecta look
         "_displacedRenderer",
         "_ejectaRenderer",          // FX1 — explosion ejecta
+        "_shotLookRenderer",        // FX4 — shot looks a and b
         "_post",
         "_shaders",
         "_nativeEffects",

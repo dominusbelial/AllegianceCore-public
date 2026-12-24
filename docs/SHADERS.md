@@ -12,6 +12,7 @@ never needs a shader compiler.
 | `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
 | `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
+| `ShotLook.fx` | The shot looks A and B (FX4): one quad per shot, the streak, ring or ball traced per pixel in the shot's own space. |
 | `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
 | `Planet.fx` | The sector's planet (SK3B): ground, water, night glow, clouds with shadow and air along the view ray, one technique per world. |
 | `PlanetRust.fx` | `Planet.fx` built for Rust (SK3D): its storm's lightning, thin dust and the glint of salt, which the first three worlds do not have. |
@@ -62,6 +63,7 @@ techniques yet, so the browser draws no damage wear.
 `tools/sk1-grain-shader/derive.py` (`--check` confirms the file).
 `AlephLook.ogl.mgfxo` (AL1) was not compiled from its `.fx`. `tools/al1-aleph-shader/derive.py` translates the source to GLSL
 and writes the container; `--check` confirms the file. There is no browser form: the browser draws the simple meshes.
+`ShotLook.ogl.mgfxo` (FX4) is made the same way by `tools/fx4-shot-shader/derive.py`, also with `--check`. There is no browser form.
 
 `NativePbrSun.ogl.mgfxo` (SU1) is made from the GLSL in `NativePbr.ogl.mgfxo` by `tools/su1-rim-shader/derive.py`; `--check`
 confirms the file. Run it again after every change of `NativePbr.ogl.mgfxo`. The stock file is not touched.

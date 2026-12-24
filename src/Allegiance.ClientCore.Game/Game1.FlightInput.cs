@@ -288,6 +288,7 @@ public sealed partial class Game1
             if (HasShipLooks) UpdateShipLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);
             UpdateSoundMixInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // SD1
             UpdateAlephLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // AL1
+            UpdateShotLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX4
             CommitHudSkinChange();
             SyncMouseCapture();
         } // includes every menu/dock/observer early return

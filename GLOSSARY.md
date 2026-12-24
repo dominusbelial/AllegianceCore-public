@@ -3856,6 +3856,12 @@ list in **reverse**.
   Beyond 1,000 units the well's light is held near classic's average (`AlephLookRenderer.Light`). A *named default*
   (`VisualFlag.DefaultChoice`) is not written to the profile until the player chooses. What compares with native asks for `aleph.look=classic`.
   Proof: `tools/al1-aleph-proof/Program.cs`. Reports `ALEPH_LOOK_AL1.md`, `ALEPH_DEFAULT_AL2.md`.
+- **Shot looks (FX4)** — `visuals.shots.look`: `classic` (native's own pictures), `a` electric (default since 2026-12-24), `b` plasma; Alt+O switches in flight.
+  *Streak*, *ring* and *ball* are the three forms; colours and size are read from each type's native picture at first sight:
+  `src/Allegiance.ClientCore.Game/Rendering/ShotLook.cs`. Batched drawing: `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs` with
+  `src/Allegiance.ClientCore.Game/Shaders/ShotLook.fx`; key, cache of styles and muzzle flash: `src/Allegiance.ClientCore.Game/Game1.ShotLooks.cs`.
+  A *repair ring* (Nanite) is a ring of three turning pieces without a heart. Desktop only. Native: `Igc/projectileIGC.cpp:50-80`.
+  Proof, cost and rules: `tools/fx4-shot-proof/Program.cs`. Report `SHOT_LOOKS_FX4.md`.
 - **New sun (SU1)** — `visuals.space.sun`, default OFF, for the procedural and the black sky. Replaces SK1's simple sun and, on the
   black sky, the native flare (native `effect/efimage.cpp:600-613,704-749`). Drawing only.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunLook.cs`: **sun look** (kind, size and glow, from the sector look alone), its

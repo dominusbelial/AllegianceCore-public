@@ -2206,6 +2206,7 @@ public sealed partial class Game1 : Game
         _projectileRenderer?.Dispose();
         _projectileSpriteRenderer?.Dispose();
         _projectileModelRenderer?.Dispose();
+        _shotLookRenderer?.Dispose();
         _missileRenderer?.Dispose();
         _nativeMissileRenderer?.Dispose();   // P593b
         _probeRenderer?.Dispose();

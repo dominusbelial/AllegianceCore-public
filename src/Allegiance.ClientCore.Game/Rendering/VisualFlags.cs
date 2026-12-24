@@ -180,6 +180,11 @@ public static class VisualFlags
     /// read it. The bomb countdown (<c>effect/alephgeo.cpp:157-186</c>) runs in all of them.</summary>
     public const string AlephLookKey = "aleph.look";
 
+    /// <summary>FX4 — how weapon shots are drawn: <see cref="ShotLook"/>. <c>classic</c> is native's own picture of each
+    /// projectile type (<c>Igc/projectileIGC.cpp:50-80</c>), unchanged; a and b are the port's own. Looks only: where a shot
+    /// is, how long it lives and from how far it is drawn do not read it. Desktop only: the browser has no such row.</summary>
+    public const string ShotLookKey = "shots.look";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -373,6 +378,11 @@ public static class VisualFlags
         // AL2 — a is the default. The order stays: it is the order of AlephLook, of the options row and of Alt+Y.
         new VisualFlag(AlephLookKey, "Aleph look", "a deep well, b spiral, c bent space; Alt+Y in flight",
             VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a"),
+#if !BROWSER
+        // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
+        new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+#endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,

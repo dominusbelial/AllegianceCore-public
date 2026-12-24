@@ -632,6 +632,9 @@ public static class InputActionCatalog
     /// aleph and no such command.</summary>
     public const string CycleAlephLook = "CycleAlephLook";
 
+    /// <summary>FX4 — steps through the shot looks (<c>visuals.shots.look</c>) in flight. A port addition.</summary>
+    public const string CycleShotLook = "CycleShotLook";
+
     /// <summary>The action set with or without a remodel pack. Without one the look key does not exist, so it is not
     /// listed, cannot clash, and Alt+L still counts as L.</summary>
     internal static IReadOnlyList<InputActionDef> For(bool remodelPack) => remodelPack
@@ -645,10 +648,16 @@ public static class InputActionCatalog
     private static InputActionDef[] Looks =>
 #if !BROWSER
         Audio.SoundManager.NewMixSupported
-            ? [AlephLookAction, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: classic / new", A(Keys.M), null)] :
+            ? [AlephLookAction, ShotLookAction, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: classic / new", A(Keys.M), null)] :
+        [AlephLookAction, ShotLookAction];
+#else
+        [AlephLookAction];   // the browser draws classic shots only
 #endif
-        [AlephLookAction];
 
     private static InputActionDef AlephLookAction
         => new(CycleAlephLook, "CAMERA / VIEW", "Next aleph look: classic / a / b / c", A(Keys.Y), null);
+
+    // Under SYSTEM, as the sound mix: one more row on the flight help page makes its text too small.
+    private static InputActionDef ShotLookAction
+        => new(CycleShotLook, "SYSTEM", "Next shot look: classic / a / b", A(Keys.O), null);
 }

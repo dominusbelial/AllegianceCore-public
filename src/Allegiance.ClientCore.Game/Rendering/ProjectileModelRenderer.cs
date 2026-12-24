@@ -206,6 +206,21 @@ public sealed class ProjectileModelRenderer : IDisposable
         return litSolid;
     }
 
+    /// <summary>FX4 — from where to where a model reaches along its flight, in world units from its origin; both 0 when it
+    /// cannot be read.</summary>
+    public (float From, float To) SpanOf(string modelName)
+    {
+        float from = 0f, to = 0f;
+        if (!string.IsNullOrEmpty(modelName) && TryParse(modelName, out var file))
+            foreach (var mesh in file.Meshes)
+                for (int v = 0; v < mesh.VertexCount; v++)
+                {
+                    float z = mesh.Positions[3 * v + 2];
+                    from = MathF.Min(from, z); to = MathF.Max(to, z);
+                }
+        return (from, to);
+    }
+
     private void LogMissing(string key, string why)
     {
         if (_missingLogged.Add(key))

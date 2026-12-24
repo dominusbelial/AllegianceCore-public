@@ -49,6 +49,17 @@ not changed): **nothing writes through either today**. `P932TrainingLoadoutTests
 on `OwnCoreArtRoot.Path()` (`P932TrainingLoadoutTests.cs:39-44`; 3× alone pass); `CoreConstantOverride`
 users write constant slots only (which the override detaches) — left as-is.
 
+## FX4 — new weapon shot looks (2026-12-24)
+
+One Fast sweep, 21,240 cases, 1,475.5 s, on a machine shared with other sessions (load about 20 to 40): 6 failed, 70 over the 10 s limit (one of them
+FX4's own, `FX4ShotLookTests.Every_look_keeps_the_rules_when_drawn`, 22.7 s, 4 to 6 s alone; the others were not rerun).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `HelpOverlayTests.ControlsPage_fits_with_two_rows_of_headroom` hlpControls, 720 | text scale 0.50 | FX4's own: one key too many on the flight page; it moved to SYSTEM, pass 3/3 |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | stage 0 aleph picture `FCB2B606F53FC6EB` / `FDBCAA02A9BF4844` / `DE946073713ACDC3` | fail 3/3; **the unmodified base `c6c6a3405` gives the same hashes**; cause not looked for |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | known failure | fail 3/3; ledgered golden mismatch |
+
 ## TF17 — the mounted-shield missile that died 1.25 m from the launcher (2026-12-24)
 
 Report: [FLAKY_TESTS_TF17.md](../FLAKY_TESTS_TF17.md). No sweep (the brief replaces the gate): only

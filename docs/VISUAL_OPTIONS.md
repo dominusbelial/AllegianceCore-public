@@ -62,7 +62,7 @@ Inside the file, the effects live in one flat `visuals` group:
 
 - Keys you leave out keep their built-in default (the table below).
 - Unknown keys are ignored.
-- The game rewrites the whole group with your current values whenever it saves. `aleph.look` is written only after you chose
+- The game rewrites the whole group with your current values whenever it saves. `aleph.look` and `shots.look` are written only after you chose
   a look, so that a later new default does not count as your choice.
 - Changes in the file apply the next time the game starts.
 
@@ -182,6 +182,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | What is this for? (`hangar.itemPurpose`) | One sentence at the bottom of the Loadout V2 screen: when to pick the ship or part you point at (Iron Coalition). Shows nothing while Loadout V2 is off. | off | not measured | — |
 | Jet HUD (`hud.jetSkin`) | Puts the in-development military-vector "Jet" HUD skin into the skin cycle (Shift+F12). | off | not measured | — |
 | Aleph look (`aleph.look`) | The shape of the alephs: `a` is a deep funnel, `classic` the original, `b` a spiral of gas and dust, `c` a black hole that bends the sky. Alt+Y changes it in flight. A ship behind an aleph is harder to see with `a`, `b` and `c` than with `classic`. The Low effects setting draws a simpler form. | `a` | not measured on a graphics card | — |
+| Weapon shots (`shots.look`) | How gun shots are drawn: `classic` the original pictures, `a` electric (white cores with small lightning), `b` plasma (flowing, boiling matter). Each weapon keeps its colour and size, and a short flash shows at the gun. Alt+O changes it in flight. Lasers are thicker and easier to see than with `classic`. The Low effects setting draws a simpler form. The browser has no such row, and Android always draws `classic`. | `a` | not measured on a graphics card; less work for the processor than `classic` | — |
 | Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
 | Aleph transit swell (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. | off | not measured | — |
 | Aleph bomb pulse (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |

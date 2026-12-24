@@ -96,6 +96,7 @@
     <ProjectReference Include="../../tools/hd2-proof/hd2-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/dw1-wear-proof/dw1-wear-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/al1-aleph-proof/al1-aleph-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/fx4-shot-proof/fx4-shot-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma019-look-proof/ma019-look-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma047-pack-proof/ma047-pack-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/as2-rock-proof/as2-rock-proof.csproj" ReferenceOutputAssembly="false" />
