@@ -42,6 +42,7 @@ public static class SkyLimits
     public const float MinHullContrast = 1.35f;
     /// <summary>Distance in OKLab between any HUD marker or text colour and any colour of the sky.</summary>
     public const float MinMarkerDistance = 0.15f;
-    /// <summary>Mean colour difference of two linked sectors, as a share of their light.</summary>
-    public const float MinNeighbourDifference = 0.30f;
+    /// <summary>Mean colour difference of two linked sectors, as a share of their light, over the whole sky. It was 0.30 until SK4: the
+    /// even veil lights the parts that were black in both. The clouds alone differ as much as before.</summary>
+    public const float MinNeighbourDifference = 0.10f;
 }

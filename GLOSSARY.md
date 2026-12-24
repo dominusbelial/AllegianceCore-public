@@ -3785,7 +3785,7 @@ list in **reverse**.
     (sun direction and colour, cloud colours, brightness, family). SU1, SK2 and SK3B read it.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs`: the clouds in three **sky families** (emission, wisps, dust).
     `SkyNoise.cs` and `SkyMath.cs` keep the arithmetic the same on every processor.
-    The **veil** (SK4, `Veil`) is faint gas behind the cloud, all around, with dark gaps. Report: `SKY_VEIL_SK4.md`.
+    The **veil** (SK4, `Veil`) is faint, even gas behind the cloud, all around. Report: `SKY_VEIL_SK4.md`.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSky.cs`: the finished sky, its stars, **SkyLight** (average light per
     direction, without the sun; `SkyLight.cs`) and **SkyLimits** (the **readability budget**; `SkyLimits.cs`).
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSkyRenderer.cs`: worker, upload in slices, cross-fade and the draw

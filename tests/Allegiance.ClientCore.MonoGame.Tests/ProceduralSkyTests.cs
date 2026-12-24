@@ -38,9 +38,9 @@ public sealed class ProceduralSkyTests
     /// <summary>Fixed results: another processor, another .NET or a changed constant that gives another sky fails here.
     /// (Run with DOTNET_EnableHWIntrinsic=0, DOTNET_EnableAVX2=0 or DOTNET_EnableFMA=0 to be a weaker processor.)</summary>
     [Theory]
-    [InlineData(SkyFamily.Emission, "9AB39B714AF3500D")]
-    [InlineData(SkyFamily.Wisps, "3FB823665C325AA5")]
-    [InlineData(SkyFamily.Dust, "66E5FA92CED44AA2")]
+    [InlineData(SkyFamily.Emission, "592706A8A6362A5A")]
+    [InlineData(SkyFamily.Wisps, "FB77A721E92BBA79")]
+    [InlineData(SkyFamily.Dust, "17D9EB5ADF95F7E4")]
     public void The_same_sector_has_the_same_sky_everywhere(SkyFamily family, string expected)
     {
         Assert.Equal(expected, Hash(ProceduralSky.Create(Look(family), 32, workers: 5)!));
@@ -292,13 +292,12 @@ public sealed class ProceduralSkyTests
                     if (seen.Count < 80) continue;   // almost all of it is near the sun
                     float share = seen.Count(v => v > 6f) / (float)seen.Count;
                     lit.Add(share);
-                    // The emptiest are two in the training maps, 9 and 14 %; the limit on linked sectors allows no veil without gaps.
-                    if (share < 0.08f) problems.Add($"{map} {cluster.ClusterId} toward {view}: only {share:P0} is lit");
+                    if (share < 0.50f) problems.Add($"{map} {cluster.ClusterId} toward {view}: only {share:P0} is lit");
                 }
             }
         Assert.True(problems.Count == 0, string.Join('\n', problems));
         lit.Sort();
-        Assert.True(lit[lit.Count / 2] >= 0.5f, $"the usual view is lit over {lit[lit.Count / 2]:P0}");
+        Assert.True(lit[lit.Count / 2] >= 0.9f, $"the usual view is lit over {lit[lit.Count / 2]:P0}");
     }
 
     [Theory]

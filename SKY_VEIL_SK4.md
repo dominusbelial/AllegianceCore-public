@@ -3,6 +3,13 @@
 Each sheet: the top two rows are before, the bottom two after. Order: cloud, away from it, left / right, up, down.
 Final picture with HDR and ACES.
 
+**Decision, 2026-12-24: the even veil is used.** The last column of the table and the right picture of each pair in
+[this sheet](docs/reports/SK4_assets/10-with-gaps-and-even-veil.jpg) show what is in the game. The sheets 01 to 09 show the first version, with dark gaps.
+`SkyLimits.MinNeighbourDifference` went from 0.30 to 0.10 for it; the least different linked sectors are at 0.11 (Organia and Aurora, Alderan and Rigel, both m2xspiderw).
+Measured on the final code: all limits hold for 7 maps and 38 sectors; the emptiest direction of a shipped sector is 60 % lit (training_6 2080), and the test asks
+for 50 %; all skies of a map take 1.12 to 1.19 times as long to compute as before SK4 (m2xspiderw and XXV_simple, 512 pixels, 8 threads, three runs each).
+What follows was written before the decision, about the first version.
+
 **m2xspiderw 1050 (wisps)**
 
 ![m2xspiderw 1050 (wisps)](docs/reports/SK4_assets/01-m2xspiderw-1050-before-after.jpg)

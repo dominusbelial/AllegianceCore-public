@@ -169,14 +169,14 @@ internal sealed class SkyField
 
     // ── SK4: the veil ────────────────────────────────────────────────────────
 
-    /// <summary>Linear light (square law) of the veil's even gas and of its thin wisps, brightest channel. The filmic output (ACES) turns
+    /// <summary>Linear light (square law) of the veil's gas, of its thin wisps and of the haze that is everywhere, brightest channel. The filmic output (ACES) turns
     /// a stored 25 of 255 into 12 and a stored 40 into 29, so these look high without it.</summary>
-    private const float VeilGas = 0.030f, VeilWisps = 0.040f;
+    private const float VeilGas = 0.015f, VeilWisps = 0.032f, VeilFloor = 0.0062f;
     /// <summary>The part of the gas that is even; the rest follows the shapes.</summary>
-    private const float VeilEven = 0.65f, VeilShaped = 0.63f;
-    /// <summary>Where the gas ends, and over how much of the noise. It fills about two thirds of the sky. Dark space between is not only
-    /// for the look: a veil without gaps makes linked sectors too alike (<see cref="SkyLimits.MinNeighbourDifference"/>).</summary>
-    private const float VeilEdge = -0.093f, VeilEdgeWidth = 0.12f;
+    private const float VeilEven = 0.35f, VeilShaped = 0.85f;
+    /// <summary>Where the gas thins out, and over how much of the noise: a wide range, so that it fades into the haze without an edge.
+    /// Domingo chose this over a veil with dark gaps, which told linked sectors apart better (<see cref="SkyLimits.MinNeighbourDifference"/>).</summary>
+    private const float VeilEdge = -0.05f, VeilEdgeWidth = 0.55f;
     /// <summary>Which part of the noise the regions come from: of those tried, one that leaves no direction of a shipped sector empty.</summary>
     private const int VeilRegions = 1066;
 
@@ -224,17 +224,14 @@ internal sealed class SkyField
 
         var noise = SkyNoise.Cloud(x, y, z, _seed + 60, 4, 0.52f);
         var shape = Smooth(-0.55f, 0.62f, noise);
-        // Whole regions hold gas and others none. The finer noise and the wisps fray the border between them.
+        // Whole regions hold more gas and others only the haze. The finer noise and the wisps fray the change between them.
         var region = SkyNoise.Gradient(x * V(0.70f), y * V(0.70f), z * V(0.70f), _seed + VeilRegions) + noise * V(0.29f) - V(0.35f * 0.39f);
         red = green = blue = Vector<float>.Zero;
-        // Wisps are 1.02 at most: too little to bring gas here, and the costly rest can be left out.
-        if (Vector.LessThanAll(region, V(VeilEdge - VeilEdgeWidth - 1.02f * 0.39f))) return;
         var strands = SkyNoise.Ridge(x * V(1.5f), y * V(1.5f), z * V(1.5f), _seed + 70, 4);
         var filled = Smooth(VeilEdge - VeilEdgeWidth, VeilEdge + VeilEdgeWidth, region + strands * V(0.39f));
-        if (Vector.EqualsAll(filled, Vector<float>.Zero)) return;
         var lane = Smooth(0.02f, 0.02f + edge, SkyNoise.Cloud(x * V(1.25f), y * V(1.25f), z * V(1.25f), _seed + 80, 3, 0.55f));
-        var light = filled * (V(VeilGas) * (V(VeilEven) + V(VeilShaped) * shape * shape) + strands * strands * shape * V(VeilWisps * wisps))
-            * (Vector<float>.One - lane * V(lanes)) * V(_look.Brightness) * through * room;
+        var light = (V(VeilFloor) * (Vector<float>.One - lane * V(0.35f)) + filled * (V(VeilGas) * (V(VeilEven) + V(VeilShaped) * shape * shape) + strands * strands * shape * V(VeilWisps * wisps))
+            * (Vector<float>.One - lane * V(lanes))) * V(_look.Brightness) * through * room;
         light *= light / (light + cloud + V(1e-6f));
 
         var other = Smooth(-0.10f, 0.60f, wx) * V(0.7f);
