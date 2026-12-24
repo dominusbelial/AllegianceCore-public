@@ -599,6 +599,9 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Thirty-eighth sweep (2026-12-24, `f3dc80295`, BR1 server list lines, MA034 earlier strikes):** 20,303 tests in 764 s, no failures. 12 executions passed the time
+limit. All 299 tool project builds pass.
+
 **Thirty-seventh sweep (2026-12-24, `271bce663`, AL1 aleph looks, TF4, MT1):** 20,253 tests in 770 s, no failures. 9 executions passed the time limit. All 299 tool
 project builds pass.
 
