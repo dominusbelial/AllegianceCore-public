@@ -81,6 +81,9 @@ public sealed record SkirmishDriverOptions
     /// <summary>Per-side bot counts, exactly the <c>--skirmish a/b</c> count list.</summary>
     public required IReadOnlyList<int> SideCounts { get; init; }
     public bool PaceHome { get; init; }
+    /// <summary>MA-034 — early strikes: null is off (the default). Set, it is the server's real finale timeout in seconds
+    /// (<c>ShowcaseConfig.FinaleTimeoutSeconds</c>), which the bots then plan with instead of their own 900 s.</summary>
+    public double? EarlyStrikeDeadline { get; init; }
     /// <summary>Non-null only for an in-process run: the overlay described above.</summary>
     public SkirmishBotSettings? Settings { get; init; }
     /// <summary>The executable's <c>--transport/--ws-*</c> route, forwarded to its worker processes.</summary>

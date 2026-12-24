@@ -14,7 +14,7 @@ internal static class FinaleAssembly
 
     internal static Demand Compute(StrikeVolley.StationProfile station,
         IReadOnlyList<StrikeVolley.Loadout?> loadouts, int reachable, double margin,
-        int releaseLosses, int engaging, double landing, bool garrison = false)
+        int releaseLosses, int engaging, double landing, bool garrison = false, int fieldable = 0)
     {
         // Search independently of the current live count. Otherwise a cap of two
         // would report "kill=2" even when those two cannot defeat the station.
@@ -22,6 +22,9 @@ internal static class FinaleAssembly
             survivalMargin: margin, losses: releaseLosses, defenders: engaging, landingShare: landing);
         int minimum = Math.Max(garrison ? BotManager.FinaleMinimumStrike : 1,
             (int)Math.Ceiling(planner.KillBombers / planner.LandingShare));
+        // MA-034 — poor delivery last time may ask for more hulls, but never for more than the side can field.
+        // The full-volley kill itself is not negotiable: a wing below it needs another target.
+        if (fieldable > 0) minimum = Math.Min(minimum, Math.Max(planner.KillBombers, fieldable));
         int cap = Math.Clamp(reachable, 0, StrikeVolley.MaxPlannedBombers);
         int extra = margin <= 0 ? 0 : (int)Math.Ceiling(margin * Math.Max(releaseLosses, engaging));
         return new(Math.Min(cap, planner.BombersRequired), minimum, cap, extra, planner);

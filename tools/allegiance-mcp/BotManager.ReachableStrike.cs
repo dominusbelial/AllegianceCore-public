@@ -173,7 +173,9 @@ internal sealed partial class BotManager
         return profile is { } target ? FinaleAssembly.Compute(target,
             reachable.Select(b => FinaleGrantedStrikeLoadout(b)).ToArray(),
             reachable.Length, run.Settings.SurvivalMargin, plan.ReleaseLosses, plan.EngagingDefenders, plan.LandingShare,
-            core.StationTypes[plan.TargetTypeId].ClassId == 0)
+            core.StationTypes[plan.TargetTypeId].ClassId == 0,
+            // An early wave that can destroy the base goes; poor delivery last time is no reason to turn round.
+            !run.Settings.EarlyStrikes ? 0 : plan.EarlyWave ? 1 : FinaleWingCap(run, plan, side))
             : default;
     }
 
@@ -195,7 +197,7 @@ internal sealed partial class BotManager
         {
             if (HasMultipleEnemies && !MultiSideActive(station.SideId)) continue;
             var candidate = new FinalePlan(station.StationId, station.SideId, station.ClusterId, station.StationTypeId, null)
-                { DeadlineAt = plan.DeadlineAt, LandingShare = plan.LandingShare,
+                { DeadlineAt = plan.DeadlineAt, LandingShare = plan.LandingShare, EarlyWave = plan.EarlyWave,
                     TargetPosition = station.Position is { Length: 3 } p ? Vec3(p) : null };
             candidate.EngagingDefenders = ObserveFinaleThreats(run, side, candidate, now).Engaging;
             var demand = ReachableFinaleDemand(run, candidate, side, candidateWing, now, forRetarget: true);

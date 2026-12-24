@@ -111,6 +111,7 @@ internal static partial class McpTools
                         finale_reachable_strike = new { type = "boolean", @default = false, description = "P961 experimental showcase policy: count threats near the wing's path, cap at reachable armed reserved hulls, retarget impossible kills, and commit useful assembly plateaus. Rig A/B decides the default." },
                         finale_plateau_seconds = new { type = "number", @default = 45, minimum = 0, maximum = 600, description = "P961 — time without a new assembly high-water mark before a planner-useful short mass commits; 0 disables plateaus. Requires finale_reachable_strike." },
                         finale_engagement_range = new { type = "number", @default = 2500, exclusiveMinimum = 0, maximum = 10000, description = "P961 — threat envelope around each wing member's staging/release path, in game units. Recent actual wing attackers also count. Requires finale_reachable_strike." },
+                        early_strikes = new { type = "boolean", @default = false, description = "MA-034 — each side strikes an observed enemy station before the final phase, as soon as enough pilots carry station-damaging weapons and have a route. Also keeps every wing demand within what the side can field. Set finale_deadline_seconds to the server's own finale timeout." },
                         sustainable_raid = new { type = "boolean", @default = false, description = "Research commander: send one ordinary wing per side when its observed target, route, home reserve and mounted grants support a station kill. Does not start the finale." },
                         finale_prearm_minutes = new { type = "number", @default = 0, minimum = 0, description = "P959 — how many minutes before finale_after_minutes the reserved wing is docked and legally refitted, so refit trips inside the strike window drop (0 disables)." },
                         finale_early_pressure_minutes = new { type = "number", @default = 0, minimum = 0, description = "P959 — arm ONE real strike wave (same corrected requirement and massing) at this match age before the finale, for pre-finale pressure. 0 (default) disables: the old timeline is unchanged." },
@@ -1552,7 +1553,8 @@ internal static partial class McpTools
             Integer("finale_max_wing", 18), Number("finale_deadline_seconds", 900),
             args.TryGetValue("finale_reachable_strike", out var reachable) && reachable.ValueKind == JsonValueKind.True,
             Number("finale_plateau_seconds", 45), (float)Number("finale_engagement_range", 2500),
-            args.TryGetValue("finale_weapon_envelope", out var envelope) && envelope.ValueKind == JsonValueKind.True);
+            args.TryGetValue("finale_weapon_envelope", out var envelope) && envelope.ValueKind == JsonValueKind.True,
+            EarlyStrikes: args.TryGetValue("early_strikes", out var early) && early.ValueKind == JsonValueKind.True);
         result.Validate();
         return result;
     }

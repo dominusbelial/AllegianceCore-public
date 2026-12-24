@@ -153,6 +153,8 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                     "--workers", host.Budget.Workers.ToString(CultureInfo.InvariantCulture), "--parent", Environment.ProcessId.ToString(CultureInfo.InvariantCulture),
                     "--skirmish", string.Join('/', host.DriverCounts) }) start.ArgumentList.Add(arg);
                 if (o.PaceHomeDepartures) start.ArgumentList.Add("--pace-home");
+                if (o.EarlyStrikeDeadline is { } finaleSeconds)
+                { start.ArgumentList.Add("--early-strikes"); start.ArgumentList.Add(finaleSeconds.ToString(CultureInfo.InvariantCulture)); }
                 // Inherited by all workers: bound the runtime's compute concurrency and GC heaps.
                 start.Environment["DOTNET_PROCESSOR_COUNT"] = host.Budget.CoresPerWorker.ToString(CultureInfo.InvariantCulture);
                 start.Environment["DOTNET_gcServer"] = "0";
@@ -236,6 +238,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             Host = "127.0.0.1", Port = Port, Workers = 1,
             SideCounts = DriverCounts,
             PaceHome = Options.PaceHomeDepartures,
+            EarlyStrikeDeadline = Options.EarlyStrikeDeadline,
             Settings = new SkirmishBotSettings
             {
                 // The in-process host has one worker and cannot set

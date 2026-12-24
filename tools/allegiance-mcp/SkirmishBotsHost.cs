@@ -103,7 +103,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         var host = new SkirmishBotsHost(supervisor, observer, focus, environment);
         try
         {
-            await host.SpawnAsync(counts, options.PaceHome, ct);
+            await host.SpawnAsync(counts, options.PaceHome, options.EarlyStrikeDeadline, ct);
             host.StartHealth(AnswerPatience, AnswerLimit, TimeSpan.FromSeconds(2));
             return host;
         }
@@ -114,7 +114,8 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         }
     }
 
-    private async Task SpawnAsync(int[] counts, bool paceHome, CancellationToken ct)
+    /// <summary>The skirmish's <c>spawn_scenario</c> arguments.</summary>
+    internal static Dictionary<string, JsonElement> SpawnArguments(int[] counts, bool paceHome, double? earlyStrikeDeadline)
     {
         var args = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(JsonSerializer.Serialize(new
         {
@@ -137,6 +138,17 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             args["sides"] = JsonSerializer.SerializeToElement(counts.Select(count => new { count }));
             args["meeting_engagement"] = JsonSerializer.SerializeToElement(counts.Sum() <= 12);
         }
+        if (earlyStrikeDeadline is { } deadline)
+        {
+            args["early_strikes"] = JsonSerializer.SerializeToElement(true);
+            args["finale_deadline_seconds"] = JsonSerializer.SerializeToElement(deadline);
+        }
+        return args;
+    }
+
+    private async Task SpawnAsync(int[] counts, bool paceHome, double? earlyStrikeDeadline, CancellationToken ct)
+    {
+        var args = SpawnArguments(counts, paceHome, earlyStrikeDeadline);
         var result = WorkerReply.FromTool(await _supervisor.HandleAsync("spawn_scenario", args, ct));
         bool incomplete = Incomplete(result.Data);
         // SW2 — a start that met living workers that stayed silent names the silence: the bots
@@ -183,7 +195,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
     internal static async Task<SkirmishBotsHost> SpawnForTestsAsync(WorkerSupervisor supervisor, ISkirmishBotsObserver observer, int[] counts, CancellationToken ct)
     {
         var host = new SkirmishBotsHost(supervisor, observer, null, null);
-        try { await host.SpawnAsync(counts, paceHome: false, ct); return host; }
+        try { await host.SpawnAsync(counts, paceHome: false, earlyStrikeDeadline: null, ct); return host; }
         catch { await host.DisposeAsync().ConfigureAwait(false); throw; }
     }
 

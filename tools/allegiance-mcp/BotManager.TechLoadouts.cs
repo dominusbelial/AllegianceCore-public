@@ -217,6 +217,10 @@ internal sealed partial class BotManager
             {
                 if (bot.LoadoutRefused && bot.PendingTechLoadout is { } denied)
                     shop = shop with { Budget = Math.Min(shop.Budget, denied.Price - 1) };
+                selected = PickEarlyStrikeFit(bot, shop);   // MA-034 — null without early strikes
+            }
+            if (selected is null)
+            {
                 DataStationTypeIGC? target = null;
                 if (bot.FinaleBomberActive && bot.Finale is { } run && run.Plans.TryGetValue(bot.Side, out var plan))
                     target = Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId];

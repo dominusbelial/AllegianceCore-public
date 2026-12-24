@@ -220,9 +220,7 @@ internal sealed partial class BotManager
         var profile = StrikeVolley.StationProfile.From(core, stationType);
         var loadouts = armed.Select(b => run.Settings.WeaponEnvelope ? FinaleGrantedStrikeLoadout(b)
             : StrikeVolley.FromParts(core, ActualHullId(b), b.Parts)).ToArray();
-        int combatants = run.Bots.Count(b => b.Side == side && !IsSupport(b) && IsParticipating(b));
-        int cap = Math.Clamp(Math.Min(run.Settings.MaxWing, Math.Max(combatants, run.Settings.Bombers)),
-            1, StrikeVolley.MaxPlannedBombers);
+        int cap = FinaleWingCap(run, plan, side);
         // P959 — plan against the CAP the side may grow to, not the hulls alive now
         // (that was the 1-4 bomber "requirement") and not the reserved count alone
         // (a depleted wing could never ask for the hulls it needs).
@@ -280,7 +278,7 @@ internal sealed partial class BotManager
             // P959 — the early pressure wave is ONE wave per side: once its window has
             // closed (and the finale has not taken over) the wing returns to ordinary
             // duty, so the finale later re-arms a fresh wing.
-            if (plan.EarlyWave && plan.WaveEndLogged && run.TriggeredAt is null)
+            if (plan.EarlyWave && plan.WaveEndLogged && run.TriggeredAt is null && !run.Settings.EarlyStrikes)
             {
                 EndFinaleEarlyPressure(run, plan, side, now);
                 continue;   // this side is back on ordinary duty; no new mass this tick
@@ -317,6 +315,8 @@ internal sealed partial class BotManager
                 }
                 continue;
             }
+            // MA-034 — one strike, one wave: EarlyStrikeTick brings the wing home.
+            if (run.Settings.EarlyStrikes && plan.EarlyWave && plan.WaveEndLogged && run.TriggeredAt is null) continue;
             if (armed.Length == 0)
             {
                 // P959 — a side whose whole reserved wing is refitting for a legal
@@ -345,7 +345,7 @@ internal sealed partial class BotManager
                 var threats = ObserveFinaleThreats(run, side, plan, now);
                 plan.SectorDefenders = threats.Sector;
                 plan.EngagingDefenders = threats.Engaging;
-                plan.DefenderCount = run.Settings.SurvivalMargin <= 0 ? 0 : run.Settings.ReachableStrike
+                plan.DefenderCount = run.Settings.SurvivalMargin <= 0 ? 0 : run.Settings.CountsReachable
                     ? threats.Engaging : FinaleDefendersInSector(run, side, plan);
                 var requirement = FinaleVolleyRequirement(run, plan, side, armed);
                 // P959 — the requirement is the wing's, not the live body count's. A
@@ -372,7 +372,7 @@ internal sealed partial class BotManager
                             + $"carries a station-damaging loadout for station#{plan.TargetId} (P896) — not committing");
                     }
                 }
-                else
+                else if (!(run.Settings.EarlyStrikes && plan.EarlyWave)) // MA-034 — an early strike flies with the wing it prepared
                 {
                     // P959 — grow the wing from spare fighters when the corrected
                     // requirement is bigger than the wing the side reserved.
@@ -381,7 +381,7 @@ internal sealed partial class BotManager
                 }
             }
 
-            if (run.Settings.ReachableStrike && plan.GoTime is null)
+            if (run.Settings.CountsReachable && plan.GoTime is null)
             {
                 plan.Demand = ReachableFinaleDemand(run, plan, side, armed, now);
                 // The reachable subset owns BOTH the commit law and its feedback.
@@ -408,7 +408,7 @@ internal sealed partial class BotManager
             foreach (var bot in armed)
             {
                 if (bot.Cs is not { } cs) continue;
-                if (run.Settings.ReachableStrike && (StrikeVolley.Profile(Catalog.RepresentativeCore(), plan.TargetTypeId) is not { } targetProfile
+                if (run.Settings.CountsReachable && (StrikeVolley.Profile(Catalog.RepresentativeCore(), plan.TargetTypeId) is not { } targetProfile
                     || FinaleGrantedStrikeLoadout(bot) is not { } realLoadout
                     || !StrikeVolley.DamagesStation(targetProfile, realLoadout))) continue;
                 lock (cs.Gate)
@@ -455,7 +455,7 @@ internal sealed partial class BotManager
                     plan.AssemblyPeak = assembled.Count;
                     plan.LastAssemblyGrowthAt = now;
                 }
-                string? commit = run.Settings.ReachableStrike
+                string? commit = run.Settings.CountsReachable
                     ? FinaleAssembly.CommitReason(assembled.Count, plan.Demand, plan.StagingSince,
                         plan.LastAssemblyGrowthAt, now, ReachableFinaleDeadline(run, plan), run.Settings.PlateauSeconds)
                     : FinaleCommitReason(assembled.Count, plan.RequiredBombers, plan.StagingSince, now, plan.DeadlineAt);
@@ -722,7 +722,7 @@ internal sealed partial class BotManager
         var profile = StrikeVolley.Profile(core, plan.TargetTypeId);
         foreach (var bot in armed)
             if (plan.GoMembers.Contains(bot.ShipId) && profile is { } stationProfile
-                && ((run.Settings.ReachableStrike || run.Settings.WeaponEnvelope) ? FinaleGrantedStrikeLoadout(bot)
+                && ((run.Settings.CountsReachable || run.Settings.WeaponEnvelope) ? FinaleGrantedStrikeLoadout(bot)
                     : StrikeVolley.FromParts(core, ActualHullId(bot), bot.Parts)) is { } loadout)
                 plan.WaveExpectedRounds += StrikeVolley.RoundsInWindow(loadout, stationProfile);
         foreach (var bot in armed)
@@ -753,7 +753,7 @@ internal sealed partial class BotManager
                 // lines stay byte-identical to the AIX baseline.
                 + (run.Settings.SurvivalMargin > 0
                     ? $" survival={plan.SurvivalBombers}"
-                        + $"(margin={run.Settings.SurvivalMargin:F2},losses={(run.Settings.ReachableStrike ? plan.ReleaseLosses : lastWaveLosses)},defenders={plan.DefenderCount})"
+                        + $"(margin={run.Settings.SurvivalMargin:F2},losses={(run.Settings.CountsReachable ? plan.ReleaseLosses : lastWaveLosses)},defenders={plan.DefenderCount})"
                     : ""));
         }
     }

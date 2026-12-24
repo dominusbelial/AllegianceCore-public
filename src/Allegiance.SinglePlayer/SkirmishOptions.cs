@@ -90,6 +90,11 @@ public sealed record SkirmishOptions
     public int[]? BotCounts { get; init; }
     /// <summary>Opt in to the bot driver's large-fleet home departure policy.</summary>
     public bool PaceHomeDepartures { get; init; }
+    /// <summary>MA-034 — bot commanders strike a seen enemy base before the final phase, never ask for a larger wing
+    /// than they have, and plan with this server's real finale timeout. Default off: bots decide as before.</summary>
+    public bool EarlyBotStrikes { get; init; }
+    /// <summary>What the bot driver gets for <see cref="EarlyBotStrikes"/>: null when off, else the server's finale timeout.</summary>
+    internal double? EarlyStrikeDeadline => EarlyBotStrikes ? SpeedProfile.FinaleSeconds : null;
     private bool? _startAsSpectator;
     public bool StartAsSpectator { get => _startAsSpectator ?? Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand; init => _startAsSpectator = value; }
     /// <summary>

@@ -15,7 +15,7 @@ using Srv = Allegiance.Server.Server;
 internal static class MatchRun
 {
     // The bot log lines worth keeping. Everything else stays in the copied worker log.
-    private static readonly string[] BotLines = ["[strike] ", "[finale] trigger", "[finale] registered"];
+    private static readonly string[] BotLines = ["[strike] ", "[early-strike] ", "[finale] trigger", "[finale] registered"];
 
     internal static async Task<int> RunAsync(Func<string, string, string> option)
     {
@@ -32,6 +32,7 @@ internal static class MatchRun
             Speed = Enum.Parse<SkirmishSpeed>(option("--speed", "Normal"), true),
             Map = option("--map", new SkirmishOptions().Map),
             PlayerCiv = civs[0], EnemyCiv = civs[1],
+            EarlyBotStrikes = option("--early-strikes", "off") == "on",
             StartAsSpectator = true,   // both sides are full bot teams; nobody has to fly
         };
 
@@ -86,7 +87,7 @@ internal static class MatchRun
                         pod = ship.HullType.HasCapability(DataHullTypeIGC.HabmLifepod), drone = ship.PilotType < Ship.PilotTypePlayer,
                         bySide = (killer as Ship)?.SideId });
                 }));
-                Record(new { kind = "config", options.Seed, size = options.TeamSize, speed = options.Speed.ToString(), options.Map, civs,
+                Record(new { kind = "config", options.Seed, size = options.TeamSize, speed = options.Speed.ToString(), options.Map, civs, options.EarlyBotStrikes,
                     cap, bots = new[] { options.TeamSize, options.TeamSize }, stations = StationCounts(mission) });
             }
 

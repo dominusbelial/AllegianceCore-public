@@ -40,6 +40,8 @@ internal sealed partial class BotManager
         internal double LastRearmBlockedLog = double.NegativeInfinity;
         internal double? RotatedAt;
         internal bool Rotated, NextRunCreated, GraceLogged, FogGraceLogged;
+        // MA-034 — when the finale's age starts. An early-strike run registers before the first sighting.
+        internal double? ClockFrom = settings.EarlyStrikes ? null : created;
         // P831 — per-bot "blocked since" so the bounded grace excludes only a bot
         // that has been stuck continuously, and never one that just relaunched.
         internal readonly Dictionary<ActiveBot, double> RearmBlockedSince = new();
@@ -129,6 +131,11 @@ internal sealed partial class BotManager
         // "predicted kill" the diagnosis table compares with what really landed)
         // and the wing cap this side may grow to.
         internal int PlannerKill, ShotsNeeded, WingCap = 12;
+        // MA-034 — this side's early strike: next look for a target, the wing wanted, the armed high-water mark
+        // and the time an uncommitted strike is called back (BotManager.EarlyStrike.cs).
+        internal double EarlyCheckAt = double.NegativeInfinity, EarlyGrowthAt, EarlyRecallAt = double.PositiveInfinity;
+        internal int EarlyWing, EarlyArmedPeak;
+        internal string? EarlyHoldLogged;
     }
 
     private sealed record FinaleOriginal(short Hull, string Name, IReadOnlyList<ExpandedPartData>? Parts,
@@ -148,8 +155,9 @@ internal sealed partial class BotManager
         settings.Validate();
         if (!settings.Enabled) return new { enabled = false };
         var stations = StationsSeenByAnEnemy(names);
-        if (stations is null && HasMultipleEnemies)
+        if (stations is null && (HasMultipleEnemies || settings.EarlyStrikes))
         {
+            // MA-034 — an early strike needs only its OWN side's sighting, not the enemy's.
             // Fog must not keep an N-side match from ever arming its deadline.
             // Each plan starts targetless and still requires its own sightings.
             return RegisterFinale(settings, names, []);
@@ -194,6 +202,8 @@ internal sealed partial class BotManager
     {
         lock (_gate)
         {
+            // MA-034 — an early-strike run is registered at once, but its sides still have to scout.
+            if (_finales?.Any(run => run.ClockFrom is null && !run.Rotated && group.Any(run.Bots.Contains)) == true) return true;
             if (_pendingFinales is not { Count: > 0 } pending) return false;
             foreach (var bot in group)
                 foreach (var p in pending)
@@ -613,11 +623,16 @@ internal sealed partial class BotManager
     private static ShowcaseFinale.StrikeLoadout? SelectFinaleLoadout(ActiveBot bot,
         DataStationTypeIGC target, IReadOnlyList<DataStationIGC>? observedStations = null,
         bool preferTurretCarrier = false)
+        => SelectFinaleLoadoutAt(bot, target, null, observedStations, preferTurretCarrier);
+
+    // MA-034 — shopAt asks what one named own base sells; null keeps the dock the pilot is in, or its first home.
+    private static ShowcaseFinale.StrikeLoadout? SelectFinaleLoadoutAt(ActiveBot bot, DataStationTypeIGC target, short? shopAt,
+        IReadOnlyList<DataStationIGC>? observedStations = null, bool preferTurretCarrier = false)
     {
         var core = Catalog.RepresentativeCore();
         var techs = TechTreeBitMask.Empty;
         bool knownTech = false;
-        short? dock = null;
+        short? dock = shopAt;
         if (bot.Cs is { } cs)
         lock (cs.Gate)
         {
@@ -625,7 +640,7 @@ internal sealed partial class BotManager
             knownTech = developments is not null;
             techs = developments ?? TechTreeBitMask.Empty;
             observedStations ??= cs.World.Stations.Values.ToArray();
-            if (cs.World.Ships.TryGetValue(bot.ShipId, out var me) && me.StationId >= 0) dock = me.StationId;
+            if (dock is null && cs.World.Ships.TryGetValue(bot.ShipId, out var me) && me.StationId >= 0) dock = me.StationId;
         }
         int developmentBits = techs.PopCount;
         var owned = (observedStations ?? []).Where(s => s.SideId == bot.Side
@@ -987,7 +1002,8 @@ internal sealed partial class BotManager
                         run.Winner = over.SideWinner;
                         run.EndReason = over.GameoverMessage;
                     }
-                    if (run.TriggeredAt is not null && run.Plans.TryGetValue(bot.Side, out var plan)
+                    if ((run.TriggeredAt is not null || run.Settings.EarlyStrikes && run.EarlySides.Contains(bot.Side))
+                        && run.Plans.TryGetValue(bot.Side, out var plan)
                         && plan.KilledAt is null && plan.TargetId != FinalePlan.NoTarget
                         && cs.World.WorldReady && !cs.World.Stations.ContainsKey(plan.TargetId))
                     {
@@ -1042,7 +1058,8 @@ internal sealed partial class BotManager
             // (prearm default 2 min, early pressure default OFF = the old timeline).
             FinalePrearmTick(run, bots, now);
             FinaleEarlyPressureTick(run, bots, now);
-            var sides = ShowcaseFinale.TriggerSides(run.Settings, now - run.Created, run.Maturity, run.Kills.Count);
+            EarlyStrikeTick(run, bots, now);
+            var sides = ShowcaseFinale.TriggerSides(run.Settings, FinaleAge(run, now), run.Maturity, run.Kills.Count);
             if (sides.Length == 0)
             {
                 // P798b — bounded readiness telemetry: why the finale has not
@@ -1151,8 +1168,10 @@ internal sealed partial class BotManager
                 // element flies a TURRET carrier (a seat a bot gunner can board).
                 // The first MaxLoneWolves cloak-capable bombers are the wolves.
                 bool wolfBudget = LiveLoneWolves(run, bot.Side) < ResearchTactics.MaxLoneWolves;
-                var loadout = SelectFinaleLoadout(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId],
-                    preferTurretCarrier: !wolfBudget && GunnerPolicy.Effective.Enable);
+                var strikeTarget = Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId];
+                var loadout = run.Settings.EarlyStrikes && run.TriggeredAt is null
+                    ? SelectEarlyLoadout(bot, strikeTarget, null)
+                    : SelectFinaleLoadout(bot, strikeTarget, preferTurretCarrier: !wolfBudget && GunnerPolicy.Effective.Enable);
                 plan.Loadout = loadout;
                 if (loadout is not null)
                 {

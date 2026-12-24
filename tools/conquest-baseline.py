@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MA-033 - how often and how fast do bots finish a match?
 
-  tools/conquest-baseline.py run --out DIR [--set FILE] [--passes 2] [--only ID,ID]
+  tools/conquest-baseline.py run --out DIR [--set FILE] [--passes 2] [--only ID,ID] [--early-strikes]
   tools/conquest-baseline.py report PASS_DIR...            rebuild the CSV and tables from saved events
   tools/conquest-baseline.py compare BASE_CSV NEW_CSV      is the difference larger than the spread?
 
@@ -275,7 +275,8 @@ def run_pass(plan, out, dotnet, scratch):
                         [dotnet, str(build / 'p1007-skirmish-proof.dll'), '--whole-match', '--output', str(out / m['id']),
                          '--driver', str(build / 'allegiance-mcp.dll'), '--map', m['map'], '--seed', str(m['seed']),
                          '--size', m['size'], '--speed', m.get('speed', plan['speed']),
-                         '--civs', ','.join(map(str, m['races'])), '--cap-seconds', str(plan['capSeconds'])],
+                         '--civs', ','.join(map(str, m['races'])), '--cap-seconds', str(plan['capSeconds']),
+                         '--early-strikes', 'on' if plan.get('earlyStrikes') else 'off'],
                         cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
                 print(f"{(time.monotonic() - began) / 60:5.1f} min  start {m['id']}", flush=True)
             for name in [n for n, p in running.items() if p.poll() is not None]:
@@ -296,6 +297,7 @@ def main():
     run.add_argument('--set', default=DEFAULT_SET, type=Path)
     run.add_argument('--passes', type=int, default=1)
     run.add_argument('--only', help='comma-separated match ids')
+    run.add_argument('--early-strikes', action='store_true', help='MA-034: play with the EarlyBotStrikes bot option on')
     commands.add_parser('report').add_argument('directories', nargs='+')
     comparison = commands.add_parser('compare')
     comparison.add_argument('base', type=Path)
@@ -310,6 +312,7 @@ def main():
         plan = load_set(args.set)
         if args.only:
             plan['matches'] = [m for m in plan['matches'] if m['id'] in args.only.split(',')]
+        plan['earlyStrikes'] = args.early_strikes
         dotnet = os.environ.get('DOTNET', str(Path.home() / '.dotnet/dotnet'))
         directories = [args.out / f'pass{i + 1}' for i in range(args.passes)]
         with tempfile.TemporaryDirectory(prefix='conquest-') as scratch:

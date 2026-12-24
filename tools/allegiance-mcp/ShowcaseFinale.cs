@@ -21,9 +21,13 @@ internal static class ShowcaseFinale
         bool ReachableStrike = false, double PlateauSeconds = 45, float EngagementRange = 2500,
         bool WeaponEnvelope = false,
         // P1156b — only one side of the match is this driver's; the other side's readiness is not its business.
-        bool OneSided = false)
+        bool OneSided = false,
+        // MA-034 — strikes before the final phase, and a wing the side can really field (BotManager.EarlyStrike.cs).
+        bool EarlyStrikes = false)
     {
         public bool Enabled => AfterMinutes > 0;
+        /// <summary>Early strikes size and commit their waves with P961's reachable-wing planner.</summary>
+        internal bool CountsReachable => ReachableStrike || EarlyStrikes;
         internal void Validate()
         {
             if (!double.IsFinite(AfterMinutes) || AfterMinutes < 0
@@ -78,8 +82,10 @@ internal static class ShowcaseFinale
     {
         short[] selected;
         if (!settings.Enabled || elapsedSeconds < settings.AfterMinutes * 60 || sides.Count < (settings.OneSided ? 1 : 2)
-            || sides.Any(s => s.CombatBots == 0 || s.RelaunchShare < settings.MinRelaunchShare)
-            || recentKills < settings.MinKillsLastFiveMinutes) selected = [];
+            || sides.Any(s => s.CombatBots == 0)
+            // MA-034 — pilots who fly bombers fight fewer duels. Waiting for kills would leave the match without an end.
+            || !settings.EarlyStrikes && (sides.Any(s => s.RelaunchShare < settings.MinRelaunchShare)
+                || recentKills < settings.MinKillsLastFiveMinutes)) selected = [];
         else selected = settings.Side switch
         {
             "all" => sides.Select(s => s.Side).Order().ToArray(),

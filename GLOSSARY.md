@@ -5104,6 +5104,13 @@ list in **reverse**.
   trips, and one preparation refit is allowed per prearm/arm cycle. Report:
   `docs/reports/FINALE_REACHABLE_STRIKE_P961.md`.
   Local measurement harnesses: `tools/p896-strike-proof/`, `tools/p959-strike-proof/`.
+- **Early strikes (MA-034)** — the bot option `SkirmishOptions.EarlyBotStrikes` (default off; `early_strikes` in
+  `spawn_scenario`, `--early-strikes <server finale seconds>` for the skirmish driver). Before the final phase, a side that
+  has seen a base it can destroy *prepares* a wing (legal refits, armed pilots wait at home), *launches* it when enough are
+  armed, and *ends* the strike after one wave. One pilot always stays home. The final phase then starts on time even without
+  recent kills, so the match always ends. The option also caps every wing demand at what the side can field and gives
+  the bots the server's own finale timeout. Rules: `tools/allegiance-mcp/EarlyStrikePolicy.cs`; flow:
+  `tools/allegiance-mcp/BotManager.EarlyStrike.cs`; log lines start with `[early-strike]`. Report: `EARLIER_STRIKES_MA034.md`.
 - **Strike weapon envelope (P1105)** — `finale_weapon_envelope` defaults off. A
   qualified mass can release pilots whose granted weapon can fire on the observed
   station. A guided magazine needs the owner's station lock, a dumbfire round

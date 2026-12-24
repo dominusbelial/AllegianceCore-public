@@ -641,6 +641,13 @@ against zero), listed before. **Fixed** with P1060's guard, as TF1 did for three
 `P985RemoteTimelineTests.Pose_queries…` and the same pattern in `P1042cScreenChromeTests`. About 55 more test files measure without the guard;
 none of them is listed here as failing for this reason today, so they stay as they are until one does.
 
+**2026-12-24, MA034's own suite (on `ac7c9bd50`, workstation; other builds and suites beside it, load 40-50):** 19,871 tests in
+1,416.3 s, eight failures, all listed before: both `P1091HudOverlapTests.Painted_mount_rows…` at 1920 default,
+`P975ReceiveContainmentTests.MalformedLogonAck…`, `KillShipLiveTests.VictimShipEntity…`, `SwapPartTests.SwapPart_swaps_two…`,
+`NpcWingmanAttackLiveTests.Wingman_engages…`, `NpcDodgeLiveTests.Traveling_npc_steers…` and `BotFlightTests.Bot_trajectory…`. Six pass
+3/3 alone; the two P1091 image comparisons were not repeated.
+MA034 changes the bots of `tools/allegiance-mcp` only.
+
 **Fixed:** the ledgered `not connected` crash of the `Allegiance.ClientCore.Tests` host. `BotFixRegressionTests` marked a transport
 connected that never was, and the session's keep-alive ping threw on it. A real connection cannot get into that state.
 

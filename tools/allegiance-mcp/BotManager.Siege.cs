@@ -22,7 +22,8 @@ internal sealed partial class BotManager
         // the strike arms. Both must be able to run this driver.
         bool armed = FinaleSideArmed(run, bot.Side);
         bool prearmed = plan.PrearmAt is not null;
-        if (!armed && !prearmed) return false;
+        // MA-034 — a strike called off during a refit still lets the docked pilot buy and launch.
+        if (!armed && !prearmed && !(run.Settings.EarlyStrikes && bot.FinaleRefitting)) return false;
         short hullId, stationId;
         long money;
         lock (cs.Gate)
@@ -50,7 +51,7 @@ internal sealed partial class BotManager
                 if (!armed && run.TriggeredAt is null)
                 {
                     bot.TargetId = bot.OrderedTargetId = null;
-                    LoiterCombat(bot, now);
+                    if (!run.Settings.EarlyStrikes || !HoldEarlyStrikeAtHome(bot, cs)) LoiterCombat(bot, now);
                     return true;
                 }
                 if (armed && !(bot.FinaleBomberActive && bot.FinaleGrantVerified))
@@ -86,7 +87,11 @@ internal sealed partial class BotManager
             if (!FinaleAssembly.ShouldRefit(carriesStrike, resupply, bot.FinalePreparationRefitUsed)) return false;
             if (now < bot.FinaleRefitCheckAt) return false;
             bot.FinaleRefitCheckAt = now + 5;
-            var available = SelectFinaleLoadout(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId]);
+            // MA-034 — before the final phase a pilot flies to the nearest own base that really sells the bomber.
+            var shop = run.Settings.EarlyStrikes && run.TriggeredAt is null
+                ? EarlyStrikeShop(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId]) : null;
+            var available = run.Settings.EarlyStrikes && run.TriggeredAt is null ? shop?.Loadout
+                : SelectFinaleLoadout(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId]);
             if (available is null) return false;
             if (available.Price > money)
             {
@@ -105,6 +110,11 @@ internal sealed partial class BotManager
             if (!resupply) bot.FinalePreparationRefitUsed = true;
             bot.TargetId = bot.OrderedTargetId = null; EndDefense(bot);
             bot.PodStationId = bot.PodStationSector = -1;
+            if (shop is { } dock)
+            {
+                bot.PodStationId = dock.Station.StationId; bot.PodStationSector = dock.Station.ClusterId;
+                bot.PodStationCenter = Vec3(dock.Station.Position); bot.PodTargetAuto = false; bot.PodProbeId = -1;
+            }
             Console.WriteLine($"[finale-duty] {bot.Name} ship={bot.ShipId}: return to dock for legal strike {(resupply ? "resupply" : "refit")} target={plan.TargetId}");
         }
         if (stationId >= 0)

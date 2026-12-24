@@ -1,0 +1,13 @@
+pass,match,map,seed,size,races,speed,ended,rule,winner,length_s,first_strike_s,strikes,strikes_failed,strikes_open,strikes_aborted,first_station_hit_s,stations_attacked,stations_lost,ships_lost,ships_lost_side0,ships_lost_side1,drones_lost,bot_cpu_s,bot_cpu_ms_per_pilot_s,decision_cpu_s,clock_rate,late_reply_s,error
+1,15v15-spider-a,m2xspiderw,3301,15v15,25-3,Showcase,time limit,"clock, by kills",0,2589,1249,4,0,0,0,1330,10,7,70,26,44,2,503.4,6.48,24.0,1.001,,
+1,15v15-spider-b,m2xspiderw,3302,15v15,1-2,Showcase,time limit,"clock, by kills",0,2582,1461,5,1,0,0,1514,4,4,94,40,54,0,484.4,6.25,22.7,1.001,,
+1,15v15-iron,m2xironc,3303,15v15,4-5,Showcase,time limit,"clock, by kills",0,2584,1099,8,4,0,0,1148,8,6,97,46,51,0,457.9,5.91,21.3,1.001,,
+1,15v15-bowtie,m2xBowTie,3304,15v15,25-3,Showcase,time limit,"clock, by kills",0,2580,1476,3,1,0,0,1533,2,2,51,26,25,1,493.1,6.37,22.9,1.001,,
+1,15v15-brawl-a,m2xbrawlv2,3305,15v15,25-3,Showcase,conquest,last restart base,1,2414,804,20,10,0,0,873,12,10,183,103,80,6,485.3,6.7,35.3,0.998,,
+1,15v15-brawl-b,m2xbrawlv2,3306,15v15,4-5,Showcase,conquest,last restart base,1,1381,674,8,2,0,0,726,6,6,163,90,73,5,275.2,6.64,11.9,1.004,,
+1,5v5-spider-a,m2xspiderw,3301,5v5,25-3,Showcase,time limit,runner cap,,2700,1789,2,0,0,0,1863,2,2,20,8,12,1,261.6,9.69,8.1,1.002,,
+1,5v5-spider-b,m2xspiderw,3302,5v5,1-2,Showcase,time limit,runner cap,,2700,1314,16,0,0,0,1323,16,16,26,15,11,0,261.7,9.69,8.1,1.001,,
+1,5v5-iron,m2xironc,3303,5v5,4-5,Showcase,time limit,runner cap,,2700,1125,5,0,1,0,1167,5,4,16,7,9,0,234.5,8.68,7.3,1.002,,
+1,5v5-bowtie,m2xBowTie,3304,5v5,25-3,Showcase,time limit,runner cap,,2700,1521,1,0,0,0,1560,1,1,18,11,7,0,258.7,9.58,8.3,1.002,,
+1,5v5-brawl-a,m2xbrawlv2,3305,5v5,25-3,Showcase,conquest,last restart base,1,891,783,1,0,0,0,873,1,1,45,28,17,7,76.6,8.6,2.6,1.006,,
+1,5v5-brawl-b,m2xbrawlv2,3306,5v5,4-5,Showcase,time limit,runner cap,,2700,670,19,11,1,0,776,8,7,38,19,19,1,227.1,8.41,18.1,0.994,,
