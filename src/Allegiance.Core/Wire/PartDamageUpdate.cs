@@ -8,7 +8,7 @@ public sealed class PartDamageUpdate : IFedMessage
 {
     public const ushort Fmid = 225;
     public const int FixedSize = 8;
-    private const byte NoMount = 255;
+    private const byte NoneOffline = 255;
 
     public short ShipId;
     /// <summary>0 to <see cref="Sim.PartDamageRules.EngineSteps"/>.</summary>
@@ -23,7 +23,7 @@ public sealed class PartDamageUpdate : IFedMessage
         var bytes = new byte[FixedSize];
         WireWriter w = new(bytes);
         w.WriteU16(FixedSize); w.WriteU16(Fmid); w.WriteI16(ShipId);
-        w.WriteByte(EngineStep); w.WriteByte(OfflineMount < 0 ? NoMount : (byte)OfflineMount);
+        w.WriteByte(EngineStep); w.WriteByte(OfflineMount < 0 ? NoneOffline : (byte)OfflineMount);
         return bytes;
     }
 
@@ -35,6 +35,6 @@ public sealed class PartDamageUpdate : IFedMessage
         WireReader r = new(bytes); r.Advance(4);
         short ship = r.ReadI16();
         byte step = Math.Min(r.ReadByte(), (byte)Sim.PartDamageRules.EngineSteps), mount = r.ReadByte();
-        return new() { ShipId = ship, EngineStep = step, OfflineMount = mount == NoMount ? -1 : mount };
+        return new() { ShipId = ship, EngineStep = step, OfflineMount = mount == NoneOffline ? -1 : mount };
     }
 }
