@@ -1,55 +1,65 @@
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
-    /// <summary>HUD-10 — draw the native CommandPane (dialog.mdl:73-87) at its
-    /// SideBottom(-135,-190)→(-135,40) slide anchor (dialog.mdl:5416) while the
-    /// command view is up. The three real CortUI button-bar bitmaps are drawn
-    /// unscaled; the wing combo shows the current native wing name.</summary>
+    /// <summary>HUD-10 — the native CommandPane (dialog.mdl:73-87) at its
+    /// SideBottom(-135,-190)→(-135,40) slide anchor (dialog.mdl:5416) while the command view is
+    /// up. CB1 — one face of each button, unscaled (<see cref="CommandBarButtons"/>).</summary>
     private void DrawCommandBar()
     {
         if (_hudNativeTextures is not { } art) return;
-        float progress = _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds);
+        float progress = _paneSlides.Progress(SlidingPane.CommandPane, _nowSeconds);
         if (progress <= 0f) return;
-        float left = Rendering.CommandBarLayout.Left(GraphicsDevice.Viewport.Width, progress);
-        float top = Rendering.CommandBarLayout.Top(GraphicsDevice.Viewport.Height, progress);
+        var viewport = GraphicsDevice.Viewport;
+        int left = (int)CommandBarLayout.Left(viewport.Width, progress);
+        int top = (int)CommandBarLayout.Top(viewport.Height, progress);
 
-        if (art.CommandBackground is { } bg)
-            _spriteBatch.Draw(bg, new Rectangle((int)left, (int)top,
-                Rendering.CommandBarLayout.PanelWidth, Rendering.CommandBarLayout.PanelHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.PanelWidth, Rendering.CommandBarLayout.PanelHeight), Color.White);
+        // While a button or the view holds the mouse, no other button sees it (engine/pane.cpp:685-723).
+        var mouse = ReadCommandMouse();
+        var under = _ptrLeftDown || _ptrRightDown || PointerOverStarmap(mouse) ? default
+            : CommandBarHit(mouse, viewport.Width, viewport.Height, progress, out _);
+        bool held = _commandBarPressed.Part != CommandBarPart.None;
+        (bool Down, bool Inside) State(CommandBarPart part, int column)
+        {
+            var button = new CommandBarButton(part, column);
+            bool inside = under == button && (!held || _commandBarPressed == button);
+            return (inside && held, inside);
+        }
+        void Draw(Texture2D sheet, int x, int y, Rectangle source) =>
+            _spriteBatch.Draw(sheet, new Rectangle(left + x + source.X, top + y, source.Width, source.Height), source, Color.White);
+
+        if (art.CommandBackground is { } background)
+            Draw(background, 0, 0, new(0, 0, CommandBarLayout.PanelWidth, CommandBarLayout.PanelHeight));
         if (art.RecipientsBar is { } recipients)
-            _spriteBatch.Draw(recipients, new Rectangle(
-                (int)left + Rendering.CommandBarLayout.RecipientsLeft,
-                (int)top + Rendering.CommandBarLayout.RecipientsTop,
-                Rendering.CommandBarLayout.RecipientsWidth, Rendering.CommandBarLayout.RecipientsHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.RecipientsWidth, Rendering.CommandBarLayout.RecipientsHeight), Color.White);
+            for (int c = 0; c < CommandBarLayout.RecipientColumns.Length; c++)
+            {
+                var (down, inside) = State(CommandBarPart.Recipient, c);
+                Draw(recipients, CommandBarLayout.RecipientsLeft, CommandBarLayout.RecipientsTop,
+                    CommandBarButtons.RecipientSource(c, CommandBarButtons.Face(true, down, inside, selected: c == _commandRecipientTab)));
+            }
         if (art.VerbsBar is { } verbs)
-            _spriteBatch.Draw(verbs, new Rectangle(
-                (int)left + Rendering.CommandBarLayout.VerbsLeft,
-                (int)top + Rendering.CommandBarLayout.VerbsTop,
-                Rendering.CommandBarLayout.VerbsWidth, Rendering.CommandBarLayout.VerbsHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.VerbsWidth, Rendering.CommandBarLayout.VerbsHeight), Color.White);
+        {
+            int legal = LegalCommandVerbs();
+            for (int c = 0; c < CommandBarLayout.VerbColumns.Length; c++)
+            {
+                var (down, inside) = State(CommandBarPart.Verb, c);
+                // The verb bar does not act as tabs (dialog.mdl:45): no verb is drawn as selected.
+                Draw(verbs, CommandBarLayout.VerbsLeft, CommandBarLayout.VerbsTop, CommandBarButtons.VerbSource(c,
+                    CommandBarButtons.Face((legal & 1 << CommandBarLayout.VerbCommandId(c)) != 0, down, inside, selected: false)));
+            }
+        }
         if (art.WingCombo is { } wing)
-            _spriteBatch.Draw(wing, new Rectangle(
-                (int)left + Rendering.CommandBarLayout.WingLeft,
-                (int)top + Rendering.CommandBarLayout.WingTop,
-                Rendering.CommandBarLayout.WingWidth, Rendering.CommandBarLayout.WingHeight),
-                new Rectangle(0, 0, Rendering.CommandBarLayout.WingWidth, Rendering.CommandBarLayout.WingHeight), Color.White);
+            Draw(wing, CommandBarLayout.WingLeft, CommandBarLayout.WingTop, CommandBarButtons.WingSource(
+                State(CommandBarPart.Wing, 0).Inside ? CommandBarButtons.WingInside : CommandBarButtons.WingUp));
 
-        // HUD-11 — the native ImageComboFacePane ignores SetString and shows only
-        // the baked "WING ▾" art (effect/combopane.cpp:88-99), so drawing the
-        // wing name on the combo overprinted "WING" (HUD-10 shot). Keep the
-        // selected wing legible in a caption BELOW the panel instead.
-        string name = Rendering.CommandBarLayout.WingNames[Math.Clamp(_commandWing, 0,
-            Rendering.CommandBarLayout.WingNames.Length - 1)];
+        string name = CommandBarLayout.WingNames[Math.Clamp(_commandWing, 0, CommandBarLayout.WingNames.Length - 1)];
         var size = _hudSmall.MeasureString(name);
-        _spriteBatch.DrawString(_hudSmall, name,
-            new Vector2(left + Rendering.CommandBarLayout.WingLeft + (Rendering.CommandBarLayout.WingWidth - size.X) / 2f,
-                Rendering.CommandBarLayout.WingCaptionTop(top)),
-            Color.White);
+        var (nameX, nameY, scale) = CommandBarLayout.WingCaption(size.X, size.Y);
+        _spriteBatch.DrawString(_hudSmall, name, new Vector2(left + nameX, top + nameY), Color.White,
+            0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
     }
 
     private void DrawCommandHud(Rendering.HudModel model, bool classicSummary)

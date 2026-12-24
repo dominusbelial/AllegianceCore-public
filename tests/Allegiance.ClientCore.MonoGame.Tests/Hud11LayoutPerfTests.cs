@@ -246,14 +246,17 @@ public class Hud11LayoutPerfTests
     }
 
     [Fact]
-    public void Wing_caption_is_below_the_native_combo_art()
+    public void Wing_caption_is_inside_the_panel_and_off_every_button()
     {
-        float top = 900f;
-        float caption = CommandBarLayout.WingCaptionTop(top);
-        Assert.True(caption >= top + CommandBarLayout.PanelHeight);
-        // The baked WING art occupies the combo rectangle (216,8)-(270,50) in
-        // the panel; the caption must be outside it.
-        Assert.True(caption > top + CommandBarLayout.WingTop + CommandBarLayout.WingHeight);
+        // The widest name at the size measured in the game, and a font that needs no scaling.
+        foreach (var (width, height) in new[] { (75f, 18f), (40f, 12f) })
+        {
+            var (x, y, scale) = CommandBarLayout.WingCaption(width, height);
+            float right = x + width * scale, bottom = y + height * scale;
+            Assert.InRange(scale, .8f, 1f);
+            Assert.True(x >= 204 && right <= CommandBarLayout.PanelWidth - 3, $"{x}..{right}");   // the hover pill ends at 203
+            Assert.True(y >= CommandBarLayout.VerbsTop + CommandBarLayout.VerbsHeight && bottom <= CommandBarLayout.PanelHeight - 2, $"{y}..{bottom}");
+        }
     }
 
     // ── HUD-11 item 9: plain target picks send c_cidDefault's order ───────

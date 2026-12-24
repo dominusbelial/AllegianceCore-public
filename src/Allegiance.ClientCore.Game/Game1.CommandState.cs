@@ -1,6 +1,7 @@
 using Allegiance.ClientCore.State;
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Allegiance.Core;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
@@ -28,6 +29,7 @@ public sealed partial class Game1
     private bool CommandWindowActive => IsActive;
     private bool CommandHudSuppressed => _hudHidden || _directorActive;
     private bool CommandPaneAllowed => !TrainingActive || _trainingCommandPane;
+    private bool CommandBarIsJet => _hudSkins?.Active.Renderer.Id == HudSkinIds.Jet;
     private float CommandOwnRadius => _myRenderRadius;
     private MouseState ReadCommandMouse() => ReadProofMouse();
     private void StopOtherCommandCameras() { _directorActive = false; _freeCamActive = _orbitCamActive = false; }

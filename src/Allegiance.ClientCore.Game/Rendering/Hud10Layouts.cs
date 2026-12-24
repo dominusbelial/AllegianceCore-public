@@ -184,29 +184,33 @@ public static class CommandBarLayout
     public const int RecipientsLeft = 4;
     public const int RecipientsTop = 8;
     public const int RecipientsWidth = 212;
-    public const int RecipientsHeight = 84;
+    /// <summary>One of the four 21 px rows of the 84 px sheet (<see cref="CommandBarButtons"/>).</summary>
+    public const int RecipientsHeight = 21;
     public static readonly int[] RecipientColumns = [53, 106, 159, 212];
 
     public const int WingLeft = 216;
     public const int WingTop = 8;
     public const int WingWidth = 54;
-    public const int WingHeight = 42;
+    /// <summary>One of the two 21 px rows of the 42 px sheet.</summary>
+    public const int WingHeight = 21;
 
     public const int VerbsLeft = 2;
     public const int VerbsTop = 38;
     public const int VerbsWidth = 268;
-    public const int VerbsHeight = 54;
+    /// <summary>One of the four 30 px rows of the 120 px sheet.</summary>
+    public const int VerbsHeight = 30;
     public static readonly int[] VerbColumns = [32, 62, 92, 122, 152, 182, 212, 242, 268];
 
-    /// <summary>HUD-11 — native <c>WingCombo</c> is an
-    /// <c>ImageComboPane(btnchangewing3.png, smallFont)</c> whose face is a
-    /// <c>ImageComboFacePane</c>; its <c>SetString</c> is a no-op, so the native
-    /// button shows ONLY the baked "WING ▾" art and never the selected wing name
-    /// (effect/combopane.cpp:88-99; dialog.mdl:47-49). The port keeps a small
-    /// caption BELOW the panel (a documented extension) so the selected wing is
-    /// still legible without overprinting the native art.
-    /// </summary>
-    public const int WingCaptionBelowPanel = 3;
+    // The selected wing's name. Native never shows it: the face of WingCombo ignores
+    // SetString (effect/combopane.cpp:88-90). The port writes it (HUD-11) in the panel's own
+    // empty strip under the verbs, right of the pill native keeps for the verb's hover word
+    // (dialog.mdl:76-77,85; the pill in commandbkgnd.png ends at 203). Nothing else is drawn
+    // inside the panel, so no window size can bring another text there; below the panel are the
+    // tip lines (dialog.mdl:5347).
+    public const int WingCaptionLeft = 205;
+    public const int WingCaptionWidth = 65;
+    public const int WingCaptionTop = VerbsTop + VerbsHeight;
+    public const int WingCaptionHeight = PanelHeight - 4 - WingCaptionTop;
 
     /// <summary>Native wing names <c>c_pszWingName</c> (Igc/common.cpp:23-33).</summary>
     public static readonly string[] WingNames =
@@ -222,9 +226,26 @@ public static class CommandBarLayout
         return viewportHeight - bottom - PanelHeight;
     }
 
-    /// <summary>HUD-11 — screen Y of the port's selected-wing caption, below the
-    /// native panel art (never inside the baked "WING" glyphs).</summary>
-    public static float WingCaptionTop(float panelTop) => panelTop + PanelHeight + WingCaptionBelowPanel;
+    /// <summary>Panel-local place and scale of the wing name for its measured size.</summary>
+    public static (float X, float Y, float Scale) WingCaption(float textWidth, float textHeight)
+    {
+        float scale = Math.Min(1f, Math.Min(WingCaptionWidth / Math.Max(1f, textWidth), WingCaptionHeight / Math.Max(1f, textHeight)));
+        return (MathF.Round(WingCaptionLeft + (WingCaptionWidth - textWidth * scale) / 2f),
+            MathF.Round(WingCaptionTop + (WingCaptionHeight - textHeight * scale) / 2f), scale);
+    }
+
+    /// <summary>The button at a panel-local point. The drawn areas do not overlap.</summary>
+    public static CommandBarButton HitTest(int x, int y)
+    {
+        if (InWingCombo(x, y)) return new(CommandBarPart.Wing, 0);
+        if (VerbColumn(x, y) is >= 0 and var verb) return new(CommandBarPart.Verb, verb);
+        if (RecipientColumn(x, y) is >= 0 and var recipient) return new(CommandBarPart.Recipient, recipient);
+        return default;
+    }
+
+    /// <summary>The panel itself: native's pane takes every click on it and passes only those
+    /// on a child on (engine/pane.cpp:780-784,820-836).</summary>
+    public static bool InPanel(int x, int y) => x >= 0 && x < PanelWidth && y >= 0 && y < PanelHeight;
 
     /// <summary>Recipient column (0..3) at a panel-local point, or -1.</summary>
     public static int RecipientColumn(int x, int y)

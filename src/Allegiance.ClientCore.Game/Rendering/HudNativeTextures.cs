@@ -79,10 +79,12 @@ public sealed partial class HudNativeTextures : IDisposable
         t.ChatShell = TryDecode(gd, assets, "chatshellbmp");
         t.SoftGauge = TryDecode(gd, assets, "softgaugebmp");
         t.CreditBox = TryDecode(gd, assets, "creditboxbmp");
-        t.CommandBackground = TryDecode(gd, assets, "commandbkgndbmp");
-        t.RecipientsBar = TryDecode(gd, assets, "recipientsbmp");
-        t.VerbsBar = TryDecode(gd, assets, "verbsbmp");
-        t.WingCombo = TryDecode(gd, assets, "btnchangewing3bmp");
+        // CB1 — the files dialog.mdl:42-48,81 names. The *bmp.mdl stems of the same names are an
+        // older bar with other column widths and no ALL button.
+        t.CommandBackground = TryDecodeKeyedPng(gd, assets, CommandBarArt[0]);
+        t.RecipientsBar = TryDecodeKeyedPng(gd, assets, CommandBarArt[1]);
+        t.VerbsBar = TryDecodeKeyedPng(gd, assets, CommandBarArt[2]);
+        t.WingCombo = TryDecodeKeyedPng(gd, assets, CommandBarArt[3]);
         // HUD-15 — the accepted/queued order glyphs (dialog.mdl:1605-1640).
         t.CommandAcceptedIcon = TryDecode(gd, assets, "comacceptbmp");
         t.CommandQueuedIcon = TryDecode(gd, assets, "comqueuedbmp");
@@ -112,6 +114,37 @@ public sealed partial class HudNativeTextures : IDisposable
                 t._radarQueued[cid] = queuedIcon;
         }
         return t;
+    }
+
+    /// <summary>The command bar's panel, recipient, verb and wing sheets. The browser's pack
+    /// script lists the same files (tools/p1051-browser-packs.py).</summary>
+    public static readonly string[] CommandBarArt =
+    [
+        "CortUI/common/commandbkgnd.png", "CortUI/common/recipients.png",
+        "CortUI/common/verbs.png", "CortUI/common/btnchangewing3.png",
+    ];
+
+    // The console loads its images with the black colour key on (WinTrek/console.cpp:3360,
+    // engine/modeler.cpp:652,665-673).
+    private static Texture2D? TryDecodeKeyedPng(GraphicsDevice gd, IAssetSource assets, string file)
+    {
+        try
+        {
+            if (!assets.Exists(file)) return null;
+            using var stream = assets.OpenRead(file);
+            var texture = Texture2D.FromStream(gd, stream);
+            var pixels = new Color[texture.Width * texture.Height];
+            texture.GetData(pixels);
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i] == Color.Black) pixels[i] = Color.Transparent;
+            texture.SetData(pixels);
+            return texture;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[monogame] command bar art '{file}' failed: {ex.Message}");
+            return null;
+        }
     }
 
     public Texture2D? ForState(NativeComposeState state) => state switch

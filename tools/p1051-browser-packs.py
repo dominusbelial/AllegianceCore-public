@@ -123,6 +123,10 @@ def main():
         data_by_hash[cue_sha] = cue_data
         entries[cue_source] = dict(source=cue_source, path='packs/'+cue_sha, byteSize=len(cue_data), sha256=cue_sha,
             contentType='application/octet-stream', provenance='FreeAllegiance Artwork; MIT (2017 FreeAllegiance); desktop MonoGame XNB bake', dependencies=[])
+    # CB1: the command bar's sheets, HudNativeTextures.CommandBarArt. The recordings are older.
+    for name in ('commandbkgnd','recipients','verbs','btnchangewing3'):
+        key='cortui/common/'+name+'.png';data=sources[key].read_bytes();sha=hashlib.sha256(data).hexdigest();data_by_hash[sha]=data
+        entries[key]=dict(source=key,path='packs/'+sha,byteSize=len(data),sha256=sha,contentType='application/octet-stream',provenance='FreeAllegiance Artwork; MIT (2017 FreeAllegiance)',dependencies=[])
     for sha,data in data_by_hash.items():
         (args.output/'packs'/sha).write_bytes(data);(args.output/'packs'/(sha+'.gz')).write_bytes(gzip.compress(data,9,mtime=0))
     manifest=dict(version=2,assets=list(entries.values()));(args.output/'join-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')

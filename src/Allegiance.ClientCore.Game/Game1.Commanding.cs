@@ -297,37 +297,138 @@ public sealed partial class Game1
         }
     }
 
-    private bool TryCommandBarPick(MouseState mouse)
+    // The recipient button drawn as selected. Native's bar acts as tabs: the first one starts
+    // selected (engine/button.cpp:966-970) and only a click on another moves it (:899-908).
+    // A wing or a ship picked in the view leaves it where it was: console.cpp uses the bar for
+    // its click event and nothing else (:748-750).
+    private int _commandRecipientTab;
+
+    // The button that holds the mouse from press to release (engine/button.cpp:705,727,731-744).
+    private Rendering.CommandBarButton _commandBarPressed;
+
+    /// <summary>The command bar's button under the mouse. Drawing, hover and clicks all ask here.</summary>
+    private Rendering.CommandBarButton CommandBarHit(MouseState mouse, int width, int height, float progress, out bool onPanel)
     {
-        void PlayVerb()
+        onPanel = false;
+        if (_cameraMode != CameraMode.Command || !CommandPaneAllowed || progress < 0.9f) return default;
+        int x = mouse.X - (int)Rendering.CommandBarLayout.Left(width, progress);
+        int y = mouse.Y - (int)Rendering.CommandBarLayout.Top(height, progress);
+        if (CommandBarIsJet)
         {
-            if (ChatKeySound.OnVerb(LiveComposeState))
-#if BROWSER
-                PlayChatKeySound();
-#else
-                _sound?.PlayChatKey();
-#endif
+            var jet = Rendering.Jet.JetCommandConsole.HitTest(x, y);
+            onPanel = !jet.IsNone;
+            return jet.Kind switch
+            {
+                Rendering.Jet.JetCommandControlKind.Wing => new(Rendering.CommandBarPart.Wing, 0),
+                Rendering.Jet.JetCommandControlKind.Verb => new(Rendering.CommandBarPart.Verb, jet.Index),
+                Rendering.Jet.JetCommandControlKind.Recipient => new(Rendering.CommandBarPart.Recipient, jet.Index),
+                _ => default,
+            };
         }
-        return TryCommandBarPickAt(mouse, HudViewport.Width, HudViewport.Height,
-            _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds), PlayVerb);
+        onPanel = Rendering.CommandBarLayout.InPanel(x, y);
+        return Rendering.CommandBarLayout.HitTest(x, y);
+    }
+
+    /// <summary>The bar's share of the left mouse button; true when the view must not see it.
+    /// A recipient or verb acts when the button is let go on it (engine/button.cpp:731-744), the
+    /// wing combo when it goes down (effect/combopane.cpp:359-365).</summary>
+    private bool HandleCommandBarMouse(MouseState mouse, bool left)
+        => HandleCommandBarMouseAt(mouse, left, HudViewport.Width, HudViewport.Height,
+            _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
+
+    private bool HandleCommandBarMouseAt(MouseState mouse, bool left, int width, int height, float progress)
+    {
+        if (_commandBarPressed.Part != Rendering.CommandBarPart.None)
+        {
+            if (left) return true;
+            var pressed = _commandBarPressed;
+            _commandBarPressed = default;
+            if (CommandBarHit(mouse, width, height, progress, out _) == pressed)
+                TryCommandBarPickAt(mouse, width, height, progress, PlayCommandBarVerb);
+            return true;
+        }
+        if (!left || _ptrLeftWasDown) return false;
+        var button = CommandBarHit(mouse, width, height, progress, out bool onPanel);
+        if (CommandBarIsJet || button.Part == Rendering.CommandBarPart.Wing)
+            return TryCommandBarPickAt(mouse, width, height, progress, PlayCommandBarVerb);
+        _commandBarPressed = button;
+        return onPanel;
+    }
+
+    /// <summary>The verbs the current recipients accept, one bit per CommandID. Native
+    /// <c>AdjustVerbs</c> (console.cpp:1628-1635) enables a verb when any one of them does
+    /// (:159-173). A chat being written has its own recipients (:1284); everything else uses
+    /// the command's, which start as the player's own ship (:1015-1016).</summary>
+    private int LegalCommandVerbs()
+    {
+        lock (_session.Gate)
+        {
+            var world = _session.World;
+            short me = world.MyShipId ?? -1;
+            int Of(Allegiance.ClientCore.State.ShipEntity ship) =>
+                ship.ShipId == me ? Rendering.CommandBarButtons.LegalVerbs(PlayerInfo.PilotTypePlayer)
+                : ship.Player is { } pilot ? Rendering.CommandBarButtons.LegalVerbs(pilot.PilotType)
+                : Rendering.CommandBarButtons.AllVerbs;
+            int One(short id) => world.Ships.TryGetValue(id, out var ship) ? Of(ship) : 0;
+
+            int verbs = 0;
+            if (_commandGroup.Count == 0 && _commandRecipientColumn >= 4)
+            {
+                foreach (var ship in world.Ships.Values)
+                    if (ship.SideId == world.MySideId && ship.WingId == _commandWing) verbs |= Of(ship);
+                return verbs;
+            }
+            if (LiveComposeState is NativeComposeState.Chat or NativeComposeState.Shell or NativeComposeState.Quick)
+            {
+                if (_chatRecipient.Count > 0)
+                {
+                    foreach (short id in _chatRecipient.Ships) verbs |= One(id);
+                    return verbs;
+                }
+                var channel = _chatRecipient.Target;
+                world.Ships.TryGetValue(me, out var own);
+                foreach (var ship in world.Ships.Values)
+                    if (channel switch
+                    {
+                        ChatTarget.Everyone => true,
+                        ChatTarget.FriendlySector => ship.SideId == world.MySideId && ship.SectorId == own?.SectorId,
+                        ChatTarget.Wing => ship.SideId == world.MySideId && ship.WingId == own?.WingId,
+                        _ => ship.SideId == world.MySideId,
+                    }) verbs |= Of(ship);
+                return verbs;
+            }
+            foreach (var target in _commandGroup) verbs |= One(target.Id);
+            if (_commandGroup.Count == 0)
+                verbs = _commandee is { } commandee ? One(commandee.Id) : Rendering.CommandBarButtons.LegalVerbs(PlayerInfo.PilotTypePlayer);
+            return verbs;
+        }
+    }
+
+    private void PlayCommandBarVerb()
+    {
+        if (ChatKeySound.OnVerb(LiveComposeState))
+#if BROWSER
+            PlayChatKeySound();
+#else
+            _sound?.PlayChatKey();
+#endif
     }
 
     private bool TryCommandBarPickAt(MouseState mouse, int width, int height, float progress, Action? playVerb)
     {
-        if (_cameraMode != CameraMode.Command || !CommandPaneAllowed || progress < 0.9f) return false;
-        float left = Rendering.CommandBarLayout.Left(width, progress);
-        float top = Rendering.CommandBarLayout.Top(height, progress);
-        int x = (int)(mouse.X - left), y = (int)(mouse.Y - top);
-        if (Rendering.CommandBarLayout.InWingCombo(x, y))
+        var button = CommandBarHit(mouse, width, height, progress, out _);
+        if (button.Part == Rendering.CommandBarPart.Wing)
         {
             _commandWing = (_commandWing + 1) % Rendering.CommandBarLayout.WingNames.Length;
             _commandRecipientColumn = 4 + _commandWing;
             Console.WriteLine($"[monogame] command wing -> {Rendering.CommandBarLayout.WingNames[_commandWing]}");
             return true;
         }
-        int verb = Rendering.CommandBarLayout.VerbColumn(x, y);
-        if (verb >= 0)
+        if (button.Part == Rendering.CommandBarPart.Verb)
         {
+            int verb = button.Column;
+            // A disabled button takes the click and does nothing (engine/button.cpp:736).
+            if (!CommandBarIsJet && (LegalCommandVerbs() & 1 << Rendering.CommandBarLayout.VerbCommandId(verb)) == 0) return true;
             // SIM-0317 — native OnVerbButton plays chatKeySound only away from
             // the shell state (console.cpp:1266), then arms the selected verb.
             playVerb?.Invoke();
@@ -339,9 +440,10 @@ public sealed partial class Game1
             Console.WriteLine($"[monogame] command verb -> {OrderLabel(_commandVerb)}");
             return true;
         }
-        int recipient = Rendering.CommandBarLayout.RecipientColumn(x, y);
-        if (recipient >= 0)
+        if (button.Part == Rendering.CommandBarPart.Recipient)
         {
+            int recipient = button.Column;
+            _commandRecipientTab = recipient;
             // P784/P818 — native OnRecipientButton (console.cpp:1134-1192): Shell
             // swallows the press; from NotComposing it STARTS a chat compose;
             // from a composing state it only retargets. The column maps to the

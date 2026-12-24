@@ -169,11 +169,9 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
     [Fact]
     public void Every_drawn_command_control_resolves_to_itself_through_the_jet_geometry()
     {
-        // The production pick order (Game1.Commanding.TryCommandBarPick, :399-437):
-        // wing, then verb, then recipient.
-        int classic(int x, int y) => CommandBarLayout.InWingCombo(x, y) ? 0
-            : CommandBarLayout.VerbColumn(x, y) >= 0 ? 1
-            : CommandBarLayout.RecipientColumn(x, y) >= 0 ? 2 : -1;
+        // Jet's cells are taller than the native button rows (CB1), but share their columns:
+        // a point in both is the same button in every style.
+        CommandBarButton classic(float x, int top) => CommandBarLayout.HitTest((int)x, top + 2);
         int checkedControls = 0;
 
         for (int c = 0; c < JetCommandConsole.RecipientCount; c++)
@@ -184,7 +182,7 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
             Assert.Equal(JetCommandControlKind.Recipient, hit.Kind);
             Assert.Equal(c, hit.Index);
             // Classic/Modern pick the same control from the same point…
-            Assert.Equal(2, classic((int)cx, (int)cy));
+            Assert.Equal(new CommandBarButton(CommandBarPart.Recipient, c), classic(cx, CommandBarLayout.RecipientsTop));
             // …and the same action: the column's chat target.
             Assert.Equal(CommandBarLayout.RecipientChatTarget(c),
                 CommandBarLayout.RecipientChatTarget(hit.Index));
@@ -199,7 +197,7 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
             float cx = cell.X + cell.Width * 0.5f, cy = cell.Y + cell.Height * 0.5f;
             JetCommandControl hit = JetCommandConsole.HitTest(cx, cy);
             Assert.Equal(JetCommandControlKind.Wing, hit.Kind);
-            Assert.Equal(0, classic((int)cx, (int)cy));
+            Assert.Equal(new CommandBarButton(CommandBarPart.Wing, 0), classic(cx, CommandBarLayout.WingTop));
             checkedControls++;
         }
 
@@ -210,9 +208,8 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
             JetCommandControl hit = JetCommandConsole.HitTest(cx, cy);
             Assert.Equal(JetCommandControlKind.Verb, hit.Kind);
             Assert.Equal(c, hit.Index);
-            Assert.Equal(1, classic((int)cx, (int)cy));
+            Assert.Equal(new CommandBarButton(CommandBarPart.Verb, c), classic(cx, CommandBarLayout.VerbsTop));
             // Both sides arm the same native CommandID (col + 1) and therefore the same verb.
-            Assert.Equal(CommandBarLayout.VerbColumn((int)cx, (int)cy), hit.Index);
             Assert.Equal(CommandBarLayout.VerbCommandId(c), (short)(c + 1));
             Assert.Equal(HudConsoleFormat.Verb((short)(c + 1)),
                 HudConsoleFormat.Verb(CommandBarLayout.VerbCommandId(hit.Index)));
@@ -727,20 +724,18 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
         Assert.True(delta.Seq > plate.Seq, "DELTA is drawn before its cell's plate");
         Assert.True(delta.X >= cell.X - 1.5f && delta.X + delta.Width <= cell.X + cell.Width + 1.5f);
         Assert.True(delta.Y >= cell.Y - 1.5f && delta.Y + delta.Height <= cell.Y + cell.Height + 1.5f);
-        // The drawn cell is still the native rectangle the hit test resolves.
+        // The drawn cell keeps the native place and width; its height is Jet's own (CB1).
         Assert.Equal(CommandBarLayout.WingLeft, JetCommandConsole.WingCell.X);
         Assert.Equal(CommandBarLayout.WingTop, JetCommandConsole.WingCell.Y);
         Assert.Equal(CommandBarLayout.WingWidth, JetCommandConsole.WingCell.Width);
-        Assert.Equal(CommandBarLayout.WingHeight, JetCommandConsole.WingCell.Height);
+        Assert.Equal(42f, JetCommandConsole.WingCell.Height);
     }
 
     [Fact]
-    public void A_click_in_the_wing_combo_overlap_resolves_to_the_wing_in_the_native_order()
+    public void A_click_in_the_wing_combo_overlap_resolves_to_the_wing()
     {
-        // P1040c — the wing combo and the last verb column overlap (native geometry). The
-        // production picker tests the wing combo FIRST (`Game1.Commanding.cs:399-437`, the
-        // console.cpp:748-763 event order with the later-painted combo on top), so a click in
-        // the overlap is the WING control in both renderers; the fix must not change that.
+        // P1040c — Jet's wing cell and its last verb columns overlap. A click in the overlap
+        // is the WING control, the one painted on top.
         RectangleF wing = JetCommandConsole.WingCell;
         RectangleF verb = JetCommandConsole.VerbCell(JetCommandConsole.VerbCount - 1);
         int lowestVerbRow = CommandBarLayout.VerbsTop;
@@ -749,14 +744,8 @@ public sealed class JetConsoleTests(ITestOutputHelper output)
         Assert.True(x < wing.X + wing.Width && x < verb.X + verb.Width);
         Assert.True(y < wing.Y + wing.Height, "the overlap point is not inside the wing combo");
         Assert.True(x >= verb.X && x < verb.X + verb.Width, "the overlap point is not inside the verb cell");
-        Assert.True(CommandBarLayout.InWingCombo(x, y));
-        Assert.True(CommandBarLayout.VerbColumn(x, y) >= 0);
-
         JetCommandControl hit = JetCommandConsole.HitTest(x, y);
         Assert.Equal(JetCommandControlKind.Wing, hit.Kind);
-        int classic = CommandBarLayout.InWingCombo(x, y) ? 0
-            : CommandBarLayout.VerbColumn(x, y) >= 0 ? 1 : 2;      // the production order
-        Assert.Equal(0, classic);
         // The action is the wing's own (the combo advances to the next wing name).
         Assert.Equal("wing command", JetCommandConsole.ActionWord(hit, 8));
     }

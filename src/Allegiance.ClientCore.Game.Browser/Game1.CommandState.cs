@@ -31,6 +31,7 @@ public sealed partial class Game1
     private bool CommandWindowActive => IsActive;
     private bool CommandHudSuppressed => Watching;
     private static bool CommandPaneAllowed => true;
+    private static bool CommandBarIsJet => false;   // the browser has Classic and Modern
     private float CommandOwnRadius => HullLength(_session.World.Ships.GetValueOrDefault(_session.World.MyShipId ?? -1)?.HullId ?? -1) / 2;
     // The browser has no VR: its HUD is always laid out in the canvas.
     private Microsoft.Xna.Framework.Graphics.Viewport HudViewport => GraphicsDevice.Viewport;
@@ -64,6 +65,7 @@ public sealed partial class Game1
         bool left = (_mouseButtons & 1) != 0, right = (_mouseButtons & 2) != 0;
         if ((_pointerLocked && !CommandCameraActive) || suppressed || _flightPointerX < 0)
         {
+            _commandBarPressed = default;
             _ptrLeftDown = _ptrRightDown = false;
             _ptrLeftWasDown = left; _ptrRightWasDown = right;
             return;

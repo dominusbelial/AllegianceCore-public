@@ -48,6 +48,7 @@ public sealed partial class Game1
     {
         if (PointerOverStarmap(ms))
         {
+            _commandBarPressed = default;
             _ptrLeftDown = _ptrRightDown = false;
             _ptrLeftWasDown = left; _ptrRightWasDown = right;
             return;
@@ -64,10 +65,8 @@ public sealed partial class Game1
             return;
         }
 
-        // HUD-10 — the native command bar owns clicks inside its rect; consume
-        // them before the world pick can select a ship behind the bar.
-        if (_cameraMode == CameraMode.Command && left && !_ptrLeftWasDown
-            && TryCommandBarPick(ms))
+        // HUD-10 — the command bar owns clicks on its panel: a ship behind it is not picked.
+        if (HandleCommandBarMouse(ms, left))
         {
             _ptrLeftDown = false;
             _ptrLeftWasDown = left; _ptrRightWasDown = right;

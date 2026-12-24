@@ -1454,6 +1454,14 @@ list in **reverse**.
   1920×1080 and 800×480) and `tools/p1059-dev-switch-tests.cjs`; parity:
   `docs/parity/p1059-browser-dev-controls.csv`; hosting note: `docs/BROWSER_HOSTING.md`.
 
+- **Command bar buttons (CB1)** — `src/Allegiance.ClientCore.Game/Rendering/CommandBarButtons.cs` picks
+  the one row of a button sheet that shows (native `ImageButtonFacePane::Paint`,
+  `engine/button.cpp:244-300`) and the verbs a pilot type accepts (`IshipIGC::LegalCommand`,
+  `Igc/shipIGC.h:1559-1602`). `CommandBarLayout.HitTest` in
+  `src/Allegiance.ClientCore.Game/Rendering/Hud10Layouts.cs` is the one answer to "which button is
+  here" for drawing, hover and clicks; `HandleCommandBarMouse` in `Game1.Commanding.cs` holds the press.
+  The art is `CortUI/common/*.png` (`HudNativeTextures.CommandBarArt`), not the older `*bmp.mdl` files.
+  Tests: `tests/_shared/CB1CommandBarTests.cs`; proof: `tools/cb1-command-bar-proof/Program.cs`.
 - **Browser command camera (P1131)** — both heads compile the tactical camera transitions/framing,
   drag/group selection, native command bar and waypoint/build pick path in
   `src/Allegiance.ClientCore.Game/Game1.Commanding.cs`, `Game1.CommandPicking.cs` and
@@ -3404,9 +3412,9 @@ list in **reverse**.
   `Offset` OLDER marker, the filter label, the configured height) and all five
   `ComposePaneLayout` states with the resolved recipient, the native `|` caret and the shared 0.5 s
   `ComposeProgress`; typing and focus are untouched. `Rendering/Jet/JetCommandConsole.cs` derives the
-  `CMD` panel's recipient/verb/wing cells from the SAME `CommandBarLayout` rectangles
-  `Game1.Commanding.TryCommandBarPick` hit-tests (precedence wing → verb → recipient; unscaled, so the
-  drawn cell IS the hit rectangle) and the renderer draws them plus the command-view summary
+  `CMD` panel's recipient/verb/wing cells from the `CommandBarLayout` columns with Jet's own cell
+  heights, and `Game1.Commanding.cs` (`CommandBarHit`) asks its `HitTest` (precedence wing → verb →
+  recipient; unscaled, so the drawn cell IS the hit rectangle) and the renderer draws them plus the command-view summary
   (`HudContext.CommandLines` verbatim). `JetHudRenderer.Console.cs` (partial) also draws the console
   column (`SECTOR`/`VIEWING`, `TURRET / carrier`, `QUE`/`ACC`, `MISSION T-/T+`, `LIFEPOD` + `OXY`
   segmented endurance + `RETURN`), the vote banner at the native offset (clamped above the ladder's top

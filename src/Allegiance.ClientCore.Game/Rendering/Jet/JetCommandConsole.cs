@@ -21,15 +21,10 @@ public readonly record struct JetCommandControl(JetCommandControlKind Kind, int 
 
 /// <summary>
 /// P1040 — the Jet <c>CMD</c> console geometry (P972 §5.5 row 8, phase 3D).
-/// <para><b>One source for draw and hit test</b> (P972 §6.1): every rectangle here is
-/// derived from <see cref="CommandBarLayout"/>, the same immutable layout
-/// <c>Game1.Commanding.TryCommandBarPick</c> hit-tests against, and
-/// <see cref="HitTest"/> delegates to the same <c>RecipientColumn</c>/<c>VerbColumn</c>/
-/// <c>InWingCombo</c> functions in the same precedence order the production picker uses
-/// (wing, then verb, then recipient — <c>Game1.Commanding.cs:399-437</c>). The renderer
-/// draws exactly these cells, so a click on a drawn control can only resolve to that
-/// control; the P1040 test clicks the centre of every drawn cell and compares the Jet
-/// control with the Classic/Modern decision and the action ids.
+/// <para><b>One source for draw and hit test</b> (P972 §6.1): the renderer draws exactly
+/// these cells, and while Jet is on <c>Game1.Commanding.CommandBarHit</c> asks
+/// <see cref="HitTest"/>, so a click on a drawn control can only resolve to that control.
+/// The columns are <see cref="CommandBarLayout"/>'s; the heights are Jet's own (CB1).
 /// </para>
 /// <para>Nothing here changes the fan-out: the panel is presentation only and reports
 /// the same column/verb the existing handler already consumes.</para>
@@ -75,6 +70,12 @@ public static class JetCommandConsole
     /// recipient.</summary>
     public const float RecipientBandHeight = 30f;
 
+    // CB1 — Jet draws taller cells than the native art's button rows, so it keeps its own
+    // heights. The picker asks HitTest below while Jet is on.
+    public const int RecipientHitHeight = 84;
+    public const int WingCellHeight = 42;
+    public const int VerbCellHeight = 54;
+
     /// <summary>One recipient cell in panel-local px: the hit column's own x span.</summary>
     public static RectangleF RecipientCell(int column)
     {
@@ -87,7 +88,7 @@ public static class JetCommandConsole
 
     /// <summary>The wing combo cell in panel-local px.</summary>
     public static RectangleF WingCell => new(CommandBarLayout.WingLeft, CommandBarLayout.WingTop,
-        CommandBarLayout.WingWidth, CommandBarLayout.WingHeight);
+        CommandBarLayout.WingWidth, WingCellHeight);
 
     /// <summary>One verb cell in panel-local px: the hit column's own x span, the full
     /// verb bar height (the verb bar owns that band).</summary>
@@ -97,26 +98,29 @@ public static class JetCommandConsole
         float left = column == 0 ? CommandBarLayout.VerbsLeft
             : CommandBarLayout.VerbsLeft + CommandBarLayout.VerbColumns[column - 1];
         float right = CommandBarLayout.VerbsLeft + CommandBarLayout.VerbColumns[column];
-        return new(left, CommandBarLayout.VerbsTop, right - left, CommandBarLayout.VerbsHeight);
+        return new(left, CommandBarLayout.VerbsTop, right - left, VerbCellHeight);
     }
 
     /// <summary>
-    /// The control at a panel-local point — the SAME precedence as
-    /// <c>Game1.Commanding.TryCommandBarPick</c> (wing, verb, recipient).
+    /// The control at a panel-local point, in the order wing, verb, recipient (the cells
+    /// overlap). <c>Game1.Commanding.CommandBarHit</c> uses this while Jet is on.
     /// </summary>
     public static JetCommandControl HitTest(float panelX, float panelY)
     {
         int x = (int)MathF.Floor(panelX), y = (int)MathF.Floor(panelY);
-        if (CommandBarLayout.InWingCombo(x, y))
+        if (Holds(WingCell, x, y))
             return new(JetCommandControlKind.Wing, 0);
-        int verb = CommandBarLayout.VerbColumn(x, y);
-        if (verb >= 0)
-            return new(JetCommandControlKind.Verb, verb);
-        int recipient = CommandBarLayout.RecipientColumn(x, y);
-        if (recipient >= 0)
-            return new(JetCommandControlKind.Recipient, recipient);
+        for (int c = 0; c < VerbCount; c++)
+            if (Holds(VerbCell(c), x, y))
+                return new(JetCommandControlKind.Verb, c);
+        for (int c = 0; c < RecipientCount; c++)
+            if (Holds(RecipientCell(c) with { Height = RecipientHitHeight }, x, y))
+                return new(JetCommandControlKind.Recipient, c);
         return JetCommandControl.None;
     }
+
+    private static bool Holds(in RectangleF cell, int x, int y) =>
+        x >= cell.X && x < cell.X + cell.Width && y >= cell.Y && y < cell.Y + cell.Height;
 
     /// <summary>The action the production picker performs for a resolved control: the
     /// wing advances to the next name, a verb arms that native CommandID, a recipient

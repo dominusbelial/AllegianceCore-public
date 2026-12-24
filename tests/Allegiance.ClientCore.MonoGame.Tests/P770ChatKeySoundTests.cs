@@ -70,7 +70,7 @@ public class P770ChatKeySoundTests
     [Fact]
     public void Verb_site_routes_through_ChatKeySound_OnVerb_before_playing()
     {
-        var body = Method(Src("Game1.Commanding.cs"), "bool TryCommandBarPick(MouseState mouse)");
+        var body = Method(Src("Game1.Commanding.cs"), "void PlayCommandBarVerb()");
         int gate = body.IndexOf("ChatKeySound.OnVerb(LiveComposeState)", StringComparison.Ordinal);
         int play = body.IndexOf("_sound?.PlayChatKey()", StringComparison.Ordinal);
         Assert.True(gate >= 0, "missing ChatKeySound.OnVerb call");
