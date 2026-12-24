@@ -472,6 +472,8 @@ public static class InputActionCatalog
         new("LobbyPassword", "LOBBY (SERVER BROWSER)", "Edit optional game password", K(Keys.Tab), null),
         new("LobbyFilter", "LOBBY (SERVER BROWSER)", "Find / filter servers by name", K(Keys.F), null),
         new("LobbyRefresh", "LOBBY (SERVER BROWSER)", "Refresh server list", K(Keys.R), null),
+        new("LobbyDetailsUp", "LOBBY (SERVER BROWSER)", "Game details: previous page", K(Keys.PageUp), null),      // GD1
+        new("LobbyDetailsDown", "LOBBY (SERVER BROWSER)", "Game details: next page", K(Keys.PageDown), null),
         new("LobbyClearFilter", "LOBBY (SERVER BROWSER)", "Clear filter", K(Keys.Escape), null),
         // P761 — the browser's sort-header bar, find-player and details popups
         // (native gamescreen.cpp:858-898 OnButtonBarGames, :900-927

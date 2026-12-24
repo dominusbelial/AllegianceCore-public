@@ -583,6 +583,13 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Thirty-fifth sweep (2026-12-24, `770e11e4a` and `3a6fb725e`, SW2 skirmish start, TF3, PL2, VG1, GD1 details panel):** run 1, 20,194 tests in 790 s, one
+failure: `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously…` (did not dock in time; ledgered, 3 of 3 alone). The disk was full during that run, so it
+was repeated: 20,201 tests in 778 s, three failures. `MissileBroadcastTests.Directly_fired_missile_broadcasts…` and
+`LiveSuicideShipDeleteTests.Combat_death_produces_ship_delete…` are ledgered and pass 3 of 3 alone.
+`P625bActionMapGuardTests.NoRawKeyLiterals…` was right: GD1 read Page Up and Page Down directly. **Fixed:** they are now two actions of the key list.
+All 297 tool project builds pass.
+
 **TF3 (2026-12-24), four ledgered tests, 20 runs each alone before and after** (`TEST_ORDER_TF3.md`). **Fixed:** `ChaffTests.Live_firing_mounted_probe_launcher…`
 and its mine twin read the launch message as soon as the object's export had arrived, one frame too early; `ThreePeerSeededSessionTests.SeedThreePeers…` (6 of 20
 failed) logged three peers on at once and read a side label before it was final; `LivePositionRequestTests.Empty_side_request_auto_accepts` (3 of 20 failed) was

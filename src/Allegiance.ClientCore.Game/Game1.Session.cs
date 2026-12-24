@@ -649,17 +649,14 @@ public sealed partial class Game1
         _detailsIWasDown = iKey;
 
         // GD1 — the details popup pages with PageUp/PageDown when its lines do
-        // not fit above the footer (ConnectScreenLayout.DetailsPanel). Both
-        // keys are free in this context: the catalogue binds them only to CHAT,
-        // COMMANDED SHIP, CAMERA, LOCAL SKIRMISH, FREE-CAM and SYSTEM
-        // (InputActionCatalog.cs), never to the LOBBY group, and no raw-key
-        // handler in the Lobby state reads them (grep-verified).
+        // not fit above the footer (ConnectScreenLayout.DetailsPanel). Both can be
+        // changed under KEYS, in the LOBBY group.
         if (_detailsActive)
         {
-            bool pgUp = ks.IsKeyDown(XnaKeys.PageUp);
+            bool pgUp = ActionDown(ks, "LobbyDetailsUp");
             if (pgUp && !_detailsPgUpWasDown) _detailsScroll = Math.Max(0, _detailsScroll - _detailsPage);
             _detailsPgUpWasDown = pgUp;
-            bool pgDn = ks.IsKeyDown(XnaKeys.PageDown);
+            bool pgDn = ActionDown(ks, "LobbyDetailsDown");
             if (pgDn && !_detailsPgDnWasDown) _detailsScroll += _detailsPage;   // the layout keeps it at the last page
             _detailsPgDnWasDown = pgDn;
         }
@@ -1071,14 +1068,12 @@ public sealed partial class Game1
                 for (int li = 0; li < detailsLayout.VisibleLines; li++)
                     _spriteBatch.DrawString(_hudSmall, lines[detailsLayout.FirstLine + li],
                         new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + li * _hudSmall.LineSpacing), textCol);
-                // GD1 — proof there is more: the window position and the page
-                // keys, on the panel's reserved last body line.
+                // GD1 — there is more: which lines these are and the key for the
+                // next page (the previous one at the end), on the reserved last line.
                 if (detailsLayout.MoreAbove || detailsLayout.MoreBelow)
                 {
-                    string more = (detailsLayout.MoreAbove ? "^ " : "")
-                        + $"{detailsLayout.FirstLine + 1}-{detailsLayout.FirstLine + detailsLayout.VisibleLines} of {lines.Count}"
-                        + (detailsLayout.MoreBelow ? " v" : "")
-                        + " PGUP/PGDN";
+                    string more = $"{detailsLayout.FirstLine + 1}-{detailsLayout.FirstLine + detailsLayout.VisibleLines} of {lines.Count}  "
+                        + KeyOf(detailsLayout.MoreBelow ? "LobbyDetailsDown" : "LobbyDetailsUp").Label;
                     _spriteBatch.DrawString(_hudSmall, more,
                         new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + detailsLayout.VisibleLines * _hudSmall.LineSpacing),
                         new Color(0.55f, 0.85f, 0.82f));

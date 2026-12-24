@@ -30,7 +30,7 @@ connect). The lines themselves come from `ServerDirectorySearch.DetailsLines`,
   window of lines it shows. While every line fits above the band the rectangle is
   exactly the pre-GD1 one (right column, `ListTop`, `30 + n*spacing + 12`), so
   1920x1080 is unchanged. When the lines do not fit, the last body line becomes an
-  indicator ("1-8 of 23 v PGUP/PGDN") and the body pages: no line is dropped
+  indicator ("1-8 of 23  PageDown") and the body pages: no line is dropped
   silently and no text is made smaller.
 - `Game1.Session.cs:1027` — DrawLobby sizes the panel through `DetailsPanel`;
   `:1070` draws the visible window; `:1073-1082` draws the indicator on the reserved
@@ -82,7 +82,8 @@ Classic: the panel ends above the bottom lines, both pages show every line, and 
 ## Changed at the review
 
 - One key press moves a whole page (it moved one line, although the text said page), and pressing on at the end no longer has to be undone.
-- The page line is shorter, so it stays inside the panel at 800x480.
+- The two keys are now actions in the key list (`LobbyDetailsUp`, `LobbyDetailsDown`), so a player can change them; the full suite refused raw keys.
+- The page line names only the key that helps now ("1-8 of 23  PageDown", on the last page "PageUp"), so it stays inside the panel at 800x480.
 
 ## Not checked / missing
 
