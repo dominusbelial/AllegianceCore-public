@@ -1,0 +1,4 @@
+arm,settings,wing_reserved,bomber_final_attack_hull,bought_bomber_role,bought_fighter_role,chose_final_attack_hull,first_buy_hull
+A-prearm-earlystrikes-off,prearm=2min,10,23,0/10,10/10,0/10,67
+B-prearm-earlystrikes-on,prearm=2min,10,23,10/10,0/10,0/10,24
+C-armed-earlystrikes-off,prearm=2min,10,23,10/10,0/10,10/10,23
