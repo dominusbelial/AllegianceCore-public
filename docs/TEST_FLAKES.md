@@ -724,6 +724,12 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Forty-seventh sweep (2026-12-24, `6e3b68e5d`, RM1, SK4, LM1, MA054, TF11):** 20,756 tests in 787 s, 11 failures; 14 over the 10 s limit on a busy machine; all 311 tool projects built.
+Seven were the batch's own: `P1189ModeOffPinTests` (2), `P1168bReturnPinTests` (4) and `MA042RecordedTrafficTests`. RM1 puts the map's name in a fixed-width field of the match settings. With only that name switched off all seven old
+values match, so they were taken again; 3 of 3. `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` took a variable called `view` in the sky proof tool for a camera; renamed. Alone:
+`P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` and `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` 3 of 3; `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner`
+failed 2 of 3 alone too, listed before; TF12 looks for the cause.
+
 **Forty-sixth sweep (2026-12-24, `cda35ba52`, MA037, AL2, HM1):** 20,693 tests in 827 s, 3 failures; 19 over the 10 s limit on a busy machine, two of them `MA037ChallengeStartTests` (11 to 12 s); all 310 tool projects built.
 `PackagingManifestTests.Artwork_manifest_matches…` was the batch's own: MA037's `_introPointer.X` ends like the artwork file `pointer.x`, and the list tool matches word ends; field renamed. `CrossSideCombatVisibilityLiveTests.Fire_is_not_relayed_to_peers_in_other_sectors`:
 3 of 3 alone. `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` ("first station must be destroyed") failed once in 3 alone too; TF10 did not cover this case, cause open.
