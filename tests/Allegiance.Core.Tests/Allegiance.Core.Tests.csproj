@@ -96,5 +96,6 @@
     <EmbeddedResource Include="Fixtures/RSH03RngGolden.txt" />
     <Compile Include="../../tools/p928-allocation-proof/P928Trace.cs" Link="P928Trace.cs" />
     <Compile Include="../../tools/ma041-movement-proof/MovementLab.cs" Link="MovementLab.cs" />
+    <Compile Include="../../tools/ma038-delay-comparison/DelayLab.cs" Link="DelayLab.cs" />
   </ItemGroup>
 </Project>

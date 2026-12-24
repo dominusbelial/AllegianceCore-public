@@ -3974,6 +3974,11 @@ list in **reverse**.
   own-ship prediction or outbound state. Replay: `tools/p985-remote-timeline-proof/`;
   tests `tests/Allegiance.ClientCore.Tests/P985RemoteTimelineTests.cs`;
   report `docs/reports/REMOTE_TIMELINE_P985.md`.
+- **Delay comparison (MA038)** — remote ships with `visuals.remoteTimeline` off and on, over the same recorded flight,
+  under fixed delay and loss: `tools/ma038-delay-comparison/` (`compare`, `cadence`, and `clips` for the blind A/B
+  clips). A *flight tape* is what the real server sent one player, with where every ship really was; the *line* is
+  MA041's `LabLink` in simulated time. Tests `tests/Allegiance.Core.Tests/MA038DelayComparisonTests.cs`;
+  report `DELAY_COMPARISON_MA038.md`.
 
 - **Desktop scene MSAA (P1057, default Off)** — `src/Allegiance.ClientCore.Game/Rendering/Antialiasing.cs`
   defines Off/2×/4×/8× and tolerant saved-value/device clamping;

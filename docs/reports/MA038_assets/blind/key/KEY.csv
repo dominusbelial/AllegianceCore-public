@@ -1,0 +1,7 @@
+pair,clipWithTheFlagOn,delayOneWayMs,lossPercent,jitterMs,ships,transport,flightSeed
+1,B,200,1,20,6,Tcp,4356
+2,B,200,5,20,2,Tcp,4155
+3,A,60,0,20,2,Tcp,3951
+4,A,60,1,20,6,Tcp,4352
+5,A,120,1,20,2,Tcp,4153
+6,B,120,0,20,6,Tcp,4354

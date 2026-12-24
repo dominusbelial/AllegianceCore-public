@@ -98,11 +98,12 @@ public sealed class MovementLab : IDisposable
             && h.Thrust > 0 && h.Speed is > 80 and < 200).OrderBy(h => h.HullId).First()
         with { HitPoints = 1_000_000 };                                    // nobody ejects: the lab has no pods
 
-    public LabPilot Add(string name, Vector3 at, Vector3? facing = null, short side = 0, Sector? sector = null, float speed = 0)
+    public LabPilot Add(string name, Vector3 at, Vector3? facing = null, short side = 0, Sector? sector = null, float speed = 0,
+        DataHullTypeIGC? hull = null)
     {
         var orientation = Orientation.Identity;
         if (facing is { } f) orientation.Set(f, MathF.Abs(f.Y) > 0.9f ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0));
-        var ship = new Ship(_nextShip++, Fighter, at, orientation.GetForward() * speed, orientation) { SideId = side, Name = name };
+        var ship = new Ship(_nextShip++, hull ?? Fighter, at, orientation.GetForward() * speed, orientation) { SideId = side, Name = name };
         Mission.PlaceShip(ship, sector ?? Sector);
         var pilot = new LabPilot { Peer = new((uint)(700 + Pilots.Count)), Ship = ship, Name = name };
         Pilots.Add(pilot);

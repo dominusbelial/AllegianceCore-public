@@ -76,6 +76,20 @@ an MA022 test.
 17 Fast executions exceeded the limit, none in the MA022 tests. New by name: `MA049CoreCheckerTests.Shipped_cores_have_no_errors_as_binary_or_text`
 part 18 (18.0 s).
 
+## MA038 — delay and loss comparison (2026-12-23)
+
+One locked Fast sweep on a machine shared with other sessions: **19,663 cases with results, 6 failed, 9 not executed, FAIL**
+(infrastructure checks passed; factor 1.610; limit 16.101 s; 25 over the limit, none of them new). MA038 changes no game or
+server behaviour.
+
+| Method | Sweep observation | Isolated reruns | Classification |
+| --- | --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun, same hashes | Ledgered host software-GL signature |
+| `ChatTargetComposeLiveTests.ComposeDefault_Team_SendsToTeammate_NotEnemy` | sender had no same-side teammate | pass 3/3 | Ledgered seating order |
+| `SideEliminationLiveTests.Side_with_two_restart_stations_survives_losing_one` | "first station must be destroyed" (38 s) | pass 3/3 | Ledgered side-elimination family |
+| `ChaffTests.Live_firing_mounted_probe_launcher_creates_probe_decrements_ammo_and_broadcasts` | empty collection | pass 3/3 | Ledgered |
+| `P974SessionOwnershipTests.Explicit_connect_drains_late_reconnect_before_publishing_a_replacement` | "replacement published while the old connector still runs" (6 s) | pass 3/3 | **New entry**, probably load; the code is not touched by MA038 |
+
 ## MA041 — unusual movement report (2026-12-23)
 
 One Fast sweep: **19,400 cases, 4 failed, 9 not executed, 1203.5 s, FAIL** (infrastructure checks PASS; calibrated limit
