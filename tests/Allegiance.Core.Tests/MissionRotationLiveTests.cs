@@ -178,6 +178,8 @@ public class MissionRotationLiveTests
         // Assertion 2 — a brand-new Bot joining afterwards receives MISSION_STAGE NotStarted, NOT Over.
         using var c = new FltBot();
         short cId = Seat(server, c, "RTC");
+        // Seat returns when the ship is assigned; the stage message can arrive after it.
+        PumpUntil(server, () => c.MissionStages.Any(s => s.Stage == (int)MissionStage.NotStarted), 800);
         Assert.Contains(c.MissionStages, s => s.Stage == (int)MissionStage.NotStarted);
         Assert.DoesNotContain(c.MissionStages, s => s.Stage == (int)MissionStage.Over);
 

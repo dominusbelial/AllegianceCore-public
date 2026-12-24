@@ -577,6 +577,12 @@ passed six more runs alone (0.33 s each). All 297 tool project builds pass.
 `ThreePeerSeededSessionTests.SeedThreePeers_TwoSameSide…` (logon drain order), `LiveCombatScoringTests.Real_two_peer_kill…` (no KILL_SHIP within
 its budget) and `NpcWingmanRangeMaintenanceLiveTests.Wingman_throttle_responds…` (32 expected, 16 read). All 297 tool project builds pass.
 
+**Thirty-fourth sweep (2026-12-24, `1155eeb5b`, P1172 fair sides, P1191 crystal pack, PL1 plan status):** 20,188 tests in 813 s, five failures, all
+ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Modern), `NpcWingmanAttackLiveTests.Wingman_engages…`,
+`LiveCombatWireTests.Moving_target_streams…` and `ChaffTests.Live_firing_mounted_probe_launcher…`. The fifth,
+`MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
+assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
+
 **2026-12-24, GitHub run on `34ee5eddf`:** 13,696 tests, one failure, `P1048IngressAndLatencyTests.Loopback_WS_and_TCP_round_trip…` (5 expected,
 5.1953125 read), listed twice before with the same value. **Fixed:** the difference is 25 bytes in 128 rounds, one whole message. The server counts a write
 after it, so the reading before the first round could miss the last warm-up echo. The test now waits until the counter stands still.
