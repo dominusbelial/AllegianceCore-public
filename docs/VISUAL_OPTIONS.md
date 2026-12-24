@@ -1,0 +1,263 @@
+# Visual options — every optional effect and how to switch it on
+
+AllegianceCore ships about 30 optional visual effects on top of the original
+Allegiance look. Most are switches you can flip in the game. This page says
+what each one does, whether it is on or off for a fresh install, how heavy it
+is on the computer (only where a report in this repository measured it), and
+which ones need another setting to do anything.
+
+The effects never change a game rule and never tell your computer more about
+the battle than the server sends. They change only how things are drawn.
+
+## How to switch one on or off
+
+### 1. In the game's menus (main menu → Options → Visuals)
+
+1. Start the client. On the **main menu** (the intro screen), choose
+   **Options**.
+2. Choose **Visuals >** (or press **V**). The Visuals page lists one row per
+   effect, each with its current state (`on`/`off`, or the metres for *View
+   range*).
+3. Move with **Up/Down**. Press **Enter** on a row to flip it, or press the
+   row's letter hotkey (shown in brackets, e.g. `R` for Radial visibility).
+   *View range* is a number: use its **Raise** (`U`) and **Lower** (`D`) rows,
+   which step by 1000 m between 1000 m and 50000 m.
+4. **Esc** leaves the page; **Esc** again leaves the Options menu.
+
+Every change is saved to your settings file immediately and the running game
+uses it from the next frame — no restart. Two exceptions:
+
+- **HDR scene** (`space.hdrPipeline`): the floating-point scene target is built
+  when the game starts. Flipping this row saves the choice, but the new scene
+  path only appears after you restart the game.
+- **ACES output curve** and **Sim palette** do nothing until HDR scene is
+  really active; their rows then say *(inactive: needs HDR scene)*.
+
+The in-flight menu (Esc while flying) has a separate graphics panel (default
+key **Ctrl+F6**) for resolution scaling, HUD size and similar. It does not carry
+these switches; come back to the main menu for them.
+
+### 2. The settings file (player.json)
+
+Your preferences live in `player.json` in your per-user AllegianceCore config
+directory:
+
+- Linux: `${XDG_CONFIG_HOME:-~/.config}/AllegianceCore/player.json`
+- Windows: `%APPDATA%\AllegianceCore\player.json`
+- macOS: `~/Library/Application Support/AllegianceCore/player.json`
+
+Set the `ALLEGIANCE_PLAYER_SETTINGS` environment variable to point the game at
+a different file (useful for testing; the file name should end in
+`player.json`).
+
+Inside the file, the effects live in one flat `visuals` group:
+
+```json
+"visuals": {
+  "radialVisibility": true,
+  "viewRange": 12000,
+  "aleph.glimpse": false
+}
+```
+
+- Keys you leave out keep their built-in default (the table below).
+- Unknown keys are ignored.
+- The game rewrites the whole group with your current values whenever it saves.
+- Changes in the file apply the next time the game starts.
+
+### 3. A start option (launch argument)
+
+Start the client with `--visuals` to override the settings file for one
+session:
+
+```
+Allegiance --visuals radialVisibility=on,viewRange=12000,aleph.glimpse=off
+```
+
+- Pairs are comma-separated `key=value`.
+- Toggle values: `on`, `off` (also `true`/`false`, `1`/`0`, `yes`/`no`).
+  A bare `key` means `on`.
+- Numbers are clamped to the effect's range (View range: 1000–50000 m).
+- An unknown key or a malformed value prints a console warning and is ignored.
+- The override sits on top of the settings file and applies at startup; the
+  resolved set is logged on the console (`visuals: key=on ...`).
+
+One effect has an older standalone start option: `--aleph-glimpse on|off`.
+An explicit value there wins over both the file and `--visuals` for that
+session.
+
+### 4. Environment variables
+
+**None.** No environment variable switches any of these effects. The only
+related one is `ALLEGIANCE_PLAYER_SETTINGS`, which moves the settings file
+(above). The related quality tiers below (`--fx`, `--sky`, ...) are start
+options only, for the same reason.
+
+### Order of precedence
+
+When the game starts it resolves each effect in this order; the last one that
+gives a value wins:
+
+1. the built-in default (the table below),
+2. the `visuals` group in `player.json`,
+3. the `--visuals` start option,
+4. `--aleph-glimpse` — for the Aleph glimpse effect only.
+
+Menu changes write straight into `player.json` and change the running game;
+file and start-option changes apply at the next start.
+
+### Which changes need a restart
+
+| Way you change it | When it takes effect |
+| --- | --- |
+| Visuals page (menu) | next frame, except **HDR scene** (restart; see above) |
+| `player.json` | next start |
+| `--visuals` / `--aleph-glimpse` | next start |
+| `--fx`, `--sky`, `--bloom`, `--soft`, `--debris`, `--ships`, `--asteroids`, `--sky-intensity` (below) | start only; Debris and Effects detail also have live rows in the Ctrl+F6 in-flight panel |
+
+## The effects
+
+Defaults are for a fresh install. "Heavy?" lists a measured cost only where a
+report in this repository measured one — those numbers are from software
+rendering on a machine without a GPU, so read them as relative, not absolute.
+"Needs" names another setting the effect waits for.
+
+### Light and colour
+
+| Effect (key) | What you see | Default | Heavy? | Needs |
+| --- | --- | --- | --- | --- |
+| Sim glare (`simGlare`) | The sun as a small disc with a soft flare instead of the original's big bright lens flare; hulls near the sun stay easier to read. | on | not measured | — |
+| HDR scene (`space.hdrPipeline`) | The scene drawn in high-dynamic-range float and tone-mapped once before the HUD; richer highlights. Off restores the original 8-bit path. | on | not measured | restart to change |
+| ACES output curve (`space.hdrAces`) | Swaps the tone curve to the filmic ACES approximation — a comparison switch, nothing more. | off | not measured | HDR scene |
+| Sim palette (`space.simPalette`) | A slightly darker, less colourful grade with a restrained bloom. | off | not measured | HDR scene (really active) |
+
+### Sky and space backdrop
+
+| Effect (key) | What you see | Default | Heavy? | Needs |
+| --- | --- | --- | --- | --- |
+| Sim stars (`simStars`) | Sparse, neutral stars at infinity behind everything. | on | not measured | — |
+| Star streaks (`starStreaks`) | Short tails on the stars while you turn the view. | on | not measured | — |
+| Subtle dust (`subtleDust`) | Faint dust grains drifting ahead of the eye; density follows the Debris setting. | on | not measured | — |
+
+### Engines and explosions
+
+| Effect (key) | What you see | Default | Heavy? | Needs |
+| --- | --- | --- | --- | --- |
+| Per-engine trail (`trail.perEngine`) | One motion trail per engine instead of a single trail for the whole ship (never wider than the original's trail). | off | not measured | — |
+| Faction engine glow (`engine.factionTint`) | Engine glows carry a halo in your side's colour. | on | yes: about +0.3 ms per frame with ~1,200 engine glows on screen (software rendering) | — |
+| Glow from thrust keys (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off | not measured | — |
+| Engine glow fade (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off | not measured | — |
+| Calm nozzle glow (`engine.nozzleGlow`) | Evenly lit nozzle openings with a soft halo instead of a bright decal; not while the afterburner fires. | off | not measured | — |
+| Explosion ejecta (`explosions.ejecta`) | Sparks, smoke and debris thrown out by blasts. Its smoke can hide other ships behind a blast. | off | yes: about +0.5 to +2.4 ms mean added at 1–100 blasts (software rendering) | Volumetric effects tier (`--fx volumetric`) |
+
+### Damage
+
+| Effect (key) | What you see | Default | Heavy? | Needs |
+| --- | --- | --- | --- | --- |
+| Ship damage wear (`ships.damageWear`) | Damaged remodelled ships grow panel seams, then edge wear, then molten cracks as the hull drops. | off | not measured | HD lighting pack |
+| Station damage wear (`stations.damageWear`) | The same wear on remodelled stations. | off | not measured | HD lighting pack |
+
+### Cockpit and view
+
+| Effect (key) | What you see | Default | Heavy? | Needs |
+| --- | --- | --- | --- | --- |
+| View range (`viewRange`) | How far the draw rule reaches, in metres (1000–50000). The original stops drawing at 10000 m. Above that only distant scenery — stations, rocks, alephs — grows; ships stay under a pixel. | 10000 m | not measured | — |
+| Radial visibility (`radialVisibility`) | Objects are drawn by true distance from the camera instead of a flat far plane, so nothing pops in at the edge. | on | measured as negligible (~0.01% of a 16.7 ms frame) | — |
+| Remote timeline (`remoteTimeline`) | Other ships are smoothed on a server-timestamped timeline; they are drawn slightly behind real time, never ahead. Experimental. | off | not measured | — |
+| Full ship detail (`ships.fullDetail`) | Distant ships keep their full model instead of swapping to sprites or simpler meshes. | on | not measured | — |
+| Cockpit interior (`cockpit-interior`) | A plain cabin around you in cockpit view that gives way to everything in the scene and on the HUD. | off | not measured | — |
+| Cockpit display (`cockpit-displays`) | A copy of your gauges and active weapon on the cabin console; only while the cabin is drawn. | off | not measured | Cockpit interior |
+| Compact HUD (`compactHud`) | Smaller Modern-HUD labels, neater gauge rings, bar-style target hull. The Classic HUD never reads it. | on | not measured | Modern HUD |
+
+### Other
+
+| Effect (key) | What you see | Default | Heavy? | Needs |
+| --- | --- | --- | --- | --- |
+| Instant build hand-off (`constructionHandoff`) | The shrinking build shell disappears as soon as the finished station exists. | off | not measured | — |
+| Loadout V2 (`hangar.loadoutV2`) | A three-column hangar loadout screen; off restores the original layout. | on | not measured | — |
+| Jet HUD (`hud.jetSkin`) | Puts the in-development military-vector "Jet" HUD skin into the skin cycle (Shift+F12). | off | not measured | — |
+| Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
+| Aleph transit swell (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. | off | not measured | — |
+| Aleph bomb pulse (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |
+| Remodelled asteroids (`asteroids.remodel`) | Detailed rocks from the remodel pack wherever it has one; position, size, collision and spin stay as the original. The menu row only appears when a rock pack is installed. | off | not measured | rock remodel pack |
+| Crystal Lance beam (`crystalLance`) | Crystal-race laser projectiles draw as a red beam with a white-hot core; no stock weapon uses that look, so a normal game never shows it. | off | not measured | — |
+
+## Related start options (not in the Visuals page)
+
+These are client-only start options; they are not `visuals.*` switches and the
+Visuals page does not carry them. Debris and Effects detail also have live rows
+in the in-flight Ctrl+F6 panel.
+
+| Option | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `--fx` | `native`, `enhanced`, `volumetric`, `displaced` | Volumetric on desktop, Enhanced on Android | Explosion and smoke budget. The heavier tiers put more smoke on screen; a player with smoke on can see less of a fight than one with it off. Measured: the raymarched tier costs about +1.5 ms scene time over native on software rendering. |
+| `--sky` | `black`, `native`, `hd` | `black` | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. |
+| `--sky-intensity` | 0–2 | 1.0 | Brightness of the whole HD backdrop. |
+| `--bloom` | `on`, `off` | `off` | Thresholded glow over bright areas; never adds detail. |
+| `--soft` | `on`, `off` | `on` | Smoke fades where it meets opaque geometry instead of hard edges; Enhanced tiers only. |
+| `--debris` | 0–… | saved Debris preference (0 = off) | Density of the space-dust field. |
+| `--ships` | `native`, `meshy` | `native` | Art source only: same hulls, positions, sizes. |
+| `--asteroids` | `native`, `imported` | `native` | Art source only: same rocks, positions, sizes. |
+| Effects detail (Ctrl+F6 panel) | Low / Medium / High | platform default | Low drops soft particles and bloom. |
+
+## Three ready sets
+
+Copy a set into one `--visuals ...` start option, or flip the same rows on the
+Visuals page. Only effects whose behaviour is proven from the code or a report
+are listed.
+
+### Like the original
+
+Everything back to the 2001 look, plus the original's effect and sky tiers:
+
+```
+--visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,constructionHandoff=off,hangar.loadoutV2=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
+```
+
+Restart needed: yes, if HDR scene was on (the float scene target is built at
+startup).
+
+### Best looking
+
+Better light, engines, explosions and damage. It leaves out the switches that are a matter of taste rather than of beauty
+(the Jet HUD, the cockpit cabin, the darker Sim palette):
+
+```
+--visuals space.hdrPipeline=on,space.hdrAces=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
+```
+
+Notes:
+
+- `asteroids.remodel` needs a rock remodel pack; `ships.damageWear` and
+  `stations.damageWear` need the HD lighting pack. Without them nothing breaks.
+- Ejecta smoke can cover other ships behind a blast; use
+  `explosions.ejecta=off` if that bothers you.
+- In very large battles, `ships.fullDetail=off` draws distant ships in a
+  simpler way.
+- Add `--sky hd` if you have the HD sky.
+
+### Slower computer
+
+Turn off the effects a report measured as costly, and the ones that only add
+drawing on top of the original:
+
+```
+--visuals explosions.ejecta=off,engine.factionTint=off,subtleDust=off,starStreaks=off,ships.fullDetail=off,cockpit-interior=off,cockpit-displays=off,asteroids.remodel=off,space.simPalette=off,viewRange=10000,radialVisibility=on --fx native --sky black --bloom off
+```
+
+Also set **Effects detail** to **Low** in the in-flight Ctrl+F6 panel (drops soft
+particles and bloom), and keep Debris at 0 if you want the dust field gone.
+
+What is proven: ejecta costs up to about +2.4 ms mean at 100 blasts and
+faction engine glow about +0.3 ms (both software-rendering measurements); the
+native effects tier and black sky are the original's own path;
+`ships.fullDetail=off` restores the original's distant sprites and simpler
+meshes, which draw less (from the code, not measured). The rest are off
+because they only add drawing; no report measured them.
+
+## Where the details live
+
+- The effect table the game reads: `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs`
+- A fairness review of every effect, and the reports that measured the costs
+  quoted above, live in the repository root and in `docs/reports/`; the report
+  written alongside this page lists them by name.

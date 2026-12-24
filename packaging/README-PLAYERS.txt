@@ -76,6 +76,8 @@ keymap.json is saved in the same per-user config directory. To use HD sky,
 add --sky hd to a direct-connect command. The default black sky also uses the
 included moon/galaxy/giant layers. Artwork and sky must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).
+About 30 optional visual effects (main menu Options -> Visuals, or --visuals) are
+described in docs/VISUAL_OPTIONS.md in the source distribution.
 Music stays silent when real flight/station beds are absent; no generated tones.
 
 Troubleshooting:
