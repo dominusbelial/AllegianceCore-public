@@ -583,6 +583,11 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**MT1 (2026-12-24), the mining family** (`MINER_TEST_MT1.md`): `…Idle_npc_autonomously_mines…` passed 20 of 20 alone and 40 of 40 with four copies at once. Its
+neighbour `P817NativeMinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle…` failed 2 of 12 when four copies of the whole file ran at once ("miner should
+have docked and sold"). Likely cause, seen in a good run only: the full miner flies to a landing point about 400 from the station's centre, stops, and docks when it
+drifts inside about 320. Task MT2 follows this up. "Got ore 0" is still unexplained.
+
 **Thirty-fifth sweep (2026-12-24, `770e11e4a` and `3a6fb725e`, SW2 skirmish start, TF3, PL2, VG1, GD1 details panel):** run 1, 20,194 tests in 790 s, one
 failure: `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously…` (did not dock in time; ledgered, 3 of 3 alone). The disk was full during that run, so it
 was repeated: 20,201 tests in 778 s, three failures. `MissileBroadcastTests.Directly_fired_missile_broadcasts…` and
