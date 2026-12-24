@@ -112,13 +112,29 @@ public sealed class PlanetPoster : IDisposable
     }
 
     /// <summary>
-    /// World half-extent of the planet billboard relative to its distance, so
-    /// its angular size scales with the native <c>planetRadius</c> (byte 50-100).
-    /// radius 50 → ~2.5° half-angle, radius 100 → ~5° (native
-    /// <c>efimage.cpp:515-563</c>, poster sized by planetRadius).
+    /// PL3 — half the planet's angular width in radians, the native rule:
+    /// native scales the unit square (<c>engine/geometry.cpp:563-583</c>,
+    /// <c>Geo::GetSquare</c>, vertices ±1 with the whole image mapped over it)
+    /// by <c>planetRadius</c> (<c>effect/efimage.cpp:515-525</c>,
+    /// <c>PosterImageImpl::AddPoster</c>) and stands it 400 from the camera
+    /// (<c>efimage.cpp:524</c>, <c>vec * 400.0f</c>; the radius comes from
+    /// <c>Igc/clusterIGC.cpp:45-58</c>), so the half-angle is
+    /// <c>atan(planetRadius / 400)</c>: radius 50 → 7.13°, 125 → 17.35°
+    /// (34.7° wide), 200 → 26.57°. The picture itself has no empty border
+    /// (measured: nebplnt63.png content reaches ~99 % of the 2048² frame),
+    /// so the square's angle is the visible planet's angle. Same formula as
+    /// <see cref="Sky.PlanetLook.NativeHalfAngle"/> for the painted worlds.
+    /// </summary>
+    internal static float PlanetHalfAngle(float radius)
+        => MathF.Atan(radius / Sky.PlanetLook.NativeDistance);
+
+    /// <summary>
+    /// World half-extent of the planet billboard relative to its distance:
+    /// <c>tan(half-angle)</c>, so the drawn square spans the native angle
+    /// (<see cref="PlanetHalfAngle"/>).
     /// </summary>
     private static float PlanetAngularScale(float radius)
-        => MathF.Tan(MathHelper.ToRadians(radius / 100f * 5f));
+        => MathF.Tan(PlanetHalfAngle(radius));
 
     private Texture2D? PlanetTextureFor(string planetName)
     {

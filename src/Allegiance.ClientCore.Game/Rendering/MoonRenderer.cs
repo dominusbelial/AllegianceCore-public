@@ -86,10 +86,14 @@ public sealed class MoonRenderer : IDisposable
         {
             var pd = NativeSkyMath.PlanetDirection(cluster.PlanetSinLatitude, cluster.PlanetLongitude);
             var planetDir = new Vector3(pd.X, pd.Y, pd.Z);
+            // The moons keep the size they were designed at. The planet picture is
+            // wider since PL3 (the native angle), so they move out by what it grew;
+            // otherwise most of them would sit on its face.
             float planetHalfDeg = cluster.PlanetRadius / 100f * 5f;
+            float grownDeg = MathHelper.ToDegrees(PlanetPoster.PlanetHalfAngle(cluster.PlanetRadius)) - planetHalfDeg;
             for (int i = 0; i < count; i++)
             {
-                var m = SpaceObjectMath.PlaceMoon(cluster.ClusterId, i, new NativeSkyMath.Vector3Unit(pd.X, pd.Y, pd.Z), planetHalfDeg, _textures.Count);
+                var m = SpaceObjectMath.PlaceMoon(cluster.ClusterId, i, new NativeSkyMath.Vector3Unit(pd.X, pd.Y, pd.Z), planetHalfDeg, _textures.Count, grownDeg);
                 var tex = m.TextureIndex < _textures.Count ? _textures[m.TextureIndex] : null;
                 if (tex is null) continue;
                 var dir = new Vector3(m.Direction.X, m.Direction.Y, m.Direction.Z);

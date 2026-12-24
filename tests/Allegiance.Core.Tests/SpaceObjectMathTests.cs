@@ -59,6 +59,26 @@ public class SpaceObjectMathTests
     }
 
     [Fact]
+    public void Moon_ExtraOffset_KeepsItsGapToAWiderPlanet()
+    {
+        // PL3: the planet picture grew from 6.25° to 17.354° half-width at radius 125.
+        const float before = 6.25f, after = 17.354f;
+        var planet = new NativeSkyMath.Vector3Unit(0.8f, 0.6f, 0f);
+        for (short c = 0; c < 60; c++)
+            for (int i = 0; i < 2; i++)
+            {
+                var a = SpaceObjectMath.PlaceMoon(c, i, planet, before, 3);
+                var b = SpaceObjectMath.PlaceMoon(c, i, planet, before, 3, after - before);
+                Assert.Equal(FromPlanet(a) - before, FromPlanet(b) - after, 0.02f);
+                Assert.Equal(a.AngularHalfDeg, b.AngularHalfDeg);
+                Assert.Equal(a.TextureIndex, b.TextureIndex);
+            }
+
+        float FromPlanet(SpaceObjectMath.MoonPlacement m)
+            => MathF.Acos(m.Direction.X * planet.X + m.Direction.Y * planet.Y + m.Direction.Z * planet.Z) * 180f / MathF.PI;
+    }
+
+    [Fact]
     public void MoonIllumination_IsUnitLitTowardLight_AndDarkAway()
     {
         var light = new NativeSkyMath.Vector3Unit(1, 0, 0);

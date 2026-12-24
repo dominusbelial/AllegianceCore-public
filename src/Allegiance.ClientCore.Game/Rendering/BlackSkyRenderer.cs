@@ -152,9 +152,9 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
 #endif
     }
 
-    /// <summary>Draw the black sky behind everything: point stars, the native
-    /// planet, then the P589 sun/flare, moons, distant objects and galaxy
-    /// field, all camera-relative under the sky's own projection. No nebula
+    /// <summary>Draw the black sky behind everything: point stars, the distant
+    /// objects and galaxy field, the native planet, its moons, then the P589
+    /// sun/flare, all camera-relative under the sky's own projection. No nebula
     /// dome by design. Render states are pinned (P568 lesson): the sky is a
     /// backdrop and must neither write depth nor disturb the opaque scene's
     /// blend/sampler state.</summary>
@@ -173,7 +173,7 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
             gd.DepthStencilState = DepthStencilState.None;   // backdrop: no depth at all
             gd.RasterizerState = RasterizerState.CullNone;
 
-            // Stars (the old three parallax shells), then the native planet.
+            // Stars (the old three parallax shells).
             if (frame.SimStars)
             {
                 _simStars ??= new SimStarLayer(gd);
@@ -187,18 +187,15 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
                 _starMid.Draw(view, skyProj, cameraEye, frame);
                 _starNear.Draw(view, skyProj, cameraEye, frame);
             }
-            _planet.Draw(view, skyProj, cameraEye, PlanetDist);
 
-            // P592 — the GIANT sky object (one curved sky-sphere patch, e.g. the
-            // face-on Milky Way over Terra / Andromeda over Alderan), drawn
-            // right behind the other paintings, before the sun/lens flare.
+            // Far to near, since nothing here writes depth: P592's giant object,
+            // the distant objects and the galaxies stand behind the planet (PL3:
+            // at its native size they showed on its face), the moons in front.
             if (_giantObjectsOn) _giants.Draw(view, skyProj, ObjectDist);
-
-            // P589 — the space objects (paintings on the black sky), each
-            // gated by its toggle (ON by default).
-            if (_moonsOn) _moons.Draw(view, skyProj, cameraEye, ObjectDist);
             if (_distantObjectsOn) _distant.Draw(view, skyProj, cameraEye, ObjectDist);
             if (_galaxiesOn) _galaxies.Draw(view, skyProj, cameraEye, ObjectDist);
+            _planet.Draw(view, skyProj, cameraEye, PlanetDist);
+            if (_moonsOn) _moons.Draw(view, skyProj, cameraEye, ObjectDist);
             // The sun/lens flare: additive screen-space, drawn last so it reads
             // over the other sky elements (the opaque scene still draws over it).
             if (Sun is { } sun)   // SU1 — the same place in the order

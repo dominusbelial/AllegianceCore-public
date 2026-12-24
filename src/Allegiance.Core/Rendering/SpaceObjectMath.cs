@@ -142,14 +142,17 @@ public static class SpaceObjectMath
     /// <param name="planetHalfDeg">The planet's angular half-size in degrees
     /// (native <c>planetRadius</c> → half-angle).</param>
     /// <param name="textureCount">Number of available moon textures (&gt;0).</param>
-    public static MoonPlacement PlaceMoon(short clusterId, int moonIndex, NativeSkyMath.Vector3Unit planetDir, float planetHalfDeg, int textureCount)
+    /// <param name="extraOffsetDeg">Degrees added to the distance from the
+    /// planet's centre, for a planet picture drawn wider than
+    /// <paramref name="planetHalfDeg"/> (PL3): the gap to its edge stays.</param>
+    public static MoonPlacement PlaceMoon(short clusterId, int moonIndex, NativeSkyMath.Vector3Unit planetDir, float planetHalfDeg, int textureCount, float extraOffsetDeg = 0f)
     {
         // Per-(cluster,moon) seed so two moons of one sector differ.
         var rng = new Rng(Mix(clusterId, 0xC0FFEE0000000000UL ^ ((ulong)(moonIndex + 1) * 0x9E3779B97F4A7C15UL)));
 
         // Offset the planet direction by a small deterministic angle around a
-        // random axis perpendicular to it: 5..25 degrees.
-        float offsetDeg = rng.Range(5f, 25f);
+        // random axis perpendicular to it: 5..25 degrees (plus the caller's extra).
+        float offsetDeg = rng.Range(5f, 25f) + extraOffsetDeg;
         var perp = Normalize(new NativeSkyMath.Vector3Unit(
             planetDir.Y - planetDir.Z, planetDir.Z - planetDir.X, planetDir.X - planetDir.Y));
         var dir = RotateAround(planetDir, perp, MathHelperDeg2Rad(offsetDeg));
