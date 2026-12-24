@@ -1134,6 +1134,19 @@ internal sealed partial class BotManager
         (bot.Role.Equals("fighter", StringComparison.OrdinalIgnoreCase) || bot.Role.Equals("interceptor", StringComparison.OrdinalIgnoreCase))
         && CombatTargetSelector.ClassifyTargetId(bot.HullId) == BotTargetClass.Fighter;
 
+    /// <summary>FP1 — the ship a reserved pilot buys for the final attack. ONE choice, shared by the relaunch
+    /// order (<see cref="PrepareFinaleRelaunch"/>) and the dock purchase (<c>RepickRelaunchLoadout</c>), so the
+    /// purchase can never overwrite the preparation with the pilot's ordinary role. MA-034's early wave keeps its
+    /// own ranking before the final phase starts; the arm itself keeps the arm's hull.</summary>
+    private static ShowcaseFinale.StrikeLoadout? FinalePreparationLoadout(ActiveBot bot, FinaleRun run, FinalePlan plan,
+        bool wolfBudget)
+    {
+        var strikeTarget = Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId];
+        return run.Settings.EarlyStrikes && run.TriggeredAt is null
+            ? SelectEarlyLoadout(bot, strikeTarget, null)
+            : SelectFinaleLoadout(bot, strikeTarget, preferTurretCarrier: !wolfBudget && GunnerPolicy.Effective.Enable);
+    }
+
     // Called only for a docked pod's first normal launch request; never recalls an engaged ship.
     private static void PrepareFinaleRelaunch(ActiveBot bot, double now)
     {
@@ -1168,10 +1181,7 @@ internal sealed partial class BotManager
                 // element flies a TURRET carrier (a seat a bot gunner can board).
                 // The first MaxLoneWolves cloak-capable bombers are the wolves.
                 bool wolfBudget = LiveLoneWolves(run, bot.Side) < ResearchTactics.MaxLoneWolves;
-                var strikeTarget = Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId];
-                var loadout = run.Settings.EarlyStrikes && run.TriggeredAt is null
-                    ? SelectEarlyLoadout(bot, strikeTarget, null)
-                    : SelectFinaleLoadout(bot, strikeTarget, preferTurretCarrier: !wolfBudget && GunnerPolicy.Effective.Enable);
+                var loadout = FinalePreparationLoadout(bot, run, plan, wolfBudget);
                 plan.Loadout = loadout;
                 if (loadout is not null)
                 {

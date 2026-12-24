@@ -218,6 +218,7 @@ internal sealed partial class BotManager
                 if (bot.LoadoutRefused && bot.PendingTechLoadout is { } denied)
                     shop = shop with { Budget = Math.Min(shop.Budget, denied.Price - 1) };
                 selected = PickEarlyStrikeFit(bot, shop);   // MA-034 — null without early strikes
+                selected ??= PickFinalePreparationFit(bot, shop);   // FP1 — the ship the preparation chose
             }
             if (selected is null)
             {

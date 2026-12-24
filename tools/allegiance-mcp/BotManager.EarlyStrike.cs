@@ -175,6 +175,24 @@ internal sealed partial class BotManager
                 [StrikeVolley.FromParts(core, s!.HullId, s.Parts)], StrikeVolley.MaxPlannedBombers).KillBombers);
     }
 
+    // A reserved pilot inside the preparation window buys the ship the preparation chose (FP1). Null: it buys its
+    // usual ship, as before — the default (finale_prearm_minutes = 0) never opens the window, so this stays dead.
+    // MA-034's gate above is tried first: with both options on its early strike keeps its own choice.
+    private static TechLoadoutSelector.Selection? PickFinalePreparationFit(ActiveBot bot, LoadoutShop shop)
+    {
+        if (!bot.FinaleBomberReserved || bot.Finale is not { Rotated: false, TriggeredAt: null } run
+            || !(run.Settings.PrearmMinutes > 0) || !run.Plans.TryGetValue(bot.Side, out var plan)
+            || (plan.PrearmAt is null && !bot.FinaleRefitting)
+            || !Catalog.RepresentativeCore().StationTypes.ContainsKey(plan.TargetTypeId)) return null;
+        var loadout = FinalePreparationLoadout(bot, run, plan,
+            LiveLoneWolves(run, bot.Side) < ResearchTactics.MaxLoneWolves);
+        // Money: the same shop check the ordinary purchase makes. Technology and the station are already gated
+        // inside SelectFinaleLoadout/SelectEarlyLoadout (the dock type and the side's real techs).
+        if (loadout is null || loadout.Price > shop.Budget) return null;
+        return new TechLoadoutSelector.Selection(loadout.HullId, loadout.HullName, loadout.Parts, loadout.Price,
+            $"finale preparation: {loadout.HullName} for the final attack; {loadout.TargetName}", Strike: loadout);
+    }
+
     // A pilot that died on the way, or could not pay at the dock, came back in an ordinary ship. It tries again.
     private static void ResumeEarlyRefits(FinaleRun run, FinalePlan plan, ActiveBot[] wing, double now)
     {
