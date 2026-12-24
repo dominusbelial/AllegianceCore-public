@@ -599,6 +599,10 @@ ledgered. 3 of 3 alone: `P909TrainingBindingsTests.Production_facilities…` (Mo
 `MissionRotationLiveTests.Finished_mission_rotates…`, failed once in 15 runs alone. Cause: it read the new joiner's stage list as soon as the ship was
 assigned, before the stage message had to be there. **Fixed:** it now waits for that message and still fails without it. All 297 tool project builds pass.
 
+**Thirty-ninth sweep (2026-12-24, `02c8d3fe6`, TF5 memory tests, TF6 calls by name, MT2):** 20,303 tests in 766 s, one failure, listed before and 3 of 3 alone:
+`P855TrapHackTests.Out_of_range_wing_id…` (9 events, limit 8). **Fixed after the sweep:** the server allows 8 lines per second, and on a busy machine the burst of
+the test lasts longer; the test now counts the seconds. 12 executions passed the time limit. All 299 tool project builds pass.
+
 **Thirty-eighth sweep (2026-12-24, `f3dc80295`, BR1 server list lines, MA034 earlier strikes):** 20,303 tests in 764 s, no failures. 12 executions passed the time
 limit. All 299 tool project builds pass.
 

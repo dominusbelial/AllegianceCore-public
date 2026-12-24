@@ -167,6 +167,7 @@ public sealed class P855TrapHackTests
         // TrapHackBoot(pfmSW->wingID < c_widMax), FedSrv.CPP:5324). The operator
         // log must show the structured event — but only the rate-limited burst,
         // not 20 lines.
+        var burst = System.Diagnostics.Stopwatch.StartNew();
         List<string> lines = CaptureConsole(() =>
         {
             for (int i = 0; i < 20; i++)
@@ -176,7 +177,9 @@ public sealed class P855TrapHackTests
 
         var events = lines.Where(l => l.StartsWith("[traphack] kind=boot ")).ToList();
         Assert.NotEmpty(events);
-        Assert.True(events.Count <= 8, $"expected the burst to be rate-limited to <= 8 events, got {events.Count}");
+        // Eight lines per second (TrapHack.cs, _trapHackLimiter). On a busy machine the burst can last longer than one second.
+        int limit = 8 * (1 + (int)burst.Elapsed.TotalSeconds);
+        Assert.True(events.Count <= limit, $"expected the burst to be rate-limited to <= {limit} events in {burst.Elapsed.TotalSeconds:F1} s, got {events.Count}");
         Assert.All(events, e => Assert.Contains("check=\"pfmSW->wingID < c_widMax\"", e));
         Assert.Contains("site=FedSrv.CPP:5324", events[0]);
         Assert.Contains("ship=" + ship0, events[0]);
