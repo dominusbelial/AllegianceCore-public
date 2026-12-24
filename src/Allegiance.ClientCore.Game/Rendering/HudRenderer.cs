@@ -997,7 +997,8 @@ public partial class HudRenderer
             ReserveAnchor(tip.Text, w / 2f, criticalTops[slot], centered: true);
         }
         if (console.VoteText is { } vote)
-            ReserveAnchor(vote, w / 2f, HudConsoleFormat.VoteTop(chatLines) * scale, centered: true);
+            ReserveAnchor(vote, w / 2f, HudConsoleFormat.VoteLineTop(chatLines, criticalCount,
+                NativeFontAt(NativeFont.MedBoldVerdana).LineSpacing * scale, scale), centered: true);
     }
 
     private void ReserveAnchor(string text, float anchorX, float top, bool centered)
@@ -1404,14 +1405,27 @@ public partial class HudRenderer
             }
         }
 
+        // HM2 — the critical block's drawn line height is needed before the
+        // vote line (HudConsoleFormat.VoteLineTop keeps the vote below the
+        // block when the taller block reaches the native anchor), so both are
+        // computed here.
+        int criticalCount = console.CriticalTips.Count;
+        var criticalFont = NativeFontAt(NativeFont.MedBoldVerdana);
+        float criticalLineHeight = criticalFont.LineSpacing * scale;
+
         // Vote banner — SideTop + VoteTextImageYOffset (dialog.mdl:5174, :5352;
         // VoteTextImage dialog.mdl:2114-2120), white, 85 + 12·NumChatLines from
-        // the top edge.
+        // the top edge. HM2 — while a critical block is up and the port's taller,
+        // pane-shifted block reaches that anchor in a small window, the vote line
+        // moves just below the block (HudConsoleFormat.VoteLineTop): the block is
+        // pinned by the chat pane above and the native anchor, the vote has open
+        // space below it down to the crosshair.
         if (console.VoteText is { } vote)
         {
-            var voteFont = NativeFontAt(NativeFont.MedBoldVerdana);
+            var voteFont = criticalFont;
             var vsz = voteFont.MeasureString(vote);
-            DrawMeasuredText(voteFont, vote, new(w / 2f - vsz.X / 2, HudConsoleFormat.VoteTop(chatLines)), Color.White, fixedAnchor: true);
+            float voteTop = HudConsoleFormat.VoteLineTop(chatLines, criticalCount, criticalLineHeight, scale);
+            DrawMeasuredText(voteFont, vote, new(w / 2f - vsz.X / 2, voteTop), Color.White, fixedAnchor: true);
             ElementDrawn("Vote banner");
         }
 
@@ -1423,9 +1437,7 @@ public partial class HudRenderer
         // overpainted each line. The block keeps the native anchor and the
         // four-slot limit and clears the chat pane above
         // (HudConsoleFormat.CriticalTipLineTops).
-        int criticalCount = console.CriticalTips.Count;
-        var criticalFont = NativeFontAt(NativeFont.MedBoldVerdana);
-        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount, criticalFont.LineSpacing * scale, scale, ChatPaneLayout.BottomFromTop);
+        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount, criticalLineHeight, scale, ChatPaneLayout.BottomFromTop);
         for (int slot = 0; slot < criticalTops.Count; slot++)
         {
             var tip = console.CriticalTips[criticalCount - 1 - slot];
@@ -1437,18 +1449,27 @@ public partial class HudRenderer
         // Ordinary tips — SideBottom(-300,14/25/34), side colour, retained
         // (dialog.mdl:5347-5349; TipTextImage dialog.mdl:2006-2033). FONT-1 —
         // native TipTextImage slots: slot 0 medBoldVerdana, slot 1 medVerdana,
-        // slot 2 smVerdana (dialog.mdl:2006-2031).
-        int ordinary = 0;
-        for (int tipIndex = 0; tipIndex < console.OrdinaryTips.Count; tipIndex++)
+        // slot 2 smVerdana (dialog.mdl:2006-2031). HM2 — the stack step is the
+        // tallest slot font's drawn line height, not the fixed 11 px step that
+        // overpainted each line; the newest line keeps its native bottom anchor
+        // (14 px above the bottom edge, dialog.mdl:5349) and the three-slot
+        // limit (HudConsoleFormat.OrdinaryTipLineTops). Below the block is the
+        // viewport bottom edge; above it the centre HUD cluster (crosshair at
+        // screen centre, Classic's speed readout at h−108, :486) — the at-most-
+        // three-line block stays below all of them at every tested window size.
+        var ordinaryFontIds = new[] { NativeFont.MedBoldVerdana, NativeFont.MedVerdana, NativeFont.SmVerdana };
+        float ordinaryLineHeight = 0f;
+        for (int i = 0; i < Math.Min(console.OrdinaryTips.Count, HudConsoleFormat.OrdinaryTipSlots); i++)
+            ordinaryLineHeight = MathF.Max(ordinaryLineHeight, NativeFontAt(ordinaryFontIds[i]).LineSpacing);
+        var ordinaryTops = HudConsoleFormat.OrdinaryTipLineTops(console.OrdinaryTips.Count, ordinaryLineHeight * scale, scale, h);
+        for (int slot = 0; slot < ordinaryTops.Count; slot++)
         {
-            var tip = console.OrdinaryTips[tipIndex];
-            var tipFont = NativeFontAt(ordinary switch { 0 => NativeFont.MedBoldVerdana, 1 => NativeFont.MedVerdana, _ => NativeFont.SmVerdana });
+            var tip = console.OrdinaryTips[slot];
+            var tipFont = NativeFontAt(ordinaryFontIds[slot]);
             var tsz = tipFont.MeasureString(tip);
-            float fromBottom = 14f + ordinary * 11f;
-            DrawMeasuredText(tipFont, tip, new(w / 2f - tsz.X / 2, h - fromBottom - tsz.Y), side);
-            ordinary++;
+            DrawMeasuredText(tipFont, tip, new(w / 2f - tsz.X / 2, ordinaryTops[slot]), side, fixedAnchor: true);
         }
-        if (ordinary > 0) ElementDrawn("Tip text lines");
+        if (ordinaryTops.Count > 0) ElementDrawn("Tip text lines");
 
         // Ripcord countdown — native RipcordCountdownImage is a
         // StringImage(JustifyCenter, 150, lgBoldVerdana, softText, …)

@@ -98,12 +98,12 @@ switch (args[0])
     {
         int[] size = [.. args[4].Split('x').Select(int.Parse)];
         File.WriteAllText(Environment.GetEnvironmentVariable("ALLEGIANCE_HUD_SETTINGS")!, $"{{\"Style\":\"{args[5]}\"}}");
-        var view = Agreed.Six(Sectors(args[1]).First(c => c.ClusterId == short.Parse(args[2])))[1];
-        Vector3 f = view.Forward, right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitZ)), up = Vector3.Cross(right, f);
+        var away = Agreed.Six(Sectors(args[1]).First(c => c.ClusterId == short.Parse(args[2])))[1];
+        Vector3 f = away.Forward, right = Vector3.Normalize(Vector3.Cross(f, Vector3.UnitZ)), up = Vector3.Cross(right, f);
         Body Ship(string model, float distance, float x, float y, byte side) => new(BodyKind.Ship, model, (f + right * x + up * y) * distance, Vector3.Normalize(right - f * 0.6f), Side: side);
         Body[] ships = [Ship("fig30", 1000, -0.16f, 0.10f, 1), Ship("fig05", 1000, 0.14f, 0.06f, 1), Ship("bom05b", 1000, 0.30f, 0.20f, 0),
             Ship("fig30", 3000, -0.05f, 0.20f, 1), Ship("bom05b", 3000, 0.05f, 0.13f, 1), Ship("fig05", 3000, -0.30f, 0.16f, 0)];
-        return Views.Run(art, args[1], args[3], size[0], size[1], [view with { Name = $"away-{args[2]}-{args[5]}", Hud = true, Bodies = ships, Target = 0 }]);
+        return Views.Run(art, args[1], args[3], size[0], size[1], [away with { Name = $"away-{args[2]}-{args[5]}", Hud = true, Bodies = ships, Target = 0 }]);
     }
     // dark <picture.png>...: SK4, how dark finished pictures are. Brightness = the brightest channel.
     case "dark":

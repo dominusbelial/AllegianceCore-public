@@ -234,8 +234,75 @@ public static class HudConsoleFormat
     }
 
     /// <summary>Vote banner top (px from the viewport top), chat-line dependent
-    /// like native VoteTextImageYOffset (dialog.mdl:5174).</summary>
+    /// like native VoteTextImageYOffset (dialog.mdl:5174). HM2 — the NATIVE
+    /// anchor, kept for the parity pins and for the no-critical-block case;
+    /// the renderers draw with <see cref="VoteLineTop"/>, which moves the line
+    /// below the critical block when the taller block reaches it.</summary>
     public static float VoteTop(int chatLines) => VoteTopBase + ChatLineYStep * chatLines;
+
+    /// <summary>HM2 — the bottom of the newest ordinary tip line sits this many
+    /// native px above the viewport bottom (native TipTextImage is hung on
+    /// SideBottom at Point(-300, 14), dialog.mdl:5349; the older slots are at
+    /// 25 / 34 px, dialog.mdl:5348-5347).</summary>
+    public const float OrdinaryTipAnchorFromBottom = 14f;
+
+    /// <summary>HM2 — the gap between the critical block's bottom and the vote
+    /// line when the block is pushed onto the native vote anchor
+    /// (<see cref="VoteLineTop"/>).</summary>
+    public const float VoteClearsCriticalBlockGap = 4f;
+
+    /// <summary>HM2 — the top of every drawn ordinary tip line, in screen
+    /// pixels, newest first. Native hangs its three bottom tip slots at 14 /
+    /// 25 / 34 px above the bottom edge (dialog.mdl:5347-5349) because its
+    /// medBoldVerdana / medVerdana / smVerdana are ~14 / ~12 / ~9 px tall;
+    /// the port's HUD font bakes a taller line, so the fixed step overpainted
+    /// each line above (the port used a uniform 11 px step). The block keeps
+    /// the native newest-line bottom anchor
+    /// (<see cref="OrdinaryTipAnchorFromBottom"/>), the native three-slot limit
+    /// (<see cref="OrdinaryTipSlots"/>, dialog.mdl:5347-5349) and the
+    /// newest-at-the-bottom order, and steps by the real drawn line height
+    /// <paramref name="lineHeight"/> (the font's LineSpacing × the pane scale).
+    /// Callers with per-slot fonts (Classic) pass the tallest slot's line
+    /// height so the boxes never intersect whichever font a slot draws. Below
+    /// the block is the viewport bottom edge — the anchor keeps
+    /// OrdinaryTipAnchorFromBottom·scale of clearance and nothing draws under
+    /// the tips; above it is the centre HUD cluster (the crosshair at the
+    /// screen centre, the gauge cluster around it, Classic's speed readout at
+    /// h−108, HudRenderer.cs:486), and the at-most-three-line block stays
+    /// below all of them at every tested window size.</summary>
+    public static IReadOnlyList<float> OrdinaryTipLineTops(int count, float lineHeight, float scale, float viewportHeight)
+    {
+        int lines = Math.Min(Math.Max(count, 0), OrdinaryTipSlots);
+        if (lines == 0) return Array.Empty<float>();
+        float newestTop = viewportHeight - OrdinaryTipAnchorFromBottom * scale - lineHeight;
+        var tops = new float[lines];
+        for (int i = 0; i < lines; i++) tops[i] = newestTop - i * lineHeight;
+        return tops;
+    }
+
+    /// <summary>HM2 — the vote line's top (px from the viewport top). With no
+    /// critical block up, native hangs VoteTextImage at 85 + 12·NumChatLines
+    /// (dialog.mdl:5174, :5352) and that anchor is kept. While a critical
+    /// block is up the port's block is taller than native's and HM1 shifts it
+    /// down to clear the chat pane, so in small windows its bottom can reach
+    /// the native vote anchor: the block's newest line hangs at 50 + 12·chat
+    /// lines (dialog.mdl:5173), only 35 native px above the vote line — less
+    /// than the port's ~22 px line plus the pane shift. The VOTE line is the
+    /// one that moves: the block cannot move (the chat pane pins it above and
+    /// the native newest-line anchor below), while below the vote line lies
+    /// open space down to the crosshair at the screen centre, and the vote is
+    /// a single transient line whose whole point is being readable. It is
+    /// placed just below the block's bottom with a
+    /// <see cref="VoteClearsCriticalBlockGap"/>·scale gap.</summary>
+    public static float VoteLineTop(int chatLines, int criticalCount, float criticalLineHeight, float scale)
+    {
+        float native = VoteTop(chatLines) * scale;
+        if (criticalCount <= 0 || criticalLineHeight <= 0f) return native;
+        var tops = CriticalTipLineTops(chatLines, criticalCount, criticalLineHeight, scale, ChatPaneLayout.BottomFromTop);
+        if (tops.Count == 0) return native;
+        float blockBottom = tops[0] + criticalLineHeight;
+        return MathF.Max(native, blockBottom + VoteClearsCriticalBlockGap * scale);
+    }
 
     /// <summary>FONT-1c — native lives/kills badge text top. LivesOnImage /
     /// KillsOnImage translate a JustifyCenter 80-wide StringImage by

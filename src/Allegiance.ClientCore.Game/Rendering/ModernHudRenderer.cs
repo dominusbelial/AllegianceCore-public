@@ -800,18 +800,26 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
                 Mark("Accepted order text");
             }
         }
+        int criticalCount = console.CriticalTips.Count;
+        float criticalLineHeight = _small.LineSpacing * _scale;
         if (console.VoteText is { } vote)
         {
             var vsz = _small.MeasureString(vote);
-            DrawMeasuredText(_small, vote, new(w / 2f - vsz.X / 2, HudConsoleFormat.VoteTop(chatLines) * _scale), Color.White, fixedAnchor: true);
+            // HM2 — while a critical block is up and the port's taller,
+            // pane-shifted block reaches the native anchor in a small window,
+            // the vote line moves just below the block
+            // (HudConsoleFormat.VoteLineTop): the block is pinned by the chat
+            // pane above and the native anchor, the vote has open space below
+            // it down to the crosshair.
+            float voteTop = HudConsoleFormat.VoteLineTop(chatLines, criticalCount, criticalLineHeight, _scale);
+            DrawMeasuredText(_small, vote, new(w / 2f - vsz.X / 2, voteTop), Color.White, fixedAnchor: true);
             Mark("Vote banner");
         }
-        int criticalCount = console.CriticalTips.Count;
         // HM1 — stack the block by the real drawn line height instead of native's
         // 14 px step (the port font is taller; the fixed step overpainted each
         // line), keeping the native anchor, the four-slot limit and the chat-pane
         // clearance (HudConsoleFormat.CriticalTipLineTops).
-        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount, _small.LineSpacing * _scale, _scale, ChatPaneLayout.BottomFromTop);
+        var criticalTops = HudConsoleFormat.CriticalTipLineTops(chatLines, criticalCount, criticalLineHeight, _scale, ChatPaneLayout.BottomFromTop);
         for (int slot = 0; slot < criticalTops.Count; slot++)
         {
             var tip = console.CriticalTips[criticalCount - 1 - slot];
@@ -819,16 +827,23 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
             DrawMeasuredText(_small, tip.Text, new(w / 2f - tsz.X / 2, criticalTops[slot]), red, fixedAnchor: true);
         }
         if (criticalCount > 0) Mark("Critical tip text lines");
-        int ordinary = 0;
-        for (int tipIndex = 0; tipIndex < console.OrdinaryTips.Count; tipIndex++)
+        // HM2 — the same rule as Classic: the newest line keeps its native
+        // bottom anchor (14 px above the bottom edge, dialog.mdl:5349), the
+        // three-slot limit holds (dialog.mdl:5347-5349) and the step is the
+        // real drawn line height instead of the fixed 11 px step that
+        // overpainted each line (HudConsoleFormat.OrdinaryTipLineTops). Below
+        // the block is the viewport bottom edge; above it the centre HUD
+        // cluster (crosshair at screen centre, gauge rings around it) — the
+        // at-most-three-line block stays below all of them at every tested
+        // window size.
+        var ordinaryTops = HudConsoleFormat.OrdinaryTipLineTops(console.OrdinaryTips.Count, _small.LineSpacing * _scale, _scale, h);
+        for (int slot = 0; slot < ordinaryTops.Count; slot++)
         {
-            var tip = console.OrdinaryTips[tipIndex];
+            var tip = console.OrdinaryTips[slot];
             var tsz = _small.MeasureString(tip);
-            float fromBottom = (14f + ordinary * 11f) * _scale;
-            DrawMeasuredText(_small, tip, new(w / 2f - tsz.X / 2, h - fromBottom - tsz.Y), side);
-            ordinary++;
+            DrawMeasuredText(_small, tip, new(w / 2f - tsz.X / 2, ordinaryTops[slot]), side, fixedAnchor: true);
         }
-        if (ordinary > 0) Mark("Tip text lines");
+        if (ordinaryTops.Count > 0) Mark("Tip text lines");
         if (model.FlightVisible && model.Context.Ripcord is { } ripcord)
         {
             // FONT-1c — native RipcordCountdownImage is JustifyCenter over a
