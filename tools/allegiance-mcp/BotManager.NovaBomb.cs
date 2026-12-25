@@ -25,6 +25,11 @@ internal sealed partial class BotManager
         && bot.Finale is { TriggeredAt: null, Rotated: false, GameOverAt: null } run
         && run.Settings.NovaBombEvery > 0 && bot.ShipId % run.Settings.NovaBombEvery == 0;
 
+    /// <summary>Quiet before the attack: a bomb at the last moment took 118 ships of the wing that was setting off, and a
+    /// side that loses a hundred ships comes back as one crowd a minute later.</summary>
+    internal const double NovaQuietSeconds = 90;
+    internal static bool NovaTime(double age, double attackMinutes) => age < attackMinutes * 60 - NovaQuietSeconds;
+
     /// <summary>The loadout with one Nova Bomb in place of the scanner probes. Without a legal way the loadout itself.</summary>
     internal static TechLoadoutSelector.Selection WithNovaBomb(StaticCore core, short civ, TechTreeBitMask techs, short dock,
         long budget, TechLoadoutSelector.Selection fit)
@@ -45,7 +50,7 @@ internal sealed partial class BotManager
     /// <summary>Called under the session's lock with a bomb mounted.</summary>
     private static void MaybeDropNovaBomb(ActiveBot bot, ConnectionSession cs, double now, short sector, Vector3 position, short part)
     {
-        if (!NovaDuty(bot) || sector != bot.TargetSector) return;
+        if (!NovaDuty(bot) || sector != bot.TargetSector || !NovaTime(now - bot.Finale!.Created, bot.Finale.Settings.AfterMinutes)) return;
         int crowd = cs.World.Ships.Values.Count(s => s.SideId >= 0 && s.SideId != bot.Side && !s.IsNotVisible && !s.IsDead
             && s.SectorId == sector && s.Latest is { } pose && !Catalog.IsLifepodHull(s.HullId)
             && (pose.Position - position).LengthSquared() < NovaCrowdRange * NovaCrowdRange);

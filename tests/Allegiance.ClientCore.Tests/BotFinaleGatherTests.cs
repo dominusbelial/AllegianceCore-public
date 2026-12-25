@@ -13,6 +13,17 @@ namespace Allegiance.ClientCore.Tests;
 /// <summary>The strike wing that assembles at home (<c>finale_gather_seconds</c>).</summary>
 public sealed class BotFinaleGatherTests
 {
+    [Fact]
+    public void The_escorts_hold_the_enemy_home_and_no_nova_bomb_falls_before_the_attack()
+    {
+        Assert.True(BotManager.EscortHoldsEnemyHome(150, 7, 7, 5));
+        Assert.False(BotManager.EscortHoldsEnemyHome(150, 7, 7, 7));    // the bombers are here: beside them
+        Assert.False(BotManager.EscortHoldsEnemyHome(150, 5, 7, 5));
+        Assert.False(BotManager.EscortHoldsEnemyHome(0, 7, 7, 5));      // without gathering as before
+        Assert.True(BotManager.NovaTime(200, 5));
+        Assert.False(BotManager.NovaTime(215, 5));
+    }
+
     [Theory]
     [InlineData(0, true)] [InlineData(11.9, true)] [InlineData(12, false)] [InlineData(179, false)] [InlineData(180, true)] [InlineData(1_800_000_000, true)]
     public void The_way_is_open_for_a_moment_at_each_departure(double clock, bool open) => Assert.Equal(open, BotManager.GatherOpen(clock, 180));

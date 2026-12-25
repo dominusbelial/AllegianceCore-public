@@ -32,7 +32,11 @@ public sealed partial class Game1
 
     private bool MatchHasScore => ScoreMix.InMatch(_skirmish is not null, TrainingActive, _onlineMusic);
 
-    private void UpdateScore(float seconds) => _music?.UpdateScore(PlaceForScore(), ScoreThreat(), _nowSeconds, seconds);
+    private void UpdateScore(float seconds)
+    {
+        _music?.UpdateScore(PlaceForScore(), ScoreThreat(), _nowSeconds, seconds);
+        UpdateBackground();
+    }
 
     private ScorePlace PlaceForScore()
     {

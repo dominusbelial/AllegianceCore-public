@@ -119,6 +119,9 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.ToggleBotChatter:   // port addition
                     ToggleBotChatter();
                     break;
+                case OptionsMenuModel.OptionsCommand.ToggleNewEffects:   // port addition
+                    ToggleNewEffects();
+                    break;
 #endif
                 case OptionsMenuModel.OptionsCommand.MusicVolumeUp:       // native idmMusicVolumeUp
                     OptionsMusic?.VolumeUp();
@@ -262,6 +265,7 @@ public sealed partial class Game1
             VoiceCaptionsOn: _optionsPrefs.VoiceCaptions,
             OnlineMusicOn: _optionsPrefs.OnlineMusic,
             BotChatterOn: _optionsPrefs.BotChatter,
+            NewEffectsOn: _optionsPrefs.NewEffects,
 #endif
             // P948 — the live mouse sensitivity the Mouse Options labels act on.
             MouseSensitivity: _mouseFlight.MouseSensitivity,

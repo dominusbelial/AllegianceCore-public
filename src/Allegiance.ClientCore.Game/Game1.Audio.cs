@@ -1207,8 +1207,11 @@ public sealed partial class Game1
                 mySector = own.SectorId;
                 anchor = up.Position;
             }
+            FindBombedAlephs(world, mySector);
         }
+        if (anchor is { } ear) PlayAlephCharges(snd, ear);
         if (events.Count == 0) return;
+        events.RemoveAll(blast => PlayedBigBlast(snd, blast, mySector, anchor));
 
         foreach (var (eType, tier, volume, position) in Audio.ExplosionSoundRouter.Resolve(events, mySector, anchor))
         {

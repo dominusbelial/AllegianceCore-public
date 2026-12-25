@@ -1368,7 +1368,7 @@ internal sealed partial class BotManager
             var candidates = run.Bots.Where(b => b.Side == bot.Side && b.FinaleBomberActive && !b.IsPod)
                 .Select(b => cs.World.Ships.TryGetValue(b.ShipId, out var ship) ? ship : null)
                 .Where(s => s is { IsDead: false, Latest: not null })
-                .OrderBy(s => s!.SectorId == planSector ? 0 : 1)
+                .OrderBy(s => run.Settings.GatherSeconds > 0 && s!.SectorId == own.SectorId ? -1 : s!.SectorId == planSector ? 0 : 1)   // a gathered wing: beside the bombers all the way
                 .ThenBy(s => s!.SectorId == own.SectorId ? 0 : 1)
                 .ThenBy(s => (s!.Latest!.Position - pose.Position).LengthSquared()).ThenBy(s => s!.ShipId).FirstOrDefault();
             if (candidates?.Latest is not { } leader) return false;
@@ -1377,6 +1377,11 @@ internal sealed partial class BotManager
             return true;
         }
     }
+
+    /// <summary>An escort that is in the enemy home before its bombers holds there. It used to turn back for them, and at the aleph
+    /// back again: 150 times in one match, while the bombers crossed the battle alone.</summary>
+    internal static bool EscortHoldsEnemyHome(double gatherSeconds, short own, short enemyHome, short bombers) =>
+        gatherSeconds > 0 && own == enemyHome && bombers != own;
 
     private bool TryDriveFinaleEscort(ActiveBot bot, double now)
     {
@@ -1407,7 +1412,8 @@ internal sealed partial class BotManager
         // multi-hop transit and sent the escort home.)
         if (run.Plans.TryGetValue(bot.Side, out var strikePlan) && strikePlan.TargetId != FinalePlan.NoTarget
             && ownSector != strikePlan.Sector
-            && run.StrikeStartedAt is not null && strikePlan.KilledAt is null)
+            && run.StrikeStartedAt is not null && strikePlan.KilledAt is null
+            && !(run.Settings.GatherSeconds > 0 && TryEscortAnchor(bot, out _, out short beside) && beside == ownSector))
         {
             List<short>? path;
             lock (cs.Gate) path = cs.World.Graph?.FindShortestPath(ownSector, strikePlan.Sector);
@@ -1421,6 +1427,10 @@ internal sealed partial class BotManager
             bot.TargetId = null;
             LoiterCombat(bot, now);
             return true;
+        }
+        if (EscortHoldsEnemyHome(run.Settings.GatherSeconds, ownSector, strikePlan?.Sector ?? -1, sector))
+        {
+            anchor = pos; sector = ownSector; leaderShip = null;
         }
         if (sector != ownSector)
         {
@@ -1442,6 +1452,7 @@ internal sealed partial class BotManager
         var target = ShowcaseFinale.EscortTarget(pos, anchor, enemies, run.Settings.EscortRadius, run.Settings.Leash);
         bot.TargetId = target;
         if (target is { } id) { HoldPush(bot, now, "engaging"); EngageShipAt(bot, cs, id, now, 0, 0); }
+        else if (leaderShip is null) LoiterCombat(bot, now);
         else if (!TryPushFinaleBomber(bot, cs, run, leaderShip, now))
             CombatFlyTo(bot, anchor, 15, Math.Max(100, run.Settings.EscortRadius * .3f), 0);
         return true;

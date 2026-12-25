@@ -4108,3 +4108,81 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Sounds/shipint.ogg
+
+#begin Sounds/port_aleph.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_aleph.ogg
+
+#begin Sounds/port_charge1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_charge1.ogg
+
+#begin Sounds/port_charge2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_charge2.ogg
+
+#begin Sounds/port_charge3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_charge3.ogg
+
+#begin Sounds/port_hangar.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_hangar.ogg
+
+#begin Sounds/port_nova1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_nova1.ogg
+
+#begin Sounds/port_nova2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_nova2.ogg
+
+#begin Sounds/port_nova3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_nova3.ogg
+
+#begin Sounds/port_novafar.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_novafar.ogg
+
+#begin Sounds/port_space.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_space.ogg
+
+#begin Sounds/port_warpblast1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_warpblast1.ogg
+
+#begin Sounds/port_warpblast2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_warpblast2.ogg
+
+#begin Sounds/port_warpblast3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_warpblast3.ogg

@@ -120,11 +120,12 @@ public class GameScoreTests
             Assert.False(IntroPreferences.Load(file).BotChatter);
         }
         finally { Directory.Delete(Path.GetDirectoryName(file)!, true); }
-        var state = new OptionsMenuModel.OptionsState(true, true, false, false, false, 0, VoiceCaptionsOn: false, Volumes: SoundVolumes.Default, NewSoundMix: true, OnlineMusicOn: false, BotChatterOn: true);
+        var state = new OptionsMenuModel.OptionsState(true, true, false, false, false, 0, VoiceCaptionsOn: false, Volumes: SoundVolumes.Default, NewSoundMix: true, OnlineMusicOn: false, BotChatterOn: true, NewEffectsOn: true);
         var menu = new OptionsMenuModel { Row0 = 1 };
         menu.Activate(state);
         var rows = menu.Rows(state);
         Assert.Contains(rows, r => r.Label == "Bot Chatter: on");
+        Assert.Contains(rows, r => r.Label == "New Effects and Backgrounds: on");
         Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleBotChatter, menu.CommandForHotkey('B', state));
         Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
     }

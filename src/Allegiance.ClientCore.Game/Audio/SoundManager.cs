@@ -1042,6 +1042,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _crowdingVoice = LoadSound($"Sounds/{ShipWarningState.CrowdingVoice}");
             _bombVoice = LoadSound($"Sounds/{BombWarning.Voice}");
             _ambienceVariants = AmbienceStems.Select(s => LoadSound($"Sounds/{s}")).ToArray();
+            LoadPortSounds();
             _apEngage = LoadSound("Sounds/vo_sal_autopilotengage");
             _apDisengage = LoadSound("Sounds/vo_sal_autopilotdisengage");
             _countdownStart = LoadSound("Sounds/countdownstart");
@@ -2251,6 +2252,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     public void SetStationInteriorAmbient(short interiorSoundId)
     {
         if (!IsLoaded) return;
+        if (NewEffects && _hangarBed is not null) interiorSoundId = 0;   // the port's own hangar instead
         var action = AmbientSwitchRule.Next(
             _stationInteriorAmbient is null ? null : _stationInteriorSoundId, interiorSoundId);
         if (action == AmbientSwitchRule.Action.None) return;
@@ -2361,7 +2363,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         Allegiance.Core.Collision.Vector3? position = null)
     {
         if (!IsLoaded || _warpAmbients.ContainsKey(warpId)) return;
-        var inst = NewVoice(_warpAmbient);
+        var inst = NewVoice(NewEffects && _alephBed is { } own ? own : _warpAmbient);
         inst.IsLooped = true;
         SetLoopVolume(inst, volume);
         Safe(inst.Play);
