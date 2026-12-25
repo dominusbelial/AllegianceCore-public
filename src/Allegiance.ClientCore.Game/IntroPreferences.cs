@@ -110,7 +110,7 @@ public sealed class IntroPreferences
 
     /// <summary>GM1 — the music switch and its level. Without music files there is nothing to hear.</summary>
     public bool Music { get; set; } = true;
-    public float MusicLevel { get; set; } = 0.8f;
+    public float MusicLevel { get; set; } = 0.55f;
 
     /// <summary>GM3 — the music plays in online matches, too. Needs <see cref="Music"/>. Off by default.</summary>
     public bool OnlineMusic { get; set; }

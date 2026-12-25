@@ -250,9 +250,9 @@ public sealed partial class Game1
     /// <summary>P626 — draw the in-flight cargo/inventory readout: the selected
     /// part (the one NextCargo/NextPart/PrevPart highlight and DropCargo drops)
     /// plus the hold occupancy, as a small ASCII line under the chat log. Best-
-    /// effort — no part-type metadata is available in flight, so entries render
-    /// as "Part #id xN" (honest, never fabricated). Skipped when the hold is
+    /// effort: an item whose name the client does not know shows as "Part #id xN". Skipped when the hold is
     /// empty and nothing is selected.</summary>
+    private object? _infoCargoNames;   // the parts list the text was made with
     private string? BuildCargoHudText()
     {
         if (InfoOptions.Suppress || !InfoOptions.Flying) return null;
@@ -260,19 +260,16 @@ public sealed partial class Game1
         IReadOnlyList<ExpandedPartData> cargo = world.MyShipId is { } id && world.Ships.TryGetValue(id, out var own)
             ? own.Cargo ?? [] : [];
         if (cargo.Count == 0 && InfoOptions.CargoMount >= 0) return null;
-        if (_infoCargoBuilt && _infoCargoMount == InfoOptions.CargoMount && SameItems(_infoCargoParts, cargo))
+        if (_infoCargoBuilt && ReferenceEquals(_infoCargoNames, _shopCatalog) && _infoCargoMount == InfoOptions.CargoMount && SameItems(_infoCargoParts, cargo))
             return _infoCargoText;
-        _infoCargoParts = cargo.ToArray(); _infoCargoMount = InfoOptions.CargoMount; _infoCargoBuilt = true;
+        _infoCargoParts = cargo.ToArray(); _infoCargoMount = InfoOptions.CargoMount; _infoCargoBuilt = true; _infoCargoNames = _shopCatalog;
 
-        // Compact hold list: "@<mount>#<id>x<N>" per occupied slot.
+        // What is in the hold, one entry for each kind of item.
+        string Name(short part) => ResolveFlightPart(part)?.Name ?? $"Part #{part}";
         var sb = new System.Text.StringBuilder("CARGO:");
-        for (int i = 0; i < cargo.Count; i++)
-        {
-            var c = cargo[i];
-            if (!CargoSelector.IsCargoMount(c.MountId)) continue;
-            int m = CargoSelector.SignedMount(c.MountId);
-            sb.Append($" @{m}#{c.PartId}x{c.Amount}");
-        }
+        var hold = cargo.Where(c => CargoSelector.IsCargoMount(c.MountId)).GroupBy(c => c.PartId)
+            .Select(g => $" {Name(g.Key)} x{g.Sum(c => c.Amount)}");
+        sb.Append(string.Join(",", hold));
         if (InfoOptions.CargoMount >= 0)
         {
             sb.Append("  (none selected - , to select)");
@@ -280,7 +277,7 @@ public sealed partial class Game1
         else
         {
             var (pid, amt) = CargoAt(cargo, InfoOptions.CargoMount);
-            sb.Append($"  >> SELECTED mount {InfoOptions.CargoMount} Part #{pid} x{amt} (Ctrl+, drop)");
+            sb.Append($"  >> SELECTED {Name(pid)} x{amt} (Ctrl+, drop)");
         }
 
         string line = sb.ToString();

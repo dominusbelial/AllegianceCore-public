@@ -48,7 +48,9 @@ public sealed class P1124HudInfoTests
         {
             if (scenario != "docked") Assert.NotEmpty(root.GetProperty("InventoryPane").GetProperty("Rows").EnumerateArray());
             Assert.Contains("Gatling", root.GetProperty("FlightPartsLine").GetString());
-            Assert.Contains("SELECTED mount -1", root.GetProperty("CargoLine").GetString());
+            var cargoLine = root.GetProperty("CargoLine").GetString()!;
+            Assert.Contains(">> SELECTED ", cargoLine);
+            Assert.DoesNotContain("@", cargoLine);   // names, not mount and part numbers
         }
     }
 
