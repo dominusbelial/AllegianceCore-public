@@ -27,7 +27,46 @@ public static class WarpPlacement
     {
         var warps = map.Warps.ToArray();
         Place(map.Clusters, warps, core.Constants.FloatConstants[1], mapFile: true, rng);   // c_fcidRadiusUniverse
+        FreeBuriedWarps(map, warps);
         return map.WithWarps(warps);
+    }
+
+    /// <summary>The way into a warp is open when no rock comes nearer to its centre than this many times its radius.</summary>
+    internal const float OpenMouth = 1.5f;
+
+    /// <summary>A port addition. The rocks of a map file stay where they are while the warps move, and native puts a warp inside
+    /// a rock without noticing: nobody can enter it, and a map with one way to the enemy can never be won (seen in one of ten
+    /// games on a map with 42 rocks in its middle sector). Such a warp slides towards the middle of the sector, which it faces,
+    /// until the rock lies behind it; when that is not free either, outwards. Takes no random number, so every other place is
+    /// native's.</summary>
+    internal static void FreeBuriedWarps(MissionMap map, IList<DataWarpIGC> warps)
+    {
+        for (int i = 0; i < warps.Count; i++)
+        {
+            var warp = warps[i];
+            if (WarpName.Parse(warp.Name ?? "").Fixed) continue;
+            var from = new Vector3(warp.Position[0], warp.Position[1], warp.Position[2]);
+            if (Open(map, warp, from) || from.LengthSquared() < 1f) continue;
+            var inward = (-from).Normalize();
+            const float step = 25f;
+            Vector3? free = null;
+            for (float way = step; way < from.Length() / 2f && free is null; way += step)
+                if (Open(map, warp, from + inward * way)) free = from + inward * way;
+            for (float way = step; way < 5000f && free is null; way += step)
+                if (Open(map, warp, from - inward * way)) free = from - inward * way;
+            if (free is { } at) warps[i] = warp with { Position = [at.X, at.Y, at.Z] };   // on the same line: it faces the middle as before
+        }
+    }
+
+    private static bool Open(MissionMap map, DataWarpIGC warp, Vector3 at)
+    {
+        foreach (var rock in map.Asteroids)
+        {
+            if (rock.ClusterId != warp.ClusterId) continue;
+            float reach = rock.Radius + warp.Radius * OpenMouth;
+            if ((new Vector3(rock.Position[0], rock.Position[1], rock.Position[2]) - at).LengthSquared() < reach * reach) return false;
+        }
+        return true;
     }
 
     internal static void Place(IReadOnlyList<DataClusterIGC> clusters, IList<DataWarpIGC> warps,

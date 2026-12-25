@@ -127,6 +127,10 @@ The brief's reading of the bots was right.
 
 - **One random stream per map file:** the seed gives the warps first, then the asteroids. So a seed someone wrote down for a *generated*
   map now makes another map. In the original there are no seeds, so there was nothing to follow.
+- **A warp inside a rock of the map file slides free** (2026-12-25). The original does not look, and such a warp is a closed door: in a
+  390-ship match nobody reached the enemy sector. Over 300 draws of the three-sector battle map one in ten had such a warp. It now
+  slides along its line to the middle of the sector until no rock is nearer than 1.5 times its radius; all other warps keep their
+  native place and no random number is used up. A ship that came out of such a warp appeared inside the rock.
 - **The research showcase** adds its own rocks around the home bases. Those now keep the original's distance from warps. This is ours, not native.
 - **The original's mistake in names is kept:** with both marks, `*+NAME:400`, it loses the first digit of the limit (`Allegiance/src/Igc/warpIGC.cpp:66`).
 - **Not done:** the slow turning of warps. The original turns them around their spin axis. This only shows on the 56 fixed warps, since all others are reset.

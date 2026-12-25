@@ -204,6 +204,35 @@ public sealed class WP1MovingWarpsTests
         }
     }
 
+    /// <summary>AL3 — a warp inside a rock of the map file is a closed door (a port addition).</summary>
+    [SkippableFact, Trait("Requires", "Artwork")]
+    public void No_rock_covers_a_moved_warp_and_every_free_one_keeps_the_native_place()
+    {
+        Require.Artwork();
+        var core = MapGenTestCore.LoadRepresentative();
+        int slid = 0;
+        foreach (var (file, map) in ShippedMaps())
+            foreach (int seed in Enumerable.Range(1, 10))
+            {
+                var native = map.Warps.ToArray();
+                WarpPlacement.Place(map.Clusters, native, core.Constants.FloatConstants[1], mapFile: true, new SeededMapRandom(seed));
+                var ours = WarpPlacement.MoveFileWarps(map, core, new SeededMapRandom(seed)).Warps;
+                for (int i = 0; i < native.Length; i++)
+                {
+                    bool Covered(DataWarpIGC w) => map.Asteroids.Any(r => r.ClusterId == w.ClusterId
+                        && (At(r.Position) - At(w.Position)).Length() < r.Radius + w.Radius * WarpPlacement.OpenMouth - .1f);
+                    if (native[i].Name.StartsWith('*') || !Covered(native[i])) { Assert.Equal(native[i].Position, ours[i].Position); continue; }
+                    slid++;
+                    Assert.False(Covered(ours[i]), $"{file} seed {seed} warp {ours[i].WarpId} is still covered");
+                    // Same line through the middle, so its facing still holds.
+                    Assert.InRange((At(native[i].Position).Normalize() - At(ours[i].Position).Normalize()).Length(), 0f, .001f);
+                    Assert.Equal(native[i].Forward, ours[i].Forward);
+                }
+            }
+        Assert.True(slid > 0, "no seed covered a warp: the test shows nothing");
+        static Vector3 At(float[] p) => new(p[0], p[1], p[2]);
+    }
+
     [SkippableFact, Trait("Requires", "Artwork")]
     public void Shipped_maps_move_every_warp_but_the_fixed_ones()
     {
