@@ -19,17 +19,17 @@ public sealed class FX5LaserCannonTests
     private static ProjectileVisual Model(string name, float radius) => new(ProjectileVisualKind.Model, name, "", radius, 0f, 0f, 1f, 1f, 1f);
 
     [Fact]
-    public void Standard_is_the_default_and_every_unknown_value_falls_back_to_it()
+    public void Electric_is_the_default_and_every_unknown_value_falls_back_to_it()
     {
         Assert.Equal(LaserCannonLook.Standard, ShotLookShape.CannonOf(null));
         var options = new VisualOptions();
-        Assert.Equal(LaserCannonLook.Standard, ShotLookShape.CannonOf(options));
+        Assert.Equal(LaserCannonLook.Arc, ShotLookShape.CannonOf(options));
         foreach (int index in new[] { -1, 3, 99 })
         {
             options.SetChoice(VisualFlags.LaserCannonLookKey, 2);
             Assert.Equal(LaserCannonLook.Plasma, ShotLookShape.CannonOf(options));
             options.SetChoice(VisualFlags.LaserCannonLookKey, index);
-            Assert.Equal(LaserCannonLook.Standard, ShotLookShape.CannonOf(options));
+            Assert.Equal(LaserCannonLook.Arc, ShotLookShape.CannonOf(options));
         }
         var stored = JsonSerializer.Deserialize<VisualOptions>("""{"laserCannon.look":"b"}""");
         Assert.Equal(LaserCannonLook.Plasma, ShotLookShape.CannonOf(VisualOptions.Resolve(stored, "laserCannon.look=classic", out var warnings)));
@@ -54,7 +54,7 @@ public sealed class FX5LaserCannonTests
         Assert.Equal(look, ShotLookShape.CannonOf(again));
         Assert.Equal(ShotLook.Classic, ShotLookShape.Of(again));
         foreach (string bad in new[] { "\"classic\"", "7", "true", "null" })
-            Assert.Equal(LaserCannonLook.Standard, ShotLookShape.CannonOf(JsonSerializer.Deserialize<VisualOptions>($$"""{"laserCannon.look":{{bad}}}""")));
+            Assert.Equal(LaserCannonLook.Arc, ShotLookShape.CannonOf(JsonSerializer.Deserialize<VisualOptions>($$"""{"laserCannon.look":{{bad}}}""")));
     }
 
     [Fact]

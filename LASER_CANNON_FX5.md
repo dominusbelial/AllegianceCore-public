@@ -1,6 +1,6 @@
 # FX5 — a stronger laser cannon bolt for the big ships
 
-New option `visuals.laserCannon.look`: `standard` (the default: exactly today's picture), `a` **electric**, `b` **dense plasma**. Change it
+New option `visuals.laserCannon.look`: `standard` (exactly the picture before FX5), `a` **electric** (the default: the owner chose it on 2026-12-24), `b` **dense plasma**. Change it
 under Options, Visuals, "Laser cannon", or with `--visuals laserCannon.look=a`. It covers four weapons and no others: Lsr Can 1 and 2,
 Mini-LC 1 and 2. Only the picture changes. Position, speed, lifetime, hits, simulation, wire and sounds are untouched.
 
@@ -44,7 +44,7 @@ Not for the commit, in `.scratch/FX5/`:
 - The white core separates the bolt from a red sky. B is mostly red there and sinks into it at middle distance.
 - B is the better single picture close up and in slow motion. It suits a trailer shot.
 
-The default stays `standard` until you choose.
+You chose A on 2026-12-24. It is the default.
 
 ## How well it can be seen
 
@@ -161,4 +161,4 @@ Modern HUD, an 800x600 window. No bot match was run.
    the same as the pilot's.
 3. Whether the stronger bolt between 200 and 1,000 units feels fair.
 4. A headset: not tried.
-5. A, B or standard as the default.
+5. Decided on 2026-12-24: A is the default.

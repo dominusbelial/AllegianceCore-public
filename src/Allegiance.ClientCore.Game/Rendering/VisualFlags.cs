@@ -400,9 +400,9 @@ public static class VisualFlags
         // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
         new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
-        // FX5 — standard until the owner has chosen. The order is that of LaserCannonLook. No key: the help page has no room for one more line.
+        // FX5 — a is the default: the owner chose it on 2026-12-24. The order is that of LaserCannonLook. No key: the help page has no room for one more line.
         new VisualFlag(LaserCannonLookKey, "Laser cannon", "bolts of big ships: a electric, b plasma",
-            VisualFlagKind.Choice, Choices: ["standard", "a", "b"]),
+            VisualFlagKind.Choice, Choices: ["standard", "a", "b"], DefaultChoice: "a"),
         // FX3 — a is the default: the owner chose both on 2026-12-24. The order is that of ShieldHitLook and MiningBeamLook, and of Alt+H and Alt+D.
         new VisualFlag(ShieldHitsLookKey, "Shield hits", "a cells, b ripples; Alt+H in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
