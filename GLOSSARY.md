@@ -3875,6 +3875,15 @@ list in **reverse**.
   *Shock diamonds* are the bright knots in a jet. Batched drawing: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumeRenderer.cs` with
   `src/Allegiance.ClientCore.Game/Shaders/BoosterPlume.fx`. Native's own pool: `src/Allegiance.ClientCore.Game/Rendering/BoosterClassicParticles.cs`, after
   `effect/thinggeo.cpp:758-917`. Desktop only. Proof, cost and rules: `tools/bp1-booster-proof/Program.cs`. Report `BOOSTER_EXHAUST_BP1.md`.
+- **Native decal size (CS1)** — how far a flat picture reaches from its middle: a *round decal* `radius / √2` to each side, a *beam*
+  `radius` along its flight and `width × radius` across. One place for shots, chaff and the flag:
+  `src/Allegiance.ClientCore.Game/Rendering/NativeDecalSize.cs`. Native: `WinTrek/trekigc.cpp:1707-1716`, `engine/context.cpp:211-224,2322-2336`.
+- **Chaff look (CS1)** — `visuals.chaff.look`: `classic` (native, default), `a` *foil glints*, small bright flakes that tumble and fade:
+  `src/Allegiance.ClientCore.Game/Rendering/ChaffGlints.cs`. Desktop only. Report `SIZES_AND_SOUNDS_CS1.md`.
+- **Construction hum (CS1)** — the sound around a station being built, from the build effect's start to its end:
+  `src/Allegiance.ClientCore.Game/Audio/ConstructionSoundPlanner.cs`. Native `buildSound`, `WinTrek/trekigc.cpp:1440-1442`.
+- **Lost drone voice (CS1)** — what is said when a drone of the own side is destroyed:
+  `src/Allegiance.ClientCore.Game/Audio/DroneLostSoundMap.cs`. Native: `clintlib/appmsg.cpp:2857-2897`.
 - **Model lights (NL1)** — the blinking lights in the `lights` data of a native ship, probe or station model (native `LightsGeo`,
   `effect/efapp.cpp:99-235`). Place, size, colour, rhythm and the 32-pixel cutoff: `src/Allegiance.ClientCore.Game/Rendering/NativeStationLights.cs`,
   called for all three through `NativeScene.AppendModelLights`. All flash in step: 0.15 s in every 1.25 s. A remodel wears its native

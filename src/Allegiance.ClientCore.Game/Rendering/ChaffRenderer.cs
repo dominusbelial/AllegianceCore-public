@@ -30,20 +30,17 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// vanishes and the glow reads on the scene — the same P241/P242 convention.</para>
 /// <para><b>No colour/tint.</b> Native passes a pure white decal colour for
 /// chaff (<c>chaffigc.cpp:43</c>), so none is applied here either.</para>
-/// <para><b>Display tuning.</b> <see cref="HalfExtentScale"/> sizes the
-/// billboard relative to the chaff's current radius: native passes a fixed
-/// decal width of 1.0 to <c>LoadDecal</c> whose exact world scale is
-/// engine-internal, so this is the port's display constant making the (small,
-/// radius 5–15) sprite legible — kept out of the pure animation helper.</para>
+/// <para><b>Size.</b> Native's own (CS1): the width of 1.0 given to
+/// <c>LoadDecal</c> is replaced at once by the chaff's radius, set each frame
+/// (<c>chaffigc.cpp:50,82-83</c>), so half the picture's side is that radius
+/// / sqrt2 (<see cref="NativeDecalSize"/>).</para>
 /// </remarks>
 public sealed class ChaffRenderer : IDisposable
 {
     /// <summary>World-space half-width of a chaff billboard as a multiple of its
-    /// current radius (display tuning — see class doc). Radius 5 (PCore001's
-    /// real value) → a 20-unit-wide sprite, far larger than a mine's native
-    /// ~2-unit <c>DecalHalfExtent=1</c> mote (P563) — chaff is intentionally a
-    /// brighter, closer-range cue.</summary>
-    public const float HalfExtentScale = 2f;
+    /// current radius: native's (<see cref="NativeDecalSize"/>). Radius 5, at the end
+    /// of every PCore001 chaff's life, is a picture 7.1 units wide; until CS1 it was 20.</summary>
+    public const float HalfExtentScale = NativeDecalSize.RoundHalfPerRadius;
 
     private readonly Dictionary<string, Texture2D> _textures;
     private readonly BasicEffect _effect;

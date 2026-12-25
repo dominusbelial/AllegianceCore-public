@@ -81,7 +81,7 @@ reads distinctly.
 Decodes real RGB565 `.mdl` sprites (`<textureName>bmp.mdl`) at runtime from
 `ALLEGIANCE_ARTWORK_PATH`, cached per stem (the `ExplosionAssets` /
 `GaugeTextureSource` runtime-asset convention). Draws camera-facing billboards
-(half-width = `radius × HalfExtentScale(2)`, the chaff/mine decal convention)
+(half-width = `radius × HalfExtentScale(2)`, the chaff/mine decal convention; since CS1 native's `radius / √2`)
 spun in the screen plane by `rotation × elapsed`; and directional decals
 stretched along travel (length = `2×radius`, cross = `width`). Additive blend
 (SrcAlpha, One) with restore-to-opaque afterwards (the P339/P525/P529 render-state

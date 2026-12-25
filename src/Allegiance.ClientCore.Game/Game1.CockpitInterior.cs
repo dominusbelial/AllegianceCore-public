@@ -178,17 +178,20 @@ public partial class Game1
         foreach (var build in _drawBuilds)
             into.AddSphere(PoseConverter.ToXna(build.Position) - eye, build.Radius * 1.1f);
 
+        bool classicShots = ShotLookShape.Of(_visuals) == ShotLook.Classic;   // CS1 — the new looks are larger than native's pictures
         foreach (var bolt in _drawBolts)
         {
             var at = PoseConverter.ToXna(bolt.Pos) - eye;
             if (bolt.Visual.Kind == ProjectileVisualKind.Billboard)
             {
-                into.AddSprite(at, MathF.Max(bolt.Visual.Radius * ProjectileSpriteRenderer.HalfExtentScale, MinBoltLength));
+                into.AddSprite(at, MathF.Max(bolt.Visual.Radius * (classicShots ? ProjectileSpriteRenderer.HalfExtentScale : ShotStyle.HalfPerRadius), MinBoltLength));
                 continue;
             }
             // Beams, and the box a round falls back to: its length each way along its flight.
             var along = PoseConverter.ToXna(bolt.Dir) * MathF.Max(bolt.Len, bolt.Visual.Radius);
-            into.AddBeam(at - along, at + along, MathF.Max(ProjectileCullWidth(bolt.Visual), bolt.Visual.EffectiveWidth));
+            float across = MathF.Max(ProjectileCullWidth(bolt.Visual), bolt.Visual.EffectiveWidth);
+            if (classicShots && bolt.Visual.Kind == ProjectileVisualKind.Directional) across = MathF.Max(across, NativeDecalSize.BeamHalfWidth(bolt.Visual));
+            into.AddBeam(at - along, at + along, across);
             if (bolt.Visual.Kind == ProjectileVisualKind.Model) into.AddSphere(at, MathF.Max(bolt.Visual.Radius, bolt.Len));
         }
         // P1164 — Lance beams skip _drawBolts. Our own start beside the eye: holes for them would take the cabin apart
@@ -209,7 +212,8 @@ public partial class Game1
         // Flying inside a minefield puts mines all round: that whole view is the field's.
         foreach (var field in _drawMines)
             if (!OutsideRadialView(field.Pos, eye, field.Radius)) into.AddSphere(field.Pos - eye, field.Radius + 2f);
-        foreach (var chaff in _drawChaff) into.AddSprite(chaff.Pos - eye, chaff.Radius * ChaffRenderer.HalfExtentScale);
+        float chaffReach = ChaffGlints.Of(_visuals) == ChaffLook.Classic ? ChaffRenderer.HalfExtentScale : ChaffGlints.ReachPerRadius;
+        foreach (var chaff in _drawChaff) into.AddSprite(chaff.Pos - eye, chaff.Radius * chaffReach);
         foreach (var item in _drawTreasureItems)
             if (!OutsideRadialView(item.Position, eye)) into.AddSphere(item.Position - eye, TreasureProtectRadius);
 

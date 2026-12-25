@@ -63,7 +63,7 @@ Inside the file, the effects live in one flat `visuals` group:
 - Keys you leave out keep their built-in default (the table below).
 - Unknown keys are ignored.
 - The game rewrites the whole group with your current values whenever it saves. `aleph.look`, `shots.look`,
-  `laserCannon.look`, `shieldHits.look`, `miningBeam.look`, `damageFlash.look`, `booster.look` and `modelLights.look` are written only after you chose a look, so that a later new default does not count as your choice.
+  `laserCannon.look`, `shieldHits.look`, `miningBeam.look`, `damageFlash.look`, `booster.look`, `modelLights.look` and `chaff.look` are written only after you chose a look, so that a later new default does not count as your choice.
 - Changes in the file apply the next time the game starts.
 
 ### 3. A start option (launch argument)
@@ -189,6 +189,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Damage flash (`damageFlash.look`) | What the screen does when your own ship is hit: `edge` lights the edges red and fades smoothly, brighter for harder hits, and the middle stays clear; `full` turns the whole view red, on and off for two seconds; `off` does nothing, like the original. The hull and shield gauges blink with every choice. The browser always uses `full`. | `edge` | one stretched picture | — |
 | Booster exhaust (`booster.look`) | How a ship's booster looks: `standard` is one plume behind the middle of the ship; `classic` is the original's, from the hull's own exhaust points — **about one ship in three has none there and shows nothing**, as in the original; `a` is a clean, white-hot jet in every engine nozzle with thin smoke; `b` is torn, orange flame with a thicker trail of smoke. With `a` and `b` every ship has an exhaust. Thrust, fuel and sound do not change, and in the cockpit you never see your own. The browser always uses `standard`. | `a` | `a` costs little, `b` more in large battles; Low effects draw a simple form of both | — |
 | Ship lights (`modelLights.look`) | How the blinking lights on ships, probes and stations are drawn: `classic` is the original's round spot, `a` a small bright lamp that glows out softly and lights the hull around it, `b` the same with a wider glow and a thin sideways glint up close. Which lights there are, their place, colour and rhythm is the original's in every choice. The Low effects setting draws a simple form without the light on the hull. The browser has no such row, and Android always draws `classic`. | `a` | `a` and `b` cost little: about 1 ms at 1,500 lights | light on the hull: Volumetric effects |
+| Chaff (`chaff.look`) | How chaff is drawn: `classic` is the original's round picture at the original's size, `a` a small cloud of bright foil glints that tumble and fade. `a` is easier to see from 500 units on. How long chaff lives and what it does to a missile is the same. No key; the browser has no such row, and Android always draws `classic`. | `classic` | not measured on a graphics card | — |
 | Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
 | Aleph transit swell (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. | off | not measured | — |
 | Aleph bomb pulse (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |
@@ -224,7 +225,7 @@ are listed.
 Everything back to the 2000 look, plus the original's effect and sky tiers:
 
 ```
---visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,modelLights.look=classic,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
+--visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,modelLights.look=classic,chaff.look=classic,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
 ```
 
 Restart needed: yes, if HDR scene was on (the float scene target is built at
@@ -236,7 +237,7 @@ Better light, engines, explosions and damage. It leaves out the switches that ar
 (the Jet HUD, the cockpit cabin, the darker Sim palette):
 
 ```
---visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,damageFlash.look=edge,modelLights.look=b,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
+--visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,damageFlash.look=edge,modelLights.look=b,chaff.look=a,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
 ```
 
 Notes:

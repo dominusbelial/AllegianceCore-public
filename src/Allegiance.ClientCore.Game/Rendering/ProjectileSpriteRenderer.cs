@@ -30,14 +30,10 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// stretch along the travel direction with <c>width</c>. Additive blending
 /// (SrcAlpha, One) makes each sprite's black surround vanish and the glowing
 /// pixels add — the reason native renders these as additive decals.</para>
-/// <para><b>Sprite scale.</b> The port's established decal convention (the chaff
-/// <see cref="ChaffRenderer.HalfExtentScale"/>/mine decal precedent) draws a
-/// billboard's half-width as <c>radius × 2</c>, so the full sprite spans
-/// <c>4 × radius</c>. Native's exact decal geo isn't shipped in this checkout, so
-/// this is the same documented display convention the chaff/mine decals use —
-/// real <c>radius</c> per type, so a Gat Gun (r 1) is a small 4-unit bolt while
-/// an A-B Omega "power" round (r 50) is a huge 200-unit blast. See the P544
-/// report.</para>
+/// <para><b>Sprite scale.</b> Native's own (CS1, <see cref="NativeDecalSize"/>): half
+/// the side of a billboard is <c>radius / sqrt2</c>, so a Gat Gun round (r 1) is a
+/// picture 1.4 units wide and an A-B Omega round (r 50) one of 71 units. Until CS1 the
+/// port drew the picture 4 × radius wide, 2.83 times too large.</para>
 /// <para><b>State hygiene.</b> Additive blend + Cull-None rasterizer are set for
 /// each draw and restored to the opaque/default states afterwards (the
 /// <see cref="ExplosionRenderer"/> P339/P525/P529 restore precedent).</para>
@@ -45,8 +41,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 public sealed class ProjectileSpriteRenderer : IDisposable
 {
     /// <summary>World-space half-width of a billboard as a multiple of its type's
-    /// <c>radius</c> (shared decal convention — see class doc).</summary>
-    public const float HalfExtentScale = 2f;
+    /// <c>radius</c>: native's (<see cref="NativeDecalSize"/>).</summary>
+    public const float HalfExtentScale = NativeDecalSize.RoundHalfPerRadius;
 
     private readonly GraphicsDevice _gd;
     private readonly Assets.IAssetSource _assets;
@@ -177,34 +173,34 @@ public sealed class ProjectileSpriteRenderer : IDisposable
 
     /// <summary>
     /// Draw a directional decal stretched along <paramref name="dir"/>:
-    /// <paramref name="length"/> along travel (native radius), cross-section
-    /// <paramref name="width"/>. <paramref name="centre"/> is eye-relative;
-    /// <paramref name="spin"/> rolls the cross-section about the travel axis.
+    /// <paramref name="halfLength"/> to each end along travel (native: the radius) and
+    /// <paramref name="halfWidth"/> to each side (<see cref="NativeDecalSize.BeamHalfWidth"/>).
+    /// <paramref name="centre"/> is eye-relative. A beam does not spin: native's
+    /// <c>GetVertices</c> reads the angle for round decals only (<c>engine/context.cpp:211-229</c>).
     /// </summary>
-    public void DrawDirectional(XnaVec centre, XnaVec dir, Texture2D tex, float length, float width, float spin, XnaVec tint, Matrix view, Matrix projection)
+    public void DrawDirectional(XnaVec centre, XnaVec dir, Texture2D tex, float halfLength, float halfWidth, XnaVec tint, Matrix view, Matrix projection)
     {
-        var travel = XnaVec.Normalize(dir);
-        // A perpendicular cross basis (right/up) perpendicular to travel.
-        var up = XnaVec.Cross(travel, Math.Abs(travel.Y) < 0.99f ? XnaVec.UnitY : XnaVec.UnitX);
-        up = XnaVec.Normalize(up);
-        var right = XnaVec.Normalize(XnaVec.Cross(up, travel));
-
-        // Roll the cross basis about travel by spin (native rotation about forward).
-        float c = MathF.Cos(spin), s = MathF.Sin(spin);
-        var r0 = right * c + up * s;
-        var u0 = up * c - right * s;
-
-        float hl = length * 0.5f, hw = width * 0.5f;
-        var centreEnd = centre + travel * hl;
-        var centreBack = centre - travel * hl;
-        var tl = centreEnd + r0 * -hw + u0 * hw;
-        var tr = centreEnd + r0 * hw + u0 * hw;
-        var br = centreBack + r0 * hw + u0 * -hw;
-        var bl = centreBack + r0 * -hw + u0 * -hw;
+        var along = XnaVec.Normalize(dir) * halfLength;
+        var side = BeamSide(dir) * halfWidth;
+        var tl = centre + along - side;
+        var tr = centre + along + side;
+        var br = centre - along + side;
+        var bl = centre - along - side;
 
         BeginAdditive(view, projection);
         DrawQuads(tex, [new Quad(tl, tr, br, bl, tint)]);
         EndAdditive();
+    }
+
+    /// <summary>The side of a beam, a unit vector in the world: the beam is a flat strip that stands upright.</summary>
+    /// <remarks>For a beam that flies away from the camera, as the pilot's own do, native stands upright as well. It takes the side
+    /// from <c>GetOrthogonalVector</c> in the camera's space (<c>engine/context.cpp:2328</c>, <c>zlib/vector.cpp:6-31</c>), which
+    /// turns the strip edge-on, out of sight, when a beam crosses the view. The port keeps it visible there.</remarks>
+    public static XnaVec BeamSide(XnaVec direction)
+    {
+        var travel = XnaVec.Normalize(direction);
+        var level = XnaVec.Normalize(XnaVec.Cross(travel, Math.Abs(travel.Y) < 0.99f ? XnaVec.UnitY : XnaVec.UnitX));
+        return XnaVec.Normalize(XnaVec.Cross(level, travel));
     }
 
     private void BeginAdditive(Matrix view, Matrix projection)

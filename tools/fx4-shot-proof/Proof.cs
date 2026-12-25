@@ -101,12 +101,14 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         if (_still) Get<DebrisGeo>("_debrisGeo").Clear();
         if (option("hit", "") is { Length: > 0 } hit) HoldHit(F(hit));
         _fired.Clear();
+        ((List<ChaffEntity>)world.Chaff).Clear();
         Pose(own, Middle + Up * 5000f, Ahead, default);
         string[] parts = _shots[_shot].Split(':');
         if (_clip == "pass") PassBy(world, own);
         else if (_clip == "duel") Duel(world, own);
         else if (_clip == "capital" || parts[0] == "capital") Capital(world, own, _clip != "" ? Moment : F(parts.Length > 1 ? parts[1] : "1"));
         else if (parts[0] == "gallery") Gallery();
+        else if (parts[0] == "chaff") Chaff(world, own, parts);
         else if (parts[0] == "fight") Fight(world, own, parts.Length > 1 ? int.Parse(parts[1]) : 40);
         else if (parts[0] is "gun" or "cockpit") Gun(own, parts[0] == "cockpit");
         else Single(parts);
@@ -131,6 +133,20 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         Look(Middle - Ahead * distance, Ahead);
         float age = MathF.Min(Moment, core.ProjectileTypes[type].Lifespan * 0.5f);
         Shoot(type, Middle - flight * core.ProjectileTypes[type].Speed * age - flight * ahead, flight, default, age, 901);
+    }
+
+    /// <summary>CS1 — a chaff at a distance and an age; with "ship" the fighter that dropped it flies beside it.</summary>
+    private void Chaff(ClientWorld world, ShipEntity own, string[] parts)
+    {
+        float distance = F(parts[1]), age = parts.Length > 2 ? F(parts[2]) : 1f;
+        ((List<ChaffEntity>)world.Chaff).Add(new ChaffEntity
+        {
+            Etid = core.ChaffTypes.Keys.Min(), P0 = S(Middle), V0 = default,
+            ReceivedLocalMs = _posedAt + _lag - (long)MathF.Round(age * 1000f),
+        });
+        if (parts.Length <= 3) ((Dictionary<short, ShipEntity>)world.Ships).Remove(901);
+        else Extra(world, own, 901, short.Parse(option("hull", "123")), Middle + Right * 17f + Up * 2f, Vector3.Normalize(Right + Ahead * 0.5f), default);
+        Look(Middle + (parts.Length > 3 ? Right * 7f : default) - Ahead * distance, Ahead);
     }
 
     private void Gallery()
@@ -342,7 +358,14 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         if (_still) Console.WriteLine($"[fx4] hash {name} {Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Runtime.InteropServices.MemoryMarshal.AsBytes(pixels.AsSpan())))[..16]}");
         if (_measure) Measure(name, w, h, pixels);
         if (option("single", "off") == "on") Save(name, w, h, pixels);
-        _tiles.Add((look, shot, w, h, pixels));
+        // Pictures an earlier run saved with single=on, in front of this one.
+        foreach (string pair in option("beside", "").Split('+', StringSplitOptions.RemoveEmptyEntries))
+        {
+            using var saved = Texture2D.FromFile(game.GraphicsDevice, Path.Combine(pair.Split('=')[1], name + ".png"));
+            var old = new Color[saved.Width * saved.Height]; saved.GetData(old);
+            _tiles.Add((pair.Split('=')[0], shot, saved.Width, saved.Height, old));
+        }
+        _tiles.Add((option("label", look), shot, w, h, pixels));
         _empty = null;
         Next();
     }

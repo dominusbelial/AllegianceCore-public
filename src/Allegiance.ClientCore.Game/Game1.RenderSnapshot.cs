@@ -248,7 +248,8 @@ public sealed partial class Game1
                 float radius = Rendering.ChaffAnimation.CurrentRadius(
                     age, lifespan, Rendering.ChaffModelSource.ResolveRadiusCeiling(c.Etid, chaffTypes));
                 string stem = Rendering.ChaffModelSource.ResolveStem(c.Etid, chaffTypes);
-                _drawChaff.Add((PoseConverter.ToXna(pos), radius, stem, Rendering.ChaffAnimation.RollAngle(age)));
+                _drawChaff.Add(new(PoseConverter.ToXna(pos), radius, stem, Rendering.ChaffAnimation.RollAngle(age), age, lifespan,
+                    Rendering.ChaffGlints.Seed(c.ReceivedLocalMs, PoseConverter.ToXna(c.P0))));
             }
         }
         if (_effectLights.Detail != EffectsDetail.Low)

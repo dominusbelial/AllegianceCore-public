@@ -730,9 +730,9 @@ public class ClientWorldSoundEventTests
     }
 
     [Fact]
-    public void OwnCloakUncloaks_NoEvent()
+    public void OwnCloakUncloaks_RecordsCloakDisengaged()
     {
-        // Cloak turning back off is not a cue (native only sounds the engage).
+        // CS1 — native says both: newCloak ? salCloakEngageSound : salCloakDisengageSound (Igc/shipIGC.cpp:1606-1611).
         var w = CloakArmedWorld(775, stateM: Allegiance.Core.Sim.ShipControlState.CloakActive);
 
         w.Apply(new SetCluster
@@ -748,7 +748,8 @@ public class ClientWorldSoundEventTests
         });
         w.UpdateOwnStatusAlarms();
 
-        Assert.Empty(w.TakeSoundEvents());
+        var ev = Assert.Single(w.TakeSoundEvents());
+        Assert.Equal((ClientSoundEventKind.CloakDisengaged, (short)775), (ev.Kind, ev.Id));
     }
 
     // ── P719 (parity wave 18): station/economy + loadout command one-shots ──

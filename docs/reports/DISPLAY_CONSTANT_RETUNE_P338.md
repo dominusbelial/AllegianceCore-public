@@ -62,7 +62,7 @@ None of these are coupled to ship render scale; changing them would be wrong:
 - **`CockpitCamera.forwardOffset` (14f)** — the local hull is not drawn in cockpit mode and bolts
   spawn at ship centre regardless of ship size; ship-independent. No change.
 - **`ChaffRenderer.HalfExtentScale` (2f)** — sized relative to the chaff's OWN radius (native
-  5–15), not the ship. No change.
+  5–15), not the ship. No change. *(CS1: now native's 0.7071; native's radius is 1–5.)*
 - **`ProjectileNearCamClearance` (15f)** — projectile geometry paired with the (P243-thinned)
   bolt width; ship-independent. No change.
 

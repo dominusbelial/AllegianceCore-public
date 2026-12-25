@@ -182,7 +182,7 @@ sealed class Perf : Game
         {
             var picture = sprites.TextureFor(s.Visual.TextureName)!;
             var tint = new Vector3(s.Visual.R, s.Visual.G, s.Visual.B);
-            if (s.Visual.Kind == ProjectileVisualKind.Directional) sprites.DrawDirectional(s.At, s.Along, picture, 2f * s.Visual.Radius, s.Visual.EffectiveWidth, s.Spin, tint, view, projection);
+            if (s.Visual.Kind == ProjectileVisualKind.Directional) sprites.DrawDirectional(s.At, s.Along, picture, s.Visual.Radius, NativeDecalSize.BeamHalfWidth(s.Visual), tint, view, projection);
             else sprites.DrawBillboard(s.At, picture, s.Visual.Radius * ProjectileSpriteRenderer.HalfExtentScale, s.Spin, tint, view, projection);
         }
     }

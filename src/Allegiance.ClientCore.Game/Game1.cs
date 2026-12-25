@@ -131,6 +131,7 @@ public sealed partial class Game1 : Game
     private TreasureRenderer _treasureRenderer = null!;
     private NativeTreasureRenderer _nativeTreasureRenderer = null!;
     private ChaffRenderer _chaffRenderer = null!;
+    private ChaffGlintRenderer? _chaffGlints;   // CS1
 
     // P235 — missile exhaust trail. The pure particle pool (no MonoGame on its
     // surface) plus the camera-facing billboard renderer. _trailNowSec is the
@@ -320,7 +321,7 @@ public sealed partial class Game1 : Game
     private readonly List<TrailMissile> _drawTrailMissiles = new();
     private readonly List<(Vector3 Pos, short SideId, short TypeId)> _drawProbes = new();
     private readonly List<(Vector3 Pos, float Radius, int Seed, float Strength)> _drawMines = new();
-    private readonly List<(Vector3 Pos, float Radius, string Stem, float Roll)> _drawChaff = new();
+    private readonly List<ChaffView> _drawChaff = new();
 
     /// <summary>P586 — a treasure's resolved native visual (part/development
     /// model, acs14, artifact or the biosflag decal) plus its position and
@@ -2221,6 +2222,7 @@ public sealed partial class Game1 : Game
         _buildingEffectRenderer?.Dispose();
         _treasureRenderer?.Dispose();
         _chaffRenderer?.Dispose();
+        _chaffGlints?.Dispose();
         _damageDebrisRenderer?.Dispose();
         _commandGridRenderer?.Dispose();
         _debrisRenderer?.Dispose();

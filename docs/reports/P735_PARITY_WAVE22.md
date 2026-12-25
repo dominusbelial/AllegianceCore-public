@@ -221,7 +221,8 @@ player-facing cue on the pickup event — player-identical, smaller.
 ## Limitations
 
 - **SIM-0248's disengage** (`salCloakDisengageSound`, sounddef.mdl:808) is not a
-  separate row and native only voices the engage; not added.
+  separate row and native only voices the engage; not added. **Corrected by CS1:**
+  native voices both (`Igc/shipIGC.cpp:1601-1609`); disengage is built since CS1.
 - **Large families remain `partial`/`missing` WITH reasons** (never silently
   skipped): presence/side-change salutations need a client `QUIT_MISSION`/join
   handler + full server quit-reason broadcasts; reload/armament need per-magazine

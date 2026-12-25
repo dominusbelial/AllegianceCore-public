@@ -875,6 +875,7 @@ public sealed partial class ClientWorld
     /// edge (a cloak that was off and then turned on). Null until the first
     /// own-ship update is seen.</summary>
     private bool? _prevOwnCloaked;
+    private (short ShipId, short HullId, bool InSpace) _cloakSample;   // CS1 — whose cloak that was, and where
 
     /// <summary>The mutable per-frame driver for the four low-status alarm
     /// one-shots and the two no-ammo/no-fuel attempt cues (SIM-0361..0366).
@@ -948,16 +949,17 @@ public sealed partial class ClientWorld
             RecordSoundEvent(ClientSoundEventKind.ShieldActivate, me);
         _prevOwnShieldFraction = u.ShieldFraction;
 
-        // P735 — SIM-0248: the cloak-engage VO (salCloakEngageSound,
-        // shipIGC.cpp:1608) fires when the ship's CloakActive state bit goes
-        // false→true. Native plays it server-side on the cloak state change
-        // (PlayNotificationSound(salCloakEngageSound, this)); the port mirrors
-        // it as a client one-shot on the LOCAL ship's own streamed StateM bit,
-        // exactly once per engagement.
-        bool cloaked = (u.StateM & Allegiance.Core.Sim.ShipControlState.CloakActive) != 0;
-        if (_prevOwnCloaked is { } prevCloaked && !prevCloaked && cloaked)
-            RecordSoundEvent(ClientSoundEventKind.CloakEngaged, me);
+        // P735, CS1 — the cloak's two voices (salCloakEngageSound and salCloakDisengageSound, Igc/shipIGC.cpp:1595-1615) on
+        // the streamed CloakActive bit, once per change, also when a ripcord takes the cloak off. The pilot hears them, and
+        // so does a gunner on the ship (WinTrek/trekigc.cpp:4975-4983). Native is silent for a ship in a station or without a
+        // cloak, so a cloak that ends with a docking, a death or a change of hull says nothing.
+        var flown = own.ParentId >= 0 && _ships.TryGetValue(own.ParentId, out var carrier) ? carrier : own;
+        bool cloaked = flown.Latest is { } flight && (flight.StateM & Allegiance.Core.Sim.ShipControlState.CloakActive) != 0;
+        var sample = (flown.ShipId, flown.HullId, InSpace: !flown.IsDead && flown.StationId < 0);
+        if (_prevOwnCloaked is { } prevCloaked && prevCloaked != cloaked && sample.InSpace && sample == _cloakSample)
+            RecordSoundEvent(cloaked ? ClientSoundEventKind.CloakEngaged : ClientSoundEventKind.CloakDisengaged, flown.ShipId);
         _prevOwnCloaked = cloaked;
+        _cloakSample = sample;
     }
 
     /// <summary>
@@ -1728,6 +1730,13 @@ public sealed partial class ClientWorld
     /// Retains the original native timed lifetime through station conversion;
     /// interruption and reset clear it. Rendering uses ConstructionVisuals.</summary>
     public IReadOnlyDictionary<short, BuildingEffectEntity> BuildingEffects => _buildingEffects;
+
+    /// <summary>CS1 — add the constructions of a sector to <paramref name="into"/>; allocates nothing itself.</summary>
+    public void GatherBuildingEffects(short sector, List<BuildingEffectEntity> into)
+    {
+        foreach (var effect in _buildingEffects.Values)
+            if (effect.ClusterId == sector) into.Add(effect);
+    }
 
     /// <summary>P997: locally rendered build shells. Retired immediately at the
     /// asteroid/station hand-off, interruption, sector exit or game over. Separate
@@ -4342,9 +4351,9 @@ public sealed partial class ClientWorld
     }
 
     private void RecordSoundEvent(ClientSoundEventKind kind, short id, short stationTypeId = -1,
-        Allegiance.Core.Audio.NativeVoiceCue? voice = null)
+        Allegiance.Core.Audio.NativeVoiceCue? voice = null, string? name = null)
     {
-        _soundEvents.Add(new ClientSoundEvent(kind, id, stationTypeId, voice));
+        _soundEvents.Add(new ClientSoundEvent(kind, id, stationTypeId, voice, name));
         if (_soundEvents.Count > MaxSoundEvents) _soundEvents.RemoveAt(0);
     }
 
@@ -5317,6 +5326,16 @@ public sealed partial class ClientWorld
             if (killerEnt.SideId != e.SideId && !AreAllied(killerEnt.SideId, e.SideId))
                 killerEnt.Experience += 1f;
         }
+
+        // CS1 — one of our own drones: its voice, or the beep (clintlib/appmsg.cpp:2857-2897). Our side alone, not our allies.
+        if (e.Player is { IsHuman: false } drone && MySideId is { } mine && drone.ISide == mine)
+            RecordSoundEvent(drone.PilotType switch
+            {
+                Allegiance.Core.Sim.Ship.PilotTypeMiner => ClientSoundEventKind.MinerLost,
+                Allegiance.Core.Sim.Ship.PilotTypeCarrier => ClientSoundEventKind.CarrierLost,
+                Allegiance.Core.Sim.Ship.PilotTypeBuilder => ClientSoundEventKind.ConstructorLost,
+                _ => ClientSoundEventKind.DroneLost,
+            }, m.ShipId, name: e.CharacterName);
 
         short me = MyShipId ?? -1;
         var line = EjectFeedback.ForKillShip(m, me, DisplayNameFor(m.ShipId), KillerNameFor(m));

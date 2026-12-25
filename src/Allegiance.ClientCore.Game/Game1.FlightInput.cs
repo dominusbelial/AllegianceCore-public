@@ -2419,6 +2419,7 @@ public sealed partial class Game1
         // P787b — the per-asteroid ambient loop (SIM-0345, the asteroidSound
         // AmbientSoundSite layer) — see the method.
         UpdateAsteroidSounds();
+        UpdateConstructionSounds();
 
         // P711 — the ship low-status alarm edge detection (SIM-0361..0366,
         // trekigc.cpp:1264-1275) and the ripcord-active + mining loop gates

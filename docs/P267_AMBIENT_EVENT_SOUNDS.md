@@ -45,7 +45,7 @@ the real wire event that triggers it.
 | Station `CapturedSound`/`EnemyCapturedSound` (880s/920s) | One-shot on `STATION_CAPTURE(58)`, `sidOld==ours`→`Captured`, `sidNew==ours`→`EnemyCaptured`, `appmsg.cpp:674-677` | **Wired** |
 | Station `InteriorAlertSound`/`UnderAttackSound`/`CriticalSound` (460/820s/840s) | Decoded in the core; **never played by the native client checkout** (no `Get*` call site in WinTrek/clintlib) | **Honestly flagged**: no citable client trigger |
 | Station `ConstructorNeedRockSound`/`ConstructorUnderAttackSound` (740s/760s) | Native plays the need-rock in the constructor-mining flow `shipIGC.cpp:2320`; under-attack VO is server-side `FedSrv.CPP:12127` — no client ambient-site consumption | **Honestly flagged**: undetermined client trigger |
-| Station `ConstructorDestroyedSound` (780s) | Used in the destroyed-sound VO selection for constructor hulls, `appmsg.cpp:2879` | **Honestly flagged**: `STATION_DESTROYED` carries only StationId — the client can't classify the object as a constructor |
+| Station `ConstructorDestroyedSound` (780s) | Used in the destroyed-sound VO selection for constructor hulls, `appmsg.cpp:2879` | **Wired since CS1**: native plays it on `KILL_SHIP`, not on `STATION_DESTROYED`; the client finds the station type by the constructor's name (`DroneLostSoundMap`) |
 | Station `CompletionSound` (800s) | Played by the construction **building-effect** object, `buildingeffectigc.h:321` | **Honestly flagged**: the POC models no building-effect object |
 | Dev `CompletionSound` (940-945 → vo_sal_researchcomplete) | One-shot on `DEV_COMPLETED(8)`, `appmsg.cpp:3318-3327` (`PlaySoundEffect(GetCompletionSound())`) | **Wired** — **LIVE-PROOFED** |
 

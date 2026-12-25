@@ -403,6 +403,21 @@ public enum ClientSoundEventKind
 
     /// <summary>Port last-base objective transition; native voFoundEnemyBase (Igc/sounds.h:199).</summary>
     LastEnemyBase,
+
+    /// <summary>CS1 — <c>salCloakDisengageSound</c>: the own ship's cloak went off in space (<c>Igc/shipIGC.cpp:1595-1615</c>).</summary>
+    CloakDisengaged,
+
+    /// <summary>CS1 — a miner of our side was lost: <c>minerDestroyedSound</c> (<c>clintlib/appmsg.cpp:2857-2897</c>, as the next three).</summary>
+    MinerLost,
+
+    /// <summary>CS1 — a carrier of our side was lost: <c>carrierDestroyedSound</c>.</summary>
+    CarrierLost,
+
+    /// <summary>CS1 — a constructor of our side was lost: the voice of the station type it was to build.</summary>
+    ConstructorLost,
+
+    /// <summary>CS1 — a tower or minefield layer, or a combat drone, of our side was lost: the error beep.</summary>
+    DroneLost,
 }
 
 /// <summary>A single observed sound event.</summary>
@@ -411,5 +426,6 @@ public enum ClientSoundEventKind
 /// development id for a dev completion.</param>
 /// <param name="StationTypeId">Station type at receipt time, before destruction
 /// removes the station or subsequent exports replace it. Other events use NA.</param>
+/// <param name="Name">CS1 — a lost drone's name at receipt time; it tells what a constructor was to build.</param>
 public readonly record struct ClientSoundEvent(ClientSoundEventKind Kind, short Id, short StationTypeId = -1,
-    Allegiance.Core.Audio.NativeVoiceCue? Voice = null);
+    Allegiance.Core.Audio.NativeVoiceCue? Voice = null, string? Name = null);

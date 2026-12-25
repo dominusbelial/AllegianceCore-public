@@ -935,6 +935,12 @@
 /processorParam:Quality=Best
 /build:Sounds/vo_stolen_flag.ogg
 
+#begin Sounds/constructionsound.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/constructionsound.ogg
+
 #begin Sounds/countdownstart.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor

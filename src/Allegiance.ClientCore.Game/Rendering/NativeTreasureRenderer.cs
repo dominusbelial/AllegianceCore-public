@@ -244,14 +244,17 @@ public sealed class NativeTreasureRenderer : IDisposable
         return true;
     }
 
+    /// <summary>CS1 — half the side of a flag in space: a decal of a thing of radius 5.0 (<c>treasureIGC.cpp:193</c>).</summary>
+    public const float FlagHalf = 5.0f * NativeDecalSize.RoundHalfPerRadius;
+
     /// <summary>
     /// Draw a FLAG treasure as its camera-facing <c>biosflag</c> decal billboard
-    /// (native <c>LoadDecal</c>, <c>treasureIGC.cpp:157-171</c>), sized to the
-    /// native pickup radius 5.0, tinted white (native's white color argument).
+    /// (native <c>LoadDecal</c>, <c>treasureIGC.cpp:157-171</c>), sized by the
+    /// native pickup radius 5.0 (<see cref="FlagHalf"/>), tinted white (native's white color argument).
     /// Returns true when the decal texture drew; false when unavailable.
     /// </summary>
     public bool DrawDecal(TreasureVisual visual, short treasureId, Vector3 worldPos,
-        Matrix view, Matrix projection, SectorLighting? lighting, float half = 5.0f)
+        Matrix view, Matrix projection, SectorLighting? lighting, float half = FlagHalf)
     {
         if (visual.TextureStem is null) return false;
         var tex = TextureFor(visual.TextureStem);
@@ -263,9 +266,8 @@ public sealed class NativeTreasureRenderer : IDisposable
         gd.RasterizerState = RasterizerState.CullNone;
         gd.SamplerStates[0] = SamplerState.LinearClamp;
 
-        // Camera-facing billboard: undo view rotation. Size = native pickup radius
-        // 5.0 (treasureIGC.cpp:193) — the same legibility scale as the gem; the
-        // P805 target preview passes its own radius-1 half-size instead.
+        // Camera-facing billboard: undo view rotation. The P805 target preview
+        // passes its own radius-1 half-size.
         Matrix viewRot = view;
         viewRot.Translation = Vector3.Zero;
         Matrix inverseViewRot = Matrix.Transpose(viewRot);   // view rotation is orthonormal

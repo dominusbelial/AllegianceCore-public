@@ -523,7 +523,16 @@ public static class VisualFlags
             // while using the modern hud"): the compact proportions are the Modern look.
             // OFF restores the pre-P1107 Modern layout; Classic never reads it.
             DefaultOn: true),
+#if !BROWSER
+        // CS1 — classic until the owner has chosen. The order is that of ChaffLook.
+        new VisualFlag(ChaffLookKey, "Chaff", "classic as in the original, a bright foil glints",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+#endif
     };
+
+    /// <summary>CS1 — how a chaff is drawn: <see cref="ChaffLook"/>. <c>classic</c> is native's picture at native's size
+    /// (<c>Igc/chaffigc.cpp:42-85</c>); a is the port's own. How long it lives and what it does to a missile do not read it. Desktop only.</summary>
+    public const string ChaffLookKey = "chaff.look";
 
     /// <summary>The row for <paramref name="key"/>, or null for an unknown key.</summary>
     public static VisualFlag? Find(string key)

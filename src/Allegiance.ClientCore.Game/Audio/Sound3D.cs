@@ -203,6 +203,8 @@ public enum Native3DRole
     ProbeAmbient,
     /// <summary>miningSound loop (sounddef.mdl:379).</summary>
     MiningLoop,
+    /// <summary>buildSound loop of a station under construction (sounddef.mdl:380).</summary>
+    Construction,
 }
 
 /// <summary>The ported per-role native minimum distances (sounddef.mdl
@@ -228,6 +230,7 @@ public static class Native3DMix
         Native3DRole.AsteroidAmbient   => 200f,   // asteroidSound, :382
         Native3DRole.ProbeAmbient      => 200f,   // er_beam default, :14
         Native3DRole.MiningLoop        => 200f,   // miningSound, :379
+        Native3DRole.Construction      => 1000f,  // buildSound, :380
         _ => 200f,
     };
 

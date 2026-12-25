@@ -988,13 +988,11 @@ public sealed partial class Game1
                             var tex = _projectileSpriteRenderer.TextureFor(bVis.TextureName);
                             if (tex is not null)
                             {
-                                // Beam length along travel = native radius (the
-                                // directional decal's thing-site radius), cross =
-                                // real width.
-                                float length = bVis.Radius > 0f ? 2f * bVis.Radius : bLen;
+                                // The native radius to each end, native's width (CS1, NativeDecalSize).
+                                float halfLength = bVis.Radius > 0f ? bVis.Radius : bLen * 0.5f;
                                 _projectileSpriteRenderer.DrawDirectional(
-                                    bXna - cameraEye, bXnaDir, tex, length, bVis.EffectiveWidth,
-                                    bSpin, new Vector3(bVis.R, bVis.G, bVis.B), view, proj);
+                                    bXna - cameraEye, bXnaDir, tex, halfLength, Rendering.NativeDecalSize.BeamHalfWidth(bVis),
+                                    new Vector3(bVis.R, bVis.G, bVis.B), view, proj);
                                 continue;
                             }
                             break; // missing texture -> box
@@ -1221,8 +1219,15 @@ public sealed partial class Game1
                 // PositionAt) and grows from a 1.0 floor to its type radius over
                 // its lifespan (ChaffAnimation); the renderer draws it as a
                 // single camera-facing decal of the type's real texture.
-                foreach (var (cfPos, cfRadius, cfStem, cfRoll) in _drawChaff)
-                    _chaffRenderer.Draw(cfPos - cameraEye, cfRadius, cfStem, cfRoll, view, proj);
+                if (ChaffGlints.Of(_visuals) == ChaffLook.Classic)
+                    foreach (var chaff in _drawChaff)
+                        _chaffRenderer.Draw(chaff.Pos - cameraEye, chaff.Radius, chaff.Stem, chaff.Roll, view, proj);
+                else if (_drawChaff.Count > 0)   // CS1
+                {
+                    _chaffGlints ??= new ChaffGlintRenderer(GraphicsDevice);
+                    foreach (var chaff in _drawChaff) _chaffGlints.Add(chaff, cameraEye, view, proj);
+                    _chaffGlints.Draw(view, proj);
+                }
 
                 // P293 — treasures. ClientWorld.Treasures is keyed by TreasureId
                 // from the TREASURE(28) spawn broadcast (removed by

@@ -1458,8 +1458,8 @@ public sealed partial class Game1
                         var tex = _projectileSpriteRenderer.TextureFor(bVis.TextureName);
                         if (tex is not null)
                         {
-                            float length = bVis.Radius > 0f ? 2f * bVis.Radius : bLen;
-                            _projectileSpriteRenderer.DrawDirectional(bXna - cameraEye, bXnaDir, tex, length, bVis.EffectiveWidth, bSpin, new Vector3(bVis.R, bVis.G, bVis.B), view, proj);
+                            float halfLength = bVis.Radius > 0f ? bVis.Radius : bLen * 0.5f;
+                            _projectileSpriteRenderer.DrawDirectional(bXna - cameraEye, bXnaDir, tex, halfLength, NativeDecalSize.BeamHalfWidth(bVis), new Vector3(bVis.R, bVis.G, bVis.B), view, proj);
                             continue;
                         }
                         break;

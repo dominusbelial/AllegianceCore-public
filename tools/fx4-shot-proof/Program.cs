@@ -17,11 +17,13 @@ using Srv = Allegiance.Server.Server;
 //     looks=classic,a,b       which looks, in this order; today, cannon-a, cannon-b = shot look a with each look of the laser cannons (FX5)
 //     shots=66:60:side,...    projectile type : distance : angle (side, 45, end = towards the camera, away, or degrees)
 //                             : units along the shot to look at (a cannon's model reaches from 0 to 250), or a named scene:
-//                             gallery (every type of the core), fight (a busy fight), gun (the pilot's own guns, chase view), cockpit
+//                             gallery (every type of the core), fight (a busy fight), gun (the pilot's own guns, chase view), cockpit,
+//                             chaff:distance:age[:ship] (CS1: a chaff alone, or with the fighter that dropped it)
 //     clip=pass|duel          a film of each look: pass = a fighter fires past the camera, duel = two ships shoot at each other,
 //                             capital = a cruiser's laser cannons (weapon=76), past the camera and at a station; also as a scene capital:seconds
 //     seconds=6 fps=30 slow=1 slow=4 is a quarter of normal speed     strip=on: eight pictures instead of a film
 //     sheet=name tile=480x270 crop=W (cut W pixels wide around the middle first)     rows=shot|look
+//     beside=old=<dir>+new=<dir>   put pictures an earlier run saved with single=on into the sheet too (with columns=N); label=text names this run's
 //     sky=black|native|hd|procedural   globe=1..9 (a procedural sky's colour: 5 is dark red, 6 blue)   hud=off|classic|modern   detail=Low|Medium|High   bloom=on|off   visuals=key=value+...
 //     hit=0.35..1             the own ship was just hit: the light or red view of visuals.damageFlash.look (DF1), with hud=classic|modern
 //     measure=on              the light a shot adds to the picture, its widest line and its brightest pixel

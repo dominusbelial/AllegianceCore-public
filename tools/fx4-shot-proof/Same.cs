@@ -18,6 +18,9 @@ sealed class Same : Game
 
     public static int RunAll() { using var game = new Same(); game.Run(); return 0; }
 
+    private static readonly (ShotLook, LaserCannonLook)[] Shots = [(ShotLook.Arc, LaserCannonLook.Standard), (ShotLook.Plasma, LaserCannonLook.Standard)];
+    private static readonly (ShotLook, LaserCannonLook)[] Cannons = [.. Shots, (ShotLook.Arc, LaserCannonLook.Arc), (ShotLook.Arc, LaserCannonLook.Plasma)];
+
     protected override void Draw(GameTime gameTime)
     {
         string art = ExternalPaths.Require(ExternalResourceKind.Artwork);
@@ -39,7 +42,8 @@ sealed class Same : Game
             var pixels = new Color[picture.Width * picture.Height]; picture.GetData(pixels);
             var art_ = !cannon && ShotStyle.RingOf(visual.TextureName) is { } ring ? ShotArt.RingFromPixels(pixels, picture.Width, picture.Height, ring.Ring) : ShotArt.FromPixels(pixels, picture.Width, picture.Height);
             if (ShotStyle.Of(visual, art_, cannon ? models.SpanOf(visual.ModelName) : default) is not { } style) continue;
-            foreach (var look in new[] { ShotLook.Arc, ShotLook.Plasma })
+            // CS1 — a laser cannon also in its own two looks (FX5).
+            foreach (var (look, own) in cannon ? Cannons : Shots)
                 foreach (bool low in new[] { false, true })
                 {
                     using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -50,13 +54,23 @@ sealed class Same : Game
                         if (cannon) models.Draw(models.MeshFor(visual.ModelName)!, picture, at, along, 0f, Matrix.Identity, projection, modelName: visual.ModelName);
                         looks.Simple = low;
                         looks.Begin(Matrix.Identity, projection, 360);
-                        looks.Add(style, at, along, 0.7f, 0.21f, 0.375f, 1f, 90f);
-                        looks.AddFlash(style, at, along, 0.375f, 0.5f);
-                        looks.Draw(look);
+                        if (own != LaserCannonLook.Standard)
+                        {
+                            var (from, to) = models.SpanOf(visual.ModelName);
+                            var heavy = ShotStyle.CannonOf(visual, art_, (from, to, models.ThicknessOf(visual.ModelName)))!.Value;
+                            looks.AddCannon(heavy, at, along, 0.7f, 0.21f, 0.375f, 1f);
+                            looks.AddCannonFlash(heavy, at, along, 0.05f, 0.375f, 0.5f, false);
+                        }
+                        else
+                        {
+                            looks.Add(style, at, along, 0.7f, 0.21f, 0.375f, 1f, 90f);
+                            looks.AddFlash(style, at, along, 0.375f, 0.5f);
+                        }
+                        looks.Draw(look, own);
                         gd.SetRenderTarget(null);
                         target.GetData(raw); hash.AppendData(raw);
                     }
-                    Console.WriteLine($"[same] {id} {look}{(low ? " low" : "")} {Convert.ToHexString(hash.GetHashAndReset())[..16]}");
+                    Console.WriteLine($"[same] {id} {look}{(own == LaserCannonLook.Standard ? "" : " cannon " + own)}{(low ? " low" : "")} {Convert.ToHexString(hash.GetHashAndReset())[..16]}");
                 }
         }
         Exit();

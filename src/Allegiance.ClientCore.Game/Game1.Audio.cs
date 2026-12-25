@@ -84,6 +84,7 @@ public sealed partial class Game1
             UpdateWarpSounds();
             UpdateStationSounds();
             UpdateAsteroidSounds();
+            UpdateConstructionSounds();
             UpdateMissileWarning();
         }
         finally { _worldAmbientMuted = false; }
@@ -623,6 +624,53 @@ public sealed partial class Game1
         }
     }
 
+    private readonly Audio.ConstructionSoundPlanner _constructionSoundPlanner = new();
+    private readonly List<BuildingEffectEntity> _constructionScratch = new();
+    private readonly List<Audio.ConstructionSource> _constructionSources = new();
+
+    /// <summary>CS1 — the hum of the stations under construction in the sector the pilot hears, from the start of the building effect
+    /// to its end or interruption, at the place of the effect: with the builder while it flies in, then at the rock.</summary>
+    private void UpdateConstructionSounds()
+    {
+        if (_sound is not { } snd) return;
+        _constructionScratch.Clear();
+        _constructionSources.Clear();
+        if (!_worldAmbientMuted)
+            lock (_session.Gate)
+            {
+                var world = _session.World;
+                // A boarded gunner hears from the carrier, as with the asteroids.
+                if (world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own)
+                    && (own.ParentId >= 0 && world.Ships.TryGetValue(own.ParentId, out var carrier) ? carrier : own) is var source
+                    && source.Latest is { } pose)
+                {
+                    world.GatherBuildingEffects(source.SectorId, _constructionScratch);
+                    float range = snd.Sound3DEnabled ? Audio.Native3DMix.AudibleRange(Audio.Native3DRole.Construction) : Audio.ConstructionSoundPlanner.AudibleRadius;
+                    long now = ClientNowMilliseconds;
+                    foreach (var effect in _constructionScratch)
+                    {
+                        var phase = effect.Phase(now);
+                        float distance = (phase.Position - pose.Position).Length();
+                        if (!phase.Expired && distance <= range) _constructionSources.Add(new(effect.AsteroidId, phase.Position, distance));
+                    }
+                }
+            }
+        if (_constructionSources.Count == 0 && _constructionSoundPlanner.Playing == 0) return;
+        foreach (var cmd in _constructionSoundPlanner.Plan(_constructionSources))
+            switch (cmd.Action)
+            {
+                case Audio.StationSoundAction.Start:
+                    snd.StartConstruction(cmd.Id, cmd.Volume, cmd.At);
+                    Console.WriteLine($"[monogame] audio: construction hum start (rock {cmd.Id}, vol {cmd.Volume:F3})");
+                    break;
+                case Audio.StationSoundAction.Update: snd.UpdateConstruction(cmd.Id, cmd.Volume, cmd.At); break;
+                case Audio.StationSoundAction.Stop:
+                    snd.StopConstruction(cmd.Id);
+                    Console.WriteLine($"[monogame] audio: construction hum stop (rock {cmd.Id})");
+                    break;
+            }
+    }
+
     /// <summary>P267 — drain the world's one-shot sound events (station
     /// destroyed/captured, development completion) into the audio manager,
     /// replaying each exactly once with a console line for the live proof.
@@ -645,6 +693,7 @@ public sealed partial class Game1
         lock (_session.Gate)
             events = world.TakeSoundEvents();
 
+        bool droneBeep = false;   // CS1
         foreach (var ev in events)
         {
             switch (ev.Kind)
@@ -824,6 +873,19 @@ public sealed partial class Game1
                     // sounddef.mdl:807).
                     snd?.PlayCloakEngage();
                     Console.WriteLine($"[monogame] audio: cloak engage (ship {ev.Id})");
+                    break;
+                case ClientSoundEventKind.CloakDisengaged:   // CS1 — salCloakDisengageSound, Igc/shipIGC.cpp:1595-1615
+                    snd?.PlayVoice("vo_sal_cloakdisengage");
+                    Console.WriteLine($"[monogame] audio: cloak disengage (ship {ev.Id})");
+                    break;
+                case ClientSoundEventKind.MinerLost:   // CS1 — clintlib/appmsg.cpp:2857-2897
+                case ClientSoundEventKind.CarrierLost:
+                case ClientSoundEventKind.ConstructorLost:
+                case ClientSoundEventKind.DroneLost:
+                    if (ev.Kind == ClientSoundEventKind.DroneLost && droneBeep) break;   // several at once are one beep
+                    droneBeep |= ev.Kind == ClientSoundEventKind.DroneLost;
+                    snd?.PlayDroneLost(ev, _shopCatalog?.StationTypes);
+                    Console.WriteLine($"[monogame] audio: {ev.Kind} (ship {ev.Id})");
                     break;
                 // ── P719 — station/economy + loadout one-shots ─────────────
                 case ClientSoundEventKind.Docked:

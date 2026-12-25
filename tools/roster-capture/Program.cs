@@ -454,7 +454,7 @@ internal sealed partial class RosterCapture : Game
                 var tex = sprites.TextureFor(v.TextureName);
                 if (tex is null) { DrawOldBox(box, centreEyeRel, scale, view, proj); return; }
                 sprites.DrawDirectional(centreEyeRel, Vector3.UnitX, tex,
-                    2f * v.Radius * scale, Math.Max(v.EffectiveWidth, 0.2f) * scale, 0f,
+                    v.Radius * scale, NativeDecalSize.BeamHalfWidth(v) * scale,
                     new Vector3(v.R, v.G, v.B), view, proj);
                 break;
             }

@@ -299,6 +299,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     // asteroidSound = pitch-0.35 shipout loop (sounddef.mdl). Keyed by the
     // asteroid's real AsteroidId; one instance per rock in earshot.
     private readonly Dictionary<short, AudioVoice> _asteroidAmbients = new();
+    private readonly Dictionary<short, AudioVoice> _constructionHums = new();   // CS1
     // P451 — id → asset-stem table for the base UNDER-ATTACK / CRITICAL voice
     // cues, covering EXACTLY the SoundIDs the real PCore001 station types decode
     // for UnderAttackSound / CriticalSound (dump: garrison=820, outpost=821,
@@ -2890,6 +2891,45 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         }
     }
 
+    /// <summary>CS1 — start the hum of a station under construction: native's looping <c>buildSound</c>
+    /// (<c>WinTrek/trekigc.cpp:1440-1442</c>, <c>sounddef.mdl:380</c>). One loop for each site; it takes one of the few places the
+    /// mix has for world loops. Silent when the sound is missing.</summary>
+    public void StartConstruction(short site, float volume, Allegiance.Core.Collision.Vector3 position)
+    {
+        if (!IsLoaded || _constructionHums.ContainsKey(site) || LoadVoice("constructionsound") is not { } sound) return;
+        var inst = NewVoice(sound);
+        inst.IsLooped = true;
+        SetLoopVolume(inst, volume);
+        Safe(inst.Play);
+        _constructionHums[site] = inst;
+        Track(inst, SoundCategory.WorldAmbient, isLoop: true, essential: false,
+            loudness: volume, audible: volume > 0f, started: true, role3D: Native3DRole.Construction);
+        SetWorldEmitter(inst, Native3DRole.Construction, position);
+    }
+
+    public void UpdateConstruction(short site, float volume, Allegiance.Core.Collision.Vector3 position)
+    {
+        if (!IsLoaded || !_constructionHums.TryGetValue(site, out var inst)) return;
+        SetTrackedLoudness(inst, volume);
+        SetWorldEmitter(inst, Native3DRole.Construction, position);
+    }
+
+    public void StopConstruction(short site)
+    {
+        if (!IsLoaded || !_constructionHums.Remove(site, out var inst)) return;
+        ForgetVoice(inst);
+        if (inst.State == SoundState.Playing) Safe(inst.Stop);
+        Safe(inst.Dispose);
+    }
+
+    /// <summary>CS1 — a drone of our side was lost: <see cref="DroneLostSoundMap"/>.</summary>
+    public void PlayDroneLost(in Allegiance.ClientCore.State.ClientSoundEvent ev,
+        IReadOnlyDictionary<short, Allegiance.Core.DataStationTypeIGC>? stationTypes)
+    {
+        if (DroneLostSoundMap.Resolve(ev, stationTypes, out bool beep) is { } cue) PlayVoice(cue);
+        else if (beep) PlayError();
+    }
+
     /// <summary>Play the core-selected station cue, even after the station has
     /// been removed. Native clintlib/appmsg.cpp:548-551,674-677. Uses the same
     /// cached, budgeted warning voice path as other station announcements.</summary>
@@ -3139,6 +3179,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _turretTurn?.Dispose();                                       // P787b
             _stationInteriorAmbient?.Dispose();                           // P787b
             foreach (var inst in _asteroidAmbients.Values) inst.Dispose(); // P787b
+            foreach (var inst in _constructionHums.Values) inst.Dispose(); // CS1
             _shipInt?.Dispose();
             foreach (var sfx in _weaponShots.Values) sfx.Dispose();      // P465
             _projectileAmbient?.Dispose();

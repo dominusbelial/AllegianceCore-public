@@ -205,6 +205,10 @@ public readonly record struct ShotStyle(ShotForm Form, float Radius, float HalfL
         _ => null,
     };
 
+    /// <summary>CS1 — the looks were drawn and measured against the port's old picture, 2 radii to each side. They keep it now that
+    /// the classic picture has native's size: these are new pictures, chosen by the owner as they are.</summary>
+    public const float HalfPerRadius = 2f;
+
     /// <summary>The style of a type, or null for one that keeps its classic form alone.</summary>
     /// <param name="modelSpan">From where to where a 3D round's model reaches along its flight; equal when it has none.</param>
     public static ShotStyle? Of(in ProjectileVisual visual, in ShotArt art, (float From, float To) modelSpan = default)
@@ -216,7 +220,7 @@ public readonly record struct ShotStyle(ShotForm Form, float Radius, float HalfL
                 // Native's length: the port's classic decal is 2 x radius long.
                 return new(ShotForm.Streak, StreakRadius, MathF.Max(visual.Radius, 2f), art.Main, art.Accent, Heart: 1f, Pace: pace);
             case ProjectileVisualKind.Billboard:
-                float half = visual.Radius * ProjectileSpriteRenderer.HalfExtentScale;
+                float half = visual.Radius * HalfPerRadius;
                 if (RingOf(visual.TextureName) is { } ring)
                     return new(ShotForm.Ring, half * ring.Ring, 0f, art.Main, art.Accent, ring.Second, ring.Heart, ring.Heart == 0f, pace);
                 return new(ShotForm.Ball, MathF.Max(half * Math.Clamp(art.Extent, 0.2f, 0.75f), 0.4f), 0f, art.Main, art.Accent, Pace: pace);

@@ -372,6 +372,7 @@ public sealed partial class Game1
         UpdateWarpSounds();
         UpdateStationSounds();
         UpdateAsteroidSounds();
+        UpdateConstructionSounds();
         UpdateShipStatusAlarms();
         UpdateHitSounds();
         UpdateCollisionSounds();
