@@ -10,8 +10,10 @@ The original game has no music files: its sound list names a flight and a statio
 | `patrol.ogg` | in flight in an offline skirmish, and while watching one |
 | `battle.ogg` | the same, with an enemy ship on the radar nearer than 2,500 m; it stays 12 seconds after the last one |
 
-Online matches, training, the benchmark and recordings have no music. The game reads the files from the `music` folder beside
-`player.json`, or from `ALLEGIANCE_MUSIC_PATH`. Missing files are silent. The files do not come with the game yet.
+Online matches, training, the benchmark and recordings have no music. The four files come with the desktop game
+(`Content/Music`, 9.5 MB, MIT like the rest). To use your own, put them in a `music` folder beside `player.json`: if it has any
+of the four, the game reads only that folder. `ALLEGIANCE_MUSIC_PATH` names another folder and wins over both. A missing file is
+silent.
 
 Patrol and battle must be equally long and fit each other: they start together and run together, and the game fades between
 them (1.5 seconds into a battle, 5 seconds out of it). Each file is one loop, so it has to end where it begins.

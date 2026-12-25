@@ -63,6 +63,24 @@ public class GameScoreTests
     }
 
     [Fact]
+    public void The_game_comes_with_all_four_tracks_and_the_players_own_win()
+    {
+        string player = Directory.CreateTempSubdirectory("score").FullName;
+        try
+        {
+            string shipped = GameScore.FolderFor(player, AppContext.BaseDirectory);
+            var tracks = ScoreMix.Tracks.ToDictionary(t => t, t => TrainingVoicePcm.Read(Path.Combine(shipped, t.ToString().ToLowerInvariant() + ".ogg")));
+            Assert.All(tracks.Values, t => Assert.True(t.Data.Length > 1_000_000));
+            Assert.Equal(tracks[ScorePlace.Patrol].Data.Length, tracks[ScorePlace.Battle].Data.Length);   // they run in step
+            string own = Directory.CreateDirectory(Path.Combine(player, "music")).FullName;
+            Assert.Equal(shipped, GameScore.FolderFor(player, AppContext.BaseDirectory));   // empty
+            File.WriteAllText(Path.Combine(own, "menu.ogg"), "");
+            Assert.Equal(own, GameScore.FolderFor(player, AppContext.BaseDirectory));
+        }
+        finally { Directory.Delete(player, true); }
+    }
+
+    [Fact]
     public void The_switch_and_the_level_are_restored_and_reported()
     {
         using var music = new Music(null!, new AudioDevice(initialize: () => { }));

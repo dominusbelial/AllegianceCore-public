@@ -38,8 +38,8 @@ public sealed class ScoreMix
     }
 }
 
-/// <summary>GM1 — the port's own music: <c>menu.ogg</c>, <c>hangar.ogg</c>, <c>patrol.ogg</c> and <c>battle.ogg</c> from the
-/// music folder. Read in the background. A missing or broken file is silent.</summary>
+/// <summary>GM1 — the port's own music: <c>menu.ogg</c>, <c>hangar.ogg</c>, <c>patrol.ogg</c> and <c>battle.ogg</c> from one
+/// folder. Read in the background. A missing or broken file is silent.</summary>
 internal sealed class GameScore : IDisposable
 {
     private sealed class Track(Task<SoundPcm>? read)
@@ -55,13 +55,23 @@ internal sealed class GameScore : IDisposable
     private ScorePlace _place;
     private bool _failed;
 
+    /// <summary>The player's own tracks in the <c>music</c> folder beside <c>player.json</c>, else the ones that come with the game.</summary>
     public static string DefaultFolder => Environment.GetEnvironmentVariable("ALLEGIANCE_MUSIC_PATH") is { Length: > 0 } path ? path
-        : Path.Combine(Path.GetDirectoryName(Path.GetFullPath(IntroPreferences.FilePath))!, "music");
+        : FolderFor(Path.GetDirectoryName(Path.GetFullPath(IntroPreferences.FilePath))!, AppContext.BaseDirectory);
+
+    /// <summary>All tracks come from one folder: patrol and battle have to fit each other.</summary>
+    internal static string FolderFor(string player, string game)
+    {
+        string own = Path.Combine(player, "music");
+        return Files(own).Any(File.Exists) ? own : Path.Combine(game, "Content", "Music");
+    }
+
+    private static string[] Files(string folder) => [.. ScoreMix.Tracks.Select(t => Path.Combine(folder, t.ToString().ToLowerInvariant() + ".ogg"))];
 
     /// <summary>Null when the folder has none of the tracks.</summary>
     public static GameScore? Open(string folder, Func<SoundEffect, AudioVoice> voice)
     {
-        var files = ScoreMix.Tracks.Select(t => Path.Combine(folder, t.ToString().ToLowerInvariant() + ".ogg")).ToArray();
+        var files = Files(folder);
         return files.Any(File.Exists) ? new GameScore(files, voice) : null;
     }
 
