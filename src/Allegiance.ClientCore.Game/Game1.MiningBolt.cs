@@ -75,7 +75,7 @@ public sealed partial class Game1
         foreach (var bolt in _miningBolts)
         {
             if (!_frame.DrawShips.Contains(bolt.ShipId)) continue;
-            if (_cameraMode == CameraMode.Cockpit && (bolt.ShipId == me || bolt.ShipId == _turretCarrierId)) continue;
+            if (EyeInOwnShip && (bolt.ShipId == me || bolt.ShipId == _turretCarrierId)) continue;
             if (_cameraMode == CameraMode.DroneCockpit && bolt.ShipId == _commandee?.Id) continue;
             _drawMiningBolts.Add(bolt);
         }

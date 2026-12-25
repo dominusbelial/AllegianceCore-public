@@ -87,7 +87,7 @@ public sealed partial class ClientWorld
         ReseedRemoteReckoner(ship);
         if (message.ShipId == MyShipId)
         {
-            _cameraOverrideRequests.Add(new(message.CarrierId, NowSeconds(), 3));
+            _cameraOverrideRequests.Add(new(message.CarrierId, NowSeconds(), 3, Launch: true));
             if (_cameraOverrideRequests.Count > MaxCameraOverrideRequests) _cameraOverrideRequests.RemoveAt(0);
             // Native notification: salRepairedAtCarrierSound (Igc/sounds.h:479,
             // WinTrek/trekigc.cpp:4236-4240).

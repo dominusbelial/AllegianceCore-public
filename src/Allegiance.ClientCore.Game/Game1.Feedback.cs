@@ -67,6 +67,7 @@ public sealed partial class Game1
         {
             if (TryResolveKillerPos(over.FocusShipId, out var pos, out var radius))
             {
+                if (over.Launch && ArmCarrierLaunchView(over.FocusShipId, pos)) continue;   // LV1
                 RequestOverrideCamera(pos, radius, over.DurationSeconds);
                 Console.WriteLine($"[camera] override -> ship {over.FocusShipId} ({over.DurationSeconds} s)");
             }
@@ -124,6 +125,7 @@ public sealed partial class Game1
     /// supersedes it (via the existing camera toggles).</summary>
     private void RequestOverrideCamera(SimVec targetPos, float radius, double durationSeconds)
     {
+        LeaveLaunchView(cut: true);   // LV1 — the death view takes its place
         _overrideTarget = targetPos;
         _overrideRadius = radius;
         _overrideUntil = _nowSeconds + durationSeconds;
@@ -144,7 +146,7 @@ public sealed partial class Game1
 
     private void UpdateOverrideCameraExpiry()
     {
-        if (_cameraMode != CameraMode.ExternalOverride && !_trainingDeathCameraActive) return;
+        if (LaunchViewRunning || _cameraMode != CameraMode.ExternalOverride && !_trainingDeathCameraActive) return;
         if (_nowSeconds >= _overrideUntil)
         {
             if (_trainingDeathCameraActive && _trainingSession is { } training)

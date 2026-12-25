@@ -186,9 +186,9 @@ public sealed partial class Game1
     /// that M3 goal 12's <c>GetTargetCondition(OT_station,1010)</c> reads would never be set
     /// (WinTrek.cpp:10149/9024; P886c measured zero <c>[p642]</c> edges for F and B).</summary>
     private bool RemainderTargetEdgeDown(KeyboardState keys, string action)
-        => _targetPressEdges.Observe(action, RemainderTargetKeyDown(
+        => _targetPressEdges.Observe(action, HeardAtLaunch(action, RemainderTargetKeyDown(
             Rendering.KeyBindingStore.Instance.Map, keys, action,
-            Allegiance.ClientCore.Training.TrainingController.NativeKeys) || JoystickHoldsAction(action));
+            Allegiance.ClientCore.Training.TrainingController.NativeKeys)) || JoystickHoldsAction(action));
 
     /// <summary>Pure, testable predicate for <see cref="RemainderTargetEdgeDown"/>: true when the
     /// action's current binding is down, or — only while a training mission is active — its

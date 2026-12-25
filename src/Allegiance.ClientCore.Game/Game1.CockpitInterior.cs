@@ -120,7 +120,7 @@ public partial class Game1
             Modal: CockpitModalOpen(),
             HudVisible: !_hideHud && !_hudHidden,
             KnownSkin: layout is not null,
-            CameraMoving: _camTransActive,
+            CameraMoving: _camTransActive || LaunchViewRunning,
             SameScene: same,
             Touch: TouchAvailable() && CurrentPadState() is not { IsConnected: true },
             TargetKept: _capActive || GraphicsDevice.PresentationParameters.RenderTargetUsage == RenderTargetUsage.PreserveContents,

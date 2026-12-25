@@ -315,6 +315,7 @@ public sealed partial class Game1
         session.World.RemoteShipHullResolver = ResolveRemoteHullStats;
     }
     private bool ActionDown(KeyboardState keys, string action) => KeyBindingStore.Instance.Map.IsDownMostSpecific(keys, action);
+    private static bool HeardAtLaunch(string action, bool down) => down;   // LV1 — the launch view is desktop only
     public void FlightKeys(string[] codes) => _flightKeys = BrowserKeyboard.State(codes);
     public bool MouseToggleKey(string[] codes) => ActionDown(BrowserKeyboard.State(codes), "ToggleMouse");
     public void PointerMotion(int dx, int dy) { if (_pointerLocked) { _pointerDx += dx; _pointerDy += dy; } }

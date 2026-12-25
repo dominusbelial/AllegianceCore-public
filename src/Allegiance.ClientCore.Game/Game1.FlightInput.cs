@@ -437,6 +437,7 @@ public sealed partial class Game1
         // Authoritative undock retires the hangar even when a modal pane
         // consumes this frame before UpdateFlying reaches HandleDockedScreen.
         ClearUndockedHangar();
+        UpdateLaunchView();   // LV1
         UpdateQuickPlayNotice();
         UpdateInfectionNotice();   // P1170
         _hudSkinKeys = ks;
@@ -596,7 +597,7 @@ public sealed partial class Game1
                 _chatActive || LiveComposeState is NativeComposeState.Command or NativeComposeState.MouseCommand,
                 _qcMenuOpen,
                 _keyBindVisible, _helpVisible, _creditsVisible, ActionDown(ks, "MainMenu") || backBtn,
-                _cameraMode == CameraMode.ExternalOverride || _state == ClientState.Connecting || _session.World.GameOverResult is not null,
+                _cameraMode == CameraMode.ExternalOverride && _launchView is not { Running: true, Look: >= LaunchViewLook.Orbit } || _state == ClientState.Connecting || _session.World.GameOverResult is not null,
                 investment: investmentOpen, teleport: teleportOpen, loadout: loadoutOpen,
                 mainMenuOpen: _mainMenuVisible, playerPings: _playerPingsVisible);
             if (cancel == EscapeUiAction.None && _state == ClientState.Lobby)
@@ -1552,8 +1553,8 @@ public sealed partial class Game1
         // OR — under training — the native-default key G is down (M4 prompt; F stands down as the
         // TargetEnemy key, and the port's default map binds ToggleCloak to F, so G would otherwise
         // record the key without ever engaging the cloak). See Game1.CloakKeyDown.
-        bool fCloak = CloakKeyDown(Rendering.KeyBindingStore.Instance.Map, ks,
-            Allegiance.ClientCore.Training.TrainingController.NativeKeys);
+        bool fCloak = HeardAtLaunch("ToggleCloak", CloakKeyDown(Rendering.KeyBindingStore.Instance.Map, ks,
+            Allegiance.ClientCore.Training.TrainingController.NativeKeys));
         if (!composing && fCloak && !_fCloakWasDown)
         {
             _cloakToggled = ApprovedTrainingToggle(_cloakToggled, ShipControlState.CloakActive);
@@ -1779,6 +1780,7 @@ public sealed partial class Game1
             if (!composing && !_ptrLeftDown && !ActionDown(ks, "ZoomIn") && !ActionDown(ks, "ZoomOut") && _wheelQueue != 0) _commandCamera.ZoomWheel((float)_wheelQueue / FlightInput.WheelNotch);
             _wheelQueue = 0;
         }
+        else if (LaunchShotRunning && _launchView!.Look == LaunchViewLook.Classic) _wheelQueue = 0;   // LV1 — native's wheel is deaf too
         else if (!composing)
         {
             long nowMs = ClientNowMilliseconds;
@@ -2021,6 +2023,7 @@ public sealed partial class Game1
             _scoutBoostHeld = (cmd.StateM & boost) != 0;
             cmd = cmd with { StateM = cmd.StateM & ~boost };
         }
+        if (!composing) WatchLaunchControls(cmd, ReadProofMouse());   // LV1
 
         var world = _session.World;
 
@@ -2034,8 +2037,8 @@ public sealed partial class Game1
         //   G  → toggle autopilot on/off toward the selected target.
         if (!composing)
         {
-            bool gPress = AutopilotKeyDown(Rendering.KeyBindingStore.Instance.Map, ks,
-                Allegiance.ClientCore.Training.TrainingController.NativeKeys)
+            bool gPress = HeardAtLaunch("ToggleAutopilot", AutopilotKeyDown(Rendering.KeyBindingStore.Instance.Map, ks,
+                Allegiance.ClientCore.Training.TrainingController.NativeKeys))
                 || JoystickHoldsAction("ToggleAutopilot");
             if (gPress && !_gKeyWasDown)
             {
@@ -2577,6 +2580,7 @@ public sealed partial class Game1
                     // sim (first sight + SHIP_RESET) and apply the hard-transition
                     // freeze/resume. Runs under this gate.
                     UpdateOwnShipSimulation(world, mine, mineUp);
+                    BeginLaunchView(world, mine);   // LV1
 
                     // P508 — the own ship's render pose IS the local simulation (the
                     // client flies its own ship; no reconciliation/snap). When the debug
@@ -2608,7 +2612,7 @@ public sealed partial class Game1
                     // AddTeleportParticles, thinggeo.cpp:515-527), the same gate
                     // the port already uses for the P297/P358/P365 own-ship
                     // effects below.
-                    if (_cameraMode != CameraMode.Cockpit)
+                    if (!EyeInOwnShip)
                     {
                         float ownRipT = world.RipcordActive
                             ? Allegiance.ClientCore.Flight.RipcordLeadup.TimeUntilTeleport(world.RipcordActiveSinceLocalMs,
@@ -2644,7 +2648,7 @@ public sealed partial class Game1
                     // which hides the local ship's damage display in the
                     // internal/cockpit view and shows it in external views), the
                     // local ship only vents in non-cockpit camera modes.
-                    if (_cameraMode != CameraMode.Cockpit)
+                    if (!EyeInOwnShip)
                     {
                         int vents = GatherDamageEmitter(me, mineUp.HullFraction, ownPos, mineUp.Velocity, ownOri, _myRenderRadius);
                         // DW1 — not while docked: Latest still holds the hull before the repair.
@@ -2657,14 +2661,14 @@ public sealed partial class Game1
                     bool ownAfterburner = OwnShipLoadoutHasAfterburner(mine);
                     UpdateEngineTrail(me, ownAfterburner, (mineUp.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                         ownPos, mineUp.Velocity, ownOri, _myRenderRadius, updateDt,
-                        _cameraMode != CameraMode.Cockpit);
+                        !EyeInOwnShip);
                     // P365 — the local ship's engine-nozzle glow: gathered only
                     // outside the cockpit (its hull isn't drawn there), matching
                     // the P358 trail's gate. Driven by the real throttle +
                     // afterburner bit, so the glow appears and colour-shifts as
                     // the ship thrusts.
                     UpdateNozzleGlow(me, mine.HullId, ownAfterburner, mineUp.StateM, mineUp.Controls.Throttle, ownPos, ownOri,
-                        _myRenderRadius, _cameraMode != CameraMode.Cockpit,
+                        _myRenderRadius, !EyeInOwnShip,
                         _session.World.TryGetSideColor(mine.SideId, out float glowR, out float glowG, out float glowB)
                             ? (glowR, glowG, glowB) : (.5f, .5f, .5f));
                     // P367 — the local ship's navigation strobe lights: gathered
@@ -2673,13 +2677,13 @@ public sealed partial class Game1
                     // thrust-driven effects, strobes are always blinking (driven
                     // purely by elapsed time), so the emitter is recorded whenever
                     // the hull is known and visible.
-                    UpdateNavStrobes(me, ownPos, ownOri, _myRenderRadius, _cameraMode != CameraMode.Cockpit);
+                    UpdateNavStrobes(me, ownPos, ownOri, _myRenderRadius, !EyeInOwnShip);
                     // P363 — the local ship's side-coloured motion trail: fed
                     // every frame its anchor/right/side-colour, but like the
                     // engine trail only outside the cockpit (the hull isn't
                     // drawn in the internal cockpit view), matching P358/P297.
                     UpdateMotionTrail(me, ownPos, ownOri, _myRenderRadius, mine.SideId,
-                        _cameraMode != CameraMode.Cockpit);
+                        !EyeInOwnShip);
                     // P721 — resolve the local hull class (fighter vs capital) and
                     // the sidethrust gate (native PlaySidethrust() = backward|left|
                     // right buttons held, trekigc.cpp:953-956) for the per-hull loop

@@ -85,6 +85,12 @@ public sealed partial class Game1
             return fire;
         }
 
+        // LV1 — native picks nothing in vmOverride (console.cpp:3276-3282).
+        if (LaunchShotRunning && _launchView!.Look == Rendering.LaunchViewLook.Classic)
+        {
+            (_ptrLeftDown, _ptrRightDown, _ptrLeftWasDown, _ptrRightWasDown) = (false, false, left, right);
+            return 0;
+        }
         // Pointer mode (virtual joystick off): clicks pick; no fire.
         HandlePointerPickClick(ms, left, right);
         return 0;

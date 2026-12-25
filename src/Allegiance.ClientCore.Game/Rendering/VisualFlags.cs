@@ -216,6 +216,11 @@ public static class VisualFlags
     /// (<c>WinTrek/load.cpp:845-858</c>, <c>WinTrek/teamscreen.cpp:2479-2491</c>). Desktop only: the browser's art has none of them.</summary>
     public const string FactionArtLookKey = "factionArt.look";
 
+    /// <summary>LV1 — the view from outside when your ship leaves a station: <see cref="LaunchViewLook"/>. <c>off</c> is the port before
+    /// LV1; <c>classic</c> is native's (<c>WinTrek/trekigc.cpp:2917-2925</c>); a and b are the port's own. The ship flies the same with
+    /// each. Not in the browser.</summary>
+    public const string LaunchViewKey = "launchView";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -433,6 +438,9 @@ public static class VisualFlags
         // FA1 — a until the owner has chosen. The order is that of FactionArtLook.
         new VisualFlag(FactionArtLookKey, "Faction art", "behind loadout and lobby: classic, a dim, b bright",
             VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
+        // LV1 — classic is the default because the original does this. The order is that of LaunchViewLook.
+        new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "classic"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(

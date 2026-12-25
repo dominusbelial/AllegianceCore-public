@@ -40,5 +40,6 @@ public readonly record struct FeedbackLine(
 /// <c>now + 5.0f</c> (WinTrek.cpp:6501 — <c>bOverridePosition</c>). The client
 /// resolves <see cref="FocusShipId"/> to a live world position when it drains
 /// the request. One-shot: drained (cleared) by <c>Game1</c> exactly once.
+/// LV1 — <see cref="Launch"/>: the own ship left this carrier (trekigc.cpp:4238), it was not killed.
 /// </summary>
-public readonly record struct CameraOverrideRequest(short FocusShipId, double AtSeconds, double DurationSeconds = 5);
+public readonly record struct CameraOverrideRequest(short FocusShipId, double AtSeconds, double DurationSeconds = 5, bool Launch = false);

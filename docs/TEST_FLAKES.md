@@ -4,6 +4,17 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## LV1 — the launch view (2026-12-25)
+
+One Fast sweep, 21,385 cases: 8 failed, 27 over the time limit (none of LV1's; other work ran beside it).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1124HudWiringTests.Every_desktop_adapter_argument_is_supplied_by_browser_or_explicitly_outside_C1`, two projects | LV1 had reworded the HUD call it reads | fixed in the code; pass |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `NpcAutoLaunchLiveTests.Docked_npc_miner_auto_undocks_after_cooldown_then_mines` | ore 0 after 30 s | pass 3/3; ledgered |
+
 ## NL1 — ships' own lights (2026-12-24)
 
 One Fast sweep, 21,317 cases: 5 failed, 24 over the time limit (none of NL1's; another suite ran beside it).

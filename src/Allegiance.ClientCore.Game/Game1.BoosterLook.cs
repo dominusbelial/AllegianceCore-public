@@ -74,7 +74,7 @@ public sealed partial class Game1
         if (!VrRepeatPass)
         {
             plumes.Begin(look, dt);
-            if (_cameraMode == CameraMode.Cockpit) plumes.Drop(me);
+            if (EyeInOwnShip) plumes.Drop(me);
             foreach (var kv in _engineTrailEmitters)
             {
                 var (frames, scale) = NativeShipFramesFor(kv.Key);

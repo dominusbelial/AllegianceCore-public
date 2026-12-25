@@ -225,6 +225,7 @@ public sealed partial class Game1
             // No roster colour yet — neutral gray (native's absent-side gray).
             r = 0.5f; g = 0.5f; b = 0.5f;
         }
+        if (LaunchViewRunning && id == _session.World.MyShipId) { float light = _launchView!.TrailLight; r *= light; g *= light; b *= light; }   // LV1
         var (frames, scale) = NativeShipFramesFor(id);
         NativeScene.AppendMotionTrail(_motionTrail, id, position, orientation, radius, frames, scale,
             _visuals.IsOn(VisualFlags.TrailPerEngineKey), r, g, b);
@@ -427,10 +428,10 @@ public sealed partial class Game1
                 var (view, proj, cameraEye) = _frameCamera;
                 _sectorLighting = NativeScene.Light(_frame.Sky);
                 _sound?.SetListenerCamera(cameraEye, view);
-                var vfxNear = _cameraMode == CameraMode.Cockpit ? ParticleNearFade.Flight
+                var vfxNear = EyeInOwnShip ? ParticleNearFade.Flight
                                                                 : ParticleNearFade.Chase;
                 var vfxFar = ParticleFarFade.Flight;
-                var vfxOccluder = _cameraMode == CameraMode.Cockpit
+                var vfxOccluder = EyeInOwnShip
                     ? default
                     : ChaseOccluder.Create(myPos, _myRenderRadius > 0f ? _myRenderRadius : 1f, cameraEye, view, proj);
 
@@ -620,7 +621,7 @@ public sealed partial class Game1
                     // elapsed wall-clock); fully solid otherwise. The server
                     // already withheld undetectable enemies, so anything here is
                     // legitimately visible to this client's side.
-                    float shipOpacity = NativeScene.Opacity(_cloakedShips.Contains(id), gameTime.TotalGameTime.TotalSeconds);
+                    float shipOpacity = NativeScene.Opacity(_cloakedShips.Contains(id), gameTime.TotalGameTime.TotalSeconds) * (id == me ? OwnHullOpacity : 1f);
 
                     // P628 — level-of-detail selection. The projected on-screen
                     // pixel radius (native GetImageRadius, context.cpp:1858-1871)
@@ -1327,7 +1328,7 @@ public sealed partial class Game1
                     _damageDebris.Emit(em.Position, em.Velocity, em.Orientation,
                         emRadius,
                         kv.Key, em.VentCount, (float)dt, _trailRandom,
-                        ShipEffectRules.DamageSmokeScale(kv.Key == me, _cameraMode != CameraMode.Cockpit,
+                        ShipEffectRules.DamageSmokeScale(kv.Key == me, !EyeInOwnShip,
                             2f * em.Radius, Vector3.Distance(PoseConverter.ToXna(em.Position), cameraEye)));
                 }
                 // SS1 — the station half of the same stream (native
@@ -2572,15 +2573,19 @@ public sealed partial class Game1
         foreach (string warning in _stationNotices) _flightChatWindow.AddSystem(warning);
         var chat = ProjectChatModel(hud.Chat);
         ApplyFrameTransits();
-        var model = HudModelAdapter.Create(hud.Telemetry, _cameraMode, lockBracket: _lockBracket, lead: _leadIndicator,
-            cameraLabel: _captureSpec is not null ? "OVERVIEW" : null, target: _targetSelectionBracket, bearing: _targetBearingScreenDir,
+        // LV1 — native's ofGloatCam has the panes but no centre HUD and no radar marks (dialog.mdl:5402-5426, WinTrek.cpp:6635-6640).
+        bool launch = LaunchShotRunning;
+        if (launch) hud = hud with { Telemetry = null, Info = hud.Info with { Parts = null } };
+        var model = HudModelAdapter.Create(hud.Telemetry, _cameraMode, lockBracket: launch ? null : _lockBracket, lead: _leadIndicator,
+            cameraLabel: _captureSpec is not null ? "OVERVIEW" : launch ? "" : null, target: launch ? null : _targetSelectionBracket,
+            bearing: launch ? null : _targetBearingScreenDir,
             velocityMarker: _velocityMarker, chaseAim: _chaseAim, orderArrows: _orderArrows,
             flightReference: _flightReference,
             leaderCommand: _leaderBotCommand, ripcord: hud.Ripcord,
             commandee: hud.Commandee, turret: hud.Turret,
             targetPane: hud.Target,
             inventorySlide: hud.Info.InventorySlide,
-            centreHudVisible: _hudSettings.ShowCenterHud,
+            centreHudVisible: _hudSettings.ShowCenterHud && !launch,
             targetHudVisible: _hudSettings.ShowTargetHud,
             chatHistoryVisible: _chatHistoryVisible,
             targetPaneSlide: _paneSlides.Progress(SlidingPane.TargetPane, _nowSeconds),
@@ -2593,7 +2598,7 @@ public sealed partial class Game1
             docked: hud.Docked, dead: hud.Dead, commandView: CommandCameraActive, ghost: hud.Ghost,
             trainingOverlayId: TrainingOverlay.Current,
             notices: hud.Info.Notices,
-            contacts: _drawRadarContacts,
+            contacts: launch ? [] : _drawRadarContacts,
             radarPulse: (MathF.Sin((float)_nowSeconds * 5f) + 1f) * 0.5f, radarMode: _radarMode,
             chat: chat,
             cargoLine: hud.Info.Cargo, flightPartsLine: hud.Info.Parts,
@@ -2889,7 +2894,7 @@ public sealed partial class Game1
 
     /// <summary>The camera sits inside this ship, so its hull is not drawn.</summary>
     private bool InsideHull(short id, short me) =>
-        (_cameraMode == CameraMode.Cockpit && (id == me || id == _turretCarrierId))
+        (EyeInOwnShip && (id == me || id == _turretCarrierId))
         || (_cameraMode == CameraMode.DroneCockpit && id == _commandee?.Id);
 
     /// <summary>NG2 — the pose and hull a ship is drawn with this frame, or null if it is not drawn.</summary>

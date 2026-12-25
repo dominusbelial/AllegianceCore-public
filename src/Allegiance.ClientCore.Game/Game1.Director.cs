@@ -93,6 +93,8 @@ public sealed partial class Game1
             return UpdateDirectorPose(myPos, myOrientation, aspect, dt);
         }
 
+        if (_launchView is { Running: true } launch) return LaunchCamera(launch, aspect);   // LV1
+
         // P624 — the look-around head yaw applies ONLY in the cockpit and chase
         // views (native's cmCockpit/cmExternalChase gate, WinTrek.cpp:9735-9791);
         // selecting any other camera resets the head to forward, exactly native's
@@ -467,7 +469,7 @@ public sealed partial class Game1
     /// <see cref="ActionMap.IsDown"/> so an action's ALTERNATE chords (the
     /// hardware-layout alias on ThrottleFull) match too.</summary>
     private bool ActionDown(KeyboardState ks, string action)
-        => Rendering.KeyBindingStore.Instance.Map.IsDownMostSpecific(ks, action);
+        => HeardAtLaunch(action, Rendering.KeyBindingStore.Instance.Map.IsDownMostSpecific(ks, action));   // LV1
 
     /// <summary>Edge-triggered director + spectator toggles (P580). Bound to
     /// F2 (director) and F3 (spectator follow). Also disables the director the

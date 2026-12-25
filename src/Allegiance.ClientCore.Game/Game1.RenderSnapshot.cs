@@ -319,6 +319,8 @@ public sealed partial class Game1
         {
             ComputeCaptureCamera(aspect, out view, out proj, out cameraEye);
         }
+        else if (TryStepLaunchView(myPos, myRot, aspect, chaseDt, out var launchCamera))   // LV1
+            (view, proj, cameraEye) = launchCamera;
         else
         {
             (view, proj, cameraEye) = ComputeFlightCamera(
@@ -396,6 +398,6 @@ public sealed partial class Game1
         ComputeLastBaseHud(view, proj, cameraEye);
 
         _frameCamera = (view, proj, cameraEye);
-        RememberOwnEye(cameraEye, myPos, hangsOnShip: !_directorActive);
+        RememberOwnEye(cameraEye, myPos, hangsOnShip: !_directorActive && !LaunchViewRunning);
     }
 }

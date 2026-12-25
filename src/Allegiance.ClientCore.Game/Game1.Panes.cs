@@ -387,8 +387,10 @@ public sealed partial class Game1
     {
         var world = _session.World;
         if (!_dockedActive || world.MyShipId is not { } me
-            || !world.Ships.TryGetValue(me, out var own) || own.StationId != -1) return;
+            || !world.Ships.TryGetValue(me, out var own)) return;
+        if (own.StationId != -1) { RememberHangar(world, own); return; }
         _dockedActive = false;
+        ArmLaunchView(own);   // LV1
         _hangarLaunch.Cancel();
         _shopModel = null;
         _teleportModel = null;
