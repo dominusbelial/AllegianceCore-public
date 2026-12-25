@@ -14,8 +14,8 @@ internal sealed partial class BotManager
     private sealed partial class ActiveBot { public bool TruceHolds; public int TruceMatch; }
 
     private double[]? _baseTruceUntil;   // null: no truce. The first match
-    private double[] _baseTruceMinutes = [];
-    private readonly ConcurrentDictionary<int, double> _baseTruceFrom = new();   // later matches: when each one began
+    private double[]? _baseTruceMinutes;
+    private ConcurrentDictionary<int, double>? _baseTruceFrom;   // later matches: when each one began
 
     /// <summary>The truce runs from the end of the spawn, like the finale clock; it also covers the spawn itself.</summary>
     internal void BeginBaseTruce(double[] minutes)
@@ -24,7 +24,8 @@ internal sealed partial class BotManager
     {
         if (!minutes.Any(m => m > 0)) return;
         double now = Now();
-        Volatile.Write(ref _baseTruceMinutes, minutes);
+        _baseTruceFrom = new();
+        Volatile.Write(ref _baseTruceMinutes, minutes);   // last: whoever sees it sees the other one too
         Volatile.Write(ref _baseTruceUntil, [.. minutes.Select(m => m > 0 ? now + m * 60 : double.NegativeInfinity)]);
         Console.WriteLine($"[base-truce] bombers leave enemy bases alone, minutes by side: {string.Join(", ", minutes.Select(m => FormattableString.Invariant($"{m:0.#}")))}");
     }
@@ -33,7 +34,7 @@ internal sealed partial class BotManager
     internal static bool BaseTruceHolds(double now, double until, bool finaleBomber) => now < until && !finaleBomber;
     private bool BaseTruce(ActiveBot bot, double now) => BaseTruceHolds(now, bot.TruceMatch == 0
         ? BaseTruceOf(Volatile.Read(ref _baseTruceUntil), bot.Side, double.NegativeInfinity)
-        : LaterTruce(BaseTruceOf(Volatile.Read(ref _baseTruceMinutes), bot.Side, 0), _baseTruceFrom.TryGetValue(bot.TruceMatch, out double from) ? from : null), bot.FinaleBomberActive);
+        : LaterTruce(BaseTruceOf(Volatile.Read(ref _baseTruceMinutes), bot.Side, 0), _baseTruceFrom is { } began && began.TryGetValue(bot.TruceMatch, out double from) ? from : null), bot.FinaleBomberActive);
 
     /// <summary>The truce of a second or later match. Until the match has begun it holds.</summary>
     internal static double LaterTruce(double minutes, double? began) =>
@@ -42,8 +43,8 @@ internal sealed partial class BotManager
     /// <summary>A new match has a truce of its own, from the moment the first pilot sees it begin.</summary>
     private void WatchBaseTruce(ActiveBot bot, ClientWorld world, double now)
     {
-        if (bot.TruceMatch > 0 && Volatile.Read(ref _baseTruceMinutes).Length > 0 && !_baseTruceFrom.ContainsKey(bot.TruceMatch)
-            && world.GameOverResult is null && world.Mission?.Stage == MissionStageMessage.StageStarted && _baseTruceFrom.TryAdd(bot.TruceMatch, now))
+        if (bot.TruceMatch > 0 && Volatile.Read(ref _baseTruceMinutes) is not null && _baseTruceFrom is { } began && !began.ContainsKey(bot.TruceMatch)
+            && world.GameOverResult is null && world.Mission?.Stage == MissionStageMessage.StageStarted && began.TryAdd(bot.TruceMatch, now))
             Console.WriteLine($"[base-truce] match {bot.TruceMatch + 1}: starts again");
         bot.TruceHolds = BaseTruce(bot, now);
     }
