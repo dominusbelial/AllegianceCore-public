@@ -49,6 +49,23 @@ public static class WarpVortex
         return StarScaleCountdown(triggerTime + explodeDuration - now, explodeDuration, baseScale);
     }
 
+    /// <summary>The star at the height of a transit swell, as a share of the rim radius.</summary>
+    public const float TransitSwellSize = 0.8f;
+
+    /// <summary>A transit swell never looks larger than this share of the distance to it: about 20 degrees.</summary>
+    public const float TransitSwellOfDistance = 0.35f;
+
+    /// <summary>The star while a ship passes (<c>aleph.transitSwell</c>, a port option): the beat of the bomb swell at a small
+    /// size. Native swells the star for a bombed aleph only. With that size on every transit, a busy aleph filled the
+    /// screen with white again and again. <paramref name="rims"/> is the viewer's distance in rim radii.</summary>
+    public static float TransitStarScale(float now, float triggerTime, float duration, float rims)
+    {
+        // The curve ends at base + 1.8 * (MaxSwellSize - base).
+        float share = (StarScale(now, triggerTime, duration) - StarBaseScaleFraction) / (1.8f * (MaxSwellSize - StarBaseScaleFraction));
+        float scale = StarBaseScaleFraction + Math.Clamp(share, 0f, 1f) * (TransitSwellSize - StarBaseScaleFraction);
+        return MathF.Max(StarBaseScaleFraction, MathF.Min(scale, rims * TransitSwellOfDistance));
+    }
+
     /// <summary>Native pending-bomb countdown and 0.25 s collapse. Duration is
     /// captured at receipt, never recomputed as the remaining time shrinks.
     /// effect/alephgeo.cpp:68-72,157-186; Igc/warpIGC.h:143-161.</summary>

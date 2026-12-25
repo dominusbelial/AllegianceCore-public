@@ -250,6 +250,21 @@ public class WarpMeshFactoryTests
     }
 
     [Fact]
+    public void A_passing_ship_makes_a_small_flash_that_never_fills_the_view()
+    {
+        float peak = 0f;
+        for (float now = 0f; now < 1.6f; now += .01f)
+        {
+            peak = MathF.Max(peak, WarpVortex.TransitStarScale(now, 0f, 1.2f, rims: 10f));
+            foreach (float rims in new[] { 0f, .3f, 1f, 3f, 40f })
+                Assert.InRange(WarpVortex.TransitStarScale(now, 0f, 1.2f, rims), WarpVortex.StarBaseScaleFraction,
+                    MathF.Max(WarpVortex.StarBaseScaleFraction, MathF.Min(WarpVortex.TransitSwellSize, rims * WarpVortex.TransitSwellOfDistance)));
+        }
+        Assert.InRange(peak, .7f, WarpVortex.TransitSwellSize);   // still seen from afar
+        Assert.Equal(WarpVortex.StarBaseScaleFraction, WarpVortex.TransitStarScale(2f, 0f, 1.2f, 10f), 5);
+    }
+
+    [Fact]
     public void StarScale_SwellPeaksAboveSixTimes()
     {
         // At the swell climax (now == explodeTime, progress 1) the star swells

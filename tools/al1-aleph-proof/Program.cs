@@ -26,6 +26,7 @@ using Srv = Allegiance.Server.Server;
 //     visuals=aleph.glimpse=on+...   more visual flags, joined with +
 //     clip=tour|chase|cockpit        tour: an animated GIF of 8 seconds (rest, round to the side, fly in, arrive);
 //                                    chase, cockpit: a strip of 8 pictures of the way in and the arrival
+//     swell=on                the star at the height of a passing ship's flash (needs visuals=aleph.transitSwell=on)
 //     still=on                stop every clock and print a hash of each picture, to compare two builds
 //     measure=on              print the drawn outline, its light, and what a still ship behind or in front loses
 //     perf=on                 frame times of every look in turn, interleaved, with one aleph filling the screen and six in view
@@ -143,6 +144,13 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         Set("_gameSeconds", (double)Clock);
         // The classic funnel's own clock runs on; still=on holds it, so that two builds can be compared.
         if (option("still", "off") == "on") typeof(WarpRenderer).GetField("_time", Hidden)!.SetValue(Get<WarpRenderer>("_warpRenderer"), Clock);
+        // swell=on: a ship passes at this moment and the star is at its height (aleph.transitSwell).
+        if (option("swell", "off") == "on")
+        {
+            var renderer = Get<WarpRenderer>("_warpRenderer");
+            float now = (float)typeof(WarpRenderer).GetField("_time", Hidden)!.GetValue(renderer)!;
+            ((Dictionary<short, float>)typeof(WarpRenderer).GetField("_swellTrigger", Hidden)!.GetValue(renderer)!)[_warp.WarpId] = now - WarpRenderer.TransitSwellDurationSeconds + 0.02f;
+        }
         var visuals = Get<VisualOptions>("_visuals");
         visuals.SetChoice(VisualFlags.AlephLookKey, Array.IndexOf(Names, _looks[_look]));
         visuals.SetToggle(VisualFlags.SubtleDustKey, false);

@@ -333,7 +333,8 @@ public sealed class WarpRenderer : IDisposable
         var relPos = new Vector3(world.M41, world.M42, world.M43);   // camera-relative centre
 
         float transitScale = _swellTrigger.TryGetValue(warpId, out float trig)
-            ? WarpVortex.StarScale(_time, trig, TransitSwellDurationSeconds) : WarpVortex.StarBaseScaleFraction;
+            ? WarpVortex.TransitStarScale(_time, trig, TransitSwellDurationSeconds, relPos.Length() / worldRadius)
+            : WarpVortex.StarBaseScaleFraction;
         WarpBombVisual.Countdown? bomb = BombCountdowns is not null && BombCountdowns.TryGetValue(warpId, out var countdown)
             ? countdown : null;
         float starScale = WarpBombVisual.ResolveStarScale(Visuals, bomb, transitScale);
