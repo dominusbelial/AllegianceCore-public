@@ -47,6 +47,7 @@ public class RendererDisposalGuardTests
         "_shieldHitRenderer",         // FX3 — the shield hit's new looks
         "_modelLampRenderer",         // NL1 — the looks of the model lights
         "_factionArt",                // FA1 — the faction pictures
+        "_starmapRenderer",           // SM1 — the shapes of the sector map's marks
         "_laserStreakRenderer",       // P1164 — Crystal Lance beam
         "_alephGlimpseRenderer",      // P646 — was never disposed
         "_targetModelPreviewRenderer", // HUD-21 — the 256×256 target-model preview RT

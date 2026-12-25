@@ -41,7 +41,20 @@ public sealed class ShipEntity
     /// NOT cleared by SingleShipUpdate (that message also reaches out-of-view
     /// same-side teammates, so a corpse must not re-present from it — the P370
     /// protection).</summary>
-    public bool IsDead { get; internal set; }
+    public bool IsDead { get => _isDead; internal set { _isDead = value; DiedSinceStatus |= value; } }
+    private bool _isDead;
+
+    /// <summary>SM1 — native <c>PlayerInfo::StatusIsCurrent()</c> (<c>clintlib/clintlib.h:437</c>): the last SHIP_STATUS says where the
+    /// ship is and has not been withdrawn. Unlike <see cref="Seen"/> it knows nothing of the own scanner. Native's server also
+    /// clears the sector of a ship that died (<c>FedSrv/fsship.cpp:460-481</c>); this port's sends nothing then, so a death ends
+    /// the status here until the next one.</summary>
+    public bool StatusIsCurrent => StatusSeen && StatusSectorKnown && !Unknown && !DiedSinceStatus;
+
+    /// <summary>SM1 — native <c>PlayerInfo::LastSeenSector()</c> (<c>clintlib/clintlib.h:433</c>), -1 when never seen. A status that hides
+    /// the ship leaves it alone, as native's does (<c>FedSrv/fsship.cpp:287-290</c>), even if it names a newer sector.</summary>
+    public short LastSeenSectorId => !StatusSeen || !StatusSectorKnown ? (short)-1 : Unknown ? HiddenSectorId : SectorId;
+    internal short HiddenSectorId = -1;
+    internal bool DiedSinceStatus;
 
     /// <summary>True once the server tells us this ship is no longer in our
     /// view — it docked at a station (SHIP_DELETE <c>SDR_DOCKED</c>) or warped
@@ -270,7 +283,7 @@ public sealed class ShipEntity
     /// know where it is. Cleared again by the next spotted status.</summary>
     /// <remarks>SI1 — writing it, either way, means somebody has said whether the ship is known
     /// (<see cref="StatusSeen"/>); before that an enemy counts as never spotted.</remarks>
-    public bool Unknown { get => _unknown; internal set { _unknown = value; StatusSeen = true; } }
+    public bool Unknown { get => _unknown; internal set { _unknown = value; StatusSeen = true; DiedSinceStatus = false; } }
     private bool _unknown;
 
     /// <summary>bit7 — the ship's own side was detected by an enemy (the

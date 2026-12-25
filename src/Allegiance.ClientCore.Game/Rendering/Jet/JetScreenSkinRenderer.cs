@@ -504,7 +504,7 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
         _extra?.Starmap?.Draw(frame.Sites, frame.Edges, frame.CurrentSector, frame.SelectedSector,
             frame.Warnings, frame.FlashOn, frame.Viewport, frame.PanelW, frame.PanelH,
             frame.Owners, frame.SideColor, frame.KnownEnemySectors, frame.HighlightedClusters,
-            frame.ChatCluster);
+            frame.ChatCluster, frame.Marks);
         if (frame.InfoPane is { } info)
             _extra?.SectorInfo?.Draw(info, frame.Viewport,
                 frame.Panel.X, frame.Panel.Y, frame.Panel.Width, frame.Panel.Height,

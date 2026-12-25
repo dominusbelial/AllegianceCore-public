@@ -4,6 +4,16 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## SM1 — ships and targets on the sector map (2026-12-25)
+
+One Fast sweep, 21,468 cases, 839 s: 6 failed, 41 over the time limit (none of SM1's; the machine was busy with other work).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` | fighter credit 0.222 not near 0.500 | pass 3/3; ledgered |
+
 ## LV1 — the launch view (2026-12-25)
 
 One Fast sweep, 21,385 cases: 8 failed, 27 over the time limit (none of LV1's; other work ran beside it).

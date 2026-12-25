@@ -1434,7 +1434,13 @@ sectorcombatbmp.mdl
 sectoremptybmp.mdl
 sectorhighlightbmp.mdl
 sectorminerbmp.mdl
+sectorqueuedbmp.mdl
+sectorripcordbmp.mdl
+sectorripcordstationbmp.mdl
+sectorripcordstationtargetbmp.mdl
+sectorripcordtargetbmp.mdl
 sectorselbmp.mdl
+sectortargetbmp.mdl
 sectorwarningbmp.mdl
 selected.mdl
 selectedbmp.mdl

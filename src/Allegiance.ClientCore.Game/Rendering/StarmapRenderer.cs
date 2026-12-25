@@ -24,7 +24,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <see cref="SpriteBatch"/> session so it can be invoked over the 3D scene
 /// (or into an offscreen capture target) at any point in the draw order.
 /// </summary>
-public sealed class StarmapRenderer
+public sealed class StarmapRenderer : IDisposable
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
@@ -38,6 +38,8 @@ public sealed class StarmapRenderer
     // the caller supplies no asset source (tests/headless), in which case the
     // old primitive shapes remain as a graceful fallback.
     private readonly MdlTexture2D? _icons;
+    private readonly SectorMapMarkPainter _marks;   // SM1
+    private readonly List<MinimapLayout.Label> _names = [];   // SM1 — where the expanded map wrote names
 
     // Palette — the teal HUD accent family for consistency with the cockpit
     // gauges; the CURRENT sector jumps to a bright high-contrast gold so the
@@ -79,7 +81,10 @@ public sealed class StarmapRenderer
         _small = small;
         if (graphicsDevice is not null && assets is not null)
             _icons = new MdlTexture2D(graphicsDevice, assets);
+        _marks = new(spriteBatch, whitePixel, _icons, graphicsDevice);
     }
+
+    public void Dispose() { _marks.Dispose(); _icons?.Dispose(); }
 
     /// <summary>
     /// Draw the starmap overlay for the given cluster sites and warp edges.
@@ -102,10 +107,11 @@ public sealed class StarmapRenderer
         Func<short, Color?>? sideColor = null,
         IReadOnlyDictionary<short, int>? knownEnemySectors = null,
         IReadOnlySet<short>? highlightedClusters = null,
-        short? chatClusterId = null)
+        short? chatClusterId = null, SectorMapMarkFrame? marks = null)
     {
         if (sites.Count == 0)
             return;   // nothing to draw until the join burst populates the graph
+        if (marks is { } frame) sideColor = _marks.Prepare(frame, sideColor);
 
         float w = viewport.Width;
         float h = viewport.Height;
@@ -149,6 +155,8 @@ public sealed class StarmapRenderer
                     DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), 1.6f, EdgeColor);
             }
 
+            if (marks is { } rings) _marks.DrawRings(rings, sites, layout, mini: false);
+            _names.Clear();
             // Each cluster: ring + dot + name; current sector highlighted.
             foreach (var site in sites)
             {
@@ -194,11 +202,13 @@ public sealed class StarmapRenderer
                 // P493 — a "known enemy here" marker for every sector whose
                 // last-known enemy ship positions came in via cross-side
                 // SHIP_STATUS(90) (see SectorMapQueries.KnownEnemySectors).
-                if (knownEnemySectors is not null && knownEnemySectors.TryGetValue(site.Id, out var ecount) && ecount > 0)
+                // SM1 — native has no such cross; the rows of ships say the same and more, so they replace it.
+                if (marks is null && knownEnemySectors is not null && knownEnemySectors.TryGetValue(site.Id, out var ecount) && ecount > 0)
                     DrawEnemyMarker(pt, ecount, mini: false);
 
                 string name = site.Name;
                 var sz = _small.MeasureString(name);
+                _names.Add(new(name, new(pt.X - sz.X / 2f, pt.Y + 9f, sz.X, sz.Y)));
                 _sb.DrawString(_small, name,
                     new Vector2(pt.X - sz.X / 2f, pt.Y + 9f),
                     isYou ? YouName : NameDim);
@@ -206,8 +216,9 @@ public sealed class StarmapRenderer
                 {
                     string you = "YOU";
                     var ysz = _small.MeasureString(you);
+                    _names.Add(new(you, new(pt.X - ysz.X / 2f, pt.Y - 8f - ysz.Y, ysz.X, ysz.Y)));
                     _sb.DrawString(_small, you,
-                        new Vector2(pt.X - ysz.X / 2f, pt.Y - 8f - ysz.Y), YouRing);
+                        new Vector2(pt.X - ysz.X / 2f, pt.Y - 8f - ysz.Y - SectorMapMarkPainter.RoomAbove(marks, site.Id, viewport.Height)), YouRing);
                 }
             }
         }
@@ -215,6 +226,8 @@ public sealed class StarmapRenderer
         {
             _sb.End();
         }
+        if (marks is { } shown)
+            _marks.Draw(shown, new(sites, layout, Mini: false, flashOn, new(panelX, panelY, panelW, panelH), _names, viewport.Height));
     }
 
     /// <summary>
@@ -243,10 +256,12 @@ public sealed class StarmapRenderer
         Func<short, Color?>? sideColor = null,
         IReadOnlyDictionary<short, int>? knownEnemySectors = null,
         IReadOnlySet<short>? highlightedClusters = null,
-        short? chatClusterId = null, string expandKey = "TAB")
+        short? chatClusterId = null, string expandKey = "TAB",
+        SectorMapMarkFrame? marks = null)
     {
         if (sites.Count == 0)
             return;   // nothing to draw until the join burst populates the graph
+        if (marks is { } frame) sideColor = _marks.Prepare(frame, sideColor);
 
         var mini = _miniLayouts.Get(sites, edges, currentSectorId,
             viewport.Width, viewport.Height, _miniMeasure ??= text =>
@@ -275,6 +290,7 @@ public sealed class StarmapRenderer
                     DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), 1.1f, EdgeColor);
             }
 
+            if (marks is { } rings) _marks.DrawRings(rings, sites, layout, mini: true);
             // One ring+dot per sector; neighbours get a dim name; the current
             // sector gets the bright gold treatment + its name above the dot.
             for (int siteIndex = 0; siteIndex < sites.Count; siteIndex++)
@@ -316,7 +332,7 @@ public sealed class StarmapRenderer
                 }
                 // P493 — the compact mini-map also shows known enemy sectors,
                 // small.
-                if (knownEnemySectors is not null && knownEnemySectors.TryGetValue(site.Id, out var ecount) && ecount > 0)
+                if (marks is null && knownEnemySectors is not null && knownEnemySectors.TryGetValue(site.Id, out var ecount) && ecount > 0)
                     DrawEnemyMarker(pt, ecount, mini: true);
             }
 
@@ -336,6 +352,8 @@ public sealed class StarmapRenderer
         {
             _sb.End();
         }
+        if (marks is { } shown)
+            _marks.Draw(shown, new(sites, layout, Mini: true, flashOn, mini.MapArea, mini.SectorLabels, viewport.Height));
     }
 
     /// <summary>

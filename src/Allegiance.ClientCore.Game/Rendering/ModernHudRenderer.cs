@@ -866,6 +866,8 @@ public static class HudPalette
 {
     private static readonly Color[] NativeSides = [new(0,120,255),new(255,0,0),new(0,255,0),new(255,255,0),new(255,0,255),new(0,255,255)];
     private static readonly Color[] SafeSides = [new(86,180,233),new(230,159,0),new(0,158,115),new(240,228,66),new(204,121,167),new(0,114,178)];
+    /// <summary>SM1 — the safe colours, for a picture that shows all teams at once and may not give two of them the same.</summary>
+    internal static ReadOnlySpan<Color> Safe => SafeSides;
     // Blue/orange plus neutral white; marker shapes carry relationship as well.
     public static Color Relationship(bool? enemy) => enemy switch { true => new(255, 179, 71), false => new(86, 180, 233), _ => new(224, 231, 235) };
     /// <summary>MA012 — the single target-selection-bracket colour function the

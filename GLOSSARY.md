@@ -3893,6 +3893,15 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/ModelLampRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/ModelLamp.fx`; draw order:
   `src/Allegiance.ClientCore.Game/Game1.ModelLights.cs`. Smoke of a damaged probe: `src/Allegiance.ClientCore.Game/Rendering/ProbeDamageSmoke.cs`.
   Proof: `tools/nl1-lights-proof/Program.cs`. Report `MODEL_LIGHTS_NL1.md`.
+- **Sector map marks (SM1)** — ships per team, ripcord targets, teleport targets, build sites and orders on the small and the expanded
+  sector map, by native's rules (`WinTrek/sectormap.cpp:51-76,835-1033,1101-1265`). `src/Allegiance.ClientCore.Game/Rendering/SectorMapMarks.cs`
+  finds them five times a second; `Rendering/SectorMapMarkPainter.cs` draws them in the look `visuals.sectorMap.look`
+  (`classic`, `a`); `Rendering/SectorMapLook.cs` has the looks and the team colours, `Rendering/SectorMapShapes.cs` the drawn shapes,
+  `src/Allegiance.ClientCore.Game/Game1.SectorMap.cs` what the game hands in. Also in the browser. Proof:
+  `tools/sm1-sector-map-proof/Program.cs`. Report `SECTOR_MAP_SM1.md`.
+- **Current sighting (SM1)** — `ShipEntity.StatusIsCurrent` and `LastSeenSectorId`: native's `StatusIsCurrent()` and `LastSeenSector()`
+  (`clintlib/clintlib.h:432-437`). The last status says where the ship is and was not withdrawn; the own scanner does not matter.
+  `ShipEntity.Seen` is the wider question, which includes the scanner.
 - **Faction art (FA1)** — the faction's own picture behind the loadout and the team lobby; `visuals.factionArt.look`: `off`, `classic`, `a`
   (default), `b`. Which team has which picture, after `WinTrek/load.cpp:845-858` and `WinTrek/teamscreen.cpp:2479-2491`:
   `src/Allegiance.ClientCore.Game/Rendering/FactionArt.cs`. The *wall* is the metal plate all lobby pictures share (`defaultwatermarkbmp`), the

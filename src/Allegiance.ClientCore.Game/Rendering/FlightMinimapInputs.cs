@@ -25,6 +25,8 @@ public sealed class FlightMinimapInputs
     public bool FlashOn { get; private set; }
     public Func<short, short> WarningFor { get; }
     public Func<short, Color?> ColorFor { get; }
+    /// <summary>SM1 — ships per team, ripcord targets, orders and build sites.</summary>
+    public SectorMapMarks Marks { get; } = new();
     private readonly List<(short SideId, short StationTypeId)> _stations = [];
     private readonly Dictionary<short, int> _ownerCounts = [];
     private readonly Dictionary<short, Color> _stationColors = [];
@@ -39,8 +41,10 @@ public sealed class FlightMinimapInputs
             && t.HasCapability(DataStationTypeIGC.SabmPedestal);
     }
 
-    public void Capture(ClientWorld world, ShopCatalog? catalog, short? renderShipId, long milliseconds)
+    public void Capture(ClientWorld world, ShopCatalog? catalog, short? renderShipId, long milliseconds,
+        in SectorMapContext context = default)
     {
+        Marks.Update(world, catalog?.Core, context, milliseconds);
         _catalog = catalog;
         FlashOn = ((milliseconds / 400) & 1) == 0;
         Sites.Clear(); Warnings.Clear(); Highlights.Clear(); Owners.Clear(); SideColors.Clear();

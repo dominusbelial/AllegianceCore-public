@@ -827,6 +827,9 @@ public sealed partial class ClientWorld
     /// of the ripcord state in <see cref="ClearRipcord"/>.</summary>
     private (short Ot, short Oid)? _ownRipcordAnchor;
 
+    /// <summary>SM1 — what the own ship is ripcording to: object type and id, null while it is not.</summary>
+    public (short Ot, short Oid)? OwnRipcordAnchor => RipcordActive ? _ownRipcordAnchor : null;
+
     // P264 — whether an in-sector ENEMY missile's target is the local ship, plus
     // the best lock fraction among them, streamed by the owner-only
     // MissileTrackWarningUpdate(208). Drives the incoming-missile warning loop.
@@ -3473,6 +3476,7 @@ public sealed partial class ClientWorld
         MarkSnapshotDirty();
         var e = Upsert(status.ShipId);
         if (_botWorld is not null && e.StateTime > status.StateTime) return;
+        if (status.Unknown && !e.Unknown) e.HiddenSectorId = e.LastSeenSectorId;   // SM1
         e.HullId = status.HullId;
         e.SectorId = status.SectorId;
         e.StatusSectorKnown = true;   // HUD-18 — last-known sector is now real (consoledata.cpp:76-85)
@@ -3594,6 +3598,7 @@ public sealed partial class ClientWorld
         // P370/P521 — the ship is flying in our sector: neither gone nor dead.
         e.IsGone = false;
         e.IsDead = false;
+        e.DiedSinceStatus = false;   // SM1 — the server does not repeat a status that says the same as before the death
         // P373 — a ship returning to view can arrive with NO fresh EXPORT (the
         // P369 cross-side identity latch is one-shot per (peer,ship)), so the
         // first-sighting edge must be recognized here too. Gate on established

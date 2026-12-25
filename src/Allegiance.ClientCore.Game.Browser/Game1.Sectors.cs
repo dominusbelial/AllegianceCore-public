@@ -113,6 +113,8 @@ public sealed partial class Game1
     private void DrawBrowserStarmap(short sector)
     {
         _browserStarmap ??= new(_spriteBatch, _whitePixel, _hudSmall, GraphicsDevice, _assets);
+        _flightMinimap.Capture(_session.World, _shopCatalog, _session.World.MyShipId, (long)(_nowSeconds * 1000), SectorMapContextNow(_session.World));
+        var marks = SectorMarksFrame();
         if (!StarmapOpen)
         {
             var binding = KeyBindingStore.Instance.Map.BindingOf("ToggleStarmap");
@@ -120,17 +122,16 @@ public sealed partial class Game1
             {
                 _minimapBinding = binding; _minimapExpandKey = binding.Label.ToUpperInvariant();
             }
-            _flightMinimap.Capture(_session.World, _shopCatalog, _session.World.MyShipId, (long)(_nowSeconds * 1000));
             _browserStarmap.DrawMini(_flightMinimap.Sites, _flightMinimap.Edges, _flightMinimap.Current,
                 _flightMinimap.WarningFor, _flightMinimap.FlashOn, GraphicsDevice.Viewport,
                 _flightMinimap.Owners, _flightMinimap.ColorFor, _flightMinimap.KnownEnemySectors,
-                _flightMinimap.Highlights, _flightMinimap.ChatCluster, _minimapExpandKey);
+                _flightMinimap.Highlights, _flightMinimap.ChatCluster, _minimapExpandKey, marks);
             return;
         }
         var sites = _session.World.Clusters.Values.Select(c => new StarmapLayout.ClusterSite(c.ClusterId, c.Name, c.ScreenX, c.ScreenY)).ToArray();
         _browserStarmap ??= new(_spriteBatch, _whitePixel, _hudSmall, GraphicsDevice, _assets);
         var vp = GraphicsDevice.Viewport;
-        _browserStarmap.Draw(sites, _session.World.Graph?.Warps ?? [], sector, SelectedMapSector, null, false, vp,
-            Math.Min(vp.Width * .9f, 1040), Math.Min(vp.Height * .78f, 640));
+        _browserStarmap.Draw(sites, _session.World.Graph?.Warps ?? [], sector, SelectedMapSector, null, _flightMinimap.FlashOn, vp,
+            Math.Min(vp.Width * .9f, 1040), Math.Min(vp.Height * .78f, 640), marks: marks);
     }
 }

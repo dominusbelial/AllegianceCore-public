@@ -221,6 +221,10 @@ public static class VisualFlags
     /// each. Not in the browser.</summary>
     public const string LaunchViewKey = "launchView";
 
+    /// <summary>SM1 — the marks on the sector map: <see cref="SectorMapLook"/>. <c>classic</c> is native's (<c>WinTrek/sectormap.cpp:1101-1265</c>);
+    /// <c>a</c> says the same with plates and numbers. Also in the browser.</summary>
+    public const string SectorMapLookKey = "sectorMap.look";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -442,6 +446,9 @@ public static class VisualFlags
         new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
             VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
 #endif
+        // SM1 — a: the owner chose it on 2026-12-25. The order is that of SectorMapLook.
+        new VisualFlag(SectorMapLookKey, "Sector map", "ships and targets: classic dots, a plates with numbers",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "a"),
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,

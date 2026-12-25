@@ -2685,7 +2685,8 @@ public sealed partial class Game1
     {
         var world = _session.World;
         _flightMinimap.Capture(world, _shopCatalog, RenderShipId(world),
-            (long)gameTime.TotalGameTime.TotalMilliseconds);
+            (long)gameTime.TotalGameTime.TotalMilliseconds, SectorMapContextNow(world));
+        var marks = SectorMarksFrame();
         var sites = _flightMinimap.Sites;
         var edges = _flightMinimap.Edges;
         var current = _flightMinimap.Current;
@@ -2789,7 +2790,7 @@ public sealed partial class Game1
                     flashOn, panelW, panelH, owners, SideColor, knownEnemySectors, highlights, chatCluster,
                     pane ?? default, ownSide, _sectorInfoExpanded,
                     new RectangleF(panelX, panelY, panelW, panelH), infoBox, infoExpand,
-                    new ScreenInks(Color.White, Color.White, Color.Gray, Color.Orange)));
+                    new ScreenInks(Color.White, Color.White, Color.Gray, Color.Orange), marks));
                 // P752 — the renderer records its own drawn box; the expand button is
                 // hit-tested against that exact rect (native checks the button before the
                 // map, sectormap.cpp:186-201).
@@ -2801,7 +2802,7 @@ public sealed partial class Game1
                 // mini-map — current sector + warp topology at a glance, always on.
                 _starmapRenderer.DrawMini(sites, edges, current,
                     id => warningSnapshot.TryGetValue(id, out var w) ? w : (short)0,
-                    flashOn, vp, owners, SideColor, knownEnemySectors, highlights, chatCluster);
+                    flashOn, vp, owners, SideColor, knownEnemySectors, highlights, chatCluster, marks: marks);
             }
         }
     }

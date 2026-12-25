@@ -258,7 +258,8 @@ public readonly record struct StarmapScreenFrame(
     RectangleF Panel,
     RectangleF InfoBox,
     RectangleF InfoExpandButton,
-    ScreenInks Inks)
+    ScreenInks Inks,
+    SectorMapMarkFrame? Marks = null)
 {
     public int Width => Viewport.Width;
     public int Height => Viewport.Height;
