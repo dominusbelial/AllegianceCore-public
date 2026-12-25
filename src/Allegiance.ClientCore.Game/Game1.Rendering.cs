@@ -2538,6 +2538,8 @@ public sealed partial class Game1
                     inventoryPane = BuildInventoryPane(entity, up);
 
                 frame = CaptureHudFrame(world, entity, up, weaponRows, flashing, warpFlash);
+                // DF1 — the red light at the screen's edges after a hit (visuals.damageFlash.look).
+                frame = frame.Value with { DamageGlow = DamageGlow.ForFrame(DamageGlow.Look(_visuals), _flashTracker.Glow((float)_nowSeconds)) };
             }
         }
         return new(frame,

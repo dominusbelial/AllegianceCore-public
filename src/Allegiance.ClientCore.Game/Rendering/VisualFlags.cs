@@ -194,6 +194,10 @@ public static class VisualFlags
     /// <c>effect/efgeo.cpp:858-980</c>), unchanged; a and b are the port's own. Which ships show one does not read it.</summary>
     public const string MiningBeamLookKey = "miningBeam.look";
 
+    /// <summary>DF1 — what the screen does when your own ship is hit: <see cref="DamageFlashLook"/>. All choices are the port's own;
+    /// native only blinks the gauges, and they blink with every choice.</summary>
+    public const string DamageFlashLookKey = "damageFlash.look";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -396,6 +400,9 @@ public static class VisualFlags
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
         new VisualFlag(MiningBeamLookKey, "Mining beam", "a blue arc, b golden drill; Alt+D in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        // DF1 — the owner asked for a better one on 2026-12-24. The order is that of DamageFlashLook.
+        new VisualFlag(DamageFlashLookKey, "Damage flash", "full red view, edge light, off as in the original",
+            VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(

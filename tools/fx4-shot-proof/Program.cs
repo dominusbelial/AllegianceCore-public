@@ -21,6 +21,7 @@ using Srv = Allegiance.Server.Server;
 //     seconds=6 fps=30 slow=1 slow=4 is a quarter of normal speed     strip=on: eight pictures instead of a film
 //     sheet=name tile=480x270 crop=W (cut W pixels wide around the middle first)     rows=shot|look
 //     sky=black|native|hd|procedural   globe=1..9 (a procedural sky's colour: 5 is dark red, 6 blue)   hud=off|classic|modern   detail=Low|Medium|High   bloom=on|off   visuals=key=value+...
+//     hit=0.35..1             the own ship was just hit: the light or red view of visuals.damageFlash.look (DF1), with hud=classic|modern
 //     measure=on              the light a shot adds to the picture, its widest line and its brightest pixel
 //     still=on                shots stand still in their first moment; prints a hash of each picture, to compare two builds
 //

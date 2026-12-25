@@ -158,4 +158,6 @@ public readonly record struct HudFrame(
     // HudFrame construction keeps its meaning.
     MouseOptionNotice? MouseNotice = null,
     // P1170 — the infection gauge of a zombie game; null while not infected.
-    HudInfection? Infection = null);
+    HudInfection? Infection = null,
+    // DF1 — the red light at the screen's edges after a hit, 0..1. Null draws the full red view while Flashing is lit.
+    float? DamageGlow = null);

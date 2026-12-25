@@ -96,6 +96,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         _posedAt = Environment.TickCount64;
         // The dust between the ships is random: without it two runs give the same picture to the last pixel.
         if (_still) Get<DebrisGeo>("_debrisGeo").Clear();
+        if (option("hit", "") is { Length: > 0 } hit) HoldHit(F(hit));
         _fired.Clear();
         Pose(own, Middle + Up * 5000f, Ahead, default);
         string[] parts = _shots[_shot].Split(':');
@@ -222,6 +223,15 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     }
 
     // ---- the pieces ----
+    /// <summary>DF1: the own ship was hit just now, and the screen's answer to it stays at this strength.</summary>
+    private void HoldHit(float strength)
+    {
+        var tracker = Get<object>("_flashTracker");
+        float now = (float)Get<double>("_nowSeconds");
+        void Put(string field, float value) => tracker.GetType().GetField(field, Hidden)!.SetValue(tracker, value);
+        Put("_timeLastDamage", now); Put("_glowPeak", strength); Put("_glowFrom", strength); Put("_glowAt", now);
+    }
+
     private void Shoot(short type, Vector3 from, Vector3 heading, Vector3 carried, float age, short launcher)
     {
         var p = core.ProjectileTypes[type];

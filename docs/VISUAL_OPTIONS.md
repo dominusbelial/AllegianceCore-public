@@ -63,7 +63,7 @@ Inside the file, the effects live in one flat `visuals` group:
 - Keys you leave out keep their built-in default (the table below).
 - Unknown keys are ignored.
 - The game rewrites the whole group with your current values whenever it saves. `aleph.look`, `shots.look`,
-  `shieldHits.look` and `miningBeam.look` are written only after you chose a look, so that a later new default does not count as your choice.
+  `shieldHits.look`, `miningBeam.look` and `damageFlash.look` are written only after you chose a look, so that a later new default does not count as your choice.
 - Changes in the file apply the next time the game starts.
 
 ### 3. A start option (launch argument)
@@ -185,6 +185,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Weapon shots (`shots.look`) | How gun shots are drawn: `classic` the original pictures, `a` electric (white cores with small lightning), `b` plasma (flowing, boiling matter). Each weapon keeps its colour and size, and a short flash shows at the gun. Alt+O changes it in flight. Lasers are thicker and easier to see than with `classic`. The Low effects setting draws a simpler form. The browser has no such row, and Android always draws `classic`. | `a` | no more than `classic`: about 0.5 ms for 400 shots (Arc Pro B50) | — |
 | Shield hits (`shieldHits.look`) | What a hit on a shield looks like: `classic` is the original flash, `a` a net of glowing cells with a ring running over it, `b` ripples and threads of energy. When, where and how long hits show is the same for all. Alt+H changes it in flight. The Low effects setting always draws `classic`. | `a` | 40 hits: about 0.1 ms (Arc Pro B50) | — |
 | Mining beam (`miningBeam.look`) | What a mining ship's beam looks like: `classic` is the original lightning, `a` a blue arc with writhing threads, `b` a golden beam with two winding threads. `a` and `b` end on the rock with a glow, sparks and dust, and can be seen from further away. Alt+D changes it in flight. The Low effects setting draws them without sparks, dust and most threads. | `a` | a miner: about 0.2 ms (Arc Pro B50) | — |
+| Damage flash (`damageFlash.look`) | What the screen does when your own ship is hit: `edge` lights the edges red and fades smoothly, brighter for harder hits, and the middle stays clear; `full` turns the whole view red, on and off for two seconds; `off` does nothing, like the original. The hull and shield gauges blink with every choice. The browser always uses `full`. | `edge` | one stretched picture | — |
 | Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
 | Aleph transit swell (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. | off | not measured | — |
 | Aleph bomb pulse (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |
@@ -220,7 +221,7 @@ are listed.
 Everything back to the 2000 look, plus the original's effect and sky tiers:
 
 ```
---visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
+--visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
 ```
 
 Restart needed: yes, if HDR scene was on (the float scene target is built at
@@ -232,7 +233,7 @@ Better light, engines, explosions and damage. It leaves out the switches that ar
 (the Jet HUD, the cockpit cabin, the darker Sim palette):
 
 ```
---visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
+--visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,damageFlash.look=edge,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
 ```
 
 Notes:

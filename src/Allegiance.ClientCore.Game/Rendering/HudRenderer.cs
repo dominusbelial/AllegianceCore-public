@@ -110,6 +110,7 @@ public partial class HudRenderer
     private readonly InventoryPaneTextures? _inventoryTextures;
     private readonly HudNativeTextures? _nativeHud;
     private readonly bool _damageWash;
+    private Texture2D? _damageGlow;   // DF1 — made at the first hit; lives as long as the device
     /// <summary>HUD-14 — native has no percentage numeral on the classic
     /// gauges; the port's % readout is an extension gated by this HUD option
     /// (default off = native). See <see cref="HudSettings.GaugePercentage"/>.</summary>
@@ -249,8 +250,20 @@ public partial class HudRenderer
             // red but the telemetry text stays legible above it. Nothing to show
             // until a frame exists (the tracker is fed only the local ship's hull).
             bool flashing = frame is { } flashFrame && flashFrame.Flashing;
-            if (flashing && _damageWash)
-                FillRect(0f, 0f, w, h, FlashRed);
+            // DF1 — or a red light at the edges that fades (visuals.damageFlash.look); the gauges blink either way.
+            if (_damageWash)
+            {
+                if (frame?.DamageGlow is not { } glow)
+                {
+                    if (flashing) FillRect(0f, 0f, w, h, FlashRed);
+                }
+                else if (glow > 0.004f)
+                {
+                    _damageGlow ??= DamageGlow.Create(_sb.GraphicsDevice);
+                    _sb.Draw(_damageGlow, new Rectangle(0, 0, viewport.Width, viewport.Height),
+                        Color.White * (Math.Min(glow, 1f) * DamageGlow.MaxOpacity));
+                }
+            }
             if (flashing)
                 ElementDrawn("Damage flash timer");
 

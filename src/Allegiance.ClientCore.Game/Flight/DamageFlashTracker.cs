@@ -94,7 +94,10 @@ public sealed class DamageFlashTracker
         if (_hasBaseline
             && (HullDecreased(_lastHullFraction, currentHullFraction)
                 || ShieldDecreased(_lastShieldFraction, currentShieldFraction)))
+        {
             Arm(now);
+            Hit(now, HitStrength(_lastHullFraction - currentHullFraction, _lastShieldFraction - currentShieldFraction));
+        }
 
         _lastHullFraction = currentHullFraction;
         _lastShieldFraction = currentShieldFraction;
@@ -147,6 +150,7 @@ public sealed class DamageFlashTracker
     /// </summary>
     public void Arm(float now)
     {
+        Hit(now, GlowFloor);
         if (now <= _timeLastDamage + FlashingDuration)
         {
             // Already hit and flashing — fudge the recorded hit instant forward
@@ -160,6 +164,35 @@ public sealed class DamageFlashTracker
         {
             _timeLastDamage = now; // start flashing now
         }
+    }
+
+    /// <summary>DF1 — the edge light (<c>visuals.damageFlash.look=edge</c>): the light of the smallest hit, how long it takes to
+    /// reach full light, how long it holds and how fast it then fades (to 37 % in that time), in seconds.</summary>
+    public const float GlowFloor = 0.35f, GlowRise = 0.05f, GlowHold = 0.10f, GlowFade = 0.35f;
+
+    private float _glowPeak, _glowFrom, _glowAt = float.NegativeInfinity;
+
+    /// <summary>DF1 — how bright a hit lights the edges: hull damage more than the same share of shield.</summary>
+    public static float HitStrength(float hullLoss, float shieldLoss)
+        => Math.Clamp(GlowFloor + 4f * Math.Max(hullLoss, 0f) + 1.5f * Math.Max(shieldLoss, 0f), GlowFloor, 1f);
+
+    /// <summary>DF1 — a hit never makes the light weaker, and it rises from where it is: steady fire is a steady light, not a flicker.</summary>
+    private void Hit(float now, float strength)
+    {
+        float current = Glow(now);
+        _glowPeak = Math.Max(current, strength);
+        _glowFrom = current;
+        _glowAt = now;
+    }
+
+    /// <summary>DF1 — the edge light at <paramref name="now"/>, 0..1.</summary>
+    public float Glow(float now)
+    {
+        float t = now - _glowAt;
+        if (!(t >= 0f) || t > GlowRise + GlowHold + GlowFade * 6f) return 0f;
+        if (t < GlowRise) return _glowFrom + (_glowPeak - _glowFrom) * (t / GlowRise);
+        t -= GlowRise + GlowHold;
+        return t <= 0f ? _glowPeak : _glowPeak * MathF.Exp(-t / GlowFade);
     }
 
     /// <summary>
