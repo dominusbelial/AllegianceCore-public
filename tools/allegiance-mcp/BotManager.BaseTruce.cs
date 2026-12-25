@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Allegiance.ClientCore.Session;
 
 namespace Allegiance.Tools.McpSpawner;
 
@@ -7,6 +8,8 @@ namespace Allegiance.Tools.McpSpawner;
 /// Each side can have its own length, so that one side attacks first.</summary>
 internal sealed partial class BotManager
 {
+    private sealed partial class ActiveBot { public bool TruceHolds; }
+
     private double[]? _baseTruceUntil;   // null: no truce
 
     /// <summary>The truce runs from the end of the spawn, like the finale clock; it also covers the spawn itself.</summary>
@@ -23,6 +26,14 @@ internal sealed partial class BotManager
     /// <summary>A pilot of the final attack is never held back.</summary>
     internal static bool BaseTruceHolds(double now, double until, bool finaleBomber) => now < until && !finaleBomber;
     private bool BaseTruce(ActiveBot bot, double now) => BaseTruceHolds(now, BaseTruceOf(Volatile.Read(ref _baseTruceUntil), bot.Side, double.NegativeInfinity), bot.FinaleBomberActive);
+
+    /// <summary>A bomber in a sector with an enemy base.</summary>
+    private static bool AtEnemyBase(ActiveBot bot, ConnectionSession cs)
+    {
+        if (!bot.Role.Equals("bomber", StringComparison.OrdinalIgnoreCase)) return false;
+        short sector = CsSector(cs);
+        lock (cs.Gate) return cs.World.Stations.Values.Any(s => s.ClusterId == sector && s.SideId >= 0 && s.SideId != bot.Side);
+    }
 
     /// <summary>The value of a side. The last one also counts for every side after it.</summary>
     internal static double BaseTruceOf(double[]? bySide, int side, double none) => bySide is not { Length: > 0 } ? none : bySide[Math.Clamp(side, 0, bySide.Length - 1)];

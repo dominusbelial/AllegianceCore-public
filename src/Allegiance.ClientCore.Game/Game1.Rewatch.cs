@@ -221,7 +221,7 @@ public sealed partial class Game1
     private void StartRewatchSession()
     {
         _session.Dispose();
-        _session = new ConnectionSession();
+        _session = NewSession();
         WireSession(_session);
         // The own shots of a live flight are drawn when the trigger is pulled and the server's copy is dropped
         // (EnsureOwnEchoHook). Here the server's copy is the only one.
@@ -288,7 +288,7 @@ public sealed partial class Game1
         _directorActive = false;
         _briefingDismissed = false;
         _session.Dispose();
-        _session = new ConnectionSession();
+        _session = NewSession();
         WireSession(_session);
         _nextMatchGeneration = _session.World.MissionGeneration;
         // The keys held to close must not act on the list.

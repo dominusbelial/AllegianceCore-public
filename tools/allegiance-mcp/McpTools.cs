@@ -849,7 +849,8 @@ internal static partial class McpTools
             // HOME sector (its garrison), not the fighter rendezvous; every
             // other role converges on the rendezvous.
             short? botTarget = BotManager.ResolveScenarioTarget(
-                mgr.Probe.World.Mission?.Goals is { IsDeathMatchGame: true, IsConquestGame: false } ? Showcase.HullRole.Fighter : slot.Role, targetSector,
+                mgr.Probe.World.Mission?.Goals is { IsDeathMatchGame: true, IsConquestGame: false }
+                    || BotManager.BaseTruceOf(baseTruce, slot.Side, 0) > 0 ? Showcase.HullRole.Fighter : slot.Role, targetSector,   // a bomber under a truce fights at the battle sector
                 mgr.ScenarioEnemyHome(slot.Side, sideA, sideB) ?? -1);
 
             // P635/P637 — assign this bot to the least-loaded wing of its

@@ -84,6 +84,14 @@ public sealed class BotVoicesTests
     }
 
     [Fact]
+    public void A_new_commander_is_welcome_unless_the_side_is_losing()
+    {
+        Assert.Equal(BotManager.VoiceEvent.NewCommander, BotManager.VoiceOnCommand(0, 3));     // too early to tell
+        Assert.Equal(BotManager.VoiceEvent.NewCommander, BotManager.VoiceOnCommand(40, 50));
+        Assert.Equal(BotManager.VoiceEvent.Mutineer, BotManager.VoiceOnCommand(20, 50));
+    }
+
+    [Fact]
     public void The_bomb_and_the_missed_pickup_have_their_own_native_line()
     {
         string Text(BotManager.VoiceEvent what) => Allegiance.Core.Audio.NativeVoiceCatalog.Caption(Assert.Single(BotManager.VoiceLinesOf(what)));

@@ -141,6 +141,7 @@ No server option was added or changed, so the option ledger has no new rows.
   time: each line is picked without knowing the one before.
   Someone always answers: a call gets "Affirmative!" or the like, any other line gets a random remark from one teammate. A player's own
   quick chat is answered, too. Answers get no answer.
+  A change of commander gets "Affirmative!" and the like, or "We have a clueless commander...mutiny!" from a side that is losing.
   A player who does not like it turns off **Bot Chatter** (Options, Sound). It works at once, offline and online, and leaves the
   orders and typed messages of the bots alone.
 - A pilot picks up a lifepod that lies almost straight ahead: one try, no turning back, never with an enemy within 1,500 m. Pods

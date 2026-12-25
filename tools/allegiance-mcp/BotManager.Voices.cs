@@ -9,7 +9,7 @@ namespace Allegiance.Tools.McpSpawner;
 /// All bot programs of a match share one limit, so that a large battle does not become noise.</summary>
 internal sealed partial class BotManager
 {
-    internal enum VoiceEvent { PicksUp, NeedsPickup, PickupMissed, NovaBomb, Opening, Launched, Reply, Banter, Kill, Podded, Hurt, WingLeaves, Won, Lost }
+    internal enum VoiceEvent { PicksUp, NeedsPickup, PickupMissed, NovaBomb, Opening, Launched, Reply, Banter, Kill, Podded, Hurt, WingLeaves, NewCommander, Mutineer, Won, Lost }
 
     // Numbers of the native sonic chat table.
     private static readonly Dictionary<VoiceEvent, short[]> VoiceLines = new()
@@ -32,6 +32,9 @@ internal sealed partial class BotManager
         [VoiceEvent.Podded] = [46, 50, 231, 318, 336],                     // Dang!, Nooooo!, Aaaaaaahhh!, Ow, that's gonna leave a mark!, Damn! I got podded.
         [VoiceEvent.Hurt] = [11, 22, 43, 215, 241],                        // I need help!, Cover me, Get them off me!, Need fighter support., I can't hold 'em!
         [VoiceEvent.WingLeaves] = [26, 68, 143, 239],                      // Go Go Go!, Taking it to them..., Defend bombers., Attack!
+        [VoiceEvent.NewCommander] = [15, 18, 44, 53, 214, 237],            // Affirmative!, Acknowledged!, Awesome!, Sweet!, I gotcha. ..., Roger.
+        // The same from a side that is losing: Someone shoot the commander., You're crazy!, Make me commander., Did IQs just drop sharply ..., ... mutiny!
+        [VoiceEvent.Mutineer] = [181, 186, 189, 332, 335],
         // Objective Complete., Awesome!, Yee-haaaaaw!, Sweet!, Nice work., Ahhh Yeah!, Payload delivered!, You died with dignity., Yessssss!, Hell yeah!, Oh yeah! Yeah!,
         // I'm the King of the Hill!, How ya like me now?, Ya'll come back now, ya hear?
         [VoiceEvent.Won] = [17, 44, YeeHaw, 53, 54, 56, 111, 114, 115, 180, 210, 212, 227, 228],
@@ -57,10 +60,15 @@ internal sealed partial class BotManager
 
     /// <summary>What happened to the pilot; spoken at the next tick.</summary>
     private sealed partial class ActiveBot { public bool VoiceHurt; public bool VoiceCalledForLift; public VoiceEvent? VoiceWish; public bool VoiceFlying; public long? VoiceHeard; public double VoiceReplyAt; public VoiceEvent VoiceAnswer;
-        public GameOver? VoiceEnd; public double VoiceEndAt = double.NegativeInfinity; public bool VoiceWon; }
+        public GameOver? VoiceEnd; public double VoiceEndAt = double.NegativeInfinity; public bool VoiceWon;
+        public short? VoiceLeader; }
 
     internal static double VoiceRate(VoiceEvent what, double sinceOpening) => what is VoiceEvent.Won or VoiceEvent.Lost ? VoiceEndRate
         : sinceOpening is >= 0 and < VoiceOpeningSeconds ? VoiceOpeningRate : 1;
+
+    /// <summary>The side has another commander: welcome, or grumbling when it is clearly losing.</summary>
+    internal static VoiceEvent VoiceOnCommand(int ourKills, int theirKills) =>
+        theirKills >= 10 && ourKills < theirKills * 0.7 ? VoiceEvent.Mutineer : VoiceEvent.NewCommander;
 
     /// <summary>At the end everyone hears both sides, so they take turns: a cheer, a moan, a cheer.</summary>
     internal static double VoiceDelay(VoiceEvent what, double perMinute) => what == VoiceEvent.Lost ? 30 / perMinute : 0;
@@ -142,6 +150,17 @@ internal sealed partial class BotManager
 
         lock (cs.Gate)
         {
+            if (cs.World.TeamLeaderShipIdFor(bot.Side) is { } leader and >= 0)
+            {
+                if (bot.VoiceLeader is { } former && former != leader && leader != bot.ShipId && cs.World.GameOverResult is null)
+                {
+                    int ours = 0, theirs = 0;
+                    foreach (var pilot in cs.World.ScoreRoster)
+                        if (pilot.SideId == bot.Side) ours += pilot.Kills; else if (pilot.SideId >= 0) theirs += pilot.Kills;
+                    bot.VoiceWish = VoiceOnCommand(ours, theirs);
+                }
+                bot.VoiceLeader = leader;
+            }
             if (bot.VoiceHeard is { } heard)
                 foreach (var chat in cs.World.Events.ChatsAfter(heard))
                 {

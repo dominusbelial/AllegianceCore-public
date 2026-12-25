@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.MonoGame.Audio;
 using Allegiance.ClientCore.MonoGame.Rendering;
 
@@ -15,6 +16,9 @@ public sealed partial class Game1
         ChangeSoundPreferences(p => p.OnlineMusic = _onlineMusic);
         Console.WriteLine($"[music] in online matches -> {(_onlineMusic ? "on" : "off")} (saved)");
     }
+
+    /// <summary>Every connection of the game shows bots under pilot names.</summary>
+    private static ConnectionSession NewSession() => new() { World = { ShowBotPilotNames = true } };
 
     private bool _botChatter = true;
 

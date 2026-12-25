@@ -345,7 +345,7 @@ public sealed partial class Game1
         _requestedSeat = null;
         if (replaceSession)
         {
-            _session = new();
+            _session = NewSession();
             WireSession(_session);
         }
         _skirmishStop = Task.Run(async () =>

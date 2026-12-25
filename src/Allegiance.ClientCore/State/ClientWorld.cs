@@ -3709,7 +3709,7 @@ public sealed partial class ClientWorld
         var e = Upsert(export.ShipId);
         e.HullId = export.HullId;
         e.SideId = export.SideId;
-        e.CharacterName = export.CharacterName;
+        e.CharacterName = ShownName(export.CharacterName);
         e.HasRealIdentity = true;   // P373 — identity (real SideId/HullId) now established by EXPORT
         if (MyShipId.HasValue && export.ShipId == MyShipId.Value) e.IsMine = true;
 
@@ -4687,6 +4687,7 @@ public sealed partial class ClientWorld
     {
         var e = Upsert(info.ShipId);        // create-if-absent: a ship we only
                                             // heard of via PLAYERINFO
+        info.CharacterName = ShownName(info.CharacterName);
         e.Player = info;
         e.SideId = info.ISide;
         // HUD-20 — native seeds the ship's experience from fExperience
@@ -5999,8 +6000,9 @@ public sealed partial class ClientWorld
     /// whole-list copy per frame.</para></summary>
     private void Apply(GameOverPlayers players)
     {
-        foreach (var entry in players.Entries)
+        foreach (var received in players.Entries)
         {
+            var entry = received with { CharacterName = ShownName(received.CharacterName) };
             if (_gameOverPlayerRowByName.TryGetValue(entry.CharacterName, out int row))
             {
                 _gameOverPlayers[row] = entry;

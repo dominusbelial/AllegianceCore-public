@@ -1671,7 +1671,7 @@ public sealed partial class Game1 : Game
         _benchmark = opts.Benchmark;
         InitializeBenchmarkSharing(opts.BenchmarkCollectorUrl);
         if (_benchmark is not null) _trailRandom = new RandomTrailSource(729);
-        _session = new ConnectionSession();
+        _session = NewSession();
         // P448b — register the remote-ship hull-stats resolver so the ClientWorld
         // dead-reckoner can (re-)seed each remote ship's ShipDeadReckoner from real
         // hull stats × the side's global-attribute factors. ClientWorld stays pure of

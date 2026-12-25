@@ -1393,7 +1393,7 @@ public sealed partial class Game1
         // Session disposal is terminal. A later menu join gets a fresh owner.
         if (_session.IsDisposed)
         {
-            _session = new ConnectionSession();
+            _session = NewSession();
             WireSession(_session);
         }
         _moderation.Reset();

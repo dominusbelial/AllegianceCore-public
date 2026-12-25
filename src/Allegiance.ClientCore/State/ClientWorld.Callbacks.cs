@@ -251,8 +251,12 @@ public sealed partial class ClientWorld
 
     private bool IsBotChatter(ChatMessage message) => message.MessageIsAbsent && message.VoiceOver != Na && message.CommandID == OrderChange.CidNone
         && _ships.TryGetValue(message.SidSender, out var ship) && ship.CharacterName is { } name
-        && Allegiance.Core.Identity.BotNameRules.IsBot(BotNames, name);
-    private static readonly string[] BotNames = Allegiance.Core.Identity.BotNameRules.Defaults();
+        && Allegiance.Core.Identity.BotPilotNames.IsBot(name);
+
+    /// <summary>Port addition, on in the game and off in the programs that drive bots: bots have pilot names ("Viper_bot").
+    /// Set it before the first message arrives.</summary>
+    public bool ShowBotPilotNames { get; set; }
+    private string ShownName(string name) => ShowBotPilotNames ? Allegiance.Core.Identity.BotPilotNames.Shown(name) : name;
 
     public void ReceiveChat(ChatMessage message)
     {
@@ -272,6 +276,8 @@ public sealed partial class ClientWorld
         var voice = Allegiance.Core.Audio.NativeVoiceCatalog.Resolve(message.VoiceOver, message.Message, message.MessageIsAbsent);
         if (message.MessageIsAbsent && message.VoiceOver != Na)
             message.Message = Allegiance.Core.Audio.NativeVoiceCatalog.Caption(message.VoiceOver);
+        else if (ShowBotPilotNames)
+            message.Message = Allegiance.Core.Identity.BotPilotNames.ShownIn(message.Message);
         if (TrainingChatRecipient is { } trainingChat)
         {
             if (_ships.ContainsKey(message.SidSender) && message.OidRecipient == message.SidSender

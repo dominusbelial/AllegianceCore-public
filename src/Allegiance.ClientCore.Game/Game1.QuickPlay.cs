@@ -349,7 +349,7 @@ public sealed partial class Game1
             game._connectOperation = null;
             game._connectCancellation = null;
             game._sessionRecording = false;   // nothing was played; the next match starts its own record
-            game._session = new ConnectionSession();
+            game._session = NewSession();
             game.WireSession(game._session);
             return Task.Run(async () =>
             {

@@ -4489,6 +4489,7 @@ bool isThreat =
         if (!aimOk) return;
         if (bot.LauncherPartId is null || bot.MissileReadyTime <= 0) return;
         if (now - bot.LastFireAt < bot.MissileReadyTime) return;
+        if (bot.TruceHolds && AtEnemyBase(bot, cs)) return;   // a missile meant for a ship would hit the base behind it
         bool full;
         lock (cs.Gate) full = cs.World.MissileLock.IsReady && cs.World.MissileLock.IsFullLock;
         if (!full) return;
@@ -5127,6 +5128,7 @@ bool isThreat =
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
+        bot.TruceHolds = BaseTruce(bot, now);
         Speak(bot, cs, now);
         UpdateInfectionHunt(bot, cs, now);
         if (HoldInfectionDock(bot, cs, now)) return;
