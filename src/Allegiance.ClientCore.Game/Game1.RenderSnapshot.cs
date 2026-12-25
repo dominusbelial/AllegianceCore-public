@@ -260,7 +260,9 @@ public sealed partial class Game1
                 if (hit.ClusterId == sector && _lightImpacts.Count < 64) _lightImpacts.Add(hit);
         }
         _pendingHullHits.Clear();
-        foreach (var hit in world.TakeNewHullHits())
+        var newHits = world.TakeNewHullHits();
+        _aiPilot?.ShowHits(newHits);   // AP1 — who shoots at the bot's ship
+        foreach (var hit in newHits)
             if (hit.ClusterId == sector)
                 _pendingHullHits.Add(hit);
         _pendingShieldFlares.Clear();

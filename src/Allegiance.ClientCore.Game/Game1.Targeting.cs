@@ -806,6 +806,9 @@ public sealed partial class Game1
             if (_session.World.TargetKilledModels.Count == 0) return;
             kills = _session.World.TakeTargetKilledModels();
         }
+#if !BROWSER
+        if (AiPilotFlies) return;   // AP1 — the bot picks its next target itself
+#endif
         foreach (var killed in kills) OnTargetKilled(killed);
     }
 

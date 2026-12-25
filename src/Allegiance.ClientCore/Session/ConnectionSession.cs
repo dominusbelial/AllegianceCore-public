@@ -715,6 +715,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     /// Mirror of <c>Bot.CommandControls</c>.</summary>
     public void CommandControls(ControlData controls, int stateM = 0)
     {
+        if (PilotLease.Current is { } lease) { lease.Put(controls, stateM); return; }   // AP1 — the game flies them, they are never sent
         var msg = new ShipUpdate
         {
             Time = 0u,              // client's own time — the server reads controls only
@@ -1257,7 +1258,11 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             CommandId = commandId,
             Command = command,
         };
-        lock (_gate) _world.Apply(msg);
+        lock (_gate)
+        {
+            if (!PilotLease.MaySend(this)) return;   // AP1 — nor may an ended AI pilot change the player's own order
+            _world.Apply(msg);
+        }
         Send(FedPacket.Pack(new[] { msg.Encode() }));
     }
 
@@ -1422,6 +1427,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         lock (_gate)
         {
             if (_disposed || _lost || (_owner is not null && !Owns(_owner)) || _transport?.IsConnected != true) return;
+            if (!PilotLease.MaySend(this)) return;   // AP1 — an ended AI pilot sends nothing more
             if (_worldHeld && !logon) return;   // MA-018 — nothing about the frozen game reaches the server
             _transport.Send(ConnectionId.Server, packet, guaranteed: true);
         }

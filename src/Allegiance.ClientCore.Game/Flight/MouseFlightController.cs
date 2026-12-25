@@ -273,6 +273,15 @@ public sealed class MouseFlightController
         _pitch = 0f;
     }
 
+    /// <summary>AP1 — while the AI pilot flies, the virtual stick drifts back to its middle (time constant one second), so that a bumped
+    /// table or a mouse that creeps does not add up to a take-over. Never called otherwise.</summary>
+    public void Settle(float seconds)
+    {
+        float keep = MathF.Exp(-Math.Max(0f, seconds));
+        _yaw *= keep;
+        _pitch *= keep;
+    }
+
     /// <summary>
     /// Apply one input sample's raw cursor delta (in pixels since the previous
     /// sample) and return the updated integrated deflection.

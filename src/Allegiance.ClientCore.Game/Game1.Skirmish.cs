@@ -326,6 +326,7 @@ public sealed partial class Game1
     // All start paths await this exact completion, including LAN port reuse.
     private void RetireSkirmish(bool replaceSession = true)
     {
+        EndAiPilot("you left the battle.");   // AP1
         var previousStop = _skirmishStop;
         var session = _session;
         var recording = _benchRecording;

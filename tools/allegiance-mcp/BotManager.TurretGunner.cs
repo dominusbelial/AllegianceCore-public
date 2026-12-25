@@ -115,6 +115,7 @@ internal sealed partial class BotManager
             }
             return false;   // observer (no turret slot) — normal life resumes
         }
+        if (bot.Lease is not null) return false;   // AP1 — it mans a turret the player sits in, but looks for none
 
         // 2 — docked: a carrier holds its launch for gunners; an eligible fighter
         // prefers to board a teammate carrier instead of launching. Not before the
@@ -184,6 +185,7 @@ internal sealed partial class BotManager
         }
 
         var (weaponRange, projSpeed) = ResolveTurretBallistics(bot, cs, carrierId, turretMount);
+        if (bot.Lease is not null) { AimAdoptedTurret(bot, cs, carrierId, weaponRange, projSpeed); return; }
 
         // Pick a target: the nearest enemy threatening the carrier, fighters
         // first, then an inbound hostile missile (native projectiles collide

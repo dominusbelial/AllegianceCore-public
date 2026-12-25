@@ -379,6 +379,8 @@ public sealed class HudModel
     /// native label rules once per contact per count pass.</summary>
     public RadarLabelCache? RadarLabels { get; }
     public bool Visible => !Context.Hidden;
+    /// <summary>AP1 — where the game draws a line of its own after the HUD (the AI pilot); panels and labels stay off it. Empty: none.</summary>
+    public Microsoft.Xna.Framework.Rectangle KeepClear { get; set; }
     public bool FlightVisible => Visible && !Context.Docked && !Context.Dead;
     public bool InstrumentsVisible => FlightVisible && !Context.CommandView;
     // Native indicator.cpp:763 permits internal/chase/missile cameras.

@@ -3145,6 +3145,15 @@ list in **reverse**.
   `src/Allegiance.ClientCore/State/PartDamageState.cs` keeps it for flight and fire. Without the ruleset nothing is read,
   sent or hashed. Tests: `tests/Allegiance.Core.Tests/MA045PartDamageTests.cs`; shooting range and bot match:
   `tools/ma045-part-damage-lab/`; report: `PART_DAMAGE_MA045A.md`.
+- **AI pilot, hand-over, take-over, pilot lease (AP1)** — in an offline skirmish a bot flies the player's own ship until the
+  player touches the controls. **Hand-over** is the key (`ToggleAiPilot`), **take-over** is any flight key, the flight mouse or the
+  stick. The **pilot lease** (`src/Allegiance.ClientCore/Session/ConnectionSession.PilotLease.cs`) is the player's session lent to a
+  brain on another thread: its controls are read by the game's own flight step and never sent, its other messages stop the moment the
+  lease is revoked. The brain is a `BotManager` with one bot and no connection of its own (`tools/allegiance-mcp/BotManager.Adopt.cs`),
+  made by `src/Allegiance.SinglePlayer/SkirmishHost.AiPilot.cs`. The game's part is
+  `src/Allegiance.ClientCore.Game/Game1.AiPilot.cs`; what counts as a take-over is decided in
+  `src/Allegiance.ClientCore.Game/Flight/AiPilotTakeover.cs`. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/AP1AiPilotTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/AP1AiPilotLiveTests.cs`; proof: `tools/ap1-pilot-proof/`; report: `AI_PILOT_AP1A.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

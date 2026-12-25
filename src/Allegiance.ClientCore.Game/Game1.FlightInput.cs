@@ -293,6 +293,7 @@ public sealed partial class Game1
             UpdateShotLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX4
             UpdateEffectLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX3
             CommitHudSkinChange();
+            WatchAiPilot();   // AP1
             SyncMouseCapture();
         } // includes every menu/dock/observer early return
     }
@@ -434,6 +435,7 @@ public sealed partial class Game1
             Console.WriteLine("[monogame] team lobby: local ship is on no side (-2) — team screen (pick a side)");
         }
         var ks = _benchmark is null ? WithoutReconnectKeys(ReadProofKeyboard()) : new KeyboardState();
+        ks = WithoutAiPilotKey(ks);   // AP1
         // CB2 — the open wing menu has the mouse and the keyboard to itself (engine/popup.cpp).
         StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
         StepWingMenuKeys(ref ks);
@@ -1262,6 +1264,7 @@ public sealed partial class Game1
         // keyboard, effect/help.cpp). P761 — the character-sheet profile editor
         // is a composing surface too (typing the description must not fly).
         bool composing = _chatActive || _qcMenuOpen || quickChatConsumedFrame || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _playerPingsVisible || _helpVisible || _pilotProfile.Editing || _wingMenuFrame || settingsOpen;
+        UpdateAiPilotKeys(ks, gameTime, busy: composing || settingsOpen);   // AP1 — before any key does its work
         // Investment is modal in flight and command view; ordinary docked
         // command acceptance below must still run when this overlay is closed.
         if ((_investActive || ActionDown(ks, "ToggleInvestmentPane")) && HandleInvestmentScreen(ks, composing)) return;
@@ -1656,7 +1659,7 @@ public sealed partial class Game1
         // Enter/Back/Escape/Space/K/C/N/OemTilde/[ /] all taken) and the common
         // flight-sim missile-fire convention (the brief's own suggestion).
         bool missileCtrl = ActionDown(ks, "FireMissile") || CurrentJoystickFrame(gameTime).FireMissile;
-        if (!composing && missileCtrl)
+        if (!composing && missileCtrl && !AiPilotFlies)
         {
             long nowMs = ClientNowMilliseconds;
             if (nowMs - _lastMissileSendMs >= 250 && _session.World.MissileLock.IsReady)
@@ -1934,6 +1937,7 @@ public sealed partial class Game1
             (mouseDx, mouseDy) = _proofEnabled ? (ms.X - centerX, ms.Y - centerY)
                 : _relativeMouse.ReadDelta(ms.X, ms.Y, centerX, centerY, Mouse.SetPosition);
 
+            if (AiPilotFlies) _mouseFlight.Settle((float)gameTime.ElapsedGameTime.TotalSeconds);
             var defl = _mouseFlight.Update(mouseDx, mouseDy);
 
             // P506 — pass the integrated deflection through native's joystick
@@ -1969,6 +1973,7 @@ public sealed partial class Game1
         // camera-orbit/free-look mode in this port (all four camera views fly the ship
         // with the arrow keys; see the P380 report on native's bInternalCamera gate),
         // so the joystick axes are read in every camera mode, as native does.
+        var beforeSticks = cmd.Controls;   // AP1
         bool joystickTurnActive = false;
         bool joystickStrafeActive = false;
         // P1145 A-01b — the same-stick throttle take-over edge: native's
@@ -2233,6 +2238,7 @@ public sealed partial class Game1
         // pad / VR); a frame with no writer and no take-over never counts.
         bool throttleChanged = FlightInput.ThrottleChange(_throttleWriters,
             joystickThrottleMoved || _analogThrottleMoved);
+        bool throttleTaken = joystickThrottleMoved || _analogThrottleMoved || (_throttleWriters & FlightInput.ThrottleWriter.Step) != 0;   // AP1
         _analogThrottleMoved = false;
         _throttleWriters = FlightInput.ThrottleWriter.None;
         input = input with { ThrottleChanged = throttleChanged };
@@ -2247,6 +2253,7 @@ public sealed partial class Game1
         if (_autoPilotEngaged && manualFlightInput)
             DisengageAutopilot(AutopilotDisengageReason.ManualInput);
 
+        cmd = AiPilotCommand(cmd, beforeSticks, throttleTaken, busy: composing || settingsOpen);   // AP1 — the player's or the bot's, never both
         cmd = GateLanceTrigger(cmd);   // P1164 — after every fire source (keys, mouse, stick) is merged
 
         // Send controls: while autopilot drives, its steering REPLACES the
@@ -2271,7 +2278,7 @@ public sealed partial class Game1
         bool turretGunner = IsTurretGunner();
         if (turretGunner)
         {
-            sentFireM = UpdateTurretGunner(CommandCameraActive ? new ControlData(0, 0, 0, -1) : cmd.Controls, CommandCameraActive ? 0 : cmd.StateM, (float)gameTime.ElapsedGameTime.TotalSeconds);
+            sentFireM = UpdateTurretGunner(CommandCameraActive && !AiPilotFlies ? new ControlData(0, 0, 0, -1) : cmd.Controls, CommandCameraActive && !AiPilotFlies ? 0 : cmd.StateM, (float)gameTime.ElapsedGameTime.TotalSeconds);
             sentControls = cmd.Controls;
             sentStateM = cmd.StateM;
         }
@@ -2321,7 +2328,7 @@ public sealed partial class Game1
         // inputs"). The local sim steps with these same neutral controls, so
         // the ship coasts to a stop / stays where it is, exactly native's
         // released-stick behaviour.
-        if (SpectatorCameraActive || ((CommandCameraActive || settingsOpen) && !_autoPilotEngaged))
+        if (!AiPilotFlies && (SpectatorCameraActive || ((CommandCameraActive || settingsOpen) && !_autoPilotEngaged)))
         {
             sentControls = new ControlData(0f, 0f, 0f, -1f);
             sentStateM = 0;

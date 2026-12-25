@@ -209,6 +209,7 @@ public partial class HudRenderer
         Layout.Reset(viewport.Width, viewport.Height);
         _speedBlock = null;
         _targetPreviewEnlargement = TargetPreviewEnlargement(model);
+        if (!model.KeepClear.IsEmpty) Layout.ReserveInstrument(model.KeepClear);   // AP1
         PrepareLayout(model, viewport);
         if (!model.Visible) return;
         BeginCaptions();

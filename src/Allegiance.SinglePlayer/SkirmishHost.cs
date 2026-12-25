@@ -128,6 +128,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             catch (System.Net.Sockets.SocketException ex) when (o.HostLan)
             { throw new IOException($"LAN game port {o.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
             host.WatchChallenge(commanderPilotName);
+            (host._botArtwork, host._botPilot) = (config.ArtPath, commanderPilotName);   // AP1
             host._ticker = new Thread(host.Tick) { IsBackground = true, Name = "skirmish-server", Priority = ThreadPriority.BelowNormal };
             host._ticker.Start();
             if (host.InProcessBots)
@@ -494,6 +495,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
     private void Stop(string? failure)
     {
         _stop.Cancel();
+        EndAiPilot();   // AP1 — before the bots, whose settings it may use
         _internet?.Dispose();
         if (Options.HostLan)
         {

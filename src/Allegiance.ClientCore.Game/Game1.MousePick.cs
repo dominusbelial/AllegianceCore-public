@@ -66,7 +66,7 @@ public sealed partial class Game1
                 fire |= FlightInput.FireContribution(true, _groupFire, _selectedMount);
 
             // Middle = TK_FireMissile (56): held, throttled like Left Ctrl.
-            if (middle)
+            if (middle && !AiPilotFlies)
             {
                 long nowMs = Environment.TickCount64;
                 if (nowMs - _lastMissileSendMs >= 250)

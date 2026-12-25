@@ -4,6 +4,24 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## TQ1 — three tests that could not be trusted (2026-12-25)
+
+These three are **no longer known flakes**: a new failure is a real one. This replaces every older entry for them below.
+
+| Method | Cause | Now |
+| --- | --- | --- |
+| `BroadcastTelemetryFixtureTests.Off_mode_records_nothing_and_on_mode_allocates_nothing_extra` | Always failed in Release (`21280/29240/15536`), passed in Debug: it compared calls that sent different packets and counted one-time records. The counters allocate nothing per send | compares warmed calls that sent the same bytes; Debug and Release 30/30 |
+| `BroadcastTelemetryFixtureTests.Enabled_overhead_stays_under_one_percent_of_the_p95_tick` (Perf) | wall-clock share of an invented workload; 0.6 to 4 % on unchanged code | replaced by `Enabled_diagnostic_does_each_piece_of_work_once_per_tick` (Fast), which counts; 30/30 |
+| `NpcWingmanLeadLiveTests.Wingman_fire_gate_leads_a_laterally_moving_enemy` | map seed drawn at each start: some maps have an asteroid in the enemy's lane, and it crashed. The test also passed with the lead removed | fixed seed and tick length, new geometry; 30/30 |
+
+One Fast sweep, 22,205 cases: 6 failed, 57 over the time limit (none of TQ1's; a render ran beside it).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `LV1LaunchViewTests.Choosing_the_way_is_cheap_and_a_picture_beside_a_station_allocates_nothing` | 7,912 bytes instead of 0 | pass 3/3; **new, cause open** |
+
 ## RD1 — important radar contacts (2026-12-25)
 
 One Fast sweep, 22,055 cases: 5 failed, 29 over the time limit (none of RD1's; other work ran beside it).

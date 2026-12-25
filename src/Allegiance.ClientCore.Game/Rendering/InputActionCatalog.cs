@@ -615,6 +615,10 @@ public static class InputActionCatalog
         new("Credits", "SYSTEM", "Toggle the Credits / Licences overlay", K(Keys.F12), null),
         new("CreditsScrollUp", "SYSTEM", "Credits overlay: scroll up", K(Keys.PageUp), null),
         new("CreditsScrollDown", "SYSTEM", "Credits overlay: scroll down", K(Keys.PageDown), null),
+#if !BROWSER
+        // AP1 — port addition; no native key. Under SYSTEM because the flight page of the help is full.
+        new("ToggleAiPilot", "SYSTEM", "AI pilot: a bot flies your ship, any flight key takes it back (offline skirmish)", A(Keys.P), null),
+#endif
     };
 
     /// <summary>The full rebindable action set.</summary>

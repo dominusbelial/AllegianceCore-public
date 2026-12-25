@@ -15,13 +15,9 @@ namespace Allegiance.Core.Tests;
 /// <summary>
 /// P169 — Wingman combat AI, Stage 3: aim leading (<c>solveForLead</c>).
 /// Native solves where to point so a shot intercepts a MOVING target
-/// (<c>src/Igc/common.cpp:121-149</c>) and the Wingman fires when it faces that
-/// LEAD point (<c>shipIGC.cpp:2463-2476</c>). This port wires that same lead
-/// solve into <see cref="Ship.UpdateWingmanCombat"/>'s fire-facing gate: when a
-/// weapon is mounted the Wingman must face the lead direction (not the target's
-/// raw current position) within the existing firing tolerance. Pursuit steering
-/// is untouched — only where the fire CHECK aims is decoupled (the honest,
-/// stated simplification vs. native turning the whole ship to the lead vector).
+/// (<c>src/Igc/common.cpp:121-149</c>), the Wingman turns to that LEAD point and
+/// fires within 0.10 rad of it (<c>shipIGC.cpp:2463-2476,2600</c>), with the
+/// target's velocity scaled by skill 0.75 (<c>shipIGC.cpp:2359</c>).
 ///
 /// <list type="bullet">
 /// <item><b>Discriminator (loopback-free, deterministic)</b> — directly invokes
@@ -32,12 +28,9 @@ namespace Allegiance.Core.Tests;
 /// intercepts the target's future position sphere. This fails if lead-solving
 /// were removed or incorrect, cleanly and without any sim variance.</item>
 /// <item><b>Live loopback gate discriminator</b> — a real Wingman NPC in a
-/// booted server engages an enemy that is driven laterally (kinematically, so
-/// its motion is exactly prescribed) with a slow-projectile weapon whose lead
-/// angle exceeds the 0.90 facing tolerance. The gate must REFUSE to fire while
-/// the Wingman is raw-aligned but not lead-aligned — a snapshot that only the
-/// lead-aware gate can produce, and that fails if the gate reverted to raw
-/// facing. Also asserts the gate never fires off-lead.</item>
+/// booted server starts out facing an enemy that flies across its nose, with a
+/// slow projectile whose lead angle is far outside the gate. It must hold fire
+/// there, turn, and fire facing the lead point instead of the enemy.</item>
 /// </list>
 /// Harness mirrors P162's <c>NpcWingmanAttackLiveTests</c>.
 /// </summary>
@@ -46,15 +39,11 @@ public sealed class NpcWingmanLeadLiveTests
 {
     private static readonly string ArtRoot = TestArtRoot.Value;
 
-    // Margins around the production tolerance (WingmanFireFacingCosine = 0.90,
-    // Ship.cs): a snapshot counts as "clearly aligned" / "clearly misaligned"
-    // only when it is unambiguous, so a borderline 0.90±ε float can't flake the
-    // discrimination. Because the production fire gate fires when facing >= 0.90,
-    // "raw-aligned" (>= Aligned > 0.90) would have fired under a raw gate, and
-    // "lead-misaligned" (<= Misaligned < 0.90) cannot be firing under the lead
-    // gate.
-    private const float Aligned = 0.908f;
-    private const float Misaligned = 0.872f;
+    // Native's gate is 0.10 rad (shipIGC.cpp:2476,2600). The second number is
+    // "clearly outside": the test measures one tick (50 ms) apart from the gate.
+    private const float GateAngle = 0.10f;
+    private const float ClearlyOutside = 0.20f;
+    private const float ShootSkill = 0.75f;   // shipIGC.cpp:2359
 
     private static StaticCore Core()
     {
@@ -70,9 +59,10 @@ public sealed class NpcWingmanLeadLiveTests
         StaticCore = "PCore001.igc",
         Port = port,
         UpdatesPerSecond = 20,
+        LiveSettings = new() { TimeDilation = "off" },   // a busy machine must not change the tick length
         Games =
         [
-            new Gm { Name = "P169 Wingman Lead Test", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
+            new Gm { Name = "P169 Wingman Lead Test", Map = "XXV_simple.igc", MapSeed = 1, Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
         ],
     };
 
@@ -190,11 +180,8 @@ public sealed class NpcWingmanLeadLiveTests
         return t;
     }
 
-    private static float Facing(Ship s, Vector3 worldDir)
-    {
-        float len = worldDir.Length();
-        return len > 1e-6f ? -s.Orientation.TimesInverse(worldDir / len).Z : 1f;
-    }
+    private static float AngleTo(Ship s, Vector3 worldDir)
+        => MathF.Acos(Math.Clamp(-s.Orientation.TimesInverse(worldDir / worldDir.Length()).Z, -1f, 1f));
 
     /// <summary>⭐ Deterministic discriminator: <c>SolveForLead</c> on a
     /// geometrically-constructed laterally-moving target must produce a lead
@@ -241,13 +228,11 @@ public sealed class NpcWingmanLeadLiveTests
     }
 
     /// <summary>⭐ Live loopback gate discriminator: a real Wingman NPC with a
-    /// slow-projectile weapon engages an enemy driven LATERALLY (kinematically,
-    /// so its motion is exactly prescribed). Because the projectile is slow, the
-    /// lead-ahead angle exceeds the 0.90 firing tolerance, so while the Wingman
-    /// tracks the target's raw position it is NOT facing the lead point — and the
-    /// new gate must therefore HOLD FIRE there, even though a raw-facing gate
-    /// would have fired. Proves the fire decision is gated on the lead direction,
-    /// not the raw position; fails if lead-solving were removed.</summary>
+    /// slow-projectile weapon starts out facing an enemy that flies across its
+    /// nose. The enemy is held at one bearing and only its velocity says "moving",
+    /// so the lead angle stays put and it cannot fly into an asteroid. A gate on
+    /// the raw position fires at once; the lead gate holds, turns, and fires at
+    /// the lead point.</summary>
     [Trait("Requires", "Artwork")]
     [SkippableFact]
     public void Wingman_fire_gate_leads_a_laterally_moving_enemy()
@@ -257,20 +242,15 @@ public sealed class NpcWingmanLeadLiveTests
         using (srv)
         {
             var core = mission.Core;
-            var enemyHull = core.HullTypes.Values.OrderByDescending(h => h.Length).First();
             Vector3 ep = new(600f, 585f, 545f);
-            var enemy = new Ship((short)5001, enemyHull, ep, Vector3.Zero, Orientation.Identity) { SideId = peerSide };
+            var (fhull, weapon, proj) = SlowestProjectileWeapon(core);
+            // A small hull: the solve aims at the target's sphere, so a big one hides the lead.
+            var enemy = new Ship((short)5001, fhull, ep, Vector3.Zero, Orientation.Identity) { SideId = peerSide };
             mission.PlaceShip(enemy, sector);
 
-            var (fhull, weapon, proj) = SlowestProjectileWeapon(core);
             float fireRange = proj.Speed * proj.Lifespan;
-            Console.WriteLine(
-                $"P169-WEAPON: projSpeed={proj.Speed:F1}, projAbs={proj.AbsoluteF}, fireRange={fireRange:F1}, " +
-                $"nominalLeadAngle≈{MathF.Atan2(0.868f * proj.Speed, proj.Speed) * 180f / MathF.PI:F0}°");
-
-            // Start the Wingman already well inside fire range so no long chase is
-            // needed — it only has to track the moving target, not catch it.
-            Vector3 wp = ep - new Vector3(Math.Min(fireRange * 0.4f, 650f), 0f, 0f);
+            Vector3 toEnemy = new(fireRange * 0.6f, 0f, 0f);
+            Vector3 wp = ep - toEnemy;
             var wingman = srv.SpawnNpcShip(mission, sector, npcSide, wp, wingDroneId);
             Assert.Equal(Ship.PilotTypeWingman, wingman.PilotType);
             // P956 — a spawned Wingman now arrives with its hull's preferred
@@ -290,60 +270,40 @@ public sealed class NpcWingmanLeadLiveTests
             Pump(srv, () => wingman.AttackTarget is not null, 800);
             Assert.Same(enemy, wingman.AttackTarget);
 
-            // Drive the enemy laterally in a bounded vertical lane (bounce at
-            // ±1600) so it stays near the sector centre and in range the whole
-            // time, with a lateral speed that forces a lead well above tolerance.
-            float latSpeed = 0.868f * proj.Speed;
-            Vector3 lat = new(0f, latSpeed, 0f);
-            const double dt = 0.020;
-            double elapsed = 0;
+            // Nose on the enemy, at rest: where a gate on the raw position fires.
+            var facing = new Orientation();
+            facing.Yaw(-MathF.PI / 2);
+            wingman.SetOrientation(facing);
+            wingman.Velocity = Vector3.Zero;
 
-            int snapshots = 0, rawAlignedNotFiring = 0, firedOffLead = 0, fired = 0;
-            int ticks = 0; const int MaxTicks = 7200;
-            while (ticks < MaxTicks && rawAlignedNotFiring == 0 && firedOffLead == 0)
+            int ticks = 0, heldOnRaw = 0;
+            const int MaxTicks = 200;   // 10 s of game time
+            while (true)
             {
-                elapsed += dt;
-                Vector3 pos = ep + lat * (float)elapsed;
-                if (pos.Y > ep.Y + 1600f) { lat = new Vector3(0f, -latSpeed, 0f); }
-                else if (pos.Y < ep.Y - 1600f) { lat = new Vector3(0f, latSpeed, 0f); }
-                enemy.Position = pos;
-                enemy.Velocity = lat;
+                enemy.Position = wingman.Position + toEnemy;
+                enemy.Velocity = new(0f, 0.868f * proj.Speed, 0f);
+                SolveLead(wingman, enemy, wingman.Weapons[0], ShootSkill, out var leadDir);
+                float rawAngle = AngleTo(wingman, toEnemy), leadAngle = AngleTo(wingman, leadDir);
 
                 srv.TickSim();
-                ticks++; Thread.Sleep(1);
-
-                if (!ReferenceEquals(wingman.AttackTarget, enemy)) break;
-                if (wingman.Sector != sector || enemy.Sector != sector) break;
-                float dist = (wingman.Position - enemy.Position).Length();
-                if (dist > fireRange) continue;
-                snapshots++;
-
+                Assert.Same(enemy, wingman.AttackTarget);
+                Assert.False(enemy.Dead, "the enemy must live: nothing on the map may decide this test");
                 bool firing = (wingman.StateM & ShipControlState.AllWeapons) != 0;
-                float facingRaw = Facing(wingman, enemy.Position - wingman.Position);
-                SolveLead(wingman, enemy, wingman.Weapons[0], skill: 1.0f, out var leadDir);
-                float facingLead = leadDir.LengthSquared() > 1e-6f
-                    ? Facing(wingman, leadDir)
-                    : -1f;                                 // no-solution → treat as maximally misaligned
-
-                if (firing) fired++;
-                // Gate invariant: never fire while clearly NOT facing the lead point.
-                if (firing && facingLead <= Misaligned) firedOffLead++;
-                // The discriminator: in range, clearly facing the RAW position but
-                // clearly NOT the lead point → the lead-aware gate MUST be holding
-                // fire (a raw gate would have fired here).
-                if (!firing && facingRaw >= Aligned && facingLead <= Misaligned)
-                    rawAlignedNotFiring++;
+                if (rawAngle <= GateAngle && leadAngle > ClearlyOutside)
+                {
+                    heldOnRaw++;
+                    Assert.False(firing, $"tick {ticks}: fired at the enemy's raw position (raw {rawAngle:F3} rad, lead {leadAngle:F3} rad)");
+                }
+                if (firing)
+                {
+                    Console.WriteLine($"P169-SNAP: fired at tick {ticks}, raw={rawAngle:F3}, lead={leadAngle:F3}, heldOnRaw={heldOnRaw}");
+                    Assert.True(leadAngle <= ClearlyOutside, $"fired {leadAngle:F3} rad off the lead point");
+                    Assert.True(rawAngle > ClearlyOutside, $"fired while still facing the raw position ({rawAngle:F3} rad)");
+                    break;
+                }
+                Assert.True(++ticks < MaxTicks, $"never fired: raw {rawAngle:F3} rad, lead {leadAngle:F3} rad");
             }
-
-            Console.WriteLine(
-                $"P169-SNAP: ticks={ticks}, snapshots={snapshots}, fired={fired}, firedOffLead={firedOffLead}, rawAlignedButNotFiring={rawAlignedNotFiring}");
-
-            Assert.True(rawAlignedNotFiring > 0,
-                "the fire gate must refuse to fire while the Wingman is raw-aligned but not lead-aligned — " +
-                "the discriminant that fails if lead-solving were removed (a raw gate would have fired there)");
-            Assert.True(firedOffLead == 0,
-                $"the fire gate must never fire while clearly not facing the lead direction: firedOffLead={firedOffLead}");
-            Assert.Same(enemy, wingman.AttackTarget);
+            Assert.True(heldOnRaw > 0, "the Wingman never faced the raw position, so holding fire there was not tested");
         }
     }
 }

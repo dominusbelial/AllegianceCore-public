@@ -1884,6 +1884,7 @@ internal sealed partial class BotManager : IDisposable
                     foreach (var b in snap)
                         if (b.Cs is { } donor) DonateToHumanCommander(donor);
                 }
+                if (_adopting) foreach (var b in snap) PrepareAdopted(b, now);   // AP1
                 UpdateFinales(now);
                 UpdateExploration(snap, now);
                 UpdateDefense(snap, now);
@@ -1899,7 +1900,7 @@ internal sealed partial class BotManager : IDisposable
                 // P796 — bounded weapon-coverage sweeps (~1 Hz per combat bot,
                 // built ONLY from events the bot worlds already buffer) and the
                 // once-per-minute `[gallery]` summary line (never per-tick).
-                if (now >= _nextCoverageSweep)
+                if (!_adopting && now >= _nextCoverageSweep)   // AP1 — the sweep would take the hits away from the player's screen
                 {
                     _nextCoverageSweep = now + 1;
                     foreach (var b in snap)
@@ -2315,6 +2316,7 @@ bool isThreat =
     // P598 — re-ready the probe after a mission rotation too: the
     private void ReReadyProbe()
     {
+        if (_adopting) return;
         short cur;
         lock (Probe.Gate) cur = Probe.World.MyShipId ?? -1;
         if (cur < 0 || cur == _probeReadyShipId) return;
@@ -2559,6 +2561,7 @@ bool isThreat =
     /// P636 now from the lock-free decision snapshot (no gate acquisition).</summary>
     private static bool TryCsPose(ConnectionSession cs, short shipId, out Vector3 pos, out Orientation orient)
     {
+        if (TryLentPose(cs, shipId, out pos, out _, out orient)) return true;   // AP1
         if (!DecisionSnapshotEnabled)
         {
             // P636c "off" — the pre-P636 P635 read: the live entity's Latest
@@ -2600,6 +2603,7 @@ bool isThreat =
     /// </summary>
     private static bool TryCsFreshPose(ConnectionSession cs, short shipId, out Vector3 pos, out Vector3 vel, out Orientation orient)
     {
+        if (TryLentPose(cs, shipId, out pos, out vel, out orient)) return true;   // AP1
         if (!DecisionSnapshotEnabled)
         {
             lock (cs.Gate)
@@ -3667,7 +3671,7 @@ bool isThreat =
             // Real hits attributed to the shooter: only hull-hits WE caused,
             // bucketed by the struck target's side + shield/hull (pure logic).
             var hits = new List<(short SourceId, short TargetId, bool Absorbed, short? TargetSide)>();
-            var drainedHits = cs.World.TakeNewHullHits();
+            var drainedHits = bot.Lease is { } lease ? lease.TakeHits() : cs.World.TakeNewHullHits();   // AP1 — the game shows them too
             if (drainedHits.Count > 0) WeaponCoverage.Global.RecordHullHits(drainedHits);   // P796 coverage reads the same drain
             foreach (var h in drainedHits)
             {
@@ -5930,7 +5934,7 @@ bool isThreat =
     /// redundant no-op alongside the seat-time ready).</summary>
     private void ReReadyBot(ActiveBot bot)
     {
-        if (!IsParticipating(bot)) return;
+        if (!IsParticipating(bot) || _adopting) return;   // AP1 — the player says when they are ready
         if (bot.Cs is { } lifeCs && !RefreshLife(bot, lifeCs, Now())) return;
         short cur;
         if (bot.Cs is { } cs) { lock (cs.Gate) cur = cs.World.MyShipId ?? -1; }
@@ -6350,7 +6354,7 @@ bool isThreat =
         _stallTelemetry.Dispose();
     }
 
-    private void DisposePeer(IDisposable? peer) => _stallTelemetry.Close(peer);
+    private void DisposePeer(IDisposable? peer) { if (!_adopting) _stallTelemetry.Close(peer); }   // AP1 — the player's session is not ours
 
     /// <summary>
     /// The per-bot bookkeeping. Exactly one of <see cref="Bot"/> (idle/weave — a

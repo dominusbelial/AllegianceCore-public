@@ -266,6 +266,7 @@ public sealed partial class Game1
             OnlineMusicOn: _optionsPrefs.OnlineMusic,
             BotChatterOn: _optionsPrefs.BotChatter,
             NewEffectsOn: _optionsPrefs.NewEffects,
+            AiPilotKey: KeyOf(Flight.AiPilotTakeover.Toggle).Label,   // AP1
 #endif
             // P948 — the live mouse sensitivity the Mouse Options labels act on.
             MouseSensitivity: _mouseFlight.MouseSensitivity,
