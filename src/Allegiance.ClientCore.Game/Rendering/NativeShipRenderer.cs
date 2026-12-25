@@ -346,6 +346,11 @@ public sealed partial class NativeShipRenderer : IDisposable
         return _parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl) ? mdl.Frames : null;
     }
 
+    /// <summary>NL1 — the model's own lights (native <c>FindMember("lights")</c>, thinggeo.cpp:993); empty when it has none. A
+    /// remodel keeps the lights of the native model it replaces.</summary>
+    public IReadOnlyList<MdlLight> LightsFor(string modelStem)
+        => MeshFor(modelStem) is not null && _parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl) ? mdl.Lights : [];
+
     /// <summary>NG4C — the model's engine openings, one per <c>"thrust"</c> frame, measured once on first use
     /// (<see cref="EngineNozzles.Measure"/>); null when the model is undecodable.</summary>
     public IReadOnlyList<EngineNozzle>? NozzlesFor(string modelStem)

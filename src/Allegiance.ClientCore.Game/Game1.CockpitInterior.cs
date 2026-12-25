@@ -217,6 +217,7 @@ public partial class Game1
             into.AddBeam(PoseConverter.ToXna(bolt.Nose) - eye, PoseConverter.ToXna(bolt.Tip) - eye, MiningBoltHalfWidth);
         ProtectMiningBeams(into);   // FX3
         foreach (var strobe in _drawNavStrobes) into.AddSprite(PoseConverter.ToXna(strobe.Position) - eye, strobe.HalfExtent);
+        foreach (var lamp in _drawLamps) into.AddSprite(lamp.Position, lamp.Unit * 1.3f);   // NL1
         foreach (var glow in _drawNozzleGlows) into.AddSprite(PoseConverter.ToXna(glow.Position) - eye, glow.HalfExtent);
         foreach (var halo in _drawNozzleHalos) into.AddSprite(PoseConverter.ToXna(halo.Position) - eye, halo.HalfExtent * 1.2f);
         foreach (var disc in _drawNozzleDiscs)

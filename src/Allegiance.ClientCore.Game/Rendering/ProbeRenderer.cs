@@ -46,6 +46,8 @@ public sealed class ProbeRenderer : IDisposable
     /// <summary>Native <c>m_radiusMesh</c>. A probe is drawn at its type's radius over this, as every native thing
     /// (<c>Igc/probeigc.cpp:118</c>, <c>effect/thinggeo.cpp:1187</c>).</summary>
     public float MeshRadius { get; }
+    /// <summary>NL1 — the model's own lights; empty when it has none.</summary>
+    public IReadOnlyList<MdlLight> Lights { get; init; } = [];
     public bool TextureResident => _texture is not null;
     private readonly HdMaterialRenderer? _hd;
     private readonly NativeMaterialParts _materials;
@@ -179,6 +181,22 @@ public sealed class ProbeRenderer : IDisposable
             gd.SetVertexBuffer(_vertices); gd.Indices = _indices;
             gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, _triangleCount);
         }
+    }
+
+    /// <summary>NL1 — the probe in the scene's true depth: raymarched smoke and the soft lamps are hidden by that picture alone.</summary>
+    public void DrawDepth(in Matrix world, in Matrix view, in Matrix projection, Effect depthEffect, float near, float far)
+    {
+        var gd = _effect.GraphicsDevice;
+        gd.BlendState = BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.Default;
+        gd.RasterizerState = _rasterizer;
+        depthEffect.Parameters["WorldView"].SetValue(LinearDepth.DepthWorldView(world * view, true));
+        depthEffect.Parameters["WorldViewProj"].SetValue(world * view * projection);
+        depthEffect.Parameters["Near"].SetValue(near);
+        depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));
+        depthEffect.CurrentTechnique.Passes[0].Apply();
+        gd.SetVertexBuffer(_vertices); gd.Indices = _indices;
+        gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, _triangleCount);
     }
 
     private Texture2D? TextureFor(string stem)

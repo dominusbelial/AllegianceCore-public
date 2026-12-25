@@ -3875,6 +3875,15 @@ list in **reverse**.
   *Shock diamonds* are the bright knots in a jet. Batched drawing: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumeRenderer.cs` with
   `src/Allegiance.ClientCore.Game/Shaders/BoosterPlume.fx`. Native's own pool: `src/Allegiance.ClientCore.Game/Rendering/BoosterClassicParticles.cs`, after
   `effect/thinggeo.cpp:758-917`. Desktop only. Proof, cost and rules: `tools/bp1-booster-proof/Program.cs`. Report `BOOSTER_EXHAUST_BP1.md`.
+- **Model lights (NL1)** — the blinking lights in the `lights` data of a native ship, probe or station model (native `LightsGeo`,
+  `effect/efapp.cpp:99-235`). Place, size, colour, rhythm and the 32-pixel cutoff: `src/Allegiance.ClientCore.Game/Rendering/NativeStationLights.cs`,
+  called for all three through `NativeScene.AppendModelLights`. All flash in step: 0.15 s in every 1.25 s. A remodel wears its native
+  hull's lights; only a *stand-in* has the three invented ones. Option `visuals.modelLights.look`: `classic` (default), `a` small lamps,
+  `b` cinematic. A *lamp* is one light in A or B, its *hull light* what it throws on the model behind it, its *afterglow* the short
+  fade after a flash: `src/Allegiance.ClientCore.Game/Rendering/ModelLamp.cs`, drawn by
+  `src/Allegiance.ClientCore.Game/Rendering/ModelLampRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/ModelLamp.fx`; draw order:
+  `src/Allegiance.ClientCore.Game/Game1.ModelLights.cs`. Smoke of a damaged probe: `src/Allegiance.ClientCore.Game/Rendering/ProbeDamageSmoke.cs`.
+  Proof: `tools/nl1-lights-proof/Program.cs`. Report `MODEL_LIGHTS_NL1.md`.
 - **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
   choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
   Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of

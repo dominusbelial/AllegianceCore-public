@@ -91,8 +91,28 @@ public static class NativeScene
     public static void AppendStationLights(NativeStationRenderer renderer, string model, Vector3 position, Matrix rotation, float radius, float scale, Vector3 eye, Matrix view, Matrix projection, float width,
         float seconds, List<NavStrobeView> output)
     {
-        if (NativeStationLights.IsVisible(position - eye, radius, view, projection, width))
-            NativeStationLights.Append(renderer.LightsFor(model), rotation * Matrix.CreateTranslation(position), scale, seconds, output);
+        AppendModelLights(ModelLightsLook.Classic, renderer.LightsFor(model), position, rotation, radius, scale, eye, view, projection, width, seconds, 1f, output, null);
+    }
+
+    /// <summary>NL1 — a probe's mesh is drawn without the turn a ship's or station's gets (<see cref="ProbeRenderer"/>); this
+    /// takes it out of its lights as well.</summary>
+    public static readonly Matrix ProbeRotation = Matrix.Invert(NativeStationResolver.NoseFlip);
+
+    /// <summary>NL1 — the lights of any drawn model: ship, station or probe (thinggeo.cpp:1501-1511). In a new look they go to
+    /// <paramref name="lamps"/>, relative to the camera, instead of <paramref name="output"/>.</summary>
+    /// <param name="opacity">The opacity the hull itself is drawn with.</param>
+    public static void AppendModelLights(ModelLightsLook look, IReadOnlyList<MdlLight> lights, Vector3 position, in Matrix rotation,
+        float radius, float scale, Vector3 eye, in Matrix view, in Matrix projection, float width, float seconds, float opacity,
+        List<NavStrobeView> output, List<LampView>? lamps)
+    {
+        if (lights.Count == 0) return;
+        float pixels = NativeStationLights.PixelRadius(position - eye, radius, view, projection, width);
+        if (pixels <= NativeStationLights.CutoffPixels) return;
+        var local = NativeStationResolver.NoseFlip * Matrix.CreateScale(scale) * rotation;
+        bool classic = look == ModelLightsLook.Classic || lamps is null;
+        local.Translation = classic ? position : position - eye;
+        if (classic) NativeStationLights.AppendLocal(lights, local, scale, seconds, opacity, output);
+        else ModelLamp.Append(look, lights, local, scale, seconds, opacity, pixels, lamps!);
     }
 
     /// <summary>Native two-shell build art and rotations: effect/efgeo.cpp:99-227.</summary>
@@ -105,29 +125,30 @@ public static class NativeScene
         Func<short, float> strength, Func<short, int, int, float, bool> occluded)
         => renderer.Draw(targets, eye, view, projection, cluster, strength, occluded);
 
-    /// <summary>Identical P367 anchors and pulse arithmetic, without a per-ship list.
+    /// <summary>The three lights the port invented for a hull that is not drawn with its native model (NL1).
+    /// Identical P367 anchors and pulse arithmetic, without a per-ship list.
     /// LightsGeo::Render: effect/efapp.cpp:171-222. Pulse changes size, never RGB.</summary>
     public static void AppendShipStrobes(SimVec position, Orientation orientation, float radius,
-        bool visible, float seconds, List<NavStrobeView> output)
+        bool visible, float seconds, List<NavStrobeView> output, float opacity = 1f)
     {
         if (!visible || radius <= 0f) return;
         var right = orientation.GetRight();
         var backward = orientation.GetBackward();
         var timing = NavStrobeTiming.Native;
         AppendStrobe(new(position + (-right * (radius * NavStrobeLayout.WingSpanFraction)),
-            timing with { Phase = 0f }, .95f, .10f, .050f), radius, seconds, output);
+            timing with { Phase = 0f }, .95f, .10f, .050f), radius, seconds, output, opacity);
         AppendStrobe(new(position + (right * (radius * NavStrobeLayout.WingSpanFraction)),
-            timing with { Phase = timing.Period * .5f }, .035f, .92f, .080f), radius, seconds, output);
+            timing with { Phase = timing.Period * .5f }, .035f, .92f, .080f), radius, seconds, output, opacity);
         AppendStrobe(new(position + (backward * (radius * NavStrobeLayout.AftFraction)),
-            timing with { Phase = timing.Period * .25f }, 1f, 1f, 1f), radius, seconds, output);
+            timing with { Phase = timing.Period * .25f }, 1f, 1f, 1f), radius, seconds, output, opacity);
     }
 
-    public static void AppendStrobe(NavStrobeAnchor anchor, float radius, float seconds, List<NavStrobeView> output)
+    public static void AppendStrobe(NavStrobeAnchor anchor, float radius, float seconds, List<NavStrobeView> output, float opacity = 1f)
     {
         float pulse = NavStrobeMath.Pulse(seconds, anchor.Timing);
         if (pulse <= 0f) return;
         float half = pulse * radius * NavStrobeLayout.SizeFactor;
-        output.Add(new(anchor.Position, half, new Vector3(anchor.R, anchor.G, anchor.B)));
+        output.Add(new(anchor.Position, half, new Vector3(anchor.R, anchor.G, anchor.B), opacity));
     }
 
     public static void EmitTransitBurst(WarpTransitParticles particles, SimVec position, SimVec velocity,

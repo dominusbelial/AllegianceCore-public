@@ -131,6 +131,9 @@ public sealed partial class Game1
                 float scale = renderer.MeshRadius > 0 ? radius / renderer.MeshRadius : 1;
                 var tint = own.SideId == probe.SideId ? StationRenderer.FriendlyColor : StationRenderer.EnemyColor;
                 renderer.Draw(Matrix.CreateScale(scale) * Matrix.CreateTranslation(V(probe.Position) - eye), view, projection, tint, _sceneLighting);
+                NativeScene.AppendModelLights(ModelLightsLook.Classic, renderer.Lights, V(probe.Position), NativeScene.ProbeRotation, radius, scale,
+                    eye, view, projection, GraphicsDevice.Viewport.Width, (float)_nowSeconds, 1f, _sceneEffects.Strobes, null);   // NL1
+                _combat.GatherProbeDamage(probe, radius, (float)_flightElapsedSeconds, _fullEffectLoad);
             }
             else _flightBolts!.Draw(Matrix.CreateScale(4) * Matrix.CreateTranslation(V(probe.Position) - eye), new(.4f, .8f, .7f), view, projection);
             _combatProbeCount++;
@@ -184,7 +187,7 @@ public sealed partial class Game1
             {
                 var file = MdlFile.Parse(AssetSources.ReadAllBytes(_assets, type.ModelName + ".mdl"));
                 string? texture = ProbeModelSource.ResolveTextureStemFor(file, type.TextureName, type.ModelName, s => _assets.Exists(s + ".mdl"));
-                renderer = new(GraphicsDevice, file.Meshes, assets: _assets, modelStem: type.ModelName, textureStem: texture, lods: file.LodLevels);
+                renderer = new(GraphicsDevice, file.Meshes, assets: _assets, modelStem: type.ModelName, textureStem: texture, lods: file.LodLevels) { Lights = file.Lights };
                 _combatProbes.Add(id, renderer); return renderer;
             }
             catch (Exception error) { Console.WriteLine($"[browser] probe {id}: {error.Message}"); }

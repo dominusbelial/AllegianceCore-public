@@ -761,6 +761,7 @@ public sealed partial class Game1
             _sceneEffects.GatherEngines(world, ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
                 o, hull, (float)_flightElapsedSeconds, frames, nativeScale, drawGlow: !ownCockpit,
                 nozzles: frames is not null && _visuals.IsOn(VisualFlags.EngineNozzleGlowKey) ? _flightShips!.NozzlesFor(hull!.Value.ModelName) : null);
+            bool standIn = false;
             if (!ownCockpit && _hullUploads.Uploaded(ship.HullId) && hull is { } h && _flightShips!.MeshFor(h.ModelName) is { } mesh)
             {
                 string? texture = _flightShips.TextureStemFor(h.ModelName, h.TextureName);
@@ -768,6 +769,9 @@ public sealed partial class Game1
                     NativeScene.Opacity(CloakVisual.IsCloaked(pose.StateM), _nowSeconds),
                     mesh.ScaleForLength(h.Length), _sceneLighting, h.ModelName, texture, false);
                 DrawnMeshes++;
+                NativeScene.AppendModelLights(ModelLightsLook.Classic, _flightShips.LightsFor(h.ModelName), V(p), PoseConverter.ToXnaRotation(o),
+                    h.Length * .5f, mesh.ScaleForLength(h.Length), eye, view, projection, GraphicsDevice.Viewport.Width, (float)_nowSeconds,
+                    NativeScene.Opacity(CloakVisual.IsCloaked(pose.StateM), _nowSeconds), _sceneEffects.Strobes, null);   // NL1
                 _hullUploads.NoteDrawn(ship.HullId, nowMs);
             }
             else if (!ownCockpit)
@@ -777,10 +781,12 @@ public sealed partial class Game1
                     sideColor is { } color ? new Vector3(color.R, color.G, color.B) : new Vector3(.6f, .8f, 1), view, projection,
                     NativeScene.Opacity(CloakVisual.IsCloaked(pose.StateM), _nowSeconds));
                 DrawnStandIns++;
+                standIn = true;
             }
             if (BattleShipScene.RockInView(V(p) - eye, (hull?.Length ?? 2) * .5f, _rockFrustum))
                 _sceneEffects.GatherShip(world, ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
-                    o, hull, (float)_flightElapsedSeconds, nowMs, _flightWarps);
+                    o, hull, (float)_flightElapsedSeconds, nowMs, _flightWarps, standIn,
+                    NativeScene.Opacity(CloakVisual.IsCloaked(pose.StateM), _nowSeconds));
             _combat.ObserveShip(ship.ShipId, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity, hull, o, !ownCockpit);
             _combat.GatherDamage(ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
                 o, (hull?.Length ?? 2) * .5f, (float)_flightElapsedSeconds, Vector3.Distance(V(p), eye), _fullEffectLoad);

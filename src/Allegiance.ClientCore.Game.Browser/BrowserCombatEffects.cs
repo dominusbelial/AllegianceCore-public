@@ -99,6 +99,12 @@ public sealed class BrowserCombatEffects
             ShipEffectRules.DamageSmokeScale(ship.IsMine, true, radius * 2, cameraDistance));
     }
 
+    /// <summary>NL1 — a damaged probe smokes as a ship does (<see cref="ProbeDamageSmoke"/>).</summary>
+    public void GatherProbeDamage(ProbeEntity probe, float radius, float dt, bool full)
+    {
+        if (full) ProbeDamageSmoke.Emit(Debris, probe.ProbeId, probe.Position, radius, probe.Fraction, dt, _random);
+    }
+
     /// <summary>A gun hit that reached the hull sparks; one the shield stopped does not
     /// (projectileIGC.cpp:193). Shield flares arrive separately (<see cref="IngestFlare"/>).</summary>
     public void IngestHit(HullHitEntity hit)

@@ -124,10 +124,12 @@ public sealed class BrowserSceneEffects
     /// <summary>Called only after the hull passes sector/scanner and camera culling.
     /// Native teleport intent: effect/thinggeo.cpp:503-528,619-696.</summary>
     public void GatherShip(ClientWorld world, ShipEntity ship, SimVec position, SimVec velocity,
-        Orientation orientation, DataHullTypeIGC? hull, float dt, long localMs, WarpRenderer? warpRenderer = null)
+        Orientation orientation, DataHullTypeIGC? hull, float dt, long localMs, WarpRenderer? warpRenderer = null,
+        bool standIn = true, float opacity = 1f)
     {
         float radius = (hull?.Length ?? 2) * .5f;
-        NativeScene.AppendShipStrobes(position, orientation, radius, true, (float)_now, Strobes);
+        // NL1 — a hull drawn with its native model has that model's lights; the caller adds them where it draws the hull.
+        NativeScene.AppendShipStrobes(position, orientation, radius, standIn, (float)_now, Strobes, opacity);
         if (ship.StatusSectorKnown)
         {
             if (_lastSector.TryGetValue(ship.ShipId, out short previous) && previous != ship.SectorId)

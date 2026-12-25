@@ -4,6 +4,15 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## NL1 — ships' own lights (2026-12-24)
+
+One Fast sweep, 21,317 cases: 5 failed, 24 over the time limit (none of NL1's; another suite ran beside it).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+
 ## TF19 — the miner that never starts: a generated rock inside its mining reach (2026-12-24)
 
 Report: [TF19_MINER_STANDS_STILL.md](reports/TF19_MINER_STANDS_STILL.md). `NpcPilotTypeGateLiveTests.Miner_idle_npc_still_picks_the_rock`

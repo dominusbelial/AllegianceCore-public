@@ -685,7 +685,7 @@ public sealed partial class Game1
             Console.WriteLine($"[monogame] probe texture unavailable ({ex.Message}) — lit-solid fallback");
         }
         _probeRenderer = new ProbeRenderer(
-            GraphicsDevice, probeMdl.Meshes, probeTex, _hdMaterials, _assets, lods: probeMdl.LodLevels);
+            GraphicsDevice, probeMdl.Meshes, probeTex, _hdMaterials, _assets, lods: probeMdl.LodLevels) { Lights = probeMdl.Lights };
 
         // P291 — the shared REAL mine sprite + decal-field renderer (the P290
         // runtime-native-asset pattern, applied to the mine's real TEXTURE

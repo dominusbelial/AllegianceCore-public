@@ -14,6 +14,7 @@ never needs a shader compiler.
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
 | `ShotLook.fx` | The shot looks A and B (FX4): one quad per shot, the streak, ring or ball traced per pixel in the shot's own space. Also the laser cannon's bolt and flash (FX5). |
 | `BoosterPlume.fx` | The booster looks A and B (BP1): the flame in each nozzle, walked along the view ray through a six-sided tube, and the smoke behind it on cards lit by the sector's light. One technique per look, one simple flame for Low effects and small flames. |
+| `ModelLamp.fx` | The looks A and B for the lights of ships, probes and stations (NL1): technique `Lamps` draws one quad per light, `Pool` the light it throws on the hull behind it. |
 | `ShieldHit.fx` | The shield hit looks A and B (FX3): a curved patch on the ship's shield shape, one technique per look; it reads the scene's depth, so that the light fades where the shield dips into the hull. |
 | `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
 | `Planet.fx` | The sector's planet (SK3B): ground, water, night glow, clouds with shadow and air along the view ray, one technique per world. |
@@ -67,6 +68,7 @@ techniques yet, so the browser draws no damage wear.
 and writes the container; `--check` confirms the file. There is no browser form: the browser draws the simple meshes.
 `ShotLook.ogl.mgfxo` (FX4) is made the same way by `tools/fx4-shot-shader/derive.py`, also with `--check`. There is no browser form.
 `BoosterPlume.ogl.mgfxo` (BP1) is made the same way by `tools/bp1-booster-shader/derive.py`, also with `--check`. There is no browser form.
+`ModelLamp.ogl.mgfxo` (NL1) is made the same way by `tools/nl1-lamp-shader/derive.py`, also with `--check`. There is no browser form: the browser draws the classic spot.
 `ShieldHit.ogl.mgfxo` (FX3) is made the same way by `tools/fx3-shield-shader/derive.py` (`--check` confirms the file); its vertex
 shader is written in the script by hand. There is no browser form: the browser draws the classic flash.
 

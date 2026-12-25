@@ -45,6 +45,7 @@ public class RendererDisposalGuardTests
         "_miningBoltRenderer",        // MB1 — native mining lightning bolt
         "_miningBeamRenderer",        // FX3 — the mining beam's new looks
         "_shieldHitRenderer",         // FX3 — the shield hit's new looks
+        "_modelLampRenderer",         // NL1 — the looks of the model lights
         "_laserStreakRenderer",       // P1164 — Crystal Lance beam
         "_alephGlimpseRenderer",      // P646 — was never disposed
         "_targetModelPreviewRenderer", // HUD-21 — the 256×256 target-model preview RT

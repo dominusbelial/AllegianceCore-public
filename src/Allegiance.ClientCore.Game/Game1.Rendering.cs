@@ -838,7 +838,7 @@ public sealed partial class Game1
                 // PrepareSceneGeometry at the top of the frame.
                 // P367 — clear the per-frame nav-strobe draw list up front; ship
                 // strobes are appended in the ship-effects pass below (drawn once).
-                _drawNavStrobes.Clear();
+                _drawNavStrobes.Clear(); _drawLamps.Clear();
                 foreach (var (sPos, sOri, sSide, sRadius, sModel, sTex, sTypeId, sId) in _drawStations)
                 {
                     var sXnaPos = PoseConverter.ToXna(sPos);
@@ -860,8 +860,7 @@ public sealed partial class Game1
                         var sWorldNS = sRot * Matrix.CreateTranslation(sXnaPos - cameraEye);
                         _nativeStationRenderer.Draw(ngeo, ntex, sWorldNS, view, proj, nscale, _hullLighting, sModel, ntexStem,
                             StationWear(sId));
-                        NativeScene.AppendStationLights(_nativeStationRenderer, sModel, sXnaPos, sRot,
-                            sRadius, nscale, cameraEye, view, proj, GraphicsDevice.Viewport.Width, (float)_nowSeconds, _drawNavStrobes);
+                        AddModelLights(_nativeStationRenderer.LightsFor(sModel), sXnaPos, sRot, sRadius, nscale, cameraEye, view, proj);
                     }
                     else
                     {
@@ -1179,9 +1178,9 @@ public sealed partial class Game1
                         ? Rendering.StationRenderer.FriendlyColor
                         : Rendering.StationRenderer.EnemyColor;
                     var renderer = ProbeRendererFor(pbType) ?? _probeRenderer;
-                    float scale = _shopCatalog?.ProbeTypes?.TryGetValue(pbType, out var type) == true && renderer.MeshRadius > 0
-                        ? type.Radius / renderer.MeshRadius : 1;
+                    float scale = ProbeScale(pbType, renderer);
                     renderer.Draw(Matrix.CreateScale(scale) * pbWorld, view, proj, pbTint, _hullLighting);
+                    AddModelLights(renderer.Lights, pbPos, NativeScene.ProbeRotation, renderer.MeshRadius * scale, scale, cameraEye, view, proj);   // NL1
                 }
 
                 if (_embeddedHost is not null)
@@ -1346,6 +1345,7 @@ public sealed partial class Game1
                         Rendering.StationDamageSmoke.VentSurfaceFraction,
                         Rendering.StationDamageSmoke.VentDirection);
                 }
+                if (!VrRepeatPass) EmitProbeSmoke(cameraEye, (float)dt);   // NL1
                 _drawDebrisViews.Clear();
                 _drawDebrisViews.AddRange(_damageDebris.Enumerate());
                 _damageDebrisRenderer.Draw(_drawDebrisViews, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
@@ -1407,17 +1407,9 @@ public sealed partial class Game1
                 }
                 _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj, _drawNozzleDiscs);
 
-                // P367 — the navigation strobe lights (native LightsGeo, efapp.cpp:
-                // 99-286). Append this frame's ship strobes (the station beacons
-                // were added in the station pass above) and draw the combined set
-                // once: a small tinted decal at every visible ship's wingtips+stern
-                // and the station's authored lights, each sized by the REAL
-                // LightsGeo::Render pulse envelope (NavStrobeMath.Pulse) from the
-                // elapsed game clock — so the red-port/green-starboard/white-tail
-                // lights genuinely blink (ramp up → flash → ramp down → off,
-                // alternating sides), for the local hull AND every visible remote
-                // ship/structure.
-                DrawSceneStrobes(cameraEye, view, proj);
+                // P367, NL1 — the blinking lights of ships, probes and stations
+                // (native LightsGeo, efapp.cpp:99-235), drawn once for all.
+                DrawSceneStrobes(me, cameraEye, view, proj, gameTime.TotalGameTime.TotalSeconds);
 
                 // P363 — the ship side-coloured motion trail (native TrailGeo
                 // ribbon, efgeo.cpp:492-661). Advance the pool clock (the native
@@ -2053,6 +2045,7 @@ public sealed partial class Game1
             _nativeShipRenderer.DrawDepth(geo, world, view, projection, scale, depthEffect, near, far, trueDepth, modelStem);
         foreach (var rock in _drawRookDepth) DrawRockDepth(rock, view, projection, depthEffect, near, far, trueDepth);
         foreach (var station in _drawStationDepth) DrawStationDepth(station, view, projection, depthEffect, near, far, trueDepth);
+        if (trueDepth) DrawProbeDepth(cameraEye, view, projection, depthEffect, near, far);   // NL1
     }
 
     private void DrawRockDepth(in (Matrix World, int Variant, Matrix NativeWorld, float NativeScale, string ModelStem, Rendering.RockDetail Detail) rock,
@@ -3190,7 +3183,7 @@ public sealed partial class Game1
                     texture = new Texture2D(GraphicsDevice, decoded.Width, decoded.Height);
                     texture.SetData(MdlTextureDecoder.ToPremultipliedRgba(decoded));
                 }
-                renderer = new ProbeRenderer(GraphicsDevice, mdl.Meshes, texture, _hdMaterials, _assets, type.ModelName, stem, mdl.LodLevels);
+                renderer = new ProbeRenderer(GraphicsDevice, mdl.Meshes, texture, _hdMaterials, _assets, type.ModelName, stem, mdl.LodLevels) { Lights = mdl.Lights };
             }
             catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException)
             {

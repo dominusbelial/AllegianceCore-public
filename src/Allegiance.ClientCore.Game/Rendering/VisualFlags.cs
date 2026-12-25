@@ -208,6 +208,10 @@ public static class VisualFlags
     /// native only blinks the gauges, and they blink with every choice.</summary>
     public const string DamageFlashLookKey = "damageFlash.look";
 
+    /// <summary>NL1 — how the lights of ships, probes and stations are drawn: <see cref="ModelLightsLook"/>. Which lights there
+    /// are, where, in what colour and when they flash is native's in every choice.</summary>
+    public const string ModelLightsLookKey = "modelLights.look";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -419,6 +423,9 @@ public static class VisualFlags
         // BP1 — standard until the owner has chosen. The order is that of BoosterLook.
         new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
             VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "standard"),
+        // NL1 — classic until the owner has chosen. The order is that of ModelLightsLook.
+        new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "classic"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(

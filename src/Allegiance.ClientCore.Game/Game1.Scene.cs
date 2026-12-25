@@ -233,16 +233,5 @@ public sealed partial class Game1
         ReduceBenchmarkEffects(_drawSparkViews);
         _warpParticleRenderer.Draw(_drawSparkViews, cameraEye, view, proj);
     }
-
-    private void DrawSceneStrobes(Vector3 cameraEye, Matrix view, Matrix proj)
-    {
-        foreach (var kv in _navStrobeEmitters)
-        {
-            var ns = kv.Value;
-            NativeScene.AppendShipStrobes(ns.Position, ns.Orientation, ns.Radius, true, (float)_nowSeconds, _drawNavStrobes);
-        }
-        _navStrobeRenderer.Draw(_drawNavStrobes, cameraEye, view, proj);
-    }
-
 }
 #endif

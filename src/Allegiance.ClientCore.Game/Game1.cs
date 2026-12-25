@@ -251,13 +251,8 @@ public sealed partial class Game1 : Game
     private readonly List<Rendering.EngineDiscView> _drawNozzleDiscs = new();
     private readonly Rendering.EngineGlowRamp _engineGlowRamp = new();
     private readonly List<Rendering.EngineHaloView> _drawNozzleHalos = new();
-    // P367 — navigation strobe lights (native LightsGeo, efapp.cpp:99-286). A
-    // small tinted decal at each visible ship's/structure's wingtips+stern (the
-    // standard red-port/green-starboard/white-tail scheme), each driven by the
-    // REAL LightsGeo::Render pulse envelope (NavStrobeMath.Pulse: ramp-up → hold →
-    // ramp-down → off, efapp.cpp:177-206) from elapsed game time, so the lights
-    // genuinely blink — alternating red/green sides, not a static glow. Drawn for
-    // the local hull (non-cockpit) AND every visible remote ship/structure.
+    // P367, NL1 — the blinking lights of models (native LightsGeo, efapp.cpp:99-235);
+    // see Game1.ModelLights.cs. The emitters are the ships drawn this frame.
     private Rendering.NavStrobeRenderer _navStrobeRenderer = null!;
     private readonly Dictionary<short, NavStrobeEmitter> _navStrobeEmitters = new();
     private readonly List<Rendering.NavStrobeView> _drawNavStrobes = new();
@@ -2237,6 +2232,7 @@ public sealed partial class Game1 : Game
         _shieldHitRenderer?.Dispose();   // FX3
         _boosterPlumeRenderer?.Dispose();   // BP1
         _boosterDecals?.Dispose();
+        _modelLampRenderer?.Dispose();   // NL1
         _miningBeamRenderer?.Dispose();   // FX3
         _laserStreakRenderer?.Dispose();   // P1164
         _explosionAssets?.Dispose();
