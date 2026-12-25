@@ -62,9 +62,10 @@ public sealed partial class SoundManager
     {
         var sounds = blast == BigBlast.Nova ? _novas : blast == BigBlast.Aleph ? _alephBlasts : [];
         if (!IsLoaded || !NewEffects || sounds.Length == 0) return false;
-        var sound = blast == BigBlast.Nova && distance > BigBlastRules.FarAway ? _novaFar!
+        bool far = blast == BigBlast.Nova && distance > BigBlastRules.FarAway;
+        var sound = far ? _novaFar!
             : sounds[blast == BigBlast.Nova ? _rng.Next(sounds.Length) : (int)(variant % sounds.Length)];
-        PlayPositionalOneShot(sound, SoundCategory.ExplosionBig, Native3DRole.ExplosionLarge, position, BigBlastRules.Volume(distance), trimDb: 0);
+        PlayPositionalOneShot(sound, SoundCategory.ExplosionBig, Native3DRole.ExplosionLarge, position, BigBlastRules.Volume(distance), trimDb: far ? 9 : 0);   // the distance has taken 20 dB by then
         return true;
     }
 
@@ -101,5 +102,5 @@ public sealed partial class SoundManager
     }
 
     /// <summary>The waves are quiet already; this keeps them under the engine and the radio.</summary>
-    private const float BackgroundDb = -8;
+    private const float BackgroundDb = -14;
 }
