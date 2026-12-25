@@ -62,11 +62,7 @@ public static class RadarLabelModel
     /// c_maskFlag | c_maskArtifact</c>, radarimage.cpp:1094). Note
     /// <c>c_maskQueued</c> and <c>c_maskSubject</c> are NOT in it.</summary>
     public static float BracketBrightness(in HudContact contact)
-        => BracketBrightness(
-            importantMask: contact.Selected || contact.AcceptedOrder || contact.Threat
-                || contact.ThreatFlash || contact.Highlight || contact.CarriedFlag
-                || contact.CarriedArtifact,
-            queued: contact.QueuedOrder);
+        => BracketBrightness(RadarImportance.IsFullBright(Reasons(contact)), contact.QueuedOrder);
 
     /// <summary>Whether any native overlay bracket is drawn for this contact
     /// (radarimage.cpp:352-357: enemy/me/subject/flag/artifact/rip/targeted/
@@ -356,9 +352,12 @@ public static class RadarLabelModel
     /// highlight, a threat, and the carried flag/artifact. Those contacts keep
     /// the full label+stats in every LOD (and the full colour, :1094-1096).</summary>
     public static bool IsImportant(in HudContact contact)
-        => contact.Selected || contact.AcceptedOrder || contact.QueuedOrder
-           || contact.Threat || contact.Highlight || contact.CarriedFlag
-           || contact.CarriedArtifact;
+        => RadarImportance.IsImportant(Reasons(contact));
+
+    /// <summary>The reasons a finished contact carries, back in native's mask.</summary>
+    public static RadarReasons Reasons(in HudContact contact) => RadarImportance.Of(
+        contact.Selected, contact.AcceptedOrder, contact.QueuedOrder, contact.Threat || contact.ThreatFlash,
+        contact.CarriedFlag, contact.CarriedArtifact, contact.Highlight);
 
     /// <summary>The native clip test <c>separation &lt; rangeClipLabels</c>
     /// (radarimage.cpp:18,749,773,786,803,843,859,866,883,909,939,955) against

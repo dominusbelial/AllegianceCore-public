@@ -1,6 +1,7 @@
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
 using Allegiance.Core.Model;
+using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 using Microsoft.Xna.Framework;
 using SimVec = Allegiance.Core.Collision.Vector3;
@@ -63,6 +64,10 @@ internal sealed class FlightRenderSnapshot
     internal readonly Dictionary<short, HudColor> Colors = [];
     internal readonly HashSet<short> Allies = [];
     internal QueuedCommandState? Accepted, Queued;
+    /// <summary>RD1 — what native marks instead of the order's own target (<see cref="Standin"/>); null when it marks the
+    /// target itself.</summary>
+    internal (IgcObjectType Type, short Id)? AcceptedStandin, QueuedStandin, CurrentStandin;
+    private readonly PodReturnNavigation.Workspace _orderRoute = new();
     internal StaticCore? MissionCore;
     internal TechTreeBitMask? Techs;
     internal float MiningCapacity;
@@ -111,6 +116,38 @@ internal sealed class FlightRenderSnapshot
     }
 
 #endif
+    /// <summary>RD1 — native's <c>pmodelOrders</c> (<c>WinTrek/radarimage.cpp:535-568</c>): an order at a gunner or
+    /// passenger marks the ship they are aboard, and an order at something in another sector marks the first aleph of
+    /// the way there. The way uses only alephs the client knows (<c>FindPath</c>, <c>Igc/common.cpp:894-1009</c>).</summary>
+    private (IgcObjectType, short)? Standin(ClientWorld world, QueuedCommandState? order)
+    {
+        if (order is not { } command || !world.Ships.TryGetValue(Identity.Reference ?? -1, out var own)) return null;
+        short id = command.TargetId, sector;
+        switch (command.TargetType)
+        {
+            case IgcObjectType.Ship when world.Ships.TryGetValue(id, out var ship):
+                if (ship.ParentId >= 0 && world.Ships.TryGetValue(ship.ParentId, out var carrier)) ship = carrier;
+                // clintlib GetCluster: the sector of a ship out of sight counts only while its status is current.
+                if (ship.Unknown || ship.IsDead) return null;
+                id = ship.ShipId; sector = ship.SectorId;
+                break;
+            case IgcObjectType.Station when world.Stations.TryGetValue(id, out var station): sector = station.ClusterId; break;
+            case IgcObjectType.Asteroid when world.Asteroids.TryGetValue(id, out var rock): sector = rock.ClusterId; break;
+            case IgcObjectType.Warp when world.Warps.TryGetValue(id, out var warp): sector = warp.ClusterId; break;
+            case IgcObjectType.Probe when world.Probes.TryGetValue(id, out var probe): sector = probe.ClusterId; break;
+            case IgcObjectType.Mine when world.Mines.TryGetValue(id, out var mine): sector = mine.ClusterId; break;
+            case IgcObjectType.Treasure when world.Treasures.TryGetValue(id, out var treasure): sector = treasure.ClusterId; break;
+            case IgcObjectType.Buoy when world.TryCommandBuoy(command, out var buoy): sector = buoy.ClusterId; break;
+            default: return null;
+        }
+        if (own.ParentId >= 0 && world.Ships.TryGetValue(own.ParentId, out var source)) own = source;
+        // Docked, the own ship is in no sector and native looks for no way.
+        if (sector >= 0 && own.StationId < 0 && own.SectorId >= 0 && sector != own.SectorId && own.Latest is { } pose)
+            return PodReturnNavigation.NextWarp(world.Warps, own.SectorId, sector, pose.Position, null, _orderRoute) is { } mouth
+                ? (IgcObjectType.Warp, mouth.WarpId) : null;
+        return id != command.TargetId ? (IgcObjectType.Ship, id) : null;
+    }
+
     // ClientWorld exposes its owned dictionaries as read-only views. Use their
     // struct enumerators here; an interface foreach boxes once per collection.
     internal void CaptureSector(bool glimpses)
@@ -120,6 +157,9 @@ internal sealed class FlightRenderSnapshot
         short side = Identity.Side ?? -1;
         Accepted = world.MyAcceptedCommand;
         Queued = world.MyQueuedCommand;
+        AcceptedStandin = Standin(world, Accepted);
+        QueuedStandin = Standin(world, Queued);
+        CurrentStandin = Standin(world, world.MyCurrentCommand);
         MissionCore = world.MissionCore;
         Techs = world.DevelopmentTechsFor(side);
         MiningCapacity = world.GlobalAttributesFor(side).Get(GlobalAttributeSet.MiningCapacity);

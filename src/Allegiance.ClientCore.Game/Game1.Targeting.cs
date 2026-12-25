@@ -1510,6 +1510,9 @@ public sealed partial class Game1
             }
         }
 
+        /// <summary>RD1 — native <c>DamageTrack::Reset</c> (common.cpp:2617-2622).</summary>
+        public void Clear() { _byAttacker.Clear(); _flashAnchor.Clear(); }
+
         /// <summary>Native <c>c_dwFlashInterval = 250</c> ms (igc.h:4926): the
         /// bright half of a DamageBucket's flash cycle.</summary>
         public const long FlashIntervalMs = 250;
@@ -1564,6 +1567,7 @@ public sealed partial class Game1
     /// <summary>P623 — the client's per-attacker damage window (populated from the
     /// server's VICTIM_DAMAGED attribution; see the region comment).</summary>
     private readonly HostileDamageTracker _hostileTracker = new();
+    private short _hostileTrackerHull = -1;
 
     /// <summary>P623 — record that the local ship took <paramref name="damage"/> from
     /// ship <paramref name="attackerId"/> at client time <paramref name="nowSeconds"/>
@@ -1581,6 +1585,14 @@ public sealed partial class Game1
         List<(short AttackerId, float Damage, long Ms)> items;
         lock (_session.Gate)
         {
+            // RD1 — native forgets every attacker when the ship docks (shipIGC.h:453) and when its hull changes, which
+            // includes ejecting (shipIGC.cpp:1357). The radar keeps an attacker in every mode, so an old one must go.
+            if (world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own)
+                && (own.HullId != _hostileTrackerHull || (own.StationId >= 0 && own.ParentId < 0)))
+            {
+                _hostileTrackerHull = own.HullId;
+                _hostileTracker.Clear();
+            }
             if (world.VictimDamages.Count == 0) return;
             items = world.TakeNewVictimDamages();
         }

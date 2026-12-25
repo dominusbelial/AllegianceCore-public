@@ -640,8 +640,8 @@ public sealed class RadarBracketRenderer
         // ×0.75 for a queued order, ×0.5 otherwise. c_maskRip is the exception:
         // it is drawn in colorIcon, the undimmed side colour (radarimage.cpp:350).
         float brightness = RadarLabelModel.BracketBrightness(
-            importantMask: c.IsSelectedTarget || c.AcceptedOrder || c.Threat || c.ThreatFlash
-                || c.Highlight || c.CarriedFlag || c.CarriedArtifact,
+            importantMask: RadarImportance.IsFullBright(RadarImportance.Of(c.IsSelectedTarget, c.AcceptedOrder,
+                c.QueuedOrder, c.Threat || c.ThreatFlash, c.CarriedFlag, c.CarriedArtifact, c.Highlight)),
             queued: c.QueuedOrder);
         float ba = Math.Max(a, .9f) * brightness * c.Fade;
         float iconAlpha = Math.Max(a, .9f) * c.Fade;

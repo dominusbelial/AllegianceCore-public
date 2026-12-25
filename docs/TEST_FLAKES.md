@@ -4,6 +4,15 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RD1 — important radar contacts (2026-12-25)
+
+One Fast sweep, 22,055 cases: 5 failed, 29 over the time limit (none of RD1's; other work ran beside it).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+
 ## SM1 — ships and targets on the sector map (2026-12-25)
 
 One Fast sweep, 21,468 cases, 839 s: 6 failed, 41 over the time limit (none of SM1's; the machine was busy with other work).

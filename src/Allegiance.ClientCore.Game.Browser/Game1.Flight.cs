@@ -360,11 +360,11 @@ public sealed partial class Game1
         StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(SlidingPane.CommandPane, _nowSeconds));
         if (helpOwnsKeys) WingMenu.Close();
         HandleCommandKeys(rawKeys, helpOwnsKeys || ChatOwnsKeyboard || _wingMenuFrame, (float)_flightElapsedSeconds);
+        UpdateHostileTracking();   // before the pose test: docking has no pose, and it clears the attackers
         if (!TryBrowserRenderPose(own, out var up)) { _lastFlightKeys = rawKeys; return; }
         UpdateHudAutoLevel(time.TotalGameTime.TotalSeconds);
         UpdateBrowserHudFeedback();
         UpdateBrowserHitConfirmation();
-        UpdateHostileTracking();
         UpdateTargetKilled();
         if (own.Latest is not null) UpdateOwnShipSimulation(world, own, up);
         // P1067 — Watch needs a live flying ship: a docked hangar screen or a

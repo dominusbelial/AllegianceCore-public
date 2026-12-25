@@ -284,12 +284,37 @@ public sealed partial class Game1
 
         bool MatchesCommand(QueuedCommandState? command, IgcObjectType type, short id)
             => command is { } c && c.TargetType == type && c.TargetId == id;
+        bool MatchesStandin((IgcObjectType Type, short Id)? standin, IgcObjectType type, short id)
+            => standin is { } s && s.Type == type && s.Id == id;
         (int? CommandId, bool CommandAccepted) CommandFor(IgcObjectType type, short id)
         {
-            if (MatchesCommand(accepted, type, id)) return (accepted!.Value.CommandId, true);
-            if (MatchesCommand(queued, type, id)) return (queued!.Value.CommandId, false);
+            if (MatchesCommand(accepted, type, id) || MatchesStandin(world.AcceptedStandin, type, id))
+                return (accepted!.Value.CommandId, true);
+            if (MatchesCommand(queued, type, id) || MatchesStandin(world.QueuedStandin, type, id))
+                return (queued!.Value.CommandId, false);
             return (null, false);
         }
+        // RD1 — why this contact matters, for every kind and before the mode filter (native fills maskBrackets at
+        // radarimage.cpp:594-673 and reads the mode only at :724). VICTIM_DAMAGED names ships alone, so no other
+        // kind can be a threat here; native also counts a probe that shot and a rock or station that was rammed.
+        (RadarReasons Reasons, int? CommandId) ReasonsFor(HudContactKind kind, short id, RadarReasons own = RadarReasons.None)
+        {
+            var type = kind switch
+            {
+                HudContactKind.Ship => IgcObjectType.Ship, HudContactKind.Station => IgcObjectType.Station,
+                HudContactKind.Warp => IgcObjectType.Warp, HudContactKind.Asteroid => IgcObjectType.Asteroid,
+                HudContactKind.Probe => IgcObjectType.Probe, HudContactKind.Mine => IgcObjectType.Mine,
+                HudContactKind.Missile => (IgcObjectType)2,   // OT_missile, Igc/igc.h; no order in this port names one yet
+                _ => IgcObjectType.Treasure,
+            };
+            var (commandId, isAccepted) = CommandFor(type, id);
+            if (commandId is not null) own |= isAccepted ? RadarReasons.Accepted : RadarReasons.Queued;
+            if (RadarTargetSelection.IsSelected((RadarBracketRenderer.RadarContactType)kind, id, selType, sel?.Id)
+                || MatchesStandin(world.CurrentStandin, type, id)) own |= RadarReasons.Target;
+            if (type == IgcObjectType.Ship && _hostileTracker.Threat(id, radarNowMs)) own |= RadarReasons.Threat;
+            return (own, commandId);
+        }
+        static bool Has(RadarReasons reasons, RadarReasons one) => (reasons & one) != 0;
 
         // Own ship — native c_maskMe marker (radarimage.cpp:733-735). The
         // marker only makes sense when the own hull is actually drawn:
@@ -303,10 +328,11 @@ public sealed partial class Game1
             if (ownSite.Placement == RadarBracketLayout.RadarPlacement.OnScreen)
             {
                 var ownBracket = Bracketing(ownSite, ownRadius, ownXna);
+                var (reasons, commandId) = ReasonsFor(HudContactKind.Ship, me, RadarImportance.Carrying(ownEnt.CarriedFlagSideId));
                 _drawRadarContacts.Add(new HudContact(
                     HudContactKind.Ship,
                     new HudPoint(ownSite.Point.X, ownSite.Point.Y),
-                    true, op, SideHud(mySide), false, false,
+                    true, op, SideHud(mySide), Has(reasons, RadarReasons.Target), false,
                     // P783 — the native ship All tier labels the own ship too
                     // (bLabel = bStats = true, radarimage.cpp:740-745), so it
                     // carries its real name and its own hull/shield readings;
@@ -315,6 +341,10 @@ public sealed partial class Game1
                     Shield: ownEnt.Latest?.ShieldFraction,
                     Hull: ownEnt.Latest?.HullFraction,
                     IsSelf: true, IsSameSide: true,
+                    AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                    Threat: Has(reasons, RadarReasons.Threat),
+                    CarriedFlag: Has(reasons, RadarReasons.Flag), CarriedArtifact: Has(reasons, RadarReasons.Artifact),
+                    CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                     Range: rangeLabels ? 0 : null,
                     ClipSeparation: LodSeparation(0f, ownRadius),
                     ScreenRadius: ownBracket.ScreenRadius,
@@ -332,12 +362,10 @@ public sealed partial class Game1
             if (id == me || !ship.RadarVisible) continue;
             var shipPos = RadarAnchor(id, ship);
             bool isEnemy = ship.SideId != mySide && !world.Allies.Contains(ship.SideId);
-            // P436 — is this ship the player's own selected target? Pure
-            // (RadarTargetSelection) so the flagging is unit-testable.
-            bool isSel = RadarTargetSelection.IsSelected(
-                RadarBracketRenderer.RadarContactType.Ship, id, selType, sel?.Id);
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Ship, id, RadarImportance.Carrying(ship.CarriedFlagSideId));
+            bool important = RadarImportance.IsImportant(reasons);
             // P624 — native per-kind LOD (friendly ships leave Target/Minimal).
-            if (!RadarLod.ShowShip(radarMode, OwnOrAllied(ship.SideId), isSelf: false, isSel)) continue;
+            if (!RadarLod.ShowShip(radarMode, OwnOrAllied(ship.SideId), isSelf: false, important)) continue;
             var shipXna = PoseConverter.ToXna(shipPos);
             var site = RadarProjection.Project(
                 shipXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
@@ -349,11 +377,8 @@ public sealed partial class Game1
             // null keeps the type-based teal fallback only while no roster
             // colour is known yet (TryGetSideColor returns false).
             Color? sideCol = SideColor(ship.SideId);
-            // SI1 — a target the pilot picked is never held back.
-            float fadeIn = isSel ? 1f : ship.MarkerFade;
-            var shipCommand = CommandFor(IgcObjectType.Ship, id);
-            bool carriedFlag = RadarOverlayRules.CarriedFlag(ship.CarriedFlagSideId);
-            bool carriedArtifact = RadarOverlayRules.CarriedArtifact(ship.CarriedFlagSideId);
+            // SI1/RD1 — a contact that matters (picked, ordered, shooting at me, carrying a flag) is never held back.
+            float fadeIn = important ? 1f : ship.MarkerFade;
             float separation = (ownSimPos - shipPos).Length();
             // HUD-12 — native radar overlays that had no data source before:
             // command-chat subjects (radarimage.cpp:572-574,651), threat
@@ -365,7 +390,7 @@ public sealed partial class Game1
                 && RadarOverlayRules.IsSubject(
                     subjectTarget, subjectComposing, sameSide, sameSector: true,
                     ship.WingId, subjectWingId, shipId: id, subjectShips: subjectShips);
-            bool threat = _hostileTracker.Threat(id, radarNowMs);
+            bool threat = Has(reasons, RadarReasons.Threat);
             bool threatFlash = threat && _hostileTracker.Flash(id, radarNowMs);
             byte pilotType = ship.PilotType;
             bool droneRip = RadarOverlayRules.DroneRipcord(
@@ -382,7 +407,7 @@ public sealed partial class Game1
             _drawRadarContacts.Add(new HudContact(
                 HudContactKind.Ship,
                 new HudPoint(site.Point.X, site.Point.Y),
-                site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op, SideHud(ship.SideId), isSel, false,
+                site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op, SideHud(ship.SideId), Has(reasons, RadarReasons.Target), false,
                 Name: string.IsNullOrEmpty(ship.CharacterName) ? null : ship.CharacterName,
                 Range: rangeLabels ? (int)(separation + 0.5f) : null,
                 Hull: ship.Latest?.HullFraction,
@@ -390,13 +415,13 @@ public sealed partial class Game1
                 Fill: minerFill ? ship.Latest?.OreFraction : null,
                 IsEnemy: isEnemy, IsSameSide: sameSide,
                 IsAllied: !sameSide && world.Allies.Contains(ship.SideId),
-                AcceptedOrder: shipCommand.CommandAccepted, QueuedOrder: shipCommand.CommandId is not null && !shipCommand.CommandAccepted,
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
                 Threat: threat, ThreatFlash: threatFlash,
                 Subject: subject,
-                CarriedFlag: carriedFlag, CarriedArtifact: carriedArtifact,
+                CarriedFlag: Has(reasons, RadarReasons.Flag), CarriedArtifact: Has(reasons, RadarReasons.Artifact),
                 Ripcord: droneRip, RipcordSeconds: ripSeconds,
                 NearestEnemy: nearestEnemyId == id,
-                CommandId: shipCommand.CommandId, CommandAccepted: shipCommand.CommandAccepted,
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 // HUD-17 — native friendly detection eye: another SAME-SIDE
                 // PLAYER-piloted ship whose own-side ShipStatus carries the
                 // raw Detected bit (radarimage.cpp:1006-1019). The server now
@@ -430,20 +455,18 @@ public sealed partial class Game1
             float objectRadius = _shopCatalog?.StationTypes is { } stationTypes
                 && stationTypes.TryGetValue(st.StationTypeId, out var stationType) ? stationType.Radius : 0f;
             bool pedestal = IsPedestalType(st.StationTypeId);
-            bool isSel = RadarTargetSelection.IsSelected(
-                RadarBracketRenderer.RadarContactType.Station, sid, selType, sel?.Id);
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Station, sid);
             var stationXna = PoseConverter.ToXna(sp);
             var site = RadarProjection.Project(
                 stationXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
             bool onScreen = site.Placement == RadarBracketLayout.RadarPlacement.OnScreen;
             if (!RadarLod.ShowStation(radarMode, pedestal, OwnOrAllied(st.SideId), onScreen,
-                LodSeparation(centre, objectRadius), isSel)) continue;
-            var stationCommand = CommandFor(IgcObjectType.Station, sid);
+                LodSeparation(centre, objectRadius), RadarImportance.IsImportant(reasons))) continue;
             var stationBracket = Bracketing(site, objectRadius, stationXna);
             _drawRadarContacts.Add(new HudContact(
                 HudContactKind.Station,
                 new HudPoint(site.Point.X, site.Point.Y),
-                onScreen, op, SideHud(st.SideId), isSel, false,
+                onScreen, op, SideHud(st.SideId), Has(reasons, RadarReasons.Target), false,
                 Name: string.IsNullOrEmpty(st.Name) ? null : st.Name,
                 Range: rangeLabels ? (int)(centre + 0.5f) : null,
                 Hull: world.StationLive.TryGetValue(sid, out var live) ? live.HullFraction : null,
@@ -451,8 +474,8 @@ public sealed partial class Game1
                 IsEnemy: st.SideId != mySide && !world.Allies.Contains(st.SideId),
                 IsSameSide: st.SideId == mySide,
                 IsAllied: st.SideId != mySide && world.Allies.Contains(st.SideId),
-                AcceptedOrder: stationCommand.CommandAccepted, QueuedOrder: stationCommand.CommandId is not null && !stationCommand.CommandAccepted,
-                CommandId: stationCommand.CommandId, CommandAccepted: stationCommand.CommandAccepted,
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 // P783 — the pedestal capability chooses the fixed 1000 m label
                 // tier (radarimage.cpp:784-791) and the clip uses the surface
                 // separation (:626-636).
@@ -468,24 +491,22 @@ public sealed partial class Game1
         foreach (var wp in world.Warps)
         {
 
-            bool isSel = RadarTargetSelection.IsSelected(
-                RadarBracketRenderer.RadarContactType.Warp, wp.WarpId, selType, sel?.Id);
-            if (!RadarLod.ShowWarp(radarMode, isSel)) continue;
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Warp, wp.WarpId);
+            if (!RadarLod.ShowWarp(radarMode, RadarImportance.IsImportant(reasons))) continue;
             var wPos = Vec(wp.Position);
             var warpXna = PoseConverter.ToXna(wPos);
             var site = RadarProjection.Project(
                 warpXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
             float separation = (ownSimPos - wPos).Length();
-            var warpCommand = CommandFor(IgcObjectType.Warp, wp.WarpId);
             var warpBracket = Bracketing(site, wp.Radius, warpXna);
             _drawRadarContacts.Add(new HudContact(
                 HudContactKind.Warp,
                 new HudPoint(site.Point.X, site.Point.Y),
-                site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op, null, isSel, false,
+                site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op, null, Has(reasons, RadarReasons.Target), false,
                 Name: string.IsNullOrEmpty(wp.Name) ? null : wp.Name,
                 Range: rangeLabels ? (int)(separation + 0.5f) : null,
-                AcceptedOrder: warpCommand.CommandAccepted, QueuedOrder: warpCommand.CommandId is not null && !warpCommand.CommandAccepted,
-                CommandId: warpCommand.CommandId, CommandAccepted: warpCommand.CommandAccepted,
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 // P783 — the Target-mode range clip (radarimage.cpp:955-956)
                 // compares the surface separation (:626-636).
                 ClipSeparation: LodSeparation(separation, wp.Radius),
@@ -505,7 +526,8 @@ public sealed partial class Game1
             bool aimsAtOwnSide = ms.TargetsOwnSide;
             short launcherSide = ms.LauncherSide;
             Color? sideCol = launcherSide >= 0 ? SideColor(launcherSide) : null;
-            if (!RadarLod.ShowMissile(radarMode, aimsAtOwnSide, isSelected: false)) continue;
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Missile, ms.MissileId);
+            if (!RadarLod.ShowMissile(radarMode, aimsAtOwnSide, RadarImportance.IsImportant(reasons))) continue;
             float centre = (ownSimPos - ms.Position).Length();
             // P786 — the missile's MODEL radius from the static core: native
             // clips its range line on the surface separation
@@ -528,11 +550,13 @@ public sealed partial class Game1
                 new HudPoint(site.Point.X, site.Point.Y),
                 site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op,
                 sideCol is { } c ? new HudColor(c.R / 255f, c.G / 255f, c.B / 255f, c.A / 255f) : null,
-                false, false,
+                Has(reasons, RadarReasons.Target), false,
                 // P783 — the missile tier (radarimage.cpp:819-832) is a range
                 // line only: native keeps it in All and, outside All, only for
                 // a missile aimed at the exact own side (GetSide() == mine).
                 Range: rangeLabels ? (int)(centre + 0.5f) : null,
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 MissileTargetsOwnSide: aimsAtOwnSide,
                 ClipSeparation: LodSeparation(centre, missileRadius),
                 ScreenRadius: missileBracket.ScreenRadius,
@@ -554,10 +578,9 @@ public sealed partial class Game1
             string? probeTypeName = _shopCatalog?.ProbeTypes is { } probeTypesNamed
                 && probeTypesNamed.TryGetValue(pb.ProbetypeId, out var probeTypeNamed)
                     ? probeTypeNamed.ModelName : null;
-            bool isSel = RadarTargetSelection.IsSelected(
-                RadarBracketRenderer.RadarContactType.Probe, pid, selType, sel?.Id);
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Probe, pid);
             if (!RadarLod.ShowProbeOrMine(radarMode, OwnOrAllied(pb.SideId),
-                LodSeparation(centre, objectRadius), isSel)) continue;
+                LodSeparation(centre, objectRadius), RadarImportance.IsImportant(reasons))) continue;
             var probeXna = PoseConverter.ToXna(pb.Position);
             var site = RadarProjection.Project(
                 probeXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
@@ -567,7 +590,7 @@ public sealed partial class Game1
                 HudContactKind.Probe,
                 new HudPoint(site.Point.X, site.Point.Y),
                 site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op,
-                SideHud(pb.SideId), isSel, false,
+                SideHud(pb.SideId), Has(reasons, RadarReasons.Target), false,
                 // P783 — native probe/mine tier (radarimage.cpp:834-875): the
                 // model name is the All-mode enemy name line, hull is the real
                 // probe health (GetFraction, :1080). P786 — the fill bar is
@@ -588,6 +611,8 @@ public sealed partial class Game1
                 IsEnemy: !probeSameSide && !world.Allies.Contains(pb.SideId),
                 IsSameSide: probeSameSide,
                 IsAllied: !probeSameSide && world.Allies.Contains(pb.SideId),
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 ClipSeparation: LodSeparation(centre, objectRadius),
                 ScreenRadius: probeBracket.ScreenRadius,
                 DistanceToEdge: probeBracket.DistanceToEdge,
@@ -604,8 +629,9 @@ public sealed partial class Game1
             string? mineTypeName = _shopCatalog?.MineTypes is { } mineTypes
                 && mineTypes.TryGetValue(mine.MinetypeId, out var mineType)
                     ? mineType.ModelName : null;
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Mine, mine.MineId);
             if (!RadarLod.ShowProbeOrMine(radarMode, OwnOrAllied(mine.SideId),
-                LodSeparation(centre, objectRadius), isSelected: false)) continue;
+                LodSeparation(centre, objectRadius), RadarImportance.IsImportant(reasons))) continue;
             var mineXna = PoseConverter.ToXna(mine.Position);
             var site = RadarProjection.Project(
                 mineXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
@@ -615,7 +641,7 @@ public sealed partial class Game1
                 HudContactKind.Mine,
                 new HudPoint(site.Point.X, site.Point.Y),
                 site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op,
-                SideHud(mine.SideId), false, false,
+                SideHud(mine.SideId), Has(reasons, RadarReasons.Target), false,
                 // P783 — native mine tier (radarimage.cpp:834-875): name for an
                 // on-screen enemy in All. P786 — the fill bar is native
                 // GetTimeFraction (:1073, mineigc.h:183-191): the export's
@@ -632,6 +658,8 @@ public sealed partial class Game1
                 IsEnemy: !mineSameSide && !world.Allies.Contains(mine.SideId),
                 IsSameSide: mineSameSide,
                 IsAllied: !mineSameSide && world.Allies.Contains(mine.SideId),
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 ClipSeparation: LodSeparation(centre, objectRadius),
                 ScreenRadius: mineBracket.ScreenRadius,
                 DistanceToEdge: mineBracket.DistanceToEdge,
@@ -714,8 +742,10 @@ public sealed partial class Game1
                 partEffectsSatisfied, packUseful, launcherMountable, developmentObsolete);
             bool useful = use != RadarTreasureUse.NotUseful;
             bool isTech = use == RadarTreasureUse.UsefulTech;
-            bool isSel = sel is { Kind: TargetKind.Treasure } treasureSel && treasureSel.Id == te.TreasureId;
-            if (!RadarLod.ShowTreasure(radarMode, useful, LodSeparation(centre, 5f), isSel)) continue;
+            // P805 — a flag lying in space takes c_maskHighlight, so every mode keeps it (radarimage.cpp:638-641).
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Treasure, te.TreasureId,
+                te.Code == TreasureCode.Flag ? RadarReasons.Highlight : RadarReasons.None);
+            if (!RadarLod.ShowTreasure(radarMode, useful, LodSeparation(centre, 5f), RadarImportance.IsImportant(reasons))) continue;
             var treasureXna = PoseConverter.ToXna(te.Position);
             var site = RadarProjection.Project(
                 treasureXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
@@ -727,7 +757,7 @@ public sealed partial class Game1
                 isTech ? HudContactKind.Tech : HudContactKind.Treasure,
                 new HudPoint(site.Point.X, site.Point.Y),
                 site.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op,
-                null, isSel, false,
+                null, Has(reasons, RadarReasons.Target), false,
                 // P783 — the treasure tier (radarimage.cpp:877-899): a useful
                 // treasure/tech prints its name in All only, its range in
                 // every LOD except the Target clip, and never any stat bar.
@@ -741,7 +771,9 @@ public sealed partial class Game1
                 // (radarimage.cpp:1094-1096) and forces the label gate
                 // (radarimage.cpp:707). Native c_maskHighlight is the flag
                 // treasure, NOT asteroid construction.
-                Highlight: te.Code == TreasureCode.Flag,
+                Highlight: Has(reasons, RadarReasons.Highlight),
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 // Native SetRadius(5.0f) for a treasure (treasureIGC.cpp:193).
                 ClipSeparation: LodSeparation(centre, 5f),
                 ScreenRadius: treasureBracket.ScreenRadius,
@@ -761,24 +793,22 @@ public sealed partial class Game1
             var astPos = Vec(ast.Position);
             float centre = (ownSimPos - astPos).Length();
             float separation = LodSeparation(centre, ast.Radius);
-            bool isSel = RadarTargetSelection.IsSelected(
-                RadarBracketRenderer.RadarContactType.Asteroid, aid, selType, sel?.Id);
+            var (reasons, commandId) = ReasonsFor(HudContactKind.Asteroid, aid);
             bool namedSpecial = !string.IsNullOrEmpty(ast.Name) && ast.Name[0] != 'A';
             bool buildSpot = investAabm is { } activeAabm && RadarInvestAsteroidSelection.IsBuildSpot(activeAabm, ast.AabmCapabilities);
             // Project only asteroids the radar will actually draw (HUD-4b —
             // avoid a per-frame matrix projection for every rock in sector).
-            if (!buildSpot && !RadarLod.ShowAsteroid(radarMode, namedSpecial, rangeZero, separation, isSel)) continue;
+            if (!buildSpot && !RadarLod.ShowAsteroid(radarMode, namedSpecial, rangeZero, separation, RadarImportance.IsImportant(reasons))) continue;
             var asteroidXna = PoseConverter.ToXna(astPos);
             var aSite = RadarProjection.Project(
                 asteroidXna, cameraEye, view, proj, w, h, inset, roundRadar: _hudSettings.RoundRadar);
             world.AsteroidLive.TryGetValue(aid, out var asteroidLive);
-            var asteroidCommand = CommandFor(IgcObjectType.Asteroid, aid);
             var asteroidBracket = Bracketing(aSite, ast.Radius, asteroidXna);
             _drawRadarContacts.Add(new HudContact(
                 HudContactKind.Asteroid,
                 new HudPoint(aSite.Point.X, aSite.Point.Y),
                 aSite.Placement == RadarBracketLayout.RadarPlacement.OnScreen, op,
-                null, isSel, buildSpot,
+                null, Has(reasons, RadarReasons.Target), buildSpot,
                 Name: string.IsNullOrEmpty(ast.Name) ? null : ast.Name,
                 Range: rangeLabels ? (int)(centre + 0.5f) : null,
                 Hull: world.AsteroidLive.TryGetValue(aid, out var liveRock) ? liveRock.Fraction : null,
@@ -790,8 +820,8 @@ public sealed partial class Game1
                 Fill: world.AsteroidLive.TryGetValue(aid, out var liveOre)
                       ? HudWireValues.OreSeenFill(liveOre.OreFraction, ast.OreMax, minerCapacityHe3)
                       : null,
-                AcceptedOrder: asteroidCommand.CommandAccepted, QueuedOrder: asteroidCommand.CommandId is not null && !asteroidCommand.CommandAccepted,
-                CommandId: asteroidCommand.CommandId, CommandAccepted: asteroidCommand.CommandAccepted,
+                AcceptedOrder: Has(reasons, RadarReasons.Accepted), QueuedOrder: Has(reasons, RadarReasons.Queued),
+                CommandId: commandId, CommandAccepted: Has(reasons, RadarReasons.Accepted),
                 // P783 — the asteroid tier clips on the surface separation
                 // (radarimage.cpp:626-636,909,926,939).
                 ClipSeparation: separation,

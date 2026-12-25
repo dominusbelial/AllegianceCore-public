@@ -2539,7 +2539,7 @@ sealed partial class Proof : Game
             bool selected = i == 0;
             bool shown = kind switch
             {
-                HudContactKind.Ship => RadarLod.ShowShip(mode, !enemy, isSelf: false, isSelected: selected),
+                HudContactKind.Ship => RadarLod.ShowShip(mode, !enemy, isSelf: false, isImportant: selected),
                 HudContactKind.Station => RadarLod.ShowStation(mode, pedestal: false, ownOrAllied: i % 3 == 0,
                     onScreen: true, separation, selected),
                 HudContactKind.Warp => RadarLod.ShowWarp(mode, selected),

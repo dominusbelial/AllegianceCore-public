@@ -3914,6 +3914,12 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/LaunchView.cs`; when it starts and ends and which keys wait: `src/Allegiance.ClientCore.Game/Game1.LaunchView.cs`.
   *Camera walls* are the stations, rocks and the carrier it must not enter: `src/Allegiance.ClientCore/Flight/CameraWalls.cs`. Not in the browser.
   Proof: `tools/lv1-launch-proof/Program.cs`. Report `LAUNCH_VIEW_LV1.md`.
+- **Important contact (RD1)** — a radar contact that every radar mode keeps, with icon and label: the target, the accepted or queued order's target, who
+  damaged you in the last 40 s, a carrier of a flag or an artifact, a flag lying in space (native `maskBrackets`, `WinTrek/radarimage.cpp:704-711`).
+  The rule: `src/Allegiance.ClientCore.Game/Rendering/RadarImportance.cs`; the reasons are gathered in `src/Allegiance.ClientCore.Game/Game1.RadarRoster.cs`.
+  A *stand-in* is what gets the mark for an order: the ship a gunner sits in, or the first aleph on the way to another sector
+  (`src/Allegiance.ClientCore.Game/Rendering/FlightRenderSnapshot.cs`). The *order arrow*: `src/Allegiance.ClientCore.Game/Game1.OrderArrows.cs`.
+  Proof: `tests/_shared/RD1RadarImportanceTests.cs`, `tools/rd1-radar-proof/Program.cs`. Report `RADAR_IMPORTANT_RD1.md`.
 - **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
   choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
   Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of
