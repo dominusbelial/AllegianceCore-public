@@ -384,6 +384,7 @@ public sealed partial class Game1
 
     private void DrawPreparedFrame(GameTime gameTime, bool renderScene, bool capThis)
     {
+        DrawMenuPicture();   // GM2
         if (_state == ClientState.Lobby)
         {
             DrawLobby();

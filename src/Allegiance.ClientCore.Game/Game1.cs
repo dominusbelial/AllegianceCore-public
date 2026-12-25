@@ -2173,6 +2173,7 @@ public sealed partial class Game1 : Game
         _starNear?.Dispose();
         _skySectorBlack = _skySectorNative = _skySectorHd = _skySectorProcedural = null;
         _sound?.Dispose();
+        _menuPicture?.Dispose();
         _music?.Dispose();   // P304 — release the two music beds
         if (_asteroidRenderers != null)
             foreach (var r in _asteroidRenderers) r?.Dispose();
