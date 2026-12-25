@@ -11,6 +11,7 @@
 //   sz1-ship-size-proof sheet OUT.jpg CELL_WIDTH COLUMNS picture.png[@ZOOM]...
 //       One contact sheet, row by row, each picture cut to its middle 4:3.
 //
+// SZ1_VISUALS sets visual flags, as --visuals does: ships.fullDetail=off for the distance levels.
 // Run from the repository root, on a display: xvfb-run -a -s "-screen 0 1920x1080x24", ALSOFT_DRIVERS=null.
 using System.Globalization;
 

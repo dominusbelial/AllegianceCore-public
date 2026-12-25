@@ -2640,6 +2640,7 @@ public sealed partial class Game1
                     _shipArt.Add(me, new(mine.SideId, mine.HullId, CivKeyForShipSide(world, mine.SideId)));
                     float myLen = HullLength(mine.HullId);
                     _myRenderRadius = myLen > 0f ? 0.5f * myLen : 0f;
+                    _shipRadiusById[me] = _myRenderRadius;   // or a big hull, seen from far behind, fades out as a distant dot
                     // MB1 — the OWN hull's mining bolt (native draws it like any other
                     // ship; the internal-camera exemption is applied in DrawMiningBolts,
                     // matching SetVisibleShip, trekigc.cpp:1646-1659).

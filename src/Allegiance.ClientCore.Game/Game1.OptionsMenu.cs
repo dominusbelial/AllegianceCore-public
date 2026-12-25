@@ -113,6 +113,9 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.ToggleVoiceCaptions:   // MA-016 — port addition
                     ToggleOptionsVoiceCaptions();
                     break;
+                case OptionsMenuModel.OptionsCommand.ToggleOnlineMusic:   // GM3 — port addition
+                    ToggleOnlineMusic();
+                    break;
 #endif
                 case OptionsMenuModel.OptionsCommand.MusicVolumeUp:       // native idmMusicVolumeUp
                     OptionsMusic?.VolumeUp();
@@ -254,6 +257,7 @@ public sealed partial class Game1
             AudioQuality: OptionsSound?.Quality ?? _optionsPrefs.AudioQuality,
 #if !BROWSER
             VoiceCaptionsOn: _optionsPrefs.VoiceCaptions,
+            OnlineMusicOn: _optionsPrefs.OnlineMusic,
 #endif
             // P948 — the live mouse sensitivity the Mouse Options labels act on.
             MouseSensitivity: _mouseFlight.MouseSensitivity,

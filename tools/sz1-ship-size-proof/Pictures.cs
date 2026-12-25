@@ -38,7 +38,8 @@ static class Pictures
         string content = Path.GetFullPath("src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Content");
         string local = Path.Combine(AppContext.BaseDirectory, "Content");
         if (!Directory.Exists(local)) Directory.CreateSymbolicLink(local, content);
-        // "name" is one of the scenes above; "name=model" draws that scene with another ship.
+        // "name" is one of the scenes above; "name=model" draws that scene with another ship; "own...=model" is the pilot's own
+        // ship in the chase view.
         var scenes = names is null ? All : [.. names.Select(n => n.Split('=')).Select(n =>
         {
             var scene = All.FirstOrDefault(s => s.Name == n[0]) ?? new Scene(n[0], n[1]);
@@ -54,7 +55,7 @@ static class Pictures
         using var game = new Game1(new Game1.LaunchOptions
         {
             DirectHost = System.Net.IPAddress.Loopback.ToString(), DirectPort = server.BoundPort, PlayerName = "SZ1 proof",
-            WindowWidth = size.W, WindowHeight = size.H, OwnShipPrediction = false,
+            WindowWidth = size.W, WindowHeight = size.H, OwnShipPrediction = false, VisualsOverride = Environment.GetEnvironmentVariable("SZ1_VISUALS"),
             AutoProof = new AutoProofPlan { AutoSide = 0, AutoReady = true, AutoLaunchRequested = true },
         });
         game.Content.RootDirectory = content;
@@ -101,6 +102,14 @@ static class Pictures
         {
             Set("_briefingDismissed", true); Set("_hideHud", true); Set("_skyTier", "black");
             var ahead = new Orientation(); ahead.Set(new SimVec(0, 0, 1), new SimVec(0, 1, 0));
+            if (scene.Name.StartsWith("own", StringComparison.Ordinal))
+            {
+                var mine = core.HullTypes.Values.First(h => h.ModelName.Trim() == scene.Model);
+                if (own.HullId != mine.HullId) typeof(ShipEntity).GetProperty("HullId")!.SetValue(own, mine.HullId);
+                typeof(ShipEntity).GetProperty("Latest")!.SetValue(own, ServerShipUpdate.FromModel(own.ShipId, new Ship(own.ShipId, mine, Origin, SimVec.Zero, ahead), own.Latest!.Time));
+                Set("_cameraMode", CameraMode.Chase);
+                return;
+            }
             // The pilot's own ship waits out of view.
             var hidden = new Ship(own.ShipId, core.HullTypes[own.HullId], Origin + new SimVec(0, 3000, 0), SimVec.Zero, Orientation.Identity);
             typeof(ShipEntity).GetProperty("Latest")!.SetValue(own, ServerShipUpdate.FromModel(own.ShipId, hidden, own.Latest!.Time));

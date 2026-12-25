@@ -19,6 +19,9 @@ public sealed class ScoreMix
     private readonly float[] _gain = new float[Tracks.Length];
     private double _calmAt = double.NegativeInfinity;
 
+    /// <summary>GM3 — a skirmish always has music, an online match when the player turned it on, training never.</summary>
+    public static bool InMatch(bool skirmish, bool training, bool onlineMusic) => skirmish || (onlineMusic && !training);
+
     /// <summary>0..1, equal power across a change.</summary>
     public float Gain(int track) => MathF.Sin(_gain[track] * MathF.PI / 2);
 

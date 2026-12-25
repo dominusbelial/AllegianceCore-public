@@ -3,16 +3,28 @@ using Allegiance.ClientCore.MonoGame.Rendering;
 
 namespace Allegiance.ClientCore.MonoGame;
 
-/// <summary>GM1 — the music of the main menu and of the offline skirmish.</summary>
+/// <summary>GM1 — the music of the main menu, the offline skirmish and, when the player wants it, online matches.</summary>
 public sealed partial class Game1
 {
+    private bool _onlineMusic;
+
+    /// <summary>GM3 — the menu row. Heard at once and saved.</summary>
+    private void ToggleOnlineMusic()
+    {
+        _onlineMusic = !_onlineMusic;
+        ChangeSoundPreferences(p => p.OnlineMusic = _onlineMusic);
+        Console.WriteLine($"[music] in online matches -> {(_onlineMusic ? "on" : "off")} (saved)");
+    }
+
+    private bool MatchHasScore => ScoreMix.InMatch(_skirmish is not null, TrainingActive, _onlineMusic);
+
     private void UpdateScore(float seconds) => _music?.UpdateScore(PlaceForScore(), ScoreThreat(), _nowSeconds, seconds);
 
     private ScorePlace PlaceForScore()
     {
         if (_benchmark is not null || _rewatch is not null) return ScorePlace.None;
         if (_state is ClientState.Splash or ClientState.Intro or ClientState.Lobby or ClientState.Connecting or ClientState.ConnectFailed || _skirmishStart is not null) return ScorePlace.Menu;
-        if (_skirmish is null) return ScorePlace.None;
+        if (!MatchHasScore) return ScorePlace.None;
         if (LocalSpectating) return ScorePlace.Patrol;
         return _state == ClientState.Flying && !_dockedActive ? ScorePlace.Patrol : ScorePlace.Hangar;
     }
@@ -20,7 +32,7 @@ public sealed partial class Game1
     /// <summary>What the radar shows, no more: an enemy the player cannot see does not give itself away.</summary>
     private bool ScoreThreat()
     {
-        if (_skirmish is null || _state != ClientState.Flying) return false;
+        if (!MatchHasScore || _state != ClientState.Flying) return false;
         foreach (var contact in _drawRadarContacts)
             if (contact is { Kind: HudContactKind.Ship, IsEnemy: true, IsSelf: false } && contact.CameraDistance < ScoreMix.BattleDistance) return true;
         return false;

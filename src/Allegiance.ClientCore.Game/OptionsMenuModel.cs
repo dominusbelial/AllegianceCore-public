@@ -19,7 +19,7 @@ namespace Allegiance.ClientCore.MonoGame;
 /// the native tree:</para>
 /// <code>
 /// root : Graphics Options | Sound Options &gt; | Game Options &gt; | Map Keys and Controls
-/// sound: Music on/off | Music Volume Up | Music Volume Down | (port) 3D Sound | Quality | Voice Captions | Volumes &gt; | Sound mix
+/// sound: Music on/off | (port) Music in Online Matches | Music Volume Up | Music Volume Down | (port) 3D Sound | Quality | Voice Captions | Volumes &gt; | Sound mix
 /// volumes: (port, SD1) All sounds | Effects | Own ship | Voices and warnings | Music, each 0 to 100 %
 /// game : Chat/Mute/Filter &gt; | Linear Controls | Dead Zone | Flip Y | Virtual Joystick | Map Keys and Controls
 /// chat : Filter Chats To All | Mute/Unmute &lt;newest directory sender&gt;
@@ -232,6 +232,8 @@ public sealed class OptionsMenuModel
         OpenMouseMenu,
         MapKeysAndControls,
         ToggleMusic,
+        /// <summary>GM3 — the music in online matches (port addition).</summary>
+        ToggleOnlineMusic,
         MusicVolumeUp,
         MusicVolumeDown,
         Toggle3DSound,
@@ -327,7 +329,9 @@ public sealed class OptionsMenuModel
         // SD1 — null where the client has no sound mixer (browser): no volumes page. NewSoundMix is null where the new
         // mix cannot run (Android, Quest): no row for it.
         Audio.SoundVolumes? Volumes = null,
-        bool? NewSoundMix = null);
+        bool? NewSoundMix = null,
+        // GM3 — null where the client has no music (browser): no row.
+        bool? OnlineMusicOn = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -373,6 +377,8 @@ public sealed class OptionsMenuModel
                         + " (" + Audio.AudioQualityPresets.Budget(state.AudioQuality).DesiredVoices
                         + " voices)", OptionsCommand.CycleAudioQuality, 'Q'),
                 ];
+                if (state.OnlineMusicOn is { } online)   // right below the switch for all music
+                    sound = [sound[0], new Row("Music in Online Matches: " + OnOff(online), OptionsCommand.ToggleOnlineMusic, 'O'), .. sound[1..]];
                 if (state.VoiceCaptionsOn is { } captions)
                     sound = [.. sound, new Row("Voice Captions: " + OnOff(captions), OptionsCommand.ToggleVoiceCaptions, 'C')];
                 if (state.Volumes is not null)

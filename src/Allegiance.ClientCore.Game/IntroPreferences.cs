@@ -109,6 +109,9 @@ public sealed class IntroPreferences
     public bool Music { get; set; } = true;
     public float MusicLevel { get; set; } = 0.8f;
 
+    /// <summary>GM3 — the music plays in online matches, too. Needs <see cref="Music"/>. Off by default.</summary>
+    public bool OnlineMusic { get; set; }
+
     /// <summary>MA-031 — VR: darken the edges of the view while the ship turns or
     /// accelerates hard, and how much. A port addition, off by default.</summary>
     public Vr.VrVignetteLevel VrVignette { get; set; }

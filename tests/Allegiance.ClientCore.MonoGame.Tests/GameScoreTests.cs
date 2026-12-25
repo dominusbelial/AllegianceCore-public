@@ -80,6 +80,46 @@ public class GameScoreTests
         finally { Directory.Delete(player, true); }
     }
 
+    [Theory]
+    [InlineData(true, false, false, true)]
+    [InlineData(false, false, false, false)]
+    [InlineData(false, false, true, true)]
+    [InlineData(false, true, true, false)]
+    public void Online_matches_have_music_only_on_request_and_training_never(bool skirmish, bool training, bool online, bool music) =>
+        Assert.Equal(music, ScoreMix.InMatch(skirmish, training, online));
+
+    [Fact]
+    public void Online_music_is_off_until_the_player_turns_it_on()
+    {
+        string file = Path.Combine(Directory.CreateTempSubdirectory("score").FullName, "player.json");
+        try
+        {
+            Assert.False(new IntroPreferences().OnlineMusic);
+            File.WriteAllText(file, "{}");   // a profile from before
+            var prefs = IntroPreferences.Load(file);
+            Assert.True(prefs.Music);
+            Assert.False(prefs.OnlineMusic);
+            prefs.OnlineMusic = true;
+            prefs.Save(file);
+            Assert.True(IntroPreferences.Load(file).OnlineMusic);
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(file)!, true); }
+    }
+
+    [Fact]
+    public void The_online_switch_is_right_below_the_switch_for_all_music()
+    {
+        var state = new OptionsMenuModel.OptionsState(true, true, false, false, false, 0, VoiceCaptionsOn: false, Volumes: SoundVolumes.Default, NewSoundMix: true);
+        var menu = new OptionsMenuModel { Row0 = 1 };
+        menu.Activate(state);
+        Assert.DoesNotContain(menu.Rows(state), r => r.Command == OptionsMenuModel.OptionsCommand.ToggleOnlineMusic);
+        var rows = menu.Rows(state with { OnlineMusicOn = false });
+        Assert.Equal(("Music: on", "Music in Online Matches: off"), (rows[0].Label, rows[1].Label));
+        Assert.Equal("Music in Online Matches: on", menu.Rows(state with { OnlineMusicOn = true })[1].Label);
+        Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleOnlineMusic, menu.CommandForHotkey('O', state with { OnlineMusicOn = false }));
+        Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
+    }
+
     [Fact]
     public void The_switch_and_the_level_are_restored_and_reported()
     {
