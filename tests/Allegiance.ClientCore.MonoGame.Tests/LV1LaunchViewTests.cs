@@ -215,8 +215,12 @@ public sealed class LV1LaunchViewTests(ITestOutputHelper output)
 
     private static void NoGarbage(LaunchViewLook look, Flight ship, Walls walls)
     {
-        var view = new LaunchView();
+        Play();   // the whole view once: what the runtime sets up on first use is not garbage of a picture
+        Assert.Equal(0, Play());
+
+        long Play()
         {
+            var view = new LaunchView();
             view.Begin(look, ship.Start(Vector3.Zero), false, walls);
             var (at, rotation, home) = (ship.At, ship.Rotation, ship.Cockpit);
             for (int i = 0; i < 20; i++) view.Step(Dt, at, rotation, home, walls);
@@ -224,7 +228,7 @@ public sealed class LV1LaunchViewTests(ITestOutputHelper output)
             for (int i = 0; i < 100; i++) { walls.Of.TurnTo(i); view.Step(Dt, at, rotation, home, walls); }
             view.GoHome(false);
             for (int i = 0; i < 30; i++) view.Step(Dt, at, rotation, home, walls);
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            return GC.GetAllocatedBytesForCurrentThread() - before;
         }
     }
 
