@@ -268,15 +268,15 @@ public sealed class NL1ModelLightsTests
     // ── the setting ─────────────────────────────────────────────────────
 
     [Fact]
-    public void Classic_is_the_default_and_every_unknown_value_falls_back_to_it()
+    public void Small_lamps_are_the_default_and_every_unknown_value_falls_back_to_them()
     {
         Assert.Equal(["classic", "a", "b"], VisualFlags.Find(Key)!.Choices!);
-        Assert.Equal(ModelLightsLook.Classic, ModelLamp.Of(null));
-        Assert.Equal(ModelLightsLook.Classic, ModelLamp.Of(new VisualOptions()));
+        Assert.Equal(ModelLightsLook.Real, ModelLamp.Of(null));
+        Assert.Equal(ModelLightsLook.Real, ModelLamp.Of(new VisualOptions()));
         foreach (string bad in new[] { "\"c\"", "7", "true", "null" })
         {
             var read = JsonSerializer.Deserialize<VisualOptions>($$"""{"{{Key}}":{{bad}},"viewRange":12000}""")!;
-            Assert.Equal(ModelLightsLook.Classic, ModelLamp.Of(read));
+            Assert.Equal(ModelLightsLook.Real, ModelLamp.Of(read));
             Assert.Equal(12000f, read.ViewRange);
         }
         var stored = JsonSerializer.Deserialize<VisualOptions>($$"""{"{{Key}}":"b"}""");

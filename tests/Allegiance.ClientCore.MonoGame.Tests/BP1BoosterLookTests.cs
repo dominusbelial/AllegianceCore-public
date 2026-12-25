@@ -44,20 +44,20 @@ public sealed class BP1BoosterLookTests
     // ── the setting ─────────────────────────────────────────────────────
 
     [Fact]
-    public void Standard_is_the_default_and_every_unknown_value_falls_back_to_it()
+    public void Jet_is_the_default_and_every_unknown_value_falls_back_to_it()
     {
-        Assert.Equal(BoosterLook.Standard, BoosterShape.Of(null));
+        Assert.Equal(BoosterLook.Jet, BoosterShape.Of(null));
         var options = new VisualOptions();
-        Assert.Equal(BoosterLook.Standard, BoosterShape.Of(options));
+        Assert.Equal(BoosterLook.Jet, BoosterShape.Of(options));
         foreach (int index in new[] { -1, 4, 99 })
         {
-            options.SetChoice(VisualFlags.BoosterLookKey, 2);
-            Assert.Equal(BoosterLook.Jet, BoosterShape.Of(options));
+            options.SetChoice(VisualFlags.BoosterLookKey, 3);
+            Assert.Equal(BoosterLook.Blaze, BoosterShape.Of(options));
             options.SetChoice(VisualFlags.BoosterLookKey, index);
-            Assert.Equal(BoosterLook.Standard, BoosterShape.Of(options));
+            Assert.Equal(BoosterLook.Jet, BoosterShape.Of(options));
         }
         foreach (string bad in new[] { "\"plasma\"", "7", "true", "null" })
-            Assert.Equal(BoosterLook.Standard, BoosterShape.Of(JsonSerializer.Deserialize<VisualOptions>($$"""{"booster.look":{{bad}}}""")));
+            Assert.Equal(BoosterLook.Jet, BoosterShape.Of(JsonSerializer.Deserialize<VisualOptions>($$"""{"booster.look":{{bad}}}""")));
         var stored = JsonSerializer.Deserialize<VisualOptions>("""{"booster.look":"b"}""");
         Assert.Equal(BoosterLook.Blaze, BoosterShape.Of(VisualOptions.Resolve(stored, "booster.look=nonsense", out var warnings)));
         Assert.Single(warnings);

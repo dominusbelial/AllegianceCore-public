@@ -1,8 +1,8 @@
 # BP1 — booster exhaust from the ship's own nozzles
 
-New option `visuals.booster.look`: `standard` (the default, exactly today's picture), `classic` (the original's), `a` **jet**, `b` **blaze**.
+New option `visuals.booster.look`: `standard` (exactly the picture before BP1), `classic` (the original's), `a` **jet** (the default), `b` **blaze**.
 Change it under Options, Visuals, "Booster exhaust", or with `--visuals booster.look=a`. Only the picture changes. Thrust, fuel, speed,
-sound, wire and simulation are untouched. **You have not chosen yet, so nothing looks different until you do.**
+sound, wire and simulation are untouched. **You chose A on 2026-12-24. It is the default.**
 
 ## What a player sees
 
@@ -177,7 +177,7 @@ The suite counts as failed because of them and the slow cases; it started while 
 4. The headset: none of the looks was seen in one.
 5. A remodelled hull: are the flames in its nozzles?
 
-Then choose: `standard`, `a` or `b` as the default.
+Decided on 2026-12-24: A is the default.
 
 ## Numbers for the trailer
 

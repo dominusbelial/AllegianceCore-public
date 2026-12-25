@@ -3867,8 +3867,8 @@ list in **reverse**.
   shot looks, the *cannon bolt*: it covers the drawn model from the shot's position to its front end. The *burning part* is the bright
   share of that length: all of it on a cannon, 60 % on a Mini-LC. Sizes and fall-off: `src/Allegiance.ClientCore.Game/Rendering/ShotLook.cs`;
   drawing in `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs`. Native: `Igc/projectileIGC.cpp:50-56`. Report `LASER_CANNON_FX5.md`.
-- **Booster exhaust looks (BP1)** — `visuals.booster.look`: `standard` (default; one fire and smoke pair behind the hull's centre, P358),
-  `classic` (native, exact), `a` *jet*, `b` *blaze*. No key. Numbers: `src/Allegiance.ClientCore.Game/Rendering/BoosterLook.cs`; drawing order:
+- **Booster exhaust looks (BP1)** — `visuals.booster.look`: `standard` (one fire and smoke pair behind the hull's centre, P358),
+  `classic` (native, exact), `a` *jet* (default), `b` *blaze*. No key. Numbers: `src/Allegiance.ClientCore.Game/Rendering/BoosterLook.cs`; drawing order:
   `src/Allegiance.ClientCore.Game/Game1.BoosterLook.cs`. An *exhaust port* is a place where exhaust leaves the drawn model, measured from its
   "thrust", "smoke" and "rocket" frames: `src/Allegiance.ClientCore.Game/Rendering/ShipExhaust.cs`. A *puff* is one cloud of the smoke, thrown out on a fixed beat;
   a *trail* is one ship's memory of its puffs: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumes.cs`. The *kick* is the first 0.6 s after lighting.
@@ -3878,7 +3878,7 @@ list in **reverse**.
 - **Model lights (NL1)** — the blinking lights in the `lights` data of a native ship, probe or station model (native `LightsGeo`,
   `effect/efapp.cpp:99-235`). Place, size, colour, rhythm and the 32-pixel cutoff: `src/Allegiance.ClientCore.Game/Rendering/NativeStationLights.cs`,
   called for all three through `NativeScene.AppendModelLights`. All flash in step: 0.15 s in every 1.25 s. A remodel wears its native
-  hull's lights; only a *stand-in* has the three invented ones. Option `visuals.modelLights.look`: `classic` (default), `a` small lamps,
+  hull's lights; only a *stand-in* has the three invented ones. Option `visuals.modelLights.look`: `classic`, `a` small lamps (default),
   `b` cinematic. A *lamp* is one light in A or B, its *hull light* what it throws on the model behind it, its *afterglow* the short
   fade after a flash: `src/Allegiance.ClientCore.Game/Rendering/ModelLamp.cs`, drawn by
   `src/Allegiance.ClientCore.Game/Rendering/ModelLampRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/ModelLamp.fx`; draw order:

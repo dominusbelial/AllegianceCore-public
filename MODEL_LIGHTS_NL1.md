@@ -1,7 +1,7 @@
 # NL1 — the ships' own blinking lights, smoking probes, and two new looks
 
 Every ship, probe and station now shows the lights its original model has. Damaged probes smoke. This is on for everyone.
-A new option, `visuals.modelLights.look`, changes how the lights are drawn: `classic` (default until you choose), `a`, `b`.
+A new option, `visuals.modelLights.look`, changes how the lights are drawn: `classic`, `a` (the default: the owner chose it on 2026-12-25), `b`.
 
 ## What a player sees
 
@@ -157,7 +157,6 @@ of them from NL1; the computer was busy with another task.
 
 ## Decisions for you
 
-- Which look becomes the default?
 - Is it right that a cloaked ship's lights fade with its hull? It hides cloaked ships better than native would.
 
 ## Also found, not changed

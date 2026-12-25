@@ -420,12 +420,12 @@ public static class VisualFlags
         // DF1 — the owner asked for a better one on 2026-12-24. The order is that of DamageFlashLook.
         new VisualFlag(DamageFlashLookKey, "Damage flash", "full red view, edge light, off as in the original",
             VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge"),
-        // BP1 — standard until the owner has chosen. The order is that of BoosterLook.
+        // BP1 — a is the default: the owner chose it on 2026-12-24. The order is that of BoosterLook.
         new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
-            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "standard"),
-        // NL1 — classic until the owner has chosen. The order is that of ModelLightsLook.
+            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a"),
+        // NL1 — a is the default: the owner chose it on 2026-12-25. The order is that of ModelLightsLook.
         new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "classic"),
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(

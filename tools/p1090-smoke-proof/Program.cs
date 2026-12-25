@@ -82,6 +82,8 @@ internal static class Program
         }) { LoadVfxAssets = gd => healthy ? new VfxAssets(gd) : new VfxAssets(gd, path => Open(gd, path), Upload) };
         game.Content.RootDirectory = work;
         game.RunOneFrame();
+        // This proof is about the smoke of the plume that BP1's looks replace.
+        Field<VisualOptions>(game, "_visuals").SetChoice(VisualFlags.BoosterLookKey, 0);
         var assets = Field<VfxAssets>(game, "_vfxAssets");
         Check(assets.Smoke.Length == (healthy ? 64 : 0), "unexpected Cloud01 frame count");
         int presents = FlyTwoSectors(game);

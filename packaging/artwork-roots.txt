@@ -717,6 +717,8 @@ dropobject.ogg
 dtac.cvh
 dtac.mdl
 dtacbmp.mdl
+e_booster.png
+e_boosterbmp.mdl
 e_fire.png
 e_firebmp.mdl
 e_smoke.png

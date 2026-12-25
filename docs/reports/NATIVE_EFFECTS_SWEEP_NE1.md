@@ -132,7 +132,7 @@ Ordered by my judgement of how much a player sees: how often it happens and how 
 - **Verification:** Tests with 0, 1, 2 and 4 thrust frames, and a smoke-only hull; inspector capture of a twin-engine fighter.
 
 ### 5. Afterburner plume from the real nozzles — partial, parity
-- **Status (BP1, 2026-12-24):** done on desktop as the choice `classic` of `visuals.booster.look`, beside two new looks that burn in the real nozzles. Not the default; missing in the browser, whose art pack has no `e_booster`. The count below is corrected there: of the 179 hull models of `PCore001.igc`, 121 have a "smoke" frame, none a "rocket" frame, and 58 have neither. `BOOSTER_EXHAUST_BP1.md`.
+- **Status (BP1, 2026-12-24):** done on desktop as the choice `classic` of `visuals.booster.look`, beside two new looks that burn in the real nozzles. `classic` is not the default (`a` is); missing in the browser, whose art pack has no `e_booster`. The count below is corrected there: of the 179 hull models of `PCore001.igc`, 121 have a "smoke" frame, none a "rocket" frame, and 58 have neither. `BOOSTER_EXHAUST_BP1.md`.
 - **Scope:** Emit from every "smoke" frame using the native `e_booster` particle (ejection 12-15, random velocity spread, bright orange start), and keep fire+smoke only for "rocket" frames. A native hull with neither frame gets no plume.
 - **Out of scope:** Afterburner physics, sound, missile exhaust, per-engine ribbons.
 - **Verification:** Tests on emitter count, position and particle type per frame name; capture beside the current look. Show the owner first: 24 of 79 hulls would lose the plume they have now.
