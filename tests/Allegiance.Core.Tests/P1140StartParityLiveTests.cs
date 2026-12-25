@@ -144,6 +144,28 @@ public sealed class P1140StartParityLiveTests
         Console.WriteLine($"P1140-C01: side {sideA} start — leader {aId} holds {Live(server, aId).Wallet.Money} (2×{delta}), mate {bId} zeroed and donating to the leader");
     }
 
+    /// <summary>Under testUnlock ("Everything unlocked" in Skirmish) a pilot who sat down before the start keeps the
+    /// granted money. The reset used to take it, so the big ships were offered and every purchase was refused.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void Everything_unlocked_keeps_its_money_when_the_match_starts()
+    {
+        Require.Artwork();
+        const int money = 1_000_000;
+        var config = Config();
+        config.LiveSettings = new() { TestUnlock = new() { Enabled = true, AllTech = true, Money = money } };
+        using var server = new Srv();
+        server.Boot(config);
+        var mission = server.Missions[0];
+        StopPayday(server);
+        using var bot = new FltBot();
+        short id = Seat(server, bot, "unlock_early");
+        Assert.Equal(MissionStage.NotStarted, mission.Stage);
+        bot.SendPlayerReady(true, id);
+        Assert.True(PumpUntil(server, () => mission.Stage == MissionStage.Started, 4000) < 4000, $"stage={mission.Stage}");
+        Assert.True(Live(server, id).Wallet.Money >= money, $"wallet={Live(server, id).Wallet.Money}");
+    }
+
     // ── C-03 — docked drones stay docked until Started ─────────────────────
 
     /// <summary>⭐ P1140 C-03 — native's docked-drone auto-launch lives inside

@@ -2534,7 +2534,9 @@ private void CompleteStartCountdown(Mission mission, double now)
                 if (!ReferenceEquals(live.Ship.Mission, mission) || live.Ship.SideId != side.Id) continue;
                 // pfsShip->SetMoney(0), fsmission.cpp:2015. A test harness bot keeps its configured grant:
                 // it is seated before the start, so the reset took the money testHarness.money promises.
-                live.Wallet.Money = ConnOf(live.Ship) is { } conn && HarnessGrantFor(conn) is { } harness ? harness.Money : 0;
+                // So does everybody under testUnlock ("Everything unlocked" in Skirmish): the ships would be offered, then refused.
+                live.Wallet.Money = ConnOf(live.Ship) is { } conn && HarnessGrantFor(conn) is { } harness ? harness.Money
+                    : _config.LiveSettings?.TestUnlock is { Enabled: true } unlock ? unlock.Money : 0;
                 if (leader is null || ReferenceEquals(live.Ship, leader)) continue;
                 SetAutoDonate(live, leader, 0, bSend: true);        // fsmission.cpp:2022-2023
             }
