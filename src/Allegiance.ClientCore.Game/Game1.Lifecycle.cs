@@ -999,6 +999,8 @@ public sealed partial class Game1
         // missing-bed silence (see Audio.Music remarks).
         _music = new Audio.Music(Content, audioDevice, _sound);
         _music.Load();
+        _music.Restore(audioPreferences.Music, audioPreferences.MusicLevel);
+        _music.Changed = () => ChangeSoundPreferences(p => { p.Music = _music.Enabled; p.MusicLevel = _music.Volume; });
     }
 
     private void ComputeCaptureCamera(float aspect, out Matrix view, out Matrix proj, out Vector3 cameraEye)

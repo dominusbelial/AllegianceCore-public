@@ -59,6 +59,7 @@
                ../Allegiance.ClientCore.Game/Rendering/HdCompressedUpload.Cube.cs;
                ../Allegiance.ClientCore.Game/Rendering/LookPackArt.cs;
                ../Allegiance.ClientCore.Game/Audio/Music.cs;
+               ../Allegiance.ClientCore.Game/Audio/GameScore.cs;
                ../Allegiance.ClientCore.Game/Audio/AudioDevice.cs;
                ../Allegiance.ClientCore.Game/Audio/AsrSound.cs;
                ../Allegiance.ClientCore.Game/Audio/TrainingVoicePcm.cs;

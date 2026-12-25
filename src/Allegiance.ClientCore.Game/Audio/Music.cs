@@ -42,6 +42,7 @@ public sealed class Music : IDisposable, IMenuMusic
     private readonly ContentManager _content;
     private AudioVoice? _flight;    // flightmusic loop
     private AudioVoice? _station;   // stationmusic loop
+    private GameScore? _score;      // GM1
     private bool _warned;
     private bool _disposed;
 
@@ -87,6 +88,30 @@ public sealed class Music : IDisposable, IMenuMusic
         if (!_device.TryInitialize()) return;
         _flight = Track(FlightAsset);
         _station = Track(StationAsset);
+        _score = GameScore.Open(ScoreFolder, sound => _sounds?.MusicVoice(sound) ?? Loop(sound));
+    }
+
+    /// <summary>GM1 — where the port's own tracks are.</summary>
+    internal string ScoreFolder { get; init; } = GameScore.DefaultFolder;
+
+    /// <summary>GM1 — once per update, everywhere. The menu and the offline skirmish have the port's own music; anywhere
+    /// else the place is None and the beds above are as they were.</summary>
+    /// <param name="threatened">An enemy ship is near, or the ship was just hit.</param>
+    public void UpdateScore(ScorePlace place, bool threatened, double now, float seconds)
+    {
+        if (_score is null) return;
+        if (place == ScorePlace.Patrol) place = _score.Flight(threatened, now);
+        _score.Update(_planner.Enabled ? place : ScorePlace.None, _planner.Volume, seconds);
+    }
+
+    internal SoundState ScoreState(ScorePlace place) => _score?.State(place) ?? SoundState.Stopped;
+
+    /// <summary>GM1 — told when the player turns the music on or off, or changes its volume.</summary>
+    public Action? Changed { get; set; }
+    public void Restore(bool on, float volume)
+    {
+        if (on != _planner.Enabled) _planner.Toggle();
+        _planner.SetVolume(volume);
     }
 
     /// <summary>Drive the music mix for the current frame from the live dock
@@ -107,6 +132,7 @@ public sealed class Music : IDisposable, IMenuMusic
     {
         _planner.Toggle();
         Console.WriteLine($"[monogame] music {( _planner.Enabled ? "ON" : "OFF" )}");
+        Changed?.Invoke();
     }
 
     /// <summary>Raise the music volume one step (mirrors native
@@ -116,6 +142,7 @@ public sealed class Music : IDisposable, IMenuMusic
     {
         _planner.VolumeUp();
         Console.WriteLine($"[monogame] music volume -> {_planner.Volume:F3}");
+        Changed?.Invoke();
     }
 
     /// <summary>Lower the music volume one step (mirrors native
@@ -125,6 +152,7 @@ public sealed class Music : IDisposable, IMenuMusic
     {
         _planner.VolumeDown();
         Console.WriteLine($"[monogame] music volume -> {_planner.Volume:F3}");
+        Changed?.Invoke();
     }
 
     private void Apply(MusicCommand cmd)
@@ -196,6 +224,7 @@ public sealed class Music : IDisposable, IMenuMusic
         {
             _flight?.Dispose();
             _station?.Dispose();
+            _score?.Dispose();
         }
         catch { /* disposal must not throw */ }
     }

@@ -494,9 +494,10 @@ public sealed partial class SoundManager
     }
 
     /// <summary>A music bed that follows the mix and the volumes like every other sound.</summary>
-    internal AudioVoice MusicVoice(string asset)
+    internal AudioVoice MusicVoice(string asset) => MusicVoice(LoadSound(asset));
+    internal AudioVoice MusicVoice(SoundEffect sound)
     {
-        var voice = NewVoice(LoadSound(asset));
+        var voice = NewVoice(sound);
         voice.IsLooped = true;
         voice.Place(MixBus.Music, 1);
         SetGroup(voice, SoundGroup.Music);

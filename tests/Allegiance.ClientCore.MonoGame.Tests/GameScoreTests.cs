@@ -1,0 +1,80 @@
+using Allegiance.ClientCore.MonoGame.Audio;
+using Microsoft.Xna.Framework.Audio;
+
+namespace Allegiance.ClientCore.MonoGame.Tests;
+
+public class GameScoreTests
+{
+    private static void Run(ScoreMix mix, ScorePlace place, float seconds)
+    {
+        for (float t = 0; t < seconds; t += 1 / 60f) mix.Step(place, 1 / 60f);
+    }
+
+    [Theory]
+    [InlineData(ScorePlace.Menu, 0)]
+    [InlineData(ScorePlace.Hangar, 1)]
+    [InlineData(ScorePlace.Patrol, 2)]
+    [InlineData(ScorePlace.Battle, 3)]
+    [InlineData(ScorePlace.None, -1)]
+    public void One_track_is_left_after_a_change(ScorePlace place, int track)
+    {
+        var mix = new ScoreMix();
+        Run(mix, place == ScorePlace.Menu ? ScorePlace.Hangar : ScorePlace.Menu, 6);
+        Run(mix, place, 6);
+        for (int i = 0; i < ScoreMix.Tracks.Length; i++) Assert.Equal(i == track ? 1 : 0, mix.Gain(i), 3);
+    }
+
+    [Fact]
+    public void A_change_keeps_its_loudness_half_way()
+    {
+        var mix = new ScoreMix();
+        Run(mix, ScorePlace.Patrol, 6);
+        Run(mix, ScorePlace.Battle, .75f);
+        Assert.Equal(1, mix.Gain(2) * mix.Gain(2) + mix.Gain(3) * mix.Gain(3), 1);
+        Assert.InRange(mix.Gain(3), .6f, .8f);
+    }
+
+    [Fact]
+    public void The_battle_goes_on_for_a_while_after_the_last_enemy()
+    {
+        var mix = new ScoreMix();
+        Assert.Equal(ScorePlace.Patrol, mix.Flight(false, 10));
+        Assert.Equal(ScorePlace.Battle, mix.Flight(true, 11));
+        Assert.Equal(ScorePlace.Battle, mix.Flight(false, 11 + ScoreMix.CalmAfterSeconds - .1));
+        Assert.Equal(ScorePlace.Patrol, mix.Flight(false, 11 + ScoreMix.CalmAfterSeconds));
+        mix.Flight(true, 40);
+        mix.Step(ScorePlace.Hangar, .1f);   // docked: the next flight starts calm
+        Assert.Equal(ScorePlace.Patrol, mix.Flight(false, 41));
+    }
+
+    [Fact]
+    public void Missing_and_broken_files_are_silent()
+    {
+        string folder = Directory.CreateTempSubdirectory("score").FullName;
+        try
+        {
+            Assert.Null(GameScore.Open(folder, _ => throw new InvalidOperationException()));
+            File.WriteAllText(Path.Combine(folder, "menu.ogg"), "not a sound");
+            using var score = GameScore.Open(folder, _ => throw new InvalidOperationException())!;
+            for (int i = 0; i < 40; i++) { score.Update(i < 20 ? ScorePlace.Menu : ScorePlace.Battle, 1, .1f); Thread.Sleep(5); }
+            Assert.All(ScoreMix.Tracks, t => Assert.Equal(SoundState.Stopped, score.State(t)));
+        }
+        finally { Directory.Delete(folder, true); }
+    }
+
+    [Fact]
+    public void The_switch_and_the_level_are_restored_and_reported()
+    {
+        using var music = new Music(null!, new AudioDevice(initialize: () => { }));
+        int changes = 0;
+        music.Restore(true, .5f);
+        music.Changed = () => changes++;
+        Assert.True(music.Enabled);
+        Assert.Equal(.5f, music.Volume);
+        music.VolumeUp();
+        music.VolumeDown();
+        music.Toggle();
+        Assert.False(music.Enabled);
+        Assert.Equal(3, changes);
+    }
+}

@@ -105,6 +105,10 @@ public sealed class IntroPreferences
     /// compared both by ear (2026-12-24).</summary>
     public bool NewSoundMix { get; set; } = true;
 
+    /// <summary>GM1 — the music switch and its level. Without music files there is nothing to hear.</summary>
+    public bool Music { get; set; } = true;
+    public float MusicLevel { get; set; } = 0.8f;
+
     /// <summary>MA-031 — VR: darken the edges of the view while the ship turns or
     /// accelerates hard, and how much. A port addition, off by default.</summary>
     public Vr.VrVignetteLevel VrVignette { get; set; }
