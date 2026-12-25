@@ -3090,7 +3090,7 @@ bool isThreat =
         // The requested role can be locked while this life flies a temporary
         // fighter/scout. Research finales can additionally assign a verified legal
         // station-damaging strike loadout on another player hull.
-        if (string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase) && !ConquestGame(cs) && !KillsGame(cs)
+        if (string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase) && !ConquestGame(cs) && !KillsGame(cs) && !BaseTruce(bot, now)
             && Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var flyingHull)
             && (Showcase.ClassifyHull(flyingHull) == Showcase.HullRole.Bomber
                 || CivStationDutyHull(bot, cs, flyingHull, myCluster)

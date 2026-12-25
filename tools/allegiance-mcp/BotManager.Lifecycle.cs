@@ -345,7 +345,7 @@ internal sealed partial class BotManager
             if (!world.WorldReady) return false;
             short? battleTarget = _mapBattleTarget ? ResolveShowcaseTarget(world) : null;
             short? target = null;
-            if (bot.TargetSector is not null && string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase))
+            if (bot.TargetSector is not null && string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase) && !BaseTruce(bot, now))
             {
                 target = world.Stations.Values.Where(s => s.SideId >= 0 && s.SideId != bot.Side)
                     .Select(s => (short?)s.ClusterId).FirstOrDefault();
