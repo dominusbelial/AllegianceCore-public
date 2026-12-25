@@ -52,6 +52,7 @@ internal sealed partial class BotManager
         if (crowd < NovaCrowd) return;
         cs.SendFireExpendable(EquipmentType.Dispenser);
         bot.NovaDropped = true;
+        bot.VoiceWish = VoiceEvent.NovaBomb;
         WeaponCoverage.Global.RecordDispenserDrop(bot.ShipId, part);
         Console.WriteLine($"[sc4] nova bomb dropped bot={bot.Name} side={bot.Side} sector={sector} enemies={crowd}");
     }

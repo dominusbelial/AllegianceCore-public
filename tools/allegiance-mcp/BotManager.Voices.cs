@@ -8,13 +8,15 @@ namespace Allegiance.Tools.McpSpawner;
 /// All bot programs of a match share one limit, so that a large battle does not become noise.</summary>
 internal sealed partial class BotManager
 {
-    internal enum VoiceEvent { PicksUp, NeedsPickup, Launched, Reply, Kill, Podded, Hurt, WingLeaves, Won, Lost }
+    internal enum VoiceEvent { PicksUp, NeedsPickup, PickupMissed, NovaBomb, Launched, Reply, Kill, Podded, Hurt, WingLeaves, Won, Lost }
 
     // Numbers of the native sonic chat table.
     private static readonly Dictionary<VoiceEvent, short[]> VoiceLines = new()
     {
         [VoiceEvent.PicksUp] = [77, 214],                                  // On my way., I gotcha.  Hold still (come to me).
         [VoiceEvent.NeedsPickup] = [21, 65],                               // I need a pick up... Help, I need rescue. Help!
+        [VoiceEvent.PickupMissed] = [236],                                 // Read the chat!
+        [VoiceEvent.NovaBomb] = [229],                                     // That's the bomb, baby.
         [VoiceEvent.Launched] = [YeeHaw, YeeHaw, YeeHaw, 26, 68, 328, 334], // Yee-haaaaaw!, Go Go Go!, Taking it to them..., It's gametime., Let's go people, ...
         [VoiceEvent.Reply] = [15, 18, 76, 77, 237],                        // Affirmative!, Acknowledged!, I'm on it, On my way., Roger.
         [VoiceEvent.Kill] = [53, 56, 105, 106, 110, 115, 182, 219, 227],   // Sweet!, Ahhh Yeah!, Death becomes you., Easier than shooting fish in a barrel., ...
@@ -36,7 +38,7 @@ internal sealed partial class BotManager
     private readonly Dictionary<(short Side, short Line), double> _voiceSaid = [];
 
     /// <summary>What happened to the pilot; spoken at the next tick.</summary>
-    private sealed partial class ActiveBot { public bool VoiceHurt; public VoiceEvent? VoiceWish; public bool VoiceFlying; public long? VoiceHeard; public double VoiceReplyAt; }
+    private sealed partial class ActiveBot { public bool VoiceHurt; public bool VoiceCalledForLift; public VoiceEvent? VoiceWish; public bool VoiceFlying; public long? VoiceHeard; public double VoiceReplyAt; }
 
     internal static short[] VoiceLinesOf(VoiceEvent what) => VoiceLines[what];
 
@@ -65,7 +67,8 @@ internal sealed partial class BotManager
     {
         if (Volatile.Read(ref _voiceLinesPerMinute) <= 0) return;
         if (bot.IsPod) bot.VoiceFlying = false;
-        else if (!bot.VoiceFlying && CsSector(cs) >= 0) { bot.VoiceFlying = true; bot.VoiceWish ??= VoiceEvent.Launched; }
+        else bot.VoiceCalledForLift = false;
+        if (!bot.IsPod && !bot.VoiceFlying && CsSector(cs) >= 0) { bot.VoiceFlying = true; bot.VoiceWish ??= VoiceEvent.Launched; }
         if (bot.VoiceWish is { } wish) { bot.VoiceWish = null; Say(bot, wish); }
 
         lock (cs.Gate)
@@ -108,8 +111,8 @@ internal sealed partial class BotManager
         if (rate <= 0 || bot.Cs is not { } cs) return;
         double clock = (DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds;
         long turn = -1;
-        // An answer comes when it is asked for; its own pause limits it.
-        if (what != VoiceEvent.Reply)
+        // An answer comes when it is asked for; its own pause limits it. A Nova Bomb is rare enough.
+        if (what is not (VoiceEvent.Reply or VoiceEvent.NovaBomb))
         {
             if (VoiceTurn(clock, rate, Partition?.Index ?? 0, Partition?.Count ?? 1) is not { } mine) return;
             turn = mine;
@@ -120,13 +123,14 @@ internal sealed partial class BotManager
             if (turn >= 0 && _voiceTurnUsed.TryGetValue(bot.Side, out long used) && used == turn) return;
             // Many pilots may cheer or say "Affirmative!"; the other lines wear out quickly.
             var fresh = VoiceLines[what].Where(l => !_voiceSaid.TryGetValue((bot.Side, l), out double at)
-                || clock - at >= (l == YeeHaw || what == VoiceEvent.Reply ? VoiceCheerRepeatSeconds : VoiceRepeatSeconds)).ToArray();
+                || clock - at >= (l == YeeHaw || what is VoiceEvent.Reply or VoiceEvent.NovaBomb ? VoiceCheerRepeatSeconds : VoiceRepeatSeconds)).ToArray();
             if (fresh.Length == 0) return;
             line = fresh[Random.Shared.Next(fresh.Length)];
             if (turn >= 0) _voiceTurnUsed[bot.Side] = turn;
             _voiceSaid[(bot.Side, line)] = clock;
         }
         cs.SendChat("", ChatTarget.Team, bot.Side, voiceOver: line);
+        if (what is VoiceEvent.NeedsPickup or VoiceEvent.PickupMissed) bot.VoiceCalledForLift = what == VoiceEvent.NeedsPickup;
         Console.WriteLine($"[voice] side={bot.Side} ship={bot.ShipId} event={what} line={line}");
     }
 

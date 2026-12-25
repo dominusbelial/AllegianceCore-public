@@ -28,6 +28,14 @@ public sealed class BotVoicesTests
     public void Silent_by_default() => Assert.Null(BotManager.VoiceTurn(100, 0, 0, 1));
 
     [Fact]
+    public void The_bomb_and_the_missed_pickup_have_their_own_native_line()
+    {
+        string Text(BotManager.VoiceEvent what) => Allegiance.Core.Audio.NativeVoiceCatalog.Caption(Assert.Single(BotManager.VoiceLinesOf(what)));
+        Assert.Equal("That's the bomb, baby.", Text(BotManager.VoiceEvent.NovaBomb));
+        Assert.Equal("Read the chat!", Text(BotManager.VoiceEvent.PickupMissed));
+    }
+
+    [Fact]
     public void Every_event_has_lines_of_the_native_table()
     {
         foreach (var what in Enum.GetValues<BotManager.VoiceEvent>())

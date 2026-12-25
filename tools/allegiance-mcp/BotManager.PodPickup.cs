@@ -107,6 +107,7 @@ internal sealed partial class BotManager
             }
         }
         if (found && !bot.SeeksLift) bot.VoiceWish ??= VoiceEvent.NeedsPickup;
+        if (!found && bot.SeeksLift && bot.VoiceCalledForLift) bot.VoiceWish ??= VoiceEvent.PickupMissed;   // called, and nobody came
         bot.SeeksLift = found;
         if (!found) return false;
         cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
