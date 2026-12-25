@@ -22,7 +22,7 @@ public sealed class BombWarningTests
             SideId: side, ClusterId: sector, ShipId: 5, OtTarget: -1, OidTarget: -1, CreateNow: true),
     });
 
-    [Fact]
+    [SkippableFact]
     public void Warns_once_of_each_enemy_bomb_in_the_sector_and_gives_the_nearest_distance()
     {
         Require.Artwork();
