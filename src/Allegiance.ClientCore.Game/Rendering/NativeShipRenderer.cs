@@ -355,6 +355,19 @@ public sealed partial class NativeShipRenderer : IDisposable
         return _nozzles[modelStem] = EngineNozzles.Measure(mdl);
     }
 
+    /// <summary>BP1 — where the booster's exhaust leaves the model that is drawn (<see cref="ShipExhaust.Measure"/>), measured once
+    /// for each look. A remodel without any engine frame uses the classic model's; empty when that has none either.</summary>
+    public IReadOnlyList<ExhaustPort> ExhaustsFor(string modelStem, ShipLook wanted)
+    {
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        if (_exhausts.TryGetValue(key, out var ports)) return ports;
+        if (MeshFor(modelStem, wanted) is null || !_parsed.TryGetValue(key, out var mdl)) return [];
+        ports = ShipExhaust.Measure(mdl.Meshes, mdl.Frames);
+        if (ports.Count == 0 && key.Look != ShipLook.Classic) ports = ExhaustsFor(modelStem, ShipLook.Classic);
+        return _exhausts[key] = ports;
+    }
+    private readonly Dictionary<LookKey, IReadOnlyList<ExhaustPort>> _exhausts = new();
+
     /// <summary>FX3 — how far in front of its middle the drawn model ends on the ship's own axis, in model units: the place
     /// where a mining beam leaves the hull. Measured once for each look on the mesh that is drawn; 0 when unknown.</summary>
     public float NoseOf(string modelStem, ShipLook wanted)

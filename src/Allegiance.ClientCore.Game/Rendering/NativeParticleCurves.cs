@@ -96,4 +96,20 @@ public static class NativeParticleCurves
         float k = 0.5f * c * c;
         return (k * 1.5f, k * 2.0f, c, k);
     }
+
+    /// <summary>
+    /// Booster tint — native <c>AfterburnerBehavior::Render</c> (<c>particlegeo.cpp:172-190</c>). For the first tenth of its
+    /// life the puff is bright orange <c>(1, 0.75, 0.25, 0.25)</c>; then it drops to the smoke's grey and fades out.
+    /// <paramref name="lifeFrac"/> is elapsed / duration.
+    /// </summary>
+    public static (float R, float G, float B, float A) BoosterColor(float lifeFrac)
+    {
+        float c = 0.25f * BoosterCountdown(lifeFrac);
+        return lifeFrac < 0.1f ? (c * 4f, c * 3f, c, c) : (c, c * 0.8f, c, c);
+    }
+
+    /// <summary>Booster size — from 1 to 2 times its base size (<c>particlegeo.cpp:192-196</c>).</summary>
+    public static float BoosterSizeScale(float lifeFrac) => 2f - BoosterCountdown(lifeFrac);
+
+    private static float BoosterCountdown(float lifeFrac) => Math.Clamp((1f - lifeFrac) / 0.9f, 0f, 1f);
 }

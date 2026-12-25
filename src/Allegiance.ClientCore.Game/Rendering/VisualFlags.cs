@@ -199,6 +199,11 @@ public static class VisualFlags
     /// <c>effect/efgeo.cpp:858-980</c>), unchanged; a and b are the port's own. Which ships show one does not read it.</summary>
     public const string MiningBeamLookKey = "miningBeam.look";
 
+    /// <summary>BP1 — how a booster's exhaust looks: <see cref="BoosterLook"/>. <c>standard</c> is the port's picture since P358;
+    /// <c>classic</c> is native's (<c>effect/thinggeo.cpp:758-917</c>), where a hull without an exhaust frame shows nothing; a and b
+    /// are the port's own. Which ships have one, thrust, fuel and sound do not read it. Desktop only.</summary>
+    public const string BoosterLookKey = "booster.look";
+
     /// <summary>DF1 — what the screen does when your own ship is hit: <see cref="DamageFlashLook"/>. All choices are the port's own;
     /// native only blinks the gauges, and they blink with every choice.</summary>
     public const string DamageFlashLookKey = "damageFlash.look";
@@ -411,6 +416,9 @@ public static class VisualFlags
         // DF1 — the owner asked for a better one on 2026-12-24. The order is that of DamageFlashLook.
         new VisualFlag(DamageFlashLookKey, "Damage flash", "full red view, edge light, off as in the original",
             VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge"),
+        // BP1 — standard until the owner has chosen. The order is that of BoosterLook.
+        new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
+            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "standard"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(

@@ -3867,6 +3867,14 @@ list in **reverse**.
   shot looks, the *cannon bolt*: it covers the drawn model from the shot's position to its front end. The *burning part* is the bright
   share of that length: all of it on a cannon, 60 % on a Mini-LC. Sizes and fall-off: `src/Allegiance.ClientCore.Game/Rendering/ShotLook.cs`;
   drawing in `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs`. Native: `Igc/projectileIGC.cpp:50-56`. Report `LASER_CANNON_FX5.md`.
+- **Booster exhaust looks (BP1)** — `visuals.booster.look`: `standard` (default; one fire and smoke pair behind the hull's centre, P358),
+  `classic` (native, exact), `a` *jet*, `b` *blaze*. No key. Numbers: `src/Allegiance.ClientCore.Game/Rendering/BoosterLook.cs`; drawing order:
+  `src/Allegiance.ClientCore.Game/Game1.BoosterLook.cs`. An *exhaust port* is a place where exhaust leaves the drawn model, measured from its
+  "thrust", "smoke" and "rocket" frames: `src/Allegiance.ClientCore.Game/Rendering/ShipExhaust.cs`. A *puff* is one cloud of the smoke, thrown out on a fixed beat;
+  a *trail* is one ship's memory of its puffs: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumes.cs`. The *kick* is the first 0.6 s after lighting.
+  *Shock diamonds* are the bright knots in a jet. Batched drawing: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumeRenderer.cs` with
+  `src/Allegiance.ClientCore.Game/Shaders/BoosterPlume.fx`. Native's own pool: `src/Allegiance.ClientCore.Game/Rendering/BoosterClassicParticles.cs`, after
+  `effect/thinggeo.cpp:758-917`. Desktop only. Proof, cost and rules: `tools/bp1-booster-proof/Program.cs`. Report `BOOSTER_EXHAUST_BP1.md`.
 - **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
   choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
   Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of

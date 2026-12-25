@@ -9,6 +9,10 @@ public sealed class FlightEffectPools
     public WarpTransitParticles Warp { get; } = new();
     public DamageDebrisParticles Damage { get; } = new();
     public ShipEngineTrailParticles Engines { get; } = new();
+    /// <summary>BP1 — empty unless <c>visuals.booster.look</c> is classic.</summary>
+    public BoosterClassicParticles BoosterClassic { get; } = new();
+    /// <summary>BP1 — empty unless <c>visuals.booster.look</c> is a or b.</summary>
+    public BoosterPlumes BoosterPlumes { get; } = new();
     public ShipMotionTrailRibbons Motion { get; } = new();
     public HullHitSparkParticles HullHits { get; } = new();
     public ShieldFlareParticles Shields { get; } = new();
@@ -37,6 +41,8 @@ public sealed class FlightEffectPools
         Warp.Reset();
         Damage.Reset();
         Engines.Reset();
+        BoosterClassic.Reset();
+        BoosterPlumes.Reset();
         Motion.Reset();
         HullHits.Reset();
         Shields.Reset();
@@ -58,6 +64,7 @@ public sealed class FlightEffectPools
         Warp.Update(dt);
         Damage.Update(dt);
         Engines.Update(dt);
+        BoosterClassic.Update(dt);
         Motion.Advance(dt);
         HullHits.Update(dt);
         Shields.Update(dt);

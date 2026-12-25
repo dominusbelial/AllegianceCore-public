@@ -37,6 +37,8 @@ public class RendererDisposalGuardTests
         "_commandGridRenderer",       // P640 — disposed by UnloadContent
         "_debrisRenderer",            // P646 — was never disposed
         "_engineTrailRenderer",       // P646 — was never disposed
+        "_boosterPlumeRenderer",      // BP1 — looks A and B of the booster exhaust
+        "_boosterDecals",             // BP1 — native booster exhaust
         "_nozzleGlowRenderer",        // P646 — was never disposed
         "_navStrobeRenderer",         // P646 — was never disposed
         "_motionTrailRenderer",       // P646 — was never disposed

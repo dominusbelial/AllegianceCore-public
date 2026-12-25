@@ -1359,6 +1359,8 @@ public sealed partial class Game1
                 // behind a boosting ship and thins/stops as its power decays
                 // after the afterburner button is released (the m_fThrustPower>0
                 // gate), for the local hull AND every visible remote ship.
+                if (!DrawBoosterLook(cameraEye, view, proj, (float)dt, me))   // BP1 — none of it runs with the standard look
+                {
                 if (!VrRepeatPass) foreach (var kv in _engineTrailEmitters)
                 {
                     // Native draws thrust trails at every distance (no LOD gate in
@@ -1372,6 +1374,7 @@ public sealed partial class Game1
                 _drawEngineTrailViews.Clear();
                 _drawEngineTrailViews.AddRange(_engineTrail.Enumerate());
                 _engineTrailRenderer.Draw(_drawEngineTrailViews, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
+                }
 
                 // P365/NG4 — the engine glows (native ThingGeoImpl::RenderGlow,
                 // thinggeo.cpp:1419-1443): one decal at every "thrust" frame of each

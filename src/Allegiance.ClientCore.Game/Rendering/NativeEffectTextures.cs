@@ -52,6 +52,8 @@ public sealed class NativeEffectTextures : IDisposable
     // ── Stem constants (the native art names; each renderer resolves one) ──
     /// <summary>Smoke puff artwork (particlegeo.cpp SmokeBehavior) — a PNG script.</summary>
     public const string SmokeStem = "e_smoke";
+    /// <summary>Booster puff artwork (particlegeo.cpp:10 AfterburnerBehavior) — a PNG script (BP1).</summary>
+    public const string BoosterStem = "e_booster";
     /// <summary>Fire puff artwork (FireBehavior) — a PNG script.</summary>
     public const string FireStem = "e_fire";
     /// <summary>Teleport/warp spark artwork (SparkBehavior) — a PNG script.</summary>
