@@ -1,28 +1,41 @@
+using System.Text.Json;
+
 namespace Allegiance.Tools.McpSpawner;
 
 /// <summary>Port orchestration, off by default. On a small map a bomber reaches the enemy home within minutes, so one
-/// cloaked bomber can end a large battle that has hardly begun. While the truce lasts, bombers fight at the battle sector.</summary>
+/// cloaked bomber can end a large battle that has hardly begun. While the truce lasts, bombers fight at the battle sector.
+/// Each side can have its own length, so that one side attacks first.</summary>
 internal sealed partial class BotManager
 {
-    private double _baseTruceUntil = double.NegativeInfinity;
+    private double[]? _baseTruceUntil;   // null: no truce
 
     /// <summary>The truce runs from the end of the spawn, like the finale clock; it also covers the spawn itself.</summary>
-    internal void BeginBaseTruce(double minutes) => Volatile.Write(ref _baseTruceUntil, minutes > 0 ? double.PositiveInfinity : double.NegativeInfinity);
-    internal void StartBaseTruceClock(double minutes)
+    internal void BeginBaseTruce(double[] minutes)
+        => Volatile.Write(ref _baseTruceUntil, [.. minutes.Select(m => m > 0 ? double.PositiveInfinity : double.NegativeInfinity)]);
+    internal void StartBaseTruceClock(double[] minutes)
     {
-        if (minutes <= 0) return;
-        Volatile.Write(ref _baseTruceUntil, Now() + minutes * 60);
-        Console.WriteLine(FormattableString.Invariant($"[base-truce] bombers leave enemy bases alone for {minutes:0.#} min"));
+        if (!minutes.Any(m => m > 0)) return;
+        double now = Now();
+        Volatile.Write(ref _baseTruceUntil, [.. minutes.Select(m => m > 0 ? now + m * 60 : double.NegativeInfinity)]);
+        Console.WriteLine($"[base-truce] bombers leave enemy bases alone, minutes by side: {string.Join(", ", minutes.Select(m => FormattableString.Invariant($"{m:0.#}")))}");
     }
 
     /// <summary>A pilot of the final attack is never held back.</summary>
     internal static bool BaseTruceHolds(double now, double until, bool finaleBomber) => now < until && !finaleBomber;
-    private bool BaseTruce(ActiveBot bot, double now) => BaseTruceHolds(now, Volatile.Read(ref _baseTruceUntil), bot.FinaleBomberActive);
+    private bool BaseTruce(ActiveBot bot, double now) => BaseTruceHolds(now, BaseTruceOf(Volatile.Read(ref _baseTruceUntil), bot.Side, double.NegativeInfinity), bot.FinaleBomberActive);
 
-    internal static double ReadBaseTruceMinutes(IDictionary<string, System.Text.Json.JsonElement> args)
+    /// <summary>The value of a side. The last one also counts for every side after it.</summary>
+    internal static double BaseTruceOf(double[]? bySide, int side, double none) => bySide is not { Length: > 0 } ? none : bySide[Math.Clamp(side, 0, bySide.Length - 1)];
+
+    /// <summary>One number for all sides, or a list by side number.</summary>
+    internal static double[] ReadBaseTruceMinutes(IDictionary<string, JsonElement> args)
     {
-        if (!args.TryGetValue("base_truce_minutes", out var value)) return 0;
-        if (value.ValueKind == System.Text.Json.JsonValueKind.Number && value.TryGetDouble(out double minutes) && minutes is >= 0 and <= 240) return minutes;
-        throw new ArgumentException("spawn_scenario: base_truce_minutes must be a number from 0 to 240");
+        if (!args.TryGetValue("base_truce_minutes", out var value)) return [];
+        if (value.ValueKind != JsonValueKind.Array) return [Minutes(value)];
+        if (value.GetArrayLength() is 0 or > 6) throw Wrong();
+        return [.. value.EnumerateArray().Select(Minutes)];
+
+        static double Minutes(JsonElement v) => v.ValueKind == JsonValueKind.Number && v.TryGetDouble(out double m) && m is >= 0 and <= 240 ? m : throw Wrong();
+        static ArgumentException Wrong() => new("spawn_scenario: base_truce_minutes must be a number from 0 to 240, or a list of 1 to 6 of them, one for each side");
     }
 }

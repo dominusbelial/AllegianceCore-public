@@ -435,12 +435,12 @@ public static class VisualFlags
         // NL1 — a is the default: the owner chose it on 2026-12-25. The order is that of ModelLightsLook.
         new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
-        // FA1 — a until the owner has chosen. The order is that of FactionArtLook.
+        // FA1 — a is the default: the owner chose it on 2026-12-25. The order is that of FactionArtLook.
         new VisualFlag(FactionArtLookKey, "Faction art", "behind loadout and lobby: classic, a dim, b bright",
             VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
-        // LV1 — classic is the default because the original does this. The order is that of LaunchViewLook.
+        // LV1 — a is the default: the owner chose it on 2026-12-25; classic is the original's. The order is that of LaunchViewLook.
         new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
-            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "classic"),
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
@@ -539,7 +539,7 @@ public static class VisualFlags
             // OFF restores the pre-P1107 Modern layout; Classic never reads it.
             DefaultOn: true),
 #if !BROWSER
-        // CS1 — classic until the owner has chosen. The order is that of ChaffLook.
+        // CS1 — classic is the default: the owner chose it on 2026-12-25. The order is that of ChaffLook.
         new VisualFlag(ChaffLookKey, "Chaff", "classic as in the original, a bright foil glints",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
 #endif

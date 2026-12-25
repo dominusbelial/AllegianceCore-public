@@ -49,11 +49,11 @@ public sealed class VisualFlagsTests
         // FX5 — `laserCannon.look` is `a`: the owner chose it on 2026-12-24.
         // DF1 — `damageFlash.look` is `edge`: the full red view was the port's own addition; native only blinks the gauges.
         // BP1 — `booster.look` is `a`: the owner chose it on 2026-12-24.
-        // CS1 — `chaff.look` is `classic`: native's chaff at native's size, until the owner chooses.
+        // CS1 — `chaff.look` is `classic`: the owner chose native's chaff on 2026-12-25.
         // NL1 — `modelLights.look` is `a`: the owner chose it on 2026-12-25.
-        // FA1 — `factionArt.look` is `a` until the owner has chosen.
-        // LV1 — `launchView` is `classic`: native shows the ship from outside for 3 s after a launch.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a modelLights.look=a factionArt.look=a launchView=classic trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
+        // FA1 — `factionArt.look` is `a`: the owner chose it on 2026-12-25.
+        // LV1 — `launchView` is `a`: the owner chose it on 2026-12-25.
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a modelLights.look=a factionArt.look=a launchView=a trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be

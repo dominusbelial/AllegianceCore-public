@@ -3900,7 +3900,7 @@ list in **reverse**.
   Drawing and upload: `src/Allegiance.ClientCore.Game/Rendering/FactionArtRenderer.cs`; the game's side:
   `src/Allegiance.ClientCore.Game/Game1.FactionArt.cs`. Desktop only. Proof: `tools/fa1-faction-art-proof/Program.cs`. Report `FACTION_ART_FA1.md`.
 - **Launch view (LV1)** — the camera outside the ship in the first seconds after a launch (native `OverrideCamera`, `WinTrek/trekigc.cpp:2917-2925`).
-  Option `visuals.launchView`: `off`, `classic` (native, default), `a` *orbit*, `b` *fly-by*. The *shot* is its 3 s outside, the *way home* the glide into
+  Option `visuals.launchView`: `off`, `classic` (native), `a` *orbit* (default since 2026-12-25), `b` *fly-by*. The *shot* is its 3 s outside, the *way home* the glide into
   the player's own view (1 s, 2 s to the chase view), *taking over* what ends the shot early in A and B. Camera path:
   `src/Allegiance.ClientCore.Game/Rendering/LaunchView.cs`; when it starts and ends and which keys wait: `src/Allegiance.ClientCore.Game/Game1.LaunchView.cs`.
   *Camera walls* are the stations, rocks and the carrier it must not enter: `src/Allegiance.ClientCore/Flight/CameraWalls.cs`. Not in the browser.

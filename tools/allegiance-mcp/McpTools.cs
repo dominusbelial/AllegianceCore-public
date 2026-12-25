@@ -111,7 +111,7 @@ internal static partial class McpTools
                         finale_reachable_strike = new { type = "boolean", @default = false, description = "P961 experimental showcase policy: count threats near the wing's path, cap at reachable armed reserved hulls, retarget impossible kills, and commit useful assembly plateaus. Rig A/B decides the default." },
                         finale_plateau_seconds = new { type = "number", @default = 45, minimum = 0, maximum = 600, description = "P961 — time without a new assembly high-water mark before a planner-useful short mass commits; 0 disables plateaus. Requires finale_reachable_strike." },
                         finale_engagement_range = new { type = "number", @default = 2500, exclusiveMinimum = 0, maximum = 10000, description = "P961 — threat envelope around each wing member's staging/release path, in game units. Recent actual wing attackers also count. Requires finale_reachable_strike." },
-                        base_truce_minutes = new { type = "number", @default = 0, minimum = 0, maximum = 240, description = "Showcase preset: for this many minutes after the spawn, bombers fight at the battle sector and leave enemy bases alone. The final attack is not held back. 0 = off." },
+                        base_truce_minutes = new { @default = 0, description = "Showcase preset: for this many minutes after the spawn, bombers fight at the battle sector and leave enemy bases alone. The final attack is not held back. 0 = off. A list gives each side its own length by side number (the last also counts for later sides), so that one side attacks first.", anyOf = new object[] { new { type = "number", minimum = 0, maximum = 240 }, new { type = "array", minItems = 1, maxItems = 6, items = new { type = "number", minimum = 0, maximum = 240 } } } },
                         early_strikes = new { type = "boolean", @default = false, description = "MA-034 — each side strikes an observed enemy station before the final phase, as soon as enough pilots carry station-damaging weapons and have a route. Also keeps every wing demand within what the side can field. Set finale_deadline_seconds to the server's own finale timeout." },
                         sustainable_raid = new { type = "boolean", @default = false, description = "Research commander: send one ordinary wing per side when its observed target, route, home reserve and mounted grants support a station kill. Does not start the finale." },
                         finale_prearm_minutes = new { type = "number", @default = 0, minimum = 0, description = "P959 — how many minutes before finale_after_minutes the reserved wing is docked and legally refitted, so refit trips inside the strike window drop (0 disables)." },
@@ -654,7 +654,7 @@ internal static partial class McpTools
         if (economyFree)
             Console.WriteLine($"[deathmatch] spawn composition: fighters only ({economyObservation.KnownAsteroids} known asteroids, "
                 + $"{economyObservation.MineableAsteroids} mineable) — {economyWhy}");
-        double baseTruce = BotManager.ReadBaseTruceMinutes(args);
+        double[] baseTruce = BotManager.ReadBaseTruceMinutes(args);
         var finaleSettings = preset is "flags" or "artifacts" or "conquest" or "kills" ? new ShowcaseFinale.Settings(AfterMinutes: 0)
             : ReadFinaleSettings(args, preset == "showcase");
         var finaleNames = new List<string>();

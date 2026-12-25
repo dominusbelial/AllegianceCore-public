@@ -1,8 +1,7 @@
 # LV1 — three seconds outside when you launch
 
-New option `visuals.launchView`: `off` (exactly today's launch), `classic` (the original's, **the default**), `a` **orbit**, `b` **fly-by**.
+New option `visuals.launchView`: `off` (exactly today's launch), `classic` (the original's), `a` **orbit** (the default, chosen by the owner on 2026-12-25), `b` **fly-by**.
 Change it under Options, Visuals, "Launch view", or with `--visuals launchView=a`. Only the client changed: no wire, server or simulation.
-**Please choose between `classic`, `a` and `b`.** Nothing is committed.
 
 ## What a player sees and feels
 
@@ -44,7 +43,7 @@ Not for the commit, in `.scratch/LV1/`:
   That is good once in a trailer and tiring at the tenth launch.
 - With a hull as long as the station (Flagship), both come in from above and tip forward quickly at the end: about 0.3 s, up to 230 degrees a second in A.
 - **Classic** is right for players who want the original. Its price is 3 s in which the keyboard does not steer, just outside your own base.
-- The default is `classic`, as the brief asks. I would change it to `a`.
+- The default was `classic` while this was made; since the owner's choice it is `a`.
 
 ## Every difference in control
 

@@ -63,10 +63,10 @@ public sealed class LV1LaunchViewTests(ITestOutputHelper output)
 
     // ---- the option ----
     [Fact]
-    public void The_choice_is_classic_unless_set_and_an_unknown_value_is_refused()
+    public void The_choice_is_a_unless_set_and_an_unknown_value_is_refused()
     {
         var options = new VisualOptions();
-        Assert.Equal(LaunchViewLook.Classic, LaunchView.Of(null)); Assert.Equal(LaunchViewLook.Classic, LaunchView.Of(options));
+        Assert.Equal(LaunchViewLook.Orbit, LaunchView.Of(null)); Assert.Equal(LaunchViewLook.Orbit, LaunchView.Of(options));
         string[] names = ["off", "classic", "a", "b"];
         for (int i = 0; i < names.Length; i++)
         {
