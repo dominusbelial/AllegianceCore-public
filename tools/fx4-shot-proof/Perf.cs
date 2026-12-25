@@ -22,7 +22,11 @@ sealed class Perf : Game
         IsFixedTimeStep = false;
     }
 
-    public static int Run(string[] _) { using var game = new Perf(); game.Run(); return 0; }
+    /// <summary>FX5 — <c>perf cannons</c>: 20 and 200 bolts of the four laser cannon types, the native model alone, today's model with its
+    /// glow (standard), A and B.</summary>
+    private bool _cannons;
+
+    public static int Run(string[] args) { using var game = new Perf { _cannons = args.Contains("cannons") }; game.Run(); return 0; }
 
     protected override void Draw(GameTime gameTime)
     {
@@ -36,6 +40,7 @@ sealed class Perf : Game
         var view = Matrix.Identity;
         var projection = Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(60f), 16f / 9f, 1f, 20000f);
         Console.WriteLine($"[fx4] {gd.Adapter.Description}, {Environment.ProcessorCount} processors");
+        if (_cannons) { Cannons(core, art, looks, target, view, projection); gd.SetRenderTarget(null); Exit(); return; }
         Console.WriteLine("shots detail look     cpu ms   all ms  calls  bytes/frame");
         var styles = Types.Select(type =>
         {
@@ -88,6 +93,87 @@ sealed class Perf : Game
         }
         gd.SetRenderTarget(null);
         Exit();
+    }
+
+    private void Cannons(StaticCore core, string art, ShotLookRenderer looks, RenderTarget2D target, Matrix view, Matrix projection)
+    {
+        var gd = GraphicsDevice;
+        using var models = new ProjectileModelRenderer(gd, new DirectoryAssetSource(art));
+        short[] types = [75, 76, 79, 80];
+        var kinds = types.Select(t =>
+        {
+            var visual = ProjectileVisual.Resolve(core.ProjectileTypes[t]);
+            var skin = models.TextureFor(visual.ModelName)!; var pixels = new Color[skin.Width * skin.Height]; skin.GetData(pixels);
+            var picture = ShotArt.FromPixels(pixels, skin.Width, skin.Height); var (from, to) = models.SpanOf(visual.ModelName);
+            return (Visual: visual, Mesh: models.MeshFor(visual.ModelName)!, Skin: skin, Glow: ShotStyle.Of(visual, picture, (from, to))!.Value,
+                Heavy: ShotStyle.CannonOf(visual, picture, (from, to, models.ThicknessOf(visual.ModelName)))!.Value);
+        }).ToArray();
+        var cases = new (string Name, bool Low)[] { ("empty", false), ("classic", false), ("standard", true), ("a", true), ("b", true), ("standard", false), ("a", false), ("b", false) };
+        Console.WriteLine("bolts detail    look       cpu ms   all ms  calls  bytes/frame     (all = until the picture is finished, less the empty one)");
+        foreach (int count in new[] { 20, 200 })
+        {
+            var random = new Random(4);
+            float N() => (float)random.NextDouble() * 2f - 1f;
+            var shots = new (int Kind, Vector3 At, Vector3 Along, float Age, float Seed)[count];
+            for (int i = 0; i < count; i++)
+            {
+                float far = 120f + 1400f * MathF.Pow((float)random.NextDouble(), 0.7f);
+                var along = Vector3.Normalize(new Vector3(N(), N() * 0.4f, N()));
+                shots[i] = (i % 4, new Vector3(N() * far * 0.8f, N() * far * 0.45f, -far) - along * 125f, along, 0.02f + 0.25f * (float)random.NextDouble(), (i & 255) / 256f);
+            }
+            // The time a card takes to answer jumps by some 3 ms from one frame to the next. Each sample draws the scene ten times.
+            const int Rounds = 41, Repeat = 10;
+            var cpu = new double[cases.Length][]; var all = new double[cases.Length][]; var calls = new int[cases.Length]; var bytes = new long[cases.Length];
+            for (int c = 0; c < cases.Length; c++) { cpu[c] = new double[Rounds]; all[c] = new double[Rounds]; }
+            var one = new Microsoft.Xna.Framework.Graphics.PackedVector.HalfVector4[1];
+            for (int round = -4; round < Rounds; round++)
+                for (int k = 0; k < cases.Length; k++)
+                {
+                    int c = (k + Math.Abs(round)) % cases.Length;
+                    var (name, low) = cases[c];
+                    gd.SetRenderTarget(target); gd.Clear(Color.Black);
+                    target.GetData(0, new Rectangle(0, 0, 1, 1), one, 0, 1);
+                    gd.SetRenderTarget(target);
+                    long before = GC.GetAllocatedBytesForCurrentThread(), start = Stopwatch.GetTimestamp();
+                    int drawn = 0;
+                    for (int again = 0; again < Repeat && name != "empty"; again++)
+                    {
+                        looks.Simple = low;
+                        looks.Begin(view, projection, 1080);
+                        foreach (ref readonly var s in shots.AsSpan())
+                        {
+                            ref readonly var kind = ref kinds[s.Kind];
+                            if (name is "classic" or "standard")
+                            {
+                                gd.BlendState = BlendState.Opaque; gd.DepthStencilState = DepthStencilState.Default;
+                                models.Draw(kind.Mesh, kind.Skin, s.At, s.Along, 0f, view, projection, modelName: kind.Visual.ModelName);
+                                drawn++;
+                            }
+                            if (name == "standard")
+                            {
+                                looks.Add(kind.Glow, s.At, s.Along, 0f, s.Age, s.Seed, 1f, 3000f * s.Age);
+                                looks.AddFlash(kind.Glow, s.At, s.Along, s.Seed, ShotLookShape.Flash(s.Age, s.At.Length(), false));
+                            }
+                            else if (name != "classic")
+                            {
+                                looks.AddCannon(kind.Heavy, s.At, s.Along, 0f, s.Age, s.Seed, 1f);
+                                looks.AddCannonFlash(kind.Heavy, s.At, s.Along, s.Age / ShotLookShape.CannonFlashSeconds, s.Seed, ShotLookShape.CannonFlash(s.Age, s.At.Length(), false), false);
+                            }
+                        }
+                        looks.Draw(ShotLook.Arc, name == "b" ? LaserCannonLook.Plasma : LaserCannonLook.Arc);
+                        drawn += looks.DrawCalls;
+                    }
+                    long submitted = Stopwatch.GetTimestamp(), after = GC.GetAllocatedBytesForCurrentThread();
+                    target.GetData(0, new Rectangle(0, 0, 1, 1), one, 0, 1);
+                    long finished = Stopwatch.GetTimestamp();
+                    if (round < 0) continue;
+                    cpu[c][round] = (submitted - start) * 1000.0 / Stopwatch.Frequency / Repeat; all[c][round] = (finished - start) * 1000.0 / Stopwatch.Frequency / Repeat;
+                    bytes[c] = (after - before) / Repeat; calls[c] = drawn / Repeat;
+                }
+            static double Median(double[] v) => v.Order().Skip(v.Length / 4).Take(v.Length / 2 + 1).Average();   // the middle half
+            for (int c = 1; c < cases.Length; c++)
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"[fx5] {count,3} {(cases[c].Name == "classic" ? "all" : cases[c].Low ? "Low" : "Med/High"),-9} {cases[c].Name,-9} {Median(cpu[c]),7:0.000} {Median(all[c]) - Median(all[0]),8:0.00} {calls[c],6} {bytes[c],8}"));
+        }
     }
 
     private static void Classic(ProjectileSpriteRenderer sprites, Shot[] shots, in Matrix view, in Matrix projection)

@@ -3,6 +3,7 @@
 //
 //   +z is the flight direction (a ring's axis). One unit is the shot's drawn radius (ShotStyle.Radius).
 //   Streak: a line from z = -Length to z = +Length.   Ring: the circle of radius 1 around z.   Ball: the sphere of radius 1.
+//   Cannon: the laser cannons' heavy bolt behind visuals.laserCannon.look (FX5), a line like a streak.
 //
 // A, "arc":    a white core with small lightning that jumps to a new path 12 times a second and fades between the paths.
 // B, "plasma": the same shapes as smooth, flowing matter; the lightning is replaced by two strands that wind around.
@@ -366,6 +367,179 @@ float4 Flash(float4 P, float4 E, float4 S, float4 C, float4 A)
     return float4(col * S.z, 0.0);
 }
 
+// ---- laser cannon (FX5) ------------------------------------------------------------------------------------------------
+// The bolt of the big ships: a spear of light as long as native's model, with its point where the model ends.
+// C.a = the share of the length that burns (the Mini-LC's is shorter), A.a = how strong the type is, 0..1.
+// Lengths along the bolt are counted in drawn radii from the point backwards.
+
+// x = place on the line, y = distance, z = distance to the side with its sign, w = 1 from the side, 0 end on. The line ends a
+// little before the point, so that the round end of the body, and not its middle, touches it.
+float4 CannonPass(float3 ro, float3 rd, float len)
+{
+    float d = dot(ro, rd);
+    float k = max(1.0 - rd.z * rd.z, 0.0001);
+    float t = clamp((ro.z - rd.z * d) / k, -len, len - 0.20);
+    float3 v = ro + rd * (rd.z * t - d) - float3(0.0, 0.0, t);
+    float s = sqrt(k);
+    // Along the bolt every place is as near as the next. What shows there is the head: it is wide, the tail is thin.
+    float3 e = float3(ro.xy, ro.z - len + 0.20);
+    e = e - rd * dot(e, rd);
+    float wide = 0.12 + 0.88 * saturate((t + len) / (2.0 * len));
+    if (length(e) / 0.9 + s * 2.2 < length(v) / wide + 0.08 && dot(float3(0.0, 0.0, len) - ro, rd) > 0.0) { t = len - 0.20; v = e; }
+    return float4(t, length(v), (ro.x * rd.y - ro.y * rd.x) / s, s);
+}
+
+// How far the ray passes before the point or behind the tail: no light belongs there.
+float CannonPast(float3 ro, float3 rd, float len, float side)
+{
+    float t = (ro.z - rd.z * dot(ro, rd)) / max(1.0 - rd.z * rd.z, 0.0001);
+    return exp(-max(abs(t) - len, 0.0) * side * 3.5 * Soft(0.05, 0.40, side));
+}
+
+// The part of a bolt that is right beside the eye fades away: its glow would surround the eye and fill the picture with light.
+// The rest of the same bolt keeps its light.
+float CannonNear(float3 ro, float3 rd, float x)
+{
+    float3 to = float3(0.0, 0.0, x) - ro;
+    return Soft(1.2, 2.6, length(to)) * Soft(0.3, 1.6, dot(to, rd));
+}
+
+// 1 at the point, 0 where the burning part ends.
+float Burn(float x, float len, float share) { return saturate(1.0 - (len - x) / (2.0 * len * share)); }
+// The outline: a short nose, the widest place just behind it, then thinner and thinner.
+float Spear(float x, float len, float h) { return (0.12 + 0.88 * pow(h, 0.75)) * (0.42 + 0.58 * sqrt(saturate((len - x) / 3.5))); }
+// The light along the bolt: full at the head; what is left behind the burning part is a thread that ends at the tail.
+float Fire(float x, float len, float h) { return (0.10 + 0.90 * h * (0.55 + 0.45 * h)) * Soft(0.0, 0.10, (x + len) / (2.0 * len)); }
+// Hot matter between the weapon's colour and white; a little of the skin's second colour, so that level 2 has its yellow.
+float3 Warm(float4 C, float4 A) { return lerp(lerp(C.rgb, A.rgb, 0.22), float3(1.0, 0.72, 0.45), 0.40); }
+// A core cools from white over the weapon's colour to nothing: a white that only gets darker is grey.
+float3 Glowing(float3 under, float4 C, float4 A, float hot, float lit)
+{
+    float white = Soft(0.28, 0.85, lit);
+    float3 col = lerp(C.rgb * 1.15, lerp(Warm(C, A), float3(1.0, 0.97, 0.94), 0.25 + 0.67 * white) * 1.35, 0.12 + 0.88 * white) / sqrt(max(lit, 0.25));
+    return lerp(under, col, saturate(hot));
+}
+
+float4 CannonPlain(float4 g, float h, float past, float4 E, float4 S, float4 C, float4 A)
+{
+    float spear = Spear(g.x, E.w, h), lit = Fire(g.x, E.w, h);
+    float w = 0.17 * spear, line_ = max(w, S.x);
+    float thin = sqrt(w / line_);
+    float core = exp(-g.y * g.y / (line_ * line_)) * thin;
+    float sheath = exp(-g.y * g.y / (line_ * line_ * 4.5)) * thin;
+    float edge = saturate(1.0 - g.y);
+    // The glow closes to a point with the body: one of the same width up to the end would look cut off.
+    float nose = 0.40 + 0.60 * Soft(-0.2, 3.4, E.w - g.x);
+    float halo = (exp(-g.y * 3.4 / ((0.40 + 0.60 * spear) * nose)) * 0.95 + exp(-g.y * 9.0 / nose) * 0.45) * edge * past;
+    // The head burns brightest.
+    float s = E.w - 0.35 - g.x;
+    float head = exp(-(s * s * 0.35 + g.y * g.y * 9.0)) * edge * past * 0.9;
+    float3 glow = C.rgb * (halo * (0.95 + 0.25 * A.a) + head) + Warm(C, A) * sheath * 0.75 * past;
+    float hot = saturate(core * 1.45 * past);
+    float3 white = Glowing(glow, C, A, hot, lit), tint = glow + C.rgb * core * 0.5 * past;
+    return float4(lerp(tint, white, Soft(0.25, 0.95, w / line_) * saturate(lit * S.z * 2.2)) * lit, hot * lit * 0.8);
+}
+
+float4 CannonFar(float4 P, float4 E, float4 S, float4 C, float4 A)
+{
+    float3 rd = normalize(P.xyz - E.xyz);
+    float4 g = CannonPass(E.xyz, rd, E.w);
+    return CannonPlain(g, Burn(g.x, E.w, C.a), CannonPast(E.xyz, rd, E.w, g.w), E, S, C, A) * CannonNear(E.xyz, rd, g.x) * S.z;
+}
+
+// A heavy lightning: it leaves the body, bows out and comes back, in long pieces with a finer tremble on them.
+float Arc(float4 g, float len, float k, float w, float room, float turn)
+{
+    float bow = sin(g.x * 0.36 + turn) * 0.62 + 0.38 * Jag(g.x * 0.21, k);
+    float path = room * (0.46 * bow + 0.15 * Jag(g.x * 0.83, k + 3.7));
+    // Gaps: a lightning is not a rope.
+    float there = Soft(-0.35, 0.35, Jag(g.x * 0.10, k + 1.3));
+    return Thread(g.z - path, w) * there * Soft(0.5, 1.6, len - g.x);
+}
+
+float Leap(float3 v, float3 rd, float q, float w)
+{
+    float k = Rand(floor(q) / 32.0), turn = k * 6.2832;
+    float3 flat_ = float3(cos(turn), sin(turn), 0.0);
+    return Tendril(v / 0.68, rd, flat_, k * 9.0, w) * sin(3.1416 * frac(q));
+}
+
+float4 CannonArc(float4 P, float4 E, float4 S, float4 C, float4 A)
+{
+    float3 ro = E.xyz, rd = normalize(P.xyz - ro);
+    float4 g = CannonPass(ro, rd, E.w);
+    float h = Burn(g.x, E.w, C.a), past = CannonPast(ro, rd, E.w, g.w);
+    // The body breathes: swellings that crawl back from the head.
+    float beat = Noise(float2(g.x * 0.021 + P.w * 0.16 + S.w, S.w * 0.7)).r;
+    float swell = 1.0 + (beat - 0.5) * 0.55 * S.y;
+    float4 o = CannonPlain(float4(g.x, g.y / swell, g.z, g.w), h, past, E, S, C, A);
+    float lit = Fire(g.x, E.w, h), room = Spear(g.x, E.w, h) * Soft(0.2, 2.6, E.w - g.x);
+    // A new path 7 times a second: slower than the light guns' 12.
+    float f = P.w * 7.0 + S.w * 5.0, k = floor(f), m = Soft(0.30, 1.0, frac(f));
+    float w = max(0.034, S.x * 0.7), slow = P.w * 2.2 + S.w * 6.2832;
+    float k0 = Rand(k + S.w) * 9.0, k1 = Rand(k + 1.0 + S.w) * 9.0, w0 = 1.0 - m;
+    float arcs = Arc(g, E.w, k0, w, room, slow) * w0 + Arc(g, E.w, k1, w, room, slow) * m;
+    arcs += Arc(g, E.w, k0 + 2.9, w, room, slow + 2.1) * w0 + Arc(g, E.w, k1 + 2.9, w, room, slow + 2.1) * m;
+    arcs += (Arc(g, E.w, k0 + 5.3, w * 0.8, room, slow + 4.2) * w0 + Arc(g, E.w, k1 + 5.3, w * 0.8, room, slow + 4.2) * m) * (0.4 + 0.6 * A.a);
+    float turned = Soft(0.20, 0.50, g.w), side = turned * Soft(1.0, 0.70, g.y) * past;
+    // End on: single lightnings that leap from the core, one after the other.
+    float3 v = ro + rd * (rd.z * g.x - dot(ro, rd)) - float3(0.0, 0.0, g.x);
+    float q0 = P.w * 5.0 + S.w * 9.0, q1 = q0 + 0.37, q2 = q0 + 0.71;
+    float rays = Leap(v, rd, q0, w) + Leap(v, rd, q1 + 20.0, w) + Leap(v, rd, q2 + 40.0, w);
+    rays *= Soft(1.0, 0.6, g.y) * Soft(0.20, 0.06, g.w) * h;
+    float3 bolt = lerp(C.rgb * 1.3, lerp(Warm(C, A), float3(1.0, 1.0, 1.0), 0.45) * 1.7, 0.15 + 0.85 * Soft(0.15, 0.80, lit));
+    o.rgb += bolt * (arcs * side * lit + rays * 0.8) * S.y;
+    return o * CannonNear(ro, rd, g.x) * S.z;
+}
+
+float4 CannonPlasma(float4 P, float4 E, float4 S, float4 C, float4 A)
+{
+    float3 ro = E.xyz, rd = normalize(P.xyz - ro);
+    float4 g = CannonPass(ro, rd, E.w);
+    float h = Burn(g.x, E.w, C.a), past = CannonPast(ro, rd, E.w, g.w);
+    float4 plain = CannonPlain(g, h, past, E, S, C, A);
+    float spear = Spear(g.x, E.w, h), lit = Fire(g.x, E.w, h);
+    float side = Soft(0.05, 0.30, g.w);
+    float3 v = ro + rd * (rd.z * g.x - dot(ro, rd)) - float3(0.0, 0.0, g.x);
+    // The edge boils: tongues that lean back.
+    float lick = Noise(float2(g.x * 0.055 + P.w * 0.30 + g.y * 0.10, S.w + sign(g.z) * 0.23 * side)).r;
+    float r = max(0.36 * spear * (0.72 + 0.62 * lerp(0.45, lick, Soft(0.2, 4.5, E.w - g.x))), 0.02);
+    float x = clamp(g.z / r, -1.0, 1.0) * side + (1.0 - side) * saturate(g.y / r), up = sqrt(saturate(1.0 - x * x));
+    float solid = Soft(1.0, 0.70, g.y / r);
+    // Matter that winds around the beam while it drags back.
+    float around = asin(clamp(x, -1.0, 1.0)) * 0.3183;
+    float2 skin = lerp(v.xy * 0.45 + float2(P.w * 0.20, 0.0), float2(g.x * 0.040 + P.w * 0.34, around * 0.42 + g.x * 0.018 + P.w * 0.10), Soft(0.12, 0.45, g.w));
+    float4 n = Noise(skin + float2(S.w, S.w * 0.6));
+    float4 fine = Noise(skin * float2(2.3, 1.7) + float2(P.w * 0.21, 0.4 + S.w));
+    float heat = saturate(n.r * 1.05 + fine.b * 0.65 - 0.42) * (0.55 + 0.45 * up) + 0.36 * up * up * h + 0.20 * Soft(7.0, 0.5, E.w - g.x) * (0.35 + 0.65 * side);
+    float3 col = lerp(C.rgb * 0.22, C.rgb * 1.10, Soft(0.10, 0.52, heat)) + Warm(C, A) * 0.50 * Soft(0.50, 0.80, heat);
+    col = Glowing(col, C, A, Soft(0.62, 0.98, heat), 0.25 + 0.75 * lit);
+    float halo = exp(-max(g.y - r * 0.8, 0.0) * 4.6 / (0.40 + 0.60 * Soft(-0.2, 3.4, E.w - g.x))) * saturate(1.0 - g.y) * (0.62 + 0.20 * A.a) * past;
+    float s = E.w - 0.35 - g.x;
+    float head = exp(-(s * s * 0.35 + g.y * g.y * 7.0)) * past;
+    col = Glowing(col, C, A, head * (0.25 + 0.55 * side), 1.0);
+    float4 full = float4(col * solid * past + C.rgb * (halo + head * 0.6 * saturate(1.0 - g.y)) * (1.0 - solid * 0.8), solid * 0.88 * past) * lit;
+    return lerp(plain, full, S.y) * CannonNear(ro, rd, g.x) * S.z;
+}
+
+// The flash of a cannon: a burst that reaches forward along the shot, and a thin ring that runs outwards. P.w = 0..1 over its life.
+float4 CannonFlash(float4 P, float4 E, float4 S, float4 C, float4 A)
+{
+    float3 rd = normalize(P.xyz - E.xyz);
+    float3 v = E.xyz - rd * dot(E.xyz, rd);
+    float d = length(v);
+    float z = v.z > 0.0 ? 0.55 : 1.7;
+    float q = length(float3(v.x * 1.5, v.y * 1.5, v.z * z));
+    float window = Soft(1.6, 0.7, d);
+    float a = atan2(v.y, v.x) * 0.159155;
+    float spikes = 0.7 + 0.5 * JagRound(a, S.w * 9.0) * Soft(0.05, 0.5, length(v.xy));
+    float core = exp(-q * q * 11.0);
+    float out_ = (length(v.xy) - 0.25 - 0.95 * P.w) * 9.0;
+    float ring = exp(-out_ * out_) * (1.0 - P.w) * Soft(0.15, 0.6, abs(rd.z)) * 0.35;
+    float3 col = C.rgb * (exp(-q * 3.0) * spikes * 1.1 + ring + core * 0.8) * window + lerp(Warm(C, A), float3(1.0, 1.0, 1.0), 0.6) * core * S.z;
+    return float4(col * S.z, 0.0);
+}
+
 float4 PSStreakFar(VS_OUT i) : COLOR0 { return StreakFar(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
 float4 PSStreakArc(VS_OUT i) : COLOR0 { return StreakArc(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
 float4 PSStreakPlasma(VS_OUT i) : COLOR0 { return StreakPlasma(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
@@ -376,6 +550,10 @@ float4 PSBallFar(VS_OUT i) : COLOR0 { return BallFar(i.Local, i.Eye, i.Shape, i.
 float4 PSBallArc(VS_OUT i) : COLOR0 { return BallArc(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
 float4 PSBallPlasma(VS_OUT i) : COLOR0 { return BallPlasma(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
 float4 PSFlash(VS_OUT i) : COLOR0 { return Flash(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
+float4 PSCannonFar(VS_OUT i) : COLOR0 { return CannonFar(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
+float4 PSCannonArc(VS_OUT i) : COLOR0 { return CannonArc(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
+float4 PSCannonPlasma(VS_OUT i) : COLOR0 { return CannonPlasma(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
+float4 PSCannonFlash(VS_OUT i) : COLOR0 { return CannonFlash(i.Local, i.Eye, i.Shape, i.Main, i.Accent); }
 
 technique StreakFar { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSStreakFar(); } }
 technique StreakArc { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSStreakArc(); } }
@@ -387,3 +565,7 @@ technique BallFar { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelS
 technique BallArc { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSBallArc(); } }
 technique BallPlasma { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSBallPlasma(); } }
 technique Flash { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSFlash(); } }
+technique CannonFar { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSCannonFar(); } }
+technique CannonArc { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSCannonArc(); } }
+technique CannonPlasma { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSCannonPlasma(); } }
+technique CannonFlash { pass P0 { VertexShader = compile VS_SHADERMODEL VS(); PixelShader = compile PS_SHADERMODEL PSCannonFlash(); } }

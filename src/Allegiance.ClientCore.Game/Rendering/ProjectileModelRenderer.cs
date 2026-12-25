@@ -221,6 +221,17 @@ public sealed class ProjectileModelRenderer : IDisposable
         return (from, to);
     }
 
+    /// <summary>FX5 — how far a model reaches sideways from its flight line, in world units; 0 when it cannot be read.</summary>
+    public float ThicknessOf(string modelName)
+    {
+        float most = 0f;
+        if (!string.IsNullOrEmpty(modelName) && TryParse(modelName, out var file))
+            foreach (var mesh in file.Meshes)
+                for (int v = 0; v < mesh.VertexCount; v++)
+                    most = MathF.Max(most, MathF.Sqrt(mesh.Positions[3 * v] * mesh.Positions[3 * v] + mesh.Positions[3 * v + 1] * mesh.Positions[3 * v + 1]));
+        return most;
+    }
+
     private void LogMissing(string key, string why)
     {
         if (_missingLogged.Add(key))

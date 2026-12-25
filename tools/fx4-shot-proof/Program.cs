@@ -14,10 +14,12 @@ using Srv = Allegiance.Server.Server;
 // FX4 — the shot looks in the real Game1 flight window, on a frozen skirmish server (the al1-aleph-proof harness).
 //
 //   fx4-shot-proof <out-dir> [WxH] [key=value ...]
-//     looks=classic,a,b       which looks, in this order
-//     shots=66:60:side,...    projectile type : distance : angle (side, 45, end = towards the camera, away, or degrees), or a named scene:
+//     looks=classic,a,b       which looks, in this order; today, cannon-a, cannon-b = shot look a with each look of the laser cannons (FX5)
+//     shots=66:60:side,...    projectile type : distance : angle (side, 45, end = towards the camera, away, or degrees)
+//                             : units along the shot to look at (a cannon's model reaches from 0 to 250), or a named scene:
 //                             gallery (every type of the core), fight (a busy fight), gun (the pilot's own guns, chase view), cockpit
-//     clip=pass|duel          a film of each look: pass = a fighter fires past the camera, duel = two ships shoot at each other
+//     clip=pass|duel          a film of each look: pass = a fighter fires past the camera, duel = two ships shoot at each other,
+//                             capital = a cruiser's laser cannons (weapon=76), past the camera and at a station; also as a scene capital:seconds
 //     seconds=6 fps=30 slow=1 slow=4 is a quarter of normal speed     strip=on: eight pictures instead of a film
 //     sheet=name tile=480x270 crop=W (cut W pixels wide around the middle first)     rows=shot|look
 //     sky=black|native|hd|procedural   globe=1..9 (a procedural sky's colour: 5 is dark red, 6 blue)   hud=off|classic|modern   detail=Low|Medium|High   bloom=on|off   visuals=key=value+...
@@ -28,6 +30,9 @@ using Srv = Allegiance.Server.Server;
 //   fx4-shot-proof table [core.igc]     every projectile type: kind, picture, size, speed, weapons, and the look it gets
 //   fx4-shot-proof art <file.ppm>       every native shot picture on one sheet
 //   fx4-shot-proof perf                 classic against each look with 50, 400 and 1,500 shots: see Perf.cs
+//   fx4-shot-proof perf cannons         the laser cannons: classic, standard, a and b with 20 and 200 bolts (FX5)
+//   fx4-shot-proof table models         the list, and the measured shape and skin of the laser cannon models (FX5)
+//   fx4-shot-proof same                  a hash of every type in every look, to compare two builds: see Same.cs
 //   fx4-shot-proof check                the rules of the looks on a graphics device (FX4ShotLookTests runs it): see Check.cs
 //
 // Films need FX4_FFMPEG=<path of an ffmpeg with libx264>. Run from the repository root under xvfb-run.
@@ -35,6 +40,7 @@ if (args is ["table", ..]) return Table.Run(args);
 if (args is ["art", ..]) return Art.Run(args);
 if (args is ["perf", ..]) return Perf.Run(args);
 if (args is ["check", ..]) return Check.RunAll();
+if (args is ["same", ..]) return Same.RunAll();
 string Option(string key, string otherwise) =>
     args.FirstOrDefault(a => a.StartsWith(key + "=", StringComparison.Ordinal))?[(key.Length + 1)..] ?? otherwise;
 string output = Path.GetFullPath(args[0]);

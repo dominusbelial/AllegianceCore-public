@@ -12,7 +12,7 @@ static class Table
     public static int Run(string[] args)
     {
         string art = ExternalPaths.Require(ExternalResourceKind.Artwork);
-        var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(art, args.Length > 1 ? args[1] : "PCore001.igc")));
+        var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(art, args.Length > 1 && args[1] != "models" ? args[1] : "PCore001.igc")));
         var weapons = core.PartTypes.Values.Where(t => t.Type is DataPartTypeIGC.Weapon).ToLookup(t => ((DataPartTypeIGC.Weapon)t.Type).ProjectileTypeId);
         foreach (var (id, p) in core.ProjectileTypes.OrderBy(k => k.Key))
         {
@@ -20,7 +20,31 @@ static class Table
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
                 $"{id}|{v.Kind}|{v.ModelName}|{v.TextureName}|r={v.Radius}|w={v.Width}|rot={v.Rotation}|v={p.Speed}|life={p.Lifespan}|{string.Join(", ", weapons[id].Select(w => w.Name))}|{Look(art, v)}"));
         }
+        if (args.Contains("models")) Models(art);
         return 0;
+    }
+
+    /// <summary>FX5 — the 3D rounds' own shape: how far each mesh reaches, how thick it is along its flight, and its skin.</summary>
+    private static void Models(string art)
+    {
+        foreach (string stem in new[] { "dn_ptlascan1", "dn_ptlascan2" })
+        {
+            var file = MdlFile.Parse(File.ReadAllBytes(Path.Combine(art, stem + ".mdl")));
+            foreach (var m in file.Meshes)
+            {
+                var at = Enumerable.Range(0, m.VertexCount).Select(v => (X: m.Positions[3 * v], Y: m.Positions[3 * v + 1], Z: m.Positions[3 * v + 2], U: m.TexCoords[2 * v], V: m.TexCoords[2 * v + 1])).ToArray();
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{stem}: {m.VertexCount} corners, {m.Indices.Length / 3} triangles, x {at.Min(p => p.X):0.00}..{at.Max(p => p.X):0.00}, y {at.Min(p => p.Y):0.00}..{at.Max(p => p.Y):0.00}, z {at.Min(p => p.Z):0.00}..{at.Max(p => p.Z):0.00}"));
+                foreach (var ring in at.GroupBy(p => MathF.Round(p.Z)).OrderBy(g => g.Key))
+                    Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"  z {ring.Key:0}: radius {ring.Max(p => MathF.Sqrt(p.X * p.X + p.Y * p.Y)):0.00}, u {ring.Min(p => p.U):0.00}..{ring.Max(p => p.U):0.00}, v {ring.Min(p => p.V):0.00}..{ring.Max(p => p.V):0.00}"));
+            }
+            var t = MdlTextureDecoder.Decode(File.ReadAllBytes(Path.Combine(art, stem + "bmp.mdl")), flipVertical: true);
+            var pixels = new Color[t.Width * t.Height];
+            for (int i = 0; i < pixels.Length; i++) pixels[i] = new Color(t.Rgba[4 * i], t.Rgba[4 * i + 1], t.Rgba[4 * i + 2]);
+            var a = ShotArt.FromPixels(pixels, t.Width, t.Height);
+            Console.WriteLine($"  skin {t.Width}x{t.Height}: main {a.Main}, second {a.Accent}");
+            foreach (var g in pixels.GroupBy(c => (c.R / 32, c.G / 32, c.B / 32)).OrderByDescending(g => g.Count()).Take(6))
+                Console.WriteLine($"    {100.0 * g.Count() / pixels.Length:0} % around {g.First()}");
+        }
     }
 
     /// <summary>The style the game gives a picture type.</summary>

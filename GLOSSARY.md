@@ -3862,6 +3862,11 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Shaders/ShotLook.fx`; key, cache of styles and muzzle flash: `src/Allegiance.ClientCore.Game/Game1.ShotLooks.cs`.
   A *repair ring* (Nanite) is a ring of three turning pieces without a heart. Desktop only. Native: `Igc/projectileIGC.cpp:50-80`.
   Proof, cost and rules: `tools/fx4-shot-proof/Program.cs`. Report `SHOT_LOOKS_FX4.md`.
+- **Laser cannon looks (FX5)** — `visuals.laserCannon.look`: `standard` (default, follows the shot looks), `a` electric, `b` dense plasma. No key.
+  Only the four types with the native models `dn_ptlascan1` and `dn_ptlascan2` (Lsr Can 1 and 2, Mini-LC 1 and 2). A fourth form of the
+  shot looks, the *cannon bolt*: it covers the drawn model from the shot's position to its front end. The *burning part* is the bright
+  share of that length: all of it on a cannon, 60 % on a Mini-LC. Sizes and fall-off: `src/Allegiance.ClientCore.Game/Rendering/ShotLook.cs`;
+  drawing in `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs`. Native: `Igc/projectileIGC.cpp:50-56`. Report `LASER_CANNON_FX5.md`.
 - **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
   choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
   Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of

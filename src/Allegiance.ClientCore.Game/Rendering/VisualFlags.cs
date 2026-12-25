@@ -185,6 +185,11 @@ public static class VisualFlags
     /// is, how long it lives and from how far it is drawn do not read it. Desktop only: the browser has no such row.</summary>
     public const string ShotLookKey = "shots.look";
 
+    /// <summary>FX5 — how the bolts of the laser cannons (Lsr Can and Mini-LC, native models <c>dn_ptlascan1</c> and
+    /// <c>dn_ptlascan2</c>, <c>Igc/projectileIGC.cpp:50-56</c>) are drawn: <see cref="LaserCannonLook"/>. <c>standard</c> follows
+    /// <see cref="ShotLookKey"/>; a and b are the port's own. Looks only, desktop only, like that one.</summary>
+    public const string LaserCannonLookKey = "laserCannon.look";
+
     /// <summary>FX3 — how a shield hit looks: <see cref="ShieldHitLook"/>. <c>classic</c> is native's lens (NG2B, NG2C), unchanged; a
     /// and b are the port's own, on the same shield shape. When, where and how long a hit shows, and four at most on a ship
     /// (<c>WinTrek/trekigc.cpp:1626</c>), do not read it.</summary>
@@ -395,6 +400,9 @@ public static class VisualFlags
         // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
         new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        // FX5 — standard until the owner has chosen. The order is that of LaserCannonLook. No key: the help page has no room for one more line.
+        new VisualFlag(LaserCannonLookKey, "Laser cannon", "bolts of big ships: a electric, b plasma",
+            VisualFlagKind.Choice, Choices: ["standard", "a", "b"]),
         // FX3 — a is the default: the owner chose both on 2026-12-24. The order is that of ShieldHitLook and MiningBeamLook, and of Alt+H and Alt+D.
         new VisualFlag(ShieldHitsLookKey, "Shield hits", "a cells, b ripples; Alt+H in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),

@@ -85,7 +85,10 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         else Get<HudSettings>("_hudSettings").Style = _hud == "modern" ? HudStyle.Modern : HudStyle.Classic;
         Set("_gameSeconds", 40.0 + Moment);
         var visuals = Get<VisualOptions>("_visuals");
-        visuals.SetChoice("shots.look", Array.IndexOf(Names, _looks[_look]));
+        // today, cannon-a and cannon-b (FX5): every shot in look A, the laser cannons as named; classic is all native.
+        string look = _looks[_look];
+        visuals.SetChoice("shots.look", Math.Max(Array.IndexOf(Names, look), look is "today" or "cannon-a" or "cannon-b" ? 1 : 0));
+        visuals.SetChoice("laserCannon.look", look switch { "cannon-a" => 1, "cannon-b" => 2, _ => 0 });
         visuals.SetToggle(VisualFlags.SubtleDustKey, false);
         ((Dictionary<short, DataWarpIGC>)world.Warps).Clear();
         ((Dictionary<short, DataAsteroidIGC>)world.Asteroids).Clear();
@@ -102,6 +105,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         string[] parts = _shots[_shot].Split(':');
         if (_clip == "pass") PassBy(world, own);
         else if (_clip == "duel") Duel(world, own);
+        else if (_clip == "capital" || parts[0] == "capital") Capital(world, own, _clip != "" ? Moment : F(parts.Length > 1 ? parts[1] : "1"));
         else if (parts[0] == "gallery") Gallery();
         else if (parts[0] == "fight") Fight(world, own, parts.Length > 1 ? int.Parse(parts[1]) : 40);
         else if (parts[0] is "gun" or "cockpit") Gun(own, parts[0] == "cockpit");
@@ -118,13 +122,15 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         short type = short.Parse(parts[0]);
         float distance = F(parts[1]);
         string angle = parts.Length > 2 ? parts[2] : "side";
+        // A fourth part moves the picture along the bolt: 125 puts the middle of a laser cannon's model there, 250 its point.
+        float ahead = parts.Length > 3 ? F(parts[3]) : 0f;
         float turn = angle switch { "side" => 90f, "end" => 180f, "away" => 0f, _ => F(angle) };
         float a = MathHelper.ToRadians(turn);
         // The camera looks along Ahead; the shot flies at this angle to it, a little upwards when it is not end on.
         var flight = Vector3.Normalize(Ahead * MathF.Cos(a) + Right * MathF.Sin(a) + Up * (turn is 0f or 180f ? 0f : 0.12f));
         Look(Middle - Ahead * distance, Ahead);
         float age = MathF.Min(Moment, core.ProjectileTypes[type].Lifespan * 0.5f);
-        Shoot(type, Middle - flight * core.ProjectileTypes[type].Speed * age, flight, default, age, 901);
+        Shoot(type, Middle - flight * core.ProjectileTypes[type].Speed * age - flight * ahead, flight, default, age, 901);
     }
 
     private void Gallery()
@@ -196,11 +202,52 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         Look(Middle, Ahead);
     }
 
+    /// <summary>FX5 — a cruiser and its turrets. For three seconds it fires past the camera, then at a station, seen from behind
+    /// and above. Every turret fires bursts of five on the weapon's own beat.</summary>
+    private void Capital(ClientWorld world, ShipEntity own, float t)
+    {
+        const float Cut = 3f, Cycle = 0.95f;
+        short hull = short.Parse(option("hull", "142"));
+        bool first = t < Cut;
+        if (_clip == "" || t < Cut + 0.1f) ((ShipMotionTrailRibbons)typeof(Game1).GetProperty("_motionTrail", Hidden)!.GetValue(game)!).Reset();
+        var heading = first ? Vector3.Normalize(-Ahead + Right * 0.16f) : Vector3.Normalize(Ahead * 0.95f + Right * 0.32f - Up * 0.02f);
+        var velocity = heading * 60f;
+        var start = first ? Middle + Ahead * 640f - Right * 150f - Up * 62f : Middle + Ahead * 290f - Right * 190f - Up * 75f - heading * 60f * Cut;
+        Extra(world, own, 901, hull, start + velocity * t, heading, velocity);
+        var station = Middle + Ahead * 1350f + Right * 190f - Up * 60f;
+        float reach = 99999f;
+        if (!first)
+        {
+            var model = core.StationTypes[short.Parse(option("station", "3"))];
+            ((Dictionary<short, DataStationIGC>)world.Stations)[950] = new DataStationIGC([station.X, station.Y, station.Z], [0, 1, 0], [-Ahead.X, 0, -Ahead.Z], [0, 1, 0, 0],
+                own.SectorId, (short)(1 - own.SideId), 950, model.StationTypeId, 255, 255, "Station");
+            reach = 1f;
+        }
+        var guns = (SimVec[])typeof(Game1).GetMethod("MuzzleOffsetsFor", Hidden)!.Invoke(game, [core.HullTypes[hull]])!;
+        var side = Vector3.Normalize(Vector3.Cross(heading, Vector3.Up)); var top = Vector3.Cross(side, heading);
+        var p = core.ProjectileTypes[Weapon];
+        for (int g = 0; g < guns.Length; g++)
+            for (int burst = 0; burst * Cycle < 6f; burst++)
+                for (int shot = 0; shot < 5; shot++)
+                {
+                    float fired = (first ? 0.1f : Cut) + burst * Cycle + g * 0.21f + shot * Interval, age = t - fired;
+                    if (age < 0f || age >= p.Lifespan || (first && fired >= Cut)) continue;
+                    var at = start + velocity * fired - side * guns[g].X + top * guns[g].Y - heading * guns[g].Z;
+                    // Past the camera first, then at a place on the station of its own for every gun.
+                    var aim = first ? Middle - Ahead * 60f + Right * (34f - g * 7f) + Up * (-20f + g * 8f) : station + Right * (g * 45f - 80f) + Up * (g % 2 * 60f - 20f);
+                    var along = Vector3.Normalize(aim - at);
+                    // The server ends a round at what it hits.
+                    if (reach < 99999f && (aim - at).Length() < p.Speed * age + 170f) continue;
+                    Shoot(Weapon, at, along, velocity, age, 901);
+                }
+        Look(Middle, first ? Vector3.Normalize(start + velocity * t * 0.6f + Up * 40f - Middle) : Vector3.Normalize(Ahead + Right * 0.02f - Up * 0.05f));
+    }
+
     private void Fight(ClientWorld world, ShipEntity own, int guns)
     {
         var random = new Random(11);
         float N() => (float)random.NextDouble() * 2f - 1f;
-        var types = new short[] { 66, 39, 73, 42, 58, 1, 34, 13, 81, 10, 45, 48, 87, 21 };
+        var types = option("cannons", "off") == "on" ? new short[] { 75, 39, 76, 66, 79, 42, 80, 48 } : new short[] { 66, 39, 73, 42, 58, 1, 34, 13, 81, 10, 45, 48, 87, 21 };
         for (int i = 0; i < guns; i++)
         {
             var at = Middle + Ahead * (90f + 60f * i * 20f / guns) + Right * N() * (60f + i * 260f / guns) + Up * N() * (30f + i * 130f / guns);
@@ -217,6 +264,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     /// <summary>The pilot's own guns, from the chase camera or the cockpit.</summary>
     private void Gun(ShipEntity own, bool cockpit)
     {
+        if (option("own", "") is { Length: > 0 } hull) typeof(ShipEntity).GetProperty("HullId")!.SetValue(own, short.Parse(hull));
         Pose(own, Middle, Ahead, Ahead * 100f);
         Burst(Weapon, Interval, s => (Middle + Ahead * 100f * (s - Moment), Ahead, Ahead * 100f), Pair, own.ShipId, Moment);
         Set("_freeCamActive", false); Set("_cameraMode", cockpit ? CameraMode.Cockpit : CameraMode.Chase);

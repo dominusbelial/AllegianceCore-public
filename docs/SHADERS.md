@@ -12,7 +12,7 @@ never needs a shader compiler.
 | `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
 | `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
-| `ShotLook.fx` | The shot looks A and B (FX4): one quad per shot, the streak, ring or ball traced per pixel in the shot's own space. |
+| `ShotLook.fx` | The shot looks A and B (FX4): one quad per shot, the streak, ring or ball traced per pixel in the shot's own space. Also the laser cannon's bolt and flash (FX5). |
 | `ShieldHit.fx` | The shield hit looks A and B (FX3): a curved patch on the ship's shield shape, one technique per look; it reads the scene's depth, so that the light fades where the shield dips into the hull. |
 | `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
 | `Planet.fx` | The sector's planet (SK3B): ground, water, night glow, clouds with shadow and air along the view ray, one technique per world. |

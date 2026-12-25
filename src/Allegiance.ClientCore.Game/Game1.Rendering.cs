@@ -1027,7 +1027,7 @@ public sealed partial class Game1
                                  * Matrix.CreateTranslation(bXna - cameraEye);
                     _projectileRenderer.Draw(bWorld, boxTint, view, proj);
                 }
-                shotLook?.Draw(ShotLookShape.Of(_visuals));
+                shotLook?.Draw(ShotLookShape.Of(_visuals), ShotLookShape.CannonOf(_visuals));
 
                 // P462 — gather the local own-shot echo's live rounds into the
                 // projectile bolt draw list through the IDENTICAL path as the

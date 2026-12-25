@@ -16,8 +16,19 @@ public enum ShotLook
     Plasma,
 }
 
-/// <summary>FX4 — the three shapes a shot can have.</summary>
-public enum ShotForm { Streak, Ring, Ball }
+/// <summary>FX5 — how the bolts of the laser cannons are drawn (<c>visuals.laserCannon.look</c>), in the order of the choices.</summary>
+public enum LaserCannonLook
+{
+    /// <summary>As every other shot: what <c>shots.look</c> says. The default.</summary>
+    Standard,
+    /// <summary>A — electric: a white-hot spear with heavy lightning around it.</summary>
+    Arc,
+    /// <summary>B — plasma: a dense beam of boiling matter.</summary>
+    Plasma,
+}
+
+/// <summary>FX4 — the shapes a shot can have. FX5 — Cannon: a laser cannon's bolt in the looks of <see cref="LaserCannonLook"/>.</summary>
+public enum ShotForm { Streak, Ring, Ball, Cannon }
 
 /// <summary>FX4 — what a shot keeps of its native picture: two colours, and the share of the picture's half width that holds
 /// most of its light.</summary>
@@ -156,14 +167,31 @@ public readonly record struct ShotArt(Vector3 Main, Vector3 Accent, float Extent
 /// <param name="Pace">How fast the shot's own movement runs: large shots are slower.</param>
 /// <param name="Over">A glow without a core over a 3D model that stays.</param>
 /// <param name="Offset">How far ahead of the shot's position a streak's middle is.</param>
+/// <param name="Strength">FX5 — a laser cannon's level, 0 to 1. Its <paramref name="Heart"/> is the share of its length that burns.</param>
 public readonly record struct ShotStyle(ShotForm Form, float Radius, float HalfLength, Vector3 Main, Vector3 Accent,
-    float SecondRing = 0f, float Heart = 0f, bool Repair = false, float Pace = 1f, bool Over = false, float Offset = 0f)
+    float SecondRing = 0f, float Heart = 0f, bool Repair = false, float Pace = 1f, bool Over = false, float Offset = 0f, float Strength = 0f)
 {
     /// <summary>The glow of a stretched shot. Its core is an eighth of this.</summary>
     public const float StreakRadius = 1.25f;
 
     /// <summary>From this native radius on a shot counts as heavy: slower to the eye.</summary>
     public const float HeavyRadius = 4f;
+
+    /// <summary>FX5 — the drawn radius (body and glow) of a full cannon's bolt whose native model is half a unit thick.</summary>
+    public const float CannonRadius = 6f;
+
+    /// <summary>FX5 — the heavy bolt of a laser cannon, or null for every other type. It ends where the native model ends. How
+    /// strong it is comes from native's own numbers: the thickness of the model tells level 1 (0.50) from level 2 (1.07), the
+    /// type's radius the cannon (125) from the Mini-LC (75).</summary>
+    /// <param name="modelSpan">From where to where the model reaches along its flight, and how thick it is.</param>
+    public static ShotStyle? CannonOf(in ProjectileVisual visual, in ShotArt art, (float From, float To, float Thick) modelSpan)
+    {
+        if (visual.Kind != ProjectileVisualKind.Model || modelSpan.To <= modelSpan.From
+            || !visual.ModelName.StartsWith("dn_ptlascan", StringComparison.OrdinalIgnoreCase)) return null;
+        float size = Math.Clamp(visual.Radius / 125f, 0.4f, 1f), level = Math.Clamp((modelSpan.Thick - 0.5f) / 0.5f, 0f, 1f);
+        return new(ShotForm.Cannon, CannonRadius * size * MathHelper.Lerp(1f, 1.4f, level), (modelSpan.To - modelSpan.From) * 0.5f, art.Main, art.Accent,
+            Heart: size, Offset: (modelSpan.To + modelSpan.From) * 0.5f, Strength: level);
+    }
 
     /// <summary>Pictures that are rings: the ring's share of the picture's half width, a second ring's, and the heart. Measured
     /// on the pictures (SHOT_LOOKS_FX4.md).</summary>
@@ -218,6 +246,32 @@ public static class ShotLookShape
     public static ShotLook Of(VisualOptions? options) =>
         (ShotLook)(options?.Choice(VisualFlags.ShotLookKey) ?? VisualFlags.Find(VisualFlags.ShotLookKey)?.DefaultChoiceIndex ?? 0);
 
+    /// <summary>FX5 — the laser cannons' look.</summary>
+    public static LaserCannonLook CannonOf(VisualOptions? options) => (LaserCannonLook)(options?.Choice(VisualFlags.LaserCannonLookKey) ?? 0);
+
+    /// <summary>FX5 — how long a laser cannon's flash lasts, in seconds.</summary>
+    public const float CannonFlashSeconds = 0.12f;
+
+    /// <summary>FX5 — the light of a laser cannon's flash. <paramref name="own"/> is the ship the player flies or mans a turret on:
+    /// dimmer, and gone close to the eye.</summary>
+    public static float CannonFlash(float age, float distance, bool own)
+    {
+        if (age < 0f || age >= CannonFlashSeconds || distance >= FlashDistance) return 0f;
+        float left = 1f - age / CannonFlashSeconds;
+        return left * left * (own ? 0.35f : 1f) * Smooth(10f, 45f, distance) * (1f - Smooth(FlashDistance * 0.6f, FlashDistance, distance));
+    }
+
+    /// <summary>FX5 — its radius in the world: about twice an ordinary flash, never more than 1/16 of its distance (1/28 for your own).</summary>
+    public static float CannonFlashRadius(float shotRadius, float distance, bool own) => MathF.Min(3f + shotRadius * 1.4f, distance / (own ? 28f : 16f));
+
+    /// <summary>FX5 — what is left of a laser cannon's light at this distance. The bolt is much thicker than native's model, so far
+    /// away it would be easier to see. From <see cref="CannonFarFrom"/> units on it adds no more light to the picture than the model
+    /// with its glow does today (measured, LASER_CANNON_FX5.md): the model's thickness over the bolt's.</summary>
+    public static float CannonFar(in ShotStyle style, float distance)
+        => MathHelper.Lerp(MathF.Min(1f, 3.1f * MathHelper.Lerp(0.5f, 1f, style.Strength) / style.Radius), 1f, Smooth(CannonFarFrom, 400f, distance));
+
+    public const float CannonFarFrom = 1800f;
+
     /// <summary>0..1 over a shot's life: up at the gun, down before the end, never longer than the shot itself.</summary>
     public static float Life(float age, float lifespan)
         => age < 0f || (lifespan > 0f && age >= lifespan) ? 0f
@@ -233,6 +287,7 @@ public static class ShotLookShape
         => MathHelper.Lerp(0.55f, 1f, Smooth(0.8f, 9f, pixels)) * (style.Form switch
         {
             ShotForm.Streak => Math.Clamp((pixels - 0.35f) / 3f, 0f, 1f),
+            ShotForm.Cannon => 1f,   // see CannonFar
             ShotForm.Ring when !style.Repair => Math.Clamp((pixels - 0.3f) / 5.5f, 0f, 1f),
             _ => Smooth(0.2f, 1.3f, pixels),
         });

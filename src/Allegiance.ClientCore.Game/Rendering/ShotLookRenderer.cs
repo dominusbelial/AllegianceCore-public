@@ -6,7 +6,8 @@ using Microsoft.Xna.Framework.Graphics.PackedVector;
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>FX4 — draws the looks of <see cref="ShotLook"/> with ShotLook.fx. <see cref="Begin"/>, any number of
-/// <see cref="Add"/> and <see cref="AddFlash"/>, then <see cref="Draw"/>: at most seven draw calls for all shots together.
+/// <see cref="Add"/> and <see cref="AddFlash"/>, then <see cref="Draw"/>: at most seven draw calls for all shots together, and three
+/// more for the laser cannons of <see cref="LaserCannonLook"/>.
 /// Positions are relative to the camera. Nothing is allocated once the lists have grown to the largest battle seen.</summary>
 public sealed class ShotLookRenderer : IDisposable
 {
@@ -30,21 +31,23 @@ public sealed class ShotLookRenderer : IDisposable
         readonly VertexDeclaration IVertexType.VertexDeclaration => Declaration;
     }
 
-    /// <summary>One list per technique: near and far of each form, and the flash.</summary>
+    /// <summary>One list per technique: near and far of each form, the flash, and the same three for the laser cannons (FX5).</summary>
     private struct Batch { public Vertex[] Vertices; public int Quads; }
 
-    private const int FlashBatch = 6;
+    private const int FlashBatch = 6, CannonBatch = 7, CannonFarBatch = 8, CannonFlashBatch = 9;
     private readonly GraphicsDevice _gd;
     private readonly Effect _effect;
     private readonly EffectParameter _viewProj, _noiseTexture;
     private readonly EffectTechnique[] _arc, _plasma;
     private readonly Texture2D _noise;
     private readonly RasterizerState _cullNone = new() { CullMode = CullMode.None };
-    private readonly Batch[] _batches = new Batch[7];
+    private readonly Batch[] _batches = new Batch[10];
+    private readonly EffectTechnique _cannonArc, _cannonPlasma;
     private short[] _indices = [];
     private Matrix _matrix;
-    private Vector3 _eye, _forward;
-    private float _pixelAtUnit;
+    private Vector3 _eye, _forward, _right, _up;
+    private float _tanX, _tanY;
+    private float _pixelAtUnit, _near;
 
     public ShotLookRenderer(Effect effect)
     {
@@ -53,7 +56,8 @@ public sealed class ShotLookRenderer : IDisposable
         _noise = AlephNoise.Create(_gd);
         _viewProj = effect.Parameters["ViewProj"] ?? throw new InvalidOperationException("ShotLook shader has no ViewProj");
         _noiseTexture = effect.Parameters["NoiseTexture"] ?? throw new InvalidOperationException("ShotLook shader has no NoiseTexture");
-        _arc = [T("StreakArc"), T("RingArc"), T("BallArc"), T("StreakFar"), T("RingFar"), T("BallFar"), T("Flash")];
+        _arc = [T("StreakArc"), T("RingArc"), T("BallArc"), T("StreakFar"), T("RingFar"), T("BallFar"), T("Flash"), T("CannonArc"), T("CannonFar"), T("CannonFlash")];
+        _cannonArc = T("CannonArc"); _cannonPlasma = T("CannonPlasma");
         _plasma = [T("StreakPlasma"), T("RingPlasma"), T("BallPlasma"), .. _arc[3..]];
         for (int i = 0; i < _batches.Length; i++) _batches[i].Vertices = new Vertex[4 * 64];
     }
@@ -77,7 +81,11 @@ public sealed class ShotLookRenderer : IDisposable
         // The world is camera-relative; an eye of a headset sits a little beside its origin.
         var axes = CameraAxes.From(view);
         _eye = -(axes.Right * view.M41 + axes.Up * view.M42 + axes.Backward * view.M43);
-        _forward = -axes.Backward;
+        _forward = -axes.Backward; _right = axes.Right; _up = axes.Up;
+        // Half the picture, seen from the eye. A headset's picture is not centred: take its wider half.
+        _tanX = (1f + MathF.Abs(projection.M31)) / MathF.Max(projection.M11, 1e-4f);
+        _tanY = (1f + MathF.Abs(projection.M32)) / MathF.Max(projection.M22, 1e-4f);
+        _near = MathF.Abs(projection.M33) > 1e-6f ? projection.M43 / projection.M33 : 0f;
         _pixelAtUnit = 2f / (MathF.Max(projection.M22, 1e-4f) * Math.Max(viewportHeight, 1));
     }
 
@@ -138,22 +146,60 @@ public sealed class ShotLookRenderer : IDisposable
             ShotLookShape.FlashRadius(style.Radius, distance), 0f, 0f, flash: true);
     }
 
+    /// <summary>FX5 — queue a laser cannon's bolt (<see cref="ShotForm.Cannon"/>). It covers the native model's own length: from the
+    /// shot's position, which is never behind the gun, to the model's end.</summary>
+    public void AddCannon(in ShotStyle style, Vector3 centre, Vector3 direction, float spin, float seconds, float seed, float life)
+    {
+        if (life <= 0f) return;
+        centre += direction * style.Offset;
+        Queue(style, centre, direction, spin, seconds, seed, life * ShotLookShape.CannonFar(style, Vector3.Distance(centre, _eye)), style.Radius, style.HalfLength, style.Heart);
+    }
+
+    /// <summary>FX5 — queue the flash of a laser cannon.</summary>
+    /// <param name="age">0 to 1 over the flash's life.</param>
+    public void AddCannonFlash(in ShotStyle style, Vector3 centre, Vector3 direction, float age, float seed, float light, bool own)
+    {
+        if (light <= 0f) return;
+        Queue(style, centre, direction, 0f, age, seed, light, ShotLookShape.CannonFlashRadius(style.Radius, Vector3.Distance(centre, _eye), own), 0f, 0f, flash: true);
+    }
+
     private void Queue(in ShotStyle style, Vector3 centre, Vector3 axis, float spin, float seconds, float seed, float light,
         float radius, float half, float heart, bool flash = false)
     {
         var to = centre - _eye;
         if (Vector3.Dot(to, _forward) < -(half + radius * 2f)) return;
         // The quad stands on the part of a streak that is in front of the eye: a long beam reaches from far ahead to behind it.
-        float shift = 0f, part = half;
+        float shift = 0f, part = half, back = -half, front = half;
         if (half > 0f)
         {
-            const float Near = 2f;
+            float close = style.Form == ShotForm.Cannon ? MathF.Max(2f, _near) : 2f;
             float ahead = Vector3.Dot(to, _forward), slope = Vector3.Dot(axis, _forward), low = -half, high = half;
-            if (slope > 1e-4f) low = MathF.Max(low, (Near - ahead) / slope);
-            else if (slope < -1e-4f) high = MathF.Min(high, (Near - ahead) / slope);
-            else if (ahead < Near) return;
+            if (slope > 1e-4f) low = MathF.Max(low, (close - ahead) / slope);
+            else if (slope < -1e-4f) high = MathF.Min(high, (close - ahead) / slope);
+            else if (ahead < close) return;
+            if (style.Form == ShotForm.Cannon)
+            {
+                // FX5 — only the part whose glow is in the picture. The rest would bend the quad past what a flat card can cover.
+                Side(_right, _tanX, ref low, ref high); Side(-_right, _tanX, ref low, ref high);
+                Side(_up, _tanY, ref low, ref high); Side(-_up, _tanY, ref low, ref high);
+                void Side(Vector3 way, float tan, ref float from, ref float until)
+                {
+                    float at = Vector3.Dot(to, way) - tan * ahead - radius * 3f * (1f + tan), grows = Vector3.Dot(axis, way) - tan * slope;
+                    if (grows > 1e-5f) until = MathF.Min(until, -at / grows);
+                    else if (grows < -1e-5f) from = MathF.Max(from, -at / grows);
+                    else if (at > 0f) until = from;
+                }
+            }
             if (high <= low) return;
             shift = (low + high) * 0.5f; part = (high - low) * 0.5f;
+            if (style.Form == ShotForm.Cannon)
+            {
+                // FX5 — a quad through the middle of the line cannot reach an end that lies more than 90 degrees beside it. Where
+                // the angle between the two ends is halved, both are always less than that.
+                float a = (to + axis * low).Length(), b = (to + axis * high).Length();
+                shift = low + (high - low) * a / MathF.Max(a + b, 1e-3f);
+            }
+            (back, front) = style.Form == ShotForm.Cannon ? (low - shift, high - shift) : (-part, part);
             to += axis * shift;
         }
         float distance = to.Length();
@@ -182,19 +228,31 @@ public sealed class ShotLookRenderer : IDisposable
         along = length > 1e-3f ? along / length : x - away * Vector3.Dot(x, away);
         along.Normalize();
         var across = Vector3.Cross(away, along);
-        float reach = unit * (style.Form switch { ShotForm.Streak => 1f, ShotForm.Ring => 1.52f, _ => 1.66f });
-        float from = -reach, until = reach, wide = reach;
+        float least = style.Form == ShotForm.Cannon ? 0.005f : 0.08f;
+        float reach = unit * (style.Form switch { ShotForm.Streak => 1f, ShotForm.Cannon when !flash => 1f, ShotForm.Ring => 1.52f, _ => 1.66f });
+        float from = -reach, until = reach, wide = reach, wideUntil = reach;
         float depth = Depth(centre), depthFrom = depth, depthUntil = depth;
+        float bottom = 0f, top = 0f;   // the bolt's ends along the quad
         if (half > 0f)
         {
-            var (tail, tailWide) = Project(-part);
-            var (head, headWide) = Project(part);
+            var (tail, tailWide) = Project(back);
+            var (head, headWide) = Project(front);
+            (bottom, top) = (tail, head);
             from = MathF.Min(tail - tailWide, head - headWide); until = MathF.Max(head + headWide, tail + tailWide);
-            wide = MathF.Max(tailWide, headWide);
-            depthFrom = Depth(centre + axis * (shift - part)); depthUntil = Depth(centre + axis * (shift + part));
+            wide = wideUntil = MathF.Max(tailWide, headWide);
+            if (style.Form == ShotForm.Cannon && head - tail > tailWide + headWide)
+            {
+                // As wide at each end as the glow is there: a bolt that passes the eye is a hundred times wider at one end.
+                wide = tailWide; wideUntil = headWide;
+                float all = until - from;
+                if (headWide > tailWide) wideUntil = tailWide + (headWide - tailWide) * all / (head - from);
+                else wide = headWide + (tailWide - headWide) * all / (until - tail);
+            }
+            depthFrom = Depth(centre + axis * (shift + back)); depthUntil = Depth(centre + axis * (shift + front));
         }
 
-        ref var batch = ref _batches[flash ? FlashBatch : (int)style.Form + (detail > 0f ? 0 : 3)];
+        ref var batch = ref _batches[style.Form == ShotForm.Cannon ? flash ? CannonFlashBatch : detail > 0f ? CannonBatch : CannonFarBatch
+            : flash ? FlashBatch : (int)style.Form + (detail > 0f ? 0 : 3)];
         int at = batch.Quads * 4;
         if (at + 4 > batch.Vertices.Length) Array.Resize(ref batch.Vertices, batch.Vertices.Length * 2);
         batch.Quads++;
@@ -203,10 +261,37 @@ public sealed class ShotLookRenderer : IDisposable
         var eye = new Vector4(Vector3.Dot(from0, x) * scale, Vector3.Dot(from0, y) * scale, Vector3.Dot(from0, axis) * scale, half * scale);
         var shape = new Vector4(ShotLookShape.MinHalfPixels * pixel * scale, flash ? 1f : detail, light, seed);
         var main = new Color(style.Main.X, style.Main.Y, style.Main.Z, heart);
-        var accent = new Color(style.Accent.X, style.Accent.Y, style.Accent.Z, style.Repair ? 1f : 0f);
+        var accent = new Color(style.Accent.X, style.Accent.Y, style.Accent.Z, style.Repair ? 1f : style.Strength);
         var vertices = batch.Vertices;
-        Put(at, from, wide, depthFrom); Put(at + 1, until, wide, depthUntil);
-        Put(at + 2, from, -wide, depthFrom); Put(at + 3, until, -wide, depthUntil);
+        if (style.Form == ShotForm.Cannon && half > 0f)
+        {
+            float middle = Depth(centre + axis * shift);
+            float lean = Vector3.Dot(across, _forward);
+            bool behind = MathF.Min(Ahead(along * from) - MathF.Abs(lean) * wide, Ahead(along * until) - MathF.Abs(lean) * wideUntil) < 1e-2f;
+            // Seen end on the glow is wider than the bolt is long, and there is no slope to follow outwards: its depth stays between
+            // the ends' own, so that the hull behind a bolt does not come through it.
+            bool follow = top - bottom > (wide + wideUntil) * 0.5f;
+            float low = depthFrom * Ahead(along * bottom), high = depthUntil * Ahead(along * top);
+            Put(at, from, wide, Deep(from, wide)); Put(at + 1, until, wideUntil, Deep(until, wideUntil));
+            Put(at + 2, from, -wide, Deep(from, -wide)); Put(at + 3, until, -wideUntil, Deep(until, -wideUntil));
+
+            // FX5 — a corner of a bolt that passes the eye lies behind it. The depth there is no real one: it is the value that
+            // makes the picture's depth right along the bolt. With the end's own depth the card would cut the bolt off.
+            float Deep(float u, float v)
+            {
+                if (!follow) return behind ? middle : u < (from + until) * 0.5f ? depthFrom : depthUntil;
+                float deep = low + (high - low) * (u - bottom) / (top - bottom) + middle * lean * v;
+                float w = Ahead(along * u + across * v);
+                if (MathF.Abs(w) < 1e-3f) w = 1e-3f;
+                return deep / w;
+            }
+            float Ahead(Vector3 offset) => Vector3.Dot(to + offset, _forward);
+        }
+        else
+        {
+            Put(at, from, wide, depthFrom); Put(at + 1, until, wideUntil, depthUntil);
+            Put(at + 2, from, -wide, depthFrom); Put(at + 3, until, -wideUntil, depthUntil);
+        }
 
         void Put(int i, float u, float v, float z)
         {
@@ -221,7 +306,7 @@ public sealed class ShotLookRenderer : IDisposable
         (float At, float Wide) Project(float end)
         {
             var point = to + axis * end;
-            float ahead = Vector3.Dot(point, away), nearest = distance * 0.08f;
+            float ahead = Vector3.Dot(point, away), nearest = distance * least;
             if (ahead < nearest)
             {
                 // The end is beside or behind the eye: stop where the line leaves the view.
@@ -231,7 +316,10 @@ public sealed class ShotLookRenderer : IDisposable
                 ahead = nearest;
             }
             float grow = distance / ahead;
-            return (Vector3.Dot(point, along) * grow, reach * MathF.Max(grow, 0.2f) * 1.05f);
+            float room = 1.05f;
+            // Beside the eye the glow is seen under a wide angle, where a flat card has to be larger than the glow is.
+            if (least < 0.08f) { float near = MathF.Min(reach / MathF.Max(point.Length(), 1e-3f), 0.75f); room += near * 2.5f; }
+            return (Vector3.Dot(point, along) * grow, reach * MathF.Max(grow, 0.2f) * room);
         }
     }
 
@@ -243,7 +331,7 @@ public sealed class ShotLookRenderer : IDisposable
         return w <= 1e-3f ? 0f : Math.Clamp(z / w, 0f, 1f);
     }
 
-    public void Draw(ShotLook look)
+    public void Draw(ShotLook look, LaserCannonLook cannon = LaserCannonLook.Standard)
     {
         DrawCalls = 0;
         if (Count == 0) return;
@@ -258,7 +346,7 @@ public sealed class ShotLookRenderer : IDisposable
             ref var batch = ref _batches[i];
             if (batch.Quads == 0) continue;
             Indices(Math.Min(batch.Quads, MaxQuads));
-            _effect.CurrentTechnique = techniques[i];
+            _effect.CurrentTechnique = i == CannonBatch ? cannon == LaserCannonLook.Plasma ? _cannonPlasma : _cannonArc : techniques[i];
             _effect.CurrentTechnique.Passes[0].Apply();
             for (int first = 0; first < batch.Quads; first += MaxQuads)
             {

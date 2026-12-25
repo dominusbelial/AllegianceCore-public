@@ -60,6 +60,18 @@ not changed): **nothing writes through either today**. `P932TrainingLoadoutTests
 on `OwnCoreArtRoot.Path()` (`P932TrainingLoadoutTests.cs:39-44`; 3× alone pass); `CoreConstantOverride`
 users write constant slots only (which the override detaches) — left as-is.
 
+## FX5 — laser cannon looks (2026-12-24)
+
+One Fast sweep, 21,284 cases, 722.2 s: 7 failed, 25 over the 10 s limit (one of them `FX4ShotLookTests.Every_look_keeps_the_rules_when_drawn`, 11.7 s,
+which FX5 had made longer; shortened afterwards, about 3 s alone; the others were not rerun).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `TurretGunnerFireLiveTests.Gunner_send_loop_makes_the_server_create_projectiles_along_its_orientation` | no turret projectiles were created | pass 3/3, 1 s each |
+| `MinerDecisionCycleLiveTests.Accepted_return_to_base_slot_cleared_on_dock` | `Assert.NotNull` on the slot, line 408, 12 s | pass 3/3 |
+
 ## FX4 — new weapon shot looks (2026-12-24)
 
 One Fast sweep, 21,240 cases, 1,475.5 s, on a machine shared with other sessions (load about 20 to 40): 6 failed, 70 over the 10 s limit (one of them

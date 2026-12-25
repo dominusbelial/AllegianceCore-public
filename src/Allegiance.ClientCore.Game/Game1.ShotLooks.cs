@@ -20,7 +20,7 @@ public sealed partial class Game1
     private readonly record struct ShotMoment(short Type, float Age, float Lifespan, float Seed, SimVec Spawn, short Launcher);
 
     private readonly List<ShotMoment> _drawShotMoments = [];
-    private readonly Dictionary<short, ShotStyle?> _shotStyles = [];
+    private readonly Dictionary<short, ShotStyle?> _shotStyles = [], _cannonStyles = [];
     private ShotLookRenderer? _shotLookRenderer;
     private bool _shotLookKeyHeld, _shotLookTried;
 
@@ -46,7 +46,7 @@ public sealed partial class Game1
     /// <summary>The renderer when a new look is on and can run. Android stays classic: nobody has measured it there.</summary>
     private ShotLookRenderer? ActiveShotLook()
     {
-        if (ShotLookShape.Of(_visuals) == ShotLook.Classic || OperatingSystem.IsAndroid()) return null;
+        if ((ShotLookShape.Of(_visuals) == ShotLook.Classic && ShotLookShape.CannonOf(_visuals) == LaserCannonLook.Standard) || OperatingSystem.IsAndroid()) return null;
         if (!_shotLookTried)
         {
             _shotLookTried = true;
@@ -71,6 +71,20 @@ public sealed partial class Game1
         return style;
     }
 
+    /// <summary>FX5 — the heavy bolt of a laser cannon type; null for every other type.</summary>
+    private ShotStyle? CannonStyleOf(short type, in ProjectileVisual visual)
+    {
+        if (_cannonStyles.TryGetValue(type, out var known)) return known;
+        ShotStyle? style = null;
+        if (visual.Kind == ProjectileVisualKind.Model && _projectileModelRenderer.TextureFor(visual.ModelName) is { } skin)
+        {
+            var (from, to) = _projectileModelRenderer.SpanOf(visual.ModelName);
+            style = ShotStyle.CannonOf(visual, ArtOf(skin, ""), (from, to, _projectileModelRenderer.ThicknessOf(visual.ModelName)));
+        }
+        _cannonStyles[type] = style;
+        return style;
+    }
+
     private static ShotArt ArtOf(Texture2D picture, string stem)
     {
         var pixels = new Color[picture.Width * picture.Height];
@@ -88,18 +102,36 @@ public sealed partial class Game1
     {
         var (position, direction, _, spin, visual) = _drawBolts[index];
         var moment = _drawShotMoments[index];
-        if (ShotStyleOf(moment.Type, visual) is not { } style) return false;
         var at = PoseConverter.ToXna(position) - cameraEye;
         var along = PoseConverter.ToXna(direction);
+        if (visual.Kind == ProjectileVisualKind.Model && ShotLookShape.CannonOf(_visuals) != LaserCannonLook.Standard && CannonStyleOf(moment.Type, visual) is { } cannon)
+        {
+            shots.AddCannon(cannon, at, along, spin, moment.Age, moment.Seed, ShotLookShape.Life(moment.Age, moment.Lifespan));
+            if (moment.Age < ShotLookShape.CannonFlashSeconds)
+            {
+                // A turret gunner sits on the ship that fires.
+                bool own = moment.Launcher >= 0 && (moment.Launcher == me || moment.Launcher == _turretCarrierId);
+                var muzzle = MuzzleOf(moment, cameraEye);
+                shots.AddCannonFlash(cannon, muzzle, along, moment.Age / ShotLookShape.CannonFlashSeconds, moment.Seed, ShotLookShape.CannonFlash(moment.Age, muzzle.Length(), own), own);
+            }
+            return true;
+        }
+        if (ShotLookShape.Of(_visuals) == ShotLook.Classic || ShotStyleOf(moment.Type, visual) is not { } style) return false;
         shots.Add(style, at, along, spin, moment.Age, moment.Seed, ShotLookShape.Life(moment.Age, moment.Lifespan), (position - moment.Spawn).Length());
         if (moment.Age < ShotLookShape.FlashSeconds)
         {
-            // The gun moves on with its ship while the flash lasts.
-            var gun = PoseConverter.ToXna(moment.Spawn) - cameraEye;
-            if (moment.Launcher >= 0 && _frame.Ships.TryGetValue(moment.Launcher, out var ship))
-                gun += PoseConverter.ToXna(ship.Latest.Velocity) * moment.Age;
+            var gun = MuzzleOf(moment, cameraEye);
             shots.AddFlash(style, gun, along, moment.Seed, ShotLookShape.Flash(moment.Age, gun.Length(), moment.Launcher == me));
         }
         return !style.Over;
+    }
+
+    /// <summary>Where a shot's gun is now: it moves on with its ship while the flash lasts.</summary>
+    private Vector3 MuzzleOf(in ShotMoment moment, Vector3 cameraEye)
+    {
+        var gun = PoseConverter.ToXna(moment.Spawn) - cameraEye;
+        if (moment.Launcher >= 0 && _frame.Ships.TryGetValue(moment.Launcher, out var ship))
+            gun += PoseConverter.ToXna(ship.Latest.Velocity) * moment.Age;
+        return gun;
     }
 }
