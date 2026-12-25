@@ -164,6 +164,7 @@ internal sealed class GlCheck : Game
         using var sound = new SoundManager(Content, new AudioDevice(diagnostic: Console.WriteLine));
         sound.Load();
         if (!sound.IsLoaded) { Console.WriteLine("MA047 no sound device: sounds not checked"); return; }
+        sound.NewEffects = false;   // the original station loop, not the port's own hangar
         T Hidden<T>(string field) => (T)typeof(SoundManager).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(sound)!;
         Pack("tones", ("mmissile.wav", PackMaker.Wave(.5, 440)), ("shipint.wav", PackMaker.Wave(.5, 220, channels: 2)), ("pulselaser.wav", PackMaker.Wave(.05, 880)));
         sound.StartMissileAmbient(7, .5f);
