@@ -107,5 +107,11 @@ public sealed class MissileTrailRenderer : IDisposable
             _batcher.Draw(fire, _native.TextureFor(NativeEffectTextures.FireStem) ?? _native.SoftFallback, view, projection);
     }
 
+    /// <summary>RS1 — soft round lights that only add to the picture.</summary>
+    public void DrawGlow(IReadOnlyList<ParticleBillboard> lights, Matrix view, Matrix projection)
+    {
+        if (lights.Count > 0) _batcher.Draw(lights, _native.SoftFallback, view, projection);
+    }
+
     public void Dispose() => _batcher.Dispose();
 }

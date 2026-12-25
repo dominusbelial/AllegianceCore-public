@@ -205,6 +205,8 @@ public static class VisualFlags
     /// <c>classic</c> is native's (<c>effect/thinggeo.cpp:758-917</c>), where a hull without an exhaust frame shows nothing; a and b
     /// are the port's own. Which ships have one, thrust, fuel and sound do not read it. Desktop only.</summary>
     public const string BoosterLookKey = "booster.look";
+    /// <summary>RS1 — how an Aleph Resonator looks in flight: <see cref="ResonatorLook"/>.</summary>
+    public const string ResonatorLookKey = "resonator.look";
 
     /// <summary>DF1 — what the screen does when your own ship is hit: <see cref="DamageFlashLook"/>. All choices are the port's own;
     /// native only blinks the gauges, and they blink with every choice.</summary>
@@ -441,6 +443,9 @@ public static class VisualFlags
         // BP1 — a is the default: the owner chose it on 2026-12-24. The order is that of BoosterLook.
         new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
             VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a"),
+        // RS1 — native draws it like any missile. The order is that of ResonatorLook.
+        new VisualFlag(ResonatorLookKey, "Aleph Resonator", "the missile in flight: classic, a electric head and track",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
         // NL1 — a is the default: the owner chose it on 2026-12-25. The order is that of ModelLightsLook.
         new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),

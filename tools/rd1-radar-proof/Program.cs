@@ -17,6 +17,7 @@ using SimVec = Allegiance.Core.Collision.Vector3;
 //
 //   rd1-radar-proof <out-dir> [WxH]      <classic|modern>-<target|none>-<ahead|behind>.png
 //   RD1_BOMB=1 adds an enemy Nova Bomb, ahead or behind (NB1).
+//   RD1_RESONATOR=1 instead: a flying Aleph Resonator near and far, classic and a (RS1): resonator-<look>-<near|far>.png
 //
 // Run from the repository root under xvfb-run. No bot plays; no profile is read or written.
 string content = Path.GetFullPath(Path.Combine("src/Allegiance.ClientCore.MonoGame/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0/Content"));
@@ -58,6 +59,8 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
     private readonly List<(HudStyle Style, RadarMode Mode, bool Behind)> _shots =
         [.. from style in new[] { HudStyle.Classic, HudStyle.Modern } from mode in new[] { RadarMode.Target, RadarMode.Minimal }
             from behind in new[] { false, true } select (style, mode, behind)];
+    private static readonly bool Resonator = Environment.GetEnvironmentVariable("RD1_RESONATOR") == "1";
+    private readonly List<(string Look, bool Far)> _flights = Resonator ? [("classic", false), ("a", false), ("classic", true), ("a", true)] : [];
     private int _flying, _frame;
     public bool Done { get; private set; }
 
@@ -74,6 +77,7 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
         if (_flying == 60) { freeze(); Set("_autoPlan", new AutoProofPlan()); Set("_controlHint", new ControlHint("")); Set("_mouseFlightEnabled", false); }
         Set("_disconnectTransitioned", true);                     // the server stands still
         Set("_throttle", 0f);
+        if (Resonator) { FlyResonator(); _frame++; return; }
         var (style, mode, behind) = _shots[0];
         Get<HudSettings>("_hudSettings").Style = style;
         Set("_radarMode", mode);
@@ -112,9 +116,37 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
         _frame++;
     }
 
+    /// <summary>The real flight: 20 m/s at first, then 30 m/s more each second, across the view.</summary>
+    private void FlyResonator()
+    {
+        var (look, far) = _flights[0];
+        Get<HudSettings>("_hudSettings").Style = HudStyle.Modern;
+        Set("_radarMode", RadarMode.Minimal);
+        Set("_cameraMode", CameraMode.Cockpit);
+        Get<VisualOptions>("_visuals").SetChoice(VisualFlags.ResonatorLookKey, look == "a" ? 1 : 0);
+        var session = Get<ConnectionSession>("_session");
+        lock (session.Gate)
+        {
+            var world = session.World;
+            if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own)) return;
+            var sim = Get<Allegiance.ClientCore.Flight.OwnShipSimulator>("_ownSim");
+            var o = sim.Orientation;
+            float t = 1.5f + _frame / 60f, ahead = far ? 1100 : 170;
+            var way = (o.GetRight() * .75f + o.GetForward() * .65f + o.GetUp() * .08f).Normalize();
+            var start = sim.Position + o.GetForward() * ahead + o.GetRight() * (far ? -420 : -190) + o.GetUp() * (far ? 90 : 25);
+            var at = start + way * (20 * t + 15 * t * t);
+            const short id = 800, type = 5;
+            if (_frame == 0) Get<ResonatorGlow>("_resonatorGlow").Clear();
+            if (_frame == 0) world.Apply(new FireMissile { MissileTypeId = world.MissionCore is { } core ? core.MissileTypes.Values.First(m => m.HasWarpBombCapability).ExpendableTypeId : type,
+                LauncherId = 9001, ClusterId = own.SectorId, TargetType = -1, TargetId = -1, Entries = [new MissileLaunchData(at, way, way * (20 + 30 * t), id)] });
+            else if (world.Missiles.TryGetValue(id, out var flying))
+                world.Apply(new MissileUpdate { Records = [new MissileStateRecord(id, flying.TypeId, own.SectorId, at, way)] });
+        }
+    }
+
     public override void Draw(GameTime gameTime)
     {
-        if (Done || _frame < 45) return;                          // past the red flash: the lasting state
+        if (Done || _frame < (Resonator ? 130 : 45)) return;      // past the red flash: the lasting state
         var (style, mode, behind) = _shots[0];
         var gd = game.GraphicsDevice;
         int w = gd.PresentationParameters.BackBufferWidth, h = gd.PresentationParameters.BackBufferHeight;
@@ -123,11 +155,12 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
         using (var texture = new Texture2D(gd, w, h))
         {
             texture.SetData(pixels);
-            using var file = File.Create(Path.Combine(output, $"{style}-{(mode == RadarMode.Minimal ? "none" : "target")}-{(behind ? "behind" : "ahead")}.png".ToLowerInvariant()));
+            using var file = File.Create(Resonator ? Path.Combine(output, $"resonator-{_flights[0].Look}-{(_flights[0].Far ? "far" : "near")}.png") : Path.Combine(output, $"{style}-{(mode == RadarMode.Minimal ? "none" : "target")}-{(behind ? "behind" : "ahead")}.png".ToLowerInvariant()));
             texture.SaveAsPng(file, w, h);
         }
-        _shots.RemoveAt(0); _frame = 0;
-        if (_shots.Count > 0) return;
+        _frame = 0;
+        if (Resonator) { _flights.RemoveAt(0); if (_flights.Count > 0) return; }
+        else { _shots.RemoveAt(0); if (_shots.Count > 0) return; }
         Done = true;
         if (Get<object?>("_sound") is { } sound)
             Console.WriteLine($"red alert voice loaded: {sound.GetType().GetField("_bombVoice", Hidden)?.GetValue(sound) is not null}");

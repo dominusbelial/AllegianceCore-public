@@ -1109,6 +1109,9 @@ public sealed partial class Game1
                         : _missileMotion.Observe(ms.MissileId, ms.Position);
                     // P288 — per-type imported content model, else null (native demo).
                     _drawMissiles.Add((ms.TypeId, shown, mo, PickMissileModel(ms.TypeId), ms.AgeSeconds));
+                    if (!VrRepeatPass && Rendering.ResonatorGlow.Of(_visuals) != Rendering.ResonatorLook.Classic
+                        && _shopCatalog?.MissileTypes is { } kinds && kinds.TryGetValue(ms.TypeId, out var kind) && kind.HasWarpBombCapability)
+                        _resonatorGlow.Fly(ms.MissileId, PoseConverter.ToXna(shown), PoseConverter.ToXna(ms.Forward), _nowSeconds);
                     if (MissileModelSource.ResolveEngine(ms.TypeId, _shopCatalog?.MissileTypes) is { } motor)
                         _drawTrailMissiles.Add(new TrailMissile(ms.MissileId, shown, ms.Forward, mo, _missileMotion.Velocity(ms.MissileId, ms.Forward * MissileModelSource.Thrust(ms.TypeId, ms.AgeSeconds, _shopCatalog?.MissileTypes)),
                             _nativeMissileRenderer.ExhaustFor(motor.Model), ms.AgeSeconds, motor.ReadyTime,
@@ -1298,6 +1301,8 @@ public sealed partial class Game1
                 ReduceBenchmarkEffects(_drawDebrisViews);
                 ReduceBenchmarkEffects(_drawEngineTrailViews);
                 _trailRenderer.Draw(_drawTrailViews, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
+                _resonatorGlow.Gather(_drawResonators, cameraEye, _nowSeconds);
+                _trailRenderer.DrawGlow(_drawResonators, view, proj);
 
                 // P296 — the warp-transit teleport spark spray (native
                 // AddTeleportParticles, thinggeo.cpp:619-696). If a transit

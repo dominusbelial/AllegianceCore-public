@@ -76,7 +76,7 @@ internal sealed partial class BotManager
         if (now - bot.ResonatorTargetAt > 3)
         {
             bot.ResonatorTargetAt = now;
-            cs.SendOrderChange(bot.ShipId, OrderChange.CidAttack, OrderChange.CmdCurrent, IgcObjectType.Warp, warp);
+            cs.SendOrderChange(bot.ShipId, OrderChange.CidGoto, OrderChange.CmdCurrent, IgcObjectType.Warp, warp);   // no attack order for an aleph (native shipIGC.h:1638-1647)
         }
         var (yaw, pitch, _) = SteerTowardDirection(facing, (mouth - at).Normalize());
         cs.CommandControls(new ControlData(yaw, pitch, 0, -1), 0);
