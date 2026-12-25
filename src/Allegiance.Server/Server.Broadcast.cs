@@ -3555,6 +3555,9 @@ public sealed partial class Server
         return (byte)v;
     }
 
+    // Whose client still holds a lock we sent.
+    private readonly HashSet<ConnectionId> _missileLockPeers = [];
+
     /// <summary>
     /// P230 — per-tick, owner-only <c>MISSILE_LOCK_UPDATE(204)</c> of each armed
     /// peer's missile-lock quality + target, the wire half of the lock-feedback
@@ -3570,7 +3573,7 @@ public sealed partial class Server
     /// always 0 and there is no feedback to render) — the same predicate
     /// <c>Ship.UpdateMountedMissileLock</c>/<c>TryFireMissile</c> use, so armed
     /// ships (the interesting case) stream every tick while unarmed ships (the
-    /// norm) produce no traffic.
+    /// norm) produce no traffic, apart from the one that clears the lock.
     /// </summary>
     private void BroadcastMissileLock()
     {
@@ -3578,9 +3581,16 @@ public sealed partial class Server
         {
             var ship = kv.Value.Ship;
             var part = ship.Parts.FirstOrDefault(p => p.EquipmentType == EquipmentType.Magazine && p.MountId == 0);
-            if (part is not { Type.Type: DataPartTypeIGC.MissileLauncher ml }) continue;
-            if (ship.Mission is not { } mission) continue;
-            if (!mission.Core.MissileTypes.TryGetValue(ml.ExpendableTypeId, out var missileType)) continue;
+            if (part is not { Type.Type: DataPartTypeIGC.MissileLauncher ml } || ship.Mission is not { } mission
+                || !mission.Core.MissileTypes.TryGetValue(ml.ExpendableTypeId, out var missileType))
+            {
+                // The launcher is gone (a pod, another ship): take the last lock back once, or its flower stays on the screen.
+                if (_missileLockPeers.Remove(kv.Key))
+                    SendPeerCoalescing(kv.Key, PackBroadcast(Message(MissileLockUpdate.From(ship.Id, -1, 0f, Vector3.Zero, "", isReady: false))),
+                        CoalesceMissileLock, guaranteed: true);
+                continue;
+            }
+            _missileLockPeers.Add(kv.Key);
 
             var target = ship.CommandTarget;
             short targetShipId = target?.Id ?? -1;

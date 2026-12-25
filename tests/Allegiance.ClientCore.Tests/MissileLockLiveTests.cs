@@ -205,6 +205,18 @@ public class MissileLockLiveTests
         Assert.Equal(3, LockTips(session).Count);
         Assert.Equal("Missile lock lost.", LockTips(session)[^1]);
 
+        // Podded in the middle of a full lock: the launcher is gone, and so is the lock on the screen, once and for good.
+        placedTarget.Position = placedShip.Position + placedShip.Orientation.GetForward() * 100f;
+        LockstepPumpUntil(server, session, placedShip, seen, () => session.World.MissileLock.IsFullLock, 900);
+        Assert.True(session.World.MissileLock is { IsFullLock: true, HasTarget: true });
+        placedShip.TerminatePartsOnDeath();
+        Assert.True(PumpUntil(server, () => !session.World.MissileLock.HasTarget, 2000) < 2000, "the lock stayed after the launcher was gone");
+        Assert.Equal(0f, LockFraction(session));
+        Assert.False(session.World.MissileLock.IsReady);
+        long updates = session.World.MissileLockUpdates;
+        PumpUntil(server, () => false, 40);
+        Assert.Equal(updates, session.World.MissileLockUpdates);
+
         Console.WriteLine($"MISSILELOCK-CLIENT-LIVE: lock built to full ({fullState.LockFraction:F3}) over {built} ticks, " +
                           $"tips=[partial, acquired], then lost after target left range ({lost} ticks), missile '{missileName}', " +
                           $"client frames=[{string.Join(" ", seen.Select(f => f.ToString("F3")))}]");

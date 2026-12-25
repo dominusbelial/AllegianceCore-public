@@ -2495,6 +2495,7 @@ public sealed partial class Server
         // bounded by the live peer set (the per-address entries expire on their
         // own, see CredentialGuessGuard).
         _credentialGuesses.ForgetPeer(id);
+        _missileLockPeers.Remove(id);
         if (!_peerShips.Remove(id, out var live))
         {
             // Idempotent second release (LOGOFF followed by the transport's own
