@@ -162,6 +162,8 @@ public static class VisualFlags
     /// 2026-11-20 (Domingo: distant sprite ships "look weird"; 2026-11-19: "i dont
     /// want it to hide any detail"); OFF restores the native/P628 path. Visual only.</summary>
     public const string ShipFullDetailKey = "ships.fullDetail";
+    /// <summary>NB1 — text, marker and voice for an enemy Nova Bomb in the sector.</summary>
+    public const string BombWarningKey = "hud.bombWarning";
 
     /// <summary>P1107 — the compact Modern HUD: one font step smaller for the
     /// secondary labels/readouts, smaller and thinner own-status rings with the
@@ -407,6 +409,9 @@ public static class VisualFlags
             "never swap distant ships for sprites or simpler meshes",
             VisualFlagKind.Toggle,
             DefaultOn: true),
+        // NB1 — on by default: the owner asked for it on 2026-12-25. Native gives no warning.
+        new VisualFlag(BombWarningKey, "Nova Bomb warning", "text, flashing marker and red alert voice for an enemy Nova Bomb in your sector",
+            VisualFlagKind.Toggle, DefaultOn: true),
         // P1123 — independent enhancements, all off by default.
         new VisualFlag(AlephGlimpseKey, "Aleph glimpse", "destination sky, transit flare and funnel boost",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'L'),

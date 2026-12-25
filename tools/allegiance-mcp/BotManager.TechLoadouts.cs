@@ -255,6 +255,8 @@ internal sealed partial class BotManager
                 bot.GrantWarning = warning;
                 return false;
             }
+            if (ResonatorDuty(bot))
+                selected = WithResonator(Catalog.RepresentativeCore(), shop.Civ, shop.Techs, shop.DockType, shop.Budget, selected);
             ApplyTechLoadout(bot, selected);
             Console.WriteLine($"[loadout] {bot.Name}: dockType={shop.DockType}; {selected.Reason}");
             return true;

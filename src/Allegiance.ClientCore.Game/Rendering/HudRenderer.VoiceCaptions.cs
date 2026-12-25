@@ -215,7 +215,7 @@ public partial class HudRenderer
         // Boundary and crowding warnings keep their rows, so one that comes up never
         // finds a caption there.
         Layout.KeepCaptionsOff(new((int)(w * 0.25f), (int)(h * 0.19f) - 4, (int)(w * 0.5f),
-            2 * NativeFontAt(NativeFont.MedVerdana).LineSpacing + 8));
+            3 * NativeFontAt(NativeFont.MedVerdana).LineSpacing + 8));
         // The console badges (lives, kills) and the port's text rows at the foot.
         if (model.FlightVisible)
         {

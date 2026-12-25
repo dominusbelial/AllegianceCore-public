@@ -60668,9 +60668,9 @@
           "partId": 108
         },
         {
-          "amount": 1,
+          "amount": 4,
           "mountId": 0,
-          "partId": 195
+          "partId": 16
         },
         {
           "amount": 5,
@@ -60678,8 +60678,8 @@
           "partId": 86
         }
       ],
-      "price": 7500,
-      "reason": "role=Scout; techBits=400; scouts prefer mounted cloak; hull role score=540000.00; fixed guns by anti-ship DPS (interceptors favor reach), support by strength/thrust/role; stable ID ties; legal nonobsolete human hull 86 \u0027Hvy Scout\u0027; cost=7500; Weapon@0=197 \u0027PE Vul Can 2\u0027 x1, Cloak@0=35 \u0027Hvy Cloak 2\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Magazine@0=108 \u0027SRM Dumb 3 QL\u0027 x4, Dispenser@0=195 \u0027Nova Bomb Reactor [T]\u0027 x1, ChaffLauncher@0=86 \u0027Counter 3\u0027 x5"
+      "price": 0,
+      "reason": "role=Scout; techBits=400; scouts prefer mounted cloak; hull role score=540000.00; fixed guns by anti-ship DPS (interceptors favor reach), support by strength/thrust/role; stable ID ties; legal nonobsolete human hull 86 \u0027Hvy Scout\u0027; cost=0; Weapon@0=197 \u0027PE Vul Can 2\u0027 x1, Cloak@0=35 \u0027Hvy Cloak 2\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Magazine@0=108 \u0027SRM Dumb 3 QL\u0027 x4, Dispenser@0=16 \u0027EWS Probe 3\u0027 x4, ChaffLauncher@0=86 \u0027Counter 3\u0027 x5"
     }
   },
   {

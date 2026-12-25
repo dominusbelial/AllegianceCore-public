@@ -579,6 +579,8 @@ public sealed partial class Game1
                 && probeTypesNamed.TryGetValue(pb.ProbetypeId, out var probeTypeNamed)
                     ? probeTypeNamed.ModelName : null;
             var (reasons, commandId) = ReasonsFor(HudContactKind.Probe, pid);
+            bool bomb = WarnsOfBomb(pb.ProbetypeId, OwnOrAllied(pb.SideId));
+            if (bomb) reasons |= RadarReasons.Threat;
             if (!RadarLod.ShowProbeOrMine(radarMode, OwnOrAllied(pb.SideId),
                 LodSeparation(centre, objectRadius), RadarImportance.IsImportant(reasons))) continue;
             var probeXna = PoseConverter.ToXna(pb.Position);
@@ -599,7 +601,7 @@ public sealed partial class Game1
                 // (probeigc.cpp:542) and the lifespan in the core's probe
                 // type, so the fraction is computed client-side exactly as
                 // native does.
-                Name: string.IsNullOrEmpty(probeTypeName) ? null : probeTypeName,
+                Name: bomb ? "Nova Bomb" : string.IsNullOrEmpty(probeTypeName) ? null : probeTypeName,
                 Range: rangeLabels ? (int)(centre + 0.5f) : null,
                 Hull: pb.Fraction,
                 Fill: !double.IsNaN(simSeconds)
@@ -617,6 +619,7 @@ public sealed partial class Game1
                 ScreenRadius: probeBracket.ScreenRadius,
                 DistanceToEdge: probeBracket.DistanceToEdge,
                 IconStem: iconNames?.Probe(pb.ProbetypeId),
+                Threat: bomb, ThreatFlash: bomb && radarNowMs / 250 % 2 == 0,
                 CameraDistance: CameraRange(probeXna), RelativeBearingRadians: Bearing(probeXna)));
         }
 

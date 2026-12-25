@@ -813,6 +813,7 @@ internal sealed partial class BotManager
         if (run.GameOverAt is not null || !FinaleSideArmed(run, bot.Side)) return false;
         if (!run.Plans.TryGetValue(bot.Side, out var plan) || plan.KilledAt is not null
             || plan.TargetId == FinalePlan.NoTarget) return false;
+        if (run.Settings.GatherSeconds > 0) return false;   // it came as one group: attack
         if (bot.Cs is not { } cs || CsSector(cs) != plan.Sector) return false;
 
         double? go;

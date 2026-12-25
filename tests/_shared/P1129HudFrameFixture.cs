@@ -26,7 +26,7 @@ public sealed class P1129HudFrameFixture : IDisposable
         Target = new(width, width == 1920 ? 1080 : 480, "Chase", style);
         Target.SeedCommandTargets();
         // Uninitialized Game1 ownership, as with the existing C1-C3 fixtures.
-        foreach (string name in new[] { "_lastBaseViews", "_lastBaseText", "_lastBaseRoutes", "_lastBaseWarps", "_lastBaseWaypoints", "_lastBasePodNavigation" })
+        foreach (string name in new[] { "_lastBaseViews", "_lastBaseText", "_lastBaseRoutes", "_lastBaseWarps", "_lastBaseWaypoints", "_lastBasePodNavigation", "_bombWarning" })
         {
             var field = typeof(Game1).GetField(name, P1124HudInfoFixture.Hidden)!;
             field.SetValue(Head.Game, Activator.CreateInstance(field.FieldType));

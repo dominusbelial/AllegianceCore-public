@@ -128,6 +128,7 @@ internal sealed partial class BotManager
                 // undirected wingman rule wastes mines on enemies we are
                 // flying toward; it stays available as pure parity code).
                 // Human fire has no enemy-range gate (FedSrv/FedSrv.CPP:5624-5779).
+                SayWhenHurt(bot, pose.HullFraction);
                 (short PursuerId, float Distance, float Opening)? pursuit = FindPursuer(bot, world, position,
                     pose.Velocity, pose.Orientation, sector);
                 bool escape = pursuit is not null && Showcase.ShouldEscapeMine(

@@ -586,7 +586,7 @@ internal static class TechLoadoutSelector
         DataPartTypeIGC.Cloak c => c.MaxCloaking,
         DataPartTypeIGC.MissileLauncher m when core.MissileTypes.TryGetValue(m.ExpendableTypeId, out var t) => t.Power / Math.Max(.01f, t.ReadyTime + t.LockTime),
         DataPartTypeIGC.ProbeLauncher m when core.ProbeTypes.TryGetValue(m.ExpendableTypeId, out var t) =>
-            role != Showcase.HullRole.Scout ? 0
+            role != Showcase.HullRole.Scout || IsBombProbe(core, t) ? 0
             : (t.EabmCapabilities & 0x6000) != 0
                 ? (rescueProbe ? t.Lifespan * 1000 + Math.Min(999f, t.HitPoints) : 0)
                 : (rescueProbe ? 0 : t.ScannerRange),
@@ -594,6 +594,11 @@ internal static class TechLoadoutSelector
         DataPartTypeIGC.ChaffLauncher m when core.ChaffTypes.TryGetValue(m.ExpendableTypeId, out var t) => t.Lifespan,
         _ => 0,
     };
+
+    /// <summary>A probe that is a bomb: one shot with a huge blast (the Nova Bomb Reactor, 3,000 m). It has a long scanner range
+    /// too, so scouts took it for the best scanner and wiped out whole fleets by accident.</summary>
+    internal static bool IsBombProbe(StaticCore core, DataProbeTypeIGC probe) =>
+        ClientCore.State.BombWarning.IsBomb(core, probe);
 
     internal static DataPartTypeIGC Part(StaticCore core, short id) => core.PartTypes.TryGetValue(id, out var p) ? p
         : core.TryBuildExpendableLauncher(id, out p) ? p : throw new InvalidOperationException($"unknown part {id}");

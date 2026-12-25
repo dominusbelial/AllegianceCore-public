@@ -23,7 +23,11 @@ internal static class ShowcaseFinale
         // P1156b — only one side of the match is this driver's; the other side's readiness is not its business.
         bool OneSided = false,
         // MA-034 — strikes before the final phase, and a wing the side can really field (BotManager.EarlyStrike.cs).
-        bool EarlyStrikes = false)
+        bool EarlyStrikes = false,
+        // The wing assembles at home and leaves every this many seconds (BotManager.FinaleGather.cs); 0 = off.
+        double GatherSeconds = 0,
+        // Every Nth bomber of the wing carries an Aleph Resonator for the gathered departure (BotManager.Resonator.cs); 0 = none.
+        int ResonatorEvery = 0)
     {
         public bool Enabled => AfterMinutes > 0;
         /// <summary>Early strikes size and commit their waves with P961's reachable-wing planner.</summary>
@@ -54,8 +58,10 @@ internal static class ShowcaseFinale
                 || !double.IsFinite(PlateauSeconds) || PlateauSeconds < 0 || PlateauSeconds > 600
                 || !float.IsFinite(EngagementRange) || EngagementRange <= 0 || EngagementRange > 10000
                 || MaxWing is < 1 or > StrikeVolley.MaxPlannedBombers
+                || !double.IsFinite(GatherSeconds) || GatherSeconds != 0 && GatherSeconds is < 60 or > 900
+                || ResonatorEvery is < 0 or > 400
                 || !double.IsFinite(DeadlineSeconds) || DeadlineSeconds < 0 || DeadlineSeconds > 7200)
-                throw new ArgumentException("spawn_scenario: invalid finale settings (nonnegative minutes, side leader/0..5/both/all, shares 0..1, positive kill floor/bombers/radius, leash >= radius, survival margin 0..2, max wing >= bombers, deadline 0..7200 s)");
+                throw new ArgumentException("spawn_scenario: invalid finale settings (nonnegative minutes, side leader/0..5/both/all, shares 0..1, positive kill floor/bombers/radius, leash >= radius, survival margin 0..2, max wing >= bombers, deadline 0..7200 s, gather 0 or 60..900 s)");
         }
         internal int EscortBudget(int fighters) => Math.Min(EscortCap, (int)Math.Floor(fighters * EscortShare));
     }

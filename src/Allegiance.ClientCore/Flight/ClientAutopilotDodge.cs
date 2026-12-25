@@ -1,3 +1,4 @@
+using Allegiance.Core;
 using System;
 using System.Collections.Generic;
 using Allegiance.ClientCore.State;
@@ -113,6 +114,8 @@ public static class ClientAutopilotDodge
     /// <see cref="DodgeGoalDistance"/>).</param>
     /// <param name="fallbackTMax">Degenerate-acceleration imminence horizon
     /// (default <see cref="FallbackTMax"/>).</param>
+    /// <param name="hullAbilities">Resolves a hull id to its abilities. With it a pod and a friendly ship that can rescue
+    /// it do not dodge each other (native common.cpp:1674-1675), so that they can meet.</param>
     public static bool TryComputeDodgeGoal(
         ClientWorld world,
         short myShipId, short mySideId,
@@ -124,7 +127,8 @@ public static class ClientAutopilotDodge
         SkipGoal? skipGoal,
         out Vector3 goal,
         float dodgeGoalDistance = DodgeGoalDistance,
-        float fallbackTMax = FallbackTMax)
+        float fallbackTMax = FallbackTMax,
+        Func<short, short>? hullAbilities = null)
     {
         goal = default;
         if (!world.Ships.TryGetValue(myShipId, out var me)) return false;
@@ -137,7 +141,7 @@ public static class ClientAutopilotDodge
         return ShipDodgeLaw.TryComputeDodgeGoal(
             mover,
             EnumerateObstacles(world, cur, mySideId, myShipId, dodgeStations,
-                hullLengthById, stationRadiusByType, skipGoal),
+                hullLengthById, stationRadiusByType, skipGoal, hullAbilities),
             dodgeGoalDistance, fallbackTMax, out goal);
     }
 
@@ -152,8 +156,9 @@ public static class ClientAutopilotDodge
     private static IEnumerable<ShipDodgeLaw.Obstacle> EnumerateObstacles(
         ClientWorld world, short cur, short mySideId, short myShipId, bool dodgeStations,
         Func<short, float?> hullLengthById, Func<short, float?> stationRadiusByType,
-        SkipGoal? skipGoal)
+        SkipGoal? skipGoal, Func<short, short>? hullAbilities)
     {
+        int mine = hullAbilities is not null && world.Ships.TryGetValue(myShipId, out var self) ? hullAbilities(self.HullId) : 0;
         // (1) Asteroids — every rock in the cluster, all static.
         foreach (var (id, a) in world.Asteroids)
         {
@@ -189,9 +194,15 @@ public static class ClientAutopilotDodge
             if (skipGoal is { ShipId: var skipSh } && skipSh == id) continue;   // pmodelSkip
             if (id == myShipId || s.Latest is not { } lu) continue;             // never self
             if (s.SectorId != cur) continue;
+            if (mine != 0 && s.SideId == mySideId && IsRescue(mine, hullAbilities!(s.HullId))) continue;
             float sr = 0.5f * (hullLengthById(s.HullId) ?? UnknownHullLength);
             world.CurrentMotion(s, lu, out var at, out var moving);
             yield return new ShipDodgeLaw.Obstacle(at, moving, sr, false);
         }
     }
+
+    /// <summary>One is a lifepod and the other can rescue it.</summary>
+    public static bool IsRescue(int a, int b) =>
+        (a & DataHullTypeIGC.HabmLifepod) != 0 && (b & DataHullTypeIGC.HabmRescue) != 0
+        || (a & DataHullTypeIGC.HabmRescue) != 0 && (b & DataHullTypeIGC.HabmLifepod) != 0;
 }

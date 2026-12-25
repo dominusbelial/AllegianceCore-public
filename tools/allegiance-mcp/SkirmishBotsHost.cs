@@ -114,6 +114,9 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         }
     }
 
+    /// <summary>Voice lines a minute on each side: the player hears the own team about every ten seconds at most.</summary>
+    private const double SkirmishVoiceLines = 6;
+
     /// <summary>The skirmish's <c>spawn_scenario</c> arguments.</summary>
     internal static Dictionary<string, JsonElement> SpawnArguments(int[] counts, bool paceHome, double? earlyStrikeDeadline, int? startSeed = null)
     {
@@ -129,7 +132,8 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             // not wait for a wing that four ships will never assemble, and commits to
             // its clash as soon as its scaled opening window allows. Larger skirmishes
             // (Large/Epic/Grand) keep the rig's staging/transit discipline.
-            meeting_engagement = counts[0] + counts[1] <= 12
+            meeting_engagement = counts[0] + counts[1] <= 12,
+            bot_voice_lines = SkirmishVoiceLines
         }))!;
         if (paceHome) args["pace_home"] = JsonSerializer.SerializeToElement(true);
         if (counts.Length > 2)

@@ -35,6 +35,8 @@ public enum JetCautionKind : byte
     Kills,
     /// <summary>The active ballot text (<see cref="HudConsoleText.VoteText"/>).</summary>
     Vote,
+    /// <summary>NB1 — an enemy Nova Bomb in the sector (<see cref="HudModel.WarningBomb"/>).</summary>
+    Bomb,
 }
 
 /// <summary>
@@ -138,6 +140,11 @@ public static class JetCautionModel
         for (int i = 0; i < model.Warnings.Count; i++)
         {
             string warning = model.Warnings[i];
+            if (warning.StartsWith(HudModel.WarningBomb, StringComparison.Ordinal))
+            {
+                Add(buffer, ref n, new(JetCautionKind.Bomb, PrioritySystem, true, Text: warning));
+                continue;
+            }
             JetCautionKind kind = warning == HudModel.WarningSectorCrowded ? JetCautionKind.Crowd
                 : JetCautionKind.Boundary;
             Add(buffer, ref n, new(kind, PrioritySystem, false));

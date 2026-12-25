@@ -61,6 +61,13 @@ Data: `docs/reports/MA034_assets/` (`matches-old.csv`, `matches-final.csv`, `mat
   and one at 23:01. All were on Brawl. Whether that is fun needs a person.
 - At least one pilot always stayed home in 5v5, and at least 3 in 15v15. The support pilot stays too.
 
+### A strike wing that gathers at home (2026-12-25)
+
+In a 200 against 200 match on a map of three sectors in a row, the wing never hurt the enemy base. Its bombers needed 60 to 100
+seconds to cross their home sector, entered the battle one at a time and mostly died within seconds; those who got through waited at the
+base for the rest and died there. With `finale_gather_seconds` the wing and its escorts gather 1,200 units in front of the aleph, leave together at
+times that all bot programs on one computer share, and attack on arrival. Off by default.
+
 ## Why bots did not strike before
 
 The brief names the late start, the deadline and the demand. The matches showed four more causes. Without the first three, earlier
@@ -116,3 +123,15 @@ No server option was added or changed, so the option ledger has no new rows.
 - **Decide who should win on the clock.** It goes by kills, so a side that destroyed many bases can still lose. That is a game rule, so I did not touch it.
 - **Decide whether the two-minute preparation fault gets its own task.**
 - Normal and Fast speed were not played. Research is slower there, so strikes will probably come later.
+
+## The opening shot, voices and pick-ups
+
+- `finale_resonator_every` = N: every Nth bomber of the gathered wing carries the small Aleph Resonator (blast 1,000 m) and fires
+  it at the aleph 50 to 25 seconds before the departure. It goes off on both sides of the aleph 15 seconds after the hit. It
+  spares nobody, so the larger ones (2,000 and 3,000 m) are never taken: the wing waits 1,200 m from the aleph. Only bombers
+  and capital ships can carry it.
+- Scouts no longer take the Nova Bomb Reactor for a scanner. In one full-size match that had caused nearly all blast losses.
+- `bot_voice_lines` = lines a minute for each side (0 = silent). The bots say native quick chat lines when they launch, answer a
+  call or an order, are hit, lose their ship, leave with the wing, win or lose.
+- A pilot picks up a lifepod that lies almost straight ahead: one try, no turning back, never with an enemy within 1,500 m. Pods
+  and the ships that can rescue them do not dodge each other (native `Igc/common.cpp:1674-1675`).

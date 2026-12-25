@@ -451,6 +451,9 @@ public sealed class HudModel
     public const string WarningOutOfBounds = "OUT OF BOUNDS";
     /// <summary>P1038 — the native crowd warning text (same mask).</summary>
     public const string WarningSectorCrowded = "SECTOR CROWDED";
+    /// <summary>NB1 — port addition: an enemy Nova Bomb in the sector, with its distance.</summary>
+    public const string WarningBomb = "NOVA BOMB";
+    internal static string BombText(float distance) => $"{WarningBomb}  {(int)MathF.Round(distance / 10f) * 10} m";
     public string SpeedUnit => "mps"; // Artwork/dialog.mdl:2546-2554.
     public string CameraLabel => Context.CameraLabel ?? (Context.Camera switch
     {
@@ -518,6 +521,7 @@ public sealed class HudModel
         var warnings = new List<string>();
         if (FlightVisible && Telemetry is { } own)
         {
+            if (own.BombDistance is { } bomb) warnings.Add(BombText(bomb));
             if ((own.WarningMask & ShipWarningMask.OutOfBounds) != 0) warnings.Add(WarningOutOfBounds);
             if ((own.WarningMask & ShipWarningMask.CrowdedSector) != 0) warnings.Add(WarningSectorCrowded);
         }

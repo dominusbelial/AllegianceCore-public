@@ -185,6 +185,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     private AudioVoice? _boundsWarning;
     private SoundEffect? _boundsVoice;
     private SoundEffect? _crowdingVoice;
+    private SoundEffect? _bombVoice;
     private SoundEffect _apEngage = null!;    // vo_sal_autopilotengage
     private SoundEffect _apDisengage = null!; // vo_sal_autopilotdisengage
     private SoundEffect _countdownStart = null!;   // countdownstart
@@ -1039,6 +1040,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _boundsWarning = Loop($"Sounds/{ShipWarningState.LoopSound}");
             _boundsVoice = LoadSound($"Sounds/{ShipWarningState.BoundsVoice}");
             _crowdingVoice = LoadSound($"Sounds/{ShipWarningState.CrowdingVoice}");
+            _bombVoice = LoadSound($"Sounds/{BombWarning.Voice}");
             _ambienceVariants = AmbienceStems.Select(s => LoadSound($"Sounds/{s}")).ToArray();
             _apEngage = LoadSound("Sounds/vo_sal_autopilotengage");
             _apDisengage = LoadSound("Sounds/vo_sal_autopilotdisengage");
@@ -2992,6 +2994,9 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             PlayWarnOneShot(sfx);
     }
 
+    /// <summary>NB1 — the red alert voice for an enemy Nova Bomb.</summary>
+    public void PlayBombWarning() { if (_bombVoice is { } voice) PlayWarnOneShot(voice); }
+
     /// <summary>WinTrek.cpp:8659-8666 voices on each rising bit;
     /// trekigc.cpp:1285-1286 loops while either warning remains active.</summary>
     public void UpdateShipWarnings(Allegiance.Core.Sim.ShipWarningMask mask, Allegiance.Core.Sim.ShipWarningMask rising)
@@ -3154,6 +3159,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _boundsWarning?.Dispose();
             _boundsVoice?.Dispose();
             _crowdingVoice?.Dispose();
+            _bombVoice?.Dispose();
             foreach (var sfx in _ambienceVariants) sfx.Dispose();
             _commandMessage?.Dispose();
             _apEngage?.Dispose();

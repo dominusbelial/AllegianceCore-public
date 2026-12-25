@@ -590,6 +590,8 @@ public sealed partial class JetHudRenderer
                 return CachedLine(20, caution.Count ?? 0, "KILLS ", "");
             case JetCautionKind.Vote:
                 return caution.Text ?? "VOTE";
+            case JetCautionKind.Bomb:
+                return caution.Text ?? HudModel.WarningBomb;
             default:
                 _ = line;
                 return "";

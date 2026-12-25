@@ -517,10 +517,11 @@ public sealed partial class Game1
                         new(hull.Length, hull.Thrust, hull.Mass), true,
                         hullId => core.HullTypes.TryGetValue(hullId, out var other) ? other.Length : null,
                         stationId => core.StationTypes.TryGetValue(stationId, out var stationType) ? stationType.Radius : null,
-                        null, out var dodgeGoal))
+                        null, out var dodgeGoal, hullAbilities: hullId => core.HullTypes.TryGetValue(hullId, out var other) ? other.HabmCapabilities : (short)0))
                     command = new(AutopilotSteering.Pursue(_ownSim.Position, _ownSim.Orientation, dodgeGoal), FlightInput.AutopilotStateM(0, _cloakToggled));
             }
         }
+        lock (_session.Gate) UpdateBombWarning(_session.World, flying: true);   // no voice: the browser has none
         if (CommandCameraActive && !_autoPilotEngaged) command = new(new ControlData(0, 0, 0, -1), 0);
         _ownShipSendArmed = true;
         StepOwnShipSimulation(_flightElapsedSeconds, command.Controls, command.StateM);

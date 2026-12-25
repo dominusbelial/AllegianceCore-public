@@ -169,6 +169,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Radial visibility (`radialVisibility`) | Objects are drawn by true distance from the camera instead of a flat far plane, so nothing pops in at the edge. | on | measured as negligible (~0.01% of a 16.7 ms frame) | — |
 | Remote timeline (`remoteTimeline`) | Other ships are smoothed on a server-timestamped timeline; they are drawn slightly behind real time, never ahead. Experimental. | off | not measured | — |
 | Full ship detail (`ships.fullDetail`) | Distant ships keep their full model instead of swapping to sprites or simpler meshes. | on | not measured | — |
+| Nova Bomb warning (`hud.bombWarning`) | An enemy Nova Bomb your side has seen in your sector: the text `NOVA BOMB` with its distance, a flashing red marker and one red alert call. The browser client has no voice. | on | not measured | — |
 | Cockpit interior (`cockpit-interior`) | A plain cabin around you in cockpit view that gives way to everything in the scene and on the HUD. | off | not measured | — |
 | Cockpit display (`cockpit-displays`) | A copy of your gauges and active weapon on the cabin console; only while the cabin is drawn. | off | not measured | Cockpit interior |
 | Compact HUD (`compactHud`) | Smaller Modern-HUD labels, neater gauge rings, bar-style target hull. The Classic HUD never reads it. | on | not measured | Modern HUD |

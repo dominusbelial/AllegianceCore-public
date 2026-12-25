@@ -113,6 +113,8 @@ public readonly record struct HudFrame(
     // game clock under load); 100 hides it entirely.
     float TimeDilationPercent = 100f,
     Allegiance.Core.Sim.ShipWarningMask WarningMask = Allegiance.Core.Sim.ShipWarningMask.None,
+    // NB1 — metres to the nearest enemy Nova Bomb in the sector; null = none.
+    float? BombDistance = null,
     // Native playerThrottle overrides the cruise setting while a movement or
     // afterburner button is down (WinTrek.cpp:8461-8467).
     int ControlState = 0,

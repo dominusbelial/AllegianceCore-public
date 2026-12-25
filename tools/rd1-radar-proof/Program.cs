@@ -16,6 +16,7 @@ using SimVec = Allegiance.Core.Collision.Vector3;
 // client by name, so the same file also builds against an older tree for the "before" pictures.
 //
 //   rd1-radar-proof <out-dir> [WxH]      <classic|modern>-<target|none>-<ahead|behind>.png
+//   RD1_BOMB=1 adds an enemy Nova Bomb, ahead or behind (NB1).
 //
 // Run from the repository root under xvfb-run. No bot plays; no profile is read or written.
 string content = Path.GetFullPath(Path.Combine("src/Allegiance.ClientCore.MonoGame/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0/Content"));
@@ -99,6 +100,11 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
             if (behind) Ship(9003, "Order target", own.SideId, -260, -120, -700); else Ship(9003, "Order target", own.SideId, 200, -90, 700);
             Ship(9004, "Friend", own.SideId, -200, -90, 700);
             Ship(9005, "Enemy", enemy, 20, 150, 700);
+            if (Environment.GetEnvironmentVariable("RD1_BOMB") == "1" && _frame == 0)
+                world.Apply(new ExportProbe { Probe = new DataProbeExport(
+                    P0: sim.Position + sim.Orientation.GetForward() * (behind ? -1400f : 1400f) + sim.Orientation.GetRight() * -420f + sim.Orientation.GetUp() * 40f,
+                    Time0: 12u, ProbeId: 700, ExportF: true, ProbetypeId: 94, SideId: enemy, ClusterId: own.SectorId, ShipId: 9001,
+                    OtTarget: -1, OidTarget: -1, CreateNow: true) });
             world.Apply(new GainFlag { ShipidRecipient = 9002, SideidFlag = enemy });
             world.Apply(new OrderChange { ShipID = me, Command = OrderChange.CmdAccepted, CommandId = OrderChange.CidDefend, ObjectType = IgcObjectType.Ship, ObjectID = 9003 });
             if (_frame == 20) world.Apply(new VictimDamaged { AttackerId = 9001, Damage = 10 });
@@ -123,6 +129,8 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
         _shots.RemoveAt(0); _frame = 0;
         if (_shots.Count > 0) return;
         Done = true;
+        if (Get<object?>("_sound") is { } sound)
+            Console.WriteLine($"red alert voice loaded: {sound.GetType().GetField("_bombVoice", Hidden)?.GetValue(sound) is not null}");
         Console.WriteLine($"RD1_PROOF_DONE {_watch.Elapsed.TotalSeconds:0} s");
         game.Exit();
     }

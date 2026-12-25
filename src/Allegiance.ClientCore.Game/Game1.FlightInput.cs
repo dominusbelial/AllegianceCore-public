@@ -358,6 +358,7 @@ public sealed partial class Game1
         {
             _sound?.UpdateShipWarnings(_session.World.ShipWarnings.Mask, _session.World.ShipWarnings.TakeRisingEdges());
             SampleSessionPerformancePilotLocked(_session.World);
+            if (UpdateBombWarning(_session.World, _state == ClientState.Flying && !_dockedActive)) _sound?.PlayBombWarning();
         }
         _nowSeconds += gameTime.ElapsedGameTime.TotalSeconds;
         // P871b — the directory-wide lobby chat relay. Polled from HERE (the
@@ -3374,7 +3375,7 @@ public sealed partial class Game1
                 id => cat.Hulls.FirstOrDefault(h => h.HullId == id) is { } hh ? hh.Length : (float?)null,
                 tid => cat.StationTypes is { } stt && stt.TryGetValue(tid, out var st) && st.Radius > 0f
                     ? st.Radius : (float?)null,
-                skip, out goal);
+                skip, out goal, hullAbilities: id => cat.Core is { } core && core.HullTypes.TryGetValue(id, out var h) ? h.HabmCapabilities : (short)0);
         }
     }
 

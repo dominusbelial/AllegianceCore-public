@@ -155,7 +155,8 @@ internal static class CivLoadoutPolicy
                             * ga.Get(GlobalAttributeSet.DamageMissiles) * rate * tracking;
                         if (d < missileRates.Length) missileRates[d] += raw;
                         break;
-                    case DataPartTypeIGC.ProbeLauncher probe when core.ProbeTypes.TryGetValue(probe.ExpendableTypeId, out var pr):
+                    case DataPartTypeIGC.ProbeLauncher probe when core.ProbeTypes.TryGetValue(probe.ExpendableTypeId, out var pr)
+                            && !TechLoadoutSelector.IsBombProbe(core, pr):
                         utility += .05 * Math.Log(1 + Math.Max(0, pr.ScannerRange) * Math.Max(1, (int)part.Amount)); break;
                     case DataPartTypeIGC.MineLauncher mine when core.MineTypes.TryGetValue(mine.ExpendableTypeId, out var mt):
                         utility += .025 * Math.Log(1 + Math.Max(0, mt.Power) * Math.Max(1, (int)part.Amount)); break;

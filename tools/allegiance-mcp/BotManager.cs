@@ -2395,6 +2395,7 @@ bool isThreat =
                 cc.SendOrderChange(shipId, pq.CommandId, OrderChange.CmdQueued, pq.TargetType, pq.TargetId);
             bot.AcceptedQueuedId = pq.CommandId;
             bot.AcceptedQueuedOrder = pq;
+            AnswerOrder(bot, now);
             if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {
                 long acceptance = Interlocked.Increment(ref bot.OrderAcceptance);
@@ -2972,7 +2973,7 @@ bool isThreat =
                     id => core.HullTypes.TryGetValue(id, out var h) ? h.Length : (float?)null,
                     tid => core.StationTypes.TryGetValue(tid, out var t) && t.Radius > 0f ? t.Radius : (float?)null,
                     skipGoal: null,
-                    out goal);
+                    out goal, hullAbilities: static id => Catalog.RepresentativeCore().HullTypes.TryGetValue(id, out var h) ? h.HabmCapabilities : (short)0);
                 // P778a — the finale bomber must not dodge ITS OWN pushers. The
                 // shared dodge feed treats a closing same-side ship as an
                 // obstacle; with an escort pushing from astern the bomber braked
@@ -3732,6 +3733,7 @@ bool isThreat =
                 if (k.IdCredit == myShipId && k.TypeCredit == 0)
                 {
                     bot.Kills++;
+                    bot.VoiceWish = VoiceEvent.Kill;
                     if (bot.Finale is { } finale)
                         lock (finale.Sync) if (!finale.Rotated) finale.Kills.Enqueue((now, bot.Side));
                 }   // OT_ship killer
@@ -3858,6 +3860,7 @@ bool isThreat =
             {
                 bot.Departure?.ResetSortie();
                 bot.IsPod = true;
+                bot.VoiceWish = VoiceEvent.Podded;
                 bot.PodRadiusLogged = false;
                 bot.PodFallbackLogged = false;
                 bot.EverPod = true;
@@ -4313,6 +4316,7 @@ bool isThreat =
             bot.PodRepickAt = now + 1;
             RepickPodTarget(bot, cs, cur);
         }
+        if (PodSeeksRescuer(bot, cs, cur)) return;
         if (bot.PodStationId < 0 && bot.PodProbeId < 0)
         {
             LoiterCombat(bot, now);   // no reachable friendly rescue target — hold, retry next tick
@@ -5122,6 +5126,7 @@ bool isThreat =
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
+        Speak(bot, cs, now);
         UpdateInfectionHunt(bot, cs, now);
         if (HoldInfectionDock(bot, cs, now)) return;
 
@@ -5182,6 +5187,7 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
+        if (TryPickUpPod(bot, cs, defenseSector, now)) return;
         if (TryDriveObjective(bot, cs, now)) return;
         if (bot.Departure is not null && DriveHomeDeparture(bot, cs, defenseSector, now, prep)) return;
         // P798 — scouts explore the opening before the fleet commits anywhere.
@@ -5200,6 +5206,7 @@ bool isThreat =
         if (DriveCommanderOrder(bot, now)) return;
         if (!bot.EconomyFree)
         {
+            if (GatherFinaleWing(bot, cs, now)) return;
             if (TryDriveFinaleEscort(bot, now)) return;
             // P801 — a finale bomber holds at the staging point until the volley is
             // assembled; only the shared go time releases the group.
@@ -6559,6 +6566,8 @@ bool isThreat =
         // per-life release bookkeeping for the shared go time.
         public bool FinaleLoneWolf, FinaleReleaseLogged, FinaleStrikeSpent;
         public double? FinaleReleaseAt;
+        public double GatherLeftAt = double.NegativeInfinity;
+        public bool GatherReturns;
         public bool FinaleRefitting, FinaleRefitLaunchPending, FinaleKeepsPayday;
         public double FinaleRefitCheckAt = double.NegativeInfinity;
         public long FinaleMissileLaunchBase;

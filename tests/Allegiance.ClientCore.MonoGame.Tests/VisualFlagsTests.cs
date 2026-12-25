@@ -54,7 +54,7 @@ public sealed class VisualFlagsTests
         // FA1 — `factionArt.look` is `a`: the owner chose it on 2026-12-25.
         // LV1 — `launchView` is `a`: the owner chose it on 2026-12-25.
         // SM1 — `sectorMap.look` is `a`: the owner chose it on 2026-12-25.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a modelLights.look=a factionArt.look=a launchView=a sectorMap.look=a trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a modelLights.look=a factionArt.look=a launchView=a sectorMap.look=a trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be
@@ -67,6 +67,7 @@ public sealed class VisualFlagsTests
                         VisualFlags.SimGlareKey, VisualFlags.StarStreaksKey, VisualFlags.HdrPipelineKey,
                         VisualFlags.LoadoutV2Key,     // Loadout V2 approved 2026-11-16
                         VisualFlags.ShipFullDetailKey,     // full ship detail approved 2026-11-20
+                        VisualFlags.BombWarningKey,    // Nova Bomb warning asked for 2026-12-25
                         VisualFlags.EngineFactionTintKey,  // faction tint approved 2026-12-22
                         VisualFlags.CompactHudKey };       // compact Modern HUD approved 2026-11-28
         foreach (var definition in VisualFlags.Definitions)
