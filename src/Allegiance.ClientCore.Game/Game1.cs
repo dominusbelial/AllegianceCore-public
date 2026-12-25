@@ -317,8 +317,8 @@ public sealed partial class Game1 : Game
     private readonly Rendering.MissileMotionSmoother _missileMotion = new();
     private Func<double> _missileSeconds = static () => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;   // DS1: a proof steps it
     private readonly List<TrailMissile> _drawTrailMissiles = new();
-    private readonly Rendering.ResonatorGlow _resonatorGlow = new();
-    private readonly List<Rendering.ParticleBillboard> _drawResonators = new();
+    private readonly Rendering.HeavyWeaponsGlow _heavyGlow = new();
+    private readonly List<Rendering.ParticleBillboard> _drawHeavyGlow = new();
     private readonly List<(Vector3 Pos, short SideId, short TypeId)> _drawProbes = new();
     private readonly List<(Vector3 Pos, float Radius, int Seed, float Strength)> _drawMines = new();
     private readonly List<ChaffView> _drawChaff = new();

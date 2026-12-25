@@ -131,6 +131,8 @@ No server option was added or changed, so the option ledger has no new rows.
   spares nobody, so the larger ones (2,000 and 3,000 m) are never taken: the wing waits 1,200 m from the aleph. Only bombers
   and capital ships can carry it.
 - Scouts no longer take the Nova Bomb Reactor for a scanner. In one full-size match that had caused nearly all blast losses.
+- `finale_nova_bomb_every` = N: every Nth scout carries one Nova Bomb on purpose, once in a match, for a crowd of at least six
+  enemies in the battle sector, and only until the final attack begins.
 - `bot_voice_lines` = lines a minute for each side (0 = silent). The bots say native quick chat lines when they launch, answer a
   call or an order, are hit, lose their ship, leave with the wing, win or lose.
 - A pilot picks up a lifepod that lies almost straight ahead: one try, no turning back, never with an enemy within 1,500 m. Pods

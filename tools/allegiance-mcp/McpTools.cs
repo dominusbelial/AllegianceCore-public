@@ -117,6 +117,7 @@ internal static partial class McpTools
                         sustainable_raid = new { type = "boolean", @default = false, description = "Research commander: send one ordinary wing per side when its observed target, route, home reserve and mounted grants support a station kill. Does not start the finale." },
                         finale_gather_seconds = new { type = "number", @default = 0, minimum = 0, maximum = 900, description = "The strike wing and its escorts assemble in front of the aleph that leads out of their home sector and leave together every this many seconds (60 to 900), then attack at once on arrival. All bot programs on one computer share the departures. 0 (default): the wing assembles in the enemy sector." },
                         finale_resonator_every = new { type = "integer", @default = 0, minimum = 0, maximum = 400, description = "With finale_gather_seconds: every Nth bomber of the wing carries an Aleph Resonator and fires it at the aleph just before the wing leaves. 0 = none." },
+                        finale_nova_bomb_every = new { type = "integer", @default = 0, minimum = 0, maximum = 400, description = "Before the final phase: every Nth scout carries one Nova Bomb, once in a match, and drops it among at least six enemies in the battle sector. 0 = none." },
                         finale_prearm_minutes = new { type = "number", @default = 0, minimum = 0, description = "P959 — how many minutes before finale_after_minutes the reserved wing is docked and legally refitted, so refit trips inside the strike window drop (0 disables)." },
                         finale_early_pressure_minutes = new { type = "number", @default = 0, minimum = 0, description = "P959 — arm ONE real strike wave (same corrected requirement and massing) at this match age before the finale, for pre-finale pressure. 0 (default) disables: the old timeline is unchanged." },
                         finale_max_wing = new { type = "integer", @default = 18, minimum = 1, maximum = 18, description = "P959 — the wing cap the corrected requirement may grow to from spare fighters (legal purchased strike loadouts only)." },
@@ -1570,7 +1571,8 @@ internal static partial class McpTools
             args.TryGetValue("finale_weapon_envelope", out var envelope) && envelope.ValueKind == JsonValueKind.True,
             EarlyStrikes: args.TryGetValue("early_strikes", out var early) && early.ValueKind == JsonValueKind.True,
             GatherSeconds: Number("finale_gather_seconds", 0),
-            ResonatorEvery: (int)Number("finale_resonator_every", 0));
+            ResonatorEvery: (int)Number("finale_resonator_every", 0),
+            NovaBombEvery: (int)Number("finale_nova_bomb_every", 0));
         result.Validate();
         return result;
     }

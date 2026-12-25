@@ -69,6 +69,12 @@ internal sealed partial class BotManager
                 MaybeDropMedevacProbe(bot, cs, now, sector, position, rescueProbe, dispenser.PartId);
                 return;
             }
+            if (dispenser.Type is DataPartTypeIGC.ProbeLauncher bomb && core.ProbeTypes.TryGetValue(bomb.ExpendableTypeId, out var bombProbe)
+                && TechLoadoutSelector.IsBombProbe(core, bombProbe))
+            {
+                MaybeDropNovaBomb(bot, cs, now, sector, position, dispenser.PartId);
+                return;
+            }
             bool home = world.Stations.Values.Any(s => s.SideId == bot.Side && s.ClusterId == sector);
             bool nearAleph = world.Warps.Values.Any(w => w.ClusterId == sector
                 && (Vec3(w.Position) - position).LengthSquared() < Showcase.WingmanMineRange * Showcase.WingmanMineRange);

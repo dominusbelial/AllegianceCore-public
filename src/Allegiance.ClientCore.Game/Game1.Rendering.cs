@@ -1109,9 +1109,10 @@ public sealed partial class Game1
                         : _missileMotion.Observe(ms.MissileId, ms.Position);
                     // P288 — per-type imported content model, else null (native demo).
                     _drawMissiles.Add((ms.TypeId, shown, mo, PickMissileModel(ms.TypeId), ms.AgeSeconds));
-                    if (!VrRepeatPass && Rendering.ResonatorGlow.Of(_visuals) != Rendering.ResonatorLook.Classic
-                        && _shopCatalog?.MissileTypes is { } kinds && kinds.TryGetValue(ms.TypeId, out var kind) && kind.HasWarpBombCapability)
-                        _resonatorGlow.Fly(ms.MissileId, PoseConverter.ToXna(shown), PoseConverter.ToXna(ms.Forward), _nowSeconds);
+                    if (!VrRepeatPass && _shopCatalog?.MissileTypes is { } kinds && kinds.TryGetValue(ms.TypeId, out var kind)
+                        && (kind.HasWarpBombCapability || kind.Power >= Rendering.HeavyWeaponsGlow.HeavyPower)
+                        && Rendering.HeavyWeaponsGlow.Of(_visuals) != Rendering.HeavyWeaponsLook.Classic)
+                        _heavyGlow.Fly(ms.MissileId, PoseConverter.ToXna(shown), _nowSeconds, heavy: !kind.HasWarpBombCapability);
                     if (MissileModelSource.ResolveEngine(ms.TypeId, _shopCatalog?.MissileTypes) is { } motor)
                         _drawTrailMissiles.Add(new TrailMissile(ms.MissileId, shown, ms.Forward, mo, _missileMotion.Velocity(ms.MissileId, ms.Forward * MissileModelSource.Thrust(ms.TypeId, ms.AgeSeconds, _shopCatalog?.MissileTypes)),
                             _nativeMissileRenderer.ExhaustFor(motor.Model), ms.AgeSeconds, motor.ReadyTime,
@@ -1170,9 +1171,12 @@ public sealed partial class Game1
                 // side-colour convention), so a player's own deployed probe
                 // reads in HUD teal.
                 _drawProbes.Clear();
-                foreach (var (_, pe) in _frame.Probes)
+                foreach (var (peId, pe) in _frame.Probes)
                 {
                     _drawProbes.Add((PoseConverter.ToXna(pe.Position), pe.SideId, pe.ProbetypeId));
+                    if (Rendering.HeavyWeaponsGlow.Of(_visuals) != Rendering.HeavyWeaponsLook.Classic && _shopCatalog?.Core is { } bombs
+                        && bombs.ProbeTypes.TryGetValue(pe.ProbetypeId, out var bombType) && BombWarning.IsBomb(bombs, bombType))
+                        _heavyGlow.Bomb(peId, PoseConverter.ToXna(pe.Position), _nowSeconds);
                 }
                 foreach (var (pbPos, pbSide, pbType) in _drawProbes)
                 {
@@ -1301,8 +1305,8 @@ public sealed partial class Game1
                 ReduceBenchmarkEffects(_drawDebrisViews);
                 ReduceBenchmarkEffects(_drawEngineTrailViews);
                 _trailRenderer.Draw(_drawTrailViews, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
-                _resonatorGlow.Gather(_drawResonators, cameraEye, _nowSeconds);
-                _trailRenderer.DrawGlow(_drawResonators, view, proj);
+                _heavyGlow.Gather(_drawHeavyGlow, cameraEye, _nowSeconds);
+                _trailRenderer.DrawGlow(_drawHeavyGlow, view, proj);
 
                 // P296 — the warp-transit teleport spark spray (native
                 // AddTeleportParticles, thinggeo.cpp:619-696). If a transit

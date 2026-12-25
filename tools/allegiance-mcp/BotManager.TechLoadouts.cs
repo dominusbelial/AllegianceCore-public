@@ -257,6 +257,8 @@ internal sealed partial class BotManager
             }
             if (ResonatorDuty(bot))
                 selected = WithResonator(Catalog.RepresentativeCore(), shop.Civ, shop.Techs, shop.DockType, shop.Budget, selected);
+            if (NovaDuty(bot))
+                selected = WithNovaBomb(Catalog.RepresentativeCore(), shop.Civ, shop.Techs, shop.DockType, shop.Budget, selected);
             ApplyTechLoadout(bot, selected);
             Console.WriteLine($"[loadout] {bot.Name}: dockType={shop.DockType}; {selected.Reason}");
             return true;

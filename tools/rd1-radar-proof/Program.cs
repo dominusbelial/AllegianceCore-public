@@ -17,7 +17,8 @@ using SimVec = Allegiance.Core.Collision.Vector3;
 //
 //   rd1-radar-proof <out-dir> [WxH]      <classic|modern>-<target|none>-<ahead|behind>.png
 //   RD1_BOMB=1 adds an enemy Nova Bomb, ahead or behind (NB1).
-//   RD1_RESONATOR=1 instead: a flying Aleph Resonator near and far, classic and a (RS1): resonator-<look>-<near|far>.png
+//   RD1_RESONATOR=1 instead: a flying Aleph Resonator near and far, an anti-base missile and a Nova Bomb, classic and a (RS1):
+//   resonator-<look>-<near|far>.png
 //
 // Run from the repository root under xvfb-run. No bot plays; no profile is read or written.
 string content = Path.GetFullPath(Path.Combine("src/Allegiance.ClientCore.MonoGame/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0/Content"));
@@ -60,7 +61,7 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
         [.. from style in new[] { HudStyle.Classic, HudStyle.Modern } from mode in new[] { RadarMode.Target, RadarMode.Minimal }
             from behind in new[] { false, true } select (style, mode, behind)];
     private static readonly bool Resonator = Environment.GetEnvironmentVariable("RD1_RESONATOR") == "1";
-    private readonly List<(string Look, bool Far)> _flights = Resonator ? [("classic", false), ("a", false), ("classic", true), ("a", true)] : [];
+    private readonly List<(string Look, bool Far)> _flights = Resonator ? [("classic", false), ("a", false), ("classic", true), ("a", true), ("base-classic", false), ("base-a", false), ("nova-classic", false), ("nova-a", false)] : [];
     private int _flying, _frame;
     public bool Done { get; private set; }
 
@@ -123,7 +124,7 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
         Get<HudSettings>("_hudSettings").Style = HudStyle.Modern;
         Set("_radarMode", RadarMode.Minimal);
         Set("_cameraMode", CameraMode.Cockpit);
-        Get<VisualOptions>("_visuals").SetChoice(VisualFlags.ResonatorLookKey, look == "a" ? 1 : 0);
+        Get<VisualOptions>("_visuals").SetChoice(VisualFlags.HeavyWeaponsLookKey, look.EndsWith("a") ? 1 : 0);
         var session = Get<ConnectionSession>("_session");
         lock (session.Gate)
         {
@@ -136,8 +137,16 @@ sealed class Proof(Game1 game, string output, Action freeze) : DrawableGameCompo
             var start = sim.Position + o.GetForward() * ahead + o.GetRight() * (far ? -420 : -190) + o.GetUp() * (far ? 90 : 25);
             var at = start + way * (20 * t + 15 * t * t);
             const short id = 800, type = 5;
-            if (_frame == 0) Get<ResonatorGlow>("_resonatorGlow").Clear();
-            if (_frame == 0) world.Apply(new FireMissile { MissileTypeId = world.MissionCore is { } core ? core.MissileTypes.Values.First(m => m.HasWarpBombCapability).ExpendableTypeId : type,
+            if (look.StartsWith("nova"))
+            {
+                if (_frame == 0) { Get<HeavyWeaponsGlow>("_heavyGlow").Clear(); world.Apply(new MissileDestroyed { MissileId = id }); }
+                if (_frame == 0) world.Apply(new ExportProbe { Probe = new DataProbeExport(
+                    P0: sim.Position + o.GetForward() * 600 + o.GetUp() * 90 - o.GetRight() * 90, Time0: 12u, ProbeId: 700, ExportF: true, ProbetypeId: 94,
+                    SideId: (short)(own.SideId == 0 ? 1 : 0), ClusterId: own.SectorId, ShipId: 9001, OtTarget: -1, OidTarget: -1, CreateNow: true) });
+                return;
+            }
+            if (_frame == 0) Get<HeavyWeaponsGlow>("_heavyGlow").Clear();
+            if (_frame == 0) world.Apply(new FireMissile { MissileTypeId = world.MissionCore is { } core ? core.MissileTypes.Values.First(m => look.StartsWith("base") ? m.ExpendableTypeId == 601 : m.HasWarpBombCapability).ExpendableTypeId : type,
                 LauncherId = 9001, ClusterId = own.SectorId, TargetType = -1, TargetId = -1, Entries = [new MissileLaunchData(at, way, way * (20 + 30 * t), id)] });
             else if (world.Missiles.TryGetValue(id, out var flying))
                 world.Apply(new MissileUpdate { Records = [new MissileStateRecord(id, flying.TypeId, own.SectorId, at, way)] });

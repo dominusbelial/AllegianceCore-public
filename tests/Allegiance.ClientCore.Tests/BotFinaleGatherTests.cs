@@ -70,4 +70,20 @@ public sealed class BotFinaleGatherTests
         Assert.True(TechLoadoutSelector.Legal(core, civ, all, dock, armed.HullId, armed.Parts));
         Assert.Same(fit, BotManager.WithResonator(core, civ, all, dock, 0, fit));   // no money: the old loadout
     }
+
+    [Fact]
+    public void A_scout_swaps_its_probes_for_one_nova_bomb()
+    {
+        var core = Catalog.RepresentativeCore();
+        const short civ = 3, dock = 44;
+        var all = TechTreeBitMask.FromBytes(Enumerable.Repeat((byte)0xff, 50).ToArray());
+        var fit = TechLoadoutSelector.Select(core, civ, Showcase.HullRole.Scout, all, dock)!;
+        bool Bomb(short part) => TechLoadoutSelector.Part(core, part).Type is DataPartTypeIGC.ProbeLauncher p
+            && core.ProbeTypes.TryGetValue(p.ExpendableTypeId, out var probe) && TechLoadoutSelector.IsBombProbe(core, probe);
+        Assert.DoesNotContain(fit.Parts, p => Bomb(p.PartId));   // never by itself
+        var armed = BotManager.WithNovaBomb(core, civ, all, dock, long.MaxValue, fit);
+        Assert.Equal(1, Assert.Single(armed.Parts, p => Bomb(p.PartId)).Amount);
+        Assert.True(TechLoadoutSelector.Legal(core, civ, all, dock, armed.HullId, armed.Parts));
+        Assert.Same(fit, BotManager.WithNovaBomb(core, civ, all, dock, 0, fit));
+    }
 }
