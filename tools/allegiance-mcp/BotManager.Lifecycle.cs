@@ -321,6 +321,7 @@ internal sealed partial class BotManager
                 {
                     bot.Departure?.Reset();
                     bot.Zombie = null;   // other ships, other infections
+                    bot.TruceMatch++;
                     RestoreFinaleForNextMission(bot, now, world.GameOverResult);
                     bot.CompletedPodCycles = 0;
                     bot.MissionLaunchPending = true;

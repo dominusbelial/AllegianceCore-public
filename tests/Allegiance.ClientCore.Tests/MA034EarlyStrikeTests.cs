@@ -93,7 +93,7 @@ public sealed class MA034EarlyStrikeTests
         Assert.False(new SkirmishOptions().EarlyBotStrikes);
         Assert.Null(new SkirmishOptions().EarlyStrikeDeadline);
         Assert.Null(DriverOptions.Parse(["127.0.0.1", "1", "--skirmish", "5/5"]).EarlyStrikeDeadline);
-        Assert.Equal("""{"preset":"showcase","count_a":4,"count_b":5,"staging":true,"meeting_engagement":true,"bot_voice_lines":6}""",
+        Assert.Equal("""{"preset":"showcase","count_a":4,"count_b":5,"staging":true,"meeting_engagement":true,"bot_voice_lines":6,"base_truce_minutes":8}""",
             JsonSerializer.Serialize(SkirmishBotsHost.SpawnArguments([4, 5], false, null)));
         Assert.Equal(new ShowcaseFinale.Settings(Side: "both"),
             McpTools.ReadFinaleSettings(SkirmishBotsHost.SpawnArguments([4, 5], false, null), showcase: true));

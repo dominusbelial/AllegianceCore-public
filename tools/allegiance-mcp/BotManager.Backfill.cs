@@ -267,6 +267,7 @@ internal sealed partial class BotManager
         run.Generations[fresh] = fresh.LifeGeneration - (afterRotation ? 1 : 0);
         run.InitialKills[fresh] = fresh.Kills;
         fresh.FinaleResetObserved = afterRotation;
+        fresh.TruceMatch = run.Bots.Max(b => (int?)b.TruceMatch) ?? 0;
         fresh.Finale = run;
     }
 

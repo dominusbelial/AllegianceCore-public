@@ -5130,7 +5130,7 @@ bool isThreat =
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
-        bot.TruceHolds = BaseTruce(bot, now);
+        WatchBaseTruce(bot, cs.World, now);
         Speak(bot, cs, now);
         UpdateInfectionHunt(bot, cs, now);
         if (HoldInfectionDock(bot, cs, now)) return;

@@ -27,4 +27,21 @@ public sealed class BotBaseTruceTests
     [InlineData("""{"base_truce_minutes":[]}""")] [InlineData("""{"base_truce_minutes":[10,"25"]}""")] [InlineData("""{"base_truce_minutes":[1,2,3,4,5,6,7]}""")]
     public void A_wrong_value_is_refused(string json)
         => Assert.Throws<ArgumentException>(() => BotManager.ReadBaseTruceMinutes(JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json)!));
+
+    [Fact]
+    public void Every_later_match_has_its_own_truce()
+    {
+        Assert.True(BotManager.BaseTruceHolds(5000, BotManager.LaterTruce(8, null), false));      // between two matches
+        Assert.True(BotManager.BaseTruceHolds(5000 + 479, BotManager.LaterTruce(8, 5000), false));
+        Assert.False(BotManager.BaseTruceHolds(5000 + 481, BotManager.LaterTruce(8, 5000), false));
+        Assert.False(BotManager.BaseTruceHolds(5000, BotManager.LaterTruce(0, null), false));     // no truce asked for
+    }
+
+    [Fact]
+    public void A_skirmish_has_one_but_not_with_early_strikes_or_in_a_challenge()
+    {
+        Assert.Equal([8d], BotManager.ReadBaseTruceMinutes(SkirmishBotsHost.SpawnArguments([5, 5], false, null)));
+        Assert.Empty(BotManager.ReadBaseTruceMinutes(SkirmishBotsHost.SpawnArguments([5, 5], false, 300)));
+        Assert.Empty(BotManager.ReadBaseTruceMinutes(SkirmishBotsHost.SpawnArguments([5, 5], false, null, 7)));
+    }
 }

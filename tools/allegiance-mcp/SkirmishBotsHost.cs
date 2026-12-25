@@ -117,6 +117,10 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
     /// <summary>Voice lines a minute on each side: the player hears the own team about every ten seconds at most.</summary>
     private const double SkirmishVoiceLines = 6;
 
+    /// <summary>For so many minutes of every match the bots leave the bases alone. Without it the first bomber ended a match
+    /// after about four minutes.</summary>
+    internal const double SkirmishTruceMinutes = 8;
+
     /// <summary>The skirmish's <c>spawn_scenario</c> arguments.</summary>
     internal static Dictionary<string, JsonElement> SpawnArguments(int[] counts, bool paceHome, double? earlyStrikeDeadline, int? startSeed = null)
     {
@@ -147,6 +151,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             args["early_strikes"] = JsonSerializer.SerializeToElement(true);
             args["finale_deadline_seconds"] = JsonSerializer.SerializeToElement(deadline);
         }
+        else if (startSeed is null) args["base_truce_minutes"] = JsonSerializer.SerializeToElement(SkirmishTruceMinutes);   // a challenge keeps its rules, so scores stay comparable
         if (startSeed is { } seed) args["start_seed"] = JsonSerializer.SerializeToElement(seed);
         return args;
     }

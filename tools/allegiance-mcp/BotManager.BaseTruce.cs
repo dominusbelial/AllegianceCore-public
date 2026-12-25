@@ -1,5 +1,8 @@
+using System.Collections.Concurrent;
 using System.Text.Json;
 using Allegiance.ClientCore.Session;
+using Allegiance.ClientCore.State;
+using Allegiance.Core.Wire;
 
 namespace Allegiance.Tools.McpSpawner;
 
@@ -8,9 +11,11 @@ namespace Allegiance.Tools.McpSpawner;
 /// Each side can have its own length, so that one side attacks first.</summary>
 internal sealed partial class BotManager
 {
-    private sealed partial class ActiveBot { public bool TruceHolds; }
+    private sealed partial class ActiveBot { public bool TruceHolds; public int TruceMatch; }
 
-    private double[]? _baseTruceUntil;   // null: no truce
+    private double[]? _baseTruceUntil;   // null: no truce. The first match
+    private double[] _baseTruceMinutes = [];
+    private readonly ConcurrentDictionary<int, double> _baseTruceFrom = new();   // later matches: when each one began
 
     /// <summary>The truce runs from the end of the spawn, like the finale clock; it also covers the spawn itself.</summary>
     internal void BeginBaseTruce(double[] minutes)
@@ -19,13 +24,29 @@ internal sealed partial class BotManager
     {
         if (!minutes.Any(m => m > 0)) return;
         double now = Now();
+        Volatile.Write(ref _baseTruceMinutes, minutes);
         Volatile.Write(ref _baseTruceUntil, [.. minutes.Select(m => m > 0 ? now + m * 60 : double.NegativeInfinity)]);
         Console.WriteLine($"[base-truce] bombers leave enemy bases alone, minutes by side: {string.Join(", ", minutes.Select(m => FormattableString.Invariant($"{m:0.#}")))}");
     }
 
     /// <summary>A pilot of the final attack is never held back.</summary>
     internal static bool BaseTruceHolds(double now, double until, bool finaleBomber) => now < until && !finaleBomber;
-    private bool BaseTruce(ActiveBot bot, double now) => BaseTruceHolds(now, BaseTruceOf(Volatile.Read(ref _baseTruceUntil), bot.Side, double.NegativeInfinity), bot.FinaleBomberActive);
+    private bool BaseTruce(ActiveBot bot, double now) => BaseTruceHolds(now, bot.TruceMatch == 0
+        ? BaseTruceOf(Volatile.Read(ref _baseTruceUntil), bot.Side, double.NegativeInfinity)
+        : LaterTruce(BaseTruceOf(Volatile.Read(ref _baseTruceMinutes), bot.Side, 0), _baseTruceFrom.TryGetValue(bot.TruceMatch, out double from) ? from : null), bot.FinaleBomberActive);
+
+    /// <summary>The truce of a second or later match. Until the match has begun it holds.</summary>
+    internal static double LaterTruce(double minutes, double? began) =>
+        minutes <= 0 ? double.NegativeInfinity : began is { } from ? from + minutes * 60 : double.PositiveInfinity;
+
+    /// <summary>A new match has a truce of its own, from the moment the first pilot sees it begin.</summary>
+    private void WatchBaseTruce(ActiveBot bot, ClientWorld world, double now)
+    {
+        if (bot.TruceMatch > 0 && Volatile.Read(ref _baseTruceMinutes).Length > 0 && !_baseTruceFrom.ContainsKey(bot.TruceMatch)
+            && world.GameOverResult is null && world.Mission?.Stage == MissionStageMessage.StageStarted && _baseTruceFrom.TryAdd(bot.TruceMatch, now))
+            Console.WriteLine($"[base-truce] match {bot.TruceMatch + 1}: starts again");
+        bot.TruceHolds = BaseTruce(bot, now);
+    }
 
     /// <summary>A bomber in a sector with an enemy base.</summary>
     private static bool AtEnemyBase(ActiveBot bot, ConnectionSession cs)
