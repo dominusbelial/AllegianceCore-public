@@ -151,7 +151,7 @@ public static partial class PanelScreenFrames
     /// <summary>Mirrors <see cref="SideSelectOverlayRenderer"/>'s arithmetic exactly
     /// (padding 24, line gap 3, backdrop, 1 px outline, 3 px top accent).</summary>
     public static ScreenPanelFrame SideSelectFrame(IReadOnlyList<SideSelectLayout.Row> rows,
-        Viewport viewport, SpriteFont small, SpriteFont big)
+        Viewport viewport, SpriteFont small, SpriteFont big, bool backdrop = true)
     {
         float w = viewport.Width, h = viewport.Height;
         const float padding = 24f, lineGap = 3f;
@@ -172,7 +172,7 @@ public static partial class PanelScreenFrames
         float panelY = MathF.Max(12f, (h - panelH) / 2f);
 
         var fills = new List<ScreenFill>();
-        fills.Add(new(new RectangleF(0f, 0f, w, h), SideSelectBackdrop, "backdrop"));
+        if (backdrop) fills.Add(new(new RectangleF(0f, 0f, w, h), SideSelectBackdrop, "backdrop"));
         AddPanel(fills, panelX, panelY, panelW, panelH, SideSelectPanel, SideSelectBorder, 1f, 3f);
 
         var text = new List<PanelTextRow>();
@@ -217,7 +217,7 @@ public static partial class PanelScreenFrames
     /// <summary>Mirrors <see cref="ReadyCheckOverlayRenderer"/> (padding 24, gap 3, the
     /// optional 88 px reservation for the civilization art, 1 px outline, 3 px top accent).</summary>
     public static ScreenPanelFrame ReadyCheckFrame(IReadOnlyList<ReadyCheckLayout.Row> rows,
-        Viewport viewport, SpriteFont small, SpriteFont big, Texture2D? civIcon = null)
+        Viewport viewport, SpriteFont small, SpriteFont big, Texture2D? civIcon = null, bool backdrop = true)
     {
         float w = viewport.Width, h = viewport.Height;
         const float padding = 24f, lineGap = 3f;
@@ -239,7 +239,7 @@ public static partial class PanelScreenFrames
         float panelY = MathF.Max(12f, (h - panelH) / 2f);
 
         var fills = new List<ScreenFill>();
-        fills.Add(new(new RectangleF(0f, 0f, w, h), ReadyBackdrop, "backdrop"));
+        if (backdrop) fills.Add(new(new RectangleF(0f, 0f, w, h), ReadyBackdrop, "backdrop"));
         AddPanel(fills, panelX, panelY, panelW, panelH, ReadyPanel, ReadyBorder, 1f, 3f);
 
         var text = new List<PanelTextRow>();

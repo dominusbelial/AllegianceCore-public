@@ -1603,8 +1603,8 @@ public sealed partial class Game1
         }
         // P1042c — the side-select panel goes through the screen-chrome boundary; the
         // frame carries the resolved panel/row boxes and every run at its own anchor.
-        ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.SideSelectFrame(
-            rows, GraphicsDevice.Viewport, _hudSmall, _hudBig));
+        DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.SideSelectFrame(
+            rows, GraphicsDevice.Viewport, _hudSmall, _hudBig, backdrop: !DrawFactionLobby()));
     }
 
     /// <summary>P802 — a side's civilization name for the side-select roster
@@ -2235,9 +2235,10 @@ public sealed partial class Game1
     {
         // P1042c — the ready-check panel (roster, civ picker, team-name edit, chat hint all
         // arrive as rows) goes through the boundary with its native civ icon as content.
-        ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.ReadyCheckFrame(
-            _readyRows, GraphicsDevice.Viewport, _hudSmall, _hudBig, CivIconFor(_readyCiv)));
-        DrawReadyCheckChat();
+        bool art = DrawFactionLobby();   // FA1
+        DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.ReadyCheckFrame(
+            _readyRows, GraphicsDevice.Viewport, _hudSmall, _hudBig, CivIconFor(_readyCiv), backdrop: !art));
+        DrawReadyCheckChat(art);
     }
 
     /// <summary>P806 — the team lobby's chat pane (native <c>ChatListPane</c> on
@@ -2246,7 +2247,7 @@ public sealed partial class Game1
     /// window itself is <see cref="Rendering.ChatPaneModel"/>'s (autoscroll /
     /// 10-second resume / paused-pane content, chatpane.cpp:167-283), so this
     /// draw is only the panel.</summary>
-    private void DrawReadyCheckChat()
+    private void DrawReadyCheckChat(bool overArt)
     {
         var lines = _readyChat;
         var vp = GraphicsDevice.Viewport;
@@ -2262,7 +2263,7 @@ public sealed partial class Game1
         try
         {
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, (int)bh),
-                new Color(0.01f, 0.02f, 0.03f, 0.72f));
+                new Color(0.01f, 0.02f, 0.03f, overArt ? 0.90f : 0.72f));
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, 1),
                 new Color(0.42f, 0.72f, 0.95f));
             string head = "TEAM CHAT  TAB: " + _lobbyChatTarget.ToString().ToUpperInvariant()

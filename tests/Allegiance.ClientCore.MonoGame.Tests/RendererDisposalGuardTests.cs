@@ -46,6 +46,7 @@ public class RendererDisposalGuardTests
         "_miningBeamRenderer",        // FX3 — the mining beam's new looks
         "_shieldHitRenderer",         // FX3 — the shield hit's new looks
         "_modelLampRenderer",         // NL1 — the looks of the model lights
+        "_factionArt",                // FA1 — the faction pictures
         "_laserStreakRenderer",       // P1164 — Crystal Lance beam
         "_alephGlimpseRenderer",      // P646 — was never disposed
         "_targetModelPreviewRenderer", // HUD-21 — the 256×256 target-model preview RT

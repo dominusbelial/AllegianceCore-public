@@ -2043,6 +2043,9 @@ p1_ambient8.ogg
 p1_ambient9.ogg
 p1_hyperi.ogg
 p1_hypero.ogg
+p1_loadoutpanebmp.mdl
+p1_lobby.png
+p1_lobbybmp.mdl
 panel.ogg
 partInfoAfterburnerbmp.mdl
 partInfoChaffbmp.mdl
@@ -2461,6 +2464,9 @@ ta_drac_tacbmp.mdl
 ta_drac_tp.cvh
 ta_drac_tp.mdl
 ta_drac_tpbmp.mdl
+ta_dracloadoutpanebmp.mdl
+ta_draclobby.png
+ta_draclobbybmp.mdl
 ta_drd.cvh
 ta_drd.mdl
 ta_drd2.cvh
@@ -3640,6 +3646,10 @@ weed_valkamb06.ogg
 weed_valkamb07.ogg
 weed_valkamb08.ogg
 weed_valkamb09.ogg
+weed_valkloadoutpane.png
+weed_valkloadoutpanebmp.mdl
+weed_valklobby.png
+weed_valklobbybmp.mdl
 wep01.cvh
 wep01.mdl
 wep01bbmp.mdl

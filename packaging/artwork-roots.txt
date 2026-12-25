@@ -163,6 +163,8 @@ beltambient_7.ogg
 beltambient_8.ogg
 beltambient_8b.ogg
 beltambient_9.ogg
+beltersloadoutpanebmp.mdl
+belterslobbybmp.mdl
 bgrnd03.cvh
 bgrnd03.mdl
 bgrnd03bmp.mdl
@@ -420,6 +422,7 @@ debris.mdl
 debris1bmp.mdl
 defaultinputmap.mdl
 defaultloadout.mdl
+defaultwatermarkbmp.mdl
 defendbmp.mdl
 dericonbmp.mdl
 dgarr.cvh
@@ -742,6 +745,7 @@ ef24.ogg
 ef29.ogg
 ef42.ogg
 ef77.ogg
+effixbmp.mdl
 ejectpodbmp.mdl
 enemybmp.mdl
 energygauge2bmp.mdl
@@ -1053,6 +1057,7 @@ iconshipydbmp.mdl
 iconsprefbmp.mdl
 iconsybmp.mdl
 icontechbmp.mdl
+ictrainerbmp.mdl
 inrangebmp.mdl
 interceptorbmp.mdl
 introscreen.mdl
@@ -1120,6 +1125,7 @@ lizardsbmp.mdl
 loading.mml
 loadout.mdl
 loadoutpane.mdl
+loadoutpanebmp.mdl
 loadoutship.ogg
 lockedbmp.mdl
 logon.mdl
@@ -1305,6 +1311,8 @@ p1_ambient8.ogg
 p1_ambient9.ogg
 p1_hyperi.ogg
 p1_hypero.ogg
+p1_loadoutpanebmp.mdl
+p1_lobbybmp.mdl
 panel.ogg
 partbmp.mdl
 partinfo.mdl
@@ -1643,6 +1651,8 @@ ta_drac_tacbmp.mdl
 ta_drac_tp.cvh
 ta_drac_tp.mdl
 ta_drac_tpbmp.mdl
+ta_dracloadoutpanebmp.mdl
+ta_draclobbybmp.mdl
 ta_drd.cvh
 ta_drd.mdl
 ta_drd2.cvh
@@ -2774,6 +2784,8 @@ weed_valkamb06.ogg
 weed_valkamb07.ogg
 weed_valkamb08.ogg
 weed_valkamb09.ogg
+weed_valkloadoutpanebmp.mdl
+weed_valklobbybmp.mdl
 wep01.cvh
 wep01.mdl
 wep02.cvh

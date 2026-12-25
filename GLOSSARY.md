@@ -3893,6 +3893,12 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/ModelLampRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/ModelLamp.fx`; draw order:
   `src/Allegiance.ClientCore.Game/Game1.ModelLights.cs`. Smoke of a damaged probe: `src/Allegiance.ClientCore.Game/Rendering/ProbeDamageSmoke.cs`.
   Proof: `tools/nl1-lights-proof/Program.cs`. Report `MODEL_LIGHTS_NL1.md`.
+- **Faction art (FA1)** — the faction's own picture behind the loadout and the team lobby; `visuals.factionArt.look`: `off`, `classic`, `a`
+  (default), `b`. Which team has which picture, after `WinTrek/load.cpp:845-858` and `WinTrek/teamscreen.cpp:2479-2491`:
+  `src/Allegiance.ClientCore.Game/Rendering/FactionArt.cs`. The *wall* is the metal plate all lobby pictures share (`defaultwatermarkbmp`), the
+  *emblem* what a faction's picture adds to it: `src/Allegiance.ClientCore.Game/Rendering/FactionArtPictures.cs` divides one by the other.
+  Drawing and upload: `src/Allegiance.ClientCore.Game/Rendering/FactionArtRenderer.cs`; the game's side:
+  `src/Allegiance.ClientCore.Game/Game1.FactionArt.cs`. Desktop only. Proof: `tools/fa1-faction-art-proof/Program.cs`. Report `FACTION_ART_FA1.md`.
 - **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
   choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
   Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of

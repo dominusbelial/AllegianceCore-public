@@ -363,6 +363,7 @@ public sealed partial class Game1
         _targetBearingScreenDir = null; // P359 — recomputed whenever a T-selected target is resolvable this frame
 
         bool renderScene = (_state is ClientState.Flying or ClientState.ReadyCheck) && CaptureRenderSnapshot(gameTime);
+        UpdateFactionArt();   // FA1
         try { DrawPreparedFrame(gameTime, renderScene, capThis); }
         catch (Exception ex) when (VrFrameBroken())
         {
@@ -3092,7 +3093,7 @@ public sealed partial class Game1
     /// light.
     /// </summary>
     private Rendering.LoadoutV2PreviewCamera DrawDockedHullPreview(GameTime gameTime, Rendering.ShopModel shop,
-        TouchRect? compare = null)
+        TouchRect? compare = null, (Viewport Window, TouchRect Ship)? art = null)
     {
         _lookComparisonHalf = null;
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -3106,6 +3107,7 @@ public sealed partial class Game1
         // scene (load.cpp:860-910, "Give this guy a zbuffer"); the docked world
         // (station) drawn earlier this frame must not show through the preview.
         GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Black, 1f, 0);
+        if (art is { } behind) DrawFactionLoadout(behind.Window, behind.Ship);   // FA1
         // The HUD SpriteBatch passes drawn before this leave DepthStencilState
         // None (the exact SpriteBatch state leak P339 fixed for the flight
         // pass, above): with ships CullNone the back faces overdraw the front

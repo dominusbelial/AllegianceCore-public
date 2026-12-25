@@ -212,6 +212,10 @@ public static class VisualFlags
     /// are, where, in what colour and when they flash is native's in every choice.</summary>
     public const string ModelLightsLookKey = "modelLights.look";
 
+    /// <summary>FA1 — the faction's own picture behind the loadout and the team lobby: <see cref="FactionArtLook"/>. Native shows one on both
+    /// (<c>WinTrek/load.cpp:845-858</c>, <c>WinTrek/teamscreen.cpp:2479-2491</c>). Desktop only: the browser's art has none of them.</summary>
+    public const string FactionArtLookKey = "factionArt.look";
+
     /// <summary>P1154 — one motion-trail ribbon per engine instead of the single native
     /// ribbon. Native builds exactly ONE <c>TrailGeo</c> per ship, anchored at the model's
     /// first frame named <c>"trail"</c> (<c>effect/thinggeo.cpp:921-954</c>), so a
@@ -426,6 +430,9 @@ public static class VisualFlags
         // NL1 — a is the default: the owner chose it on 2026-12-25. The order is that of ModelLightsLook.
         new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        // FA1 — a until the owner has chosen. The order is that of FactionArtLook.
+        new VisualFlag(FactionArtLookKey, "Faction art", "behind loadout and lobby: classic, a dim, b bright",
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
 #endif
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
