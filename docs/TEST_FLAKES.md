@@ -4,6 +4,17 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## TF19 — the miner that never starts: a generated rock inside its mining reach (2026-12-24)
+
+Report: [TF19_MINER_STANDS_STILL.md](reports/TF19_MINER_STANDS_STILL.md). `NpcPilotTypeGateLiveTests.Miner_idle_npc_still_picks_the_rock`
+("travelled 0.0") and its Wingman sibling ("travelled 26.062") — **cause found, test fixed.** XXV_simple is no longer
+asteroid-free: the map is procedural with a seed drawn per boot (~322 rocks), so a generated rock can sit within
+mining reach (rock radius + hull + 30) of the hard-coded spawn — the miner then mines in place, exactly what native
+does (Igc/shipIGC.cpp:1957-1964), and never travels; a rock near the Wingman's spawn pushes it instead. The test now
+removes generated rocks from its sector (assertions unchanged); `src/` untouched. 480 class runs with a per-run console
+capture found 2 miner + 4 Wingman failures; a forced repro (rock inside mining reach) fails identically; the fixed
+class then passed 400 runs, 4 copies side by side, 0 failures.
+
 ## Full suite on `4ef477019` (2026-12-24)
 
 One failure in 21,239 cases: `NpcPilotTypeGateLiveTests.Miner_idle_npc_still_picks_the_rock`, "miner must travel toward the

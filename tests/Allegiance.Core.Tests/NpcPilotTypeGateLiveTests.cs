@@ -116,10 +116,22 @@ public sealed class NpcPilotTypeGateLiveTests
             var wing = core.DroneTypes.First(kv => kv.Value.PilotType == Ship.PilotTypeWingman);
             wingDroneId = wing.Key;
 
-            // Minable He3 rock (XXV_simple has zero map asteroids, so this is the
-            // only candidate a Miner NPC's search can see).
+            // Minable He3 rock. TF19: XXV_simple is NO LONGER asteroid-free —
+            // the map is procedurally generated with a seed drawn at every boot
+            // (~322 rocks; the boot line "map file seed=N (drawn)"). A generated
+            // rock can sit within mining reach (rock.Radius + 0.5*hull length +
+            // 30, Sector.cs MiningProximityPadding / Ship.IsReadyToMine) of the
+            // hard-coded spawn positions these tests use: the miner then legally
+            // mines IN PLACE and never travels (Ship.cs ApplyNpcAutopilot's
+            // ready-to-mine branch), and a rock overlapping the Wingman's spawn
+            // pushes the idle Wingman off it. Either way the spawn-area premise
+            // of this test breaks. Restore the original premise — the placed rock
+            // is the only candidate a Miner NPC's search can see — by removing the
+            // generated rocks from this sector (the tests' assertions are unchanged).
             rock = new Asteroid(MkAsteroid(7861, new Vector3(660f, 850f, 505f), oreMax: 500f, radius: 60, sector.Id));
             m.PlaceAsteroid(rock, sector);
+            foreach (var generated in sector.Mineable.ToList())
+                if (!ReferenceEquals(generated, rock)) sector.RemoveAsteroid(generated);
 
             var hull = core.HullTypes.Values.OrderByDescending(h => h.ScannerRange).First();
             // Park the seated bot in the LAST sector (out of the sector under
