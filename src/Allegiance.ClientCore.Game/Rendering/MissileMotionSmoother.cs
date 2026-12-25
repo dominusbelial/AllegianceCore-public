@@ -35,7 +35,11 @@ public sealed class MissileMotionSmoother
         public bool HasVelocity;
         public SimVec Shown;
         public long Frame;
+        public (double At, SimVec Position)[] Path;   // the last updates, oldest first
+        public int Known;
     }
+
+    private const int PathLength = 6;
 
     private readonly Dictionary<short, Track> _tracks = new();
     private readonly List<short> _stale = new();
@@ -53,7 +57,10 @@ public sealed class MissileMotionSmoother
     public SimVec Observe(short id, SimVec position)
     {
         if (!_tracks.TryGetValue(id, out var t))
-            t = new Track { Last = position, LastChange = _now };
+        {
+            t = new Track { Last = position, LastChange = _now, Path = new (double, SimVec)[PathLength], Known = 1 };
+            t.Path[0] = (_now, position);
+        }
         else if (position != t.Last)
         {
             double dt = _now - t.LastChange;
@@ -67,6 +74,9 @@ public sealed class MissileMotionSmoother
                 var measured = (position - t.Last) * (float)(1.0 / dt);
                 t.Velocity = hadVelocity ? (t.Velocity + measured) * 0.5f : measured;
             }
+            if (!t.HasVelocity) t.Known = 0;
+            if (t.Known == PathLength) { Array.Copy(t.Path, 1, t.Path, 0, PathLength - 1); t.Known--; }
+            t.Path[t.Known++] = (_now, position);
             t.Last = position;
             t.LastChange = _now;
         }
@@ -89,6 +99,25 @@ public sealed class MissileMotionSmoother
         foreach (var (id, t) in _tracks)
             if (t.Frame != _frame) _stale.Add(id);
         foreach (var id in _stale) _tracks.Remove(id);
+    }
+
+    /// <summary>DS1 — the velocity now, zero until a second position has arrived. One interval between updates is off by up to a
+    /// frame, a seventh of the speed at 144 frames a second, which its smoke would carry about for two seconds. So this is the
+    /// straight line that fits the last six updates best (an error of 1 to 2 %). That is the velocity at their middle;
+    /// <paramref name="thrust"/>, which native adds to it all the time (<c>Igc/missileigc.cpp:396-398</c>), brings it up to now.</summary>
+    public SimVec Velocity(short id, SimVec thrust = default)
+    {
+        if (!_tracks.TryGetValue(id, out var t) || t.Known < 2) return SimVec.Zero;
+        double middle = 0, spread = 0;
+        for (int i = 0; i < t.Known; i++) middle += t.Path[i].At / t.Known;
+        var sum = SimVec.Zero;
+        for (int i = 0; i < t.Known; i++)
+        {
+            double off = t.Path[i].At - middle;
+            sum += (t.Path[i].Position - t.Last) * (float)off;
+            spread += off * off;
+        }
+        return spread > 0 ? sum * (float)(1.0 / spread) + thrust * (float)Math.Min(_now - middle, 0.25) : SimVec.Zero;
     }
 
     public int Count => _tracks.Count;

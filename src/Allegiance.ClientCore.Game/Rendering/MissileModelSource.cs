@@ -69,6 +69,10 @@ public static class MissileModelSource
         => missileTypes is not null && missileTypes.TryGetValue(typeId, out var mt)
             && mt.ModelName is { Length: > 0 } name && char.IsLetter(name[0]) ? (name.Trim(), mt.ReadyTime) : null;
 
+    /// <summary>DS1 — what the lit motor adds to a missile's velocity each second (<c>Igc/missileigc.cpp:396</c>).</summary>
+    public static float Thrust(short typeId, double age, IReadOnlyDictionary<short, DataMissileTypeIGC>? missileTypes)
+        => missileTypes is not null && missileTypes.TryGetValue(typeId, out var mt) && age > mt.ReadyTime + 0.25 ? mt.Acceleration : 0f;
+
     /// <summary>
     /// P593b — the explicit texture-name override for a missile type (native
     /// <c>Load(0, modelName, textureName, …)</c>, <c>missileigc.cpp:50</c>), or

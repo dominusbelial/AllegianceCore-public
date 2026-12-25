@@ -106,10 +106,13 @@ public sealed partial class Game1
         foreach (var missile in world.Missiles.Values)
         {
             if (missile.ClusterId != RenderSector(own.SectorId)) continue;
-            _combat.GatherMissile(missile);
             string model = MissileModelSource.ResolveModelName(missile.TypeId, _shopCatalog?.MissileTypes);
             QueueCombatPack("missile-" + missile.TypeId);
             _missileFacing.Set(-missile.Forward);
+            if (MissileModelSource.ResolveEngine(missile.TypeId, _shopCatalog?.MissileTypes) is { } motor)
+                _combat.GatherMissile(missile, _missileFacing, _combatMissiles!.ExhaustFor(motor.Model), world.MissileAgeSeconds(missile),
+                    motor.ReadyTime, Vector3.Distance(V(missile.Position), eye),
+                    MissileModelSource.Thrust(missile.TypeId, world.MissileAgeSeconds(missile), _shopCatalog?.MissileTypes));
             var matrix = PoseConverter.ToXnaRotation(_missileFacing) * Matrix.CreateTranslation(V(missile.Position) - eye);
             if (_combatMissiles!.MeshFor(model) is not null)
             {
@@ -133,7 +136,7 @@ public sealed partial class Game1
                 renderer.Draw(Matrix.CreateScale(scale) * Matrix.CreateTranslation(V(probe.Position) - eye), view, projection, tint, _sceneLighting);
                 NativeScene.AppendModelLights(ModelLightsLook.Classic, renderer.Lights, V(probe.Position), NativeScene.ProbeRotation, radius, scale,
                     eye, view, projection, GraphicsDevice.Viewport.Width, (float)_nowSeconds, 1f, _sceneEffects.Strobes, null);   // NL1
-                _combat.GatherProbeDamage(probe, radius, (float)_flightElapsedSeconds, _fullEffectLoad);
+                _combat.GatherProbeDamage(probe, radius, (float)_flightElapsedSeconds, _fullEffectLoad, Vector3.Distance(V(probe.Position), eye));
             }
             else _flightBolts!.Draw(Matrix.CreateScale(4) * Matrix.CreateTranslation(V(probe.Position) - eye), new(.4f, .8f, .7f), view, projection);
             _combatProbeCount++;

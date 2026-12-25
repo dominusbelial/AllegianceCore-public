@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
 using Allegiance.Core.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -56,9 +58,10 @@ public sealed class EnhancedSmokeField : IDisposable
     /// remaining fraction (1 = newborn → 0 = dying), initial billboard angle and
     /// a per-puff random seed driving the frame offset / spin (0 → hashed from
     /// the position). <paramref name="SizeJitter"/> is an optional per-puff size
-    /// multiplier in [0.8, 1.2] applied on top of the caller's half-size.</summary>
+    /// multiplier in [0.8, 1.2] applied on top of the caller's half-size. <paramref name="Opacity"/> scales its density, and
+    /// <paramref name="OverOwnShip"/> is the part that stays where it lies before the own ship in the chase view (DS1).</summary>
     public readonly record struct Puff(XnaVec Position, float Half, float RemainingFrac,
-        float Angle = 0f, float SizeJitter = 1f, uint Seed = 0);
+        float Angle = 0f, float SizeJitter = 1f, uint Seed = 0, float Opacity = 1f, float OverOwnShip = 0f);
 
     public EnhancedSmokeField(GraphicsDevice gd, VfxAssets vfx, SoftParticleRenderer? soft = null)
     {
@@ -118,7 +121,8 @@ public sealed class EnhancedSmokeField : IDisposable
     {
         budget.Reset();
         if (frames.Length == 0) return;
-        foreach (var p in puffs)
+        // DS1: the callers hold lists; those are read without an enumerator on the heap.
+        foreach (ref readonly var p in puffs is List<Puff> list ? CollectionsMarshal.AsSpan(list) : puffs.ToArray())
         {
             float rem = MathHelper.Clamp(p.RemainingFrac, 0f, 1f);
             float local = 1f - rem;               // age 0..1
@@ -132,13 +136,13 @@ public sealed class EnhancedSmokeField : IDisposable
             float half = p.Half * MathHelper.Clamp(p.SizeJitter, 0.8f, 1.2f);
             half *= ParticleFarFade.SizeFactor(dist, far.Enabled, far.FadeStart, far.FadeEnd, far.FarSizeScale);
 
-            float alpha = MathHelper.Clamp(rem * rem, 0f, 1f) * PeakAlpha;
+            float alpha = MathHelper.Clamp(rem * rem, 0f, 1f) * PeakAlpha * p.Opacity;
             alpha *= ParticleNearFade.Factor(dist, near.Enabled, near.FadeStart, near.FadeEnd);
             alpha *= ParticleFarFade.AlphaFactor(dist, far.Enabled, far.FadeStart, far.FadeEnd, far.FarAlpha);
 
             // Chase-view own-ship occluder: fade puffs between camera and ship.
             var centre = p.Position - eye;
-            alpha *= ChaseOccluder.AlphaFactor(occ, centre, projection);
+            alpha *= p.OverOwnShip + (1f - p.OverOwnShip) * ChaseOccluder.AlphaFactor(occ, centre, projection);
 
             if (alpha <= 0.004f) continue;
 

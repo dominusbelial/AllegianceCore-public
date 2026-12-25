@@ -79,7 +79,8 @@ public sealed partial class Game1
         foreach (var (id, probe) in _frame.Probes)
             if (_shopCatalog?.ProbeTypes?.TryGetValue(probe.ProbetypeId, out var type) == true
                 && !OutsideRadialView(PoseConverter.ToXna(probe.Position), cameraEye))
-                ProbeDamageSmoke.Emit(_damageDebris, id, probe.Position, type.Radius, probe.Fraction, dt, _trailRandom);
+                ProbeDamageSmoke.Emit(_damageDebris, id, probe.Position, type.Radius, probe.Fraction, dt, _trailRandom,
+                    Vector3.Distance(PoseConverter.ToXna(probe.Position), cameraEye));
     }
 
     private void DrawSceneStrobes(short me, Vector3 cameraEye, Matrix view, Matrix proj, double seconds)

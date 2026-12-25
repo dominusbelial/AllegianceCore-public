@@ -53,6 +53,21 @@ public static class EnhancedSmokeSizing
     /// ≤ <see cref="TrailMaxScale"/>.</summary>
     public const float TrailJitterMin = 0.92f, TrailJitterMax = 1.028f;
 
+    /// <summary>DS1 — how dense one puff of damage or missile smoke is in this look, against <see cref="EnhancedSmokeField.PeakAlpha"/>.
+    /// The puffs have native's number and size; this look covers what is behind them where native only adds light, so each has to be
+    /// thinner. Measured with <c>tools/ds1-smoke-proof ... clean=on</c>: as much smoke as this look had before DS1, a sixth to a third more
+    /// light than native's own, and a ship at 20 % hull keeps 96 % of its contrast (94 % before).</summary>
+    public const float NativePuffOpacity = 0.3f;
+
+    /// <summary>DS1 — how much of it stays before the own ship in the chase view. P561 takes thicker smoke away there altogether;
+    /// native takes nothing away.</summary>
+    public const float NativePuffOverOwnShip = 0.5f;
+
+    /// <summary>DS1 — one particle of damage or missile smoke in this look: native's half-size (<c>engine/context.cpp:211-224</c>,
+    /// <c>effect/particlegeo.cpp:51-54</c>), and the same picture and turn for its whole life.</summary>
+    public static EnhancedSmokeField.Puff NativePuff(Vector3 position, float size, float rem, uint seed)
+        => new(position, size * NativeParticleCurves.SmokeSizeScale(rem), rem, NativeSmoke.Angle(seed), 1f, EnhancedVfx.Hash(seed), NativePuffOpacity, NativePuffOverOwnShip);
+
     /// <summary>How many overlapping sub-puffs each native trail smoke particle
     /// is split into when drawing the ENHANCED plume (smaller puffs that overlap
     /// merge into a continuous trail instead of separate ovals).</summary>

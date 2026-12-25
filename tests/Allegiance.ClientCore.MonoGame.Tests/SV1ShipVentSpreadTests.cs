@@ -115,8 +115,13 @@ public class SV1ShipVentSpreadTests
     private static SimVec[] ShipVentPositions(short ship, int vents)
     {
         var pool = new DamageDebrisParticles();
-        pool.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, Radius, ship, vents, 0f, new NoJitter());
-        return pool.Enumerate().Select(v => v.Position).ToArray();
+        pool.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, Radius, ship, vents, 1f / 60f, new NoJitter());
+        // Each puff is up to one frame old; back to its birth along its own motion.
+        return pool.Enumerate().Select(v =>
+        {
+            float age = (1f - v.RemainingFrac) * DamageDebrisParticles.DurationSeconds;
+            return v.Position - v.Velocity * age - v.Acceleration * (age * age * 0.5f);
+        }).ToArray();
     }
 
     private static float Dot(SimVec a, SimVec b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;

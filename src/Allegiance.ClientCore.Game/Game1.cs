@@ -134,14 +134,11 @@ public sealed partial class Game1 : Game
     private ChaffGlintRenderer? _chaffGlints;   // CS1
 
     // P235 — missile exhaust trail. The pure particle pool (no MonoGame on its
-    // surface) plus the camera-facing billboard renderer. _trailNowSec is the
-    // pool's monotonic clock, advanced by real elapsed time each frame in Draw
-    // (feeds both the per-missile velocity estimate and particle aging).
+    // surface) plus the camera-facing billboard renderer.
     private readonly Rendering.FlightEffectPools _flightEffects = new();
     private MissileTrailParticles _trailParticles => _flightEffects.Missiles;
     private ITrailRandom _trailRandom = new RandomTrailSource();
     private MissileTrailRenderer _trailRenderer = null!;
-    private double _trailNowSec;
 
     // P296 — warp-transit teleport spark spray (native AddTeleportParticles).
     // The pure particle pool + camera-facing billboard renderer; the burst fires
@@ -318,6 +315,7 @@ public sealed partial class Game1 : Game
     private readonly List<(SimVec Pos, SimVec Dir, float Len, float Spin, ProjectileVisual Visual)> _drawBolts = new();
     private readonly List<(short TypeId, SimVec Pos, Orientation Ori, XnaModel? Model, double AgeSeconds)> _drawMissiles = new();
     private readonly Rendering.MissileMotionSmoother _missileMotion = new();
+    private Func<double> _missileSeconds = static () => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;   // DS1: a proof steps it
     private readonly List<TrailMissile> _drawTrailMissiles = new();
     private readonly List<(Vector3 Pos, short SideId, short TypeId)> _drawProbes = new();
     private readonly List<(Vector3 Pos, float Radius, int Seed, float Strength)> _drawMines = new();

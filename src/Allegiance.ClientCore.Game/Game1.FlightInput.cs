@@ -2906,6 +2906,8 @@ public sealed partial class Game1
             // RENDER pose so nothing detaches from the drawn hull. Wire-driven
             // inputs (velocity, hull fraction, stateM, throttle) stay wire values.
             ObserveShipWear(id, art.Hull, GatherDamageEmitter(id, up.HullFraction, pose.Position, up.Velocity, pose.Orientation, radius));
+            // DS1 — nor does the ship a gunner sits in smoke in their view (WinTrek.cpp:6602-6621 asks for GetSourceShip).
+            if (EyeInOwnShip && id == _turretCarrierId) _damageEmitters.Remove(id);
             bool remoteAfterburner = ShipEffectRules.HasAfterburner(false, false,
                 (ShipRoleBits(art.Hull) & DataHullTypeIGC.HabmLifepod) != 0);
             UpdateEngineTrail(id, remoteAfterburner, (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,

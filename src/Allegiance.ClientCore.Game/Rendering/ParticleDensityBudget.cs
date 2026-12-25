@@ -48,15 +48,22 @@ public sealed class ParticleDensityBudget
         if (Capacity <= 0) return false;
         if (_count < Capacity)
         {
-            _admissionKey[_count++] = key;
+            int free = _count++;
+            for (int parent; free > 0 && _admissionKey[parent = (free - 1) / 2] > key; free = parent)
+                _admissionKey[free] = _admissionKey[parent];
+            _admissionKey[free] = key;
             return true;
         }
-        // At capacity: find the oldest admitted (smallest key) and replace it.
-        int oldest = 0;
-        for (int i = 1; i < _count; i++)
-            if (_admissionKey[i] < _admissionKey[oldest])
-                oldest = i;
-        _admissionKey[oldest] = key;
+        // At capacity: replace the oldest admitted (smallest key). DS1: it lies at the root of a heap; to look through all
+        // of them for every puff cost more than drawing them once there is more smoke than places.
+        int at = 0;
+        for (int child; (child = 2 * at + 1) < _count; at = child)
+        {
+            if (child + 1 < _count && _admissionKey[child + 1] < _admissionKey[child]) child++;
+            if (_admissionKey[child] >= key) break;
+            _admissionKey[at] = _admissionKey[child];
+        }
+        _admissionKey[at] = key;
         return true;
     }
 

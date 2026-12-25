@@ -14567,3 +14567,12 @@ off all seven old values came back, and they were taken again.
 
 `PlanetTests.Globe_light_cover_fallback_and_cost_hold_on_real_gl("gl")` failed twice in its first three runs. **Not a flake:** its new check for older
 packs could read a picture in which the planet was still fading in. It now draws once more after the fade; pass 3/3.
+
+## DS1 Fast sweep (2026-12-25)
+
+21,492 cases, 5 failed, 9 not executed. 22 executions went over the limit (13.2 s in this run), none of them DS1's.
+
+| Method | Seen | Alone |
+| --- | --- | --- |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3 with the same hashes |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | fail 3/3; the untouched base `319017326` gives the same hashes |

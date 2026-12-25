@@ -102,13 +102,11 @@ internal sealed partial class RosterCapture
     private static void StepMissile(MissileTrailParticles pool, float sec, XnaVec start, XnaVec vel)
     {
         const float dt = 1f / 60f;
-        double now = 0;
         for (float el = 0f; el <= sec; el += dt)
         {
             var pos = start + vel * el;
-            var missiles = new[] { new TrailMissile(1, new SimVec(pos.X, pos.Y, pos.Z), new SimVec(0, 0, 1), now) };
-            pool.Update(now, dt, missiles, new FixedRng());
-            now += dt;
+            var missiles = new List<TrailMissile> { new(1, new SimVec(pos.X, pos.Y, pos.Z), new SimVec(0, 0, 1), Orientation.Identity, new SimVec(vel.X, vel.Y, vel.Z), new MissileExhaust([SimVec.Zero], 0.83f)) };
+            pool.Update(dt, missiles, new FixedRng());
         }
     }
 
@@ -148,7 +146,7 @@ internal sealed partial class RosterCapture
             sh.Emit((short)i, c, new Orientation(), c + d.Normalize() * 10f, new SimVec(10f, 10f, 10f), 10f, 10f);
         }
         // Age a few frames so everything is mid-life.
-        missiles.Update(0.032f, 0.016f, Enumerable.Empty<TrailMissile>(), new FixedRng());
+        missiles.Update(0.016f, [], new FixedRng());
         dbris.Update(0.035f);
         hits.Update(0.048f);
         sh.Update(0.021f);

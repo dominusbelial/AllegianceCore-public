@@ -133,7 +133,7 @@ public class P698StaleShipsLoopbackTests
         var particles = new FlightEffectPools();
         particles.BeginView(viewer.World.SectorGeneration, origin!.Id);
         particles.Damage.Emit(subject.Position, new Vector3(10, 0, 0), subject.Orientation,
-            20, id, 3, .016f, new FixedRandom());
+            20, id, 3, 1f / 60f, new FixedRandom());
         particles.Engines.Emit(new EngineTrailShip(id, subject.Position, new Vector3(10, 0, 0),
             subject.Orientation, 20, 1), .016f, new FixedRandom());
         Assert.NotEmpty(particles.Damage.Enumerate());

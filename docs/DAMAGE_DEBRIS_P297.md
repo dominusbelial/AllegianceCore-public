@@ -1,5 +1,7 @@
 # DAMAGE_DEBRIS_P297 — continuous damage-debris smoke stream (AddDamageParticles)
 
+> DS1 (2026-12-25) changed the number, size and origin of the puffs of the damage smoke: see `SMOKE_DENSITY_DS1.md`.
+
 Port of native's continuous damage-debris particle stream
 (`effect/thinggeo.cpp:699-755`) into the MonoGame client. Distinct from the
 P228 `DamageFlashTracker` flash (a momentary full-screen red pulse on the

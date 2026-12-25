@@ -19,7 +19,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// emits via <c>m_pParticleGeo-&gt;AddSmoke()</c>, so the damage vent shares the
 /// missile/ship <c>SmokeBehavior</c> (<c>e_smokebmp</c>, particlegeo.cpp:24-66):
 /// RGBA <c>(0.25c, 0.2c, 0.25c, 0.25c)</c> — dim grey, max alpha 0.25 — growing
-/// 0.75→3.0× as the puff ages, additive blend (DrawDecal default
+/// 0.75→3.0× as the puff ages (<c>m_fSize</c> is half the decal's side, engine/context.cpp:211-224, DS1), additive blend (DrawDecal default
 /// <c>BlendModeAdd</c>). This renderer reproduces the exact colour/size curves
 /// from <paramref name="DamageDebrisView.RemainingFrac"/>.</para>
 /// <para><b>P546 Enhanced smoke.</b> Constructed with an
@@ -56,18 +56,14 @@ public sealed class DamageDebrisRenderer : IDisposable
 
         if (_enhancedSmoke is { } enh)
         {
-            var smokePuffs = ParticleStaging.Begin(_smokePuffs, puffs.Count, EnhancedSmokeSizing.TrailSubPuffs);
-            foreach (var p in puffs)
+            var smokePuffs = ParticleStaging.Begin(_smokePuffs, puffs.Count);
+            for (int i = 0; i < puffs.Count; i++)
             {
+                var p = puffs[i];
                 float rem = MathHelper.Clamp(p.RemainingFrac, 0f, 1f);
                 if (rem <= 0f || rem >= 1f) continue;
-                // Enhanced: P561 native-derived size (≤1.5× native) split into
-                // overlapping sub-puffs for a continuous vent plume.
-                uint seed = EnhancedVfx.Hash((uint)((long)(p.Position.X * 73939f) ^
-                                                     (long)(p.Position.Y * 30241f) ^
-                                                     (long)(p.Position.Z * 63211f)));
-                EnhancedSmokeSizing.SplatTrailPuffs(
-                    new XnaVec(p.Position.X, p.Position.Y, p.Position.Z), p.Size, rem, seed, smokePuffs);
+                // DS1: native's number and size of puffs (see MissileTrailRenderer).
+                smokePuffs.Add(EnhancedSmokeSizing.NativePuff(new XnaVec(p.Position.X, p.Position.Y, p.Position.Z), p.Size, rem, p.Seed));
             }
             if (smokePuffs.Count > 0)
                 enh.Draw(smokePuffs, cameraEye, view, projection, sectorLight, near, far, occ, soft);
@@ -75,15 +71,16 @@ public sealed class DamageDebrisRenderer : IDisposable
         }
 
         var items = ParticleStaging.Begin(_items, puffs.Count);
-        foreach (var p in puffs)
+        for (int i = 0; i < puffs.Count; i++)
         {
+            var p = puffs[i];
             float rem = MathHelper.Clamp(p.RemainingFrac, 0f, 1f);
             var centre = new XnaVec(p.Position.X, p.Position.Y, p.Position.Z) - cameraEye;
             var sc = NativeParticleCurves.SmokeColor(rem);
             items.Add(new ParticleBillboard(centre,
-                p.Size * 0.5f * NativeParticleCurves.SmokeSizeScale(rem),
+                p.Size * NativeParticleCurves.SmokeSizeScale(rem),
                 new Color(sc.R, sc.G, sc.B, sc.A),
-                ParticleBillboardBatcher.RotationSeed(centre)));
+                NativeSmoke.Angle(p.Seed)));
         }
         _batcher.Draw(items, _native.TextureFor(NativeEffectTextures.SmokeStem) ?? _native.SoftFallback, view, projection);
     }

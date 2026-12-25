@@ -62,6 +62,7 @@ public sealed class NativeMissileRenderer : IDisposable
     private readonly Dictionary<string, Texture2D> _textures = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Matrix> _noseAlign = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, IReadOnlyList<SimVec>> _nozzles = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, MissileExhaust> _exhausts = new(StringComparer.OrdinalIgnoreCase);
     private readonly AssetMissCache _missingLogged;
     private readonly HdMaterialRenderer _hd;
     private readonly bool _ownsHd;
@@ -136,17 +137,28 @@ public sealed class NativeMissileRenderer : IDisposable
     }
 
     /// <summary>The pure part of <see cref="NozzlesFor"/>.</summary>
-    public static IReadOnlyList<SimVec> Nozzles(MdlFile file)
+    public static IReadOnlyList<SimVec> Nozzles(MdlFile file) => FramePoints(file, NativeFrameAnchors.IsThrust);
+
+    internal static List<SimVec> FramePoints(MdlFile file, Func<MdlFrame, bool> wanted)
     {
         var align = NoseAlignFor(file);
-        var nozzles = new List<SimVec>();
+        var points = new List<SimVec>();
         foreach (var frame in file.Frames)
         {
-            if (!NativeFrameAnchors.IsThrust(frame)) continue;
+            if (!wanted(frame)) continue;
             var point = Vector3.Transform(new Vector3(frame.Position[0], frame.Position[1], frame.Position[2]), align);
-            nozzles.Add(new SimVec(point.X, point.Y, point.Z));
+            points.Add(new SimVec(point.X, point.Y, point.Z));
         }
-        return nozzles;
+        return points;
+    }
+
+    /// <summary>DS1 — where this model's smoke and fire leave it; <see cref="MissileExhaust.None"/> when it has no "rocket"
+    /// frame or is unavailable.</summary>
+    public MissileExhaust ExhaustFor(string modelName)
+    {
+        if (_exhausts.TryGetValue(modelName, out var exhaust)) return exhaust;
+        if (!TryParse(modelName, out var file)) return MissileExhaust.None;
+        return _exhausts[modelName] = MissileExhaust.Read(file, _assets, ExactStem(modelName));
     }
 
     /// <summary>Parse + cache the <c>.mdl</c> for a model stem (case-insensitive

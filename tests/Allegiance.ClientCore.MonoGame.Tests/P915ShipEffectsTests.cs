@@ -47,8 +47,8 @@ public sealed class P915ShipEffectsTests
         Assert.Equal(expected, vents);
         var native = new DamageDebrisParticles();
         var scaled = new DamageDebrisParticles();
-        native.Emit(Vector3.Zero, Vector3.Zero, Orientation.Identity, 2, 7, vents, .02f, new MidpointRandom());
-        scaled.Emit(Vector3.Zero, Vector3.Zero, Orientation.Identity, 2, 7, vents, .02f, new MidpointRandom(), 1f / 3f);
+        native.Emit(Vector3.Zero, Vector3.Zero, Orientation.Identity, 2, 7, vents, 1f / 60f, new MidpointRandom());
+        scaled.Emit(Vector3.Zero, Vector3.Zero, Orientation.Identity, 2, 7, vents, 1f / 60f, new MidpointRandom(), 1f / 3f);
         Assert.Equal(vents, native.ActiveCount);
         Assert.Equal(native.ActiveCount, scaled.ActiveCount);
         var original = native.Enumerate().ToArray();

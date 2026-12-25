@@ -192,11 +192,11 @@ public class SS1StationDamageSmokeTests
         var fixedRandom = new FixedRandom();
         Func<short, int, SimVec> direction = StationDamageSmoke.VentDirection;
 
-        ship.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 0.016f, fixedRandom,
+        ship.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 1f / 60f, fixedRandom,
             1f, DamageDebrisParticles.PositionScale);
-        station.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 0.016f, fixedRandom,
+        station.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 1f / 60f, fixedRandom,
             1f, StationDamageSmoke.VentSurfaceFraction, direction);
-        shipDefault.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 0.016f, fixedRandom,
+        shipDefault.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 1f / 60f, fixedRandom,
             1f, DamageDebrisParticles.PositionScale);
 
         var nativePuff = ship.Enumerate().First();
@@ -209,7 +209,7 @@ public class SS1StationDamageSmokeTests
         // Both vents use the station direction here, so the offset difference is
         // exactly locDir · radius · (surface − 0.33).
         var expected = new DamageDebrisParticles();
-        expected.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 0.016f, fixedRandom,
+        expected.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, radius, Station, 1, 1f / 60f, fixedRandom,
             1f, DamageDebrisParticles.PositionScale, direction);
         var sameDirectionNative = expected.Enumerate().First();
         var delta = surfacePuff.Position - sameDirectionNative.Position;
@@ -252,9 +252,9 @@ public class SS1StationDamageSmokeTests
         var fixedRandom = new FixedRandom();
         float scale = StationDamageSmoke.SizeScale(302.5f);
 
-        native.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, 302.5f, Station, 4, 0.016f, fixedRandom, 1f,
+        native.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, 302.5f, Station, 4, 1f / 60f, fixedRandom, 1f,
             StationDamageSmoke.VentSurfaceFraction);
-        scaled.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, 302.5f, Station, 4, 0.016f, fixedRandom, scale,
+        scaled.Emit(SimVec.Zero, SimVec.Zero, Orientation.Identity, 302.5f, Station, 4, 1f / 60f, fixedRandom, scale,
             StationDamageSmoke.VentSurfaceFraction);
 
         Assert.Equal(4, native.ActiveCount);

@@ -14,13 +14,14 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// (the renderer reads only Position / Size / RemainingFrac); <see cref="Size"/>
 /// is the native <c>m_fSize</c> (world units) the renderer grows;
 /// <see cref="RemainingFrac"/> is <c>(duration − age)/duration</c> in (0, 1],
-/// driving the grey fade.</summary>
+/// driving the grey fade; <see cref="Seed"/> is the puff's own number, the same in every frame (DS1).</summary>
 public readonly record struct DamageDebrisView(
     Vector3 Position,
     Vector3 Velocity,
     Vector3 Acceleration,
     float Size,
-    float RemainingFrac);
+    float RemainingFrac,
+    uint Seed = 0);
 
 /// <summary>
 /// The pure, MonoGame-free particle pool for the continuous damage-debris
@@ -29,7 +30,7 @@ public readonly record struct DamageDebrisView(
 /// of <see cref="WarpTransitParticles"/> / <see cref="MissileTrailParticles"/>
 /// (fixed-capacity ring buffer, an <see cref="ITrailRandom"/> randomness seam, a
 /// pure Enumerate view), but reproduces the native damage-smoke math exactly:
-/// one grey smoke puff per damage vent per frame, sized 1.5–2.5, ejected 4–6
+/// grey smoke puffs from each damage vent, sized 1.5–2.5, ejected 4–6
 /// units/s along the vent's forward, with a drag acceleration of −⅓·velocity.
 /// </summary>
 /// <remarks>
@@ -37,9 +38,11 @@ public readonly record struct DamageDebrisView(
 /// <em>continuously every frame</em> while the model is damaged (its internal
 /// <c>m_iLastDamageIndex &gt;= 0</c> gate; the level condition is ported in
 /// <see cref="DamageDebrisTracker"/>). Per frame it emits, for each damage
-/// frame (vent) 0…<c>m_iLastDamageIndex</c>, one smoke particle
-/// (<c>iParticlesPerFrame = clamp(int(|vel|·dt), 1, s_iShowSmoke)</c> =
-/// 1 with the default <c>s_iShowSmoke = 1</c>). Each particle:</para>
+/// frame (vent) 0…<c>m_iLastDamageIndex</c>,
+/// <c>iParticlesPerFrame = clamp(int(|vel|·dt), 1, s_iShowSmoke)</c> smoke particles
+/// (thinggeo.cpp:704-716), where <c>s_iShowSmoke</c> is 3 (WinTrek.cpp:3293). DS1: the
+/// port emits as many per second as that gives at 60 frames a second, at every frame
+/// rate (<see cref="NativeSmoke"/>). Each particle:</para>
 /// <list type="bullet">
 /// <item>uses <c>ComputeFireParticleParameters</c> (thinggeo.cpp:537-579) with
 /// ejection range (4, 6), start variance 0.05 and duration 0.35 (thinggeo.cpp:745),
@@ -84,10 +87,6 @@ public sealed class DamageDebrisParticles
     /// (thinggeo.cpp:745).</summary>
     public const float StartVariance = 0.05f;
 
-    /// <summary>The default quality multiplier <c>s_iShowSmoke</c> (= 1) that
-    /// caps per-vent particles-per-frame at 1 (thinggeo.cpp:714-715).</summary>
-    public const int ShowSmoke = 1;
-
     /// <summary>Fallback for the ship's model radius <c>m_radius</c> — used only
     /// when a damaging ship's real hull radius (<c>0.5 × HullType.Length</c>, now
     /// computable post-P333 and threaded in by Game1) is unknown. With the real
@@ -99,8 +98,8 @@ public sealed class DamageDebrisParticles
     /// local offset (thinggeo.cpp:1369).</summary>
     public const float PositionScale = 0.33f;
 
-    /// <summary>Default fixed pool capacity (shared across all ships; a badly
-    /// damaged ship holds ~7 frames × up to 10 vents ≈ 70 live puffs).</summary>
+    /// <summary>Default fixed pool capacity (shared across all ships). One vent has 21 puffs alive below 120 units a second and
+    /// 63 from 180 on. When all ships together need more, the near ones keep theirs (<see cref="SmokeShare"/>).</summary>
     public const int DefaultCapacity = 4096;
 
     private struct Slot
@@ -111,12 +110,16 @@ public sealed class DamageDebrisParticles
         public float Size;            // native m_fSize
         public float AgeSec;
         public float DurationSec;     // native m_fDuration
+        public uint Seed;
     }
 
     private readonly Slot[] _buffer;
     private readonly Slot[] _scratch;   // same length; compaction scratch in Update
     private int _start;                 // ring index of the oldest live particle
     private int _count;                 // number of live particles
+    private double _now;
+    private uint _born;
+    private readonly SmokeShare _share;
 
     /// <summary>Construct an empty pool. <paramref name="capacity"/> must be &gt; 0.</summary>
     public DamageDebrisParticles(int capacity = DefaultCapacity)
@@ -125,6 +128,7 @@ public sealed class DamageDebrisParticles
             throw new ArgumentOutOfRangeException(nameof(capacity), "capacity must be > 0");
         _buffer = new Slot[capacity];
         _scratch = new Slot[capacity];
+        _share = new SmokeShare(capacity);
     }
 
     /// <summary>Fixed pool capacity (upper bound on <see cref="ActiveCount"/>).</summary>
@@ -134,14 +138,13 @@ public sealed class DamageDebrisParticles
     public int ActiveCount => _count;
 
     /// <summary>
-    /// Emit one native <c>AddDamageParticles</c> frame for one ship
-    /// (thinggeo.cpp:699-755): one grey smoke puff per damage vent (0 …
-    /// <paramref name="damageFrameCount"/>−1), reproducing the native emission
+    /// Emit the smoke one ship let go in the last <paramref name="dtSec"/> (native <c>AddDamageParticles</c>,
+    /// thinggeo.cpp:699-755) from each damage vent (0 … <paramref name="damageFrameCount"/>−1), reproducing the native emission
     /// math (see class remarks). Called once per render/sim frame per damaged
     /// ship with that ship's real position/velocity/orientation.
     /// </summary>
-    /// <param name="position">The ship's world position (native
-    /// <c>m_vecPositionLast</c>).</param>
+    /// <param name="position">The ship's world position now. Native starts from the place of the last picture
+    /// (<c>m_vecPositionLast</c>, thinggeo.cpp:732), 1/60 s back at its own density.</param>
     /// <param name="velocity">The ship's world velocity (native
     /// <c>vecFrameVelocity</c>), inherited by every puff.</param>
     /// <param name="orientation">The ship's world orientation (rotates each
@@ -154,8 +157,7 @@ public sealed class DamageDebrisParticles
     /// the wire).</param>
     /// <param name="damageFrameCount">Number of active vents
     /// (<see cref="DamageDebrisTracker.DamageFrameCount"/>).</param>
-    /// <param name="dtSec">Frame delta used to pace inter-particle start-time
-    /// jitter (native <c>fDeltaTime</c>).</param>
+    /// <param name="dtSec">Time since the last call (native <c>fDeltaTime</c>).</param>
     /// <param name="sizeScale">P915 own-ship external-view visual scale. Also scales
     /// ejection and start variance; lifetime and vent count stay native.</param>
     /// <param name="positionScale">SS1 station-hull override of native's 0.33
@@ -168,10 +170,14 @@ public sealed class DamageDebrisParticles
     /// share (<see cref="StationDamageSmoke.VentDirection"/> forwards to it).</param>
     /// <param name="rng">The randomness seam (native <c>random(a,b)</c> /
     /// <c>Vector::RandomDirection()</c>).</param>
+    /// <param name="distance">How far the camera is: near ships come first when the pool is full.</param>
     public void Emit(Vector3 position, Vector3 velocity, Orientation orientation,
         float radius, short shipId, int damageFrameCount, float dtSec, ITrailRandom rng, float sizeScale = 1f,
-        float positionScale = PositionScale, Func<short, int, Vector3>? ventDirection = null)
+        float positionScale = PositionScale, Func<short, int, Vector3>? ventDirection = null, float distance = 0f)
     {
+        if (damageFrameCount <= 0) return;
+        float perSecond = NativeSmoke.DamagePerSecond(velocity.Length());
+        perSecond *= _share.Of(distance, perSecond * DurationSeconds * damageFrameCount);
         for (int vent = 0; vent < damageFrameCount; vent++)
         {
             // Deterministic local-space placement for this vent (stand-in for
@@ -181,24 +187,21 @@ public sealed class DamageDebrisParticles
             Vector3 worldOrigin = position + (locPos * orientation);   // thinggeo.cpp:732
             Vector3 worldForward = locDir * orientation;               // thinggeo.cpp:733
 
-            // Particles per vent this frame: clamp(int(|vel|·dt), 1, ShowSmoke) = 1
-            // (thinggeo.cpp:704-716) with the default s_iShowSmoke = 1.
-            int perFrame = (int)(velocity.Length() * dtSec);
-            if (perFrame < 1) perFrame = 1;
-            if (perFrame > ShowSmoke) perFrame = ShowSmoke;
-            float uniformDt = dtSec / perFrame;                       // thinggeo.cpp:716
-
-            for (int p = 0; p < perFrame; p++)
+            int births = NativeSmoke.Births(_now, dtSec, perSecond, NativeSmoke.Phase(shipId, vent), out float newest);
+            for (int p = births - 1; p >= 0; p--)   // oldest first, as the ring expects
             {
+                float age = newest + p / perSecond;
+                if (age >= DurationSeconds) continue;   // a long frame: it is over already
                 float effectSize = rng.Range(EffectSizeMin, EffectSizeMax) * sizeScale;  // thinggeo.cpp:739
-                float jitterT = uniformDt * (p + rng.Range(0f, 1f));         // thinggeo.cpp:742
+                // Native's jitter moves a puff along its ejection by up to the time between two (thinggeo.cpp:742,565).
+                float jitterT = rng.Range(0f, 1f) / perSecond;
 
                 // ComputeFireParticleParameters (thinggeo.cpp:537-579) with the
                 // AddDamageParticles argument list (thinggeo.cpp:745): eject(4,6),
                 // start variance 0.05, effect duration 0.35.
                 float ejectVel = rng.Range(EjectMin, EjectMax) * effectSize; // thinggeo.cpp:559
                 Vector3 thrust = ejectVel * worldForward;                    // thinggeo.cpp:562
-                Vector3 theoreticalStart = worldOrigin + (jitterT * thrust); // thinggeo.cpp:565
+                Vector3 theoreticalStart = worldOrigin - velocity * (age + 1f / NativeSmoke.Fps) + (jitterT * thrust); // thinggeo.cpp:565,732
                 Vector3 startPos = theoreticalStart
                     + ((StartVariance * effectSize) * rng.Direction());      // thinggeo.cpp:571
                 Vector3 theoreticalEnd = theoreticalStart + (DurationSeconds * thrust); // :568
@@ -211,8 +214,9 @@ public sealed class DamageDebrisParticles
                     Velocity = startVel,
                     Acceleration = startVel * (-1f / 3f),   // thinggeo.cpp:749
                     Size = effectSize,                      // thinggeo.cpp:750
-                    AgeSec = 0f,
+                    AgeSec = age,
                     DurationSec = DurationSeconds,          // thinggeo.cpp:751
+                    Seed = ++_born,
                 });
             }
         }
@@ -227,6 +231,8 @@ public sealed class DamageDebrisParticles
     /// </summary>
     public void Update(float dtSec)
     {
+        _now += dtSec;
+        _share.Settle();
         if (_count == 0) return;
         int k = 0;
         for (int i = 0; i < _count; i++)
@@ -243,25 +249,32 @@ public sealed class DamageDebrisParticles
     }
 
     /// <summary>
-    /// Enumerate the live puffs oldest-first, each at its fully-integrated
+    /// The live puffs oldest-first, each at its fully-integrated
     /// current world position: <c>origin + velocity·age + ½·acceleration·age²</c>
     /// (native SmokeBehavior, particlegeo.cpp:58), with the remaining-lifetime
     /// fraction for the grey fade/growth.
     /// </summary>
     public IEnumerable<DamageDebrisView> Enumerate()
     {
-        for (int i = 0; i < _count; i++)
-        {
-            int idx = (_start + i) % _buffer.Length;
-            var s = _buffer[idx];
-            float age = s.AgeSec;
-            var pos = s.Origin
-                + (s.Velocity * age)
-                + (s.Acceleration * (0.5f * age * age));
-            float rem = (s.DurationSec - s.AgeSec) / s.DurationSec;
-            if (rem < 0f) rem = 0f;
-            yield return new DamageDebrisView(pos, s.Velocity, s.Acceleration, s.Size, rem);
-        }
+        for (int i = 0; i < _count; i++) yield return View(i);
+    }
+
+    /// <summary><see cref="Enumerate"/> into a list, without garbage.</summary>
+    public void CopyTo(List<DamageDebrisView> views)
+    {
+        views.Clear();
+        for (int i = 0; i < _count; i++) views.Add(View(i));
+    }
+
+    private DamageDebrisView View(int i)
+    {
+        ref readonly var s = ref _buffer[(_start + i) % _buffer.Length];
+        float age = s.AgeSec;
+        var pos = s.Origin
+            + (s.Velocity * age)
+            + (s.Acceleration * (0.5f * age * age));
+        float rem = Math.Max(0f, (s.DurationSec - s.AgeSec) / s.DurationSec);
+        return new DamageDebrisView(pos, s.Velocity, s.Acceleration, s.Size, rem, s.Seed);
     }
 
     /// <summary>Drop every live puff (used by tests to start clean).</summary>
@@ -269,6 +282,7 @@ public sealed class DamageDebrisParticles
     {
         _start = 0;
         _count = 0;
+        _share.Reset();
     }
 
     /// <summary>

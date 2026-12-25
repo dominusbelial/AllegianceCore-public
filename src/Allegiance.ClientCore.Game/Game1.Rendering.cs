@@ -1088,17 +1088,15 @@ public sealed partial class Game1
                 // transform differs per instance. Pruning rides the same Gate lock.
                 //
                 // P235 — while gathering, the same in-sector live missiles are
-                // also handed to the exhaust-trail pool as TrailMissile samples
-                // (id + position + heading + pool clock), so it can emit the
-                // fire/smoke pair each frame and estimate each missile's velocity
-                // by finite difference of the successive samples.
+                // also handed to the exhaust-trail pool as TrailMissile samples,
+                // with the smoother's velocity and the drawn model's exhaust (DS1).
                 // Each missile is drawn moved on from its last server position
                 // (MissileMotionSmoother); a VR frame's second eye reuses the
                 // first eye's positions.
                 _drawMissiles.Clear();
                 _drawTrailMissiles.Clear();
                 if (!VrRepeatPass)
-                    _missileMotion.BeginFrame(System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency);
+                    _missileMotion.BeginFrame(_missileSeconds());
                 foreach (var ms in _frame.Missiles)
                 {
                     var mo = new Orientation();
@@ -1111,8 +1109,10 @@ public sealed partial class Game1
                         : _missileMotion.Observe(ms.MissileId, ms.Position);
                     // P288 — per-type imported content model, else null (native demo).
                     _drawMissiles.Add((ms.TypeId, shown, mo, PickMissileModel(ms.TypeId), ms.AgeSeconds));
-                    _drawTrailMissiles.Add(new TrailMissile(
-                        ms.MissileId, shown, ms.Forward, _trailNowSec));
+                    if (MissileModelSource.ResolveEngine(ms.TypeId, _shopCatalog?.MissileTypes) is { } motor)
+                        _drawTrailMissiles.Add(new TrailMissile(ms.MissileId, shown, ms.Forward, mo, _missileMotion.Velocity(ms.MissileId, ms.Forward * MissileModelSource.Thrust(ms.TypeId, ms.AgeSeconds, _shopCatalog?.MissileTypes)),
+                            _nativeMissileRenderer.ExhaustFor(motor.Model), ms.AgeSeconds, motor.ReadyTime,
+                            Vector3.Distance(PoseConverter.ToXna(shown), cameraEye)));
                 }
                 if (!VrRepeatPass) _missileMotion.EndFrame();
                 foreach (var (mType, mPos, mOri, mModel, _) in _drawMissiles)
@@ -1284,17 +1284,14 @@ public sealed partial class Game1
                 // switched away from mid-frame; the smoke/fire passes below sample
                 // the already-populated depth target via _softContext.
 
-                // P235 — the exhaust trail. Advance the pool's clock by the real
-                // elapsed frame time, emit/spawn + age from the gathered samples,
+                // P235 — the exhaust trail. Emit/spawn + age from the gathered samples,
                 // then draw every live particle as a camera-facing soft quad on
                 // top of the missiles (additive, so the bright flame shows at the
                 // tail). Both the pool step and the gather ride the same Gate lock
                 // discipline (the gather above); the pool itself is mutated only
                 // on this render thread.
-                _trailNowSec += dt;
-                if (!VrRepeatPass) _trailParticles.Update(_trailNowSec, (float)dt, _drawTrailMissiles, _trailRandom);
-                _drawTrailViews.Clear();
-                _drawTrailViews.AddRange(_trailParticles.Enumerate());
+                if (!VrRepeatPass) _trailParticles.Update((float)dt, _drawTrailMissiles, _trailRandom);
+                _trailParticles.CopyTo(_drawTrailViews);
                 // P546 — pass the sector light + near-fade so the ENHANCED smoke
                 // path tints/clears it (native path ignores both).
                 ReduceBenchmarkEffects(_drawTrailViews);
@@ -1312,8 +1309,8 @@ public sealed partial class Game1
                 DrawSceneTeleport(cameraEye, view, proj, (float)dt);
 
                 // P297 — the continuous damage-debris smoke stream (native
-                // AddDamageParticles, thinggeo.cpp:699-755). Emit one puff per
-                // damage vent from every currently-damaged visible ship (the
+                // AddDamageParticles, thinggeo.cpp:699-755). Emit the puffs of every
+                // damage vent (NativeSmoke, DS1) from every currently-damaged visible ship (the
                 // real hull fraction → vent count gathered under the Gate
                 // above), age every live puff, then draw them additively on top
                 // of the scene — the stream runs continuously while a ship is
@@ -1326,11 +1323,12 @@ public sealed partial class Game1
                     // radius (0.5 × HullType.Length) instead of the fixed 50-unit
                     // stand-in; fall back when the hull was unknown.
                     float emRadius = em.Radius > 0f ? em.Radius : Rendering.DamageDebrisParticles.ShipRadiusDefault;
+                    float emDistance = Vector3.Distance(PoseConverter.ToXna(em.Position), cameraEye);
                     _damageDebris.Emit(em.Position, em.Velocity, em.Orientation,
                         emRadius,
                         kv.Key, em.VentCount, (float)dt, _trailRandom,
                         ShipEffectRules.DamageSmokeScale(kv.Key == me, !EyeInOwnShip,
-                            2f * em.Radius, Vector3.Distance(PoseConverter.ToXna(em.Position), cameraEye)));
+                            2f * em.Radius, emDistance), distance: emDistance);
                 }
                 // SS1 — the station half of the same stream (native
                 // CstationIGC::ReceiveDamage -> GetThingSite()->AddDamage while the
@@ -1351,11 +1349,11 @@ public sealed partial class Game1
                         em.VentCount, (float)dt, _trailRandom,
                         Rendering.StationDamageSmoke.SizeScale(emRadius),
                         Rendering.StationDamageSmoke.VentSurfaceFraction,
-                        Rendering.StationDamageSmoke.VentDirection);
+                        Rendering.StationDamageSmoke.VentDirection,
+                        Vector3.Distance(PoseConverter.ToXna(em.Position), cameraEye));
                 }
                 if (!VrRepeatPass) EmitProbeSmoke(cameraEye, (float)dt);   // NL1
-                _drawDebrisViews.Clear();
-                _drawDebrisViews.AddRange(_damageDebris.Enumerate());
+                _damageDebris.CopyTo(_drawDebrisViews);
                 _damageDebrisRenderer.Draw(_drawDebrisViews, cameraEye, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
 
                 // P358 — the ship engine-thrust trail (native AddThrustParticles,

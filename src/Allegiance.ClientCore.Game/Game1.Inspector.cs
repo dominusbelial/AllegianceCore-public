@@ -1418,8 +1418,7 @@ public sealed partial class Game1
             _damageDebris.Emit(em.Position, em.Velocity, em.Orientation, em.Radius, kv.Key, em.VentCount, effDt, _trailRandom);
         }
         _damageDebris.Update(effDt);
-        _drawDebrisViews.Clear();
-        _drawDebrisViews.AddRange(_damageDebris.Enumerate());
+        _damageDebris.CopyTo(_drawDebrisViews);
         _damageDebrisRenderer.Draw(_drawDebrisViews, cameraEye, view, proj, _sectorLighting,
             ParticleNearFade.Chase, ParticleFarFade.Flight, default, _softContext);
 
@@ -1484,7 +1483,6 @@ public sealed partial class Game1
         }
 
         // missile volley (real mesh + trail)
-        _trailNowSec += dt;
         _drawTrailMissiles.Clear();
         foreach (var m in _inspectMissileSim)
         {
@@ -1497,12 +1495,14 @@ public sealed partial class Game1
                     _nativeMissileRenderer.TextureFor(model, texture), _sectorLighting);
             else
                 _missileRenderer.Draw(mWorld, view, proj, _sectorLighting);
-            _drawTrailMissiles.Add(new TrailMissile((short)m.Type,
-                new SimVec(m.Pos.X, m.Pos.Y, m.Pos.Z), new SimVec(m.Fwd.X, m.Fwd.Y, m.Fwd.Z), _trailNowSec));
+            if (MissileModelSource.ResolveEngine(m.Type, _shopCatalog?.MissileTypes) is not { } motor) continue;
+            var (mSpeed, _) = GetMissileFlight(m.Type, m.Age);
+            var mFwd = new SimVec(m.Fwd.X, m.Fwd.Y, m.Fwd.Z);
+            _drawTrailMissiles.Add(new TrailMissile((short)m.Type, new SimVec(m.Pos.X, m.Pos.Y, m.Pos.Z), mFwd, mo, mFwd * mSpeed,
+                _nativeMissileRenderer.ExhaustFor(motor.Model), m.Age, motor.ReadyTime));
         }
-        _trailParticles.Update(_trailNowSec, dt, _drawTrailMissiles, _trailRandom);
-        _drawTrailViews.Clear();
-        _drawTrailViews.AddRange(_trailParticles.Enumerate());
+        _trailParticles.Update(dt, _drawTrailMissiles, _trailRandom);
+        _trailParticles.CopyTo(_drawTrailViews);
         _trailRenderer.Draw(_drawTrailViews, cameraEye, view, proj, _sectorLighting,
             ParticleNearFade.Chase, ParticleFarFade.Flight, default, _softContext);
 

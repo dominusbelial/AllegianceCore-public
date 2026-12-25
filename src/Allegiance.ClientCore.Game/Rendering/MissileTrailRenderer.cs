@@ -25,12 +25,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <c>BlendModeAdd</c> (engine/context.h:929) — additive — with a per-particle
 /// rotation angle. The real grey smoke texture + dim tint means stacked puffs
 /// stay grey, never blowing out to white.</para>
-/// <para><b>Sizes.</b> The pool (<see cref="MissileTrailParticles"/>) emits
-/// native <c>m_fSize</c> (≈0.45 u for the stand-in missile radius), and native
-/// Fire/Smoke behaviours scale from that base — so this renderer draws the
-/// native base size directly, dropping the old artificial
-/// <c>BillboardScale = 90</c> inflation that turned a few puffs into
-/// screen-filling white discs (the reported white-patch bug).</para>
+/// <para><b>Sizes (DS1).</b> <c>m_fSize</c> is HALF a decal's side: its corners lie that far along each axis
+/// (<c>engine/context.cpp:211-224</c>). Until DS1 the port halved it once more, so every puff had a quarter of its area.</para>
 /// <para><b>P546 Enhanced smoke.</b> When constructed with an
 /// <see cref="EnhancedSmokeField"/> (Enhanced mode), the <em>smoke</em> puffs
 /// are drawn through that field instead — animated CC0 smoke, premultiplied,
@@ -74,48 +70,41 @@ public sealed class MissileTrailRenderer : IDisposable
 
         var fire = ParticleStaging.Begin(_fire, particles.Count);
         var smoke = ParticleStaging.Begin(_smoke, particles.Count);
-        var smokePuffs = _enhancedSmoke is null ? null : ParticleStaging.Begin(_smokePuffs, particles.Count, EnhancedSmokeSizing.TrailSubPuffs);
+        var smokePuffs = _enhancedSmoke is null ? null : ParticleStaging.Begin(_smokePuffs, particles.Count);
 
         for (int i = 0; i < particles.Count; i++)
         {
             var p = particles[i];
             float rem = MathHelper.Clamp(p.RemainingFrac, 0f, 1f);
             var centre = new XnaVec(p.Position.X, p.Position.Y, p.Position.Z) - cameraEye;
-            float angle = ParticleBillboardBatcher.RotationSeed(centre);
+            float angle = NativeSmoke.Angle(p.Seed);
             if (p.Kind == TrailParticleKind.Fire)
             {
                 var f = NativeParticleCurves.ComputeFire(1f - rem);   // lifeFrac
-                fire.Add(new ParticleBillboard(centre, p.Size * 0.5f * f.SizeScale,
+                fire.Add(new ParticleBillboard(centre, p.Size * f.SizeScale,
                     new Color(f.R, f.G, f.B, f.A), angle));
             }
             else if (_enhancedSmoke is not null)
             {
-                // Enhanced: animated CC0 smoke — P561 derives the puff size from
-                // the NATIVE SmokeBehaviour half (≤1.5× native) and splits each
-                // native trail particle into overlapping sub-puffs so the plume
-                // is continuous (no discrete ovals) at any distance. Random
-                // start frame + rotation + slow spin, premultiplied, sector-lit,
-                // near/far faded, own-ship occluded.
-                uint seed = EnhancedVfx.Hash((uint)((long)(p.Position.X * 73856093f) ^
-                                                     (long)(p.Position.Y * 19349663f) ^
-                                                     (long)(p.Position.Z * 83492791f)));
-                EnhancedSmokeSizing.SplatTrailPuffs(
-                    new XnaVec(p.Position.X, p.Position.Y, p.Position.Z), p.Size, rem, seed, smokePuffs!);
+                // Enhanced: animated CC0 smoke, premultiplied, sector-lit, near/far faded, own-ship occluded. DS1: one puff
+                // for each native particle; at native's density they overlap without P561's split into three.
+                smokePuffs!.Add(EnhancedSmokeSizing.NativePuff(new XnaVec(p.Position.X, p.Position.Y, p.Position.Z), p.Size, rem, p.Seed));
             }
             else
             {
                 var sc = NativeParticleCurves.SmokeColor(rem);
-                smoke.Add(new ParticleBillboard(centre, p.Size * 0.5f * NativeParticleCurves.SmokeSizeScale(rem),
+                smoke.Add(new ParticleBillboard(centre, p.Size * NativeParticleCurves.SmokeSizeScale(rem),
                     new Color(sc.R, sc.G, sc.B, sc.A), angle));
             }
         }
 
-        if (fire.Count > 0)
-            _batcher.Draw(fire, _native.TextureFor(NativeEffectTextures.FireStem) ?? _native.SoftFallback, view, projection);
+        // The enhanced smoke covers what is behind it; the fire goes on top, as native's smoke never dims it (both only add light).
         if (_enhancedSmoke is { } es && smokePuffs!.Count > 0)
             es.Draw(smokePuffs, cameraEye, view, projection, sectorLight, near, far, occ, soft);
         else if (smoke.Count > 0)
             _batcher.Draw(smoke, _native.TextureFor(NativeEffectTextures.SmokeStem) ?? _native.SoftFallback, view, projection);
+        if (fire.Count > 0)
+            _batcher.Draw(fire, _native.TextureFor(NativeEffectTextures.FireStem) ?? _native.SoftFallback, view, projection);
     }
 
     public void Dispose() => _batcher.Dispose();

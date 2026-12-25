@@ -209,7 +209,7 @@ public sealed partial class Game1
         _benchPending = false; _benchMeasuring = false; _benchWarmup = 0; _benchNextCommand = 0; _benchNextView = 0; _benchViewSector = null; _benchCameraPhase = 0;
         _benchStartup = Stopwatch.GetTimestamp();
         _benchFrames.Clear(); _benchCpu.Clear(); _benchGpu.Clear(); _benchHashes.Clear();
-        _nowSeconds = 0; _gameSeconds = 0; _trailNowSec = 0;
+        _nowSeconds = 0; _gameSeconds = 0;
         _trailRandom = new RandomTrailSource(729);
         _debrisGeo = new DebrisGeo(1, _trailRandom);
         _flightEffects.BeginView(-2 - _benchRuns.Count - _benchTune.Count, null);

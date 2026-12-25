@@ -4147,6 +4147,13 @@ list in **reverse**.
   `tests/Allegiance.Core.Tests/NG1BlastVisualTests.cs`,
   `tests/Allegiance.ClientCore.Tests/NG1ProbeExplosionTests.cs`; captures:
   `tools/ng1-explosions-proof/Program.cs`; report: `NATIVE_EXPLOSIONS_NG1.md`.
+- **Smoke density (DS1)** — how many puffs a damaged hull and a missile let go.
+  `src/Allegiance.ClientCore.Game/Rendering/NativeSmoke.cs`: `NativeSmoke` is native's count per
+  picture at 60 a second (`effect/thinggeo.cpp:704-716,763-775`), the same at every frame rate;
+  `SmokeShare` serves the nearest first when a pool is full; `MissileExhaust` holds a missile
+  model's "rocket" frames and size (`Igc/missileigc.cpp:53-55`). Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/DS1SmokeDensityTests.cs`; proof and `perf`:
+  `tools/ds1-smoke-proof/`; report `SMOKE_DENSITY_DS1.md`.
 - **Damage vent spread (SV1)** — where a ship's or station's smoke vents sit. Native
   records a hit position per damage frame (`effect/thinggeo.cpp:1358-1382`); the wire
   carries none, so `DamageDebrisParticles.VentDirection` in

@@ -23,9 +23,9 @@ public class P698FlightEffectsTests
                 new OwnShotFireState(ShipControlState.AllWeapons),
                 new OwnShotContext(Vec.Zero, Orientation.Identity, Vec.Zero, 1, 1, t, (long)(t * 1000)));
         Assert.NotEmpty(p.OwnShots.GetActiveRounds(1000));
-        p.Missiles.Update(1, .016f, [new TrailMissile(2, Vec.Zero, new(0, 0, -1), 1)], rng);
+        p.Missiles.Update(1f / 60f, [new TrailMissile(2, Vec.Zero, new(0, 0, -1), Orientation.Identity, Vec.Zero, new MissileExhaust([Vec.Zero], .8f))], rng);
         p.Warp.EmitBurst(Vec.Zero, new(10, 0, 0), new(0, 0, -1), new(1, 0, 0), 20, .016f, rng);
-        p.Damage.Emit(Vec.Zero, new(10, 0, 0), Orientation.Identity, 20, 2, 3, .016f, rng);
+        p.Damage.Emit(Vec.Zero, new(10, 0, 0), Orientation.Identity, 20, 2, 3, 1f / 60f, rng);
         p.Engines.Emit(new EngineTrailShip(2, Vec.Zero, new(10, 0, 0), Orientation.Identity, 20, 1), .016f, rng);
         p.Motion.SetAnchor(2, Vec.Zero, new(1, 0, 0), 1, 1, 1);
         p.HullHits.Emit(Vec.Zero, new(1, 0, 0), 20, rng);
@@ -79,7 +79,7 @@ public class P698FlightEffectsTests
         p.Motion.PruneUntouched(); // finish the populated frame
         p.Motion.PruneUntouched(); // source absent in the following frame
         p.Advance(.1f);
-        p.Missiles.Update(1.1, .1f, [], new FixedRandom());
+        p.Missiles.Update(.1f, [], new FixedRandom());
         var after = p.Damage.Enumerate().First();
         Assert.NotEqual(before.Position, after.Position);
         Assert.True(after.RemainingFrac < before.RemainingFrac);
@@ -88,7 +88,7 @@ public class P698FlightEffectsTests
         p.Advance(1.75f); // 2.1 s total: even the 2 s exhaust/sparks have expired
         p.WarpPulses.Update(31.1);
         Assert.Empty(p.OwnShots.GetActiveRounds(31100));
-        p.Missiles.Update(3.1, 2, [], new FixedRandom());
+        p.Missiles.Update(2f, [], new FixedRandom());
         Empty(p);
     }
 }

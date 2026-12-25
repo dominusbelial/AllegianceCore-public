@@ -35,16 +35,16 @@ public class DamageDebrisParticlesTests
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
 
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 5, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 5, 1f / 60f, rng);
         Assert.Equal(5, pool.ActiveCount);   // 5 active vents → 5 puffs
-        Assert.All(pool.Enumerate(), v => Assert.Equal(1f, v.RemainingFrac, 5));
+        Assert.All(pool.Enumerate(), v => Assert.InRange(v.RemainingFrac, 1f - 1f / 60f / DamageDebrisParticles.DurationSeconds, 1f));
     }
 
     [Fact]
     public void Emit_with_no_damage_vents_spawns_nothing()
     {
         var pool = new DamageDebrisParticles();
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 3, 0, 0.016f, new FixedRandom());
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 3, 0, 1f / 60f, new FixedRandom());
         Assert.Equal(0, pool.ActiveCount);
         Assert.Empty(pool.Enumerate());
     }
@@ -54,12 +54,12 @@ public class DamageDebrisParticlesTests
     {
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom { T = 0.0f };   // min sizes: 1.5
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 1, 4, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 1, 4, 1f / 60f, rng);
         Assert.All(pool.Enumerate(), v => Assert.Equal(DamageDebrisParticles.EffectSizeMin, v.Size, 5));
 
         pool.Reset();
         rng.T = 1.0f;                              // max sizes: 2.5
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 1, 4, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 1, 4, 1f / 60f, rng);
         Assert.All(pool.Enumerate(), v => Assert.Equal(DamageDebrisParticles.EffectSizeMax, v.Size, 5));
     }
 
@@ -68,19 +68,19 @@ public class DamageDebrisParticlesTests
     {
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
-        var v1 = new SimVec(100f, 0f, 0f);
-        var v2 = new SimVec(200f, 50f, 0f);
+        var v1 = new SimVec(50f, 0f, 0f);
+        var v2 = new SimVec(100f, 50f, 0f);   // both below 120 units/s: one puff per vent
 
         // Native start velocity = relative (outward) velocity + frame velocity
         // (thinggeo.cpp:578). The outward ejection component is independent of
         // the ship's velocity, so emitting the SAME ship twice at two different
         // velocities must shift every puff's velocity by exactly the velocity
         // delta — regardless of the (arbitrary, deterministic) vent directions.
-        pool.Emit(Origin, v1, Orient, RADIUS, 7, 5, 0.016f, rng);
+        pool.Emit(Origin, v1, Orient, RADIUS, 7, 5, 1f / 60f, rng);
         var slow = pool.Enumerate().Select(v => v.Velocity).ToArray();
 
         pool.Reset();
-        pool.Emit(Origin, v2, Orient, RADIUS, 7, 5, 0.016f, rng);
+        pool.Emit(Origin, v2, Orient, RADIUS, 7, 5, 1f / 60f, rng);
         var fast = pool.Enumerate().Select(v => v.Velocity).ToArray();
 
         Assert.Equal(5, slow.Length);
@@ -96,7 +96,7 @@ public class DamageDebrisParticlesTests
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
 
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 4, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 4, 1f / 60f, rng);
 
         // Native m_vecAcceleration = vecStartVelocity · −0.333 (thinggeo.cpp:749) —
         // a drag proportional to each puff's own initial velocity.
@@ -110,7 +110,7 @@ public class DamageDebrisParticlesTests
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
 
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 8, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 8, 1f / 60f, rng);
         Assert.Equal(8, pool.ActiveCount);
 
         // Advance well past m_fDuration = 0.35s; everything must expire.
@@ -128,13 +128,14 @@ public class DamageDebrisParticlesTests
         // the acceleration term.
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
-        const float dt = 0.016f;
+        const float dt = 1f / 60f;
         const float t = 0.080f;
 
         pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 3, dt, rng);
         var born = pool.Enumerate().First();
         float before = born.Position.X;
-        float after = born.Position.X + born.Velocity.X * t + 0.5f * born.Acceleration.X * t * t;
+        float age = (1f - born.RemainingFrac) * DamageDebrisParticles.DurationSeconds;   // DS1: born within the last frame
+        float after = born.Position.X + (born.Velocity.X + born.Acceleration.X * age) * t + 0.5f * born.Acceleration.X * t * t;
 
         pool.Update(t);
         var moved = pool.Enumerate().First().Position;
@@ -155,8 +156,8 @@ public class DamageDebrisParticlesTests
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
 
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 1, 3, 0.016f, rng);
-        pool.Emit(new SimVec(2000f, 0f, 0f), ShipVelocity(), Orient, RADIUS, 2, 4, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 1, 3, 1f / 60f, rng);
+        pool.Emit(new SimVec(2000f, 0f, 0f), ShipVelocity(), Orient, RADIUS, 2, 4, 1f / 60f, rng);
         Assert.Equal(7, pool.ActiveCount);
 
         pool.Update(0.050f);   // neither ship's puffs expire yet (< 0.35s)
@@ -169,7 +170,7 @@ public class DamageDebrisParticlesTests
         var pool = new DamageDebrisParticles();
         var rng = new FixedRandom();
 
-        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 6, 0.016f, rng);
+        pool.Emit(Origin, ShipVelocity(), Orient, RADIUS, 7, 6, 1f / 60f, rng);
         Assert.Equal(6, pool.ActiveCount);
 
         pool.Reset();

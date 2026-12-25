@@ -789,7 +789,8 @@ public sealed partial class Game1
                     o, hull, (float)_flightElapsedSeconds, nowMs, _flightWarps, standIn,
                     NativeScene.Opacity(CloakVisual.IsCloaked(pose.StateM), _nowSeconds));
             _combat.ObserveShip(ship.ShipId, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity, hull, o, !ownCockpit);
-            _combat.GatherDamage(ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
+            if (!ownCockpit)   // DS1 — native hides it from inside (WinTrek/WinTrek.cpp:6602-6621)
+                _combat.GatherDamage(ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
                 o, (hull?.Length ?? 2) * .5f, (float)_flightElapsedSeconds, Vector3.Distance(V(p), eye), _fullEffectLoad);
             if (hull?.HasCapability(DataHullTypeIGC.HabmLifepod) == true)
             {

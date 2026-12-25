@@ -14,10 +14,10 @@ public static class ProbeDamageSmoke
 
     /// <summary>Emit one frame's puffs. A probe with more than 90 % of its hull has no open vent.</summary>
     /// <returns>The number of open vents.</returns>
-    public static int Emit(DamageDebrisParticles pool, short probeId, Vector3 position, float radius, float hullFraction, float dt, ITrailRandom random)
+    public static int Emit(DamageDebrisParticles pool, short probeId, Vector3 position, float radius, float hullFraction, float dt, ITrailRandom random, float distance = 0f)
     {
         int vents = DamageDebrisTracker.DamageFrameCount(hullFraction);
-        if (vents > 0) pool.Emit(position, Vector3.Zero, Upright, radius, probeId, vents, dt, random);
+        if (vents > 0) pool.Emit(position, Vector3.Zero, Upright, radius, probeId, vents, dt, random, distance: distance);
         return vents;
     }
 }

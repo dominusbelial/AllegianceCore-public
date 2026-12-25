@@ -15,8 +15,9 @@ public sealed class BrowserCombatEffects
     // Desktop ChaseCamera's default near plane. The browser's former 10-unit
     // plane clipped the entire small own-pod hull in its radius-scaled chase view.
     public const float FlightNearPlane = .5f;
-    public MissileTrailParticles Trails { get; } = new();
-    public DamageDebrisParticles Debris { get; } = new();
+    // DS1 — no more places than are drawn, so that a full pool goes to the near ships and missiles, not to the newest puffs.
+    public MissileTrailParticles Trails { get; } = new(TrailBudget);
+    public DamageDebrisParticles Debris { get; } = new(DebrisBudget);
     public HullHitSparkParticles HullHits { get; } = new();
     public ShieldFlareParticles Flares { get; } = new();
     public List<TrailMissile> Missiles { get; } = new(64);
@@ -27,7 +28,9 @@ public sealed class BrowserCombatEffects
     public List<ShieldFlareView> FlareViews { get; } = new(64);
     private readonly ITrailRandom _random = new RandomTrailSource(1079);
     // Port-only delivery/performance policy: keep the newest smoke at pressure.
-    private readonly ParticleDensityBudget _fullTrails = new(384), _fullDebris = new(128), _reduced = new(128);
+    private const int TrailBudget = 384, DebrisBudget = 128;
+    private readonly ParticleDensityBudget _fullTrails = new(TrailBudget), _fullDebris = new(DebrisBudget), _reduced = new(128);
+    private readonly MissileMotionSmoother _motion = new();
     private readonly record struct ShipSnapshot(SimVec Position, long Frame, Orientation Orientation, short HullId);
     private readonly Dictionary<short, ShipSnapshot> _ships = new();
     private readonly List<short> _staleShips = new();
@@ -60,13 +63,17 @@ public sealed class BrowserCombatEffects
         foreach (short id in _staleShips) _ships.Remove(id);
         _clock += Math.Max(0, dt);
         Missiles.Clear();
+        _motion.BeginFrame(_clock);
         Debris.Update(dt); HullHits.Update(dt); Flares.Update(dt);
     }
 
-    public void GatherMissile(MissileEntity missile)
+    /// <summary>DS1 — a drawn missile and its model's exhaust. It is drawn at the last place the server gave, twenty a second, so the
+    /// velocity is measured between those and not between frames.</summary>
+    public void GatherMissile(MissileEntity missile, Orientation drawn, MissileExhaust exhaust, double ageSeconds, float readySeconds, float distance, float thrust = 0f)
     {
-        if (missile.ClusterId == _sector)
-            Missiles.Add(new(missile.MissileId, missile.Position, missile.Forward, _clock));
+        if (missile.ClusterId != _sector) return;
+        _motion.Observe(missile.MissileId, missile.Position);
+        Missiles.Add(new(missile.MissileId, missile.Position, missile.Forward, drawn.Copy(), _motion.Velocity(missile.MissileId, missile.Forward * thrust), exhaust, ageSeconds, readySeconds, distance));
     }
 
     public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull, Orientation? orientation = null, bool hullDrawn = true)
@@ -96,13 +103,13 @@ public sealed class BrowserCombatEffects
         int vents = DamageDebrisTracker.DamageFrameCount(ship.Latest?.HullFraction ?? 1);
         if (vents == 0) return;
         Debris.Emit(position, velocity, orientation, radius, ship.ShipId, vents, dt, _random,
-            ShipEffectRules.DamageSmokeScale(ship.IsMine, true, radius * 2, cameraDistance));
+            ShipEffectRules.DamageSmokeScale(ship.IsMine, true, radius * 2, cameraDistance), distance: cameraDistance);
     }
 
     /// <summary>NL1 — a damaged probe smokes as a ship does (<see cref="ProbeDamageSmoke"/>).</summary>
-    public void GatherProbeDamage(ProbeEntity probe, float radius, float dt, bool full)
+    public void GatherProbeDamage(ProbeEntity probe, float radius, float dt, bool full, float cameraDistance = 0f)
     {
-        if (full) ProbeDamageSmoke.Emit(Debris, probe.ProbeId, probe.Position, radius, probe.Fraction, dt, _random);
+        if (full) ProbeDamageSmoke.Emit(Debris, probe.ProbeId, probe.Position, radius, probe.Fraction, dt, _random, cameraDistance);
     }
 
     /// <summary>A gun hit that reached the hull sparks; one the shield stopped does not
@@ -138,7 +145,8 @@ public sealed class BrowserCombatEffects
 
     public void FinishFrame(float dt, bool full)
     {
-        Trails.Update(_clock, dt, Missiles, _random);
+        _motion.EndFrame();
+        Trails.Update(dt, Missiles, _random);
         // Split a bounded smoke budget between missile exhaust (always readable)
         // and damage smoke. Reduced load keeps event feedback and missile trails.
         CopyNewest(Trails.Enumerate(), TrailViews, full ? _fullTrails : _reduced, p => p.RemainingFrac);

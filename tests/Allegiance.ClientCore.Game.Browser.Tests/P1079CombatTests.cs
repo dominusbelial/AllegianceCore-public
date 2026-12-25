@@ -79,10 +79,11 @@ public sealed class P1079CombatTests
     public void Missile_trails_survive_reduced_load_and_view_changes_clear_all_old_particles()
     {
         var world = World(); var effects = new BrowserCombatEffects(); effects.BeginFrame(world, 1, .016f);
-        effects.GatherMissile(new() { MissileId = 2, ClusterId = 2, Forward = new(0, 0, -1) });
-        effects.GatherMissile(new() { MissileId = 1, ClusterId = 1, Forward = new(0, 0, -1) });
+        var exhaust = new MissileExhaust([SimVec.Zero], .8f);
+        effects.GatherMissile(new() { MissileId = 2, ClusterId = 2, Forward = new(0, 0, -1) }, Orientation.Identity, exhaust, 5, 0, 10);
+        effects.GatherMissile(new() { MissileId = 1, ClusterId = 1, Forward = new(0, 0, -1) }, Orientation.Identity, exhaust, 5, 0, 10);
         Assert.Single(effects.Missiles);
-        effects.FinishFrame(.016f, false);
+        effects.FinishFrame(1f / 60f, false);
         Assert.NotEmpty(effects.TrailViews); Assert.Contains(effects.TrailViews, p => p.Kind == TrailParticleKind.Fire);
         world.Apply(new SetCluster { SectorId = 2, Ship = Pose(1, 101) });
         effects.BeginFrame(world, 2, .016f); effects.FinishFrame(.016f, false);
@@ -97,7 +98,7 @@ public sealed class P1079CombatTests
         damaged.SetFraction(.4f);
         typeof(ShipEntity).GetProperty("Latest")!.SetValue(ship, ServerShipUpdate.FromModel(1, damaged, 100));
         effects.BeginFrame(world, 1, .016f);
-        effects.GatherDamage(ship, SimVec.Zero, new(0, 0, -100), Orientation.Identity, 12, .016f, 100, true);
+        effects.GatherDamage(ship, SimVec.Zero, new(0, 0, -100), Orientation.Identity, 12, 1f / 60f, 100, true);
         effects.FinishFrame(.016f, true); Assert.NotEmpty(effects.DebrisViews);
         effects.IngestHit(new() { ClusterId = 1, Radius = 12, Normal = new(0, 0, 1) });
         effects.FinishFrame(.016f, false); Assert.Empty(effects.DebrisViews); Assert.NotEmpty(effects.HitViews);
