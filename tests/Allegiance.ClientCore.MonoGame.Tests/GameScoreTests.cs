@@ -107,6 +107,29 @@ public class GameScoreTests
     }
 
     [Fact]
+    public void Bot_chatter_is_on_until_the_player_turns_it_off()
+    {
+        string file = Path.Combine(Directory.CreateTempSubdirectory("chatter").FullName, "player.json");
+        try
+        {
+            File.WriteAllText(file, "{}");
+            var prefs = IntroPreferences.Load(file);
+            Assert.True(prefs.BotChatter);
+            prefs.BotChatter = false;
+            prefs.Save(file);
+            Assert.False(IntroPreferences.Load(file).BotChatter);
+        }
+        finally { Directory.Delete(Path.GetDirectoryName(file)!, true); }
+        var state = new OptionsMenuModel.OptionsState(true, true, false, false, false, 0, VoiceCaptionsOn: false, Volumes: SoundVolumes.Default, NewSoundMix: true, OnlineMusicOn: false, BotChatterOn: true);
+        var menu = new OptionsMenuModel { Row0 = 1 };
+        menu.Activate(state);
+        var rows = menu.Rows(state);
+        Assert.Contains(rows, r => r.Label == "Bot Chatter: on");
+        Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleBotChatter, menu.CommandForHotkey('B', state));
+        Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
+    }
+
+    [Fact]
     public void The_online_switch_is_right_below_the_switch_for_all_music()
     {
         var state = new OptionsMenuModel.OptionsState(true, true, false, false, false, 0, VoiceCaptionsOn: false, Volumes: SoundVolumes.Default, NewSoundMix: true);

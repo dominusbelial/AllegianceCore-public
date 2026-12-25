@@ -1874,6 +1874,7 @@ internal sealed partial class BotManager : IDisposable
                 // engager counts so each pass recomputes the coordinated spread
                 // from scratch (single decision thread; readers use _engagersSnapshot).
                 _tickEngagers.Clear();
+                SpeakAfterTheEnd(snap, now);   // before a bot forgets the side it was on
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
                 if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)

@@ -999,7 +999,6 @@ internal sealed partial class BotManager
                     if (cs.World.GameOverResult is { } over)
                     {
                         run.GameOverAt ??= now;
-                        if (over.SideWinner >= 0 && now - run.GameOverAt < 12) Say(bot, bot.Side == over.SideWinner ? VoiceEvent.Won : VoiceEvent.Lost);
                         run.Winner = over.SideWinner;
                         run.EndReason = over.GameoverMessage;
                     }

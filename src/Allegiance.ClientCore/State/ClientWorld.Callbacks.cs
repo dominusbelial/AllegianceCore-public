@@ -246,9 +246,17 @@ public sealed partial class ClientWorld
     public Action<DataBuoyIGC>? TrainingImportBuoy { get; set; }
     public Action<StationDestroyed, DataStationIGC?>? TrainingStationDestroyed { get; set; }
     public event Action? ChatReceived;
+    /// <summary>Port addition: the player does not want to hear or read the voice lines of the bots. Their orders and typed messages stay.</summary>
+    public bool BotChatterOff { get; set; }
+
+    private bool IsBotChatter(ChatMessage message) => message.MessageIsAbsent && message.VoiceOver != Na && message.CommandID == OrderChange.CidNone
+        && _ships.TryGetValue(message.SidSender, out var ship) && ship.CharacterName is { } name
+        && Allegiance.Core.Identity.BotNameRules.IsBot(BotNames, name);
+    private static readonly string[] BotNames = Allegiance.Core.Identity.BotNameRules.Defaults();
+
     public void ReceiveChat(ChatMessage message)
     {
-        if (IsPilotMuted(message.SidSender)) return;
+        if (IsPilotMuted(message.SidSender) || BotChatterOff && IsBotChatter(message)) return;
         // P787b — SIM-0172: native's default-on unknown-VC filter
         // (trekigc.cpp:4494-4496, m_bFilterUnknownChats = true,
         // trekigc.cpp:2464): a human sender's null-text sonic chat whose

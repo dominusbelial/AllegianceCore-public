@@ -136,5 +136,12 @@ No server option was added or changed, so the option ledger has no new rows.
 - `bot_voice_lines` = lines a minute for each side (0 = silent). The bots say native quick chat lines when they launch, answer a
   call or an order, are hit, lose their ship, leave with the wing, win or lose. A Nova Bomb brings "That's the bomb, baby.", and a
   pod whose call for a pickup brought nobody says "Read the chat!".
+  In the first 75 seconds both sides talk two and a half times as much, and some of it to everyone. After the end the winners cheer and the
+  losers moan to everyone for 25 seconds, in turns. Only one voice speaks at a
+  time: each line is picked without knowing the one before.
+  Someone always answers: a call gets "Affirmative!" or the like, any other line gets a random remark from one teammate. A player's own
+  quick chat is answered, too. Answers get no answer.
+  A player who does not like it turns off **Bot Chatter** (Options, Sound). It works at once, offline and online, and leaves the
+  orders and typed messages of the bots alone.
 - A pilot picks up a lifepod that lies almost straight ahead: one try, no turning back, never with an enemy within 1,500 m. Pods
   and the ships that can rescue them do not dodge each other (native `Igc/common.cpp:1674-1675`).

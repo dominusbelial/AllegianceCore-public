@@ -96,6 +96,9 @@ public sealed class IntroPreferences
     /// addition, off by default.</summary>
     public bool VoiceCaptions { get; set; }
 
+    /// <summary>Hear and read the voice lines of the bots. A port addition, on by default.</summary>
+    public bool BotChatter { get; set; } = true;
+
     /// <summary>SD1 — the volumes of the Sound Options, in percent. Absent on an older profile: 100 each, the level the
     /// game always had. A port addition; native has separate effect, voice and music volumes in its menu
     /// (<c>WinTrek/WinTrek.cpp:4554-4560</c>).</summary>

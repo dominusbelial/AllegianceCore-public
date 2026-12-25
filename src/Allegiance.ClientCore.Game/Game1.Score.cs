@@ -16,6 +16,16 @@ public sealed partial class Game1
         Console.WriteLine($"[music] in online matches -> {(_onlineMusic ? "on" : "off")} (saved)");
     }
 
+    private bool _botChatter = true;
+
+    /// <summary>The menu row for the voice lines of the bots. Works at once and is saved.</summary>
+    private void ToggleBotChatter()
+    {
+        _botChatter = !_botChatter;
+        ChangeSoundPreferences(p => p.BotChatter = _botChatter);
+        Console.WriteLine($"[sound] bot chatter -> {(_botChatter ? "on" : "off")} (saved)");
+    }
+
     private bool MatchHasScore => ScoreMix.InMatch(_skirmish is not null, TrainingActive, _onlineMusic);
 
     private void UpdateScore(float seconds) => _music?.UpdateScore(PlaceForScore(), ScoreThreat(), _nowSeconds, seconds);

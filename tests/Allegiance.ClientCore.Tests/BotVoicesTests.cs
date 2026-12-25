@@ -1,3 +1,7 @@
+using Allegiance.ClientCore.Session;
+using Allegiance.ClientCore.State;
+using Allegiance.Core.Wire;
+using Allegiance.Core.Sim;
 using Allegiance.Tools.McpSpawner;
 using Xunit;
 
@@ -26,6 +30,58 @@ public sealed class BotVoicesTests
 
     [Fact]
     public void Silent_by_default() => Assert.Null(BotManager.VoiceTurn(100, 0, 0, 1));
+
+    [Fact]
+    public void A_match_begins_noisily_and_ends_for_everyone_to_hear()
+    {
+        Assert.Equal(2.5, BotManager.VoiceRate(BotManager.VoiceEvent.Kill, 10));
+        Assert.Equal(1, BotManager.VoiceRate(BotManager.VoiceEvent.Kill, 80));
+        Assert.Equal(1, BotManager.VoiceRate(BotManager.VoiceEvent.Kill, double.NaN));
+        Assert.Equal(1.5, BotManager.VoiceRate(BotManager.VoiceEvent.Lost, double.NaN));
+        // A cheer, a moan, a cheer: half a turn (2.5 s at 12 lines a minute) apart.
+        Assert.Equal((0, 2.5), (BotManager.VoiceDelay(BotManager.VoiceEvent.Won, 12), BotManager.VoiceDelay(BotManager.VoiceEvent.Lost, 12)));
+        Assert.All(BotManager.VoiceLinesOf(BotManager.VoiceEvent.Lost), l => Assert.Equal(ChatTarget.Everyone, BotManager.VoiceAudience(BotManager.VoiceEvent.Lost, l)));
+        Assert.Equal(ChatTarget.Team, BotManager.VoiceAudience(BotManager.VoiceEvent.Kill, 53));
+        Assert.Empty(BotManager.VoiceLinesOf(BotManager.VoiceEvent.Lost).Intersect(BotManager.VoiceLinesOf(BotManager.VoiceEvent.Won)));
+    }
+
+    [Fact]
+    public void Every_line_is_heard_and_read_unless_the_player_turned_the_chatter_off()
+    {
+        using var session = new ConnectionSession();
+        P718InterfaceMessageTests.Seed(session);
+        P718InterfaceMessageTests.Feed(session, new PlayerInfo { ShipId = 13, ISide = 0, CharacterName = "mcp-w1-b001-1000" });
+        var world = session.World;
+        ChatMessage Said(short from, short line) => new() { MessageIsAbsent = true, SidSender = from, ChatTarget = (int)ChatTarget.Everyone, OidRecipient = -1, VoiceOver = line, CommandID = -1 };
+        int Heard(params ChatMessage[] said)
+        {
+            world.TakeSoundEvents();
+            P718InterfaceMessageTests.Feed(session, said);
+            return world.TakeSoundEvents().Count(e => e.Kind == ClientSoundEventKind.ChatVoiceOver && e.Voice is not null);
+        }
+        foreach (var what in Enum.GetValues<BotManager.VoiceEvent>())
+            foreach (short line in BotManager.VoiceLinesOf(what)) Assert.Equal(1, Heard(Said(13, line)));
+        Assert.All(world.Events.Chats, c => Assert.NotEqual("", c.Message));
+
+        int before = world.Events.Chats.Count;
+        world.BotChatterOff = true;
+        Assert.Equal(0, Heard(Said(13, 47)));
+        Assert.Equal(before, world.Events.Chats.Count);
+        Assert.Equal(1, Heard(Said(12, 47)));   // a person
+    }
+
+    [Fact]
+    public void Someone_always_answers_and_nobody_answers_an_answer()
+    {
+        Assert.Equal(BotManager.VoiceEvent.Reply, BotManager.VoiceAnswerTo(21, true));      // I need a pick up... Help
+        Assert.Equal(BotManager.VoiceEvent.Banter, BotManager.VoiceAnswerTo(336, true));    // Damn! I got podded.
+        foreach (var answer in new[] { BotManager.VoiceEvent.Reply, BotManager.VoiceEvent.Banter })
+            foreach (short line in BotManager.VoiceLinesOf(answer))
+            {
+                Assert.Null(BotManager.VoiceAnswerTo(line, true));
+                Assert.NotNull(BotManager.VoiceAnswerTo(line, false));   // a person is always answered
+            }
+    }
 
     [Fact]
     public void The_bomb_and_the_missed_pickup_have_their_own_native_line()

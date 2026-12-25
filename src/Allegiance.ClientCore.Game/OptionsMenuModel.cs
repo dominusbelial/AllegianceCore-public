@@ -240,6 +240,8 @@ public sealed class OptionsMenuModel
         CycleAudioQuality,
         /// <summary>MA-016 — show the text of voice lines (port addition).</summary>
         ToggleVoiceCaptions,
+        /// <summary>The voice lines of the bots (port addition).</summary>
+        ToggleBotChatter,
         ToggleFilterChatsToAll,
         ToggleMuteChatSender,
         ToggleLinearControls,
@@ -331,7 +333,9 @@ public sealed class OptionsMenuModel
         Audio.SoundVolumes? Volumes = null,
         bool? NewSoundMix = null,
         // GM3 — null where the client has no music (browser): no row.
-        bool? OnlineMusicOn = null);
+        bool? OnlineMusicOn = null,
+        // null where the client keeps no sound settings (browser): no row.
+        bool? BotChatterOn = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -381,6 +385,8 @@ public sealed class OptionsMenuModel
                     sound = [sound[0], new Row("Music in Online Matches: " + OnOff(online), OptionsCommand.ToggleOnlineMusic, 'O'), .. sound[1..]];
                 if (state.VoiceCaptionsOn is { } captions)
                     sound = [.. sound, new Row("Voice Captions: " + OnOff(captions), OptionsCommand.ToggleVoiceCaptions, 'C')];
+                if (state.BotChatterOn is { } chatter)
+                    sound = [.. sound, new Row("Bot Chatter: " + OnOff(chatter), OptionsCommand.ToggleBotChatter, 'B')];
                 if (state.Volumes is not null)
                     sound = [.. sound, new Row("Volumes >", OptionsCommand.OpenVolumesMenu, 'V')];
                 if (state.NewSoundMix is { } newMix)

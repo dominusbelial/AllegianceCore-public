@@ -1001,6 +1001,7 @@ public sealed partial class Game1
         _music.Load();
         _music.Restore(audioPreferences.Music, audioPreferences.MusicLevel);
         _onlineMusic = audioPreferences.OnlineMusic;   // GM3
+        _botChatter = audioPreferences.BotChatter;
         _music.Changed = () => ChangeSoundPreferences(p => { p.Music = _music.Enabled; p.MusicLevel = _music.Volume; });
     }
 
