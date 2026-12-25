@@ -172,6 +172,21 @@ public sealed partial class BotFixRegressionTests
     }
 
     [SkippableFact]
+    public void FP1_A_pilot_knows_what_the_dock_sold_while_the_launch_is_pending()
+    {
+        Require.Artwork(); using var reads = new DefenseLiveReads();
+        using var rig = new PreparationRig(Fp1Prearm() with { GatherSeconds = 150, ResonatorEvery = 1 });
+        rig.Tick(1680);
+        var bot = rig.Bots[0];
+        var buy = Assert.Single(PreparationRig.Buy(bot, rig.Sessions[0], rig.Created + 1681));
+        Assert.Contains(buy.Parts, p => BotManager.Resonator(Catalog.RepresentativeCore(), p.PartId) is not null);
+        for (int tick = 1; tick < 4; tick++) Call("DrivePodHome", rig.Manager, bot, rig.Sessions[0], rig.Created + 1681 + tick);
+        Assert.Equal(buy.Hull, Get<short>(bot, "HullId"));   // the plan's own ship came back here, and nobody fired a resonator
+        Assert.Equal(buy.Parts.ToArray(), Get<IReadOnlyList<ExpandedPartData>>(bot, "Parts").ToArray());
+        Assert.True((bool)Call("CarriesResonator", null, bot)!);
+    }
+
+    [SkippableFact]
     public void FP1_One_short_of_the_price_falls_back_to_the_ordinary_ship_as_before()
     {
         Require.Artwork(); using var reads = new DefenseLiveReads();

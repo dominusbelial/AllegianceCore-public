@@ -4297,7 +4297,9 @@ bool isThreat =
             // the docked gather and the fighter boarding never overlap. When
             // neither the finale nor the gunner flow owns the tick, fall through
             // to the normal relaunch.
-            PrepareFinaleRelaunch(bot, now);
+            // Not once the purchase is sent: it would replace what was bought, and the
+            // pilot would fly the new ship by the old loadout.
+            if (bot.RelaunchAttempts == 0) PrepareFinaleRelaunch(bot, now);
             if (TryGunnerFlow(bot, now)) return;
             RelaunchDockedPod(bot, cs, now);
             return;
