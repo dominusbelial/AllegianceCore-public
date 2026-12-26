@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.Flight;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.Core.Collision;
@@ -8,15 +9,20 @@ namespace Allegiance.Tools.McpSpawner;
 /// <summary>Port addition (Domingo 2026-12-26), off by default (<c>hero_teams</c>). Some bombers of each side get a team of bots:
 /// fighters that fly around the bomber and shoot what comes near, and nanite pilots that repair nothing else. The bomber a person
 /// flies comes first, the others go to the bots' turret bombers. A person's team gathers outside the base while that bomber is still
-/// docked. A team follows its bomber through alephs, replaces its losses and parts when the bomber is gone.</summary>
+/// docked. A team follows its bomber through alephs, replaces its losses from the sectors next to it and parts when the bomber is gone.
+/// With <c>hero_wing</c> the bots' bombers fly with the bomber of a person: they wait on its way, fly around it and attack the enemy base
+/// in the sector it leads them to, to the end even when it is shot down.</summary>
 internal sealed partial class BotManager
 {
-    private const float HeroGuardRadius = 1500f, HeroLeash = 2500f, HeroRepairReach = 1200f, HeroDockRing = 700f;
+    private const float HeroGuardRadius = 1500f, HeroLeash = 2500f, HeroRepairReach = 1200f, HeroDockRing = 700f, HeroWingAhead = 1500f, HeroWingLead = 200f, HeroWingEnters = 1200f;
+    private const double HeroWingPatience = 45;
 
-    private int _heroTeams, _heroAllEscorts, _heroAllNanites, _heroEscorts, _heroNanites;
+    private int _heroTeams, _heroAllEscorts, _heroAllNanites, _heroEscorts, _heroNanites, _heroWing;
+    private readonly Dictionary<short, double> _heroWingAsked = [];   // since when a person's bomber is docked; infinity once told
     private double _heroCheckAt = double.NegativeInfinity;
 
-    internal readonly record struct HeroTeams(int Teams, int Escorts, int Nanites);
+    /// <param name="Wing">Bombers that fly together, the person's included.</param>
+    internal readonly record struct HeroTeams(int Teams, int Escorts, int Nanites, int Wing = 0);
 
     internal static HeroTeams ReadHeroTeams(IDictionary<string, System.Text.Json.JsonElement> args)
     {
@@ -27,7 +33,8 @@ internal sealed partial class BotManager
                 throw new ArgumentException($"spawn_scenario: {name} must be a whole number from 0 to {most}");
             return n;
         }
-        return new(Read("hero_teams", 0, 20), Read("hero_escorts", 6, 20), Read("hero_nanites", 3, 20));
+        var teams = new HeroTeams(Read("hero_teams", 0, 20), Read("hero_escorts", 6, 20), Read("hero_nanites", 3, 20), Read("hero_wing", 0, 40));
+        return teams is { Wing: > 0, Teams: 0 } ? throw new ArgumentException("spawn_scenario: hero_wing needs hero_teams") : teams;
     }
 
     /// <summary>The bots of a side run in several programs that do not know each other: each brings its share of all teams.</summary>
@@ -35,6 +42,7 @@ internal sealed partial class BotManager
     {
         int index = Partition?.Index ?? 0, count = Partition?.Count ?? 1;
         _heroTeams = teams.Teams;
+        _heroWing = teams.Wing;
         (_heroAllEscorts, _heroAllNanites) = (teams.Teams * teams.Escorts, teams.Teams * teams.Nanites);
         _heroEscorts = HeroShare(_heroAllEscorts, index, count);
         _heroNanites = HeroShare(_heroAllNanites, index, count);
@@ -84,7 +92,15 @@ internal sealed partial class BotManager
                     if (heroes.Count > 0 && HeroPerson(eyes.World, eyes.World.Ships[heroes[0]])) person = heroes[0];
                 }
                 foreach (var bot in side)
-                    if (bot.HeroShip is { } old && (!HeroServes(bot) || !Lives(old))) bot.HeroShip = null;
+                    if (bot.HeroShip is { } old && (bot.HeroWing ? !HeroWingServes(bot) || old != person && bot.HeroWingBase is null : !HeroServes(bot) || !Lives(old)))
+                        (bot.HeroShip, bot.HeroWing, bot.HeroWingBase) = (null, false, null);
+                bool Near(ActiveBot bot, short hero)
+                {
+                    lock (eyes.Gate)
+                        return eyes.World.Ships.TryGetValue(hero, out var ship) && HeroInReach(ship.StationId >= 0,
+                            eyes.World.Graph?.FindShortestPath(CsSector(bot.Cs!), sectors[hero])?.Count);
+                }
+                if (person is { } lead) HeroWingTick(side.Key, [.. side], eyes, lead, Near, now);
                 if (heroes.Count == 0) continue;
                 foreach (bool nanite in new[] { true, false })
                 {
@@ -98,9 +114,9 @@ internal sealed partial class BotManager
                     foreach (short hero in wanted.OrderBy(h => h == person ? 0 : 1))
                     {
                         if (members >= total && hero != person) break;
-                        var pick = free.Where(b => b.HeroShip is null || members >= total && b.HeroShip != person)
+                        var pick = free.Where(b => b.HeroShip is null || members >= total && b.HeroShip != person).Where(b => Near(b, hero))
                             .OrderBy(b => b.HeroShip is null ? 0 : 1).ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? 0 : 1).ThenBy(b => b.ShipId).FirstOrDefault();
-                        if (pick is null) break;
+                        if (pick is null) continue;
                         if (pick.HeroShip is null) members++;
                         pick.HeroShip = hero; pick.HeroNanite = nanite; pick.TargetId = null;
                         Console.WriteLine($"[hero] {pick.Name} (ship {pick.ShipId}) side={side.Key} joins {(hero == person ? "a person's bomber" : "bomber")} {hero} as {(nanite ? "nanite pilot" : "escort")}");
@@ -108,6 +124,51 @@ internal sealed partial class BotManager
                 }
             }
         }
+    }
+
+    /// <summary>Who may still join: anybody while the bomber is docked, later only pilots of its sector and the next ones. A pilot from farther
+    /// away came too late and the team flew without them (skirmish of 2026-12-26).</summary>
+    /// <param name="sectors">The sectors on the way, both ends included; null when no way is known.</param>
+    internal static bool HeroInReach(bool docked, int? sectors) => sectors is { } n && (docked || n <= 2);
+
+    /// <summary>The bots' bombers join the bomber of a person, and one of them tells the person when most of them wait outside.</summary>
+    private void HeroWingTick(short side, ActiveBot[] bots, ConnectionSession eyes, short lead, Func<ActiveBot, short, bool> near, double now)
+    {
+        if (_heroWing < 2) return;
+        int room = HeroShare(_heroWing - 1, Partition?.Index ?? 0, Partition?.Count ?? 1) - bots.Count(b => b.HeroWing);
+        foreach (var bot in bots.Where(b => b.HeroShip is null && HeroWingServes(b) && near(b, lead)).OrderBy(b => b.ShipId).Take(Math.Max(0, room)))
+        {
+            (bot.HeroShip, bot.HeroWing, bot.HeroNanite, bot.TargetId) = (lead, true, false, null);
+            Console.WriteLine($"[hero] {bot.Name} (ship {bot.ShipId}) side={side} joins the wing of a person's bomber {lead}");
+        }
+        int here;
+        short speaker;
+        lock (eyes.Gate)
+        {
+            if (!eyes.World.Ships.TryGetValue(lead, out var ship)) return;
+            if (ship.StationId < 0) { _heroWingAsked.Remove(lead); return; }
+            short home = HeroSector(eyes.World, ship);
+            var wing = HeroWingShips(eyes.World, side).Where(id => eyes.World.Ships[id].SectorId == home).ToList();
+            here = wing.Count;
+            speaker = here > 0 ? wing[0] : (short)-1;
+        }
+        // Each program sees the same ships; only the one whose bot speaks sends the line.
+        if (!_heroWingAsked.TryGetValue(lead, out double since)) _heroWingAsked[lead] = since = now;
+        bool most = here >= _heroWing - 1 - (_heroWing - 1) / 4;
+        if (here == 0 || double.IsInfinity(since) || !most && now - since < HeroWingPatience || bots.FirstOrDefault(b => b.ShipId == speaker)?.Cs is not { } cs) return;
+        _heroWingAsked[lead] = double.PositiveInfinity;
+        cs.SendChat($"{here} bomber{(here == 1 ? " waits" : "s wait")} outside for you.", ChatTarget.Individual, oidRecipient: lead);
+    }
+
+    /// <summary>The bots' bombers in flight, by number: the same order in every program. The caller holds the gate.</summary>
+    private static List<short> HeroWingShips(ClientWorld world, short side) =>
+        [.. world.Ships.Values.Where(s => s.StationId < 0 && HeroBomber(world, s, side) && !HeroPerson(world, s)).OrderBy(s => s.ShipId).Select(s => s.ShipId)];
+
+    /// <summary>A turret bomber in flight without an order of its own. It leaves the final attack for the person's.</summary>
+    private static bool HeroWingServes(ActiveBot bot)
+    {
+        if (bot.Cs is not { } cs || bot.IsPod || !IsParticipating(bot) || bot.OrderedCommand is not null) return false;
+        lock (cs.Gate) return cs.World.Ships.TryGetValue(bot.ShipId, out var own) && own.StationId < 0 && HeroBomber(cs.World, own, bot.Side);
     }
 
     private int HeroAll(bool nanite) => nanite ? _heroAllNanites : _heroAllEscorts;
@@ -130,10 +191,127 @@ internal sealed partial class BotManager
         return new(MathF.Cos(turn) * (radius + 260f), MathF.Sin(turn) * (radius + 160f), -120f - 40f * ((ushort)ship % 5));
     }
 
+    /// <summary>The place of the <paramref name="slot"/>th bomber of a wing, seen from the first: pairs to its left and right, by turns ahead
+    /// above, ahead below and beside, each wider than the one before, and all a little ahead, so that they are first through an aleph. Every turret has a free line of fire, and the first pairs are in the picture.</summary>
+    internal static Vector3 HeroWingPlace(int slot, float radius)
+    {
+        int pair = slot / 2;
+        float space = 2f * radius + 90f, side = (slot & 1) == 0 ? 1f : -1f;
+        return new(side * space * (1 + pair), (pair % 3) switch { 0 => space * 0.4f, 1 => space * -0.5f, _ => 0f }, (pair % 3) switch { 0 => -space, 1 => -space * 0.3f, _ => space * 0.4f } - HeroWingLead);
+    }
+
+    /// <summary>How fast a bomber of the wing flies to be in its place without turning back: one that is <paramref name="ahead"/> of its place lets
+    /// the others come, one behind it hurries. All bombers have about the same top speed, so nobody catches up with a leader who flies away.</summary>
+    internal static float HeroWingSpeed(float leader, float ahead, float top) =>
+        Math.Clamp(ahead > 0f ? leader - Math.Min(ahead * 0.08f, leader * 0.7f) : leader - ahead * 0.2f, 0f, top);
+
+    private bool DriveHeroWing(ActiveBot bot, ConnectionSession cs, short lead, Vector3 pos, double now)
+    {
+        short sector = CsSector(cs), goal = -1;
+        if (sector < 0) return false;
+        short? enemyBase = null;
+        Vector3 at = default, ahead = default, velocity = default, place = default;
+        bool docked = false, through = false;
+        List<short>? path = null;
+        lock (cs.Gate)
+        {
+            short? Base(short where) => PickEnemyStation(cs.World.Stations.Values.Where(s => !cs.World.AreAllied(bot.Side, s.SideId)), bot.Side, where, pos);
+            var hero = cs.World.Ships.TryGetValue(lead, out var found) && HeroBomber(cs.World, found, bot.Side) ? found : null;
+            // The sector the leader took them to. From there on they need nobody: they attack until no enemy base is left in it.
+            if (hero is { StationId: < 0 } && Base(hero.SectorId) is not null) bot.HeroWingBase = hero.SectorId;
+            if (bot.HeroWingBase is { } old && Base(old) is null) bot.HeroWingBase = null;
+            if (bot.HeroWingBase is { } attacked) goal = attacked;
+            else if (hero is not null) goal = HeroNextSector(cs, hero) ?? HeroSector(cs.World, hero);
+            if (goal < 0) return false;
+            if (goal != sector) path = cs.World.Graph?.FindShortestPath(sector, goal);
+            else if (bot.HeroWingBase is not null) enemyBase = Base(sector);
+            else if (HeroSector(cs.World, hero!) != sector) through = true;
+            else
+            {
+                int slot = Math.Max(0, HeroWingShips(cs.World, bot.Side).IndexOf(bot.ShipId));
+                var spot = HeroWingPlace(slot, HullRadius(hero!.HullId));
+                docked = hero.StationId >= 0;
+                if (docked)
+                {
+                    if (!cs.World.Stations.TryGetValue(hero.StationId, out var home) || home.Position is not { Length: 3 }) return false;
+                    at = Vec3(home.Position);
+                    ahead = HeroWingWay(cs, bot.Side, sector, at);
+                    var right = (MathF.Abs(ahead.Y) < 0.9f ? new Vector3(ahead.Z, 0, -ahead.X) : new Vector3(0, -ahead.Z, ahead.Y)).Normalize();
+                    var up = new Vector3(ahead.Y * right.Z - ahead.Z * right.Y, ahead.Z * right.X - ahead.X * right.Z, ahead.X * right.Y - ahead.Y * right.X);
+                    float size = Catalog.RepresentativeCore().StationTypes.TryGetValue(home.StationTypeId, out var type) ? type.Radius : 100f;
+                    place = at + ahead * (size + HeroWingAhead - spot.Z) + right * spot.X + up * spot.Y;
+                }
+                else
+                {
+                    if (hero.Latest is not { } pose) return false;
+                    (at, velocity) = (pose.Position, pose.Velocity);
+                    ahead = -pose.Orientation.GetBackward();
+                    place = at + pose.Orientation.GetRight() * spot.X + pose.Orientation.GetUp() * spot.Y - ahead * spot.Z;
+                }
+            }
+        }
+        bot.LastCluster = sector;
+        bot.TargetId = enemyBase;
+        if (goal != sector) return path is { Count: >= 2 } && TransitWarp(cs, bot, sector, path[1]);
+        if (through)   // first out of the aleph: on at half speed until the leader is out too
+        {
+            cs.CommandControls(new ControlData(0f, 0f, 0f, 0f), 0);
+            return true;
+        }
+        if (enemyBase is { } target)
+        {
+            bot.TruceHolds = false;   // the truce keeps bots from ending a match alone; here a person led them
+            EngageShipAt(bot, cs, target, now, 0, 0, stationTarget: true);
+            return true;
+        }
+        float along = (pos - place) * ahead;
+        if (docked || velocity.Length() < 10f || along < -400f || !TryCsPose(cs, bot.ShipId, out _, out var orient) || TryDodgeGoal(cs, bot, pos, out _))
+        {
+            CombatFlyTo(bot, docked ? place : place + velocity, 15f, 120f, 0);
+            return true;
+        }
+        float top = Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var hull) && hull.Speed > 1f ? hull.Speed : 75f;
+        var controls = AutopilotSteering.Pursue(pos, orient, place + ahead * (Math.Max(along, 0f) + 600f));
+        cs.CommandControls(controls with { Throttle = 2f * HeroWingSpeed(velocity.Length(), along, top) / top - 1f }, 0);
+        return true;
+    }
+
+    /// <summary>The sector behind the aleph the leader is about to fly into, or null. The caller holds the gate.</summary>
+    private static short? HeroNextSector(ConnectionSession cs, ShipEntity hero)
+    {
+        if (hero.StationId >= 0 || hero.Latest is not { } pose || !TryBuildWarpDestMap(cs, out var exits)) return null;
+        foreach (short to in exits.Values.Distinct())
+            if (TryFindWarpTo(cs, hero.SectorId, to, exits, out var at, out _) && HeadsInto(pose.Position, pose.Velocity, at)) return to;
+        return null;
+    }
+
+    /// <summary>Is a ship close to an aleph and flying at it?</summary>
+    internal static bool HeadsInto(Vector3 ship, Vector3 velocity, Vector3 aleph)
+    {
+        var way = aleph - ship;
+        float distance = way.Length(), speed = velocity.Length();
+        return distance < HeroWingEnters && speed > 20f && way * velocity > 0.94f * distance * speed;
+    }
+
+    /// <summary>From a docked leader's base towards the aleph on the way to the nearest known enemy base, or else to the nearest aleph:
+    /// there the wing waits, so that the leader flies into it. The caller holds the gate.</summary>
+    private static Vector3 HeroWingWay(ConnectionSession cs, short side, short sector, Vector3 home)
+    {
+        var world = cs.World;
+        short? next = world.Stations.Values.Where(s => s.SideId >= 0 && s.SideId != side && !world.AreAllied(side, s.SideId))
+            .Select(s => world.Graph?.FindShortestPath(sector, s.ClusterId)).Where(p => p is { Count: >= 2 }).MinBy(p => p!.Count)?[1];
+        Vector3? mouth = null;
+        if (TryBuildWarpDestMap(cs, out var exits))
+            foreach (short to in exits.Values.Distinct().Where(d => next is { } n ? d == n : d != sector).Order())
+                if (TryFindWarpTo(cs, sector, to, exits, out var at, out _) && (mouth is not { } best || (at - home).Length() < (best - home).Length())) mouth = at;
+        return mouth is { } m && (m - home).Length() > 1f ? (m - home).Normalize() : new Vector3(0, 0, -1);
+    }
+
     private bool TryDriveHeroTeam(ActiveBot bot, ConnectionSession cs, double now)
     {
         HeroTeamTick(now);
         if (bot.HeroShip is not { } id || !TryCsPose(cs, bot.ShipId, out var pos, out _)) return false;
+        if (bot.HeroWing) return DriveHeroWing(bot, cs, id, pos, now);
         short sector = CsSector(cs), goal;
         Vector3 at, velocity = Vector3.Zero, place;
         float radius, whole = 1f;
@@ -182,7 +360,7 @@ internal sealed partial class BotManager
             return true;
         }
         bot.TargetId = ShowcaseFinale.EscortTarget(pos, at, enemies, HeroGuardRadius, HeroLeash);
-        if (bot.TargetId is { } target) EngageShipAt(bot, cs, target, now, 0, 0);
+        if (bot.TargetId is { } threat) EngageShipAt(bot, cs, threat, now, 0, 0);
         else CombatFlyTo(bot, place, 15f, 150f, 0);
         return true;
     }

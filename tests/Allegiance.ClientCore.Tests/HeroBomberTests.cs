@@ -14,6 +14,9 @@ public sealed class HeroBomberTests
         Assert.Equal(new(0, 6, 3), Read("{}"));
         Assert.Equal(new(4, 8, 2), Read("""{"hero_teams":4,"hero_escorts":8,"hero_nanites":2}"""));
         Assert.Throws<ArgumentException>(() => Read("""{"hero_teams":21}"""));
+        Assert.Equal(new(1, 6, 3, 8), Read("""{"hero_teams":1,"hero_wing":8}"""));
+        Assert.Throws<ArgumentException>(() => Read("""{"hero_wing":8}"""));
+        Assert.Throws<ArgumentException>(() => Read("""{"hero_teams":1,"hero_wing":41}"""));
         Assert.Throws<ArgumentException>(() => Read("""{"hero_escorts":-1}"""));
         Assert.Throws<ArgumentException>(() => Read("""{"hero_nanites":"3"}"""));
     }
@@ -46,6 +49,41 @@ public sealed class HeroBomberTests
     [InlineData(4, 4, 0, true)] [InlineData(3, 4, 0, true)] [InlineData(2, 4, 0, false)] [InlineData(2, 4, 240, true)] [InlineData(0, 1, 0, false)] [InlineData(1, 1, 0, true)]
     public void Few_bombers_leave_together_and_do_not_wait_for_ever(int here, int most, double waited, bool go) =>
         Assert.Equal(go, BotManager.GatherComplete(here, most, waited));
+
+    /// <summary>In the skirmish of 2026-12-26 the replacements came from three sectors away, after the bomber was dead.</summary>
+    [Theory]
+    [InlineData(true, 5, true)] [InlineData(false, 1, true)] [InlineData(false, 2, true)] [InlineData(false, 3, false)] [InlineData(true, null, false)] [InlineData(false, null, false)]
+    public void A_team_in_flight_takes_only_pilots_from_near_by(bool docked, int? sectors, bool joins) =>
+        Assert.Equal(joins, BotManager.HeroInReach(docked, sectors));
+
+    [Theory]
+    [InlineData(200, 8, 4)] [InlineData(195, 8, 4)] [InlineData(100, 4, 2)] [InlineData(60, 3, 2)] [InlineData(50, 2, 1)] [InlineData(5, 2, 1)]
+    public void A_smaller_side_has_the_same_share_of_bombers(int side, int bombers, int teams) =>
+        Assert.Equal((bombers, teams), (SkirmishBotsHost.ShareOfSide(side, 8, 2), SkirmishBotsHost.ShareOfSide(side, 4, 1)));
+
+    [Theory]
+    [InlineData(75f, 0f, 75f)] [InlineData(75f, 200f, 59f)] [InlineData(75f, 3000f, 22.5f)] [InlineData(75f, -200f, 75f)] [InlineData(40f, -100f, 60f)] [InlineData(0f, 500f, 0f)]
+    public void A_bomber_ahead_of_its_place_waits_in_flight_and_one_behind_hurries(float leader, float ahead, float speed) =>
+        Assert.Equal(speed, BotManager.HeroWingSpeed(leader, ahead, 75f), 1);
+
+    [Theory]
+    [InlineData(0f, -75f, 1000f, true)] [InlineData(0f, -75f, 1500f, false)] [InlineData(75f, 0f, 1000f, false)] [InlineData(0f, 75f, 1000f, false)] [InlineData(0f, 0f, 500f, false)]
+    public void Only_a_leader_close_to_an_aleph_and_flying_at_it_is_about_to_enter(float x, float z, float distance, bool enters) =>
+        Assert.Equal(enters, BotManager.HeadsInto(default, new(x, 0, z), new(0, 0, -distance)));
+
+    /// <summary>The camera flies 350 behind and 90 above the first bomber.</summary>
+    [Theory]
+    [InlineData(20f)] [InlineData(60f)]
+    public void The_bombers_of_a_wing_keep_clear_of_each_other_and_of_the_camera(float radius)
+    {
+        var places = Enumerable.Range(0, 7).Select(slot => BotManager.HeroWingPlace(slot, radius)).Append(default).ToArray();
+        var camera = new Allegiance.Core.Collision.Vector3(0, 90, 350);
+        for (int i = 0; i < places.Length; i++)
+        {
+            if (i < 7) Assert.True((places[i] - camera).Length() > 2 * radius + 60, $"{i} is at the camera");
+            for (int k = 0; k < i; k++) Assert.True((places[i] - places[k]).Length() > 2 * radius + 60, $"{i} and {k} are too close");
+        }
+    }
 
     /// <summary>The camera flies 350 behind and 90 above the ship.</summary>
     [Fact]

@@ -6616,7 +6616,8 @@ bool isThreat =
         public double? StrikeCrewUntil;
         /// <summary>The person's bomber this pilot stays with (BotManager.HeroBomber.cs), as a nanite pilot or as an escort.</summary>
         public short? HeroShip;
-        public bool HeroNanite;
+        public bool HeroNanite, HeroWing;
+        public short? HeroWingBase;
         // While this bot is a CARRIER holding its launch for gunners:
         public bool CarrierHullBought;
         public double? CarrierGatherUntil;

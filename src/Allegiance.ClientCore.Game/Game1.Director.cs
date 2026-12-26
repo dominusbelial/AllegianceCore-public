@@ -208,7 +208,7 @@ public sealed partial class Game1
             {
                 // P612 — detached free-flight spectator camera (mouse look + WASD
                 // movement, see Game1.Spectator.cs). NOT in the V cycle; its own key
-                // (F8). The player's ship holds underneath.
+                // (F8). The player's ship flies straight on underneath.
                 var fcProj = Matrix.CreatePerspectiveFieldOfView(
                     MathHelper.ToRadians(_flightFovDeg), aspect, 10f, 80000f);
                 return (_freeCam.View(), fcProj, _freeCam.Position);

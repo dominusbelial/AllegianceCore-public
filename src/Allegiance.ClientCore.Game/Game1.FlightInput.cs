@@ -1495,8 +1495,8 @@ public sealed partial class Game1
         CancelDirectorOnInput(ks);
 
         // P612 — the spectator cameras (F8 free cam, F9 orbit cam) and the HUD
-        // hide toggle (F1). While a spectator camera is active the ship holds
-        // (neutral controls, see the control-send block below) and no stray
+        // hide toggle (F1). While a spectator camera is active the ship flies
+        // straight on (see the control-send block below) and no stray
         // flight input leaks through.
         HandleSpectatorKeys(ks, composing, gameTime.ElapsedGameTime.TotalSeconds);
 
@@ -1786,6 +1786,7 @@ public sealed partial class Game1
             if (!composing && !_ptrLeftDown && !ActionDown(ks, "ZoomIn") && !ActionDown(ks, "ZoomOut") && _wheelQueue != 0) _commandCamera.ZoomWheel((float)_wheelQueue / FlightInput.WheelNotch);
             _wheelQueue = 0;
         }
+        else if (SpectatorCameraActive) _wheelQueue = 0;   // there the wheel zooms
         else if (LaunchShotRunning && _launchView!.Look == LaunchViewLook.Classic) _wheelQueue = 0;   // LV1 — native's wheel is deaf too
         else if (!composing)
         {
@@ -2251,7 +2252,10 @@ public sealed partial class Game1
             joystickTurnActive ||  // P380 — a real stick deflection past deadzone is manual input too
             joystickStrafeActive);
         if (_autoPilotEngaged && manualFlightInput)
+        {
+            if (throttleChanged) _autopilotThrottle = null;   // the hand on the throttle wins
             DisengageAutopilot(AutopilotDisengageReason.ManualInput);
+        }
 
         cmd = AiPilotCommand(cmd, beforeSticks, throttleTaken, busy: composing || settingsOpen);   // AP1 — the player's or the bot's, never both
         cmd = GateLanceTrigger(cmd);   // P1164 — after every fire source (keys, mouse, stick) is merged
@@ -2294,6 +2298,7 @@ public sealed partial class Game1
             {
                 autopilotControlsApplied = true;
                 sentControls = apControls;
+                _autopilotThrottle = apControls.Throttle;
                 // P1143 A-04 — carry the latched cloak bit through the
                 // autopilot frame (native WinTrek.cpp:8234 carries
                 // coast|cloak every frame; the plan's write mask excludes
@@ -2322,15 +2327,15 @@ public sealed partial class Game1
             }
         }
 
-        // P612 — while a spectator camera is active, the player's ship HOLDS:
-        // send neutral controls (zero steering, throttle at stop) so no stray
-        // WASD/mouse/joystick input leaks through to it (the brief's "no stray
-        // inputs"). The local sim steps with these same neutral controls, so
-        // the ship coasts to a stop / stays where it is, exactly native's
-        // released-stick behaviour.
-        if (!AiPilotFlies && (SpectatorCameraActive || ((CommandCameraActive || settingsOpen) && !_autoPilotEngaged)))
+        // P612 — while a spectator camera is active, no stray WASD/mouse/joystick
+        // input reaches the player's ship: zero steering, and it flies straight on
+        // with the throttle it had (Domingo 2026-12-26: a filmed ship keeps its
+        // speed; before, it stopped). An engaged autopilot goes on flying. The
+        // other panes still stop the ship. The local sim steps with these same
+        // controls.
+        if (!AiPilotFlies && !_autoPilotEngaged && (SpectatorCameraActive || CommandCameraActive || settingsOpen))
         {
-            sentControls = new ControlData(0f, 0f, 0f, -1f);
+            sentControls = UnattendedControls(SpectatorCameraActive, settingsOpen, _throttle);
             sentStateM = 0;
             sentFireM = 0;
         }
@@ -3849,11 +3854,23 @@ public sealed partial class Game1
     /// console note. Called by every autopilot-off transition (see
     /// <see cref="AutopilotDisengageReason"/>); only ToggleOff and ManualInput
     /// play the cue (WinTrek.cpp:8315,10365).</summary>
+    private float? _autopilotThrottle;
+
+    internal static float ThrottleAfterAutopilot(float own, float? flown, bool training) => training ? own : flown ?? own;
+
+    /// <summary>What the player's ship does while the player looks through a free camera, the command view or the settings.</summary>
+    internal static ControlData UnattendedControls(bool freeCamera, bool settingsOpen, float throttle) =>
+        new(0f, 0f, 0f, freeCamera && !settingsOpen ? throttle : -1f);
+
     private void DisengageAutopilot(AutopilotDisengageReason reason)
     {
         if (!_autoPilotEngaged && _autoTarget is null) return;
         bool wasEngaged = _autoPilotEngaged;
         _autoPilotEngaged = false;
+        // Port addition (Domingo 2026-12-26): the ship keeps the speed the autopilot flew. Native returns to the pilot's own throttle
+        // (WinTrek.cpp:10979-10985), and a bomber whose throttle had been at zero stopped in the middle of a battle.
+        if (wasEngaged) _throttle = ThrottleAfterAutopilot(_throttle, _autopilotThrottle, TrainingActive);
+        _autopilotThrottle = null;
         _autoTarget = null;
         _autoTargetAtEngage = null;
         _autoPilotHold.Reset();

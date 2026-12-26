@@ -121,6 +121,18 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
     /// after about four minutes.</summary>
     internal const double SkirmishTruceMinutes = 8;
 
+    /// <summary>Bombers, and bombers with escorts, of a side of 200 (Domingo 2026-12-26). A smaller side has the same share of them.</summary>
+    private const int BombersAt200 = 8, BomberTeamsAt200 = 4;
+
+    /// <summary>The share of a side of <paramref name="side"/> pilots when a side of 200 has <paramref name="at200"/>, rounded up.</summary>
+    internal static int ShareOfSide(int side, int at200, int least) => Math.Max(least, (side * at200 + 199) / 200);
+
+    /// <summary>A number from the environment, or with <c>auto</c> the share of the side; 0 = not set.</summary>
+    private static int TeamShare(string name, int side, int at200, int least) =>
+        DriverEnvironment.Get(name) is not { } text ? 0
+        : text.Equals("auto", StringComparison.OrdinalIgnoreCase) ? ShareOfSide(side, at200, least)
+        : int.TryParse(text, out int number) ? number : 0;
+
     /// <summary>The skirmish's <c>spawn_scenario</c> arguments.</summary>
     internal static Dictionary<string, JsonElement> SpawnArguments(int[] counts, bool paceHome, double? earlyStrikeDeadline, int? startSeed = null)
     {
@@ -153,11 +165,13 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         }
         else if (startSeed is null) args["base_truce_minutes"] = JsonSerializer.SerializeToElement(SkirmishTruceMinutes);   // a challenge keeps its rules, so scores stay comparable
         // Off unless asked for, and never in a challenge: so many bombers of each side get escorts and nanite pilots of their own.
-        if (startSeed is null && int.TryParse(DriverEnvironment.Get("ALLEGIANCE_BOMBER_TEAMS"), out int teams) && teams is > 0 and <= 20)
+        if (startSeed is null && TeamShare("ALLEGIANCE_BOMBER_TEAMS", counts.Max(), BomberTeamsAt200, 1) is > 0 and <= 20 and var teams)
         {
             args["hero_teams"] = JsonSerializer.SerializeToElement(teams);
             args["hero_escorts"] = JsonSerializer.SerializeToElement(4);
             args["hero_nanites"] = JsonSerializer.SerializeToElement(2);
+            if (TeamShare("ALLEGIANCE_BOMBER_WING", counts.Max(), BombersAt200, 2) is > 1 and <= 40 and var wing)
+                args["hero_wing"] = args["bombers_per_side"] = JsonSerializer.SerializeToElement(wing);
         }
         if (startSeed is { } seed) args["start_seed"] = JsonSerializer.SerializeToElement(seed);
         return args;
