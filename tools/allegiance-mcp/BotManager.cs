@@ -592,7 +592,7 @@ internal sealed partial class BotManager : IDisposable
                 botId, role, out bool medevacScout, out bool canBuyRescueProbe,
                 techRole, selected => { hullId = selected.HullId; hullName = selected.HullName; finalParts = selected.Parts.ToList(); }, support: string.Equals(role, "support", StringComparison.OrdinalIgnoreCase), defensiveMines: defensiveMines,
                 alephFieldMines: alephFieldDuty,
-                loadoutVariety: loadoutVariety, preferTurretBomber: techRole == Showcase.HullRole.Bomber && GunnerPolicy.Effective.Enable, departure: departure,
+                loadoutVariety: loadoutVariety, preferTurretBomber: techRole == Showcase.HullRole.Bomber && (LimitsBombers || GunnerPolicy.Effective.Enable), departure: departure,
                 economyFree: economyFree));
             if (departure?.BoughtDocked != true) DiagnoseProbeLaunch(name, shipId, actualSide);
 
@@ -5196,6 +5196,7 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
+        if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;
         if (TryDriveObjective(bot, cs, now)) return;
         if (bot.Departure is not null && DriveHomeDeparture(bot, cs, defenseSector, now, prep)) return;
@@ -6576,6 +6577,8 @@ bool isThreat =
         public bool FinaleLoneWolf, FinaleReleaseLogged, FinaleStrikeSpent;
         public double? FinaleReleaseAt;
         public double GatherLeftAt = double.NegativeInfinity;
+        public double? GatherWaitsSince;
+        public double GatherSeenAt;
         public bool GatherReturns;
         public bool FinaleRefitting, FinaleRefitLaunchPending, FinaleKeepsPayday;
         public double FinaleRefitCheckAt = double.NegativeInfinity;
@@ -6607,6 +6610,12 @@ bool isThreat =
         /// <summary>The person's ship whose turret this pilot asked for, and when it may ask again.</summary>
         public short? PlayerBoardAsked;
         public double NextPlayerBoard = double.NegativeInfinity;
+        /// <summary>This strike bomber has bought its ship and waits in the base for gunners; until when.</summary>
+        public bool StrikeCrewHold;
+        public double? StrikeCrewUntil;
+        /// <summary>The person's bomber this pilot stays with (BotManager.HeroBomber.cs), as a nanite pilot or as an escort.</summary>
+        public short? HeroShip;
+        public bool HeroNanite;
         // While this bot is a CARRIER holding its launch for gunners:
         public bool CarrierHullBought;
         public double? CarrierGatherUntil;

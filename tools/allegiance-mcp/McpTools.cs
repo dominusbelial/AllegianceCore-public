@@ -112,10 +112,15 @@ internal static partial class McpTools
                         finale_plateau_seconds = new { type = "number", @default = 45, minimum = 0, maximum = 600, description = "P961 — time without a new assembly high-water mark before a planner-useful short mass commits; 0 disables plateaus. Requires finale_reachable_strike." },
                         finale_engagement_range = new { type = "number", @default = 2500, exclusiveMinimum = 0, maximum = 10000, description = "P961 — threat envelope around each wing member's staging/release path, in game units. Recent actual wing attackers also count. Requires finale_reachable_strike." },
                         base_truce_minutes = new { @default = 0, description = "Showcase preset: for this many minutes after the spawn, bombers fight at the battle sector and leave enemy bases alone. The final attack is not held back. 0 = off. A list gives each side its own length by side number (the last also counts for later sides), so that one side attacks first.", anyOf = new object[] { new { type = "number", minimum = 0, maximum = 240 }, new { type = "array", minItems = 1, maxItems = 6, items = new { type = "number", minimum = 0, maximum = 240 } } } },
+                        hero_teams = new { type = "integer", @default = 0, minimum = 0, maximum = 20, description = "Showcase preset: so many bombers of each side get a team of their own, first the bomber a person flies, then the bots' turret bombers. 0 = none." },
+                        hero_escorts = new { type = "integer", @default = 6, minimum = 0, maximum = 20, description = "With hero_teams: fighters in each team. They fly around the bomber and shoot what comes near." },
+                        hero_nanites = new { type = "integer", @default = 3, minimum = 0, maximum = 20, description = "With hero_teams: nanite pilots in each team. They repair nothing but the bomber." },
                         bot_voice_lines = new { type = "number", @default = 0, minimum = 0, maximum = 60, description = "Showcase preset: bots speak to their own team with the voice lines of the quick chat (a kill, a lost ship, heavy damage, the start of an attack), at most this many a minute on each side. 0 = silent." },
                         early_strikes = new { type = "boolean", @default = false, description = "MA-034 — each side strikes an observed enemy station before the final phase, as soon as enough pilots carry station-damaging weapons and have a route. Also keeps every wing demand within what the side can field. Set finale_deadline_seconds to the server's own finale timeout." },
                         sustainable_raid = new { type = "boolean", @default = false, description = "Research commander: send one ordinary wing per side when its observed target, route, home reserve and mounted grants support a station kill. Does not start the finale." },
                         finale_gather_seconds = new { type = "number", @default = 0, minimum = 0, maximum = 900, description = "The strike wing and its escorts assemble in front of the aleph that leads out of their home sector and leave together every this many seconds (60 to 900), then attack at once on arrival. All bot programs on one computer share the departures. 0 (default): the wing assembles in the enemy sector." },
+                        bombers_per_side = new { type = "integer", @default = 0, minimum = 0, maximum = 200, description = "Most bots of one side that fly bombers, counted over all worker processes, before and during the final attack. The seats above it go to fighters, nobody else is drafted into the attack wing, and the bombers of the attack are turret bombers. 0 = no limit." },
+                        finale_crew_seconds = new { type = "number", @default = 0, minimum = 0, maximum = 60, description = "A strike bomber with armed turrets waits in its base up to this many seconds while docked fighter pilots of its side man them. It leaves at once when all are manned or the base is under attack, and without gunners when the time is up. 0 (default): it goes at once." },
                         finale_resonator_every = new { type = "integer", @default = 0, minimum = 0, maximum = 400, description = "With finale_gather_seconds: every Nth bomber of the wing carries an Aleph Resonator and fires it at the aleph just before the wing leaves. 0 = none." },
                         finale_nova_bomb_every = new { type = "integer", @default = 0, minimum = 0, maximum = 400, description = "Before the final phase: every Nth scout carries one Nova Bomb, once in a match, and drops it among at least six enemies in the battle sector. 0 = none." },
                         finale_prearm_minutes = new { type = "number", @default = 0, minimum = 0, description = "P959 — how many minutes before finale_after_minutes the reserved wing is docked and legally refitted, so refit trips inside the strike window drop (0 disables)." },
@@ -663,6 +668,7 @@ internal static partial class McpTools
         if (args.TryGetValue("bot_voice_lines", out var voices)
             && (voices.ValueKind != JsonValueKind.Number || !voices.TryGetDouble(out voiceLines) || voiceLines is not (>= 0 and <= 60)))
             throw new ArgumentException("spawn_scenario: bot_voice_lines must be a number from 0 to 60");
+        var heroTeams = BotManager.ReadHeroTeams(args);
         var finaleSettings = preset is "flags" or "artifacts" or "conquest" or "kills" ? new ShowcaseFinale.Settings(AfterMinutes: 0)
             : ReadFinaleSettings(args, preset == "showcase");
         var finaleNames = new List<string>();
@@ -753,6 +759,9 @@ internal static partial class McpTools
         if (showcase && !economyFree)
             foreach (short side in participatingSides)
                 fleets[side] = mgr.CivFleet(side, fleets[side].Sum(e => e.Count), fleets[side]).ToList();
+        mgr.LimitsBombers = finaleSettings.BombersPerSide > 0;
+        if (mgr.LimitsBombers)
+            foreach (short side in participatingSides) fleets[side] = Showcase.LimitBombers(core, fleets[side], finaleSettings.BombersPerSide);
         fleetA = fleets[sideA]; fleetB = fleets[sideB];
         var (launcherId, launcherRequest) = ResolveLauncherArg(args);
 
@@ -915,6 +924,7 @@ internal static partial class McpTools
         finaleNames.AddRange(batch.Results.Select(r => r.Name));   // P656 finale roster from the P657 spawn batch
         mgr.StartBaseTruceClock(baseTruce);
         mgr.SetVoiceLines(voiceLines);
+        mgr.SetHeroTeams(heroTeams);
         var finale = mgr.ConfigureFinale(finaleSettings, finaleNames);
         var (faRep, fbRep) = BuildFleetReport(core, slots, batch);
         var summary = new
@@ -1573,7 +1583,9 @@ internal static partial class McpTools
             EarlyStrikes: args.TryGetValue("early_strikes", out var early) && early.ValueKind == JsonValueKind.True,
             GatherSeconds: Number("finale_gather_seconds", 0),
             ResonatorEvery: (int)Number("finale_resonator_every", 0),
-            NovaBombEvery: (int)Number("finale_nova_bomb_every", 0));
+            NovaBombEvery: (int)Number("finale_nova_bomb_every", 0),
+            CrewSeconds: Number("finale_crew_seconds", 0),
+            BombersPerSide: Integer("bombers_per_side", 0));
         result.Validate();
         return result;
     }

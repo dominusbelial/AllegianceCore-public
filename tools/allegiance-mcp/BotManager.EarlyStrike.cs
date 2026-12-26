@@ -239,7 +239,7 @@ internal sealed partial class BotManager
     {
         int reserved = wing.Count(b => b.FinaleBomberReserved);
         if (reserved >= plan.EarlyWing) return;
-        foreach (var bot in wing.Where(b => !b.FinaleBomberReserved && !b.FinaleEscort)
+        foreach (var bot in wing.Where(b => !b.FinaleBomberReserved && !b.FinaleEscort && MayBomb(b))
                      .OrderByDescending(b => FinaleCarriesStrikeHardware(b, plan))
                      .ThenByDescending(b => b.Role.Equals("bomber", StringComparison.OrdinalIgnoreCase))
                      .ThenBy(b => b.Finale?.Settings.RepeatedRuns == true && IsFinaleFighter(b))   // P1156b2: they can escort

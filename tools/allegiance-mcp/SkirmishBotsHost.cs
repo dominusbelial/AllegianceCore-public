@@ -152,6 +152,13 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             args["finale_deadline_seconds"] = JsonSerializer.SerializeToElement(deadline);
         }
         else if (startSeed is null) args["base_truce_minutes"] = JsonSerializer.SerializeToElement(SkirmishTruceMinutes);   // a challenge keeps its rules, so scores stay comparable
+        // Off unless asked for, and never in a challenge: so many bombers of each side get escorts and nanite pilots of their own.
+        if (startSeed is null && int.TryParse(DriverEnvironment.Get("ALLEGIANCE_BOMBER_TEAMS"), out int teams) && teams is > 0 and <= 20)
+        {
+            args["hero_teams"] = JsonSerializer.SerializeToElement(teams);
+            args["hero_escorts"] = JsonSerializer.SerializeToElement(4);
+            args["hero_nanites"] = JsonSerializer.SerializeToElement(2);
+        }
         if (startSeed is { } seed) args["start_seed"] = JsonSerializer.SerializeToElement(seed);
         return args;
     }

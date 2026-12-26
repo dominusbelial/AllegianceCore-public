@@ -91,7 +91,7 @@ internal sealed partial class BotManager
             var shop = run.Settings.EarlyStrikes && run.TriggeredAt is null
                 ? EarlyStrikeShop(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId]) : null;
             var available = run.Settings.EarlyStrikes && run.TriggeredAt is null ? shop?.Loadout
-                : SelectFinaleLoadout(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId]);
+                : SelectFinaleLoadout(bot, Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId], preferTurretCarrier: run.Settings.BombersPerSide > 0);
             if (available is null) return false;
             if (available.Price > money)
             {

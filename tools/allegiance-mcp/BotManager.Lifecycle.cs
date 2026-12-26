@@ -111,6 +111,8 @@ internal sealed partial class BotManager
         bot.GunnerBoardRev = -1;
         bot.GunnerParkUntil = null;
         bot.PlayerBoardAsked = null;
+        bot.StrikeCrewHold = false;
+        bot.StrikeCrewUntil = null;
         bot.CarrierHullBought = false;
         bot.CarrierGatherUntil = null;
         bot.GunnerKillsAtLaunch = 0;
@@ -195,6 +197,7 @@ internal sealed partial class BotManager
             }
         }
         HandleRelaunchAck(bot, cs);
+        if (HoldForStrikeCrew(bot, cs, now)) return;
         if (now - bot.RelaunchAt < 5) return;
         if (bot.RelaunchAttempts >= 3)
         {
@@ -251,7 +254,9 @@ internal sealed partial class BotManager
         bot.PurchaseScheduledAt = double.NegativeInfinity;
         short launchHull = retryGranted ? retryHull : bot.HullId;
         IReadOnlyList<ExpandedPartData> launchParts = retryGranted ? retryParts! : (bot.Parts ?? []);
-        (send ?? ((hull, launch, parts) => cs.SendBuyLoadout(hull, launch, parts)))(launchHull, true, launchParts);
+        bot.StrikeCrewHold = !retryGranted && bot.RelaunchAttempts == 1 && WaitsForStrikeCrew(bot, launchHull, launchParts);
+        bot.StrikeCrewUntil = null;
+        (send ?? ((hull, launch, parts) => cs.SendBuyLoadout(hull, launch, parts)))(launchHull, !bot.StrikeCrewHold, launchParts);
     }
 
     private static void HandleRelaunchAck(ActiveBot bot, ConnectionSession cs)
@@ -259,14 +264,17 @@ internal sealed partial class BotManager
         if (bot.RelaunchAttempts > 0 && !bot.RelaunchAckHandled && cs.BuyLoadoutAcks.LastOrDefault() is { } ack)
         {
             bot.RelaunchAckHandled = true;
+            // A strike bomber that waits for gunners asked for no launch: it is bought when everything was.
+            bot.StrikeCrewHold &= ack.FBoughtEverything && ack.HullId == bot.HullId;
+            bool launches = ack.FLaunch || bot.StrikeCrewHold;
             var grant = new LoadoutGrant(ack.HullId, ack.Parts.ToList());
             // P796 — every real relaunch purchase ack: hull bought+launched and
             // every granted part equipped. The initial spawn purchase is recorded
             // in SeatCombatClient (RelaunchAttempts > 0 keeps this from double-counting).
-            if (ack.FLaunch) WeaponCoverage.Global.RecordPurchase(bot.Side, ack.HullId, ack.Parts);
-            CivCoverage.ObserveGrant(cs, ack.HullId, ack.Parts, ack.FLaunch);
-            bot.LoadoutRefused = !ack.FLaunch;
-            if (bot.TechLoadouts && ack.FBoughtEverything && ack.FLaunch && bot.PendingTechLoadout is { } selected
+            if (launches) WeaponCoverage.Global.RecordPurchase(bot.Side, ack.HullId, ack.Parts);
+            CivCoverage.ObserveGrant(cs, ack.HullId, ack.Parts, launches);
+            bot.LoadoutRefused = !launches;
+            if (bot.TechLoadouts && ack.FBoughtEverything && launches && bot.PendingTechLoadout is { } selected
                 && ack.HullId == selected.HullId && selected.Parts.All(p => ack.Parts.Contains(p)))
                 bot.PreviousLegalLoadout = selected;
             if (bot.LoadoutRefused) Console.WriteLine($"[loadout] {bot.Name}: purchase refused; revalidate previous loadout at next paced retry");
@@ -274,7 +282,7 @@ internal sealed partial class BotManager
             {
                 bot.GrantWarning = EvaluateGrant(bot.Name, bot.HullId, bot.Parts ?? [], grant);
                 bot.Granted = grant;
-                if (ack.FLaunch) lock (cs.Gate) bot.FinaleMissileLaunchBase = cs.World.OwnMissilesFired;
+                if (launches) lock (cs.Gate) bot.FinaleMissileLaunchBase = cs.World.OwnMissilesFired;
                 if (bot.FinaleBomberActive)
                 {
                     bot.FinaleGrantVerified = ack.FBoughtEverything && ack.HullId == bot.HullId

@@ -202,6 +202,30 @@ internal static class Showcase
         return result;
     }
 
+    /// <summary>Port addition: at most <paramref name="most"/> bomber seats; the others become fighters.</summary>
+    internal static List<FleetEntry> LimitBombers(StaticCore core, IReadOnlyList<FleetEntry> fleet, int most)
+    {
+        int over = 0;
+        var result = new List<FleetEntry>();
+        foreach (var entry in fleet)
+        {
+            int count = entry.Count;
+            if (ClassifyHull(core.HullTypes[entry.HullId]) == HullRole.Bomber)
+            {
+                count = Math.Min(count, most);
+                most -= count;
+                over += entry.Count - count;
+            }
+            if (count > 0) result.Add(entry with { Count = count });
+        }
+        if (over == 0) return result;
+        int fighters = result.FindIndex(e => ClassifyHull(core.HullTypes[e.HullId]) == HullRole.Fighter);
+        if (fighters >= 0) result[fighters] = result[fighters] with { Count = result[fighters].Count + over };
+        else if (RepresentativeHullOfRole(core, HullRole.Fighter) is { } hull) result.Insert(0, new(hull.HullId, hull.Name, over, 0));
+        else return [.. fleet];
+        return result;
+    }
+
     // ── Mine-dispenser selection (part of each showcase fleet) ───────────
 
     /// <summary>

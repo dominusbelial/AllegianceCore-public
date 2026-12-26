@@ -85,7 +85,7 @@ internal sealed partial class BotManager
             var loadout = StrikeVolley.FromParts(Catalog.RepresentativeCore(), hullId, parts);
             // A relaunch re-enters here: the wolf keeps its role only if this hull can still cloak.
             bot.FinaleLoneWolf = false;
-            if (loadout is not { CloakCapable: true }) { plan.AssignedLoneWolves = LiveLoneWolves(run, bot.Side); return; }
+            if (loadout is not { CloakCapable: true } || run.Settings.BombersPerSide > 0) { plan.AssignedLoneWolves = LiveLoneWolves(run, bot.Side); return; }
             // Rig 221 batch 23b: a plain counter was bumped again on every relaunch and never released
             // when a wolf died or lost its cloak, so it sat at 2 and the commit line printed visible=-1.
             if (LiveLoneWolves(run, bot.Side) >= ResearchTactics.MaxLoneWolves) return;
@@ -170,7 +170,7 @@ internal sealed partial class BotManager
         var profile = StrikeVolley.Profile(core, plan.TargetTypeId);
         int added = 0;
         foreach (var bot in bots.Where(b => b.Side == side && !b.FinaleBomberReserved && !b.FinaleEscort
-                && !b.IsPod && IsParticipating(b) && !IsSupport(b))
+                && !b.IsPod && IsParticipating(b) && !IsSupport(b) && MayBomb(b))
             .OrderByDescending(b => IsFinaleFighter(b)).ThenByDescending(b => ResearchFinale(b)).ThenBy(b => b.ShipId))
         {
             if (reserved + added >= target) break;

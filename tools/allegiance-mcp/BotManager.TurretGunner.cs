@@ -512,7 +512,7 @@ internal sealed partial class BotManager
         if (bot.PlayerBoardAsked is { } asked)
         {
             if (cs.World.BoardFailureRevision == bot.GunnerBoardRev && now - bot.GunnerSeekSince < tune.BoardConfirmSeconds) return true;
-            Console.WriteLine($"[gunner] {bot.Name} got no turret of player ship {asked}, launching its own");
+            Console.WriteLine($"[gunner] {bot.Name} got no turret of ship {asked}, launching its own");
             bot.PlayerBoardAsked = null;
             bot.NextPlayerBoard = now + 10;   // others were faster: fly, and do not ask again at once
             return false;
@@ -521,12 +521,14 @@ internal sealed partial class BotManager
             || FreePilotsOnSide(bot.Side) <= tune.MinFreePilots) return false;
         short? host;
         lock (cs.Gate) host = PlayerWithOpenTurret(cs.World, station, bot.Side);
+        bool strike = host is null && bot.Finale is { Rotated: false, Settings.CrewSeconds: > 0 } && !SideGunnerCapReached(bot, cs);
+        if (strike) lock (cs.Gate) host = StrikeBomberWithOpenTurret([.. cs.World.Ships.Values], station, bot.Side, bot.ShipId);
         if (host is not { } ship) return false;
         bot.PlayerBoardAsked = ship;
         bot.GunnerSeekSince = now;
         bot.GunnerBoardRev = cs.World.BoardFailureRevision;
         cs.SendBoardShip(ship);
-        Console.WriteLine($"[gunner] {bot.Name} asks for a turret of player ship {ship} at station {station}");
+        Console.WriteLine($"[gunner] {bot.Name} asks for a turret of {(strike ? "strike bomber" : "player ship")} {ship} at station {station}");
         return true;
     }
 
@@ -543,6 +545,61 @@ internal sealed partial class BotManager
             if (GunnerPolicy.OpenArmedSeats(core, hull, ship.Loadout, manned) > 0) return ship.ShipId;
         }
         return null;
+    }
+
+    /// <summary>Port addition (Domingo 2026-12-26) — a bot's bomber of this side, docked here, with an armed turret that nobody mans. Pilots who
+    /// ask at the same moment spread over the waiting bombers by their ship id. The caller holds the gate.</summary>
+    internal static short? StrikeBomberWithOpenTurret(IReadOnlyCollection<ShipEntity> ships, short station, short side, short me)
+    {
+        var core = Catalog.RepresentativeCore();
+        var open = new List<short>();
+        foreach (var ship in ships)
+        {
+            if (ship.SideId != side || ship.StationId != station || ship.IsDead || ship.ParentId >= 0 || ship.ShipId == me
+                || !core.HullTypes.TryGetValue(ship.HullId, out var hull) || GunnerPolicy.TurretCapacity(hull) == 0
+                || Showcase.ClassifyHull(hull) != Showcase.HullRole.Bomber) continue;
+            var manned = ships.Where(s => s.ParentId == ship.ShipId).Select(s => s.BoardTurretId).ToHashSet();
+            if (GunnerPolicy.OpenArmedSeats(core, hull, ship.Loadout, manned) > 0) open.Add(ship.ShipId);
+        }
+        if (open.Count == 0) return null;
+        open.Sort();
+        return open[(ushort)me % open.Count];
+    }
+
+    /// <summary>Whether this purchase is a strike bomber with armed turrets that waits in the base for gunners
+    /// (<c>finale_crew_seconds</c>). A cloaked lone wolf has no turrets and goes at once.</summary>
+    private static bool WaitsForStrikeCrew(ActiveBot bot, short hullId, IReadOnlyList<ExpandedPartData> parts)
+    {
+        if (!bot.FinaleBomberReserved && !bot.FinaleBomberActive || bot.MissionLaunchPending
+            || bot.Finale is not { Rotated: false, GameOverAt: null, Settings.CrewSeconds: > 0 }) return false;
+        var core = Catalog.RepresentativeCore();
+        return core.HullTypes.TryGetValue(hullId, out var hull) && Showcase.ClassifyHull(hull) == Showcase.HullRole.Bomber
+            && GunnerPolicy.OpenArmedSeats(core, hull, parts, new HashSet<short>()) > 0;
+    }
+
+    /// <summary>True while a bought strike bomber waits for gunners. It leaves with FM_C_DOCKED, as a carrier does, when its
+    /// armed turrets are manned, the time is up or its base is under attack; also without any gunner.</summary>
+    private static bool HoldForStrikeCrew(ActiveBot bot, ConnectionSession cs, double now)
+    {
+        if (!bot.StrikeCrewHold) return false;
+        if (!bot.RelaunchAckHandled)
+        {
+            if (now - bot.RelaunchAt < 5) return true;
+            bot.StrikeCrewHold = false;   // no answer: the ordinary retry, which launches
+            return false;
+        }
+        double seconds = bot.Finale?.Settings.CrewSeconds ?? 0;
+        bot.StrikeCrewUntil ??= now + seconds;
+        var core = Catalog.RepresentativeCore();
+        int seats = core.HullTypes.TryGetValue(bot.HullId, out var hull)
+            ? GunnerPolicy.OpenArmedSeats(core, hull, bot.Granted.Parts, new HashSet<short>()) : 0;
+        int gunners = CountCarrierGunners(cs, bot.ShipId);
+        if (gunners < seats && now < bot.StrikeCrewUntil && !CarrierUrgentLaunch(bot, cs, now)) return true;
+        bot.StrikeCrewHold = false;
+        bot.RelaunchAt = now;   // the time the launch has before the ordinary retry
+        cs.SendDocked();
+        Console.WriteLine($"[gunner] strike bomber {bot.Name} (ship {bot.ShipId}) side={bot.Side} leaves with {gunners}/{seats} gunner(s)");
+        return true;
     }
 
     /// <summary>P814b scope 3 — is a same-side turret-capable carrier docked at

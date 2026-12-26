@@ -444,7 +444,7 @@ internal sealed partial class BotManager
     {
         double now = at ?? Now();
         var plan = run.Plans[side];
-        var bombers = bots.Where(b => b.Side == side && !IsSupport(b) && (IsFinaleBomber(b) || ResearchFinale(b)))
+        var bombers = bots.Where(b => b.Side == side && !IsSupport(b) && (IsFinaleBomber(b) || ResearchFinale(b)) && MayBomb(b))
             .OrderByDescending(b => ResearchFinale(b) && b.Role.Equals("bomber", StringComparison.OrdinalIgnoreCase))
             .ThenBy(b => b.ShipId).Take(run.Settings.Bombers).ToArray();
         foreach (var bot in bombers) bot.FinaleBomberReserved = true;
@@ -557,7 +557,7 @@ internal sealed partial class BotManager
             if (plan.PrearmAt is not null || plan.TargetId == FinalePlan.NoTarget) continue;
             if (HasMultipleEnemies && !MultiSideActive(side)) continue;
             plan.PrearmAt = now;
-            var bombers = bots.Where(b => b.Side == side && !IsSupport(b) && (IsFinaleBomber(b) || ResearchFinale(b)))
+            var bombers = bots.Where(b => b.Side == side && !IsSupport(b) && (IsFinaleBomber(b) || ResearchFinale(b)) && MayBomb(b))
                 .OrderByDescending(b => ResearchFinale(b) && b.Role.Equals("bomber", StringComparison.OrdinalIgnoreCase))
                 .ThenBy(b => b.ShipId).Take(run.Settings.Bombers).ToArray();
             foreach (var bot in bombers) bot.FinaleBomberReserved = true;
@@ -1126,6 +1126,13 @@ internal sealed partial class BotManager
         lock (cs.Gate) return cs.World.ResearchBriefing?.TechMode == "research" || ConquestGame(cs);
     }
 
+    /// <summary>Set by <c>bombers_per_side</c>: the few bombers of a side are turret bombers from their first launch on.</summary>
+    internal bool LimitsBombers { get; set; }
+
+    /// <summary>With <c>bombers_per_side</c> only the pilots that got a bomber seat at the start may be sent as bombers.</summary>
+    private static bool MayBomb(ActiveBot bot) => bot.Finale is not { Settings.BombersPerSide: > 0 }
+        || (bot.FinaleOriginal?.Role ?? bot.Role).Equals("bomber", StringComparison.OrdinalIgnoreCase);
+
     private static bool IsFinaleBomber(ActiveBot bot) =>
         Catalog.RepresentativeCore().HullTypes.TryGetValue(bot.HullId, out var hull)
         && Showcase.ClassifyHull(hull) == Showcase.HullRole.Bomber;
@@ -1144,7 +1151,7 @@ internal sealed partial class BotManager
         var strikeTarget = Catalog.RepresentativeCore().StationTypes[plan.TargetTypeId];
         return run.Settings.EarlyStrikes && run.TriggeredAt is null
             ? SelectEarlyLoadout(bot, strikeTarget, null)
-            : SelectFinaleLoadout(bot, strikeTarget, preferTurretCarrier: !wolfBudget && GunnerPolicy.Effective.Enable);
+            : SelectFinaleLoadout(bot, strikeTarget, preferTurretCarrier: run.Settings.BombersPerSide > 0 || !wolfBudget && GunnerPolicy.Effective.Enable);
     }
 
     // Called only for a docked pod's first normal launch request; never recalls an engaged ship.

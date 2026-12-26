@@ -17,6 +17,12 @@ internal sealed partial class BotManager
     /// each other, and this way all of them leave together.</summary>
     internal static bool GatherOpen(double clockSeconds, double period) => clockSeconds % period < GatherOpenSeconds;
 
+    /// <summary>With <c>bombers_per_side</c> a departure waits until at least three quarters of the side's bombers are there, but nobody
+    /// waits longer than <see cref="GatherPatienceSeconds"/>. Every program sees the same ships, so all of them decide alike.</summary>
+    internal static bool GatherComplete(int here, int most, double waited) => here >= (3 * most + 3) / 4 || waited >= GatherPatienceSeconds;
+
+    internal const double GatherPatienceSeconds = 240;
+
     /// <summary>True when the tick belongs to the gathering: the pilot waits at home for the next departure.</summary>
     private bool GatherFinaleWing(ActiveBot bot, ConnectionSession cs, double now)
     {
@@ -47,10 +53,17 @@ internal sealed partial class BotManager
         // On the way already, or no way known yet: the ordinary finale transit decides.
         if (!home || path is not { Count: >= 2 } || !TryBuildWarpDestMap(cs, out var exits)
             || !TryFindWarpTo(cs, sector, path[1], exits, out var mouth, out _)) return false;
-        if (GatherOpen((DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds, run.Settings.GatherSeconds))
+        bool open = GatherOpen((DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds, run.Settings.GatherSeconds);
+        if (bot.GatherWaitsSince is null || now - bot.GatherSeenAt > 5) bot.GatherWaitsSince = now;   // a new wait
+        bot.GatherSeenAt = now;
+        if (open && run.Settings.BombersPerSide > 0)   // few bombers: they go together
+            lock (cs.Gate) open = GatherComplete(HeroBombers(cs.World, bot.Side, int.MaxValue).Count(id => cs.World.Ships[id] is { StationId: < 0 } s && s.SectorId == sector),
+                run.Settings.BombersPerSide, now - bot.GatherWaitsSince.Value);
+        if (open)
         {
             bot.GatherLeftAt = now;
             bot.GatherReturns = false;
+            bot.GatherWaitsSince = null;
             Console.WriteLine($"[strike] side={bot.Side} finale gather leaves ship={bot.ShipId} role={(bot.FinaleEscort ? "escort" : "bomber")} sector={sector}");
             Say(bot, VoiceEvent.WingLeaves);
             return false;
