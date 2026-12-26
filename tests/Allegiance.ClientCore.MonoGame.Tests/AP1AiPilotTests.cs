@@ -22,7 +22,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// real one. The real brain, the real frame and a real battle are in <c>tools/ap1-pilot-proof</c>.
 /// </summary>
 [Collection("LiveNetwork")]
-public sealed class AP1AiPilotTests : IDisposable
+public sealed partial class AP1AiPilotTests : IDisposable
 {
     private const short Me = 5;
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic;

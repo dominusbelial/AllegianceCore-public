@@ -50,21 +50,13 @@ public sealed partial class Game1
         return chord.Matches(keys) ? keys : new KeyboardState(keys.GetPressedKeys().Where(k => k != chord.Key).ToArray());
     }
 
-    /// <summary>Before any key of the frame does its work: the key that hands over, and every press that takes the ship back. The frame
+    /// <summary>Before any key of the frame does its work: every press that takes the ship back. The frame
     /// goes on with that press as if the player had flown all along.</summary>
     /// <param name="busy">A menu, a panel or the chat line has the keys.</param>
     private void UpdateAiPilotKeys(KeyboardState keys, GameTime gameTime, bool busy)
     {
         if (AiPilotFlies && WhyAiPilotEnds() is { } ended) EndAiPilot(ended);
-        bool down = KeyBindingStore.Instance.Map.IsDownMostSpecific(keys, AiPilotTakeover.Toggle);
-        bool pressed = down && !_aiKeyWasDown && !busy;
-        _aiKeyWasDown = down;
-        if (pressed)
-        {
-            _aiChord = KeyOf(AiPilotTakeover.Toggle);
-            if (AiPilotFlies) { TakeShipBack("the AI pilot key"); return; }
-            HandShipOver();
-        }
+        StepAiPilotKey(keys);   // done already in this frame, except where only this is called
         if (!AiPilotFlies) return;
         // Not ActionDown: during the launch shot native's keys are deaf, but the way back is open there too.
         _aiKeys = keys;
@@ -102,8 +94,7 @@ public sealed partial class Game1
             var world = _session.World;
             if (world.GameOverResult is not null) return "The battle is over.";
             if (_seatChange is not null || LocalSpectating || _session.Lost || world.MySideId is not >= 0 || world.OwnIsGhost
-                || world.Mission?.Stage != MissionStageMessage.StageStarted
-                || world.MyShipId is not { } me || !world.Ships.ContainsKey(me)) return "The AI pilot needs a ship in a running battle.";
+                || world.Mission?.Stage != MissionStageMessage.StageStarted) return "The AI pilot needs a place in a running battle.";
         }
         return null;
     }
@@ -113,6 +104,7 @@ public sealed partial class Game1
         var no = WhyNoAiPilot();
         var pilot = no is null ? _skirmish!.AiPilot : null;
         if (pilot is null) { SayAboutAiPilot(no ?? "The AI pilot is only available in the offline skirmish."); _sound?.PlayError(); return; }
+        CloseForAiPilot();   // AP1B
         LetPilotFly(pilot.HandOver);
     }
 
@@ -136,6 +128,7 @@ public sealed partial class Game1
 
         long began = System.Diagnostics.Stopwatch.GetTimestamp();
         if ((_aiPilot = handOver(_session)) is null) { SayAboutAiPilot("The AI pilot needs a ship in a running battle."); return; }
+        BeginAiPilotView();   // AP1B
         WatchAiPilot();
         _sound?.PlayAutopilotEngage();
         Console.WriteLine($"[ai-pilot] ON ({System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds:F1} ms)");
@@ -159,6 +152,7 @@ public sealed partial class Game1
         if (_aiPilot is not { } lease) return;
         _aiPilot = null;
         lease.Revoke();
+        EndAiPilotView();   // AP1B
         _sound?.PlayPositiveClick();   // not the autopilot's own cue: that one belongs to its rule (WinTrek.cpp:8315,10365)
         if (why is null) return;
         SayAboutAiPilot("AI pilot off: " + why);
@@ -210,6 +204,7 @@ public sealed partial class Game1
 
         if (_dockedActive || _ownSim.Frozen || !_ownSim.HaveHull || _session.World.MyShipId is not { } me) lease.HidePose();
         else lease.ShowPose(me, _ownSim.Position, _ownSim.Velocity, _ownSim.Orientation);
+        KeepAiPilotView();   // AP1B
         lease.ShowTurret(_turretSeeded && IsTurretGunner() ? _turretOrientation : null);
     }
 
@@ -266,7 +261,7 @@ public sealed partial class Game1
         if (!AiPilotFlies || _state != ClientState.Flying || _hudHidden || _frame.Result is not null) return;
         bool modern = ActiveHud.Id == HudSkinIds.Modern;
         var ink = modern ? new Color(120, 220, 255) : new Color(255, 200, 60);
-        string text = HudFormat.Printable(AiPilotLine(KeyOf(AiPilotTakeover.Toggle).Label));
+        string text = HudFormat.Printable(AiPilotLine(KeyOf(AiPilotTakeover.Toggle).Label, _aiPilot!.Moment.Doing, _nowSeconds - _aiSince));
         var vp = GraphicsDevice.Viewport;
         const float scale = 0.8f;
         var size = _hudSmall.MeasureString(text) * scale;

@@ -4323,7 +4323,7 @@ bool isThreat =
             bot.PodRepickAt = now + 1;
             RepickPodTarget(bot, cs, cur);
         }
-        if (PodSeeksRescuer(bot, cs, cur)) return;
+        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur)) return;   // AP1B
         if (bot.PodStationId < 0 && bot.PodProbeId < 0)
         {
             LoiterCombat(bot, now);   // no reachable friendly rescue target — hold, retry next tick
@@ -5196,6 +5196,7 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
+        if (bot.Lease is not null && TryDriveMoment(bot, cs, now)) return;   // AP1B
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;

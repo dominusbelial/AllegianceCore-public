@@ -337,6 +337,7 @@ public sealed partial class Game1
     private (Matrix View, Matrix Proj, Vector3 Eye) UpdateDirectorPose(
         Vector3 myPos, Orientation myOrientation, float aspect, float dt)
     {
+        if (AiPilotFlies) return AiDirectorPose(myPos, myOrientation, aspect, dt);   // AP1B
         // Gentle free-orientation drift so orbit/backing shots aren't static.
         EnsureExternalCamAligned(null, myOrientation);
         ExternalCameras.RotateRates(_externalCam, dt, 0.04f, 0.03f, 0f);
@@ -454,6 +455,7 @@ public sealed partial class Game1
             _minimapExpanded = _teamPaneVisible = _investActive = _teleportActive = false;
             _cameraMode = next;
             _hangarOnly = docked;
+            RememberAiPilotView();   // AP1B
             Console.WriteLine($"[monogame] camera: {_cameraMode}");
         }
     }
@@ -484,6 +486,7 @@ public sealed partial class Game1
             _directorActive = !_directorActive;
             _directorSeed = MakeSeed();
             Console.WriteLine($"[monogame] director {( _directorActive ? $"ACTIVE seed={_directorSeed}" : "OFF" )}");
+            RememberAiPilotView();   // AP1B
         }
         _directorKeyWasDown = f2;
 

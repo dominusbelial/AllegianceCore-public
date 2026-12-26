@@ -27,8 +27,14 @@ static class HudPictures
         {
             skins.Request(skin);
             skins.ApplyPending();
+            // The recording looks at the battle in another sector: put its own ship there.
+            var own = session.World.Ships[session.World.MyShipId!.Value];
+            typeof(Allegiance.ClientCore.State.ShipEntity).GetProperty("SectorId")!.SetValue(own, replay.ViewedSector ?? own.SectorId);
             for (int i = 0; i < 4; i++) game.RunOneFrame();
-            Info("_aiPilot").SetValue(game, session.LendToPilot());
+            var lease = session.LendToPilot();
+            lease.Beat(null, new("ManTurret", "manning a bomber's turret", -1, -1));   // the longest text there is
+            Info("_aiPilot").SetValue(game, lease);
+            Info("_aiSince").SetValue(game, double.NegativeInfinity);
             var time = new GameTime(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
             for (int i = 0; i < 2; i++) typeof(Game1).GetMethod("Draw", hidden)!.Invoke(game, [time]);   // the second knows where the line is
             var device = game.GraphicsDevice;
@@ -40,6 +46,19 @@ static class HudPictures
             string file = Path.Combine(output, $"line_{skin}.jpg");
             using (var jpeg = File.Create(file)) picture.SaveAsJpeg(jpeg, w, h);
             Console.WriteLine($"[ap1] {Path.GetFileName(file)}");
+
+            // The director, chosen from the cockpit: the own ship must be in its picture.
+            var (view, director) = (Info("_cameraMode"), Info("_directorActive"));
+            var before = view.GetValue(game);
+            view.SetValue(game, Enum.Parse(view.FieldType, "Cockpit"));
+            director.SetValue(game, true);
+            Info("_benchMeasuring").SetValue(game, false);   // a measured run has its own camera
+            for (int i = 0; i < 2; i++) typeof(Game1).GetMethod("Draw", hidden)!.Invoke(game, [time]);
+            device.GetBackBufferData(pixels);
+            picture.SetData(pixels);
+            using (var jpeg = File.Create(Path.Combine(output, $"director_{skin}.jpg"))) picture.SaveAsJpeg(jpeg, w, h);
+            director.SetValue(game, false);
+            view.SetValue(game, before);
             Info("_aiPilot").SetValue(game, null);
         }
     }

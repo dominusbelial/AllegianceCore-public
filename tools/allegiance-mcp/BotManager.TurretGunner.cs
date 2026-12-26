@@ -116,7 +116,7 @@ internal sealed partial class BotManager
             }
             return false;   // observer (no turret slot) — normal life resumes
         }
-        if (bot.Lease is not null) return false;   // AP1 — it mans a turret the player sits in, but looks for none
+        if (bot.Lease is not null) return station >= 0 && TryBoardForMoment(bot, cs, now);   // AP1B
         if (station >= 0 && tune.CrewPlayers && !bot.CarrierHullBought && TryCrewPlayer(bot, cs, station, now)) return true;
         if (!tune.Enable) return false;
 
@@ -188,7 +188,7 @@ internal sealed partial class BotManager
         }
 
         var (weaponRange, projSpeed) = ResolveTurretBallistics(bot, cs, carrierId, turretMount);
-        if (bot.Lease is not null) { AimAdoptedTurret(bot, cs, carrierId, weaponRange, projSpeed); return; }
+        if (bot.Lease is not null) { LeaveIdleTurret(bot, cs, carrierId, now); AimAdoptedTurret(bot, cs, carrierId, weaponRange, projSpeed); return; }
 
         // Pick a target: the nearest enemy threatening the carrier, fighters
         // first, then an inbound hostile missile (native projectiles collide

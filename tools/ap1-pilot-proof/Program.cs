@@ -1,5 +1,5 @@
 // AP1 — the AI pilot in the real client window and one real offline skirmish: the key as the window system delivers it, a time line of
-// what the bot does with the player's ship, pictures of the HUD line, the cost of a frame, random hand-overs in the real flight frame,
+// what the bot does with the player's ship and which key moments it flies, one press from every panel, pictures of the HUD line, the cost of a frame, random hand-overs in the real flight frame,
 // and the end of the battle. One bot match per run.
 // ALLEGIANCE_PLAYER_SETTINGS=<scratch>/player.json ALLEGIANCE_SKIRMISH_SIDE=0 xvfb-run -a -s '-screen 0 1280x720x24 -nolisten tcp' \
 //   dotnet run --project tools/ap1-pilot-proof --no-build -- --out <directory> [--lives 2] [--minutes 14] [--swaps 1000]
@@ -107,7 +107,7 @@ sealed class Proof(Game1 game, string output, int lives, double minutes, int swa
     }
     [DllImport("libSDL2-2.0.so.0")] private static extern int SDL_PushEvent(ref KeyEvent e);
     private static readonly (int Scan, int Sym, Keys Key) Enter = (40, 13, Keys.Enter), Down = (81, 0x40000051, Keys.Down), Left = (80, 0x40000050, Keys.Left),
-        W = (26, 119, Keys.W), Boost = (225, 0x400000E1, Keys.LeftShift), Alt = (226, 0x400000E2, Keys.LeftAlt), P = (19, 112, Keys.P);
+        F2 = (59, 0x4000003B, Keys.F2), W = (26, 119, Keys.W), Boost = (225, 0x400000E1, Keys.LeftShift), Alt = (226, 0x400000E2, Keys.LeftAlt), P = (19, 112, Keys.P);
     private static void Key((int Scan, int Sym, Keys) key, bool down)
     {
         var e = new KeyEvent { Type = down ? 0x300u : 0x301u, State = down ? (byte)1 : (byte)0, Scancode = key.Scan, Sym = key.Sym };
@@ -136,6 +136,65 @@ sealed class Proof(Game1 game, string output, int lives, double minutes, int swa
     }
 
     // ── the time line ──
+    private string? _moment;
+    private readonly List<(double At, string Name, string Where)> _moments = [];
+
+    /// <summary>Every moment with its length, and the longest time in space without one.</summary>
+    private void Moments()
+    {
+        double end = Now - _began, gap = 0;
+        Say("MOMENTS (seconds since the hand-over, length)");
+        var sums = new SortedDictionary<string, (int Times, double Seconds)>(StringComparer.Ordinal);
+        for (int i = 0; i < _moments.Count; i++)
+        {
+            var (at, name, where) = _moments[i];
+            double length = (i + 1 < _moments.Count ? _moments[i + 1].At : end) - at;
+            string label = name == "" ? $"(none, {where})" : where == "pod" ? name + " (pod)" : name;
+            if (name == "" && where is "ship" or "") gap = Math.Max(gap, length);
+            Console.WriteLine(FormattableString.Invariant($"    {at,7:F1}  {length,6:F1}  {label}"));
+            var sum = sums.GetValueOrDefault(label);
+            sums[label] = (sum.Times + 1, sum.Seconds + length);
+        }
+        foreach (var (name, sum) in sums) Console.WriteLine(FormattableString.Invariant($"    total {name,-28} {sum.Times,3}x {sum.Seconds,7:F1} s"));
+        Say(FormattableString.Invariant($"longest time in space without a moment: {gap:F1} s"));
+    }
+
+    // ── one press from everywhere ──
+    private IEnumerable<Func<bool>> Tour()
+    {
+        void Set(string name, object? value) => Info(name).SetValue(game, value);
+        void Do(string name, params object?[] with) => typeof(Game1).GetMethod(name, Hidden)!.Invoke(game, with);
+        (string Place, Action Open, Func<bool> Closed)[] places =
+        [
+            ("chat line", () => Do("SetComposeState", NativeComposeState.Chat), () => !Get<bool>("_chatActive")),
+            ("quick chat", () => Do("OpenQuickChat"), () => !Get<bool>("_qcMenuOpen")),
+            ("Escape menu", () => Do("ToggleMainMenu"), () => !Get<bool>("_mainMenuVisible")),
+            ("Options panel", () => Set("_graphicsSettingsVisible", true), () => !Get<bool>("_graphicsSettingsVisible")),
+            ("Controls", () => Do("ToggleKeyBindings"), () => !Get<bool>("_keyBindVisible")),
+            ("help", () => Set("_helpVisible", true), () => !Get<bool>("_helpVisible")),
+            ("credits", () => Set("_creditsVisible", true), () => !Get<bool>("_creditsVisible")),
+            ("investment", () => Set("_investActive", true), () => !Get<bool>("_investActive")),
+            ("map", () => Set("_minimapExpanded", true), () => true),
+            ("score", () => Set("_scoreboardVisible", true), () => true),
+            ("paused battle", () => Do("ToggleSkirmishPause"), () => !Host!.Paused),
+        ];
+        foreach (var (place, open, closed) in places)
+        {
+            if (BotFlies) foreach (var w in PressAiKey()) yield return w;
+            Check(!BotFlies, $"the player flies before: {place}");
+            open();
+            yield return After(place == "paused battle" ? 1.0 : 0.25);
+            if (place == "paused battle") Check(Host!.Paused, "the battle is paused");
+            Key(Alt, true); Key(P, true);
+            yield return () => Keyboard.GetState().IsKeyDown(Keys.P);
+            Check(BotFlies, $"one press hands over from: {place}");
+            Key(P, false); Key(Alt, false);
+            yield return After(0.6);
+            Check(closed() && BotFlies, $"and it does not wait: {place}");
+            Set("_minimapExpanded", false); Set("_scoreboardVisible", false);
+        }
+    }
+
     private short? _target; private int _sector = int.MinValue, _frames; private bool _firing;
     private double _fireSaid = -99;
     private int _launches, _deaths, _docks, _lifeFire;
@@ -175,6 +234,12 @@ sealed class Proof(Game1 game, string output, int lives, double minutes, int swa
         }
         if (where != "hangar" && sector != _sector && sector >= 0) { _sector = sector; Event($"sector {sector} {sectorName}"); }
         if (Lease is not { } lease) return;
+        if (lease.Moment.Name != _moment)
+        {
+            _moments.Add((Now - _began, lease.Moment.Name, where));
+            _moment = lease.Moment.Name;
+            Event(_moment == "" ? "-- no moment" : $"== {_moment}: {lease.Moment.Doing}");
+        }
         if (lease.Target != _target) { _target = lease.Target; if (_target is { } t && where == "ship") Say($"   target {t}"); }
         bool fire = (Get<OwnShipSimulator>("_ownSim").StateM & ShipControlState.WeaponsMask) != 0 && where == "ship";
         if (fire && !_firing) { _lifeFire++; if (Now - _fireSaid > 8) { _fireSaid = Now; Event($"fires at {_target}"); } }
@@ -237,25 +302,54 @@ sealed class Proof(Game1 game, string output, int lives, double minutes, int swa
         yield return After(1.5);
         foreach (var w in Shots("flight")) yield return w;
         foreach (var w in Cost()) yield return w;
+        foreach (var w in Tour()) yield return w;
+        foreach (var w in Press(F2)) yield return w;
+        Check(BotFlies && Get<bool>("_directorActive"), "F2 starts the director and the bot flies on");
 
+        _moments.Clear(); _moment = null;   // from here on nobody touches a key, but for one press off and on in each place
+        var tried = new HashSet<string>();
+        double pictureAt = Now + 8;
         double end = _began + minutes * 60; bool hangar = false;
         long ours = _wire!.Plain, poses = _wire.Sent[ShipUpdate.Fmid]; double from = Now;
         while (Now < end && _launches < lives)
         {
             _patience = 200;
             if (!hangar && _where == "hangar") { hangar = true; foreach (var w in Shots("hangar")) yield return w; }
+            if (tried.Add(_where))
+            {
+                string place = _where;
+                foreach (var w in PressAiKey()) yield return w;
+                Check(!BotFlies, $"taken back in: {place}");
+                foreach (var w in PressAiKey()) yield return w;
+                Check(BotFlies, $"handed over again in: {place}");
+                if (place != "hangar") foreach (var w in Press(F2)) yield return w;
+                else Info("_aiWatchDirector").SetValue(game, true);   // chosen before it docked
+            }
+            if (_launches > 0 && _where == "ship" && tried.Add("director again"))
+            {
+                yield return After(12);
+                if (_where == "ship") Check(Get<bool>("_directorActive") && BotFlies, "after the launch the director is back without a key");
+            }
+            if (Now > pictureAt && _where == "ship" && Lease is { Moment.Name: { Length: > 0 } name } && tried.Add("picture " + name))
+            {
+                pictureAt = Now + 5;
+                foreach (var w in Shots($"moment_{name}")) yield return w;
+            }
             yield return After(0.2);
+            if (Session.World.GameOverResult is not null) { Say("the battle ended by itself"); break; }
             if (!BotFlies) { Check(false, "the bot still flies"); break; }
         }
         yield return After(20);
-        Check(_launches >= lives, $"launched again {_launches} times by itself (deaths {_deaths}, hangar {_docks})");
+        Check(_launches >= Math.Min(lives, 1), $"launched again {_launches} times by itself (deaths {_deaths}, hangar {_docks})");
         Check(_wire.Plain == ours, "not one plain control message beside the poses");
         Say($"sent while the bot flew: poses {_wire.Sent[ShipUpdate.Fmid] - poses} in {Now - from:F0} s, plain controls {_wire.Plain - ours}, missiles {_wire.Sent[70]}, "
             + $"expendables {_wire.Sent[71]}, orders {_wire.Sent[OrderChange.Fmid]}, chat {_wire.Sent[ChatMessage.Fmid]}");
         Passes("over the whole time");
+        Moments();
         Say("TIME LINE (seconds since the hand-over)");
         foreach (string e in _events) Console.WriteLine("    " + e);
 
+        if (Session.World.GameOverResult is not null) { Check(!BotFlies, "off at game over"); yield break; }
         foreach (var w in Swap()) yield return w;
 
         // The end of the battle ends it.

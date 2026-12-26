@@ -3155,6 +3155,13 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.AiPilot.cs`; what counts as a take-over is decided in
   `src/Allegiance.ClientCore.Game/Flight/AiPilotTakeover.cs`. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/AP1AiPilotTests.cs`,
   `tests/Allegiance.ClientCore.Tests/AP1AiPilotLiveTests.cs`; proof: `tools/ap1-pilot-proof/`; report: `AI_PILOT_AP1A.md`.
+- **Key moment, hungry, call pace (AP1B)** — what the AI pilot does that is worth watching, one at a time: a duel, an escort, the bomb
+  run, the flight home. Each has a priority, a shortest and a longest time; the choice sees only what the player's client may show.
+  A pilot that has had no moment for 25 s is *hungry* and takes a smaller one. The *call pace* limits its quick chat and orders to what a
+  person would send. Code: `tools/allegiance-mcp/KeyMoments.cs` (the choice), `tools/allegiance-mcp/BotManager.KeyMoments.cs` (the
+  flying), `src/Allegiance.ClientCore.Game/Game1.AiPilotWatch.cs` (key, view, line),
+  `src/Allegiance.ClientCore.Game/Rendering/Director.Pilot.cs` (camera). Tests: `tests/Allegiance.ClientCore.Tests/AP1BKeyMomentTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/AP1BAiPilotWatchTests.cs`; report: `AI_PILOT_AP1B.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

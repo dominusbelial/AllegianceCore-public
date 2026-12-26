@@ -50,7 +50,7 @@ internal sealed partial class BotManager
     /// <summary>Called under the session's lock with a bomb mounted.</summary>
     private static void MaybeDropNovaBomb(ActiveBot bot, ConnectionSession cs, double now, short sector, Vector3 position, short part)
     {
-        if (!NovaDuty(bot) || sector != bot.TargetSector || !NovaTime(now - bot.Finale!.Created, bot.Finale.Settings.AfterMinutes)) return;
+        if (bot.Lease is not null ? bot.NovaDropped : !NovaDuty(bot) || sector != bot.TargetSector || !NovaTime(now - bot.Finale!.Created, bot.Finale.Settings.AfterMinutes)) return;
         int crowd = cs.World.Ships.Values.Count(s => s.SideId >= 0 && s.SideId != bot.Side && !s.IsNotVisible && !s.IsDead
             && s.SectorId == sector && s.Latest is { } pose && !Catalog.IsLifepodHull(s.HullId)
             && (pose.Position - position).LengthSquared() < NovaCrowdRange * NovaCrowdRange);

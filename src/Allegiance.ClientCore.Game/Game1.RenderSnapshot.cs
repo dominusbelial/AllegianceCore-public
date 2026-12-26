@@ -354,7 +354,7 @@ public sealed partial class Game1
         // centre reticle stays put — exactly how native projects the HUD
         // against the jiggled camera. Visual only: the target-picking ray in
         // Game1.Targeting.cs uses the un-jiggled camera, so aiming is stable.
-        if (_cameraMode == CameraMode.Cockpit
+        if (_cameraMode == CameraMode.Cockpit && !AiPilotFilmed   // AP1B
             && TryOwnAfterburnerForJiggle(out bool abMounted, out bool abActive))
         {
             // ServerShipUpdate.Power is a hardcoded flat 1.0 in this port (no

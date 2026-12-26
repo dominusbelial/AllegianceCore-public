@@ -264,7 +264,7 @@ internal sealed partial class BotManager
 
     private bool TryDriveSupport(ActiveBot bot, double now)
     {
-        if (!IsSupport(bot) || bot.Cs is not { } cs || bot.IsPod || !IsParticipating(bot)) return false;
+        if (!IsSupport(bot) || bot.Lease is not null || bot.Cs is not { } cs || bot.IsPod || !IsParticipating(bot)) return false;
         SupportSummaryTick(bot, now);
         if (bot.SupportRefitting)
         {

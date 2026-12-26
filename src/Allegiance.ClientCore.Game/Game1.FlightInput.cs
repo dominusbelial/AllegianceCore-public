@@ -436,6 +436,7 @@ public sealed partial class Game1
         }
         var ks = _benchmark is null ? WithoutReconnectKeys(ReadProofKeyboard()) : new KeyboardState();
         ks = WithoutAiPilotKey(ks);   // AP1
+        StepAiPilotKey(ks);           // AP1B — before any panel, question or pause can keep the key
         // CB2 — the open wing menu has the mouse and the keyboard to itself (engine/popup.cpp).
         StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
         StepWingMenuKeys(ref ks);

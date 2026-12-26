@@ -28,6 +28,7 @@ internal sealed partial class BotManager
     private PilotLease? _lent;
     private readonly double[] _adoptPassMs = new double[2048];
     private int _adoptPasses;
+    private const double GoalHold = 45;
 
     private BotManager(ConnectionSession session)
     {
@@ -97,9 +98,10 @@ internal sealed partial class BotManager
                 bool paused;
                 lock (_pauseGate) paused = _paused;
                 if (!paused) RunDecisionPass();
-                short? target;
-                lock (_gate) target = _bots.Count > 0 ? _bots[0].TargetId : null;
-                lease.Beat(target);
+                short? target = null;
+                PilotMoment doing = PilotMoment.Nothing;
+                lock (_gate) if (_bots.Count > 0) (target, doing) = (_bots[0].TargetId, ShownMoment(_bots[0]));
+                lease.Beat(target, doing);
             }
             catch (Exception ex) { RecordDecisionFailure(ex, null); }
             double ms = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
@@ -144,6 +146,7 @@ internal sealed partial class BotManager
                 ApplyTechLoadout(bot, new TechLoadoutSelector.Selection(me.HullId, hull, [.. parts], 0, "the player's own"));
             bot.LaunchedAt = Now();
             bot.SpawnPending = false;
+            BeginMoments(bot, world, me, _playerCalls, _playerCrossed);
         }
         lock (_gate) { _bots.Clear(); _bots.Add(bot); }
         return true;
@@ -154,6 +157,7 @@ internal sealed partial class BotManager
     {
         if (bot.Lease is not { } lease || bot.Cs is not { } cs) return;
         if (lease.TryTurret(bot.TurretOrientation)) bot.TurretSeeded = true;
+        UpdateMoment(bot, cs, now);
         lock (cs.Gate)
         {
             if (!cs.World.Ships.TryGetValue(bot.ShipId, out var me)) return;
@@ -164,14 +168,17 @@ internal sealed partial class BotManager
                 bot.RelaunchAttempts = 0;
                 bot.RelaunchAckHandled = bot.RelaunchExhausted = false;
             }
+            if (me.StationId >= 0 && bot.RelaunchAttempts == 0) ChooseNextRole(bot, cs);
             // The other bots give up after three refused purchases; here a person looks on.
             if (bot.RelaunchExhausted && now - bot.RelaunchAt > 20)
             { bot.RelaunchAttempts = 0; bot.RelaunchExhausted = false; }
         }
         if (now < bot.ObjectiveAt || bot.OrderedCommand is not null) return;
         bot.ObjectiveAt = now + 2;
-        if (WhereTheSideFights(bot, cs) is { } goal && goal != bot.TargetSector)
+        if (WhereTheSideFights(bot, cs) is { } goal && goal != bot.TargetSector
+            && (now - bot.GoalSince >= GoalHold || bot.TargetSector is null || bot.TargetSector == CsSector(cs)))   // else it turns round between two sectors
         {
+            bot.GoalSince = now;
             Console.WriteLine($"[ai-pilot] goes to sector {goal}");
             bot.TargetSector = goal;
             bot.Arrived = false;

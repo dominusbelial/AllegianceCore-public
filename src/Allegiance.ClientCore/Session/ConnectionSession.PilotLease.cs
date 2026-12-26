@@ -4,6 +4,13 @@ using Allegiance.Core.Sim;
 
 namespace Allegiance.ClientCore.Session;
 
+/// <summary>AP1B — what the brain is busy with. <paramref name="Name"/> is empty between two key moments; <paramref name="Doing"/> is the
+/// text for the player's screen. The ship or station it is about is -1 when there is none.</summary>
+public sealed record PilotMoment(string Name, string Doing, short Ship, short Station)
+{
+    public static readonly PilotMoment Nothing = new("", "", -1, -1);
+}
+
 /// <summary>
 /// AP1 — the player's session lent to a bot brain on another thread (the AI pilot). Port addition, no native counterpart.
 /// <para>The brain drives a <see cref="ConnectionSession"/> as every bot does, but what it does goes two ways. Its CONTROLS never
@@ -73,11 +80,16 @@ public sealed class PilotLease
     }
 
     /// <summary>The brain is alive. Without a new order it means "go on like that", as the server reads a bot's silence.</summary>
-    public void Beat(short? target)
+    public void Beat(short? target, PilotMoment? moment = null)
     {
+        if (moment is not null && moment != _moment) _moment = moment;
         Volatile.Write(ref _target, target ?? -1);
         Volatile.Write(ref _beat, Environment.TickCount64);
     }
+
+    private volatile PilotMoment _moment = PilotMoment.Nothing;
+    /// <summary>AP1B — what the ship is doing, for the line and the director camera.</summary>
+    public PilotMoment Moment => _moment;
 
     /// <summary>The ship the brain attacks.</summary>
     public short? Target { get { int id = Volatile.Read(ref _target); return id < 0 ? null : (short)id; } }

@@ -39,7 +39,11 @@ public readonly record struct DirectorSnapshot(
     IReadOnlyList<DirectorSubject> Subjects,
     Vector3 OwnPosition,
     bool SectorChanged,     // warp or dock transition happened this frame
-    bool Docked);           // the pilot is docked / a spectator
+    bool Docked)            // the pilot is docked / a spectator
+{
+    /// <summary>AP1B — set while the AI pilot flies.</summary>
+    public PilotShot? Pilot { get; init; }
+}
 
 /// <summary>
 /// P580 — the non-native "director" b-roll camera (opt-in, <c>--director</c> or a
@@ -62,7 +66,7 @@ public readonly record struct DirectorSnapshot(
 /// director recording is reproducible shot-for-shot.
 /// </para>
 /// </summary>
-public sealed class Director
+public sealed partial class Director
 {
     private Random _rng;
     private readonly float _minDwell, _maxDwell, _transitionTau;
@@ -138,6 +142,7 @@ public sealed class Director
         double dt, DirectorSnapshot snap, Vector3 shipBackward, float ownRadius, float hullLength, float aspect)
     {
         _hullLength = hullLength > 0f ? hullLength : _hullLength;
+        if (snap.Pilot is { } pilot) return UpdatePilot(dt, snap, pilot, ownRadius, aspect);
 
         // Surviving warps/docking: a sector change forces a re-acquisition now
         // (there may be nothing worth filming where we just were), and while
