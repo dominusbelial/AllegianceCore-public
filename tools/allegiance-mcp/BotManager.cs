@@ -5196,6 +5196,7 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
+        if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;
         if (TryDriveObjective(bot, cs, now)) return;

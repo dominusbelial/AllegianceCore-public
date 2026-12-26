@@ -314,7 +314,7 @@ public static class InputActionCatalog
         // its old "native default" V was really TK_ToggleMouse's key, so the
         // native layout gives V back to ToggleMouse and CycleView rides M
         // (InputLayouts.Relocations). The bare V here is the PORT preset value.
-        new("CycleView", "CAMERA / VIEW", "Cycle view: cockpit -> chase -> turret -> missile-cam", K(Keys.V), null),
+        new("CycleView", "CAMERA / VIEW", "Cycle view: cockpit, chase, turret, missile-cam", K(Keys.V), null),
         // P624 — look-around cameras (TK_ViewRear & friends; native sets an
         // absolute head yaw, WinTrek.cpp:9733-9791, only in cockpit/external-
         // chase). Native leaves them UNBOUND in defaultinputmap.mdl (keyboard
@@ -339,17 +339,17 @@ public static class InputActionCatalog
         // Port presentation action: native binds only Ctrl+F12 (clock reset);
         // Shift+F12 is free in its table and both port presets inherit this chord.
         new("CycleHudSkin", "CAMERA / VIEW", "Cycle HUD skin (Classic/Modern)", S(Keys.F12), null),
-        new("VrRecenter", "CAMERA / VIEW", "VR: recenter the seated view on where you face (port; no native key)", C(Keys.Home), null),
+        new("VrRecenter", "CAMERA / VIEW", "VR: recenter the seated view on where you face", C(Keys.Home), null),
         // MA-031 — only with the VR snap turn option on. The view turns, never the ship.
-        new("VrSnapLeft", "CAMERA / VIEW", "VR: turn the view left one step (snap turn option; port, no native key)", C(Keys.NumPad4), null),
-        new("VrSnapRight", "CAMERA / VIEW", "VR: turn the view right one step (snap turn option; port, no native key)", C(Keys.NumPad6), null),
-        new("CycleHudLevel", "CAMERA / VIEW", "Cycle Modern HUD level (Full/Tactical/Combat/Cinematic) [P836]", K(Keys.D0), null),
+        new("VrSnapLeft", "CAMERA / VIEW", "VR: turn the view left one step (snap turn option)", C(Keys.NumPad4), null),
+        new("VrSnapRight", "CAMERA / VIEW", "VR: turn the view right one step (snap turn option)", C(Keys.NumPad6), null),
+        new("CycleHudLevel", "CAMERA / VIEW", "Modern HUD: Full/Tactical/Combat/Cinematic [P836]", K(Keys.D0), null),
         // These TKs have no keyboard defaults in Artwork/defaultinputmap.mdl.
         new("ViewMissile", "CAMERA / VIEW", "Toggle missile view [TK_ViewMissile]", U(), null),
         new("ViewChase", "CAMERA / VIEW", "Toggle chase view [TK_ViewChase]", U(), null),
         // Native's turret branch is disabled (WinTrek.cpp:9856-9864).
         // Port extension: expose the existing carrier gunner camera, unbound.
-        new("ViewTurret", "CAMERA / VIEW", "Toggle gunner carrier view [TK_ViewTurret]", U(), null),
+        new("ViewTurret", "CAMERA / VIEW", "See through your gunners' turrets [TK_ViewTurret]", S(Keys.V), null),
         new("ViewExternalOrbit", "CAMERA / VIEW", "External orbit camera [TK_ViewExternalOrbit]", K(Keys.F4), null),
         new("ViewFlyby", "CAMERA / VIEW", "External fly-by camera [TK_ViewFlyby]", K(Keys.F5), null),
         new("ViewTarget", "CAMERA / VIEW", "External target camera [TK_ViewTarget]", K(Keys.F7), null),
@@ -374,11 +374,11 @@ public static class InputActionCatalog
         new("DroneFollow", "COMMANDED SHIP (DRONE)", "Follow commanded drone / wingman (external)", C(Keys.F8), null),
         new("DroneCockpit", "COMMANDED SHIP (DRONE)", "View through commanded drone / wingman", C(Keys.F9), null),
         // Native sectormap.cpp:1491: Ctrl + right mouse, no TK identity.
-        new("CommandSelectionAdd", "CAMERA / VIEW", "Hold for left-click add/remove command recipient (native mouse selection)", K(Keys.LeftShift), null),
-        new("SectorHighlightModifier", "CAMERA / VIEW", "Hold for right-click sector mark (leader toggles, teammate clears locally)", K(Keys.LeftControl), null),
+        new("CommandSelectionAdd", "CAMERA / VIEW", "Hold for left-click add/remove command recipient", K(Keys.LeftShift), null),
+        new("SectorHighlightModifier", "CAMERA / VIEW", "Hold for right-click sector mark (leader: for all)", K(Keys.LeftControl), null),
         new("ZoomOut", "CAMERA / VIEW", "Camera zoom out [TK_ZoomOut]", K(Keys.Subtract), K(Keys.Subtract)),
         new("ZoomIn", "CAMERA / VIEW", "Camera zoom in [TK_ZoomIn]", K(Keys.Add), K(Keys.Add)),
-        new("ToggleHud", "CAMERA / VIEW", "Toggle HUD (hide/show overlays for clean frames) [P612]", C(Keys.F1), null),
+        new("ToggleHud", "CAMERA / VIEW", "Toggle HUD (hide/show overlays) [P612]", C(Keys.F1), null),
         new("ToggleMouse", "CAMERA / VIEW", "Mouse flight toggle [TK_ToggleMouse]", K(Keys.M), K(Keys.V)),
         // P948 — native's Game Options → "Y Axis Not Flipped" (idmToggleFlipY 'Y',
         // WinTrek.cpp:4536; ToggleFlipY saves FlipY :5297-5305), persisted in
@@ -386,7 +386,7 @@ public static class InputActionCatalog
         // KEYBOARD binding exists (native reaches it from the menu), so the
         // catalog's native column stays empty.
         new("InvertMouse", "CAMERA / VIEW", "Invert mouse pitch", C(Keys.M), null),
-        new("ToggleStarmap", "CAMERA / VIEW", "Expand/collapse the always-on mini-map (full starmap)", K(Keys.Tab), null),
+        new("ToggleStarmap", "CAMERA / VIEW", "Expand/collapse the mini-map (full starmap)", K(Keys.Tab), null),
         new("SelectSectorPrev", "CAMERA / VIEW", "Starmap: previous sector (with map expanded)", K(Keys.OemComma), null),
         // P624 — starmap NEXT moved off '.' (OemPeriod) because native binds
         // that key to TK_CycleRadar (defaultinputmap.mdl line 111, (190,0,205));
@@ -399,15 +399,15 @@ public static class InputActionCatalog
         // to their Ctrl-chords (still rebindable via F6).
         new("MouseDeadzone", "CAMERA / VIEW", "Mouse flight: cycle deadzone preset", C(Keys.D5), null),
         new("MouseResponseCurve", "CAMERA / VIEW", "Mouse flight: toggle linear / quadratic response", C(Keys.D6), null),
-        new("MouseSensitivityDown", "CAMERA / VIEW", "Mouse flight: sensitivity down (hold to repeat, saved)", C(Keys.D7), null),
-        new("MouseSensitivityUp", "CAMERA / VIEW", "Mouse flight: sensitivity up (hold to repeat, saved)", C(Keys.D8), null),
+        new("MouseSensitivityDown", "CAMERA / VIEW", "Mouse flight: sensitivity down (hold, saved)", C(Keys.D7), null),
+        new("MouseSensitivityUp", "CAMERA / VIEW", "Mouse flight: sensitivity up (hold, saved)", C(Keys.D8), null),
         new("Scoreboard", "CAMERA / VIEW", "In-mission scoreboard (kills / deaths)", K(Keys.B), null),
         new("PilotInfo", "CAMERA / VIEW", "Pilot info (your own live stats)", K(Keys.P), null),
         // P761 — the character sheet's profile editor (native CharInfoScreen's
         // Edit/Apply button pair, CharInfoScreen.cpp:837-880): Ctrl+P starts the
         // edit and applies it (Enter also applies, Esc cancels). A sheet-scope
         // chord — plain P stays the sheet toggle.
-        new("PilotProfileEdit", "CAMERA / VIEW", "Character sheet: edit / apply the profile description", C(Keys.P), null),
+        new("PilotProfileEdit", "CAMERA / VIEW", "Character sheet: edit / apply the description", C(Keys.P), null),
         // P639 — TeamPane: the full-roster team screen (every side's pilots,
         // rank, ship status, kills/deaths). Native TK identity is TK_ConModeTeam
         // (igc.h:295); its native default is F6 (defaultinputmap.mdl keycode
@@ -422,7 +422,7 @@ public static class InputActionCatalog
         // take-me-to on a player row, accept on a pending join request (a
         // pending ballot keeps Y for the vote). Both are rebindable.
         new("TeamPaneNextPilot", "CAMERA / VIEW", "Team pane: select next pilot", K(Keys.PageDown), null),
-        new("TeamPaneAct", "CAMERA / VIEW", "Team pane: take me to selected pilot / accept join request", K(Keys.Y), null),
+        new("TeamPaneAct", "CAMERA / VIEW", "Team pane: go to selected pilot / accept request", K(Keys.Y), null),
         // P761 — the team pane's radio sort-header bar (native's clickable
         // column headers, teampane.cpp:1395-1456): one checked column, each is a
         // sort key. The keyboard idiom cycles the radio (Ctrl+S — a free chord;

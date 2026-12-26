@@ -58,6 +58,14 @@ public sealed class CrewPlayersTests(ITestOutputHelper output)
         Gunners(setting, () => { Run(crew).GetAwaiter().GetResult(); return 0; });
     }
 
+    /// <summary>Nobody is shot down here: the pilots are out and come home only because they are called.</summary>
+    [SkippableFact, Trait("Tier", "Live")]
+    public void Pilots_in_flight_come_home_for_a_persons_empty_turrets()
+    {
+        Require.Artwork();
+        Gunners(null, () => { Run(crew: true, shootDown: false).GetAwaiter().GetResult(); return 0; });
+    }
+
     private volatile object? _person;   // a boxed ship id
 
     private void ShootBotsDown(Allegiance.Server.Server server)
@@ -68,18 +76,18 @@ public sealed class CrewPlayersTests(ITestOutputHelper output)
                 bot.ReceiveDamage(0, 1_000_000, server.SimNow, bot.Position, Vector3.Zero, null);
     }
 
-    private async Task Run(bool crew)
+    private async Task Run(bool crew, bool shootDown = true)
     {
         using var server = new Allegiance.Server.Server();
         server.Boot(new SkirmishOptions { Size = SkirmishSize.Small, TechMode = "unlocked", StartCountdownSeconds = 1, PlayerCiv = GaTaraan, EnemyCiv = 18 }.CreateConfig());
         using var stop = new CancellationTokenSource();
         var ticker = new Thread(() => { while (!stop.IsCancellationRequested) { ShootBotsDown(server); server.TickCadence(server.TickWork()); } }) { IsBackground = true };
         ticker.Start();
-        try { await Fly(server.BoundPort, crew); }
+        try { await Fly(server.BoundPort, crew, shootDown); }
         finally { stop.Cancel(); ticker.Join(5000); }
     }
 
-    private async Task Fly(ushort port, bool crew)
+    private async Task Fly(ushort port, bool crew, bool shootDown)
     {
         using var session = new ConnectionSession();
         session.Connect(port, "crew-player");
@@ -108,12 +116,14 @@ public sealed class CrewPlayersTests(ITestOutputHelper output)
             Assert.False(result.IsError ?? false, JsonSerializer.Serialize(result));
         }
 
+        if (!shootDown)
+            await Until(() => session.World.Ships.Values.Count(s => s.SideId == 0 && s.ShipId != me && s is { StationId: < 0, SectorId: >= 0 }) >= 4, 60, "all pilots out");
         session.SendBuyLoadout(ship.HullId, fLaunch: false, parts: ship.Parts);
         await Until(() => session.World.Ships[me] is { StationId: >= 0 } s && s.HullId == ship.HullId, 20, "the turret ship");
-        _person = me;   // from here on every bot in flight is shot down, so it comes back to the hangar, as in a battle
+        if (shootDown) _person = me;   // from here on every bot in flight is shot down, so it comes back to the hangar, as in a battle
 
         var watch = Stopwatch.StartNew();
-        while (Crew() == 0 && watch.Elapsed.TotalSeconds < (crew ? 60 : 20)) await Task.Delay(50);
+        while (Crew() == 0 && watch.Elapsed.TotalSeconds < (crew ? 90 : 20)) await Task.Delay(50);
         output.WriteLine($"{core.HullTypes[ship.HullId].Name}: {Crew()} gunner(s) after {watch.Elapsed.TotalSeconds:F1} s");
         if (!crew) { Assert.Equal(0, Crew()); return; }
         Assert.True(Crew() > 0, "nobody manned the person's turret");

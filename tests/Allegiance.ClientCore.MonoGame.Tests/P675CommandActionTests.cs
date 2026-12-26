@@ -37,14 +37,14 @@ public class P675CommandActionTests
         world.Apply(new QueuedCommandUpdate { CommandId = cid, TargetType = type, TargetId = id });
 
     [Theory]
-    [InlineData("ViewMissile", 32)] [InlineData("ViewChase", 34)] [InlineData("ViewTurret", 35)]
+    [InlineData("ViewMissile", 32)] [InlineData("ViewChase", 34)] [InlineData("ViewTurret", 35, Keys.V)]   // GV1: Shift+V is a port key
     [InlineData("TargetCommand", 89)] [InlineData("ExecuteCommand", 156)]
-    public void Actions_are_rebindable_and_native_keyboard_defaults_are_unbound(string action, int tk)
+    public void Actions_are_rebindable_and_native_keyboard_defaults_are_unbound(string action, int tk, Keys port = Keys.None)
     {
         var native = DefaultInputMap.ParseKeyMap(DefaultInputMap.EmbeddedText);
         Assert.DoesNotContain(native, b => b.TkNumber == tk);
         var map = new ActionMap(InputActionCatalog.Definitions, InputLayout.Port);
-        Assert.Equal(Keys.None, map.BindingOf(action).Key);
+        Assert.Equal(port, map.BindingOf(action).Key);
         map.SetBinding(action, new(Keys.F18, InputModifiers.Control));
         Assert.True(map.IsDownMostSpecific(new(Keys.F18, Keys.LeftControl), action));
         Assert.False(map.IsDownMostSpecific(new(Keys.F18), action));

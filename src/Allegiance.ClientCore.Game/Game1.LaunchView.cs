@@ -35,7 +35,7 @@ public sealed partial class Game1
     private bool LaunchShotRunning => _launchView is { Now: LaunchView.Part.Shot };
     /// <summary>The camera sits in the own ship, so neither its hull nor its own fire and smoke are drawn. The cockpit view, but not
     /// while the camera is still on its way in (<c>WinTrek/WinTrek.cpp:7296-7301</c>).</summary>
-    private bool EyeInOwnShip => _cameraMode == CameraMode.Cockpit && _launchView is not { Running: true, HullShown: true };
+    private bool EyeInOwnShip => _cameraMode is CameraMode.Cockpit or CameraMode.GunnerView && _launchView is not { Running: true, HullShown: true };
     private float OwnHullOpacity => _launchView is { Running: true } view ? view.HullOpacity : 1f;
 
     /// <summary>What the camera must keep clear of, over the session's stations and rocks.</summary>

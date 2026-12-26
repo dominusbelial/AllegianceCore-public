@@ -14594,3 +14594,8 @@ packs could read a picture in which the planet was still fading in. It now draws
 | --- | --- | --- |
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default, Classic and Modern | the recorded hashes `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3 with the same hashes |
 | `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | fail 3/3; the untouched base `319017326` gives the same hashes |
+
+`P1170InfectionHudTests.The_gauge_covers_nothing_and_nothing_covers_it("1920x1080", "Compact", "1")` failed twice on 2026-12-26 in
+runs with more than a thousand other tests: its picture program ended early, without `errors=0`. The identical build then passed the
+same group, 4 of 4 runs of the class alone and 5 of 5 of the program side by side. The cause is not known; the test prints only the
+start of the program's output. A likely place to look: other test classes change environment variables that the program inherits.

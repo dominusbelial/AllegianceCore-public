@@ -462,6 +462,7 @@ public sealed class HudModel
         CameraMode.Cockpit => "COCKPIT",
         CameraMode.ExternalTurret => "EXT TURRET",
         CameraMode.ExternalMissile => "EXT MISSILE",
+        CameraMode.GunnerView => "GUNNER",
         _ => "CHASE"
     });
 

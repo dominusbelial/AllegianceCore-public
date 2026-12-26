@@ -1287,7 +1287,7 @@ public sealed partial class Game1
         // and return to the hangar (WinTrek.cpp:9357-9385).
         ToggleCameraKey(ks, composing, "ViewMissile", CameraMode.ExternalMissile, ref _viewMissileWasDown);
         ToggleCameraKey(ks, composing, "ViewChase", CameraMode.Chase, ref _viewChaseWasDown);
-        ToggleCameraKey(ks, composing || !IsTurretGunner(), "ViewTurret", CameraMode.ExternalTurret, ref _viewTurretWasDown);
+        UpdateGunnerView(ks, composing);
 
         // P759 — the runtime LOD slider commands (native WinTrek.cpp:9448-9453,
         // 10415-10424). Edge-triggered + composing-gated like every discrete

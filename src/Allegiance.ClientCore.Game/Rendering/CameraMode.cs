@@ -125,6 +125,9 @@ ExternalOverride,
     /// </summary>
     ExternalTurret,
 
+    /// <summary>Port addition: the pilot looks through the turret of a gunner on board (<c>Game1.GunnerView.cs</c>).</summary>
+    GunnerView,
+
     /// <summary>
     /// P612 — the free-flight spectator camera: a detached 6-DOF rig with mouse
     /// look and WASD/strafe/up-down movement that roams the sector (and, for

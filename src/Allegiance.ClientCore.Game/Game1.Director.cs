@@ -123,6 +123,8 @@ public sealed partial class Game1
                     (v, p) = _cockpitCamera.Matrices(myPos, myRot, aspect, out e, head);
                 return (v, p, e);
             }
+            case CameraMode.GunnerView:
+                return TryGunnerView(myPos, myRot, aspect, dt, out var gunnerView) ? gunnerView : ChaseFallback(myPos, myRot, aspect, dt);
             case CameraMode.ExternalTurret:
             {
                 if (TryGetGunnerCarrierPose(out var cPos, out var cRot, out var cRad))
