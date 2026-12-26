@@ -240,6 +240,12 @@ public static class VisualFlags
     /// (cost cap). Visual only: a game rule never reads it.</summary>
     public const string TrailPerEngineKey = "trail.perEngine";
 
+    /// <summary>TS1 — a young motion trail fades out at its real end, and a trail fades where it passes close to the camera.
+    /// Native takes 1/16 off per section however many there are (<c>effect/efgeo.cpp:570-592</c>), so a trail younger than
+    /// eight seconds, for example after an aleph, stops in a bright straight line. A full trail is the same either way.
+    /// Off is native's trail.</summary>
+    public const string TrailSoftEndKey = "trail.softEnd";
+
     /// <summary>NG4 — engine glows with a halo in the ship's side colour behind a hot core. Native's glow
     /// colour is a thrust ramp shared by every side (<c>effect/thinggeo.cpp:440-460</c>), which is what OFF
     /// draws. Ships only; see <see cref="EngineFactionGlow"/>.</summary>
@@ -466,6 +472,9 @@ public static class VisualFlags
             "one trail ribbon per engine (native draws one)",
             VisualFlagKind.Toggle,
             Hotkey: 'N'),
+        // TS1 — on: the owner asked for it on 2026-12-26; off is native's hard end.
+        new VisualFlag(TrailSoftEndKey, "Soft trail end", "a new trail fades out at its end and near the camera",
+            VisualFlagKind.Toggle, DefaultOn: true),
         // NG4 — native's glow colour depends on thrust only.
         new VisualFlag(
             EngineFactionTintKey,

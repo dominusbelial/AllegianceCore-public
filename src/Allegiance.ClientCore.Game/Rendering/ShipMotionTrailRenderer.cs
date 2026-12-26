@@ -36,6 +36,9 @@ public sealed class ShipMotionTrailRenderer : IDisposable
     private readonly BlendState _additiveSoft;
     private readonly RasterizerState _cullNone;
 
+    /// <summary>TS1 — <see cref="VisualFlags.TrailSoftEndKey"/>; false draws native's trail.</summary>
+    public bool SoftEnd { get; set; }
+
     /// <param name="gd">The graphics device the generated texture/effect are created on.</param>
     public ShipMotionTrailRenderer(GraphicsDevice gd)
     {
@@ -74,11 +77,13 @@ public sealed class ShipMotionTrailRenderer : IDisposable
     {
         if (strips.Count == 0) return;
 
-        int vertCount = 0, indexCount = 0;
-        foreach (var s in strips) { vertCount += s.Sections * 4; indexCount += s.Sections * 6; }
+        int quads = 0;
+        foreach (var s in strips)
+            for (int k = 0; k < s.Sections; k++) quads += Pieces(s, k, cameraEye);
 
-        var verts = new VertexPositionColorTexture[vertCount];
-        var indices = new short[indexCount];
+        var verts = new VertexPositionColorTexture[quads * 4];
+        var indices = new short[quads * 6];
+        int indexCount = indices.Length;
 
         int v = 0, idx = 0;
         foreach (var s in strips)
@@ -91,25 +96,31 @@ public sealed class ShipMotionTrailRenderer : IDisposable
                 var c1 = Centred(s, k + 1, cameraEye);
                 Vector3 rk = ToXna(s.Rights[k]);
                 Vector3 rk1 = ToXna(s.Rights[k + 1]);
-                Vector3 l0 = c0 - rk;
-                Vector3 r0 = c0 + rk;
-                Vector3 l1 = c1 - rk1;
-                Vector3 r1 = c1 + rk1;
 
-                verts[v]     = new VertexPositionColorTexture(l0, Col(s, b0), new Vector2(0f, 0f));
-                verts[v + 1] = new VertexPositionColorTexture(r0, Col(s, b0), new Vector2(1f, 0f));
-                verts[v + 2] = new VertexPositionColorTexture(r1, Col(s, b1), new Vector2(1f, 0f));
-                verts[v + 3] = new VertexPositionColorTexture(l1, Col(s, b1), new Vector2(0f, 0f));
+                int pieces = Pieces(s, k, cameraEye);
+                for (int p = 0; p < pieces; p++)
+                {
+                    float t0 = (float)p / pieces, t1 = (float)(p + 1) / pieces;
+                    Vector3 from = Vector3.Lerp(c0, c1, t0), to = Vector3.Lerp(c0, c1, t1);
+                    Vector3 rightFrom = Vector3.Lerp(rk, rk1, t0), rightTo = Vector3.Lerp(rk, rk1, t1);
+                    var colFrom = Col(s, MathHelper.Lerp(b0, b1, t0) * Near(from, rightFrom));
+                    var colTo = Col(s, MathHelper.Lerp(b0, b1, t1) * Near(to, rightTo));
 
-                indices[idx]     = (short)v;
-                indices[idx + 1] = (short)(v + 1);
-                indices[idx + 2] = (short)(v + 2);
-                indices[idx + 3] = (short)v;
-                indices[idx + 4] = (short)(v + 2);
-                indices[idx + 5] = (short)(v + 3);
+                    verts[v]     = new VertexPositionColorTexture(from - rightFrom, colFrom, new Vector2(0f, 0f));
+                    verts[v + 1] = new VertexPositionColorTexture(from + rightFrom, colFrom, new Vector2(1f, 0f));
+                    verts[v + 2] = new VertexPositionColorTexture(to + rightTo, colTo, new Vector2(1f, 0f));
+                    verts[v + 3] = new VertexPositionColorTexture(to - rightTo, colTo, new Vector2(0f, 0f));
 
-                v += 4;
-                idx += 6;
+                    indices[idx]     = (short)v;
+                    indices[idx + 1] = (short)(v + 1);
+                    indices[idx + 2] = (short)(v + 2);
+                    indices[idx + 3] = (short)v;
+                    indices[idx + 4] = (short)(v + 2);
+                    indices[idx + 5] = (short)(v + 3);
+
+                    v += 4;
+                    idx += 6;
+                }
             }
         }
 
@@ -133,9 +144,21 @@ public sealed class ShipMotionTrailRenderer : IDisposable
 
     /// <summary>Native <c>UpdateColors</c> brightness for section <paramref name="k"/>
     /// (0 = head): delegates to <see cref="ShipMotionTrailRibbons.BrightnessFor"/>
-    /// with the strip's <see cref="ShipTrailStrip.DTime"/>.</summary>
-    private static float Brightness(in ShipTrailStrip s, int k) =>
-        ShipMotionTrailRibbons.BrightnessFor(s.DTime, k);
+    /// with the strip's <see cref="ShipTrailStrip.DTime"/>; with <see cref="SoftEnd"/> a young ribbon
+    /// falls to zero at its real end.</summary>
+    private float Brightness(in ShipTrailStrip s, int k) =>
+        SoftEnd ? ShipMotionTrailRibbons.SoftBrightnessFor(s.DTime, k, s.Sections) : ShipMotionTrailRibbons.BrightnessFor(s.DTime, k);
+
+    private int Pieces(in ShipTrailStrip s, int k, Vector3 cameraEye)
+    {
+        if (!SoftEnd) return 1;
+        var eye = new Allegiance.Core.Collision.Vector3(cameraEye.X, cameraEye.Y, cameraEye.Z);
+        return ShipMotionTrailRibbons.NearPieces(s.Centres[k] - eye, s.Centres[k + 1] - eye,
+            MathF.Max(s.Rights[k].Length(), s.Rights[k + 1].Length()));
+    }
+
+    private float Near(Vector3 fromEye, Vector3 right) =>
+        SoftEnd ? ShipMotionTrailRibbons.NearFade(fromEye.Length(), right.Length()) : 1f;
 
     private static Vector3 Centred(in ShipTrailStrip s, int k, Vector3 cameraEye)
     {

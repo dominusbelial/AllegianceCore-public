@@ -1559,6 +1559,7 @@ public sealed partial class Game1
         }
         _drawMotionTrailStrips.Clear();
         _drawMotionTrailStrips.AddRange(_motionTrail.Enumerate());
+        _motionTrailRenderer.SoftEnd = _visuals.IsOn(VisualFlags.TrailSoftEndKey);   // TS1
         _motionTrailRenderer.Draw(_drawMotionTrailStrips, cameraEye, view, proj);
     }
 

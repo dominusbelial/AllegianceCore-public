@@ -1438,6 +1438,7 @@ public sealed partial class Game1
                 // Ribbons are drawn at every distance, far-tier sprite ships included
                 // (P628 dropped them; they are what makes a distant fleet readable).
                 _drawMotionTrailStrips.AddRange(_motionTrail.Enumerate());
+                _motionTrailRenderer.SoftEnd = _visuals.IsOn(VisualFlags.TrailSoftEndKey);   // TS1
                 _motionTrailRenderer.Draw(_drawMotionTrailStrips, cameraEye, view, proj);
 
                 // MB1 — the native mining lightning bolt (WinTrek.cpp:8008-8013 →

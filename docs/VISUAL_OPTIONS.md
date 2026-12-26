@@ -148,6 +148,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
 | Per-engine trail (`trail.perEngine`) | One motion trail per engine instead of a single trail for the whole ship (never wider than the original's trail). | off | not measured | — |
+| Soft trail end (`trail.softEnd`) | A trail younger than eight seconds, for example after an aleph, fades out at its end instead of stopping in a bright line, and trails fade where they pass close to the camera. | on | not measured | — |
 | Faction engine glow (`engine.factionTint`) | Engine glows carry a halo in your side's colour. | on | yes: about +0.3 ms per frame with ~1,200 engine glows on screen (software rendering) | — |
 | Glow from thrust keys (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off | not measured | — |
 | Engine glow fade (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off | not measured | — |
@@ -230,7 +231,7 @@ are listed.
 Everything back to the 2000 look, plus the original's effect and sky tiers:
 
 ```
---visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,modelLights.look=classic,factionArt.look=classic,sectorMap.look=classic,launchView=classic,chaff.look=classic,trail.perEngine=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
+--visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,modelLights.look=classic,factionArt.look=classic,sectorMap.look=classic,launchView=classic,chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
 ```
 
 Restart needed: yes, if HDR scene was on (the float scene target is built at
@@ -242,7 +243,7 @@ Better light, engines, explosions and damage. It leaves out the switches that ar
 (the Jet HUD, the cockpit cabin, the darker Sim palette):
 
 ```
---visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,damageFlash.look=edge,modelLights.look=b,factionArt.look=b,sectorMap.look=a,launchView=a,chaff.look=a,trail.perEngine=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
+--visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,damageFlash.look=edge,modelLights.look=b,factionArt.look=b,sectorMap.look=a,launchView=a,chaff.look=a,trail.perEngine=on,trail.softEnd=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
 ```
 
 Notes:

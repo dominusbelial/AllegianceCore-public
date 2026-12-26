@@ -35,6 +35,7 @@ public sealed class VisualFlagsTests
         }
         // P1107 — `compactHud` is the newest row (default ON since 2026-11-28, Modern only).
         // P1154 — `trail.perEngine` is default OFF: native draws one ribbon.
+        // TS1 — `trail.softEnd` is default ON: the owner asked for it on 2026-12-26.
         // NG4 — `engine.factionTint` is default ON since 2026-12-22 (native's glow colour is the same for every side).
         // NG4B — `engine.glowFromThrust` is default OFF: native's glow follows the throttle only.
         // NG4C — `engine.glowFade` and `engine.nozzleGlow` are default OFF: native changes the glow at once and draws its decal.
@@ -54,7 +55,7 @@ public sealed class VisualFlagsTests
         // FA1 — `factionArt.look` is `a`: the owner chose it on 2026-12-25.
         // LV1 — `launchView` is `a`: the owner chose it on 2026-12-25.
         // SM1 — `sectorMap.look` is `a`: the owner chose it on 2026-12-25.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a heavyWeapons.look=classic modelLights.look=a factionArt.look=a launchView=a sectorMap.look=a trail.perEngine=off engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=off space.skyLight=off space.planets=off constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a heavyWeapons.look=classic modelLights.look=a factionArt.look=a launchView=a sectorMap.look=a trail.perEngine=off trail.softEnd=on engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=off cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be
@@ -68,6 +69,7 @@ public sealed class VisualFlagsTests
                         VisualFlags.LoadoutV2Key,     // Loadout V2 approved 2026-11-16
                         VisualFlags.ShipFullDetailKey,     // full ship detail approved 2026-11-20
                         VisualFlags.BombWarningKey,    // Nova Bomb warning asked for 2026-12-25
+                        VisualFlags.TrailSoftEndKey,   // asked for 2026-12-26
                         VisualFlags.EngineFactionTintKey,  // faction tint approved 2026-12-22
                         VisualFlags.CompactHudKey };       // compact Modern HUD approved 2026-11-28
         foreach (var definition in VisualFlags.Definitions)

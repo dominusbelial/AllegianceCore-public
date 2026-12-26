@@ -228,6 +228,7 @@ public sealed partial class Game1
         {
             _sceneTrailStrips.Clear();
             _sceneTrailStrips.AddRange(_sceneEffects.Motion.Enumerate());
+            _sceneRibbons.SoftEnd = _sceneEffects.Visuals.IsOn(VisualFlags.TrailSoftEndKey);   // TS1
             _sceneRibbons.Draw(_sceneTrailStrips, eye, view, projection);
         }
         long now = ClientNowMilliseconds;

@@ -138,6 +138,50 @@ public sealed class ShipMotionTrailRibbons
         return b < 0f ? 0f : b;
     }
 
+    /// <summary>TS1 (<c>trail.softEnd</c>) — the brightness of anchor <paramref name="k"/> of a ribbon that has
+    /// <paramref name="sections"/> sections: native's head, and from there a straight fall to zero at the ribbon's real end.
+    /// An anchor's age in sections is <c>k − 1 + phase</c>, so nothing jumps when a section is added, and from 16 sections on
+    /// this is <see cref="BrightnessFor"/> itself.</summary>
+    public static float SoftBrightnessFor(float dTime, int k, int sections)
+    {
+        float native = BrightnessFor(dTime, k);
+        if (k == 0 || sections >= MaxSections) return native;
+        float phase = Math.Clamp(dTime * MaxSections, 0f, 1f);
+        float end = sections - 1 + phase, age = k - 1 + phase;
+        if (k >= sections || end <= 0f) return 0f;
+        return Math.Min(native, (1f - PerSectionBrightnessStep) * (1f - age / end));
+    }
+
+    /// <summary>TS1 — closer to the camera than this many half-widths a trail is not drawn at all.</summary>
+    public const float NearGoneHalfWidths = 2f;
+
+    /// <summary>TS1 — from this many half-widths on a trail has its full light.</summary>
+    public const float NearFullHalfWidths = 8f;
+
+    /// <summary>TS1 — how much of its light a trail keeps at this distance from the camera (0..1, smooth).</summary>
+    public static float NearFade(float distance, float halfWidth)
+    {
+        if (!(halfWidth > 0f)) return 1f;
+        float t = Math.Clamp((distance / halfWidth - NearGoneHalfWidths) / (NearFullHalfWidths - NearGoneHalfWidths), 0f, 1f);
+        return t * t * (3f - 2f * t);
+    }
+
+    /// <summary>TS1 — the most pieces one section is cut into where it passes the camera.</summary>
+    public const int MaxNearPieces = 24;
+
+    /// <summary>TS1 — how many pieces a section needs so that <see cref="NearFade"/> can act inside it: 1 unless it comes
+    /// near the camera. The two ends are given as seen from the camera.</summary>
+    public static int NearPieces(Vector3 from, Vector3 to, float halfWidth)
+    {
+        var along = to - from;
+        float length = along.Length();
+        if (!(length > 0f) || !(halfWidth > 0f)) return 1;
+        float t = Math.Clamp(-(from.X * along.X + from.Y * along.Y + from.Z * along.Z) / (length * length), 0f, 1f);
+        if ((from + along * t).Length() >= NearFullHalfWidths * halfWidth) return 1;
+        // Written so that a very long section cannot overflow the integer.
+        return (int)Math.Clamp(MathF.Ceiling(length / (1.5f * halfWidth)), 1f, MaxNearPieces);
+    }
+
     private sealed class Ribbon
     {
         public readonly Vector3[] Centres = new Vector3[MaxSections + 1];

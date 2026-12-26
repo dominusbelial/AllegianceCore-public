@@ -1653,7 +1653,8 @@ list in **reverse**.
   the opt-in `visuals.trail.perEngine` flag draws one ribbon per distinct `"thrust"`
   frame (the frames native's `RenderGlow` keys on, `thinggeo.cpp:1426-1443`) with
   half-width `min(0.25·R/n, 0.45·d_min)`, falling back to the single native ribbon
-  outside 2..4 engines. Both client builds call it through
+  outside 2..4 engines. `visuals.trail.softEnd` (on) fades a young ribbon to zero at its
+  real end and fades ribbons close to the camera. Both client builds call it through
   `Rendering/NativeScene.cs`'s `AppendMotionTrail`. Census of the shipped core:
   `tools/p1154-trail-buckets/Program.cs`; tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1154TrailAnchorTests.cs`,
