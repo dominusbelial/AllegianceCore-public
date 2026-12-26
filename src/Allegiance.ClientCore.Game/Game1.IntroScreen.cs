@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish, Remodels }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -306,7 +306,7 @@ public sealed partial class Game1
         bool enter = ks.IsKeyDown(XnaKeys.Enter), esc = ks.IsKeyDown(XnaKeys.Escape);
         bool tab = ks.IsKeyDown(XnaKeys.Tab);
         // MA-037 — the pad's cross, A and B on the main menu, the challenge screens, (SS2) Quick Skirmish and (SD1) the options. The other views stay as they were.
-        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings)
+        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings or IntroView.Remodels)
         {
             var pad = GamePadNavNow();
             up |= pad.Up; down |= pad.Down; enter |= pad.Accept; esc |= pad.Back;
@@ -324,7 +324,7 @@ public sealed partial class Game1
                 // typing still goes to the name while the field has focus, and
                 // Enter keeps its meaning (activate the highlighted entry). Tab
                 // toggles the field only when there is no identity account.
-                if (!UpdateQuickSkirmishRow(ks) && !UpdateQuickPlayEntry(ks, up, down, enter) && !ClickIntroMain()) UpdateIntroMainKeys(up, down, enter, tab);
+                if (!UpdateRemodelOffer(ks, up, down, enter) && !UpdateQuickSkirmishRow(ks) && !UpdateQuickPlayEntry(ks, up, down, enter) && !ClickIntroMain()) UpdateIntroMainKeys(up, down, enter, tab);
                 break;
             }
 
@@ -417,6 +417,9 @@ public sealed partial class Game1
                 break;
             case IntroView.Challenge:
                 UpdateChallenges(ks, up, down, enter, esc);
+                break;
+            case IntroView.Remodels:   // RP1
+                UpdateRemodels(up, down, enter, esc);
                 break;
             case IntroView.QuickSkirmish:
                 UpdateQuickSkirmish(enter, esc);
@@ -858,6 +861,7 @@ public sealed partial class Game1
                 case IntroView.CreateGame: DrawCreateGame(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Recordings: DrawRecordings(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Challenge: DrawChallenges(w, h, titleCol, dimCol, textCol); break;
+                case IntroView.Remodels: DrawRemodels(w, h, titleCol, dimCol, textCol); break;   // RP1
                 case IntroView.QuickSkirmish: DrawQuickSkirmish(w, h, titleCol, dimCol, textCol); break;
             }
         }

@@ -282,6 +282,7 @@ public sealed partial class Game1
             else if (_state != ClientState.Flying && _warmWorld is not null)
                 ResetSectorWarmup(null, 0);
             _proceduralSky?.Pump();   // SK1 — at most one slice of a finished sky per update
+            UpdateRemodelPacks();   // RP1
             UpdateHdUploads();   // after the sector warm-up: both share one frame budget
             if (_hudSkins is not null)
                 UpdateHudSkinInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);

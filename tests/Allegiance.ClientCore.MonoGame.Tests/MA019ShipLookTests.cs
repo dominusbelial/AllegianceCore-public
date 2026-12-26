@@ -105,7 +105,7 @@ public sealed class MA019ShipLookTests : IDisposable
         Assert.Contains("remodel pack", ExternalPaths.DescribeMissing(ExternalResourceKind.RemodelPack));
         string root = Folder("root"), pack = Folder("pack");
         string Resolve(string? value) => ExternalPaths.Resolve(ExternalResourceKind.RemodelPack, root, root,
-            name => name == "ALLEGIANCE_REMODEL_PACK_PATH" ? value : null);
+            name => name == "ALLEGIANCE_REMODEL_PACK_PATH" ? value : name == "ALLEGIANCE_PLAYER_SETTINGS" ? Path.Combine(root, "player.json") : null);
         File.WriteAllText(Path.Combine(root, "local.env"), "");
         Assert.Equal("", Resolve(null));          // nothing is guessed: no second look by default
         File.WriteAllText(Path.Combine(root, "local.env"), "ALLEGIANCE_REMODEL_PACK_PATH=" + pack);

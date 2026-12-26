@@ -417,7 +417,7 @@ and left off are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   credited). Clone it and set `ALLEGIANCE_SKY_PACK_PATH` (see Quick start).
 - **Remodel pack (optional, for testing)** — a second look for ships. Set `ALLEGIANCE_REMODEL_PACK_PATH` and press
   **Alt+L** in a match or the hangar to switch all ships; **M** in the [Hull Inspector](docs/HULL_INSPECTOR.md) swaps one.
-  Classic stays the default.
+  Classic stays the default. Once packs are published, the game gets them itself: **Options → Remodelled Ships**.
 - **[Editing a core](docs/EDIT_A_CORE.md)** — change one value (a gun's damage) in the game's
   core file and play the result: `tools/core2txt` and `tools/corecheck`, step by step.
 - **[Full guide](docs/GUIDE.md)** — everything: art paths, Docker, the experimental

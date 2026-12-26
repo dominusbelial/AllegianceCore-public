@@ -179,6 +179,10 @@ public sealed class IntroPreferences
         set => ShipLook = value ? "remodelled" : null;
     }
 
+    /// <summary>RP1 — the player does not want the main menu to offer the remodelled ships. The options still have them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool RemodelOfferDismissed { get; set; }
+
     /// <summary>MA-047 — the look packs that are on, by folder name, in the order they were turned on: the last one wins.
     /// Absent when there are none. A pack that is away for now stays listed.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- RP1 — turns a remodel-pack folder into the files of the GitHub release: parts below 2 GiB, the file list and the signed manifest. The
+       client downloads exactly these (Allegiance.Update.Remodel). Run it without arguments for its usage. The steps to publish a pack are in
+       packaging/README.md. Outside AllegianceCore.slnx, built by tools/build-tools.sh like the other tools. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Allegiance.Update/Allegiance.Update.csproj" />
+  </ItemGroup>
+
+</Project>

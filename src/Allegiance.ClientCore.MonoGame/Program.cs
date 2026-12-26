@@ -727,6 +727,12 @@ var opts = new Game1.LaunchOptions
     // recorder so the opened-file manifest is captured.
     AssetSource = (IAssetSource?)recorder ?? playerAssets,
 };
+// RP1 — only for somebody who plays: a benchmark, a capture or the hull inspector must not download anything.
+if (benchmark is null && calibration is null && capture is null && !inspectRequested)
+{
+    opts.RemodelPackSource = ClientUpdateBootstrap.RemodelPackSource(args);
+    opts.RemodelPackKey = ClientUpdateBootstrap.ResolvePublicKey(AppContext.BaseDirectory);
+}
 
 if (capture is not null)
 {

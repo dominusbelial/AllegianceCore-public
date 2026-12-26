@@ -43,7 +43,9 @@ public readonly record struct IntroMainFrame(
     /// <summary>MA007 — the desktop's Quick play button beside the column; null = none.</summary>
     IntroSideButton? QuickPlay = null,
     /// <summary>SS2 — the arrows beside the row that has a size of its own; null = none.</summary>
-    IntroRowArrows? Arrows = null)
+    IntroRowArrows? Arrows = null,
+    /// <summary>RP1 — more buttons beside the column, below Quick play; null = none.</summary>
+    IReadOnlyList<IntroSideButton>? SideButtons = null)
 {
     public int Width => Viewport.Width;
     public int Height => Viewport.Height;

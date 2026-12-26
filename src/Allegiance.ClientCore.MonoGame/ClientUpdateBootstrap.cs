@@ -51,7 +51,7 @@ internal static class ClientUpdateBootstrap
 
             // 2. Resolve the feed source (env/arg override, else the lobby's
             //    advertisement) and the verification key.
-            string? feed = Environment.GetEnvironmentVariable("ALLEGIANCE_UPDATE_FEED") ?? ArgValue(args, "--update-feed");
+            string? feed = OwnFeed(args);
             string? publicKey = ResolvePublicKey(appRoot);
             if (publicKey is null)
             {
@@ -95,6 +95,17 @@ internal static class ClientUpdateBootstrap
             // The updater must never block or crash the boot path.
             Console.WriteLine($"[update] bootstrap failed, continuing: {ex.Message}");
         }
+    }
+
+    /// <summary>The feed address this client was given by its own settings; never the lobby's.</summary>
+    private static string? OwnFeed(string[] args) => Environment.GetEnvironmentVariable("ALLEGIANCE_UPDATE_FEED") ?? ArgValue(args, "--update-feed");
+
+    /// <summary>RP1 — where the remodel packs come from: the client's own feed address if it has one, else the official release page. A lobby or
+    /// a game server has no say in it.</summary>
+    internal static Func<Allegiance.Update.Remodel.RemodelPackSource> RemodelPackSource(string[] args)
+    {
+        string address = Allegiance.Update.Remodel.RemodelPackSource.AddressFrom(OwnFeed(args));
+        return () => new(address);
     }
 
     /// <summary>PEM body of the ECDSA P-256 feed verification key: the env var,

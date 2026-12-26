@@ -64,10 +64,16 @@ public static class AssetSources
     /// skip their layers exactly as before. An installed crystal pack comes last (P1191).</summary>
     public static IAssetSource Game => LazyGame.Value;
 
-    /// <summary>MA-019 — the optional remodel-pack root (<c>ALLEGIANCE_REMODEL_PACK_PATH</c> or the
-    /// <c>local.env</c> key of the same name), or null when not configured/present.</summary>
-    public static string? RemodelPackRoot =>
-        ExternalPaths.IsAvailable(ExternalResourceKind.RemodelPack) ? ExternalPaths.Resolve(ExternalResourceKind.RemodelPack) : null;
+    /// <summary>MA-019 — the optional remodel-pack root: the folder a person named (<c>ALLEGIANCE_REMODEL_PACK_PATH</c> or the
+    /// <c>local.env</c> key of the same name), else the pack the game installed (RP1). Null when there is none.</summary>
+    public static string? RemodelPackRoot => ExternalPaths.Configured(ExternalResourceKind.RemodelPack) is { } named
+        ? Directory.Exists(named) ? named : null
+        : InstalledRemodel.Value.Folder;
+
+    /// <summary>RP1 — looked up once: a pack that is installed or removed while the game runs counts from the next start, so that no part of
+    /// the game sees another pack than the rest. A pack with missing files is not used, and the second value says so.</summary>
+    internal static readonly Lazy<(string? Folder, string? Problem)> InstalledRemodel = new(() =>
+        new Allegiance.Update.Remodel.RemodelPackStore(ExternalPaths.RemodelPacksFolder(Environment.GetEnvironmentVariable)).Open());
 
     /// <summary>MA-019 — the remodelled look over <paramref name="classic"/>, or null without a remodel
     /// pack. Only the ship renderer reads it; everything else keeps reading <paramref name="classic"/>.</summary>

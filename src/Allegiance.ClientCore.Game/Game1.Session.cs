@@ -38,7 +38,7 @@ public sealed partial class Game1
     /// <summary>Everything needed to boot <see cref="Game1"/> — which mode it
     /// starts in (lobby vs direct connect) and the config each mode needs.
     /// Built by <c>Program.cs</c> from the CLI args.</summary>
-    public sealed class LaunchOptions
+    public sealed partial class LaunchOptions
     {
         public Allegiance.SinglePlayer.Benchmark.BenchmarkCommand? Benchmark;
 

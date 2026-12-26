@@ -279,6 +279,8 @@ public sealed class OptionsMenuModel
         /// <summary>SD1 — port additions: the volumes page, and today's sound mix or the new one.</summary>
         OpenVolumesMenu,
         ToggleSoundMix,
+        /// <summary>RP1 — port addition: the screen that gets the remodelled ships.</summary>
+        OpenRemodels,
     }
 
     /// <summary>One menu line: its label (state included, like native's
@@ -344,7 +346,9 @@ public sealed class OptionsMenuModel
         string? AiPilotKey = null,
         string? AiCommanderKey = null,
         // BM1 — null where the client has no skirmish (browser): no row.
-        bool? BombProposalsOn = null);
+        bool? BombProposalsOn = null,
+        // RP1 — the remodel packs in a few words; null where the client has none (browser, Android): no row.
+        string? Remodels = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -476,8 +480,8 @@ public sealed class OptionsMenuModel
                 // a toggle row, or a value row plus raise/lower for a numeric flag.
                 return VisualPageRows(state).Select(entry => entry.Row).ToArray();
             default:
-                return new[]
-                {
+                Row[] root =
+                [
                     new Row("Graphics Options", OptionsCommand.GraphicsSettings, 'O'),
                     new Row("Sound Options >", OptionsCommand.OpenSoundMenu, 'S'),
                     new Row("Game Options >", OptionsCommand.OpenGameMenu, 'G'),
@@ -485,7 +489,9 @@ public sealed class OptionsMenuModel
                     // flag defaulting OFF; native has no counterpart).
                     new Row("Visuals >", OptionsCommand.OpenVisualsMenu, 'V'),
                     new Row("Map Keys and Controls", OptionsCommand.MapKeysAndControls, 'C'),
-                };
+                ];
+                return state.Remodels is { } remodels   // RP1 — right below the graphics
+                    ? [root[0], new Row("Remodelled Ships: " + remodels, OptionsCommand.OpenRemodels, 'R'), .. root[1..]] : root;
         }
     }
 

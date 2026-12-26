@@ -1864,6 +1864,7 @@ public sealed partial class Game1 : Game
         try { Window.AllowUserResizing = true; } catch { /* headless/unsupported */ }
 
         _joinLinkLaunch = opts.JoinLinkLaunch;
+        (_remodelSource, _remodelKey) = (opts.RemodelPackSource, opts.RemodelPackKey);   // RP1
         _lobbyUrl = opts.LobbyUrl;
         _lobbyUrlExplicit = opts.LobbyUrlExplicit;
         _connectStore = opts.ConnectStore;
@@ -2160,6 +2161,7 @@ public sealed partial class Game1 : Game
         ReleaseTraining();
         DisposeBenchmark();
         DisposeSkirmish();
+        StopRemodelPacks();   // RP1
         _alephGlimpseRenderer?.Dispose(); // borrows the active tier for destination skies
         _proceduralSky?.Dispose();
         ReleasePlanets();   // SK3B

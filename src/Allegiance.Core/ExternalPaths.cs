@@ -19,7 +19,7 @@ public enum ExternalResourceKind
     /// <summary>Optional private HD texture add-on (HD-1 schema-1 manifest).</summary>
     HdPack,
     /// <summary>MA-019 — optional second look for ships: replacement <c>.mdl</c> models and textures,
-    /// plus an HD pack for them in <c>hd/</c>. Never collision files or cores.</summary>
+    /// plus an HD pack for them in <c>hd/</c>. Never collision files or cores. RP1 — the game can install one itself.</summary>
     RemodelPack,
     /// <summary>P1191 — the optional crystal pack: a new race's core and its models, read by server, client and bots
     /// (<see cref="Content.ExpansionPack"/>). Installed by copying it to a fixed folder; no setting is needed.</summary>
@@ -84,10 +84,8 @@ public static class ExternalPaths
     public static string Resolve(ExternalResourceKind kind, string baseDirectory,
         string currentDirectory, Func<string, string?> environment)
     {
-        var ev = environment(EnvVar(kind));
-        if (!string.IsNullOrWhiteSpace(ev)) return ev.Trim();
-        var local = ReadLocalConfig(EnvVar(kind), baseDirectory, currentDirectory);
-        if (local is not null) return local;
+        if (Configured(kind, baseDirectory, currentDirectory, environment) is { } named) return named;
+        if (kind == ExternalResourceKind.RemodelPack) return InstalledRemodelPack(environment) ?? "";
         if (kind == ExternalResourceKind.CrystalPack)
         {
             string installed = CrystalPackFolder(environment);
@@ -104,15 +102,49 @@ public static class ExternalPaths
         return Directory.Exists(bundled) ? bundled : "";
     }
 
+    /// <summary>The path a person named, in the environment or in <c>local.env</c>; null when there is none. It wins over everything the
+    /// game finds or installs by itself.</summary>
+    public static string? Configured(ExternalResourceKind kind)
+        => Configured(kind, AppContext.BaseDirectory, Environment.CurrentDirectory, Environment.GetEnvironmentVariable);
+
+    private static string? Configured(ExternalResourceKind kind, string baseDirectory, string currentDirectory, Func<string, string?> environment)
+        => environment(EnvVar(kind)) is { } named && !string.IsNullOrWhiteSpace(named) ? named.Trim()
+            : ReadLocalConfig(EnvVar(kind), baseDirectory, currentDirectory);
+
+    /// <summary>RP1 — where the game keeps the remodel packs it installs: <c>packs/remodel</c> beside <c>player.json</c>.</summary>
+    public static string RemodelPacksFolder(Func<string, string?> environment) => PacksFolder(environment, "remodel");
+
+    /// <summary>RP1 — the pack that <c>current.json</c> names (written by <c>Allegiance.Update.Remodel.RemodelPackStore</c>), or null. The name
+    /// is only accepted in the form the game gives it, so the file cannot lead anywhere else.</summary>
+    private static string? InstalledRemodelPack(Func<string, string?> environment)
+    {
+        try
+        {
+            string root = RemodelPacksFolder(environment), file = Path.Combine(root, "current.json");
+            if (!File.Exists(file)) return null;
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllBytes(file));
+            string? name = json.RootElement.GetProperty("folder").GetString();
+            if (name is null || !System.Text.RegularExpressions.Regex.IsMatch(name, @"\A(?:standard|full)-[0-9.]{1,30}-[0-9a-f]{8}\z")) return null;
+            string folder = Path.Combine(root, name);
+            return Directory.Exists(folder) ? folder : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>Where a player puts the crystal pack: <c>packs/crystal</c> beside <c>player.json</c>, like the
     /// <c>skins</c> folder (MA-048). Installed games may lie in a folder nobody can write to.</summary>
-    public static string CrystalPackFolder(Func<string, string?> environment)
+    public static string CrystalPackFolder(Func<string, string?> environment) => PacksFolder(environment, "crystal");
+
+    private static string PacksFolder(Func<string, string?> environment, string pack)
     {
         string? settings = environment(PlayerSettingsEnvVar);
         string folder = string.IsNullOrWhiteSpace(settings)
             ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AllegianceCore")
             : Path.GetDirectoryName(Path.GetFullPath(settings))!;
-        return Path.Combine(folder, "packs", "crystal");
+        return Path.Combine(folder, "packs", pack);
     }
 
     /// <summary>True when <paramref name="kind"/> resolves to a directory that

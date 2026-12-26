@@ -133,6 +133,9 @@ public static class ScreenActions
     public const string Hangar = "hangar";
     /// <summary>MA007 — the Quick play button beside the main menu.</summary>
     public const string IntroQuickPlay = "intro.quickplay";
+    /// <summary>RP1 — the remodel offer beside the main menu, and its "Don't show again".</summary>
+    private static readonly string[] IntroSideIds = ["intro.side.0", "intro.side.1"];
+    public static string IntroSide(int index) => IntroSideIds[Math.Min(index, IntroSideIds.Length - 1)];
     /// <summary>SS2 — the size arrows beside the Quick Skirmish row.</summary>
     public const string IntroArrowLeft = "intro.arrow.left", IntroArrowRight = "intro.arrow.right";
     public const string Loadout = "loadout";

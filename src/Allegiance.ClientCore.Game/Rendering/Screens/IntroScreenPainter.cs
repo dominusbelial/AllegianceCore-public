@@ -43,6 +43,19 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         _big = big;
     }
 
+    private void DrawSideButton(IntroSideButton quick, float rowScale, Color titleCol, Color dimCol, Color textCol)
+    {
+        string label = FontText.Safe(_small, quick.Label);
+        var size = _small.MeasureString(label);
+        float scale = MathF.Min(rowScale, (quick.Rect.Width - 12f) / MathF.Max(1f, size.X));
+        _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Y, (int)quick.Rect.Width, (int)quick.Rect.Height),
+            quick.Focused ? SelectionPlate : SelectionPlate * 0.45f);
+        _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Bottom, (int)quick.Rect.Width, 2),
+            quick.Focused ? titleCol : dimCol);
+        _batch.DrawString(_small, label, new Vector2(quick.Rect.CenterX - size.X * scale / 2f, quick.Rect.CenterY - size.Y * scale / 2f),
+            quick.Focused ? titleCol : textCol, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+    }
+
     private void DrawArrow(IntroRect box, string sign, Color ink)
     {
         var size = _small.MeasureString(sign);
@@ -89,18 +102,9 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
 
         // MA007 — the button beside the column: always plated, so it reads as a button and
         // not as a stray row of the native list.
-        if (frame.QuickPlay is { } quick)
-        {
-            string label = FontText.Safe(_small, quick.Label);
-            var size = _small.MeasureString(label);
-            float scale = MathF.Min(rowScale, (quick.Rect.Width - 12f) / MathF.Max(1f, size.X));
-            _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Y, (int)quick.Rect.Width, (int)quick.Rect.Height),
-                quick.Focused ? SelectionPlate : SelectionPlate * 0.45f);
-            _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Bottom, (int)quick.Rect.Width, 2),
-                quick.Focused ? titleCol : dimCol);
-            _batch.DrawString(_small, label, new Vector2(quick.Rect.CenterX - size.X * scale / 2f, quick.Rect.CenterY - size.Y * scale / 2f),
-                quick.Focused ? titleCol : textCol, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
-        }
+        if (frame.QuickPlay is { } quick) DrawSideButton(quick, rowScale, titleCol, dimCol, textCol);
+        if (frame.SideButtons is { } sides)   // RP1
+            foreach (var side in sides) DrawSideButton(side, rowScale, titleCol, dimCol, textCol);
 
         // SS2 — the size arrows of the Quick Skirmish row, plated like the button.
         if (frame.Arrows is { } arrows)

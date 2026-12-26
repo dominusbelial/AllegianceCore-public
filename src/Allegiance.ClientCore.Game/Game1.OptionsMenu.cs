@@ -194,6 +194,7 @@ public sealed partial class Game1
                     catch (Exception e) when (e is IOException or UnauthorizedAccessException)
                     { Console.WriteLine($"[antialiasing] cannot save graphics preferences: {e.Message}"); }
                     break;
+                case OptionsMenuModel.OptionsCommand.OpenRemodels: EnterRemodels(fromOptions: true); break;   // RP1
                 case OptionsMenuModel.OptionsCommand.CycleSkyTier: CycleSkyTier(); break;
                 case OptionsMenuModel.OptionsCommand.CycleSunGlare: CycleSunGlare(); break;
                 case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
@@ -289,6 +290,7 @@ public sealed partial class Game1
             , RecordMatches: MatchRecordingAvailable ? _optionsPrefs.RecordMatches : null
             , RecordingLimitMb: _optionsPrefs.RecordingLimitMb
             , Volumes: _optionsPrefs.Volumes
+            , Remodels: _remodels is { } packs ? RemodelPackScreenModel.Short(packs.Status) : null
             , NewSoundMix: Audio.SoundManager.NewMixSupported ? _optionsPrefs.NewSoundMix : null
 #endif
             );

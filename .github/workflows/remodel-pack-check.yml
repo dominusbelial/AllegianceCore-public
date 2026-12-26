@@ -1,0 +1,34 @@
+# RP1 — checks a remodel pack that a person has already uploaded (packaging/README.md, "Publishing a remodel pack"). It only reads: packs are
+# built and signed on the owner's machine, because neither a pack nor the private key is in this repository.
+# The repository variable REMODEL_PACK_PUBLIC_KEY holds the public key (PEM); it is the update feed's public key.
+name: remodel-pack-check
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: Which pack
+        type: choice
+        options: [standard, full]
+        required: true
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.405'
+      - name: Download the published files and check them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KIND: ${{ inputs.kind }}
+          PUBLIC_KEY: ${{ vars.REMODEL_PACK_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$PUBLIC_KEY" ]]; then echo "::error::The repository variable REMODEL_PACK_PUBLIC_KEY is not set."; exit 1; fi
+          printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/public.pem"
+          gh release download remodel-packs --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/pack" --pattern "remodel-pack-$KIND*"
+          # The runner's disk has no room for the unpacked full pack; "check" without --no-unpack was step 2 on the owner's machine.
+          dotnet run --project tools/remodel-pack -- check --folder "$RUNNER_TEMP/pack" --kind "$KIND" --public-key "$RUNNER_TEMP/public.pem" --no-unpack

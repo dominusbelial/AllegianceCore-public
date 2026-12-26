@@ -88,6 +88,7 @@ public sealed partial class Game1
             Hint = hint,
             HintScale = Math.Min(1f, (frame.Width - 40f) / Math.Max(1f, _hudSmall.MeasureString(hint).X)),
         };
+        AddRemodelOffer(ref frame);   // RP1
     }
 
     // ── one attempt ────────────────────────────────────────────────────────
@@ -223,7 +224,7 @@ public sealed partial class Game1
     private void DrawQuickPlayNotice()
     {
         _quickPlayNoticeBox = Rectangle.Empty;
-        if ((_quickPlayNotice ?? _reconnectToast ?? ScoutStartLine) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
+        if ((_quickPlayNotice ?? _reconnectToast ?? ScoutStartLine ?? RemodelWaitLine()) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
         var vp = GraphicsDevice.Viewport;
         var lines = WrapText(text, vp.Width - 72f);
         float y = 36f;

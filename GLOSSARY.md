@@ -4154,6 +4154,17 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA019ShipLookTests.cs`; GL check, captures and
   measurements: `tools/ma019-look-proof/Program.cs`; test pack:
   `tools/ma019-look-proof/make_pack.py`; report: `TWO_ART_SOURCES_MA019.md`.
+- **Remodel pack download (RP1)** — the player gets the remodel pack from the menu: the *standard pack* (all models, smaller textures) or the
+  *full pack* (largest textures); one replaces the other. A pack is published as Brotli-packed tar *parts* under 2 GiB, a file list and a signed
+  *pack manifest* (`remodel-pack-<kind>.json`): `src/Allegiance.Update/Remodel/RemodelPackFormat.cs`, written by
+  `src/Allegiance.Update/Remodel/RemodelPackBuilder.cs`, unpacked as a stream by `src/Allegiance.Update/Remodel/RemodelPackArchive.cs`.
+  Address and allowed hosts: `src/Allegiance.Update/Remodel/RemodelPackSource.cs`. What lies on the disk (`packs/remodel` beside `player.json`,
+  `current.json` names the pack in use): `src/Allegiance.Update/Remodel/RemodelPackStore.cs`. The worker with pause, retry and match pause:
+  `src/Allegiance.Update/Remodel/RemodelPackService.cs`. Screen: `src/Allegiance.ClientCore.Game/RemodelPackScreenModel.cs` and
+  `src/Allegiance.ClientCore.Game/Game1.RemodelPacks.cs`. `ALLEGIANCE_REMODEL_PACK_PATH` always wins (`src/Allegiance.Core/ExternalPaths.cs`).
+  Tool: `tools/remodel-pack/Program.cs`; proof: `tools/rp1-remodel-pack-proof/Program.cs`; tests:
+  `tests/Allegiance.Update.Tests/RemodelPackServiceTests.cs`, `tests/Allegiance.ClientCore.MonoGame.Tests/RP1RemodelMenuTests.cs`; report:
+  `REMODEL_DOWNLOAD_RP1.md`. Not native: its AutoDownload fetches single changed files (`clintlib/AutoDownload.cpp`).
 - **Live look switch (MA-020)** — `Alt+L` (`SwitchShipLook`, only with a remodel pack) or the last row of the graphics
   menu draws every ship in the other look; saved as `ShipLook` in `player.json`, classic when absent. `Look` is what
   the player asked for, the *shown look* what a ship type is drawn with now: it changes over only when model, textures

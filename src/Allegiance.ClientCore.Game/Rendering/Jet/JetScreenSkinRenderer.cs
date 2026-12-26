@@ -122,6 +122,20 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
         Audit?.Plate(ScreenActions.Intro, element, box);
     }
 
+    private void DrawSideButton(JetVectorPainter painter, IntroSideButton quick, string element, float rowScale)
+    {
+        var box = new RectangleF(quick.Rect.X, quick.Rect.Y, quick.Rect.Width, quick.Rect.Height);
+        painter.Element(element);
+        painter.FillPlate(box, quick.Focused ? PlateAlpha : DimPlateAlpha);
+        painter.CornerBrackets(box, BracketArm, quick.Focused ? painter.Stroke : painter.Hairline,
+            quick.Focused ? painter.Hot : painter.Dim);
+        painter.Text(quick.Label, new Vector2(box.X + box.Width / 2f, box.Y + box.Height / 2f), false,
+            FitInside(quick.Label, box, rowScale, painter), quick.Focused ? painter.Hot : painter.Primary, centered: true);
+        painter.Drawn(element);
+        Audit?.Control(ScreenActions.Intro, element, box);
+        Audit?.Plate(ScreenActions.Intro, element, box);
+    }
+
     /// <summary>Drawn inside the caller's open SpriteBatch session.</summary>
     public void DrawIntro(in IntroMainFrame frame)
     {
@@ -162,19 +176,9 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
         }
 
         // MA007 — the button beside the column, framed like a row.
-        if (frame.QuickPlay is { } quick)
-        {
-            var box = new RectangleF(quick.Rect.X, quick.Rect.Y, quick.Rect.Width, quick.Rect.Height);
-            painter.Element(ScreenActions.IntroQuickPlay);
-            painter.FillPlate(box, quick.Focused ? PlateAlpha : DimPlateAlpha);
-            painter.CornerBrackets(box, BracketArm, quick.Focused ? painter.Stroke : painter.Hairline,
-                quick.Focused ? painter.Hot : painter.Dim);
-            painter.Text(quick.Label, new Vector2(box.X + box.Width / 2f, box.Y + box.Height / 2f), false,
-                FitInside(quick.Label, box, frame.Layout.RowTextScale, painter), quick.Focused ? painter.Hot : painter.Primary, centered: true);
-            painter.Drawn(ScreenActions.IntroQuickPlay);
-            Audit?.Control(ScreenActions.Intro, ScreenActions.IntroQuickPlay, box);
-            Audit?.Plate(ScreenActions.Intro, ScreenActions.IntroQuickPlay, box);
-        }
+        if (frame.QuickPlay is { } quick) DrawSideButton(painter, quick, ScreenActions.IntroQuickPlay, frame.Layout.RowTextScale);
+        for (int i = 0; i < (frame.SideButtons?.Count ?? 0); i++)   // RP1
+            DrawSideButton(painter, frame.SideButtons![i], ScreenActions.IntroSide(i), frame.Layout.RowTextScale);
 
         // SS2 — the size arrows of the Quick Skirmish row, framed likewise.
         if (frame.Arrows is { } arrows)

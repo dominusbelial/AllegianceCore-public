@@ -208,6 +208,33 @@ key once, outside the repo (the publish guard scans for secrets):
   arguments prints the usage). `--verify` re-downloads the produced feed
   through the real client code path against `--base-url`.
 
+## Publishing a remodel pack (RP1)
+
+The remodelled ships are not in any installer. Players get them from the game's menu, which reads one fixed GitHub release:
+the tag `remodel-packs` of the public repository (`RemodelPackSource.Official` in `src/Allegiance.Update/Remodel/RemodelPackSource.cs`).
+Until a manifest lies there the game says "not published yet". A pack folder is the same thing `ALLEGIANCE_REMODEL_PACK_PATH` points to.
+
+**Once, before the first pack.** Packs are signed with the same key as the update feed (see "Release signing" above). A player's game can only check
+them if the public half lies in the bundle as `autoupdate/feed-public.pem`. **Today `package.py` does not put it there**, so released games say
+"not in this version" and download nothing. Shipping it also switches on the automatic update for lobbies that advertise a feed: decide both together.
+
+**For every pack**, on the machine that has the pack folder and the private key:
+
+1. `dotnet run --project tools/remodel-pack -- build --folder <pack folder> --out <new folder> --kind standard --version 1.0.0 --key signing-pkcs8.pem`
+   (`--kind full` for the full pack). It refuses links, files that do not belong in a pack, and parts of 2 GiB or more.
+2. `dotnet run --project tools/remodel-pack -- check --folder <new folder> --kind standard --public-key feed-public.pem` unpacks everything once and
+   compares it, exactly as the game does.
+3. Try it in the game with a private HTTPS address first, if there is one: `ALLEGIANCE_UPDATE_FEED=<address>`.
+4. First pack only: make the release `remodel-packs` and mark it as a **pre-release**, so that it never becomes "latest" and hides the game's own release.
+5. Upload all parts and the `.files.txt`; upload `remodel-pack-<kind>.json` **last**. It is the switch: from then on players see the pack.
+6. Run the workflow `remodel-pack-check` by hand. It downloads what is published and checks signature and checksums. It never publishes.
+
+**A new version** has a higher number and therefore new file names. Upload the new parts beside the old ones, then replace the `.json`. Delete the old parts
+some days later: a player who is in the middle of the old one is moved to the new one as soon as a part is gone. **Taking a pack back**: delete its
+`.json`; installed packs stay as they are.
+
+A release holds at most 1000 files of less than 2 GiB each; both packs together need about ten.
+
 ## Release checklist for Claude
 
 1. Review the working-tree diff/report and run the full socket/live suite.

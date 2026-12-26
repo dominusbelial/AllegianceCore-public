@@ -4,6 +4,19 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## RP1 — remodel packs from the menu (2026-12-26)
+
+One Fast sweep, 22,707 cases, 808 s: 7 failed, 37 over the time limit (none of RP1's; other work ran on the machine).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `NpcDodgeLiveTests.Traveling_npc_steers_around_an_asteroid_on_its_path_and_resumes` | `minRockDist=68.1` | pass 6/6; ledgered |
+| `LiveShieldRegenBroadcastTests.Stationary_ship_streams_its_regenerating_shield_over_the_wire` | shield never dropped below 0.74 (ended 1) | pass 19/21 in all; side by side 14/15, and **the untouched base `1670a1e36` also 14/15**: not only a load flake; cause not looked for |
+
+Before that, both classes together ran three times: 8/8, 8/8, 7/8. Which test failed in the third run was not recorded.
+
 ## FS2 — final shot for every end (2026-12-26)
 
 One Fast sweep, 22,522 cases: 8 failed, 39 over the time limit (none of FS2's; other work ran on the machine).
