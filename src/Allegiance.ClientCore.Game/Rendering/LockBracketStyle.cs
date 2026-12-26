@@ -26,6 +26,9 @@ public static class LockBracketStyle
     /// renders them at a readable 68px span around the projected target).</summary>
     public const float BaseHalfSize = 34f;
 
+    /// <summary>PF1 — the word at the neutral flower.</summary>
+    public const string PreLockBanner = "IN RANGE";
+
     /// <summary>The original draws its 64-pixel marker unscaled on the screens of its time (1024x768). A bigger screen gets it
     /// as much bigger, so that it fills the same share of the picture; at 4K it was a third of that (Domingo 2026-12-24).</summary>
     public static float SpriteScale(int viewportHeight) => MathF.Max(1f, viewportHeight / 768f);

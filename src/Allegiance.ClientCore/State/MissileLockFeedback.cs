@@ -30,6 +30,9 @@ public static class MissileLockFeedback
         Partial,
         /// <summary>Full lock (value == 1).</summary>
         Full,
+        /// <summary>PF1 — port addition, only for the picture: no lock yet, but a missile would already reach
+        /// (<see cref="MissilePreLock"/>). <see cref="Classify"/> never gives it.</summary>
+        PreLock,
     }
 
     /// <summary>Classify a 0..1 lock value into a display state. Full means

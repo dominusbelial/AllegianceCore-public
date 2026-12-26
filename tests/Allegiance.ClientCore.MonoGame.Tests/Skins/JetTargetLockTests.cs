@@ -166,6 +166,26 @@ public sealed class JetTargetLockTests(ITestOutputHelper output)
         Assert.Equal(absent.LineCount, none.LineCount);
     }
 
+    /// <summary>PF1 — the pre-lock is the full cue in grey with its own word, and it does not look like a lock.</summary>
+    [Fact]
+    public void A_pre_lock_is_the_full_cue_in_grey_with_its_own_word()
+    {
+        static Recorder Draw(MissileLockFeedback.LockState state)
+        {
+            var surface = new Recorder();
+            using var jet = Jet(surface);
+            jet.Draw(Model(lockState: new HudLock(new(900f, 400f), state, 1.0)), DrawFrame());
+            return surface;
+        }
+        var full = Draw(MissileLockFeedback.LockState.Full);
+        var pre = Draw(MissileLockFeedback.LockState.PreLock);
+        Assert.Equal(full.CueArcs, pre.CueArcs);
+        Assert.Contains("MSL IN RANGE", pre.Seen);
+        Assert.DoesNotContain(LockCaption, pre.Seen);
+        Assert.Contains(LockArt.PreLockGrey, pre.SegmentColors);
+        Assert.DoesNotContain(LockArt.PreLockGrey, full.SegmentColors);
+    }
+
     [Fact]
     public void A_partial_lock_is_open_corner_arcs_with_its_percentage()
     {

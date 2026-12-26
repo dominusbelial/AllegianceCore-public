@@ -34,6 +34,8 @@
     <Compile Include="../../tools/p999-civ-strategy/CivStrategyScorer.cs" Link="P999/CivStrategyScorer.cs" />
     <Compile Include="../../tools/p895-transport-proof/ImpairedUdpProxy.cs" Link="Transport/ImpairedUdpProxy.cs" />
     <Compile Include="../../tools/p895-transport-proof/PoseTiming.cs" Link="Transport/PoseTiming.cs" />
+    <!-- PF1: one real missile, one real target; the tests and the proof tool fly the same ones. -->
+    <Compile Include="../../tools/pf1-prelock-proof/ReachLab.cs" Link="PF1/ReachLab.cs" />
     <!-- RS-H02: the journal replay engine, so the tests and the CLI run the same code. -->
     <Compile Include="../../tools/rs-oracle/journal-replay/Replay.cs" Link="Oracle/JournalReplay.cs" />
     <!-- RS-H04: the state/offer hash scenario, so the test and the proof runner run the

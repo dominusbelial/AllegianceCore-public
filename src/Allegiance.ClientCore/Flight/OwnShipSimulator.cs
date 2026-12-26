@@ -92,6 +92,9 @@ public sealed class OwnShipSimulator
     /// place during <see cref="Step"/>; copy it if you retain it).</summary>
     public Orientation Orientation => _orientation.Copy();
 
+    /// <summary>PF1 — where the nose points, without the copy.</summary>
+    public Vector3 Forward => _orientation.GetForward();
+
     /// <summary>A copy of the simulated turn rates (yaw/pitch/roll), rad/s —
     /// reported verbatim on the wire.</summary>
     public float[] TurnRates => (float[])_turnRates.Clone();

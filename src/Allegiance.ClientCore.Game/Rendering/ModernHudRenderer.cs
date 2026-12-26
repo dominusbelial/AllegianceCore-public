@@ -410,8 +410,10 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         float toEdge = MathF.Min(MathF.Min(targetLock.Center.X, targetLock.Center.Y),
             MathF.Min(_viewportWidth - targetLock.Center.X, _viewportHeight - targetLock.Center.Y));
         float radius = LockBracketStyle.HalfSizeForFraction(targetLock.State, targetLock.Fraction, targetLock.ScreenRadius, toEdge, LockBracketStyle.SpriteScale(_viewportHeight));
-        var color = targetLock.State == Allegiance.ClientCore.State.MissileLockFeedback.LockState.Partial ? new Color(255, 190, 84) : Alert;
+        var color = targetLock.State == Allegiance.ClientCore.State.MissileLockFeedback.LockState.Partial ? new Color(255, 190, 84)
+            : targetLock.State == Allegiance.ClientCore.State.MissileLockFeedback.LockState.PreLock ? LockArt.PreLockColour : Alert;
         for (int i = 0; i < 4; i++) Arc(targetLock.Center, radius, i * MathF.PI / 2 + .12f, .85f, color, 2 * _scale);
+        DrawPreLockBanner(targetLock, radius);
     }
     private void DrawModernTargetGauge(Vector2 center, float fraction, Color color, float scale)
     {

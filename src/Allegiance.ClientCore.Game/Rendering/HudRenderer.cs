@@ -2778,11 +2778,29 @@ public partial class HudRenderer
                 _sb.Draw(t, ExpandedBlipQuadrantDest(q, w, h, v.Center, delta),
                     RadarBracketRenderer.ExpandedBlipQuadrant(q, t.Width, t.Height), Color.White);
             }
+            DrawPreLockBanner(v, delta + w / 4f);
             return;
         }
 
         // Real sprite unavailable → procedural corner-L bracket fallback.
         DrawLockBracketProcedural(v, radius);
+        DrawPreLockBanner(v, radius);
+    }
+
+    /// <summary>PF1 — the pre-lock's word above its flower, on a dark plate: the colour is not the only sign.</summary>
+    protected void DrawPreLockBanner(in LockBracketView v, float halfHeight)
+    {
+        if (v.State != MissileLockFeedback.LockState.PreLock) return;
+        float k = LockBracketStyle.SpriteScale(_viewportHeight);
+        var (font, scale) = HudFont(NativeFont.MedBoldVerdana, k);
+        var size = font.MeasureString(LockBracketStyle.PreLockBanner) * scale;
+        float pad = MathF.Round(3f * k), width = size.X + 4f * pad, height = size.Y + 2f * pad;
+        float left = MathF.Round(Math.Clamp(v.Center.X - width / 2f, 0f, MathF.Max(0f, _viewportWidth - width)));
+        float top = v.Center.Y - halfHeight - height - pad;
+        if (top < 0f) top = v.Center.Y + halfHeight + pad;
+        top = MathF.Round(top);
+        FillRect(left, top, width, height, new Color(0, 0, 0, 175));
+        RenderText(font, LockBracketStyle.PreLockBanner, new(left + 2f * pad, top + pad), LockArt.PreLockColour, scale);
     }
 
     /// <summary>HUD-19 — the screen destination of native DrawExpandedBlip
@@ -2818,6 +2836,7 @@ public partial class HudRenderer
         Color col = v.State switch
         {
             MissileLockFeedback.LockState.Partial => new(1.00f, 0.72f, 0.10f),   // amber
+            MissileLockFeedback.LockState.PreLock => LockArt.PreLockColour,
             _ => new(1.00f, 0.20f, 0.10f),                                        // hot red
         };
 

@@ -165,6 +165,10 @@ public static class VisualFlags
     /// <summary>NB1 — text, marker and voice for an enemy Nova Bomb in the sector.</summary>
     public const string BombWarningKey = "hud.bombWarning";
 
+    /// <summary>PF1 — the flower in a neutral colour while a missile fired now would reach the target from beyond the lock range. Off by
+    /// default: native shows nothing there (<c>Igc/magazineigc.cpp:134-143</c>). It changes the picture only.</summary>
+    public const string PreLockKey = "hud.preLock";
+
     /// <summary>P1107 — the compact Modern HUD: one font step smaller for the
     /// secondary labels/readouts, smaller and thinner own-status rings with the
     /// percentage centred inside, a tightened gauge cluster and slim horizontal
@@ -424,6 +428,9 @@ public static class VisualFlags
         // NB1 — on by default: the owner asked for it on 2026-12-25. Native gives no warning.
         new VisualFlag(BombWarningKey, "Nova Bomb warning", "text, flashing marker and red alert voice for an enemy Nova Bomb in your sector",
             VisualFlagKind.Toggle, DefaultOn: true),
+        // PF1 — asked for by the owner on 2026-12-26. Native shows its flower from the range of a ship at rest.
+        new VisualFlag(PreLockKey, "Missile pre-lock", "the target flower in white when a missile would already reach",
+            VisualFlagKind.Toggle),
         // P1123 — independent enhancements, all off by default.
         new VisualFlag(AlephGlimpseKey, "Aleph glimpse", "destination sky, transit flare and funnel boost",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'L'),

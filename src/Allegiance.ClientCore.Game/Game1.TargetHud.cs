@@ -83,9 +83,11 @@ public sealed partial class Game1
         MissileLockState lockState;
         Vector3 xnaTarget;
         float? lockWorldRadius = null;
+        MissileLockFeedback.LockState shownState;
         lock (_session.Gate)
         {
             lockState = world.MissileLock;
+            shownState = ShownLockState(world, lockState);   // PF1
             if (!lockState.HasTarget) return null;
             // P523 — anchor the lock box to the pose the renderer drew THIS frame
             // for the lock target (_poses), not the server's raw 20 Hz lock-update
@@ -121,7 +123,8 @@ public sealed partial class Game1
         float? lockScreenRadius = lockWorldRadius is { } lr
             ? ProjectedRadius(xnaTarget, lr, proj, cameraEye)
             : null;
-        return new LockBracketView(screen, MissileLockFeedback.Classify(lockState.LockFraction), _nowSeconds, lockState.LockFraction, lockScreenRadius);
+        return new LockBracketView(screen, shownState, _nowSeconds,
+            shownState == MissileLockFeedback.LockState.PreLock ? 1f : lockState.LockFraction, lockScreenRadius);   // PF1: as large as the full flower
     }
 
     /// <summary>

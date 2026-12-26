@@ -64,6 +64,7 @@ public sealed class LockTextures : IDisposable
 {
     private Texture2D? _partial;
     private Texture2D? _locked;
+    private Texture2D? _preLock;   // PF1 — the full lock's picture in one neutral colour
     private bool _disposed;
 
     /// <summary>The loaded real partial-lock sprite, or null if unavailable.</summary>
@@ -81,6 +82,7 @@ public sealed class LockTextures : IDisposable
     {
         MissileLockFeedback.LockState.Partial => _partial,
         MissileLockFeedback.LockState.Full => _locked,
+        MissileLockFeedback.LockState.PreLock => _preLock,
         _ => null,
     };
 
@@ -91,12 +93,18 @@ public sealed class LockTextures : IDisposable
         _disposed = true;
         _partial?.Dispose();
         _locked?.Dispose();
+        _preLock?.Dispose();
+        _preLock = null;
         _partial = null;
         _locked = null;
     }
 
     /// <summary>The marker drawn again without pixels (<see cref="LockArt"/>), for the Modern HUD.</summary>
-    public static LockTextures Polished(GraphicsDevice gd) => new() { _partial = LockArt.Create(gd, false), _locked = LockArt.Create(gd, true) };
+    public static LockTextures Polished(GraphicsDevice gd)
+    {
+        var (full, preLock) = LockArt.CreateFull(gd);
+        return new() { _partial = LockArt.Create(gd, false), _locked = full, _preLock = preLock };
+    }
 
     /// <summary>Back-compat convenience: load from an on-disk artwork directory.</summary>
     public static LockTextures Load(GraphicsDevice gd, string artworkDir) =>
@@ -144,7 +152,12 @@ public sealed class LockTextures : IDisposable
                 }
                 surface.SetData(colors);
                 if (i == 0) result._partial = surface;
-                else result._locked = surface;
+                else
+                {
+                    result._locked = surface;
+                    result._preLock = new Texture2D(gd, tex.Width, tex.Height);
+                    result._preLock.SetData(LockArt.Neutral(colors, tex.Width, edge: true));
+                }
                 Console.WriteLine($"[monogame] lock sprite '{states[i]}': {tex.Width}x{tex.Height} '{rel}'");
             }
             catch (Exception ex)

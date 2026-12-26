@@ -325,6 +325,7 @@ public sealed partial class Game1
             var lockState = world.MissileLock;
             if (!lockState.HasTarget) return;
             state = MissileLockFeedback.Classify(lockState.LockFraction);
+            if (state == MissileLockFeedback.LockState.None && _preLock is { Shown: true }) state = MissileLockFeedback.LockState.PreLock;   // PF1
             if (state == MissileLockFeedback.LockState.None) return;
             position = lockState.TargetType == Allegiance.Core.IgcObjectType.Ship
                 && ResolveShipAnchor(_poses, world.Ships, lockState.TargetId, out var anchor)
@@ -344,7 +345,12 @@ public sealed partial class Game1
         }
         float distance = TryOwnPose(out var own, out _, out _) ? (position - PoseConverter.ToXna(own)).Length() : 0f;
         _vrMarkers.Add(new VrMarker(position, MathF.Min(VrHudGeometry.BracketAngle(radius, distance) * 1.3f, VrHudGeometry.BracketCapRadians),
-            state == MissileLockFeedback.LockState.Full ? VrLockFullColour : VrLockPartialColour, VrMarkerShape.Lock, null, null,
+            state switch
+            {
+                MissileLockFeedback.LockState.Full => VrLockFullColour,
+                MissileLockFeedback.LockState.PreLock => LockArt.PreLockColour,
+                _ => VrLockPartialColour,
+            }, VrMarkerShape.Lock, state == MissileLockFeedback.LockState.PreLock ? LockBracketStyle.PreLockBanner : null, null,
             RadiusMetres: radius));
     }
 

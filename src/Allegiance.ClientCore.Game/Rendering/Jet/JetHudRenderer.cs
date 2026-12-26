@@ -99,6 +99,7 @@ public sealed partial class JetHudRenderer : IHudSkinRenderer
     private const string ReverseLabel = "REV";
     // P1037 — target / lock / order text (pure ASCII: the HUD fonts bake 32..126).
     private const string LockCaption = "LOCK";
+    private const string PreLockCaption = "MSL IN RANGE";   // PF1; the gun lead has "IN RANGE"
     /// <summary>P1039b — the label of the fixed target-data fallback slot (the TGT block).</summary>
     private const string TargetBlockWord = "TGT";
     private const string InRangeLabel = "IN RANGE";
@@ -1337,8 +1338,10 @@ public sealed partial class JetHudRenderer : IHudSkinRenderer
         // the SAME native-size half the designator draws with, so the cue hugs its corners.
         float designatorHalf = JetTargetGeometry.DesignatorHalf(lockState.ScreenRadius, scale, toEdge);
         float distance = JetTargetGeometry.LockCueCornerDistance(designatorHalf, lockState.Fraction, scale);
-        bool full = lockState.State == MissileLockFeedback.LockState.Full;
-        Color ink = full ? _painter.Hot : _painter.Dim;
+        // PF1 — the pre-lock is the full cue in a colour of its own, with its own word.
+        bool preLock = lockState.State == MissileLockFeedback.LockState.PreLock;
+        bool full = preLock || lockState.State == MissileLockFeedback.LockState.Full;
+        Color ink = preLock ? LockArt.PreLockGrey : full ? _painter.Hot : _painter.Dim;
         float step = JetTargetGeometry.LockCornerSweep / JetTargetGeometry.LockCornerDashes;
         // P1039b — the radar scope is fixed furniture drawn BEFORE this world-anchored cue: an
         // arc that would overwrite the instrument's frame, bands or readings is clipped (native
@@ -1380,13 +1383,13 @@ public sealed partial class JetHudRenderer : IHudSkinRenderer
         float extent = distance + _painter.Stroke;
         if (full)
         {
-            Vector2 size = _painter.Measure(LockCaption, large: false, scale);
+            Vector2 size = _painter.Measure(preLock ? PreLockCaption : LockCaption, large: false, scale);
             JetReadoutPlacement.Placement placed = JetReadoutPlacement.Place(
                 JetReadoutPlacement.CaptionOrder, center.X, center.Y, center.Y - extent,
                 extent, size.X, size.Y, scale, w, h, Furniture, _targetReadoutBox);
             _lockReadoutBox = new RectangleF(placed.X, placed.Y, size.X, size.Y);
             _painter.CueReadout(_lockReadoutBox);
-            _painter.Text(LockCaption, new(placed.X, placed.Y), large: false, scale, _painter.Hot);
+            _painter.Text(preLock ? PreLockCaption : LockCaption, new(placed.X, placed.Y), large: false, scale, ink);
             return;
         }
         string percent = LockText(lockState.Fraction);

@@ -33,9 +33,15 @@ public sealed class CollisionShapes(Func<string, CvhFile?> read)
     public CvhFile? Get(string model)
     {
         if (_shapes.TryGetValue(model, out var shape)) return shape;
+        Ask(model);
+        return null;
+    }
+
+    // Apart from Get, whose usual answer would else allocate for the worker's closure too.
+    private void Ask(string model)
+    {
         _shapes[model] = null;
         _worker = _worker.ContinueWith(_ => _read.Enqueue((model, Read(model))), TaskScheduler.Default);
-        return null;
     }
 
     /// <summary>Ask again for what was missing: the browser fetches a sector's files while it is entered.</summary>

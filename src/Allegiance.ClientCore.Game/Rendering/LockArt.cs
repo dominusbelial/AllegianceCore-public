@@ -40,6 +40,52 @@ public static class LockArt
         return texture;
     }
 
+    /// <summary>PF1 — the one colour of the pre-lock's flower: a cold white, beside the lock's green and gold.</summary>
+    public static readonly Color PreLockColour = new(232, 240, 255);
+
+    /// <summary>PF1 — the same for the jet HUD, whose own full lock is already nearly white: a grey.</summary>
+    public static readonly Color PreLockGrey = new(150, 158, 172);
+
+    /// <summary>PF1 — full lock and pre-lock from the same drawing.</summary>
+    public static (Texture2D Full, Texture2D PreLock) CreateFull(GraphicsDevice device)
+    {
+        var full = new Texture2D(device, TextureSize, TextureSize, true, SurfaceFormat.Color);
+        var neutral = new Texture2D(device, TextureSize, TextureSize, true, SurfaceFormat.Color);
+        for (int level = 0, size = TextureSize; size > 0; level++, size /= 2)
+        {
+            var pixels = Draw(true, size);
+            full.SetData(level, null, pixels, 0, size * size);
+            neutral.SetData(level, null, Neutral(pixels, size, edge: false), 0, size * size);
+        }
+        return (full, neutral);
+    }
+
+    /// <summary>PF1 — the same marker in <see cref="PreLockColour"/>: every pixel keeps its cover, the bright ones become the colour and
+    /// only the dark lines between the parts stay dark. <paramref name="edge"/> adds the dark rim the original's picture lacks, so that
+    /// a white flower is seen before a white planet.</summary>
+    internal static Color[] Neutral(Color[] pixels, int size, bool edge)
+    {
+        var result = new Color[pixels.Length];
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            var p = pixels[i];
+            if (p.A == 0)
+            {
+                int x = i % size, y = i / size;
+                if (edge && (Solid(x - 1, y) || Solid(x + 1, y) || Solid(x, y - 1) || Solid(x, y + 1))) result[i] = new Color(0, 0, 0, 170);
+                continue;
+            }
+            // A premultiplied pixel's strongest channel says how lit it is, whatever its hue.
+            float lit = Math.Clamp(MathF.Max(p.R, MathF.Max(p.G, p.B)) / (float)p.A * 1.7f - .35f, 0, 1) * p.A / 255f;
+            // White needs a stronger dark edge than green and gold do.
+            if (lit <= 0) { result[i] = new Color((byte)0, (byte)0, (byte)0, (byte)Math.Min(255, p.A * 9 / 5)); continue; }
+            result[i] = new Color((byte)(PreLockColour.R * lit), (byte)(PreLockColour.G * lit), (byte)(PreLockColour.B * lit), p.A);
+        }
+        return result;
+
+        bool Solid(int x, int y) => x >= 0 && y >= 0 && x < size && y < size && pixels[y * size + x].A > 0;
+    }
+
     /// <summary>The marker's pixels at one size, premultiplied.</summary>
     internal static Color[] Draw(bool full, int size)
     {

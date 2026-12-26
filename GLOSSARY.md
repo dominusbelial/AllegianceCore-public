@@ -3942,6 +3942,10 @@ list in **reverse**.
   *emblem* what a faction's picture adds to it: `src/Allegiance.ClientCore.Game/Rendering/FactionArtPictures.cs` divides one by the other.
   Drawing and upload: `src/Allegiance.ClientCore.Game/Rendering/FactionArtRenderer.cs`; the game's side:
   `src/Allegiance.ClientCore.Game/Game1.FactionArt.cs`. Desktop only. Proof: `tools/fa1-faction-art-proof/Program.cs`. Report `FACTION_ART_FA1.md`.
+- **Pre-lock (PF1)** — the target flower in a neutral colour with "IN RANGE": no lock yet, but a missile fired now would reach the
+  target, because it keeps its ship's speed. Port addition, `visuals.hud.preLock`, picture only. How far a missile gets:
+  `src/Allegiance.Core/Sim/MissileReach.cs`; when it is shown, its margin and its tone: `src/Allegiance.ClientCore/State/MissilePreLock.cs`;
+  what it reads from the world: `src/Allegiance.ClientCore.Game/Game1.PreLock.cs`. Report: `PRE_LOCK_PF1.md`.
 - **Launch view (LV1)** — the camera outside the ship in the first seconds after a launch (native `OverrideCamera`, `WinTrek/trekigc.cpp:2917-2925`).
   Option `visuals.launchView`: `off`, `classic` (native), `a` *orbit* (default since 2026-12-25), `b` *fly-by*. The *shot* is its 3 s outside, the *way home* the glide into
   the player's own view (1 s, 2 s to the chase view), *taking over* what ends the shot early in A and B. Camera path:
