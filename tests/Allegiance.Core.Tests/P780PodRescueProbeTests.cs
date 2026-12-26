@@ -63,12 +63,12 @@ public class P780PodRescueProbeTests
     /// <c>with</c> clone, the same technique StationRescueModelTests uses for
     /// station capability bits).</summary>
     private static Probe AddProbe(Mission m, short sectorId, short probeTypeId, short side, Vector3 pos,
-        short? overrideEabm = null, short id = 6700)
+        short? overrideEabm = null, short id = 6700, double created = 1000.0)
     {
         var type = m.Core.ProbeTypes[probeTypeId];
         if (overrideEabm is { } eabm) type = type with { EabmCapabilities = eabm };
         var sector = m.Sectors.First(s => s.Id == sectorId);
-        var probe = new Probe(id, sector, type, pos, now: 1000.0, sideId: side);
+        var probe = new Probe(id, sector, type, pos, now: created, sideId: side);
         sector.Add(probe);
         return probe;
     }
@@ -235,6 +235,36 @@ public class P780PodRescueProbeTests
         Assert.Equal((short)1, dest!.Value.SideId);
         Assert.True(m.Core.StationTypes[dest.Value.StationTypeId].HasCapability(DataStationTypeIGC.SabmRestart));
         Console.WriteLine($"P780-ANY: side-1 pod {pod.Id} on side-0 Sanctuary probe {probe.Id} (0x4000) -> queued; destination = own-side station {dest.Value.StationId} (side {dest.Value.SideId})");
+    }
+
+    /// <summary>The player's autopilot flies a pod into the probe. Braking for it stopped the pod 60 u away, unrescued
+    /// (seen in play on 2026-12-26).</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_pod_reaches_the_probe_only_when_it_flies_into_it(bool into)
+    {
+        Require.Artwork();
+        var m = Assembly();
+        var target = new Vector3(0, 0, -900);
+        AddProbe(m, FlySector, 2, side: 0, target, created: 0);
+        var sector = m.Sectors.First(s => s.Id == FlySector);
+        double now = 0;   // a ship's own clock and its oxygen start at zero
+        var pod = Lifepod(m, FlySector, 1, new Vector3(0, 0, 0), side: 0);
+
+        bool rescued = false;
+        for (int i = 0; i < 1200 && !rescued; i++)
+        {
+            pod.Controls = into
+                ? Allegiance.ClientCore.Flight.AutopilotSteering.Pursue(pod.Position, pod.Orientation, target)
+                : Allegiance.ClientCore.Flight.AutopilotSteering.SteerToward(pod.Position, pod.Orientation, target, pod.Velocity);
+            sector.Update(now += 0.05);
+            rescued = sector.DrainStationRescues().Any();
+        }
+        Assert.False(pod.Dead);
+        Assert.Equal(into, rescued);
+        if (!into) Assert.InRange((pod.Position - target).Length(), 20f, 150f);   // it did fly there, and stopped short
     }
 
     /// <summary>⭐ Test 8 — a site that refuses (returns false from

@@ -10,6 +10,7 @@ public sealed partial class Game1
     /// title).</summary>
     private void EngageAutopilotToward(AutopilotTarget at, string logPrefix)
     {
+        at = WithProbeName(at);
         _autoTarget = at;
         _autoPilotEngaged = true;
         // A new order starts its own P862 hold window (see AutopilotHoldClock).

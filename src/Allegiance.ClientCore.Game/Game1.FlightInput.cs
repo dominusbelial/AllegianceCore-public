@@ -3292,11 +3292,15 @@ public sealed partial class Game1
             return true;
         }
 
+        // Native flies at a probe with full speed and never stops short of it (Igc/common.cpp:1497-1503), and a rescue probe
+        // helps only on touch (Igc/shipIGC.cpp:896-909). Until 2026-12-26 the arrival rule below parked the pod 60 u away.
+        bool intoRescueProbe = !routed && tgt.Kind == TargetKind.Probe && OwnPodIsRescuedBy(tgt.Id);
+
         // Same-sector arrival/disengage law (existing, unchanged for same-sector
         // targets). A routed cross-sector goal is a warp mouth — distance to the
         // raw target is meaningless until the ship reaches its sector, so the
         // arrival disengage is only evaluated for same-sector (non-routed) goals.
-        if (!routed)
+        if (!routed && !intoRescueProbe)
         {
             float distance = (goal - pos).Length();
             bool targetStationary = _autoTargetAtEngage is { } engagePos
@@ -3353,7 +3357,7 @@ public sealed partial class Game1
         // speed, not braked to a stop at the mouth (else a small hull re-crosses the
         // aleph and oscillates): pursue the warp. A same-sector destination target
         // keeps the normal braking law and stops at it.
-        if (routed)
+        if (routed || intoRescueProbe)
             controls = AutopilotSteering.Pursue(pos, orient, steerPos);
         else
             controls = AutopilotSteering.SteerToward(pos, orient, steerPos, vel, brakeDeceleration: decel);
@@ -3474,6 +3478,21 @@ public sealed partial class Game1
             return true;
         }
     }
+
+    private bool OwnPodIsRescuedBy(short probeId)
+    {
+        var world = _session.World;
+        lock (_session.Gate)
+            return world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own) && world.MySideId is { } side
+                && world.Probes.TryGetValue(probeId, out var probe)
+                && ProbeRescues(ShipRoleBits(own.HullId), ProbeRoleBits(probe.ProbetypeId),
+                    probe.SideId == side || world.AreAllied(side, probe.SideId));
+    }
+
+    /// <summary>Who a touched probe takes home (<c>Igc/shipIGC.cpp:898-906</c>).</summary>
+    internal static bool ProbeRescues(short hullAbilities, short probeAbilities, bool friendly) =>
+        (hullAbilities & DataHullTypeIGC.HabmLifepod) != 0
+        && ((probeAbilities & DataProbeTypeIGC.EabmRescueAny) != 0 || friendly && (probeAbilities & DataProbeTypeIGC.EabmRescue) != 0);
 
     /// <summary>P541 — is the own ship currently in <paramref name="clusterId"/>?
     /// The arrival predicate for the cluster-goto autopilot (the own ship is

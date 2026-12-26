@@ -777,6 +777,7 @@ public sealed partial class Game1
     private void CommitTargetForPlayer(AutopilotTarget picked)
     {
         bool changed = !(_autoTarget is { } cur && cur.Kind == picked.Kind && cur.Id == picked.Id);
+        picked = WithProbeName(picked);
         _autoTarget = picked;
         // HUD-8b — native SetTarget also writes the c_cmdCurrent slot
         // (WinTrek.cpp:8823-8852): send the real ORDER_CHANGE so the server's
@@ -784,6 +785,25 @@ public sealed partial class Game1
         // slot the red order arrow reads.
         SendCurrentCommandToServer(picked);
         if (changed) PlayTargetChanged();
+    }
+
+    /// <summary>Port addition: a probe that is a target shows what it is instead of its number. In a lifepod the way home can be a
+    /// rescue probe, and "probe -1103" gave no hint that it helps (Domingo 2026-12-26).</summary>
+    private AutopilotTarget WithProbeName(AutopilotTarget target)
+    {
+        if (target.Kind != TargetKind.Probe) return target;
+        lock (_session.Gate)
+            return _session.World.Probes.TryGetValue(target.Id, out var probe) && _shopCatalog?.ProbeTypes is { } types
+                && types.TryGetValue(probe.ProbetypeId, out var type) && ProbeName(type.LauncherName, type.EabmCapabilities) is { } name
+                ? target with { Name = name } : target;
+    }
+
+    internal static string? ProbeName(string? launcher, short abilities)
+    {
+        string name = launcher?.Trim('\0', ' ') ?? "";
+        if (name.Length == 0) return null;
+        return (abilities & DataProbeTypeIGC.EabmRescueAny) != 0 ? $"{name} (rescues any pod)"
+            : (abilities & DataProbeTypeIGC.EabmRescue) != 0 ? $"{name} (rescues your pods)" : name;
     }
 
     /// <summary>The P769/SIM-0197 TargetKilled retarget decision: whether native

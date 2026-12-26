@@ -103,6 +103,23 @@ public class P977EjectAlliedRescueTests
         AddWarp(w, (short)(firstId + 1), firstId, secondCluster, secondX);
     }
 
+    [Theory]
+    [InlineData("Sanctuary", 0x4000, "Sanctuary (rescues any pod)")]
+    [InlineData("Beacon\0\0", 0x2000, "Beacon (rescues your pods)")]
+    [InlineData("EWS Probe 1", 0, "EWS Probe 1")]
+    [InlineData("", 0x4000, null)]
+    public void A_probe_target_shows_what_it_is(string launcher, int abilities, string? shown) =>
+        Assert.Equal(shown, Game1.ProbeName(launcher, (short)abilities));
+
+    [Theory]
+    [InlineData(true, 0x4000, false, true)]    // Sanctuary: any pod
+    [InlineData(true, 0x2000, true, true)]
+    [InlineData(true, 0x2000, false, false)]
+    [InlineData(true, 0x0098, true, false)]    // a teleport probe: the pod must not ram it
+    [InlineData(false, 0x4000, true, false)]   // no pod
+    public void The_autopilot_flies_a_pod_into_the_probes_that_rescue_it(bool pod, int abilities, bool friendly, bool expected) =>
+        Assert.Equal(expected, Game1.ProbeRescues(pod ? DataHullTypeIGC.HabmLifepod : (short)0, (short)abilities, friendly));
+
     [Fact]
     public void Allied_rescue_station_is_chosen_when_it_is_the_only_rescue_point()
     {
