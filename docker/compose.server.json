@@ -32,6 +32,7 @@
   },
   "liveSettings": {
     "timeDilation": "auto",
+    "finalExplosionSeconds": 6,
     "seenWarpRouting": false
   },
   "identity": {

@@ -536,6 +536,9 @@ public sealed class LiveSettingsConfig
     /// an intermission. Enabled by default for this dedicated server. Disable to
     /// retain the ready-up flow. Legacy GameConfig.AutoRestart remains independent.</summary>
     public AutoNextMatchConfig AutoNextMatch { get; set; } = new();
+    /// <summary>Port addition: when a fallen base wins the match, the battle runs on for this many simulation seconds
+    /// before the result covers it, so everybody sees the explosion. 0 = at once, as native. At most 30.</summary>
+    public double FinalExplosionSeconds { get; set; }
     /// <summary>
     /// P378 — the server-wide debug-mode flag (default <c>false</c>). When
     /// <c>true</c>, useful live-testing conveniences become available; the

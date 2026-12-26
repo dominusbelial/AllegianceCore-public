@@ -28,6 +28,7 @@ public sealed partial class Server
         var live = config.LiveSettings ?? new LiveSettingsConfig();
         if (live.AutoNextMatch is { } next && (!double.IsFinite(next.IntermissionSeconds) || next.IntermissionSeconds < 0 || next.IntermissionSeconds > 3600))
             throw new InvalidDataException("liveSettings.autoNextMatch.intermissionSeconds must be finite and in [0, 3600]");
+        CheckFinalExplosion(live);
         var endurance = ResolveLifepodEnduranceOverride(live);
         InitTimeScale();
         ResolvePoolSizing();

@@ -327,7 +327,7 @@ public sealed record SkirmishOptions
             {
                 TestUnlock = new() { Enabled = !HostLan && TechMode == "unlocked", Money = 1_000_000 },
                 AdminCheats = !HostLan && Seed is not null ? new() { Enabled = true, AllowNames = [Benchmark.BenchmarkCommand.PilotName] } : null,
-                TimeDilation = "auto", AutoNextMatch = new() { Enabled = true },
+                TimeDilation = "auto", AutoNextMatch = new() { Enabled = true }, FinalExplosionSeconds = 6,
                 TestHarness = new() { Enabled = !HostLan && TechMode == "unlocked", Money = 1_000_000, IgnoreTechGate = TechMode == "unlocked" }
             },
             Games = [new()

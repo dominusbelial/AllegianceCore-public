@@ -225,6 +225,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Skirmish preset marker | ruleset | `server.games[].skirmishPreset` | false | `src/Allegiance.Server/ServerConfig.cs:72` | `docs/reports/P914_REPORT.md` |
 | Auto next match | ruleset | `server.liveSettings.autoNextMatch.enabled` | true | `src/Allegiance.Server/ServerConfig.cs:470` | `docs/reports/P660_NEXT_MATCH.md` |
 | Auto next-match intermission | ruleset | `server.liveSettings.autoNextMatch.intermissionSeconds` | 30 | `src/Allegiance.Server/ServerConfig.cs:472` | `docs/reports/P660_NEXT_MATCH.md` |
+| Final explosion before the result | ruleset | `server.liveSettings.finalExplosionSeconds` | 0 (skirmish and the shipped server files 6) | `src/Allegiance.Server/ServerConfig.cs:542` | `docs/NEXT_MATCH.md` |
 | Seen-warp routing | ruleset | `server.liveSettings.seenWarpRouting` | false | `src/Allegiance.Server/ServerConfig.cs:482` | `docs/reports/P923_REPORT.md` |
 | Server debug mode | tooling | `server.liveSettings.debugMode` | false | `src/Allegiance.Server/ServerConfig.cs:499` | `docs/reports/P378_DEBUG_MODE.md` |
 | Admin simulation time scale | tooling | `server.liveSettings.timeScale` | null; 1.0 | `src/Allegiance.Server/ServerConfig.cs:513` | `docs/reports/P612_CAMERAS_AND_CINEMATIC_MODE.md` |

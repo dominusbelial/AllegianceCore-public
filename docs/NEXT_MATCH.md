@@ -24,3 +24,10 @@ Set `enabled` to `false` to keep the previous ready-up behavior: migrated player
 The native basis is `FedSrv/fsmission.cpp:3539-3546` (restart `SET_START_TIME` while NotStarted), `:1926-1976` (briefing and Starting), `:2604-2622` (retain players via reset), and `WinTrek/gameoverscreen.cpp:630-666` (scoreboard timer and automatic team-screen handoff). Default enablement and auto-completing readiness are dedicated-server policy choices. Clock initialization follows `Igc/missionigc.cpp:3055-3059`; the ten-minute guard is preserved.
 
 Verification and measurements: [P660 report](reports/P660_NEXT_MATCH.md).
+
+## The last base explodes before the result
+
+Native shows the result in the moment the last base falls, so its explosion is never seen. `liveSettings.finalExplosionSeconds`
+(0 through 30 simulation seconds) lets the battle run on for that long first. The skirmish and the server files in this
+repository use 6; without the setting it is 0, as native. The result is fixed when the base falls: no other win, draw or clock
+replaces it, and the beaten side keeps its pilots in the battle. It applies to a base that is destroyed, not to a captured one.

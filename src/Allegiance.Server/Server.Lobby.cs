@@ -54,7 +54,7 @@ public sealed partial class Server
     /// </summary>
     private void CheckForVictoryByInactiveSides(Mission mission)
     {
-        if (mission.Stage == MissionStage.Over)
+        if (ResultKnown(mission))
             return;                                  // idempotent: already decided
 
         // P548 — native's stage gate (fsmission.cpp:1147,
@@ -242,7 +242,7 @@ public sealed partial class Server
     private void DeactivateSideForPeerDeparture(Mission mission, Side? side)
     {
         if (side is null) return;                      // defensive: side vanished
-        if (mission.Stage == MissionStage.Over) return; // idempotent: already decided
+        if (ResultKnown(mission)) return;             // idempotent: already decided
         if (_config.LiveSettings?.DebugMode == true)
         {
             // P388 — the empty debug arena is the designed steady state; a
@@ -295,12 +295,12 @@ public sealed partial class Server
     /// must be its own, unconditional check. Runs on the sim thread (inside the
     /// sector pass that performed the kill/capture), the same one that owns
     /// <c>_peerShips</c>.</summary>
-    private void OnSideLostRestartStation(Mission mission, short sideId)
+    private void OnSideLostRestartStation(Mission mission, short sideId, bool captured)
     {
         // Offline station death delegates to Training, without FedSrv side
         // elimination (WinTrek/trekigc.cpp:4325-4362). M8's timed goals own the
         // defenders' later idle orders (training/mission8.cpp:629-638).
-        if (mission.IsTraining) return;
+        if (mission.IsTraining || ResultKnown(mission)) return;
         var side = mission.Sides.FirstOrDefault(s => s.Id == sideId);
         if (side is null || !side.Active)
             return;                                   // unknown or already-inactive side
@@ -314,7 +314,8 @@ public sealed partial class Server
                 if (st.SideId == sideId && st.Type.HasCapability(DataStationTypeIGC.SabmRestart))
                     return;                           // still owns a restart station — not eliminated
 
-        DeactivateSide(mission, side);
+        if (captured) DeactivateSide(mission, side);
+        else EliminateByFallenBase(mission, side);
     }
 
     /// <summary>
@@ -451,7 +452,7 @@ public sealed partial class Server
     /// path (which also runs P439's mission rotation).</summary>
     private void CheckForVictoryByInactiveSidesAfterDeactivation(Mission mission)
     {
-        if (mission.Stage == MissionStage.Over)
+        if (ResultKnown(mission))
             return;                                   // idempotent: already decided
 
         // P844/SIM-0533 — native's AllowEmptyTeams gate (fsmission.cpp:3808-3811):
@@ -564,6 +565,7 @@ public sealed partial class Server
     {
         if (mission.IsTraining) return; // the lesson graph owns completion
         if (mission.Stage == MissionStage.Over) return;
+        _fixedResults.Remove(mission);
         mission.Stage = MissionStage.Over;
         EndInfectionMatch(mission);   // P1166
         EndPlayMatch(mission, winnerId == GameOver.NA ? null : winnerId);
@@ -3469,7 +3471,7 @@ private void CompleteStartCountdown(Mission mission, double now)
     /// when no side remains).</summary>
     private void DeclareDraw(Mission mission)
     {
-        if (mission.Stage == MissionStage.Over) return;   // idempotent
+        if (ResultKnown(mission)) return;   // idempotent
         // P439 — one shared game-over path: route through DeclareGameOver so
         // the game-over → fresh-mission rotation lives in a single place. Keep
         // the draw-specific log line (the "draw via AcceptDraw ballot" text) and

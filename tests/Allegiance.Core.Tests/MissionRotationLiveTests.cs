@@ -30,7 +30,7 @@ namespace Allegiance.Core.Tests;
 /// [Collection("LiveNetwork")] keeps this suite sequential with the others.
 /// </summary>
 [Collection("LiveNetwork")]
-public class MissionRotationLiveTests
+public partial class MissionRotationLiveTests
 {
     private static readonly string ArtRoot = TestArtRoot.Value;
 

@@ -1163,7 +1163,7 @@ public sealed partial class Server
         if (dev.DevelopmentId == Mission.TeamMoneyDevelopmentId && mission.ProsperityEnabled)
         {
             var (pWinner, pChanged) = mission.RecomputeProsperityAndArtifacts();
-            if (pWinner is not null && mission.Stage != MissionStage.Over)
+            if (pWinner is not null && !ResultKnown(mission))
                 DeclareGameOver(mission, pWinner.Id,
                     $"{pWinner.Name} has proven the economic value of their outpost.");   // FedSrv.CPP:11276-11277
             else if (pChanged)

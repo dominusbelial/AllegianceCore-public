@@ -41,7 +41,7 @@ public sealed partial class Server
     {
         foreach (var (mission, finale) in _researchFinales.ToArray())
         {
-            if (!_missions.Contains(mission) || mission.Stage != MissionStage.Started)
+            if (!_missions.Contains(mission) || mission.Stage != MissionStage.Started || ResultKnown(mission))
             { _researchFinales.Remove(mission); continue; }
             if (now < finale.Deadline) continue;
             // Countdown expiry owns a coincident deadline and its cap receipt.

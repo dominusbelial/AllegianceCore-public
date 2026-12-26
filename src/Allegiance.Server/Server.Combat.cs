@@ -1694,7 +1694,7 @@ public sealed partial class Server
             // Native CheckForVictoryByStationKill deactivates a side with no
             // restart base before CaptureStation tests its old active flag
             // (fsmission.cpp:3698-3715; fsship.cpp:693-695).
-            OnSideLostRestartStation(mission, capture.OldSide);
+            OnSideLostRestartStation(mission, capture.OldSide, captured: true);
             if (mission.Sides.Any(side => side.Id == capture.OldSide && side.Active))
                 VacateStation(capture.Station);
         }
@@ -1714,13 +1714,14 @@ public sealed partial class Server
                 $"{killerSide.Name} has destroyed {ownerSide.Name}'s {killAnnounce.Station.Data.Name}.");
         }
 
-        if (winner is not null && mission.Stage != MissionStage.Over)
+        if (winner is not null && !ResultKnown(mission))
         {
             string winnerName = winner.Name ?? $"side{winner.Id}";
-            DeclareGameOver(mission, winner.Id,
-                victory is null ? $"{winnerName} won by achieving the conquest/territory victory objective."
-                    : mission.StationVictoryReason(winner, victory.Station, victory.Launcher,
-                        victory.Launcher is Ship actor ? PeerName(actor) : null, victory.Captured, victory.Built));
+            string reason = victory is null ? $"{winnerName} won by achieving the conquest/territory victory objective."
+                : mission.StationVictoryReason(winner, victory.Station, victory.Launcher,
+                    victory.Launcher is Ship actor ? PeerName(actor) : null, victory.Captured, victory.Built);
+            if (victory is { Captured: false, Built: false }) WinByFallenBase(mission, winner.Id, reason);
+            else DeclareGameOver(mission, winner.Id, reason);
         }
     }
 
@@ -1762,7 +1763,7 @@ public sealed partial class Server
                 SendPeer(t, packet);
         }
 
-        if (winner is not null && mission.Stage != MissionStage.Over)
+        if (winner is not null && !ResultKnown(mission))
         {
             string winnerName = winner.Name ?? $"side{winner.Id}";
             DeclareGameOver(mission, winner.Id,
@@ -1808,7 +1809,7 @@ public sealed partial class Server
                 SendPeer(t, packet);
         }
 
-        if (winner is not null && mission.Stage != MissionStage.Over)
+        if (winner is not null && !ResultKnown(mission))
         {
             string winnerName = winner.Name ?? $"side{winner.Id}";
             // FedSrv/FedSrv.CPP:11790,11846,11875-11880: the outer
@@ -2523,7 +2524,7 @@ public sealed partial class Server
         {
             // Native FedSrv.CPP:13906-13920: a secure passes the capturer;
             // death/expiry passes NULL. No eligible pedestal after a capture wins.
-            if (capturer is not null && mission.Stage != MissionStage.Over)
+            if (capturer is not null && !ResultKnown(mission))
                 DeclareGameOver(mission, capturer.Id,
                     $"{capturer.Name} wins. Team owning captured flag has no stations left.");
             Console.WriteLine($"[loot] flag {sidFlag}: no eligible pedestal station to respawn at — left unspawned");
@@ -3286,7 +3287,7 @@ public sealed partial class Server
                 var (winner, changed) = mission.RecomputeProsperityAndArtifacts();
                 if (changed || winner is not null)
                     mission.Site.ProsperityArtifactComputed(mission, changed, null);
-                if (winner is not null && mission.Stage != MissionStage.Over)
+                if (winner is not null && !ResultKnown(mission))
                     DeclareGameOver(mission, winner.Id,
                         $"{winner.Name} wins with the artifact recovered by {PeerName(ship) ?? $"ship{ship.Id}"}");
                 // Native intent: FedSrv.CPP:13149-13158 artifact text; its
@@ -3297,7 +3298,7 @@ public sealed partial class Server
                 var (winner, changed) = mission.RecomputeFlagsAndKills();
                 if (changed || winner is not null)
                     mission.Site.FlagsKillsComputed(mission, changed, null);
-                if (winner is not null && mission.Stage != MissionStage.Over)
+                if (winner is not null && !ResultKnown(mission))
                     DeclareGameOver(mission, winner.Id,
                         $"{winner.Name} wins with the flag recovered by {PeerName(ship) ?? $"ship{ship.Id}"}"); // FedSrv.CPP:13153-13158
             }

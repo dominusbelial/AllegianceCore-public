@@ -101,6 +101,7 @@ public sealed partial class Server
         Console.WriteLine($"[boot] sim.crowdingPenalty = {(crowdingEnabled ? "native" : "off")}");
         _period = _config.UpdatesPerSecond > 0 ? 1.0 / _config.UpdatesPerSecond : 0.05;
         _simNow = 0.0;
+        CheckFinalExplosion(_config.LiveSettings);
         var next = _config.LiveSettings?.AutoNextMatch;
         if (next is not null && (!double.IsFinite(next.IntermissionSeconds) || next.IntermissionSeconds < 0
             || next.IntermissionSeconds > 3600))
@@ -1043,7 +1044,7 @@ public sealed partial class Server
         _host.ShipDamaged = BroadcastShipDamaged;              // P751: wire the site's DamageShipEvent to NPC under-attack / friendly-fire chat warnings
         _host.StationCaptured = BroadcastStationCapture;       // P126: wire the site's CaptureStationEvent to the WHOLE-mission STATION_CAPTURE(58) broadcast
         _host.VictoryByStationsComputedHook = OnVictoryByStationsComputed;  // P191: wire the site's post-capture/kill recompute to GAME_STATE(155) + P178 GameOver
-        _host.SideLostRestartStationHook = OnSideLostRestartStation;   // P455: wire the site's restart-station-loss seam to the station-elimination win (DeactivateSide)
+        _host.SideLostRestartStationHook = (mission, side) => OnSideLostRestartStation(mission, side, captured: false);   // P455: wire the site's restart-station-loss seam to the station-elimination win (DeactivateSide)
         _host.ProsperityArtifactComputedHook = OnProsperityArtifactComputed;  // P302: wire the prosperity/artifact recompute to GAME_STATE(155) + P178 GameOver
         _host.FlagsKillsComputedHook = OnFlagsKillsComputed;  // P303: wire the flags/kills recompute to GAME_STATE(155) + P178 GameOver
         _host.ChatRequested = SendSiteChat;

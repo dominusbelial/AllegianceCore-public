@@ -41,9 +41,11 @@ public sealed partial class Server
                 _chatBudgets[peer.Key] = ((int)Math.Min(_chatBudgetMax,
                     (long)current.Budget + _chatBudgetRefillPerTick), TickIndex);
 
+        ShowFixedResults(now);
         // Declaring a result rotates the mission in place; use a snapshot.
         foreach (var mission in _missions.ToArray())
         {
+            if (ResultKnown(mission)) continue;
             var result = mission.EvaluateCountdown(now, stationKillsCriterion: _config.Showcase.StationKillsDecideDeadline);
             if (!result.Expired) continue;
             if (mission.IsShowcasePreset)
