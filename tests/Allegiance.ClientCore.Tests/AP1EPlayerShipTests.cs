@@ -20,6 +20,16 @@ public sealed class AP1EPlayerShipTests
         Assert.Equal(goes, BotManager.TeamReady(gunners, seats, wing, waited));
 
     [Fact]
+    public void The_screen_counts_those_who_are_there_and_says_why_it_goes()
+    {
+        Assert.Equal("waiting for gunners 1/2, wing 3/3, 42 s", BotManager.WaitingText(1, 2, 5, 18.4));
+        Assert.Equal("waiting for gunners 0/2, wing 0/3, 0 s", BotManager.WaitingText(0, 2, 0, 61));
+        Assert.Equal("all aboard, launching", BotManager.LeavingText(2, 2, 4, true));
+        Assert.Equal("launching with gunners 1/2, wing 2/3", BotManager.LeavingText(1, 2, 2, true));
+        Assert.Equal("the base is under attack, launching", BotManager.LeavingText(1, 2, 3, false));
+    }
+
+    [Fact]
     public void A_pod_and_an_empty_hull_are_no_choice()
     {
         var core = Catalog.RepresentativeCore();
@@ -97,20 +107,29 @@ public sealed class AP1EPlayerShipLiveTests(ITestOutputHelper output)
         }
         var watch = Stopwatch.StartNew();
         short flown = -1;
+        var said = new List<string>();
         IReadOnlyList<ExpandedPartData>? parts = null;
         while (watch.Elapsed.TotalSeconds < 90 && flown < 0)
         {
             lock (session.Gate)
                 if (session.World.MyShipId is { } id && session.World.Ships.TryGetValue(id, out var ship) && ship.StationId < 0 && ship.Latest is not null)
                     (flown, parts) = (ship.HullId, ship.Loadout);
+            if (said.LastOrDefault() != lease.Moment.Doing) said.Add(lease.Moment.Doing);
             await Task.Delay(40);
         }
         double after = watch.Elapsed.TotalSeconds;
+        for (int i = 0; i < 25; i++) { if (said.LastOrDefault() != lease.Moment.Doing) said.Add(lease.Moment.Doing); await Task.Delay(40); }
         lease.Revoke();
         output.WriteLine($"{core.HullTypes[pick.HullId].Name}: flown {flown} after {after:F1} s");
         Assert.Equal(pick.HullId, flown);
         Assert.Equal(chosen.Parts.Where(p => p.MountId < 0x80).Select(p => p.PartId).Order(), parts!.Select(p => p.PartId).Order());
-        if (kind == "bomber") Assert.InRange(after, 50, 75);
+        output.WriteLine(string.Join(" | ", said));
+        if (kind == "bomber")
+        {
+            Assert.InRange(after, 50, 75);
+            Assert.True(said.Count(s => s.StartsWith("waiting for gunners 0/")) > 40, "the seconds run down on the screen");
+            Assert.Contains(said, s => s.StartsWith("launching with gunners 0/"));
+        }
         else Assert.InRange(after, 0, 30);
 
         BotManager.LoadoutShop? Shop() => session.World is { MySideId: { } side, MyShipId: { } ship } ? BotManager.CurrentLoadoutShop(session, side, ship) : null;

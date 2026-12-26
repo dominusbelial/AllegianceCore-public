@@ -13,7 +13,7 @@ internal sealed partial class BotManager
 {
     /// <summary>The longest wait for team mates, how many beside the base are a wing, how near they must be, and how long the server may
     /// take for an answer.</summary>
-    private const double TeamWaitSeconds = 60, HangarAnswerSeconds = 5;
+    private const double TeamWaitSeconds = 60, HangarAnswerSeconds = 5, LeavingShownSeconds = 5;
     private const int TeamWing = 3;
     private const float TeamNear = 3000f;
 
@@ -57,6 +57,8 @@ internal sealed partial class BotManager
         public ChosenShip? Chosen;
         public HangarWait Wait;
         public double WaitSince;
+        public string WaitText = "";
+        public double LeavingShownUntil = double.NegativeInfinity;
     }
 
     internal enum HangarWait { None, Asked, Waiting, Leaving, Over }
@@ -107,7 +109,7 @@ internal sealed partial class BotManager
                         || GunnerPolicy.OpenArmedSeats(core, core.HullTypes[own.HullId], own.Parts, new HashSet<short>()) == 0) return false;
                     ApplyTechLoadout(bot, own);
                     bot.RoleChosen = true;
-                    bot.WaitSince = now;
+                    (bot.WaitSince, bot.WaitText) = (now, "");
                     // Gunners may be aboard already: a ship that has everything is not bought again.
                     if (me.HullId == own.HullId && me.Loadout is { } has && own.Parts.All(p => has.Concat(me.Cargo ?? []).Any(h => h.PartId == p.PartId && h.MountId == p.MountId && h.Amount >= p.Amount)))
                         bot.Wait = HangarWait.Waiting;
@@ -128,10 +130,15 @@ internal sealed partial class BotManager
                     if (me.HullId != bot.HullId) { bot.Wait = HangarWait.Over; return false; }   // somebody else bought: the player, just before
                     int seats = GunnerPolicy.OpenArmedSeats(core, core.HullTypes[me.HullId], me.Loadout ?? [], new HashSet<short>());
                     int gunners = CountCarrierGunners(cs, bot.ShipId), wing = WingOutside(world, me);
-                    if (!TeamReady(gunners, seats, wing, now - bot.WaitSince) && !CarrierUrgentLaunch(bot, cs, now)) return true;
+                    double waited = now - bot.WaitSince;
+                    bot.WaitText = WaitingText(gunners, seats, wing, waited);
+                    bool ready = TeamReady(gunners, seats, wing, waited);
+                    if (!ready && !CarrierUrgentLaunch(bot, cs, now)) return true;
+                    bot.WaitText = LeavingText(gunners, seats, wing, ready);
+                    bot.LeavingShownUntil = now + LeavingShownSeconds;   // the ship is out at once
                     (bot.Wait, bot.WaitSince) = (HangarWait.Leaving, now);
                     cs.SendDocked();
-                    Console.WriteLine($"[ai-pilot] leaves the hangar with {gunners}/{seats} gunner(s) and {wing} beside the base");
+                    Console.WriteLine($"[ai-pilot] leaves the hangar with {gunners}/{seats} gunner(s) and {wing} beside the base after {waited:F0} s");
                     return true;
                 default:
                     if (now - bot.WaitSince <= HangarAnswerSeconds) return true;
@@ -140,6 +147,15 @@ internal sealed partial class BotManager
             }
         }
     }
+
+    /// <summary>For the player's screen, while the ship stands in the hangar and when it goes.</summary>
+    internal static string WaitingText(int gunners, int seats, int wing, double waited) =>
+        $"waiting for gunners {Math.Min(gunners, seats)}/{seats}, wing {Math.Min(wing, TeamWing)}/{TeamWing}, {Math.Max(0, Math.Ceiling(TeamWaitSeconds - waited)):F0} s";
+
+    internal static string LeavingText(int gunners, int seats, int wing, bool ready) =>
+        !ready ? "the base is under attack, launching"
+        : gunners >= seats && wing >= TeamWing ? "all aboard, launching"
+        : $"launching with gunners {Math.Min(gunners, seats)}/{seats}, wing {Math.Min(wing, TeamWing)}/{TeamWing}";
 
     internal static bool TeamReady(int gunners, int seats, int wing, double waited) =>
         waited >= TeamWaitSeconds || gunners >= seats && wing >= TeamWing;

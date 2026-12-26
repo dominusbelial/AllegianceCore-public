@@ -60,7 +60,7 @@ internal sealed partial class BotManager
             if (KeepPilotOrder(bot, cs, now))   // AP1D — a person's order comes first
             {
                 if (bot.MomentShown.Kind != KeyMoment.None) { LeaveMoment(bot); bot.Moments.GiveUp(now); bot.MomentShown = default; }
-                bot.Doing = Doing(bot);
+                bot.Doing = now < bot.LeavingShownUntil ? bot.WaitText : Doing(bot);
                 return;
             }
             var chosen = bot.Moments.Pick(facts, now);
@@ -76,7 +76,7 @@ internal sealed partial class BotManager
                 }
             }
         }
-        bot.Doing = Doing(bot);
+        bot.Doing = now < bot.LeavingShownUntil ? bot.WaitText : Doing(bot);
     }
 
     /// <summary>What a ship that is taken over in flight has behind it: its launch, and perhaps its first aleph.</summary>
@@ -100,7 +100,7 @@ internal sealed partial class BotManager
         KeyMoment.FlightHome => "flying home for repairs",
         KeyMoment.BombRun when bot.Facts.FliesBomber => "leading the bomb run",
         KeyMoment.FirstAleph when bot.CrossedAleph => "through an aleph",
-        KeyMoment.None => bot.Facts.Place == PilotPlace.Hangar ? bot.Wait == HangarWait.Waiting ? "waiting for gunners and the wing" : "buying the next ship" : bot.Facts.BattleHere ? "looking for a fight" : "on the way to the front",
+        KeyMoment.None => bot.Facts.Place == PilotPlace.Hangar ? bot.Wait == HangarWait.Waiting && bot.WaitText.Length > 0 ? bot.WaitText : "buying the next ship" : bot.Facts.BattleHere ? "looking for a fight" : "on the way to the front",
         var kind => KeyMoments.Text(kind),
     };
 
