@@ -365,6 +365,7 @@ public sealed partial class Game1
 
         bool renderScene = (_state is ClientState.Flying or ClientState.ReadyCheck) && CaptureRenderSnapshot(gameTime);
         UpdateFactionArt();   // FA1
+        PrepareNextPlanet();
         try { DrawPreparedFrame(gameTime, renderScene, capThis); }
         catch (Exception ex) when (VrFrameBroken())
         {

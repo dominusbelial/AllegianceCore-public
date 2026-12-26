@@ -140,6 +140,9 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
         {
             _viewed = EntryFor(SectorLook.From(cluster));
             if (_next == _viewed) _next = null;
+            // What was ready before the viewer came is simply there; only what is late fades in.
+            if (_viewed is { PreviewShown: 0 } && (_viewed.Preview is not null || _viewed.PreviewData is not null)) _viewed.PreviewShown = 1;
+            if (_viewed is { FullShown: 0, Full: not null, FullData: null }) _viewed.FullShown = 1;
         }
         SetCluster(cluster);
     }

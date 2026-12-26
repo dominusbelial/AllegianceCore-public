@@ -250,11 +250,11 @@ public sealed partial class Game1
         if (ready && ownSector >= 0 && _shopCatalog is not null && _warmSectorsSeeded.Add(ownSector))
             SeedSectorWarmup(ownSector, includeShips: true);
 
-        PrepareProceduralSkies(ready, ownSector);
+        PrepareProceduralSkies(ready, ownSector, docked);
 
         // 2) An aleph the own ship is approaching: its destination sector becomes
         //    the most likely next scene, so warm it and put it first in the queue.
-        if (ready && haveOwn && Environment.TickCount64 >= _warmNextApproachScan)
+        if (ready && haveOwn && !docked && Environment.TickCount64 >= _warmNextApproachScan)
         {
             _warmNextApproachScan = Environment.TickCount64 + WarmupApproachScanMs;
             ScanAlephApproach(world, ownSector, ownPos);

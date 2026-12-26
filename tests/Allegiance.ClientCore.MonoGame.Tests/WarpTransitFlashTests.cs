@@ -9,7 +9,7 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// one-shot SET_CLUSTER the server sends per transit), which must fire the
 /// flash EXACTLY once per transit — never per frame, never on the initial
 /// spawn assignment, never re-armed by a repeated same-sector feed. The
-/// opacity is a short triangular pulse peaked at full black mid-window.
+/// opacity starts at full black and only clears.
 /// </summary>
 public class WarpTransitFlashTests
 {
@@ -44,7 +44,7 @@ public class WarpTransitFlashTests
         t.Update(0.030f, (short)1050);
 
         // Real transit: sector changes to 927 at now=1.0.
-        Assert.Equal(0f, t.Update(1.0f, (short)927));   // arm frame: opacity starts at 0
+        Assert.Equal(1f, t.Update(1.0f, (short)927));   // arm frame: black
         Assert.True(t.JustTransited);                   // armed exactly once here
 
         // The very next frame sees the SAME new sector — must NOT re-arm, only
@@ -58,26 +58,21 @@ public class WarpTransitFlashTests
     }
 
     [Fact]
-    public void Pulse_PeaksFullyBlackAtMidpoint_AndClearsByDuration()
+    public void Starts_black_and_only_clears_so_the_new_sector_is_not_shown_hidden_and_shown_again()
     {
         var t = new WarpTransitFlash();
-        t.Update(0f, (short)10);              // baseline sector 10
-        t.Update(1.0f, (short)20);            // transit at now=1.0 -> arms (armedAt=1.0)
-
-        // Symmetric triangular pulse over FlashDurationSeconds=0.36 (mid 0.18):
-        // rises 0->1 to full black at the midpoint, falls 1->0 to the end. Sample
-        // every 0.01s across the window: the peak must reach ~full black and the
-        // window must be clear again by the duration (and stay clear after).
+        t.Update(0f, (short)10);
+        float last = t.Update(1.0f, (short)20);
+        Assert.Equal(1f, last);
         float dur = WarpTransitFlash.FlashDurationSeconds;
-        float peak = 0f;
-        for (int k = 1; k <= 36; k++)
+        Assert.True(dur <= 0.2f);
+        for (int k = 1; k <= 20; k++)
         {
             float o = t.Update(1.0f + k * 0.01f, (short)20);
-            if (o > peak) peak = o;
+            Assert.True(o <= last);
+            last = o;
         }
-        Assert.InRange(peak, 0.99f, 1.001f);          // reached (near-)fully black mid-pulse
-        Assert.Equal(0f, t.Update(1.0f + dur, (short)20), 3);   // window over -> clear
-        Assert.Equal(0f, t.Update(1.0f + dur + 0.020f, (short)20), 3);   // and stays clear
+        Assert.Equal(0f, last);
         Assert.False(t.Active);
     }
 
@@ -137,7 +132,7 @@ public class WarpTransitFlashTests
         // Much later, another genuine transit arms afresh.
         t.Update(5.0f, (short)3);
         Assert.True(t.JustTransited);
-        Assert.True(t.Update(5.007f, (short)3) > 0f);   // into the rising edge of the new pulse
+        Assert.True(t.Update(5.007f, (short)3) > 0f);   // into the new one
     }
 
     [Fact]

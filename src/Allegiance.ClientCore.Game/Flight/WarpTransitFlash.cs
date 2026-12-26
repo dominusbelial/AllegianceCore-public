@@ -2,7 +2,7 @@ namespace Allegiance.ClientCore.MonoGame.Flight;
 
 /// <summary>
 /// Pure (MonoGame-free) logic for the warp-transit screen flash — the short,
-/// full-screen flash-to-black-and-back that visually acknowledges a sector
+/// full-screen flash from black that visually acknowledges a sector
 /// transit (P245).
 ///
 /// <b>This is original UX design, not a native port.</b> An exhaustive grep of
@@ -37,9 +37,8 @@ namespace Allegiance.ClientCore.MonoGame.Flight;
 /// <remarks>
 /// The caller feeds the local ship's sector once per frame (Game1 gates on
 /// <c>world.MyShipId</c>). When it changes for the first time, the flash is
-/// armed and <see cref="Opacity"/> returns a triangular pulse 0 → 1 (fully
-/// black) → 0 over <see cref="FlashDurationSeconds"/>, peaking at the
-/// midpoint. After the window the tracker is inert until the next genuine
+/// armed and <see cref="Opacity"/> falls from 1 (fully black) to 0 over
+/// <see cref="FlashDurationSeconds"/>. After the window the tracker is inert until the next genuine
 /// sector change.
 /// </remarks>
 public sealed class WarpTransitFlash
@@ -49,13 +48,7 @@ public sealed class WarpTransitFlash
     /// a loading screen). Deliberately kept short so the velocity-fling is
     /// visible again almost immediately (requirement 2 of P245).
     /// </summary>
-    public const float FlashDurationSeconds = 0.36f;
-
-    /// <summary>
-    /// The <see cref="Opacity"/> pulse peaks at fully black (1.0) here, midway
-    /// through the window, giving the symmetric "to black and back" shape.
-    /// </summary>
-    public const float MidpointSeconds = FlashDurationSeconds * 0.5f;
+    public const float FlashDurationSeconds = 0.18f;
 
     private bool _havePrevious;      // a sector baseline exists
     private short _previous;         // the last sector fed in
@@ -72,8 +65,7 @@ public sealed class WarpTransitFlash
 
     /// <summary>
     /// Current flash opacity 0..1 at the last fed clock (<see cref="_now"/>):
-    /// 0 = no flash; 1 = fully black. Triangular pulse peaked at
-    /// <see cref="MidpointSeconds"/>. 0 outside the flash window.
+    /// 0 = no flash; 1 = fully black. 0 outside the flash window.
     /// </summary>
     public float Opacity { get; private set; }
 
@@ -143,14 +135,12 @@ public sealed class WarpTransitFlash
     }
 
     /// <summary>
-    /// Triangular pulse: 0 at t=0, rising linearly to 1 at
-    /// <see cref="MidpointSeconds"/>, falling back to 0 at
-    /// <see cref="FlashDurationSeconds"/>. 0 outside [0, duration].
+    /// Black at t=0, clear at <see cref="FlashDurationSeconds"/>. The new sector is already on the screen when the change is seen:
+    /// a pulse that first grew dark showed it, hid it and showed it again. 0 outside [0, duration].
     /// </summary>
     private static float ComputeOpacity(float t)
     {
         if (t < 0f || t >= FlashDurationSeconds) return 0f;
-        if (t <= MidpointSeconds) return t / MidpointSeconds;                 // rise to black
-        return 1f - (t - MidpointSeconds) / (FlashDurationSeconds - MidpointSeconds); // back to clear
+        return 1f - t / FlashDurationSeconds;
     }
 }

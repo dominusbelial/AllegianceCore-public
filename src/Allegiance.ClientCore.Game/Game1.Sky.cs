@@ -118,7 +118,7 @@ public sealed partial class Game1
     }
 
     /// <summary>Tell the sky which sectors exist and which one comes next (P862's warm-up calls this).</summary>
-    private void PrepareProceduralSkies(bool ready, short ownSector)
+    private void PrepareProceduralSkies(bool ready, short ownSector, bool docked)
     {
         if (!ProceduralSkyOn || !ready) return;
         lock (_session.Gate)
@@ -129,6 +129,8 @@ public sealed partial class Game1
                 _skiesKnownFor = (_warmMission, clusters.Count);
                 _proceduralSky!.KnowSectors(clusters.Values);
             }
+            // From the hangar the next thing seen is the base's own sector.
+            if (docked && clusters.TryGetValue(ownSector, out var home)) _proceduralSky!.Expect(home);
         }
     }
 

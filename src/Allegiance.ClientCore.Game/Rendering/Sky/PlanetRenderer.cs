@@ -17,7 +17,9 @@ public sealed class PlanetRenderer : IDisposable
     /// <summary>A full turn takes 40 minutes: visible when one looks for it.</summary>
     public const double DegreesPerSecond = 0.15;
     private const double DriftSeconds = 100, DriftLength = 0.05;
-    private const int UploadBytesPerFrame = 1 << 20;
+    /// <summary>The maps go to the graphics card in small pieces for this long in each frame: how long a piece takes differs by ten times.</summary>
+    private const int UploadPiece = 1 << 18;
+    private const double UploadMs = 1.5;
     private const float FadeSeconds = 0.8f;
     private struct Corner : IVertexType
     {
@@ -126,6 +128,11 @@ public sealed class PlanetRenderer : IDisposable
     /// <summary>Neither the sector's world nor the one an older pack has for it can be shown.</summary>
     public bool Failed(PlanetLook planet) => _failed.Contains(planet.World) && _failed.Contains(planet.Older);
     internal PlanetWorld? Loaded => _complete ? _world : null;
+    /// <summary>The world asked for last, loaded or not.</summary>
+    internal PlanetWorld? Wanted => _world;
+
+    /// <summary>The viewer has just come here: a planet that is ready is simply there. Only one that is late fades in.</summary>
+    internal void Arrive() { if (_complete) _shown = 1; }
     /// <summary>Graphics memory of the maps, in bytes.</summary>
     public long TextureBytes { get; private set; }
 
@@ -175,18 +182,18 @@ public sealed class PlanetRenderer : IDisposable
                 return;   // the slices start with the next frame
             }
             if (_cubes is null) return;
-            int left = UploadBytesPerFrame;
+            long started = Stopwatch.GetTimestamp();
             foreach (var cube in _cubes)
-            {
-                if (cube is null || cube.Done) continue;
-                left -= cube.Upload(left);
-                if (left <= 0) return;
-            }
+                while (cube is { Done: false })
+                {
+                    cube.Upload(UploadPiece);
+                    if (Stopwatch.GetElapsedTime(started).TotalMilliseconds >= UploadMs) return;
+                }
             // Keep the textures, let go of the files.
             for (int i = 0; i < _cubes.Length; i++) (_ready[i], _cubes[i]) = (_cubes[i]?.Texture, null);
             _cubes = null;
             _complete = true;
-            Console.WriteLine($"[planet] {now}: {TextureBytes / 1048576.0:0.0} MB of maps, ready {Stopwatch.GetElapsedTime(_began).TotalMilliseconds:0} ms after entering the sector");
+            Console.WriteLine($"[planet] {now}: {TextureBytes / 1048576.0:0.0} MB of maps, ready {Stopwatch.GetElapsedTime(_began).TotalMilliseconds:0} ms after it was asked for");
         }
         catch (Exception e)
         {
