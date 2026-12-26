@@ -45,6 +45,8 @@ internal sealed class AiPilotTakeover
         .Select(a => a.Name)];
 
     internal const string Toggle = "ToggleAiPilot";
+    /// <summary>What the bot says when it takes the ship: the original's "On my way." (<c>quickchat.mdl</c> onMyWaySonicChat).</summary>
+    internal const string HandOverVoice = "vo_player_onmyway";
 
     /// <summary>The joystick commands that only turn the player's head.</summary>
     private const int LookCommands = 1 << (int)JoystickCommand.ViewRecenter | 1 << (int)JoystickCommand.VrSnapLeft | 1 << (int)JoystickCommand.VrSnapRight;

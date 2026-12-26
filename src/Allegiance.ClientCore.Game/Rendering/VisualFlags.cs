@@ -212,6 +212,8 @@ public static class VisualFlags
     /// <summary>HH1 — how a hit that reaches the hull looks: <see cref="HullHitLook"/>. <c>classic</c> is native's flash and two bits
     /// (<c>effect/thinggeo.cpp:1324-1345</c>); a is the port's own. Which hits show does not read it. Desktop only.</summary>
     public const string HullHitsLookKey = "hullHits.look";
+    /// <summary>The shock ring of a destroyed base: <c>classic</c> is native's; <c>a</c> is <see cref="HeavyShockRing"/>.</summary>
+    public const string StationRingLookKey = "stationRing.look";
     /// <summary>RS1 — the Aleph Resonators, the heaviest missiles and the Nova Bomb: <see cref="HeavyWeaponsLook"/>.</summary>
     public const string HeavyWeaponsLookKey = "heavyWeapons.look";
 
@@ -465,6 +467,9 @@ public static class VisualFlags
             VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a"),
         // HH1 — the order is that of HullHitLook. No key: the help page has no room for one more line.
         new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down: a sparks and electric arcs",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        // Asked for by the owner on 2026-12-26.
+        new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base: a thick and larger",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
         new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "Aleph Resonator, anti-base missiles, Nova Bomb: a glow",

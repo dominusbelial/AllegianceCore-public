@@ -53,7 +53,7 @@ public sealed class GameOverScreenRenderer
         IReadOnlyList<GameOverTablesLayout.PlayerRow> PlayerRows,
         GameOverTablesLayout.SideSort SideSort,
         GameOverTablesLayout.PlayerSort PlayerSort,
-        IReadOnlyDictionary<short, Color> SideColors);
+        IReadOnlyDictionary<short, Color> SideColors, string? OwnName = null);
 
     public GameOverScreenRenderer(SpriteBatch spriteBatch, Texture2D whitePixel,
         SpriteFont small, SpriteFont big)
@@ -70,6 +70,16 @@ public sealed class GameOverScreenRenderer
     /// button-bar, gameoverscreen.cpp:840-874,922-956).</summary>
     public IReadOnlyList<(GameOverTablesLayout.SideColumn Column, Rectangle Rect)> LastSideHeaderRects { get; private set; } = [];
     public IReadOnlyList<(GameOverTablesLayout.PlayerColumn Column, Rectangle Rect)> LastPlayerHeaderRects { get; private set; } = [];
+
+    /// <summary>First row of the player table that is drawn. The table scrolls inside its panel, as native's list pane does;
+    /// <see cref="Draw"/> keeps the value inside the list.</summary>
+    public int PlayerListFirst { get; set; }
+
+    /// <summary>Rows of the player table the last <see cref="Draw"/> had room for.</summary>
+    public int PlayerListVisible { get; private set; } = 1;
+
+    /// <summary>Where the last <see cref="Draw"/> put the player table; empty without one.</summary>
+    public Rectangle LastPlayerListRect { get; private set; }
 
     /// <summary>P789 — the native Back button's rect from the most recent
     /// <see cref="Draw"/>, exposed so the additive performance panel (and its
@@ -162,30 +172,26 @@ public sealed class GameOverScreenRenderer
             if (tables.PlayerRows.Count > 0)
             {
                 cursorY += 12f;
-                cursorY = DrawPlayerTable(tableX, cursorY, tableW, tables);
+                DrawPlayerTable(tableX, cursorY, tableW, panelY + panelH - 58f, tables);
             }
 
             // Footer + Back button at the bottom of the panel.
             FillRect(panelX, panelY + panelH - 52f, panelW, 1f,
-                new Color(PanelBorder.R, PanelBorder.G, PanelBorder.B, 0.5f));
+                PanelBorder * 0.5f);
 
             // P481 — Back button (native m_pbuttonBack / OnButtonBack,
             // gameoverscreen.cpp:609-625): the only control on the game-over
             // screen. The port is keyboard-driven, so Backspace triggers it;
             // the button is drawn to match native's on-screen affordance.
-            float btnW = 120f, btnH = 30f;
+            float btnW = 220f, btnH = 30f;
             float btnX = panelX + (panelW - btnW) / 2f;
             float btnY = panelY + panelH - 46f;
-            FillRect(btnX, btnY, btnW, btnH, new Color(PanelBorder.R, PanelBorder.G, PanelBorder.B, 0.22f));
+            FillRect(btnX, btnY, btnW, btnH, PanelBorder * 0.22f);
             OutlineRect(btnX, btnY, btnW, btnH, PanelBorder, 1.5f);
-            string backLabel = "BACK";
+            string backLabel = "BACK  (BACKSPACE)";
             var backSz = _small.MeasureString(backLabel);
             DrawSmall(backLabel, new Vector2(btnX + (btnW - backSz.X) / 2f, btnY + (btnH - backSz.Y) / 2f),
                 SubColor, 1f);
-            string backHint = "(BACKSPACE)";
-            var hintSz = _small.MeasureString(backHint);
-            DrawSmall(backHint, new Vector2(panelX + (panelW - hintSz.X) / 2f, btnY + btnH + 3f),
-                SubColor, 0.8f);
             LastBackButtonRect = new Rectangle((int)btnX, (int)btnY, (int)btnW, (int)btnH);
 
             // P789 — the additive performance panel, LAST, strictly outside the
@@ -340,7 +346,7 @@ public sealed class GameOverScreenRenderer
         GameOverTablesLayout.PlayerColumn.Deaths, GameOverTablesLayout.PlayerColumn.TimePlayed,
     ];
 
-    private float DrawPlayerTable(float x, float y, float maxWidth, Tables tables)
+    private void DrawPlayerTable(float x, float y, float maxWidth, float bottom, Tables tables)
     {
         const float gap = 14f;
         var widths = new float[PlayerHeaders.Length];
@@ -379,9 +385,37 @@ public sealed class GameOverScreenRenderer
         }
         LastPlayerHeaderRects = headerRects;
 
+        // Only what fits between the header and the footer; the wheel and the page keys move the window. The own row stays in
+        // sight: when it lies outside the window it takes the last line.
         float rowY = y + rowH + 2f;
-        foreach (var r in tables.PlayerRows)
+        int total = tables.PlayerRows.Count;
+        PlayerListVisible = ListWindow.Fits(bottom - rowY, rowH);
+        PlayerListFirst = ListWindow.Clamp(PlayerListFirst, total, PlayerListVisible);
+        LastPlayerListRect = new Rectangle((int)x, (int)y, (int)maxWidth, (int)(bottom - y));
+        int last = System.Math.Min(total, PlayerListFirst + PlayerListVisible);
+        if (total > PlayerListVisible)
         {
+            // Beside the Back button, in the footer; without the keys where the panel is narrow.
+            string count = $"{PlayerListFirst + 1}-{last} OF {total}", note = count + "   WHEEL / PAGE UP / PAGE DOWN";
+            if (_small.MeasureString(note).X > maxWidth / 2f - 120f) note = count;
+            DrawSmall(note, new Vector2(x, bottom + 18f), SubColor, 1f);
+            float track = bottom - rowY, thumb = System.MathF.Max(16f, track * PlayerListVisible / total);
+            float at = (track - thumb) * PlayerListFirst / (total - PlayerListVisible);
+            FillRect(x + maxWidth - 5f, rowY, 5f, track, PanelBorder * 0.18f);
+            FillRect(x + maxWidth - 5f, rowY + at, 5f, thumb, PanelBorder);
+        }
+        int own = tables.OwnName is { Length: > 0 } me ? IndexOf(tables.PlayerRows, me) : -1;
+        for (int i = PlayerListFirst; i < last; i++)
+        {
+            var r = tables.PlayerRows[i];
+            if (i == last - 1 && own >= 0 && PlayerListVisible > 2 && (own < PlayerListFirst || own >= last))
+            {
+                r = tables.PlayerRows[own];
+                FillRect(x, rowY - 2f, cx - x, 1f, PanelBorder);
+            }
+            if (own >= 0 && ReferenceEquals(r, tables.PlayerRows[own]))
+                FillRect(x - 6f, rowY, cx - x + 6f, rowH - 1f, PanelBorder * 0.22f);
+            float rowEnd = cx;
             cx = x;
             DrawSmall(r.Position.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 new Vector2(cx, rowY), r.Position > 1 ? PositionDim : ReasonColor, 1f);
@@ -407,9 +441,15 @@ public sealed class GameOverScreenRenderer
             Cell(7, r.Kills.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Cell(8, r.DeathsOrEjections.ToString(System.Globalization.CultureInfo.InvariantCulture));
             Cell(9, r.TimePlayed);
+            cx = rowEnd;
             rowY += rowH;
         }
-        return rowY + 4f;
+    }
+
+    private static int IndexOf(IReadOnlyList<GameOverTablesLayout.PlayerRow> rows, string name)
+    {
+        for (int i = 0; i < rows.Count; i++) if (rows[i].Name == name) return i;
+        return -1;
     }
 
     private static void Stretch(ref float width, string text, SpriteFont font)

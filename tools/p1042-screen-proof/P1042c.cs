@@ -122,6 +122,7 @@ sealed partial class ScreenProof
             new("QuietRock", 1, 3, 95f, 9, 3, 2, 0, 4, 0, 0, 1, 0, 1640f),
             new("GigaPilot", 1, 1, 20f, 2, 8, 3, 0, 2, 0, 0, 0, 0, 900f),
         };
+        for (int i = 0; i < Pilots * 2; i++) players.Add(new($"Silent_Otter{i}_bot", (short)(i % 2), 1, 90 - i % 90, (short)(i % 9), 1, 0, 0, 2, 0, 0, 0, 0, 1800f));
         var commanders = new HashSet<string>(StringComparer.Ordinal) { "IronWolf", "QuietRock" };
         var sideColors = new Dictionary<short, Color>
         {
@@ -135,7 +136,7 @@ sealed partial class ScreenProof
                 new GameOverTablesLayout.PlayerSort(GameOverTablesLayout.PlayerColumn.Kills, false)),
             new(GameOverTablesLayout.SideColumn.Kills, false),
             new(GameOverTablesLayout.PlayerColumn.Kills, false),
-            sideColors);
+            sideColors, "BeltRunner");
 
         // Quick chat: the real quickchat.mdl/sounddef.mdl from the artwork corpus.
         try
@@ -166,12 +167,16 @@ sealed partial class ScreenProof
             livePlayerCount: id => id switch { 0 => 3, 1 => 2, 2 => 1, _ => 0 });
     }
 
+    /// <summary>P1042_PILOTS=200: the result, ready check and team pane of a battle with so many more pilots a side.</summary>
+    private static readonly int Pilots = int.TryParse(Environment.GetEnvironmentVariable("P1042_PILOTS"), out int n) ? n : 0;
+
     private IReadOnlyList<ReadyCheckLayout.Row> ReadyRows(int state)
     {
         var players = new List<ReadyCheckLayout.PlayerRow>
         {
             new("IronWolf", true, false), new("BeltRunner", false, false), new("Nova", false, true),
         };
+        for (int i = 0; i < Pilots; i++) players.Insert(0, new($"Silent_Otter{i}_bot", i % 3 != 0, false));
         var rows = ReadyCheckLayout.Build("Iron Coalition", ownReady: false, players,
             sideAggregateReady: false, forcedReady: false, canForceTeamReady: true,
             launchCountdown: 7,
@@ -225,6 +230,8 @@ sealed partial class ScreenProof
             new(TeamPaneLayout.LineKind.Ballot, "BALLOT  next base: Cortex"),
             new(TeamPaneLayout.LineKind.Hint, "T TOGGLE | N SELECT | S SORT | G GOTO/ACCEPT"),
         };
+        for (int i = 0; i < Pilots; i++)
+            lines.Insert(3, new(TeamPaneLayout.LineKind.Pilot, $"{(i == Pilots / 2 ? ">   " : "    ")}Silent_Otter{i}_bot   Newbie   DOCKED   K:0  D:0", i == Pilots / 2));
         return compact ? TeamPaneLayout.Compact(lines, _compactEntries, 0) : lines;
     }
 

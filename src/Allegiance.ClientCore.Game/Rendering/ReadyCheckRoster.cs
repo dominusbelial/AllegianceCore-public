@@ -70,6 +70,10 @@ public static class ReadyCheckRoster
         var players = new List<ReadyCheckLayout.PlayerRow>();
         var seen = new HashSet<short>();
 
+        // Right after a match the ships of the last one are still known beside the new ones: one line for each name.
+        var line = new Dictionary<string, int>(StringComparer.Ordinal);
+        string myName = ships.Find(s => s.Sid == me).Name ?? "";
+
         // Same-side teammates whose ship entity the client knows (name + side).
         // Self's own entity (SET_CLUSTER) has no SideId, so self is added
         // explicitly below.
@@ -81,6 +85,12 @@ public static class ReadyCheckRoster
             if (sid == me) continue;
             if (sid2 != mySide) continue;   // same-side only (teammate EXPORTs set SideId)
             bool ready = roster.TryGetValue(sid, out var r) && r;
+            if (name.Length > 0)
+            {
+                if (name == myName) continue;
+                if (line.TryGetValue(name, out int at)) { if (ready) players[at] = players[at] with { Ready = true }; continue; }
+                line[name] = players.Count;
+            }
             players.Add(new ReadyCheckLayout.PlayerRow(string.IsNullOrEmpty(name) ? "sid" + sid : name, ready, false));
         }
 

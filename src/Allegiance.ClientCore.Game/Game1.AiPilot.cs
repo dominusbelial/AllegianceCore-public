@@ -149,7 +149,7 @@ public sealed partial class Game1
         TellServerAiFlies();   // AP1D
         BeginAiPilotView();   // AP1B
         WatchAiPilot();
-        _sound?.PlayAutopilotEngage();
+        _sound?.PlayVoice(AiPilotTakeover.HandOverVoice);
         Console.WriteLine($"[ai-pilot] ON ({System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds:F1} ms)");
     }
 

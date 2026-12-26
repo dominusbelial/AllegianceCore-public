@@ -170,6 +170,10 @@ public sealed partial class AP1AiPilotTests : IDisposable
     private enum Place { Flying, Fighting, Aleph, Docking, Hangar, Pod, Turret }
 
     [Fact]
+    public void The_bot_says_on_my_way_in_the_originals_voice() =>
+        Assert.Equal(AiPilotTakeover.HandOverVoice, Allegiance.Core.Audio.NativeVoiceCatalog.Definitions["voOnMyWaySound"].Stem);
+
+    [Fact]
     public void In_a_thousand_random_hand_overs_no_frame_has_the_controls_of_both()
     {
         var random = new Random(20261225);

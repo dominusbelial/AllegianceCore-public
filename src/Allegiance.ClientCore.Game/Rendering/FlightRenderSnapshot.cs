@@ -100,7 +100,7 @@ internal sealed class FlightRenderSnapshot
     }
 
 #if !BROWSER
-    internal GameOverScreenRenderer.Tables BuildTables(GameOverTablesLayout.SideSort sideSort, GameOverTablesLayout.PlayerSort playerSort)
+    internal GameOverScreenRenderer.Tables BuildTables(GameOverTablesLayout.SideSort sideSort, GameOverTablesLayout.PlayerSort playerSort, string? ownName = null)
     {
         var result = Result!;
         var colors = new Dictionary<short, Color>();
@@ -112,7 +112,7 @@ internal sealed class FlightRenderSnapshot
         short Civ(short side) => side >= 0 && side < result.Sides.Length ? result.Sides[side].CivId : (short)-1;
         return new(GameOverTablesLayout.BuildSides(result.Sides, result.NumSides, sideSort),
             GameOverTablesLayout.BuildPlayers(Players, rank => RankNameLookup.Lookup(Ranks, rank), Civ,
-                Commanders, result.EjectPods, playerSort), sideSort, playerSort, colors);
+                Commanders, result.EjectPods, playerSort), sideSort, playerSort, colors, ownName);
     }
 
 #endif

@@ -26,6 +26,11 @@ public sealed class ShockRingRenderer : IDisposable
     private readonly ParticleQuadBuffers _geometry = new();
     private readonly List<ParticleBillboardBatcher.AxisQuad> _rings = [];
     private readonly List<float> _fireballs = [];   // each ring's fireball radius
+    private readonly List<ParticleBillboardBatcher.AxisQuad> _heavy = [];
+    private readonly List<float> _heavyFireballs = [];
+
+    /// <summary><c>visuals.stationRing.look</c>: a destroyed base gets the thick ring (<see cref="HeavyShockRing"/>).</summary>
+    public bool HeavyStations { get; set; }
 
     public ShockRingRenderer(GraphicsDevice gd, Texture2D? texture)
     {
@@ -35,23 +40,28 @@ public sealed class ShockRingRenderer : IDisposable
 
     /// <summary>Collect the ring of every blast that has one now, seen from <paramref name="cameraEye"/>.</summary>
     public void Gather(IReadOnlyList<ExplosionEntity> explosions, short sector, long nowLocalMs, Vector3 cameraEye, in Matrix view) =>
-        Collect(explosions, sector, nowLocalMs, cameraEye, view, _rings, _fireballs);
+        Collect(explosions, sector, nowLocalMs, cameraEye, view, _rings, _fireballs, HeavyStations ? _heavy : null, _heavyFireballs);
 
     /// <summary><see cref="Gather"/> without a graphics device.</summary>
     public static void Collect(IReadOnlyList<ExplosionEntity> explosions, short sector, long nowLocalMs, Vector3 cameraEye,
-        in Matrix view, List<ParticleBillboardBatcher.AxisQuad> rings, List<float> fireballs)
+        in Matrix view, List<ParticleBillboardBatcher.AxisQuad> rings, List<float> fireballs,
+        List<ParticleBillboardBatcher.AxisQuad>? heavy = null, List<float>? heavyFireballs = null)
     {
         rings.Clear();
         fireballs.Clear();
+        heavyFireballs?.Clear();
+        heavy?.Clear();
         for (int i = 0; i < explosions.Count; i++)
         {
             var blast = explosions[i];
             if (blast.ClusterId != sector || !ExplosionPresets.IsKnown(blast.Type)) continue;
             var preset = ExplosionPresets.For(blast.Type);
             float elapsed = Math.Max(0f, (nowLocalMs - blast.ReceivedLocalMs) / 1000f);
-            if (ExplosionSampler.ShockwaveAt(preset, elapsed) is not { } wave) continue;
+            bool thick = heavy is not null && HeavyShockRing.For(blast.Type);
+            if ((thick ? HeavyShockRing.At(preset, elapsed) : ExplosionSampler.ShockwaveAt(preset, elapsed)) is not { } wave) continue;
             var centre = PoseConverter.ToXna(blast.Position + blast.Velocity * elapsed) - cameraEye;
             if (ShockRing.At(blast, preset, wave, centre, view) is not { } ring) continue;
+            if (thick) { heavy!.Add(ring); heavyFireballs?.Add(preset.RadiusExplosion); }   // and the original's own on its front
             rings.Add(ring);
             fireballs.Add(preset.RadiusExplosion);
         }
@@ -64,6 +74,7 @@ public sealed class ShockRingRenderer : IDisposable
     public void Draw(Matrix view, Matrix projection)
     {
         if (_texture is not null) _batcher.DrawAxisQuads(_rings, _texture, view, projection);
+        DrawHeavy(view, projection, far: null);
     }
 
     /// <summary>The share of each ring that lies behind the middle of its blast.</summary>
@@ -85,8 +96,21 @@ public sealed class ShockRingRenderer : IDisposable
             : new Color((byte)(colour.R - r), (byte)(colour.G - g), (byte)(colour.B - b), colour.A);
     }
 
+    private void DrawHeavy(Matrix view, Matrix projection, bool? far)
+    {
+        if (_texture is null || !HeavyStations || _heavy.Count == 0) return;
+        var forward = CameraAxes.From(view).Forward;
+        _geometry.Get(HeavyShockRing.Quads, out var verts, out var indices);
+        for (int i = 0; i < _heavy.Count; i++)
+        {
+            HeavyShockRing.Fill(_heavy[i], _heavyFireballs[i], forward, far, verts, indices);
+            _batcher.DrawQuads(verts, indices, HeavyShockRing.Quads, _texture, view, projection, _batcher.Additive);
+        }
+    }
+
     private void DrawShare(Matrix view, Matrix projection, bool far)
     {
+        DrawHeavy(view, projection, far);
         if (_texture is null || _rings.Count == 0) return;
         var forward = CameraAxes.From(view).Forward;
         _geometry.Get(Cells * Cells, out var verts, out var indices);

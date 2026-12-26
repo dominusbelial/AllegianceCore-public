@@ -231,6 +231,25 @@ public static partial class PanelScreenFrames
             maxLine = MathF.Max(maxLine, Measure(f, r.Text).X);
         }
         if (totalH <= 0f) totalH = 1f;
+        // A roster too long for the screen goes into columns beside each other.
+        const float columnGap = 28f;
+        float rowH = small.LineSpacing + lineGap, itemW = 0f, room = h * 0.94f - 2f * padding + lineGap;
+        int runAt = 0, run = 0, columns = 1, perColumn = 0, shown = 0;
+        if (totalH > room)
+        {
+            for (int i = 0, from = 0; i <= rows.Count; i++)
+                if (i == rows.Count || rows[i].Kind != ReadyCheckLayout.Kind.Item)
+                {
+                    if (i - from > run) (runAt, run) = (from, i - from);
+                    from = i + 1;
+                }
+            for (int i = runAt; i < runAt + run; i++) itemW = MathF.Max(itemW, Measure(small, rows[i].Text).X);
+            if (run > 0)
+                (columns, perColumn, shown) = ListWindow.Columns(run, ListWindow.Fits(room - (totalH - run * rowH), rowH),
+                    (int)((w * 0.96f - 2f * padding + columnGap) / (itemW + columnGap)));
+            totalH -= (run - perColumn) * rowH;
+            maxLine = MathF.Max(maxLine, columns * (itemW + columnGap) - columnGap);
+        }
         if (civIcon is not null) maxLine += 88f;
 
         float panelW = MathF.Min(maxLine + 2f * padding, w * 0.96f);
@@ -251,6 +270,17 @@ public static partial class PanelScreenFrames
             bool isTitle = r.Kind == ReadyCheckLayout.Kind.Title;
             var f = isTitle ? big : small;
             var ink = ReadyColorFor(r);
+            if (i >= runAt && i < runAt + run)
+            {
+                int n = i - runAt;
+                if (n > shown) continue;
+                string entry = n == shown ? $"+ {run - shown} more" : r.Text;
+                var cell = new Vector2(panelX + padding + n / perColumn * (itemW + columnGap), y + n % perColumn * rowH);
+                text.Add(new("readycheck.row", entry, cell, new RectangleF(cell.X, cell.Y, itemW, f.LineSpacing),
+                    false, 1f, ink, ReadyRoleFor(r), r.Highlight, true, itemW));
+                if (n == Math.Min(run - 1, shown)) y += perColumn * rowH;
+                continue;
+            }
             var size = Measure(f, r.Text);
             var inkBox = new RectangleF(panelX + padding, y, size.X, size.Y);
             bool item = r.Kind == ReadyCheckLayout.Kind.Item;
@@ -389,6 +419,7 @@ public static partial class PanelScreenFrames
     {
         float w = viewport.Width, h = viewport.Height;
         const float padding = 22f, lineGap = 2f;
+        lines = TeamPaneLayout.Window(lines, ListWindow.Fits((compact ? h - 88f : h * 0.94f) - 2f * padding - big.LineSpacing, small.LineSpacing + lineGap));
         float maxLine = 0f, totalH = 0f;
         for (int i = 0; i < lines.Count; i++)
         {

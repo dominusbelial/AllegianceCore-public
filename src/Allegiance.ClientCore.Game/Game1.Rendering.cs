@@ -1464,6 +1464,7 @@ public sealed partial class Game1
                 // BB3 — the native shock ring for the volumes below (the two older tiers draw their own).
                 bool raymarched = _volumetricTech == VolumetricTechnique.RaymarchA;
                 var rings = _effectsQuality == EffectsQuality.Volumetric ? _shockRings : null;
+                if (rings is not null) rings.HeavyStations = _visuals.Choice(Rendering.VisualFlags.StationRingLookKey) == 1;
                 rings?.Gather(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view);
                 // The near-quality volumes and the smoke hide what is behind them without writing depth, so part of
                 // the ring goes first. Displaced spheres do write depth: there it follows them.
@@ -1893,7 +1894,7 @@ public sealed partial class Game1
         {
             CaptureSessionPerformance();
             var info = Rendering.GameOverPanelInfo.From(go, _frame.Identity.Side);
-            var tables = _frame.BuildTables(_gameOverSideSort, _gameOverPlayerSort);
+            var tables = _frame.BuildTables(_gameOverSideSort, _gameOverPlayerSort, OwnResultName());
             // P1042c — the game-over screen goes through the boundary; the two result
             // tables stay content and Jet frames the panel + the header bands the renderer
             // itself reports (the same rects its pointer sorts on).

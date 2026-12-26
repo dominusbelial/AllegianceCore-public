@@ -59,7 +59,7 @@ using var game = new Game1(new Game1.LaunchOptions
     EffectsRequested = tier switch { "native" => EffectsQuality.Native, "enhanced" => EffectsQuality.Enhanced, _ => EffectsQuality.Volumetric },
     VolumetricTech = tier == "displaced" ? VolumetricTechnique.DisplacedSphereB : VolumetricTechnique.RaymarchA,
     EffectsDetail = hd ? EffectsDetail.High : EffectsDetail.Medium, BloomOverride = hd ? true : null,
-    VisualsOverride = $"explosions.ejecta={(ejecta ? "on" : "off")},cockpit-interior={(cockpit ? "on" : "off")}",
+    VisualsOverride = $"explosions.ejecta={(ejecta ? "on" : "off")},cockpit-interior={(cockpit ? "on" : "off")}" + (args.Contains("thick") ? ",stationRing.look=a" : ""),
     AutoProof = new AutoProofPlan { AutoSide = 0, AutoReady = true, AutoLaunchRequested = true },
 });
 game.Content.RootDirectory = content;

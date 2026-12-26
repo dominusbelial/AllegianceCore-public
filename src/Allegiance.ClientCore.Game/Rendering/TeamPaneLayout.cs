@@ -260,6 +260,29 @@ public static class TeamPaneLayout
         return lines;
     }
 
+    /// <summary>The lines that fit into <paramref name="fits"/> rows below the title. The headings and the last lines (money, ballot,
+    /// keys) always stay; the pilots between them move with the cursor, and a line says how many are above and below.</summary>
+    public static IReadOnlyList<Line> Window(IReadOnlyList<Line> lines, int fits)
+    {
+        if (lines.Count <= fits + 1) return lines;
+        int head = 0, tail = lines.Count;
+        while (head < lines.Count && lines[head].Kind is LineKind.Title or LineKind.Hint) head++;
+        while (tail > head && lines[tail - 1].Kind is not (LineKind.Pilot or LineKind.SideHeader or LineKind.Note)) tail--;
+        int total = tail - head, visible = Math.Max(1, fits + 1 - head - (lines.Count - tail) - 2);
+        if (total <= visible) return lines;
+        int cursor = -1;
+        for (int i = head; i < tail; i++) if (lines[i].Text.StartsWith('>')) { cursor = i - head; break; }
+        int first = ListWindow.Around(cursor, total, visible);
+        var shown = new List<Line>(fits + 1);
+        shown.AddRange(lines.Take(head));
+        shown.Add(new Line(LineKind.Note, first > 0 ? $"    {first} lines above" : ""));
+        shown.AddRange(lines.Skip(head + first).Take(visible));
+        int below = total - first - visible;
+        shown.Add(new Line(LineKind.Note, below > 0 ? $"    {below} lines below: the next-pilot key moves on" : ""));
+        shown.AddRange(lines.Skip(tail));
+        return shown;
+    }
+
     /// <summary>P761b — wrap one long line at word boundaries into lines of at
     /// most <see cref="HintWrapColumns"/> characters (a hard cap; the renderer
     /// truncates anything still too wide for its font).</summary>

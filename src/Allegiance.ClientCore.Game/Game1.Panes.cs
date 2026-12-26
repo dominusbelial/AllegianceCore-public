@@ -1388,6 +1388,7 @@ public sealed partial class Game1
         bool down = mouse.LeftButton == Microsoft.Xna.Framework.Input.ButtonState.Pressed;
         bool edge = down && !_gameOverHeaderClickWasDown;
         _gameOverHeaderClickWasDown = down;
+        ScrollGameOverList(mouse.ScrollWheelValue);
         if (!edge) return;
 
         foreach (var (column, rect) in _gameOverScreenRenderer.LastSideHeaderRects)
@@ -1408,6 +1409,37 @@ public sealed partial class Game1
                 return;
             }
         }
+    }
+
+    /// <summary>The name of this player in the result table: from the own ship, or the last one that was known.</summary>
+    private string? OwnResultName()
+    {
+        lock (_session.Gate)
+            if (_session.World.Ships.TryGetValue(_session.World.MyShipId ?? -1, out var own) && own.CharacterName is { Length: > 0 } name)
+                _ownResultName = name;
+        return _ownResultName;
+    }
+    private string? _ownResultName;
+
+    private object? _gameOverListOf;   // the result whose list is scrolled: a new match starts at the top
+    private int _gameOverWheel;
+    private bool _gameOverPageUp, _gameOverPageDown;
+
+    /// <summary>The wheel and the chat's page keys move the pilots of the result table.</summary>
+    private void ScrollGameOverList(int wheel)
+    {
+        var list = _gameOverScreenRenderer;
+        var keys = Microsoft.Xna.Framework.Input.Keyboard.GetState();
+        bool up = ActionDown(keys, "ChatPageUp"), down = ActionDown(keys, "ChatPageDown");
+        object? result = _session.World.GameOverResult;
+        if (!ReferenceEquals(result, _gameOverListOf)) { _gameOverListOf = result; list.PlayerListFirst = 0; }
+        else
+        {
+            list.PlayerListFirst -= Math.Sign(wheel - _gameOverWheel) * 3;
+            if (up && !_gameOverPageUp) list.PlayerListFirst -= list.PlayerListVisible;
+            if (down && !_gameOverPageDown) list.PlayerListFirst += list.PlayerListVisible;
+        }
+        _gameOverWheel = wheel; _gameOverPageUp = up; _gameOverPageDown = down;
     }
 
     /// <summary>Drive the post-connect side-select screen. We sit here (no ship)
@@ -2245,8 +2277,10 @@ public sealed partial class Game1
         // P1042c — the ready-check panel (roster, civ picker, team-name edit, chat hint all
         // arrive as rows) goes through the boundary with its native civ icon as content.
         bool art = DrawFactionLobby();   // FA1
+        // Under the result of the last match only the background: two lists over each other cannot be read.
+        bool result = _frame.Result is not null && !ResultWaitsForFinalShot;
         DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.ReadyCheckFrame(
-            _readyRows, GraphicsDevice.Viewport, _hudSmall, _hudBig, CivIconFor(_readyCiv), backdrop: !art));
+            result ? [] : _readyRows, GraphicsDevice.Viewport, _hudSmall, _hudBig, result ? null : CivIconFor(_readyCiv), backdrop: !art));
         DrawReadyCheckChat(art);
     }
 

@@ -1794,6 +1794,7 @@ public sealed partial class Game1
             _wheelQueue = 0;
         }
         else if (SpectatorCameraActive) _wheelQueue = 0;   // there the wheel zooms
+        else if (_session.World.GameOverResult is not null) _wheelQueue = 0;   // there it moves the result's list
         else if (LaunchShotRunning && _launchView!.Look == LaunchViewLook.Classic) _wheelQueue = 0;   // LV1 — native's wheel is deaf too
         else if (!composing)
         {
