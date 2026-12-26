@@ -187,8 +187,10 @@ public class PlanetTests
     [Fact]
     public void The_first_three_worlds_are_drawn_as_before()
     {
+        // 2026-12-26: the glow of the cities is read at a level that follows the size of the maps; with maps of 1024 every pixel is as before
+        // (`sk1-sky-proof planet same` with both shaders).
         byte[] shader = File.ReadAllBytes(Path.Combine(Repo(), "src/Allegiance.ClientCore.MonoGame/Content/Shaders/Planet.ogl.mgfxo"));
-        Assert.Equal("3d2c8b08470ee3b8d6521bd5ab3630f411bbcb89d2e2a4717989d0dabce8b0a7", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(shader)));
+        Assert.Equal("f927bb56658676716de73b2f1328dbe6acc5fa651f2c2c54ec431783f22e6a1e", Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(shader)));
     }
 
     /// <summary>SK3D — a height map with 16 bits of noise.</summary>

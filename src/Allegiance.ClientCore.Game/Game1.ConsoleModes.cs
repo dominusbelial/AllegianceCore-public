@@ -87,7 +87,7 @@ public sealed partial class Game1
         {
             mask |= ConsoleOverlayMask.InFlight;
             if (_dockedActive) mask |= ConsoleOverlayMask.InHangar;
-            mask |= PaneSlideTracker.FlightCamera(_cameraMode);
+            mask |= PaneSlideTracker.FlightCamera(HudCamera);
             if (CommandCameraActive)
                 mask |= ConsoleOverlayMask.InFlightCommand | ConsoleOverlayMask.CommandPane;
             if (_consolePanes.Inventory) mask |= ConsoleOverlayMask.Inventory;

@@ -91,9 +91,9 @@ ExternalBase,
 
 /// <summary>
 /// P580 — <c>cmExternalStation</c> (native default <c>TK_ViewExternalStation</c>,
-/// igc.h:263, bound to F11): tracks the current target (a station in the same
-/// cluster you can see) with native's TrackCamera at <c>5 + 2.5 × shipRadius</c>;
-/// falls back to a chase view with no visible station target
+/// igc.h:263, bound to F11): tracks the current target (anything solid in the same
+/// cluster that you can see, <see cref="TargetHoldCamera"/>) with native's TrackCamera at <c>5 + 2.5 × shipRadius</c>;
+/// falls back to a chase view with no visible target
 /// (WinTrek.cpp:7209-7227).
 /// </summary>
 ExternalStation,

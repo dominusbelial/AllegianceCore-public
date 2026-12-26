@@ -489,7 +489,7 @@ public sealed partial class Game1
                 s += ":" + (_autoTarget is { } t ? $"{(int)t.Kind}:{t.Id}" : "none");
                 break;
             case CameraMode.ExternalStation:
-                s += ":st" + (_autoTarget is { Kind: TargetKind.Station } st ? st.Id.ToString() : "any");
+                s += _holding ? ":hold" + (_autoTarget is { } held ? $"{(int)held.Kind}:{held.Id}" : "any") : ":chase";
                 break;
             case CameraMode.ExternalMissile:
                 s += ":miss" + (TryGetMissileCameraFrame(out _, out _) ? "1" : "0");

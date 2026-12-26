@@ -190,9 +190,8 @@ public sealed partial class Game1
             }
             case CameraMode.ExternalStation:
             {
-                EnsureExternalCamAligned(CameraMode.ExternalStation, myOrientation);
-                if (TryCurrentStationTargetPos(out var stPos))
-                    return ViewFor(ExternalCameras.Station(myPos, PoseConverter.ToXna(stPos), _myRenderRadius), aspect);
+                if (_holding && TryHeldTargetPos(out var held))
+                    return ViewFor(_targetHold.Hold(myPos, PoseConverter.ToXna(myOrientation.GetUp()), PoseConverter.ToXna(held), _myRenderRadius, dt), aspect);
                 return ChaseFallback(myPos, myRot, aspect, dt);
             }
             case CameraMode.ExternalOverride:
@@ -286,12 +285,42 @@ public sealed partial class Game1
         }
     }
 
-    private bool TryCurrentStationTargetPos(out SimVec pos)
+    private readonly TargetHoldCamera _targetHold = new();
+    private bool _holding;
+
+    /// <summary>The view that holds the target has one to hold. The HUD then is that of the chase view: there the aim is marked too.</summary>
+    private CameraMode HudCamera => _cameraMode == CameraMode.ExternalStation && _holding ? CameraMode.Chase : _cameraMode;
+
+    /// <summary>Once per picture, before the camera: is there a target to hold? Native's conditions (<c>WinTrek/WinTrek.cpp:7211-7216</c>):
+    /// not the own ship, in the same sector, solid, and seen. A training mission without a target shows the nearest station, as before.</summary>
+    private void UpdateTargetHold()
     {
-        // Prefer the player's selected target if it is a station, else any station.
-        if (_autoTarget is { Kind: TargetKind.Station } st && ResolveTargetPosition(st, out pos))
-            return true;
-        return TryNearestStationPos(out pos, out _);
+        bool holds = _cameraMode == CameraMode.ExternalStation && TryHeldTargetPos(out _);
+        if (!holds) _targetHold.Release();
+        _holding = holds;
+    }
+
+    private bool TryHeldTargetPos(out SimVec pos)
+    {
+        pos = default;
+        if (_autoTarget is not { } target) return TrainingActive && TryNearestStationPos(out pos, out _);
+        lock (_session.Gate)
+        {
+            var world = _session.World;
+            if (world.MyShipId is not { } me || CurrentOwnSector() is not { } sector) return false;
+            bool here = target.Kind switch
+            {
+                TargetKind.Ship => target.Id != me && world.Ships.TryGetValue(target.Id, out var ship) && !ship.IsDead && ship.StationId < 0
+                    && ship.SectorId == sector && CanSeeOrderTarget(world, ship),
+                TargetKind.Station => world.Stations.TryGetValue(target.Id, out var station) && station.ClusterId == sector,
+                TargetKind.Asteroid => world.Asteroids.TryGetValue(target.Id, out var asteroid) && asteroid.ClusterId == sector,
+                TargetKind.Warp => world.Warps.TryGetValue(target.Id, out var warp) && warp.ClusterId == sector,
+                TargetKind.Probe => world.Probes.TryGetValue(target.Id, out var probe) && probe.ClusterId == sector,
+                TargetKind.Treasure => world.Treasures.TryGetValue(target.Id, out var treasure) && treasure.ClusterId == sector,
+                _ => false,
+            };
+            return here && ResolveTargetPosition(target, out pos);
+        }
     }
 
     // P580 — the override camera's tracked world point. Native's

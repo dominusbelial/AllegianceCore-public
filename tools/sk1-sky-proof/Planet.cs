@@ -74,12 +74,13 @@ internal static class PlanetProof
         }
         // same: checksums of the three worlds of SK3B, to compare two builds.
         // speed <world>...: the time of the planet alone.
-        if (what is "same" or "speed")
+        // cut <world> <dir>: cut-outs of a 4K picture.
+        if (what is "same" or "speed" or "cut")
         {
             using var gl = new PlanetSame();
             string from = PlanetPack.Find(Environment.GetEnvironmentVariable("ALLEGIANCE_REMODEL_PACK_PATH"))!;
             var sector = sectorsOf(Agreed.Map).First(c => c.ClusterId == Sector);
-            return what == "same" ? gl.Print(from, sector) : gl.Speed(from, sector, a[1..]);
+            return what == "same" ? gl.Print(from, sector) : what == "cut" ? gl.Cut(from, sector, a[1], a[2]) : gl.Speed(from, sector, a[1..]);
         }
         string output = a[1];
         int[] size = [.. a[2].Split('x').Select(int.Parse)];

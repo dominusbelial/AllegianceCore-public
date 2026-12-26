@@ -2593,7 +2593,7 @@ public sealed partial class Game1
         // LV1 — native's ofGloatCam has the panes but no centre HUD and no radar marks (dialog.mdl:5402-5426, WinTrek.cpp:6635-6640).
         bool launch = LaunchShotRunning;
         if (launch) hud = hud with { Telemetry = null, Info = hud.Info with { Parts = null } };
-        var model = HudModelAdapter.Create(hud.Telemetry, _cameraMode, lockBracket: launch ? null : _lockBracket, lead: _leadIndicator,
+        var model = HudModelAdapter.Create(hud.Telemetry, HudCamera, lockBracket: launch ? null : _lockBracket, lead: _leadIndicator,
             cameraLabel: _captureSpec is not null ? "OVERVIEW" : launch ? "" : null, target: launch ? null : _targetSelectionBracket,
             bearing: launch ? null : _targetBearingScreenDir,
             velocityMarker: _velocityMarker, chaseAim: _chaseAim, orderArrows: _orderArrows,

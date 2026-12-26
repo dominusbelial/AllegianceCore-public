@@ -109,7 +109,7 @@ public partial class Game1
         var viewport = GraphicsDevice.Viewport;
         return new CockpitInteriorInputs(
             FlagOn: true,
-            Camera: _cameraMode,
+            Camera: HudCamera,
             Flying: hud.Telemetry is not null && !hud.Dead && !hud.Ghost && !hud.Docked && !_dockedActive
                 && !_nativeHangarScreen && hull >= 0 && !LifepodHud.IsAdriftLifepod(_shopCatalog, hull, -1),
             Turret: hud.Turret || _turretCarrierId >= 0,

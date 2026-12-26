@@ -354,7 +354,7 @@ public static class InputActionCatalog
         new("ViewFlyby", "CAMERA / VIEW", "External fly-by camera [TK_ViewFlyby]", K(Keys.F5), null),
         new("ViewTarget", "CAMERA / VIEW", "External target camera [TK_ViewTarget]", K(Keys.F7), null),
         new("ViewBase", "CAMERA / VIEW", "External base camera [TK_ViewBase]", K(Keys.F10), null),
-        new("ViewExternalStation", "CAMERA / VIEW", "External station camera [TK_ViewExternalStation]", K(Keys.F11), null),
+        new("ViewExternalStation", "CAMERA / VIEW", "Outside view that holds the target [TK_ViewExternalStation]", K(Keys.F11), null),
         // P759 — native LOD slider commands (WinTrek.cpp:9448, 10415, 10421;
         // trekinput.cpp:223-224, 297). Native binds no keyboard default for any
         // of the three (no defaultinputmap.mdl entry), so they are unbound but

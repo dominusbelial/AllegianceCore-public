@@ -52,6 +52,40 @@ internal sealed class PlanetSame : Game
         return 0;
     }
 
+    /// <summary>The planet alone, as a cut-out of the middle of a 4K picture (one pixel here is one pixel there), so that it can be looked at
+    /// without the graphics card: each angle of <see cref="PlanetProof.Phases"/>, aimed a little beside the middle.</summary>
+    public int Cut(string pack, DataClusterIGC home, string world, string output)
+    {
+        RunOneFrame();
+        Directory.CreateDirectory(output);
+        using var target = new RenderTarget2D(GraphicsDevice, Width, Height, false, SurfaceFormat.Color, DepthFormat.Depth24);
+        using var planets = new PlanetRenderer(GraphicsDevice, path => new Effect(GraphicsDevice, File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, path))), HdCompressedUpload.TryCreate()!, pack) { Clock = 50, Turned = 0, Dim = 1f };
+        var kind = Enum.Parse<PlanetWorld>(world, ignoreCase: true);
+        float view = 2f * MathF.Atan(MathF.Tan(Views.FieldOfView / 2f) * Height / 2160f);
+        foreach (var (name, phase) in PlanetProof.Phases)
+        {
+            var (cluster, f) = PlanetProof.Posed(home, "nebplnt09bmp", phase);
+            var look = SectorLook.From(cluster);
+            look = look with { Planet = look.Planet!.Value with { World = kind } };
+            var aim = SunProof.Beside(f, phase > 100 ? 8f : 0f, 0f);
+            for (bool settled = false, last = false; !last; settled = planets.Settled)
+            {
+                last = settled;
+                PlanetGlCheck.Load(planets, kind);
+                GraphicsDevice.SetRenderTarget(target);
+                GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Black, 1f, 0);
+                GraphicsDevice.DepthStencilState = DepthStencilState.None;
+                GraphicsDevice.RasterizerState = RasterizerState.CullNone;
+                planets.Draw(new SkyDraw(Matrix.CreateLookAt(Vector3.Zero, new(aim.X, aim.Y, aim.Z), Vector3.UnitZ), Matrix.CreatePerspectiveFieldOfView(view, (float)Width / Height, 1f, 80000f), look, null));
+                GraphicsDevice.SetRenderTarget(null);
+                if (planets.Failed(kind)) { Console.WriteLine($"[same] {kind} failed"); return 1; }
+            }
+            using var file = File.Create(Path.Combine(output, $"{world}-{name}.png"));
+            target.SaveAsPng(file, Width, Height);
+        }
+        return 0;
+    }
+
     public int Print(string pack, DataClusterIGC home)
     {
         RunOneFrame();

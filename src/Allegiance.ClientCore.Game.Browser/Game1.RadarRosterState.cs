@@ -14,6 +14,7 @@ public sealed partial class Game1
     private Viewport RadarViewport => GraphicsDevice.Viewport;
     private bool RadarCommandCamera => CommandCameraActive;
     private bool RadarOwnHullVisible => IsExternalFlightCamera(_cameraMode);
+    private CameraMode HudCamera => _cameraMode;   // the browser has no view that holds the target
     private short? _investAsteroidAabm => null; // no investment hover in browser
     private static void RadarModeChanged() { }
     private (bool, IReadOnlyList<short>, ChatTarget, short) RadarSubjects(short wing)

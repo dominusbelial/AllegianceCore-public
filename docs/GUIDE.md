@@ -1046,6 +1046,8 @@ provides two crew slots; an explicit `ALLEGIANCE_GUNNERS=off` still disables the
 Bots also man the turrets of a **person's** ship, on every server and in the skirmish, also when they do not crew each
 other's ships. Buy the ship in the hangar with **Buy** (not Launch), wait a few seconds while docked pilots of your side
 climb into the free turrets that hold a weapon, then press **Launch**. Pilots in flight come home for the turrets that are still free, the nearest first.
+**F11** shows your ship from outside and holds the selected target in the picture, wherever it flies; F11 again returns to the cockpit. The aim is marked as in the chase view.
+
 In flight, **Shift+V** looks through a gunner's turret while you keep flying; each press goes on to the next gunner and then back to you. `ALLEGIANCE_GUNNERS=off` on the bot host ends it.
 Ripcord coverage uses an observed friendly anchor while ordinary flight continues. The default-off path retains the existing
 commander and purchase policy. See `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md`

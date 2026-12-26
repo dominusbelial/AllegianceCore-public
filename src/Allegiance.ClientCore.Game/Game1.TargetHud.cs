@@ -452,7 +452,7 @@ public sealed partial class Game1
                 SameCluster: sameCluster,
                 CanSee: canSee,
                 HasWeapon: true,
-                ChaseCamera: _cameraMode is Rendering.CameraMode.Chase or Rendering.CameraMode.ExternalMissile,
+                ChaseCamera: HudCamera is Rendering.CameraMode.Chase or Rendering.CameraMode.ExternalMissile,
                 FriendlyOrAllied: friendly,
                 ProjectilePower: spec.Power,
                 AbsoluteF: spec.AbsoluteF,
@@ -732,7 +732,7 @@ public sealed partial class Game1
                 var result = ClientLead.Solve(scene.Input);
                 if (result.GatePassed)
                 {
-                    bool chase = _cameraMode is Rendering.CameraMode.Chase
+                    bool chase = HudCamera is Rendering.CameraMode.Chase
                         or Rendering.CameraMode.ExternalMissile;
                     // indicator.cpp:246-265 — chase/missile aim along the ship's
                     // nose at the target's range; cockpit aims at the solved lead.
@@ -770,7 +770,7 @@ public sealed partial class Game1
         // marker. Native reaches this branch both with no target and when a
         // target exists but no weapon/gate passes; the port stages it whenever
         // no lead view was produced.
-        if (lead is null && _cameraMode is Rendering.CameraMode.Chase
+        if (lead is null && HudCamera is Rendering.CameraMode.Chase
                 or Rendering.CameraMode.ExternalMissile)
             chaseAim = ComputeChaseAim(view, proj, cameraEye);
     }

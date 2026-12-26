@@ -249,7 +249,7 @@ float4 Planet(float3 ray, int world)
         float glow = mask.r;
         if (world == 0) lit += Glowing(glow) * (GlowA.w * glow * glow * lerp(0.007, 1.0, night));
 #ifndef RUST
-        if (world != 1) lit += GlowA.rgb * ground * (CloudDark.w * 0.8 * night * Mask(p, 5.6).r);
+        if (world != 1) lit += GlowA.rgb * ground * (CloudDark.w * 0.8 * night * Mask(p, 5.6 + log2(Turn.z / 512.0)).r);
 #endif
         if (world == 2) lit += lerp(GlowA.rgb, GlowC.rgb, saturate(glow * 1.3)) * (GlowA.w * glow * (1.0 - smoothstep(-0.10, 0.02, mu)));
         if (world == 1 && mu < -0.10 && glow > 0.0) lit += lerp(GlowA.rgb, GlowC.rgb, glow) * (GlowA.w * glow * Flash(mask.g) * (1.0 - smoothstep(-0.34, -0.12, mu)));
@@ -310,10 +310,10 @@ float4 Planet(float3 ray, int world)
             lit += white * Dusk.rgb * (SunColour.w * 1.25 * exp(-Square((mu - 0.02) / 0.085)) * lerp(0.45, 1.0, open));
 #ifdef RUST
             // Lightning inside the storm lights the cloud around it.
-            lit += GlowA.rgb * (CloudDark.w * (1.0 - smoothstep(-0.24, -0.10, mu)) * Flash(Mask(at, 0.0).g) * Mask(at, 3.0).r * a * (0.5 + 0.9 * cover.g));
+            lit += GlowA.rgb * (CloudDark.w * (1.0 - smoothstep(-0.24, -0.10, mu)) * Flash(Mask(at, 0.0).g) * Mask(at, 3.0 + log2(Turn.z / 512.0)).r * a * (0.5 + 0.9 * cover.g));
 #endif
 #ifndef RUST
-            if (world != 1) lit += GlowA.rgb * (CloudDark.w * (1.0 - smoothstep(-0.1, 0.12, mu)) * Mask(p, 5.2).r * a * (0.5 + 0.9 * cover.g));
+            if (world != 1) lit += GlowA.rgb * (CloudDark.w * (1.0 - smoothstep(-0.1, 0.12, mu)) * Mask(p, 5.2 + log2(Turn.z / 512.0)).r * a * (0.5 + 0.9 * cover.g));
 #endif
             float cloth = saturate(a + veil * 0.5 * CloudLight.w);
             cloth = 1.0 - pow(1.0 - cloth * 0.985, 0.6 / max(dot(p, -d), 0.25) + 0.4);

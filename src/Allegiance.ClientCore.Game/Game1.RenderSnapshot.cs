@@ -325,6 +325,7 @@ public sealed partial class Game1
             (view, proj, cameraEye) = launchCamera;
         else
         {
+            UpdateTargetHold();
             (view, proj, cameraEye) = ComputeFlightCamera(
                 myPos, myRot, myPose.Orientation, aspect, chaseDt);
             // P612 — smooth camera transitions: when the framing changes
