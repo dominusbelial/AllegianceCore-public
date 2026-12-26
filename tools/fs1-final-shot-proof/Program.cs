@@ -5,6 +5,7 @@
 // live: a real skirmish; the player's ship destroys the base it left, and the game does all the rest by itself.
 // live --elsewhere on: a comrade destroys the enemy's base in another sector while the player stays at home.
 // live --elsewhere leaves: the player goes through an aleph four seconds before a comrade destroys the base they were at.
+// live --elsewhere on --remote on: the same, but the game does not know the server as its own and asks it for the tape over the network.
 // All write moment.png, the picture two seconds after the base fell.
 // Writes final-shot.mp4 (needs ffmpeg). The offscreen surface is always 800x480; a larger size needs a real display. The recording is only read; settings live in the output directory.
 // Run it from the repository root.
@@ -43,12 +44,12 @@ using var game = new Game1(new Game1.LaunchOptions
     VisualsOverride = "finalShot=on," + Option("--visuals", "remoteTimeline=on"),
 });
 game.Content.RootDirectory = content;
-var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves");
+var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves", Option("--remote", "") == "on");
 game.Components.Add(film);
 game.Run();
 return film.Good ? 0 : 1;
 
-internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves) : DrawableGameComponent(game)
+internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -95,6 +96,7 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
             _frames.Sort();
             if (_frames.Count > 10) Console.WriteLine($"FS1 {_written} pictures, a frame takes {_frames[_frames.Count / 2]:0.0} ms, worst {_frames[^1]:0.0}");
             Console.WriteLine(Good ? "FS1_PASS" : $"FS1_FAIL began={_began} state={_state}");
+            (_host as IDisposable)?.Dispose();
             game.Exit();
         }
     }
@@ -116,6 +118,7 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
     private bool _begun;
     private double _launched = -1;
     private bool _left;
+    private object? _host;
     private void Live(double now)
     {
         if (!_begun)
@@ -136,7 +139,8 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
                 return 0;
             });
         }
-        if (now < _launched + 12) return;
+        if (remote) ((SkirmishHost)Get("_skirmish")!).OnSimulation(server => server.Config.FinalTape = true);
+        if (now < _launched + 16) return;
         _asked = now;
         _stateBefore = _state;
         _live = Get("_session");
@@ -157,6 +161,9 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
             }
             return $"{bases.Count} base(s) destroyed by {ship.Name}";
         }));
+        if (!remote) return;
+        _host = Get("_skirmish");   // the server runs on
+        Field("_skirmish").SetValue(game, null);
     }
 
     public override void Draw(GameTime gameTime)

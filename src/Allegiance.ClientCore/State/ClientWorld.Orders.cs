@@ -47,9 +47,10 @@ public sealed partial class ClientWorld
 
     /// <summary>Native RejectQueuedCommand(true, true), WinTrek.cpp:10583-10623.
     /// P755 also sends the native voNegativeSound reply to the order's sender.</summary>
-    public void RejectQueuedCommand()
+    /// <param name="answer">AP1D — false when the caller answers itself (the AI pilot, which does not answer a flood).</param>
+    public void RejectQueuedCommand(bool answer = true)
     {
-        if (_lastCommandOrMoneySender != MyShipId && _ships.ContainsKey(_lastCommandOrMoneySender))
+        if (answer && _lastCommandOrMoneySender != MyShipId && _ships.ContainsKey(_lastCommandOrMoneySender))
             SendNegativeChat(_lastCommandOrMoneySender);
         var replaced = _myQueuedCommand;
         _myQueuedCommand = null;
@@ -64,7 +65,8 @@ public sealed partial class ClientWorld
     /// illegal order is not consumed and the caller must not accept it. The
     /// voAffirmativeSound reply still goes out for any pending order, legal or
     /// not (WinTrek.cpp:10703-10706). P755.</summary>
-    public QueuedCommandState? AcceptQueuedCommand()
+    /// <param name="answer">AP1D — as for <see cref="RejectQueuedCommand"/>.</param>
+    public QueuedCommandState? AcceptQueuedCommand(bool answer = true)
     {
         if (_myQueuedCommand is not { } command)
         {
@@ -74,7 +76,7 @@ public sealed partial class ClientWorld
         // native sends the affirmative whenever the order's sender is not the
         // local ship, legal or not (WinTrek.cpp:10703-10706), and then drops the
         // sender (10709) — a second accept press replies no more.
-        if (_lastCommandOrMoneySender != MyShipId && _ships.ContainsKey(_lastCommandOrMoneySender))
+        if (answer && _lastCommandOrMoneySender != MyShipId && _ships.ContainsKey(_lastCommandOrMoneySender))
             SendAffirmativeChat(_lastCommandOrMoneySender);
         _lastCommandOrMoneySender = Na;
         if (!LegalQueuedCommand(command))

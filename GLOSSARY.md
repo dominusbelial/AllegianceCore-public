@@ -3162,6 +3162,15 @@ list in **reverse**.
   flying), `src/Allegiance.ClientCore.Game/Game1.AiPilotWatch.cs` (key, view, line),
   `src/Allegiance.ClientCore.Game/Rendering/Director.Pilot.cs` (camera). Tests: `tests/Allegiance.ClientCore.Tests/AP1BKeyMomentTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/AP1BAiPilotWatchTests.cs`; report: `AI_PILOT_AP1B.md`.
+- **`allowAiPilot`, `AI_PILOTS(226)`, pilot order, open order (AP1D)** — the AI pilot online, on servers whose operator sets
+  `allowAiPilot` (off by default). The client asks, the server decides and tells everybody whose ship the AI flies
+  (`src/Allegiance.Core/Wire/AiPilots.cs`, `src/Allegiance.Server/Server.AiPilot.cs`); the client puts `_bot` behind those names
+  (`src/Allegiance.ClientCore/State/ClientWorld.AiPilot.cs`), bots go on treating the player as a person. A *pilot order* is an order
+  of a person of the same side that the AI flies before its own key moments (`tools/allegiance-mcp/PilotOrders.cs` the rules,
+  `tools/allegiance-mcp/BotManager.PilotOrders.cs` the flying); one that is not done when the player takes over is the *open order*:
+  shown, not carried out (`src/Allegiance.ClientCore.Game/Game1.AiPilotOnline.cs`). Tests:
+  `tests/Allegiance.Core.Tests/AP1DAiPilotServerTests.cs`, `tests/Allegiance.ClientCore.Tests/AP1DPilotOrdersTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/AP1DAiPilotOnlineTests.cs`; proof: `tools/ap1d-online-proof/`; report: `AI_PILOT_AP1D.md`.
 - **AI commander switch, command seat, parked commander (AC1)** — in an offline skirmish the player hands the side's command (money,
   research, builders, miners) to the bots and takes it back during the battle. The **command seat** is the one answer to "who
   commands", kept by the battle in `src/Allegiance.SinglePlayer/SkirmishHost.Command.cs` and told to the bot workers in one message.

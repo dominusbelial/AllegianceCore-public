@@ -2449,6 +2449,7 @@ public sealed partial class ClientWorld
         _observerTerrainVersion = null;
         DetachBotWorld();
         OwnMissilesFired = 0;
+        ForgetAiPilots(permission: true);   // AP1D
         _waitingForRestart = false;
         SectorGeneration++;
         ShipWarnings.Reset();
@@ -2900,6 +2901,12 @@ public sealed partial class ClientWorld
                 break;
             case PartDamageUpdate parts:
                 PartDamage.Apply(parts);
+                break;
+            case FinalTapePart part:   // FS1
+                Apply(part);
+                break;
+            case AiPilots pilots:   // AP1D
+                Apply(pilots);
                 break;
             case BotLogins bots:
                 BotLoginShips = bots.ShipIds.ToHashSet();
@@ -3709,7 +3716,7 @@ public sealed partial class ClientWorld
         var e = Upsert(export.ShipId);
         e.HullId = export.HullId;
         e.SideId = export.SideId;
-        e.CharacterName = ShownName(export.CharacterName);
+        e.CharacterName = ShownName(export.CharacterName, export.ShipId);
         e.HasRealIdentity = true;   // P373 — identity (real SideId/HullId) now established by EXPORT
         if (MyShipId.HasValue && export.ShipId == MyShipId.Value) e.IsMine = true;
 
@@ -4687,7 +4694,7 @@ public sealed partial class ClientWorld
     {
         var e = Upsert(info.ShipId);        // create-if-absent: a ship we only
                                             // heard of via PLAYERINFO
-        info.CharacterName = ShownName(info.CharacterName);
+        info.CharacterName = ShownName(info.CharacterName, info.ShipId);
         e.Player = info;
         e.SideId = info.ISide;
         // HUD-20 — native seeds the ship's experience from fExperience
@@ -5825,6 +5832,8 @@ public sealed partial class ClientWorld
         if (_botWorld is not null) _botWorlds!.Retire(_botWorld);
         DetachBotWorld();
         OwnMissilesFired = 0;
+        ForgetFinalTape();   // FS1
+        ForgetAiPilots(permission: false);   // AP1D — the permission is the server's, the ships are the match's
         SectorGeneration++;
         MissionGeneration++;
         ShipWarnings.Reset();

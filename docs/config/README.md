@@ -20,6 +20,15 @@ player and writes, at the end of each match, one `[movement]` console line per p
 holds the player name and no address. It punishes nobody; a bad connection can look unusual too. How to read it:
 `MOVEMENT_REPORT_MA041.md`.
 
+Absent `allowAiPilot` is false (AP1D). With `"allowAiPilot": true` a player may hand the own ship to the AI pilot (Alt+P)
+and take it back at any time. The others then read `_bot` behind the name, and what the AI does is not counted as the
+person's in the play log and the career. When it is false the server refuses every request, and the key says that this
+server does not allow it. See `AI_PILOT_AP1D.md`.
+
+Absent `finalTape` is false (FS1). With `"finalTape": true` the server keeps the last 12 seconds around each side's last
+base in memory. After the match a client that shows the final shot (`visuals.finalShot`) may ask for them once, so the
+replay also works for a pilot who was in another sector. Nothing is sent while a match runs.
+
 This additive file is documentation for the C# change and the subsequent Rust
 compatibility review. The frozen oracle and Rust sources are outside P1132's
 scope and remain untouched. A Rust lane must consume this extension, refresh its

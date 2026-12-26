@@ -2,6 +2,7 @@ using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.Replay;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
+using Allegiance.Core.Wire;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -11,14 +12,17 @@ namespace Allegiance.ClientCore.MonoGame;
 /// <summary>
 /// FS1 — the final shot (<c>visuals.finalShot</c>): when the fall of a base ends the match, its last seconds are shown again from outside
 /// before the result. It is played from the recording of the match (MA-039) in a session of its own, while the real one stays connected
-/// and waits. A client only knows what happens in its own sector. In a skirmish the local server keeps the last seconds around each last
-/// base (<see cref="Allegiance.SinglePlayer.FinalTape"/>); on other servers there is no replay for a pilot who was somewhere else.
+/// and waits. A client only knows what happens in its own sector. The server keeps the last seconds around each last base
+/// (<see cref="FinalTape"/>): the skirmish's own always, another one with <c>finalTape</c>. Without that there is no replay for a pilot who was
+/// somewhere else.
 /// </summary>
 public sealed partial class Game1
 {
     /// <summary>The match must have ended this soon after the base fell.</summary>
     private const long FinalShotEndsWithin = 15_000_000;
-    private const double FinalShotPatience = 6;
+    private const double FinalShotPatience = 6, ServerTapePatience = 4;
+    /// <summary>Stands for an answer that has not come; never completed.</summary>
+    private static readonly TaskCompletionSource<FinalTape?> _serverTapeComes = new();
 
     private sealed class FinalShot(MatchReplay replay, ConnectionSession theatre, MatchReplay.FallenBase fallen)
     {
@@ -32,16 +36,16 @@ public sealed partial class Game1
         public float BaseRadius;
         public string Line = "";
         public ExternalView View;
-        /// <summary>The base was in another sector: the local server's tape of it, and how much of it has been shown.</summary>
-        public SkirmishTapeView? Tape;
+        /// <summary>The base was in another sector: the server's tape of it, and how much of it has been shown.</summary>
+        public ServerTapeView? Tape;
         public short Sector = -1;
         public double Time => (Replay.PositionMicroseconds - Fallen.At) / 1e6;
     }
 
-    private sealed class SkirmishTapeView(Allegiance.SinglePlayer.FinalTape tape, long fell)
+    private sealed class ServerTapeView(FinalTape tape, long fell)
     {
         private int _next;
-        public Allegiance.SinglePlayer.FinalTape Tape => tape;
+        public FinalTape Tape => tape;
         public void Play(ConnectionSession theatre, MatchReplay clock, long to)
         {
             lock (theatre.Gate)
@@ -64,7 +68,8 @@ public sealed partial class Game1
     private Task<MatchReplay?>? _finalShotOpening;
     private (FinalShot Shot, Task Work)? _finalShotWinding;
     private bool _finalShotAsked, _recorderIsForFinalShot;
-    private double _finalShotUntil;
+    private double _finalShotUntil, _serverTapeUntil;
+    private Task<FinalTape?>? _serverTape;   // from a server elsewhere
     private static string FinalShotFolder => Path.Combine(Path.GetTempPath(), $"allegiance-final-shot-{Environment.ProcessId}");
 
     private bool FinalShotOn => _visuals?.IsOn(VisualFlags.FinalShotKey) == true && !VrRequested;
@@ -81,6 +86,7 @@ public sealed partial class Game1
             _finalShotAsked = true;
             if (!FinalShotOn || Rewatching || LocalSpectating || _matchRecorder is not { } recorder || _recordedSession != _session) return false;
             _finalShotUntil = _nowSeconds + FinalShotPatience;
+            _serverTape = null;
             string version = InstalledClientVersion;
             _finalShotOpening = Task.Run(() => OpenFinalShot(recorder, version));
         }
@@ -91,7 +97,8 @@ public sealed partial class Game1
             _finalShotOpening = null;
             if (opened.IsCompletedSuccessfully && opened.Result is { } replay) WindFinalShot(replay);
         }
-        if (_finalShotWinding is { Work.IsCompleted: true } wound)
+        if (_finalShotWinding is { } waiting && _skirmish is null) ReceiveServerTape(waiting.Shot.Fallen.Station);
+        if (_finalShotWinding is { Work.IsCompleted: true } wound && (_serverTape is null or { IsCompleted: true } || _nowSeconds > _serverTapeUntil))
         {
             _finalShotWinding = null;
             if (!wound.Work.IsCompletedSuccessfully) { _ = wound.Work.Exception; CloseFinalShot(wound.Shot, "the recording could not be played"); }
@@ -127,6 +134,12 @@ public sealed partial class Game1
         theatre.World.OwnEchoDropPredicate = static (_, _, _, _) => false;   // as in StartRewatchSession
         theatre.World.ReckonOwnShip = true;
         replay.Tail = (long)(FinalShotCamera.After * 1e6);
+        if (_skirmish is null)
+        {
+            _session.AskFinalTape(fallen.Station);
+            _serverTape = _serverTapeComes.Task;
+            _serverTapeUntil = Math.Min(_nowSeconds + ServerTapePatience, _finalShotUntil - 0.5);
+        }
         long to = Math.Max(0, fallen.At - (long)(FinalShotCamera.Before * 1e6));
         _finalShotWinding = (new(replay, theatre, fallen), Task.Run(() =>
         {
@@ -178,7 +191,7 @@ public sealed partial class Game1
         _rewatchKeys = Keyboard.GetState();
         _rewatchMouse = Mouse.GetState();
         _finalShot = shot;
-        Console.WriteLine($"[final-shot] {shot.Line}{(shot.Tape is null ? "" : ", seen by the local server")}");
+        Console.WriteLine($"[final-shot] {shot.Line}{(shot.Tape is null ? "" : ", seen by the server")}");
     }
 
     private static bool PlayerIsAt(ClientWorld world, FinalShot shot)
@@ -187,14 +200,33 @@ public sealed partial class Game1
         return world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own) && own.StationId < 0 && own.SectorId == shot.Sector;
     }
 
-    /// <summary>From here on show what the local server saw at the base. False: there is no such tape.</summary>
+    /// <summary>From here on show what the server saw at the base. False: there is no such tape.</summary>
     private bool FollowTape(FinalShot shot)
     {
-        if (_skirmish?.FinalTapeOf(shot.Fallen.Station) is not { Frames.Length: > 0 } tape) return false;
-        shot.Theatre.World.EnterSectorTape(tape.Sector, tape.Frames[0]);
+        var tape = _skirmish is { } own ? own.FinalTapeOf(shot.Fallen.Station) : _serverTape is { IsCompletedSuccessfully: true } came ? came.Result : null;
+        if (tape is not { Frames.Length: > 0 }) return false;
+        shot.Theatre.World.EnterSectorTape(tape.Sector, tape.Base);
         shot.Tape = new(tape, shot.Fallen.At);
-        if (_finalShot is not null) Console.WriteLine($"[final-shot] you left at {shot.Time:0.0} s; the local server's view goes on");
+        if (_finalShot is not null) Console.WriteLine($"[final-shot] you left at {shot.Time:0.0} s; the server's view goes on");
         return true;
+    }
+
+    /// <summary>The answer of a server elsewhere is unpacked in the background.</summary>
+    private void ReceiveServerTape(short station)
+    {
+        if (_serverTape != _serverTapeComes.Task) return;
+        byte[] packed;
+        lock (_session.Gate)
+        {
+            if (_session.World.FinalTapeAnswer is not { } answer || answer.Station != station) return;
+            packed = answer.Packed;
+        }
+        _serverTape = packed.Length == 0 ? Task.FromResult<FinalTape?>(null) : Task.Run(() =>
+        {
+            try { return FinalTape.Unpack(packed); }
+            catch (InvalidDataException e) { Console.WriteLine($"[final-shot] the server's tape cannot be read: {e.Message}"); return null; }
+        });
+        Console.WriteLine($"[final-shot] the server's tape: {packed.Length} bytes");
     }
 
     private void PlayFinalShot(FinalShot shot, ref GameTime gameTime)

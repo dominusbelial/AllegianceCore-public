@@ -2441,6 +2441,7 @@ public sealed partial class Server
 
     private void ReleasePeerWithReason(ConnectionId id, QuitSideReason reason, bool requested = false, string message = "")
     {
+        ForgetAiPilot(id);   // AP1D — before the play log takes its last look at the score
         EndPlaySession(id);
         // P281 — a pending side-select peer (logged on, not yet spawned) is
         // released the same way: drop it from the pending hold.

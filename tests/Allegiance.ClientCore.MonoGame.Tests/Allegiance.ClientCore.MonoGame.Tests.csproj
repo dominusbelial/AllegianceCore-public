@@ -60,6 +60,7 @@
   <ItemGroup>
     <Compile Include="../../tools/hud2-proof/ParticleOracle.cs" Link="ParticleOracle.cs" />
     <Compile Include="../../tools/ma047-pack-proof/PackMaker.cs" Link="PackMaker.cs" />
+    <Compile Include="../../tools/p895-transport-proof/ImpairedUdpProxy.cs" Link="ImpairedUdpProxy.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.MonoGame/MacJoinLinkEvents.cs" Link="P944/MacJoinLinkEvents.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
     <Compile Include="../_shared/NG2BFlareShapeTests.cs" Link="_shared/NG2BFlareShapeTests.cs" />

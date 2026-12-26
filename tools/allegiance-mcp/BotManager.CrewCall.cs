@@ -1,6 +1,7 @@
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.Core;
+using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 
 namespace Allegiance.Tools.McpSpawner;
@@ -52,6 +53,9 @@ internal sealed partial class BotManager
                         bot.CrewCall = (ship, station);
                         bot.NextPlayerBoard = 0;
                         Console.WriteLine($"[gunner] {bot.Name} (ship {bot.ShipId}) is called home to man a turret of player ship {ship}, distance {distance:F0}");
+                        if (now - bot.CrewToldAt < 60) continue;
+                        bot.CrewToldAt = now;
+                        bot.Cs!.SendChat("Wait for me, I am coming to man a turret.", ChatTarget.Individual, oidRecipient: ship);
                     }
                 }
             }
@@ -89,5 +93,6 @@ internal sealed partial class BotManager
     {
         /// <summary>The person's docked ship whose turret this bot flies home for.</summary>
         public (short Ship, short Station)? CrewCall;
+        public double CrewToldAt = double.NegativeInfinity;
     }
 }

@@ -56,6 +56,8 @@
     <!-- LM1 — plays one bot match and counts launches, contacts, hits and losses. -->
     <InternalsVisibleTo Include="lm1-bot-match" />
     <InternalsVisibleTo Include="ma045-part-damage-lab" />
+    <!-- AP1D — tells a turret bomber from the other hulls as the bots do. -->
+    <InternalsVisibleTo Include="ap1d-online-proof" />
   </ItemGroup>
 
   <ItemGroup>

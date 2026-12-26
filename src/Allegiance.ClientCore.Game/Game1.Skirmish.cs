@@ -327,6 +327,7 @@ public sealed partial class Game1
     private void RetireSkirmish(bool replaceSession = true)
     {
         EndAiPilot("you left the battle.");   // AP1
+        EndOnlinePilot();   // AP1D — its bot settings make room for the next battle's
         var previousStop = _skirmishStop;
         var session = _session;
         var recording = _benchRecording;

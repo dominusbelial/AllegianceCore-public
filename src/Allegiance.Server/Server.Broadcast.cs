@@ -515,6 +515,8 @@ public sealed partial class Server
         if (_zombieMode) Step("infectionGauge", BroadcastInfection);   // P1170: to the infected pilot only
         if (_hullParts is not null) Step("partDamage", BroadcastPartDamage);   // MA-045: to the crew of the ship only
         if (_humansVsAi) Step("botLogins", BroadcastBotLogins);   // P1156b: to logged-in bots only
+        if (_config.AllowAiPilot) Step("aiPilots", BroadcastAiPilots);   // AP1D
+        if (_config.FinalTape) Step("finalTape", SampleFinalTapes);   // FS1
         // P230 — per-tick, OWNER-ONLY MissileLockUpdate(204) of each armed peer's
         // missile-lock quality + target, so the MonoGame client can render the
         // lock tone/tips/target-box (native's client computed the lock locally and

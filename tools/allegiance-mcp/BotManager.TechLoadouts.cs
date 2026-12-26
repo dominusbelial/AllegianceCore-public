@@ -213,6 +213,9 @@ internal sealed partial class BotManager
                     shop.Techs, shop.DockType, previous.HullId, previous.Parts,
                     boarding: ConquestGame(cs) && bot.Role.Equals("boarder", StringComparison.OrdinalIgnoreCase)))
                 selected = previous with { Reason = $"refusal fallback to previous legal loadout; {previous.Reason}" };
+            // AP1E — the player's own ship first. Refused by the server: the pilot's choice, this once.
+            bool own = selected is null && bot.Chosen is not null && !bot.LoadoutRefused
+                && (selected = ChosenLoadout(bot.Chosen, shop, cs.World.Ships[bot.ShipId].HullId)) is not null;
             if (selected is null)
             {
                 if (bot.LoadoutRefused && bot.PendingTechLoadout is { } denied)
@@ -257,7 +260,7 @@ internal sealed partial class BotManager
             }
             if (ResonatorDuty(bot))
                 selected = WithResonator(Catalog.RepresentativeCore(), shop.Civ, shop.Techs, shop.DockType, shop.Budget, selected);
-            if (NovaDuty(bot) || WantsNovaBomb(bot))
+            if (!own && (NovaDuty(bot) || WantsNovaBomb(bot)))
                 selected = WithNovaBomb(Catalog.RepresentativeCore(), shop.Civ, shop.Techs, shop.DockType, shop.Budget, selected);
             ApplyTechLoadout(bot, selected);
             Console.WriteLine($"[loadout] {bot.Name}: dockType={shop.DockType}; {selected.Reason}");

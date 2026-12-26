@@ -248,6 +248,7 @@ internal sealed partial class BotManager
         }
         if (bot.FinaleBomberActive) bot.FinaleGrantVerified = false;
         cs.ResetBuyLoadoutAcks();
+        bot.Chosen?.PilotAsks(bot.HullId);
         bot.RelaunchAttempts++;
         bot.RelaunchAt = now;
         bot.RelaunchAckHandled = false;
@@ -465,6 +466,12 @@ internal sealed partial class BotManager
                 bot.RelaunchAt = double.NegativeInfinity;
                 bot.RelaunchAckHandled = bot.RelaunchExhausted = false;
                 Console.WriteLine($"[p682] bot '{bot.Name}' ship {bot.ShipId} bought and launched next-match hull {ack.HullId}");
+                return false;
+            }
+            // AP1E — out of the hangar without a purchase that launches: it had waited for its team mates.
+            if (bot.Lease is not null && me.StationId < 0 && !isPod)
+            {
+                (bot.MissionLaunchPending, bot.RelaunchAttempts) = (false, 0);
                 return false;
             }
             if (me.StationId >= 0)

@@ -14,7 +14,8 @@ using Microsoft.Xna.Framework.Input;
 namespace Allegiance.ClientCore.MonoGame;
 
 /// <summary>
-/// AP1 — the AI pilot, stage 1: in the offline skirmish the player hands the ship to a bot and takes it back at any moment. Port
+/// AP1 — the AI pilot, stage 1: in the offline skirmish the player hands the ship to a bot and takes it back at any moment
+/// (AP1D: also on servers that allow it, Game1.AiPilotOnline.cs). Port
 /// addition, no native counterpart.
 /// <para><see cref="_aiPilot"/> says who flies: a lease means the bot. In a frame exactly one of the two commands exists behind
 /// <see cref="AiPilotCommand"/>, the one place where the bot's replaces the player's; everything after it (prediction, poses,
@@ -102,12 +103,13 @@ public sealed partial class Game1
     /// <summary>Null when a bot may fly here and now, else what to tell the player.</summary>
     private string? WhyNoAiPilot()
     {
-        if (_skirmish is not { } battle || !battle.AllowsAiPilot || TrainingActive || Rewatching || _benchmark is not null)
-            return "The AI pilot is only available in the offline skirmish.";
+        if (TrainingActive || Rewatching || _benchmark is not null || _skirmish is { HasAiPilot: false } || AiPilotNeedsServer && !_session.Connected)
+            return "The AI pilot is only available in the offline skirmish and on servers that allow it.";
         if (VrRequested) return "The AI pilot is not available in VR.";
         lock (_session.Gate)
         {
             var world = _session.World;
+            if (AiPilotNeedsServer && !world.AiPilotAllowed) return "This server does not allow the AI pilot.";   // AP1D
             if (world.GameOverResult is not null) return "The battle is over.";
             if (_seatChange is not null || LocalSpectating || _session.Lost || world.MySideId is not >= 0 || world.OwnIsGhost
                 || world.Mission?.Stage != MissionStageMessage.StageStarted) return "The AI pilot needs a place in a running battle.";
@@ -118,8 +120,8 @@ public sealed partial class Game1
     private void HandShipOver()
     {
         var no = WhyNoAiPilot();
-        var pilot = no is null ? _skirmish!.AiPilot : null;
-        if (pilot is null) { SayAboutAiPilot(no ?? "The AI pilot is only available in the offline skirmish."); _sound?.PlayError(); return; }
+        var pilot = no is null ? PilotForThisGame() : null;
+        if (pilot is null) { SayAboutAiPilot(no ?? "The AI pilot does not find the game data of this battle."); _sound?.PlayError(); return; }
         CloseForAiPilot();   // AP1B
         LetPilotFly(pilot.HandOver);
     }
@@ -144,6 +146,7 @@ public sealed partial class Game1
 
         long began = System.Diagnostics.Stopwatch.GetTimestamp();
         if ((_aiPilot = handOver(_session)) is null) { SayAboutAiPilot("The AI pilot needs a ship in a running battle."); return; }
+        TellServerAiFlies();   // AP1D
         BeginAiPilotView();   // AP1B
         WatchAiPilot();
         _sound?.PlayAutopilotEngage();
@@ -154,8 +157,10 @@ public sealed partial class Game1
     /// and stay as they are; the bot's plan ends with its lease.</summary>
     private void TakeShipBack(string by)
     {
-        if (!AiPilotFlies) return;
+        if (_aiPilot is not { } lease) return;
+        var order = lease.OpenOrder;
         EndAiPilot(null);
+        SayOpenOrder(order);   // AP1D
         _autoPilotEngaged = false;
         if (by != "mouse") _mouseFlight.Reset();
         ReturnToOwnView();
@@ -168,6 +173,7 @@ public sealed partial class Game1
         if (_aiPilot is not { } lease) return;
         _aiPilot = null;
         lease.Revoke();
+        TellServerIFly();   // AP1D
         EndAiPilotView();   // AP1B
         _sound?.PlayPositiveClick();   // not the autopilot's own cue: that one belongs to its rule (WinTrek.cpp:8315,10365)
         if (why is null) return;
@@ -197,7 +203,7 @@ public sealed partial class Game1
     /// are part of the battle.</summary>
     private string? WhyAiPilotEnds()
     {
-        if (_skirmish is null || !ReferenceEquals(_aiPilot!.Session, _session) || !_aiPilot.Valid) return "you left the battle.";
+        if (_skirmish is null && !_aiOnline || !ReferenceEquals(_aiPilot!.Session, _session) || !_aiPilot.Valid) return "you left the battle.";
         if (_session.Lost) return "the connection was lost.";
         var world = _session.World;
         lock (_session.Gate)
@@ -205,6 +211,7 @@ public sealed partial class Game1
             if (world.GameOverResult is not null || world.Mission?.Stage != MissionStageMessage.StageStarted) return "the battle is over.";
             if (AiPilotBattle() != _aiBattle) return "a new battle begins.";
             if (_state != ClientState.Flying || LocalSpectating || world.OwnMissionDeparture is not null || world.OwnIsGhost) return "you left the battle.";
+            if (WhyServerEndsAiPilot() is { } no) return no;   // AP1D
         }
         return null;
     }
@@ -212,10 +219,11 @@ public sealed partial class Game1
     /// <summary>The end of every update, in every state and behind every early return.</summary>
     private void WatchAiPilot()
     {
+        WatchOnlinePilot();   // AP1D
         if (_aiPilot is not { } lease) return;
         if (WhyAiPilotEnds() is { } ended) { EndAiPilot(ended); return; }
-        bool paused = _skirmish!.Paused;
-        if (paused != _aiPaused) _skirmish.AiPilot?.SetPaused(_aiPaused = paused);
+        bool paused = _skirmish?.Paused == true;
+        if (paused != _aiPaused) _skirmish!.AiPilot?.SetPaused(_aiPaused = paused);
         if (_cameraMode is CameraMode.Cockpit or CameraMode.Chase && !_directorActive && !SpectatorCameraActive) _aiHome = _cameraMode;
 
         if (_dockedActive || _ownSim.Frozen || !_ownSim.HaveHull || _session.World.MyShipId is not { } me) lease.HidePose();

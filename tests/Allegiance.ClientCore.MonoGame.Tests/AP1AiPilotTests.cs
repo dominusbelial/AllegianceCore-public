@@ -450,17 +450,17 @@ public sealed partial class AP1AiPilotTests : IDisposable
     }
 
     [Fact]
-    public void It_is_for_the_offline_skirmish_only()
+    public void It_is_for_the_offline_skirmish_and_for_servers_that_allow_it()
     {
         Assert.Null(Call("WhyNoAiPilot"));
         var options = typeof(SkirmishHost).GetField("<Options>k__BackingField", Hidden)!;
         options.SetValue(_host, new SkirmishOptions { HostLan = true });
-        Assert.Contains("offline skirmish", (string?)Call("WhyNoAiPilot"));
+        Assert.Contains("does not allow the AI pilot", (string?)Call("WhyNoAiPilot"));   // AP1D: elsewhere the server has to allow it
         Set("_skirmish", null);                                       // an online game
-        Assert.Contains("offline skirmish", (string?)Call("WhyNoAiPilot"));
+        Assert.Contains("does not allow the AI pilot", (string?)Call("WhyNoAiPilot"));
         Frame(Keys.LeftAlt, Keys.P);
         Assert.False(BotFlies);
-        Assert.Contains(_session.World.Events.Chats, l => l.Message.Contains("only available in the offline skirmish"));
+        Assert.Contains(_session.World.Events.Chats, l => l.Message.Contains("This server does not allow the AI pilot"));
     }
 
     [Fact]

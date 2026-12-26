@@ -617,7 +617,7 @@ public static class InputActionCatalog
         new("CreditsScrollDown", "SYSTEM", "Credits overlay: scroll down", K(Keys.PageDown), null),
 #if !BROWSER
         // AP1 — port addition; no native key. Under SYSTEM because the flight page of the help is full.
-        new("ToggleAiPilot", "SYSTEM", "AI pilot: a bot flies your ship, any flight key takes it back (offline skirmish)", A(Keys.P), null),
+        new("ToggleAiPilot", "SYSTEM", "AI pilot: a bot flies your ship until you touch the controls (if allowed)", A(Keys.P), null),
         // AC1 — port addition; no native key. Under PANES / MENUS and short: more overfills the second help page.
         new("ToggleAiCommander", "PANES / MENUS", "AI commander on or off (offline skirmish)", A(Keys.E), null),
 #endif

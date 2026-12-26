@@ -100,8 +100,9 @@ internal sealed partial class BotManager
                 if (!paused) RunDecisionPass();
                 short? target = null;
                 PilotMoment doing = PilotMoment.Nothing;
-                lock (_gate) if (_bots.Count > 0) (target, doing) = (_bots[0].TargetId, ShownMoment(_bots[0]));
-                lease.Beat(target, doing);
+                ActiveBot? me = null;
+                lock (_gate) if (_bots.Count > 0) (target, doing, me) = (_bots[0].TargetId, ShownMoment(_bots[0]), _bots[0]);
+                lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session));
             }
             catch (Exception ex) { RecordDecisionFailure(ex, null); }
             double ms = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
@@ -147,6 +148,9 @@ internal sealed partial class BotManager
             bot.LaunchedAt = Now();
             bot.SpawnPending = false;
             BeginMoments(bot, world, me, _playerCalls, _playerCrossed);
+            (bot.Chosen = _playerShip).Learn(cs, me);   // AP1E
+            (bot.Orders = _playerOrders).Begin();   // AP1D
+            if ((bot.LedBase = BaseAhead(cs, me, side)) >= 0) (bot.TargetSector, bot.GoalSince) = (world.Stations[bot.LedBase].ClusterId, bot.LaunchedAt);
         }
         lock (_gate) { _bots.Clear(); _bots.Add(bot); }
         return true;
@@ -168,7 +172,7 @@ internal sealed partial class BotManager
                 bot.RelaunchAttempts = 0;
                 bot.RelaunchAckHandled = bot.RelaunchExhausted = false;
             }
-            if (me.StationId >= 0 && bot.RelaunchAttempts == 0) ChooseNextRole(bot, cs);
+            if (me.StationId >= 0 && bot.RelaunchAttempts == 0 && bot.Chosen is not { HullId: >= 0 }) ChooseNextRole(bot, cs);
             // The other bots give up after three refused purchases; here a person looks on.
             if (bot.RelaunchExhausted && now - bot.RelaunchAt > 20)
             { bot.RelaunchAttempts = 0; bot.RelaunchExhausted = false; }
@@ -269,6 +273,16 @@ public sealed class AiPilot : IDisposable
 
     /// <param name="settings">Puts the skirmish's bot settings in force, if this process does not have them yet.</param>
     internal AiPilot(Func<IDisposable?> settings) => _settings = settings;
+
+    /// <summary>AP1D — for a game on somebody else's server. Null when this computer has not the server's core.</summary>
+    /// <param name="core">The core's name as the server announces it. It comes from outside, so it must be a plain file name.</param>
+    public static AiPilot? ForServer(string artwork, string core)
+    {
+        string file = core.EndsWith(".igc", StringComparison.OrdinalIgnoreCase) ? core : core + ".igc";
+        if (core.Length == 0 || artwork.Length == 0 || file != Path.GetFileName(file) || file.Contains('\\')
+            || !File.Exists(Allegiance.Core.Content.ExpansionPack.Locate(artwork, file))) return null;
+        return new(() => DriverEnvironment.Activate(new SkirmishBotSettings { ComputeThreads = 1, CommanderSide = null, ArtworkPath = artwork, StaticCore = file }.Overlay()));
+    }
 
     public PilotLease? HandOver(ConnectionSession session)
     {

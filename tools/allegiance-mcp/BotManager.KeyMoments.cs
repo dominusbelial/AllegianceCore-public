@@ -46,7 +46,7 @@ internal sealed partial class BotManager
     /// <summary>Before each pass: twice a second look around and choose, and say what the pilot does.</summary>
     private void UpdateMoment(ActiveBot bot, ConnectionSession cs, double now)
     {
-        if (now >= bot.MomentCheckAt)
+        if (now >= bot.MomentCheckAt || DockedWhereSent(bot, cs) || bot is { Orders.Open: not null, MomentShown.Kind: not KeyMoment.None })
         {
             bot.MomentCheckAt = now + 0.5;
             if (LookAround(bot, cs, now) is not { } facts) return;
@@ -57,6 +57,12 @@ internal sealed partial class BotManager
             }
             bot.Facts = facts;
             _playerCrossed |= bot.CrossedAleph;
+            if (KeepPilotOrder(bot, cs, now))   // AP1D — a person's order comes first
+            {
+                if (bot.MomentShown.Kind != KeyMoment.None) { LeaveMoment(bot); bot.Moments.GiveUp(now); bot.MomentShown = default; }
+                bot.Doing = Doing(bot);
+                return;
+            }
             var chosen = bot.Moments.Pick(facts, now);
             if (chosen != bot.MomentShown)
             {
@@ -88,13 +94,13 @@ internal sealed partial class BotManager
         if (bot.MomentShown.Kind != KeyMoment.None) bot.TargetId = null;
     }
 
-    private static string Doing(ActiveBot bot) => bot.MomentShown.Kind switch
+    private static string Doing(ActiveBot bot) => bot is { Orders.Open: not null, Cs: { } cs } && ShownOrder(bot, cs) is { } order ? $"{order.Text}, ordered by {order.Giver}" : bot.MomentShown.Kind switch   // AP1D
     {
         KeyMoment.FlightHome when bot.Facts.Place == PilotPlace.Pod => bot.SeeksLift ? "flying to a rescue ship" : "in the pod, flying home",
         KeyMoment.FlightHome => "flying home for repairs",
         KeyMoment.BombRun when bot.Facts.FliesBomber => "leading the bomb run",
         KeyMoment.FirstAleph when bot.CrossedAleph => "through an aleph",
-        KeyMoment.None => bot.Facts.Place == PilotPlace.Hangar ? "buying the next ship" : bot.Facts.BattleHere ? "looking for a fight" : "on the way to the front",
+        KeyMoment.None => bot.Facts.Place == PilotPlace.Hangar ? bot.Wait == HangarWait.Waiting ? "waiting for gunners and the wing" : "buying the next ship" : bot.Facts.BattleHere ? "looking for a fight" : "on the way to the front",
         var kind => KeyMoments.Text(kind),
     };
 
@@ -124,6 +130,7 @@ internal sealed partial class BotManager
             {
                 bot.FlyingSince = now;
                 bot.RoleChosen = bot.MannedLastLife = false;
+                bot.Wait = HangarWait.None;
                 bot.Role = "fighter";   // it was for the shop; which moments follow is for the ship to say
             }
             if (place is PilotPlace.Pod or PilotPlace.Hangar) { bot.MomentSector = -1; }
@@ -133,7 +140,7 @@ internal sealed partial class BotManager
                 return new MomentFacts
                 {
                     Place = place,
-                    Carrier = bot.MannedLastLife || bot.RelaunchAttempts > 0 ? (short)-1
+                    Carrier = bot.Chosen is { HullId: >= 0 } || bot.MannedLastLife || bot.RelaunchAttempts > 0 ? (short)-1
                         : StrikeBomberWithOpenTurret([.. world.Ships.Values], me.StationId, bot.Side, my) ?? -1,
                 };
             if (me.Latest is not { } pose || me.SectorId < 0) return null;
@@ -201,6 +208,7 @@ internal sealed partial class BotManager
             int far = int.MaxValue;
             foreach (var s in world.Stations.Values)
                 if (Known(s) && Hops(s.ClusterId) is var hops && hops < 99 && (hops < far || hops == far && s.StationId < target!.Value.StationId)) (target, far) = (s, hops);
+            if (bot.LedBase >= 0 && world.Stations.TryGetValue(bot.LedBase, out var led) && Known(led) && Hops(led.ClusterId) < 99) (target, far) = (led, Hops(led.ClusterId));   // AP1D
             float mouth = float.MaxValue;
             // Before the first one any aleph will do; later the one on the way.
             short next = bot.CrossedAleph && bot.TargetSector is { } to && to != sector && world.Graph?.FindShortestPath(sector, to) is { Count: >= 2 } way ? way[1] : (short)-1;
@@ -253,7 +261,7 @@ internal sealed partial class BotManager
             KeyMoment.BaseKill => HitTheBase(bot, cs, subject, now),
             KeyMoment.Duel => Engage(bot, cs, subject, now),
             KeyMoment.NovaBomb => FlyInto(bot, bot.CrowdAt),
-            KeyMoment.PodRescue => FetchPod(bot, cs, subject, at, facing, now),
+            KeyMoment.PodRescue => FetchPod(bot, cs, subject, at, facing, now, bot.Moments.Lasts(now), KeyMoments.Longest(KeyMoment.PodRescue)),
             KeyMoment.Gather => FlyWithTheWing(bot, cs, subject, sector),
             _ => false,
         };
@@ -314,7 +322,7 @@ internal sealed partial class BotManager
         return true;
     }
 
-    private bool FetchPod(ActiveBot bot, ConnectionSession cs, short pod, Vector3 at, Orientation facing, double now)
+    private bool FetchPod(ActiveBot bot, ConnectionSession cs, short pod, Vector3 at, Orientation facing, double now, double lasted, double most)
     {
         Vector3 goal;
         lock (cs.Gate)
@@ -322,7 +330,7 @@ internal sealed partial class BotManager
             if (!cs.World.Ships.TryGetValue(pod, out var ship) || ship.Latest is not { } pose || !Catalog.IsLifepodHull(ship.HullId)) return false;
             goal = pose.Position + MeetingPoint(pose.Position - at, pose.Velocity, MaxSpeed(ActualHullId(bot)));
         }
-        if (bot.Moments.Lasts(now) > KeyMoments.Longest(KeyMoment.PodRescue)) { bot.TriedPods.Add(pod); return false; }   // missed it: no second try
+        if (lasted > most) { bot.TriedPods.Add(pod); return false; }   // missed it: no second try
         bot.TargetId = null;
         if (TryDodgeGoal(cs, bot, at, out var dodge)) CombatFlyTo(bot, dodge, 15f, 200f, 0);
         else cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);

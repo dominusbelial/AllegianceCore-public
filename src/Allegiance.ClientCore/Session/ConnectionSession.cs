@@ -1427,7 +1427,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         lock (_gate)
         {
             if (_disposed || _lost || (_owner is not null && !Owns(_owner)) || _transport?.IsConnected != true) return;
-            if (!PilotLease.MaySend(this)) return;   // AP1 — an ended AI pilot sends nothing more
+            if (!PilotLease.MaySend(this, packet)) return;   // AP1 — an ended AI pilot sends nothing more
             if (_worldHeld && !logon) return;   // MA-018 — nothing about the frozen game reaches the server
             _transport.Send(ConnectionId.Server, packet, guaranteed: true);
         }
@@ -2196,6 +2196,12 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                     break;
                 case PartDamageUpdate.Fmid:
                     _world.Apply(PartDamageUpdate.Decode(m));   // MA-045 — our own ship's engines and guns
+                    break;
+                case FinalTapePart.Fmid:
+                    _world.Apply(FinalTapePart.Decode(m));   // FS1
+                    break;
+                case AiPilots.Fmid:
+                    _world.Apply(AiPilots.Decode(m));   // AP1D
                     break;
                 case BotLogins.Fmid:
                     _world.Apply(BotLogins.Decode(m));   // P1156b — sent only to logged-in bots

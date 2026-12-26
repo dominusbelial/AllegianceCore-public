@@ -200,9 +200,11 @@ internal sealed partial class BotManager
     // ── The hive bot ───────────────────────────────────────────────────────
 
     /// <summary>What a hive bot can fairly know: the server's list of bot logins, which it sends to every logged-in bot of a
-    /// Humans vs AI game, and otherwise the callsign, which everybody can read.</summary>
+    /// Humans vs AI game, and otherwise the callsign, which everybody can read. AP1D: the AI pilot looks out of the player's own client,
+    /// where bots have pilot names; a person whose ship the AI flies has such a name for a while and stays a person.</summary>
     private static bool KnownBot(ClientWorld world, ShipEntity ship) => world.BotLoginShips?.Contains(ship.ShipId)
-        ?? BotNameRules.IsBot(BotCallsigns, ship.Player?.CharacterName ?? ship.CharacterName);
+        ?? (world.ShowBotPilotNames ? BotPilotNames.IsBot(ship.Player?.CharacterName ?? ship.CharacterName ?? "") && !world.AiPilotShips.Contains(ship.ShipId) : (bool?)null)
+        ?? BotNameRules.IsBot(BotCallsigns, ship.Player?.CharacterName ?? ship.CharacterName ?? "");
 
     /// <summary>A pilot whom a full meter would bring over: a person, in a hull that can be infected
     /// (<c>zombieMode.immuneClasses</c>, at their defaults).</summary>

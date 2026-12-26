@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Allegiance.Tools.McpSpawner;
+using Vector3 = Allegiance.Core.Collision.Vector3;
 
 namespace Allegiance.ClientCore.Tests;
 
@@ -103,4 +104,36 @@ public sealed class HeroBomberTests
                 Assert.Equal(nanite, place.Z > 0f);
             }
     }
+
+    [Fact]
+    public void The_team_flies_round_the_enemys_minefields()
+    {
+        var random = new Random(26);
+        Vector3 Any(float r) => new((random.NextSingle() - 0.5f) * r, (random.NextSingle() - 0.5f) * r, (random.NextSingle() - 0.5f) * r);
+        for (int run = 0; run < 500; run++)
+        {
+            var field = (At: Any(400), Radius: 75f + random.NextSingle() * 175f);
+            Vector3 from = new(-2000, 0, 0), to = run % 5 == 0 ? field.At + Any(20) : new(2000, 0, 0);
+            float nearest = float.MaxValue;
+            var end = to;
+            for (int step = 0; step < 900; step++)
+            {
+                end = BotManager.AroundFields(from, to, [field]);
+                var way = end - from;
+                if (way.Length() < 10f) break;
+                from += way.Normalize() * 10f;
+                nearest = MathF.Min(nearest, (from - field.At).Length());
+            }
+            Assert.True(nearest >= field.Radius, $"run {run}: {nearest} of {field.Radius}");
+            Assert.True(run % 5 == 0 ? (from - field.At).Length() < field.Radius + 200f : (from - to).Length() < 20f, $"run {run}: ended at {from}");
+        }
+        Assert.Equal(new Vector3(1, 2, 3), BotManager.AroundFields(default, new(1, 2, 3), []));
+        Assert.True((BotManager.AroundFields(new(10, 0, 0), new(900, 0, 0), [(default, 200f)]) - new Vector3(10, 0, 0)).X > 100f);   // inside one: straight out
+    }
+
+    [Theory]
+    [InlineData(false, 10, false, false, false)] [InlineData(false, 45, false, false, true)] [InlineData(false, 90, true, false, false)]
+    [InlineData(true, 5, false, false, true)] [InlineData(true, 120, true, false, true)] [InlineData(true, 200, true, true, false)]
+    public void The_wing_speaks_again_only_when_the_rest_has_come(bool most, double waited, bool few, bool all, bool speaks) =>
+        Assert.Equal(speaks, BotManager.HeroWingSpeaks(most, waited, few, all));
 }

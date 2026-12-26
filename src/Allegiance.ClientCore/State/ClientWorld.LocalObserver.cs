@@ -94,7 +94,7 @@ public sealed partial class ClientWorld
         foreach (var item in dynamicObjects)
         {
             if (item is ExportShip export && _ships.TryGetValue(export.ShipId, out var ship)
-                && ship.HullId == export.HullId && ship.SideId == export.SideId && ship.CharacterName == ShownName(export.CharacterName))
+                && ship.HullId == export.HullId && ship.SideId == export.SideId && ship.CharacterName == ShownName(export.CharacterName, export.ShipId))
             {
                 AnnounceNewContactIfNew(ship);
                 continue;

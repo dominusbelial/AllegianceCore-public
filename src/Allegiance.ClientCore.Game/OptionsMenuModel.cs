@@ -359,7 +359,7 @@ public sealed class OptionsMenuModel
     }
 
     private const string AiCommanderDetail = "the AI commands your side, or you again (offline skirmish, each battle starts as its menu says)";
-    private const string AiPilotDetail = "a bot flies your ship until you touch the controls (offline skirmish, off in every new battle)";
+    private const string AiPilotDetail = "a bot flies your ship until you touch the controls (offline skirmish and servers that allow it, off in every new battle)";
 
     /// <summary>Move the highlight inside the current page, wrapping.</summary>
     public void Move(int delta, OptionsState state)

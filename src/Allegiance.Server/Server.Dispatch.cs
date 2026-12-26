@@ -403,6 +403,7 @@ public sealed partial class Server
                         RecordCredentialGuessSuccess(from);
                         if (joinMission is not null) BeginPlaySession(from, req.CharacterName ?? "", joinMission);
                         SendBotLoginsAtLogon(from);
+                        SendAiPilotsAtLogon(from);   // AP1D
                         SendSideRoster(from);
                     }
                     else
@@ -1941,6 +1942,16 @@ public sealed partial class Server
                 {
                     Console.WriteLine($"[wire] bad MISSIONPARAMS from {from}: {e.Message}");
                 }
+            }
+            else if (fmid == FinalTapePart.Fmid)   // FS1
+            {
+                try { HandleFinalTape(from, command.Read<FinalTapePart>().StationId); }
+                catch (Exception e) { Console.WriteLine($"[wire] bad FINAL_TAPE from {from}: {e.Message}"); }
+            }
+            else if (fmid == AiPilots.Fmid)   // AP1D
+            {
+                try { HandleAiPilots(from, command.Read<AiPilots>()); }
+                catch (Exception e) { Console.WriteLine($"[wire] bad AI_PILOTS from {from}: {e.Message}"); }
             }
             else if (fmid == PlayerReady.Fmid)   // FM_CS_PLAYER_READY (Messages.h:380-384)
             {

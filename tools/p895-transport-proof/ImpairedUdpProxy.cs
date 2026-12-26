@@ -24,6 +24,8 @@ public sealed class ImpairedUdpProxy : IDisposable
     public volatile bool DropNextServerData;
     public volatile bool DropClientData;
     public volatile bool DropAcks;
+    /// <summary>AP1D: while set, nothing is lost, delayed or sent twice.</summary>
+    public volatile bool Perfect;
     private long _order, _bytes, _dropped, _packets;
     private int _pendingBytes;
     public ushort Port => (ushort)((IPEndPoint)_front.LocalEndPoint!).Port;
@@ -73,15 +75,15 @@ public sealed class ImpairedUdpProxy : IDisposable
             bool data = n > 4 && buffer[4] == 5;
             if (data && !toServer && DropNextServerData)
             { DropNextServerData = false; Interlocked.Increment(ref _dropped); continue; }
-            if (DropAll || DropDownstream && !toServer || (data && (toServer ? DropClientData : DropServerData)) || (DropAcks && n > 4 && buffer[4] == 6) || _rng.NextDouble() < _loss || _pendingBytes > 4 * 1024 * 1024)
+            if (DropAll || DropDownstream && !toServer || (data && (toServer ? DropClientData : DropServerData)) || (DropAcks && n > 4 && buffer[4] == 6) || !Perfect && _rng.NextDouble() < _loss || _pendingBytes > 4 * 1024 * 1024)
             { Interlocked.Increment(ref _dropped); continue; }
             Schedule(buffer.AsSpan(0, n).ToArray(), toServer);
-            if (_duplicate && _rng.Next(20) == 0) Schedule(buffer.AsSpan(0, n).ToArray(), toServer);
+            if (_duplicate && !Perfect && _rng.Next(20) == 0) Schedule(buffer.AsSpan(0, n).ToArray(), toServer);
         }
     }
     private void Schedule(byte[] data, bool toServer)
     {
-        long due = Environment.TickCount64 + Math.Max(0, _delay + (_jitter == 0 ? 0 : _rng.Next(-_jitter, _jitter + 1)));
+        long due = Environment.TickCount64 + (Perfect ? 0 : Math.Max(0, _delay + (_jitter == 0 ? 0 : _rng.Next(-_jitter, _jitter + 1))));
         _pending.Enqueue((data, toServer), (due, ++_order));
         _pendingBytes += data.Length;
     }

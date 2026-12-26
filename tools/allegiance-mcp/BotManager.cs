@@ -2347,6 +2347,7 @@ bool isThreat =
     /// ConnectionSession so it can genuinely engage).</summary>
     private void HandleOrders(ActiveBot bot, double now)
     {
+        if (bot is { Orders: { } orders, Cs: { } mine }) { HandlePilotOrders(bot, mine, orders, now); return; }   // AP1D
         // 1) Read the bot's real pending queued order from its own wire state.
         QueuedCommandState? pending;
         if (bot.Cs is { } cs)
@@ -5198,7 +5199,7 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
-        if (bot.Lease is not null && TryDriveMoment(bot, cs, now)) return;   // AP1B
+        if (bot.Lease is not null && (TryDrivePilotOrder(bot, cs, now) || TryDriveMoment(bot, cs, now))) return;   // AP1B, AP1D
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;

@@ -568,6 +568,7 @@ public sealed partial class Server
         _fixedResults.Remove(mission);
         mission.Stage = MissionStage.Over;
         EndInfectionMatch(mission);   // P1166
+        StopAiPilots(mission);   // AP1D — before the play log and the career take their last look
         EndPlayMatch(mission, winnerId == GameOver.NA ? null : winnerId);
         EndMovementMatch(mission);   // MA041
         EndBattle(mission, winnerId == GameOver.NA ? null : winnerId);   // SB1
@@ -1591,7 +1592,8 @@ public sealed partial class Server
             short civ = 0;
             var side = mission.Sides.FirstOrDefault(s => s.Id == sid);
             if (side?.Civilization is { } civObj) civ = (short)civObj.CivilizationId;
-            var score = kv.Value.PlayerScore;
+            var score = CareerScoreOf(kv.Value.PlayerScore, mission);   // AP1D
+            if (score.TimePlayed <= 0f) continue;
             entries.Add(new LobbyMatchResultEntry(
                 AccountId: accountId, Civ: civ, Score: score.Score, CombatRating: score.CombatRating,
                 Kills: score.Kills, Deaths: score.Deaths,

@@ -85,6 +85,30 @@
       "source": "src/Allegiance.Server/ServerConfig.cs",
       "consumer": "MA041 (C# only)",
       "reason": "Unusual-movement report on the C# server; Rust consumer not ported, so Rust refuses the setting. The config ledger and the generated RS-H17 fixtures carry the new property."
+    },
+    {
+      "id": "ServerConfig.AllowAiPilot",
+      "kind": "property",
+      "path": "allowAiPilot",
+      "default": false,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "AP1D (C# only)",
+      "reason": "AI pilot online on the C# server; Rust consumer not ported, so Rust refuses the setting. The generated RS-H17 fixtures do not carry the new property yet."
+    },
+    {
+      "id": "ServerConfig.FinalTape",
+      "kind": "property",
+      "path": "finalTape",
+      "default": false,
+      "status": "refused-at-startup",
+      "activation": "value",
+      "sensitive": false,
+      "source": "src/Allegiance.Server/ServerConfig.cs",
+      "consumer": "FS1 (C# only)",
+      "reason": "Last seconds of a match for the clients, on the C# server; Rust consumer not ported, so Rust refuses the setting. The generated RS-H17 fixtures do not carry the new property yet."
     }
   ]
 }

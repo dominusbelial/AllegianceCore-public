@@ -18,7 +18,7 @@ internal sealed partial class BotManager
     private const double HeroWingPatience = 45;
 
     private int _heroTeams, _heroAllEscorts, _heroAllNanites, _heroEscorts, _heroNanites, _heroWing;
-    private readonly Dictionary<short, double> _heroWingAsked = [];   // since when a person's bomber is docked; infinity once told
+    private readonly Dictionary<short, (double Since, bool Few, bool Most)> _heroWingAsked = [];   // since when a person's bomber is docked, and what it was told
     private double _heroCheckAt = double.NegativeInfinity;
 
     /// <param name="Wing">Bombers that fly together, the person's included.</param>
@@ -153,12 +153,15 @@ internal sealed partial class BotManager
             speaker = here > 0 ? wing[0] : (short)-1;
         }
         // Each program sees the same ships; only the one whose bot speaks sends the line.
-        if (!_heroWingAsked.TryGetValue(lead, out double since)) _heroWingAsked[lead] = since = now;
+        if (!_heroWingAsked.TryGetValue(lead, out var told)) _heroWingAsked[lead] = told = (now, false, false);
         bool most = here >= _heroWing - 1 - (_heroWing - 1) / 4;
-        if (here == 0 || double.IsInfinity(since) || !most && now - since < HeroWingPatience || bots.FirstOrDefault(b => b.ShipId == speaker)?.Cs is not { } cs) return;
-        _heroWingAsked[lead] = double.PositiveInfinity;
+        if (here == 0 || !HeroWingSpeaks(most, now - told.Since, told.Few, told.Most) || bots.FirstOrDefault(b => b.ShipId == speaker)?.Cs is not { } cs) return;
+        _heroWingAsked[lead] = (told.Since, true, most);
         cs.SendChat($"{here} bomber{(here == 1 ? " waits" : "s wait")} outside for you.", ChatTarget.Individual, oidRecipient: lead);
     }
+
+    /// <summary>Once when most of them are there; before that once for those who came in time, so the rest is told when it comes.</summary>
+    internal static bool HeroWingSpeaks(bool most, double waited, bool toldFew, bool toldMost) => !toldMost && (most || !toldFew && waited >= HeroWingPatience);
 
     /// <summary>The bots' bombers in flight, by number: the same order in every program. The caller holds the gate.</summary>
     private static List<short> HeroWingShips(ClientWorld world, short side) =>
@@ -358,6 +361,7 @@ internal sealed partial class BotManager
                         && enemy.SectorId == sector && enemy.Latest is { } e && !Catalog.IsLifepodHull(enemy.HullId))
                         enemies.Add(new(enemy.ShipId, e.Position, e.Velocity, (e.Position - at).Length() < 700f));
             if (goal == sector && !bot.HeroNanite) danger = HeroDanger(cs.World, enemies, at);
+            if (goal == sector) place = AroundFields(pos, place, EnemyFields(cs.World, bot.Side, sector));
         }
         bot.LastCluster = sector;
         if (goal != sector)

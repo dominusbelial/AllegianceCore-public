@@ -2,19 +2,14 @@ using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.State;
 
-/// <summary>FS1 — one moment of one sector: everything in it that flies, and what exploded since the moment before.</summary>
-/// <param name="Health">The base's state; null when it has fallen.</param>
-public sealed record SectorTapeFrame(double At, (short Hull, short Side, ServerShipUpdate Pose)[] Ships, MissileEntity[] Missiles,
-    ProjectileEntity[] Rounds, ExplosionEvent[] Blasts, StationsUpdateEntry? Health, ExportStation Base);
-
 public sealed partial class ClientWorld
 {
     /// <summary>FS1 — look into another sector: the own ship counts as docked at its base. For a world that only plays a tape; the caller owns Gate.</summary>
-    public void EnterSectorTape(short sector, SectorTapeFrame first)
+    public void EnterSectorTape(short sector, ExportStation home)
     {
-        if (!StationWasDestroyed(first.Base.Station.StationId)) Apply(first.Base);
+        if (!StationWasDestroyed(home.Station.StationId)) Apply(home);
         if (MyShipId is { } me && _ships.TryGetValue(me, out var own))
-            Apply(new ShipStatusMessage { ShipId = me, HullId = own.HullId, SectorId = sector, StationId = first.Base.Station.StationId, ParentId = -1,
+            Apply(new ShipStatusMessage { ShipId = me, HullId = own.HullId, SectorId = sector, StationId = home.Station.StationId, ParentId = -1,
                 State = ShipStatusMessage.StateDocked });
         _missiles.Clear();
         _projectiles.Clear();
@@ -43,17 +38,42 @@ public sealed partial class ClientWorld
         _missiles.Clear();
         foreach (var m in frame.Missiles)
         {
-            m.LastUpdatedLocalMs = localMs;
-            _missiles[m.MissileId] = m;
+            _missiles[m.Id] = new()
+            {
+                MissileId = m.Id, TypeId = m.Type, ClusterId = sector, LauncherId = m.Launcher, TargetType = (Allegiance.Core.IgcObjectType)m.TargetType,
+                TargetId = m.Target, Position = m.Position, Forward = m.Forward, SampledAgeSeconds = m.Age, LastUpdatedLocalMs = localMs,
+            };
         }
         _projectiles.Clear();
         foreach (var p in frame.Rounds)
         {
-            p.ReceivedLocalMs = localMs;
-            _projectiles.Add(p);
+            _projectiles.Add(new()
+            {
+                ProjectileTypeId = p.Type, LauncherId = p.Launcher, Position = p.Position, Velocity = p.Velocity, Forward = p.Forward,
+                Lifespan = p.Lifespan, ReceivedLocalMs = localMs,
+            });
         }
         if (frame.Health is { } health) Apply(new StationsUpdate { Entries = [health] });
         foreach (var blast in frame.Blasts) Apply(blast);
         MarkApplied();
+    }
+
+    // ---- the tape of a server elsewhere ----
+
+    private (short Station, byte[] Bytes, int Have)? _tapeParts;
+    /// <summary>The server's answer to <see cref="Session.ConnectionSession.AskFinalTape"/>, packed: empty when it has none, null while it is on its way.</summary>
+    public (short Station, byte[] Packed)? FinalTapeAnswer { get; private set; }
+
+    internal void ForgetFinalTape() { _tapeParts = null; FinalTapeAnswer = null; }
+
+    private void Apply(FinalTapePart part)
+    {
+        if (part.Total == 0) { _tapeParts = null; FinalTapeAnswer = (part.StationId, []); return; }
+        if (part.Offset == 0) _tapeParts = (part.StationId, new byte[part.Total], 0);
+        if (_tapeParts is not { } tape || tape.Station != part.StationId || tape.Bytes.Length != part.Total || tape.Have != part.Offset) { _tapeParts = null; return; }
+        part.Part.CopyTo(tape.Bytes, part.Offset);
+        int have = tape.Have + part.Part.Length;
+        _tapeParts = tape with { Have = have };
+        if (have == part.Total) (_tapeParts, FinalTapeAnswer) = (null, (part.StationId, tape.Bytes));
     }
 }

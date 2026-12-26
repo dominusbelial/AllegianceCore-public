@@ -859,6 +859,7 @@ public sealed partial class Server
             Velocity = velocity,
         };
         ExplosionSent?.Invoke(msg);
+        if (_config.FinalTape) TapeExplosion(msg);
         byte[] packet = FedPacket.Pack(new[] { msg.Encode() });
         int n = 0;
         foreach (var t in targets) { SendPeer(t, packet); n++; }

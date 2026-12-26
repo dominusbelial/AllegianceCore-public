@@ -2273,6 +2273,7 @@ public sealed partial class Game1 : Game
         FinishMatchRecording(wait: true);
         DeleteFinalShotFiles();
         _rewatch?.Dispose();
+        EndOnlinePilot();   // AP1D
         _session.Dispose();
         _connectCancellation?.Dispose();
         _joinLinkCancellation?.Cancel();

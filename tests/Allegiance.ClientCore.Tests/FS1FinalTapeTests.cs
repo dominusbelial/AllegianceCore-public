@@ -3,7 +3,7 @@ using Allegiance.Core;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
-using Allegiance.SinglePlayer;
+using Allegiance.Server;
 using Allegiance.TestInfra;
 using Xunit;
 
@@ -96,8 +96,15 @@ public sealed class FS1FinalTapeTests
         Run(keeper, mission, 1);
         var tape = keeper.Of(Last)!;
 
+        tape = FinalTape.Unpack(tape.Pack());   // as over the network
+        Assert.Throws<InvalidDataException>(() => FinalTape.Unpack(tape.Pack()[..^20]));
+        Assert.Throws<InvalidDataException>(() => FinalTape.Unpack(new byte[300]));
+        var fewer = FinalTape.Unpack(tape.Pack(7));
+        Assert.True(fewer.Frames.Length < tape.Frames.Length / 4);
+        Assert.Equal(tape.Fell, fewer.Frames.First(f => f.Health is null).At);
+
         var world = new ClientWorld();
-        world.EnterSectorTape(tape.Sector, tape.Frames[0]);
+        world.EnterSectorTape(tape.Sector, tape.Base);
         Assert.True(world.Stations.ContainsKey(Last));
         world.ApplySectorTape(tape.Sector, tape.Frames[0], 1000);
         Assert.Equal(10, world.Ships[300].SectorId);
@@ -106,5 +113,27 @@ public sealed class FS1FinalTapeTests
         Assert.NotEqual(10, world.Ships[300].SectorId);
         world.EndTapeBase(tape.Station);
         Assert.False(world.Stations.ContainsKey(Last));
+    }
+
+    /// <summary>In parts, in order; anything else is dropped, and a "none" is an answer too.</summary>
+    [Fact]
+    public void The_world_puts_the_parts_together()
+    {
+        var bytes = Enumerable.Range(0, 40_000).Select(i => (byte)(i * 7)).ToArray();
+        FinalTapePart Part(int at) => FinalTapePart.Decode(new FinalTapePart { StationId = 5, Total = bytes.Length, Offset = at,
+            Part = bytes[at..Math.Min(bytes.Length, at + FinalTapePart.MostBytes)] }.Encode());
+        var world = new ClientWorld();
+        world.Apply(Part(0)); world.Apply(Part(FinalTapePart.MostBytes));
+        Assert.Null(world.FinalTapeAnswer);
+        world.Apply(Part(2 * FinalTapePart.MostBytes));
+        Assert.Equal(5, world.FinalTapeAnswer!.Value.Station);
+        Assert.Equal(bytes, world.FinalTapeAnswer.Value.Packed);
+
+        world = new();
+        world.Apply(Part(0)); world.Apply(Part(2 * FinalTapePart.MostBytes)); world.Apply(Part(FinalTapePart.MostBytes));
+        Assert.Null(world.FinalTapeAnswer);
+        world.Apply(FinalTapePart.Decode(new FinalTapePart { StationId = 6 }.Encode()));
+        Assert.Empty(world.FinalTapeAnswer!.Value.Packed);
+        Assert.Throws<ArgumentException>(() => FinalTapePart.Decode(new FinalTapePart { StationId = 5, Total = 3, Offset = 1, Part = new byte[3] }.Encode()));
     }
 }

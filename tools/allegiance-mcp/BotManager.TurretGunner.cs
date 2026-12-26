@@ -70,6 +70,7 @@ internal sealed partial class BotManager
     /// </summary>
     private bool TryGunnerFlow(ActiveBot bot, double now)
     {
+        if (bot is { Lease: not null, Cs: { } leased } && WaitForTeamMates(bot, leased, now)) return true;   // AP1E
         var tune = GunnerTuneFor(bot);
         if (!tune.Enable && !tune.CrewPlayers) return false;
         var cs = bot.Cs;

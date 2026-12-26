@@ -32,6 +32,7 @@ public sealed partial class Server
         internal int Kills, Deaths, Ejects;
         internal bool Launched;
         internal PlayCiv? SideCiv;
+        internal readonly AiPilotShare Ai = new();   // AP1D
     }
 
     private void BeginPlayMatch(Mission mission)
@@ -80,11 +81,11 @@ public sealed partial class Server
         _playSessions.Remove(peer);
         if (session.Bot) return;
         var end = DateTimeOffset.UtcNow;
-        _playLog.TryWrite(new PlaySessionEntry(session.Start, end, Math.Max(0, (end - session.Start).TotalSeconds),
+        _playLog.TryWrite(new PlaySessionEntry(session.Start, end, Math.Max(0, (end - session.Start).TotalSeconds - session.Ai.Seconds),   // AP1D: only what the person flew
             session.Callsign, session.Kind, session.Client, session.Match.Id, session.Match.Civs, session.SideCiv,
-            Math.Max(0, (session.Score?.Kills ?? 0) - session.Kills),
-            Math.Max(0, (session.Score?.Deaths ?? 0) - session.Deaths),
-            Math.Max(0, (session.Score?.Ejections ?? 0) - session.Ejects), session.Launched));
+            Math.Max(0, (session.Score?.Kills ?? 0) - session.Kills - session.Ai.Kills),
+            Math.Max(0, (session.Score?.Deaths ?? 0) - session.Deaths - session.Ai.Deaths),
+            Math.Max(0, (session.Score?.Ejections ?? 0) - session.Ejects - session.Ai.Ejections), session.Launched));
     }
 
     private void EndPlayMatch(Mission mission, short? winner)

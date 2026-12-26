@@ -1,6 +1,7 @@
 using Allegiance.ClientCore.State;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.Session;
 
@@ -10,6 +11,9 @@ public sealed record PilotMoment(string Name, string Doing, short Ship, short St
 {
     public static readonly PilotMoment Nothing = new("", "", -1, -1);
 }
+
+/// <summary>AP1D — the order of a person that the AI pilot carries out, or that waits for its turn.</summary>
+public sealed record PilotOrder(QueuedCommandState Command, string Giver, string Text);
 
 /// <summary>
 /// AP1 — the player's session lent to a bot brain on another thread (the AI pilot). Port addition, no native counterpart.
@@ -62,11 +66,20 @@ public sealed class PilotLease
         lock (Session.Gate) Volatile.Write(ref _order, null);
     }
 
+    /// <summary>AP1D — what only the person may do, whoever asks for it: spend or give money, hand on the command, the team or the ship, leave.</summary>
+    private static bool OnlyThePerson(byte[] packet)
+    {
+        foreach (var message in FedPacket.Unpack(packet))
+            if (FedMessageHeader.Read(message).Fmid is PlayerDonate.Fmid or AutoDonate.Fmid or BucketDonate.Fmid or RequestMoney.Fmid or SetTeamLeader.Fmid
+                or PromoteRequest.Fmid or PositionReq.Fmid or QuitMission.Fmid or QuitSide.Fmid or Vote.Fmid) return true;
+        return false;
+    }
+
     /// <summary>Under the session's gate: may the current thread send on this session?</summary>
-    internal static bool MaySend(ConnectionSession session)
+    internal static bool MaySend(ConnectionSession session, byte[]? packet = null)
     {
         if (_current is not { } lease) return true;                       // the game itself
-        if (lease._valid && ReferenceEquals(lease.Session, session)) return true;
+        if (lease._valid && ReferenceEquals(lease.Session, session) && (packet is null || !OnlyThePerson(packet))) return true;
         Interlocked.Increment(ref lease._dropped);
         return false;
     }
@@ -80,8 +93,9 @@ public sealed class PilotLease
     }
 
     /// <summary>The brain is alive. Without a new order it means "go on like that", as the server reads a bot's silence.</summary>
-    public void Beat(short? target, PilotMoment? moment = null)
+    public void Beat(short? target, PilotMoment? moment = null, PilotOrder? order = null)
     {
+        _openOrder = order;
         if (moment is not null && moment != _moment) _moment = moment;
         Volatile.Write(ref _target, target ?? -1);
         Volatile.Write(ref _beat, Environment.TickCount64);
@@ -90,6 +104,10 @@ public sealed class PilotLease
     private volatile PilotMoment _moment = PilotMoment.Nothing;
     /// <summary>AP1B — what the ship is doing, for the line and the director camera.</summary>
     public PilotMoment Moment => _moment;
+
+    private volatile PilotOrder? _openOrder;
+    /// <summary>AP1D — a person's order that is not done yet. After the end it stays as it was then.</summary>
+    public PilotOrder? OpenOrder => _openOrder;
 
     /// <summary>The ship the brain attacks.</summary>
     public short? Target { get { int id = Volatile.Read(ref _target); return id < 0 ? null : (short)id; } }

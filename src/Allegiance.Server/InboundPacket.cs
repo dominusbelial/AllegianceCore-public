@@ -60,6 +60,8 @@ internal sealed class InboundMessage
     // All authority and economy/loadout/hostile-input rules remain in its handlers.
     private object? Decode() => Fmid switch
     {
+        AiPilots.Fmid => AiPilots.Decode(Bytes),   // AP1D
+        FinalTapePart.Fmid => FinalTapePart.Decode(Bytes),   // FS1
         ShowcaseFinaleRequest.Fmid => ShowcaseFinaleRequest.Decode(Bytes),
         Ping.Fmid => Ping.Decode(Bytes),
         LogonRequest.Fmid => LogonRequest.Decode(Bytes),

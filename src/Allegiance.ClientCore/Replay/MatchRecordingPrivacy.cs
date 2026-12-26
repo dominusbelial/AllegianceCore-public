@@ -53,7 +53,7 @@ public sealed partial class MatchRecordingPrivacy
     };
 
     /// <summary>Consumed by the client and left out on purpose. BOT_LOGINS only ever reaches bots.</summary>
-    public static readonly IReadOnlySet<ushort> LeftOut = new HashSet<ushort> { ChatMessage.Fmid, ChatBuoy.Fmid, BotLogins.Fmid };
+    public static readonly IReadOnlySet<ushort> LeftOut = new HashSet<ushort> { ChatMessage.Fmid, ChatBuoy.Fmid, BotLogins.Fmid, AiPilots.Fmid, FinalTapePart.Fmid };
 
     /// <summary>Messages with plain text a person may have written.</summary>
     private static readonly HashSet<ushort> Texts =

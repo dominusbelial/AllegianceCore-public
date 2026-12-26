@@ -13,8 +13,8 @@ internal sealed partial class BotManager
     internal const double GatherOpenSeconds = 12, GatherLeaveSeconds = 90;
     private const float GatherShortOfAleph = 1200f;
 
-    /// <summary>Departures follow the clock of the computer: the bots of one side run in several programs that do not know
-    /// each other, and this way all of them leave together.</summary>
+    /// <summary>Departures follow the clock of the server (AP1D; before, the computer's): the bots of one side run in several programs that
+    /// do not know each other, and an AI pilot thinks on its player's computer. This way all of them leave together.</summary>
     internal static bool GatherOpen(double clockSeconds, double period) => clockSeconds % period < GatherOpenSeconds;
 
     /// <summary>With <c>bombers_per_side</c> a departure waits until at least three quarters of the side's bombers are there, but nobody
@@ -53,7 +53,7 @@ internal sealed partial class BotManager
         // On the way already, or no way known yet: the ordinary finale transit decides.
         if (!home || path is not { Count: >= 2 } || !TryBuildWarpDestMap(cs, out var exits)
             || !TryFindWarpTo(cs, sector, path[1], exits, out var mouth, out _)) return false;
-        bool open = GatherOpen((DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds, run.Settings.GatherSeconds);
+        bool open = GatherOpen(SharedClock(cs), run.Settings.GatherSeconds);
         if (bot.GatherWaitsSince is null || now - bot.GatherSeenAt > 5) bot.GatherWaitsSince = now;   // a new wait
         bot.GatherSeenAt = now;
         if (open && run.Settings.BombersPerSide > 0)   // few bombers: they go together

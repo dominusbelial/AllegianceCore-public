@@ -4,6 +4,16 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## AP1D — AI pilot online (2026-12-26)
+
+One Fast sweep, 22,407 cases: 6 failed, 30 over the time limit (one of AP1D's: the live test with a bad line, now in the Live tier).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `HelpOverlayTests.ControlsPage_fits_with_two_rows_of_headroom` hlpControls2, 720 | text scale 0.48 instead of 0.51: **caused by AP1D's longer key row, not a flake** | fixed by a shorter text; passes |
+
 ## AC1 — AI commander switch (2026-12-26)
 
 One Fast sweep, 22,288 cases: 6 failed, 38 over the time limit (one of AC1's, see below; the machine was busy).

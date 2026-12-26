@@ -1249,6 +1249,16 @@ public sealed class ServerConfig
     /// game and nothing on the wire. See <c>MOVEMENT_REPORT_MA041.md</c>.</summary>
     public bool MovementReport { get; set; }
 
+    /// <summary>AP1D — players may let the AI fly their ship (default off). While it flies, the others see the player's name with
+    /// <c>_bot</c> at the end, and the AI's kills, deaths and time do not count for the person's career or play log. Off, the
+    /// server refuses every request and sends nothing else about it.</summary>
+    public bool AllowAiPilot { get; set; }
+
+    /// <summary>FS1 — keep the last seconds around each side's last base and send them, after the end of the match, to a client that
+    /// asks: its replay of the final shot then also works for a pilot who was in another sector (default off). Nothing is sent while a
+    /// match runs. Off, a request is answered with "none".</summary>
+    public bool FinalTape { get; set; }
+
     /// <summary>
     /// P871 / autoupdate::crcFileList — require the client to report a file-set
     /// CRC (<c>LOGONREQ.crcFileList</c>, <c>Inc/Messages.h:44</c>) and accept

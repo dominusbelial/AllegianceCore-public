@@ -60,7 +60,7 @@ internal sealed partial class BotManager
     private static bool FireResonator(ActiveBot bot, ConnectionSession cs, Vector3 mouth, short sector, double period, double now)
     {
         if (!CarriesResonator(bot) || now - bot.ResonatorAt < ResonatorFirstShot
-            || !ResonatorTime((DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds, period)
+            || !ResonatorTime(SharedClock(cs), period)
             || !TryCsPose(cs, bot.ShipId, out var at, out var facing)) return false;
         short warp = -1;
         bool locked;
