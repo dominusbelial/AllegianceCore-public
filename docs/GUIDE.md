@@ -1042,6 +1042,10 @@ worker selections from server-observed grants, launches, firing, hits and comple
 mechanisms; an unexercised or unavailable mechanism is never reported as complete.
 Coverage can allocate a turret carrier and gunner only when the bounded share
 provides two crew slots; an explicit `ALLEGIANCE_GUNNERS=off` still disables them.
+
+Bots also man the turrets of a **person's** ship, on every server and in the skirmish, also when they do not crew each
+other's ships. Buy the ship in the hangar with **Buy** (not Launch), wait a few seconds while docked pilots of your side
+climb into the free turrets that hold a weapon, then press **Launch**. `ALLEGIANCE_GUNNERS=off` on the bot host ends it.
 Ripcord coverage uses an observed friendly anchor while ordinary flight continues. The default-off path retains the existing
 commander and purchase policy. See `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md`
 and `tools/p999-civ-strategy/receipts.py`.

@@ -70,7 +70,8 @@ internal sealed partial class BotManager
     /// </summary>
     private bool TryGunnerFlow(ActiveBot bot, double now)
     {
-        if (!GunnerTuneFor(bot).Enable) return false;
+        var tune = GunnerTuneFor(bot);
+        if (!tune.Enable && !tune.CrewPlayers) return false;
         var cs = bot.Cs;
         if (cs is null) return false;
         if (cs.World.MyShipId is not { } my) return false;
@@ -116,6 +117,8 @@ internal sealed partial class BotManager
             return false;   // observer (no turret slot) — normal life resumes
         }
         if (bot.Lease is not null) return false;   // AP1 — it mans a turret the player sits in, but looks for none
+        if (station >= 0 && tune.CrewPlayers && !bot.CarrierHullBought && TryCrewPlayer(bot, cs, station, now)) return true;
+        if (!tune.Enable) return false;
 
         // 2 — docked: a carrier holds its launch for gunners; an eligible fighter
         // prefers to board a teammate carrier instead of launching. Not before the
@@ -495,6 +498,51 @@ internal sealed partial class BotManager
         bot.GunnerBoardRev = cs.World.BoardFailureRevision;
         Console.WriteLine($"[gunner] {bot.Name} boarding teammate carrier {candidate.Value} at station {myStation} (free turret seat) instead of launching own ship");
         return true;
+    }
+
+    /// <summary>
+    /// Port addition (Domingo 2026-12-25) — a docked fighter mans a free, armed turret of a person's ship at its own station
+    /// before it launches. The person buys the ship, waits a moment in the hangar and launches with a crew. It needs neither a
+    /// known enemy base nor the side's share of gunners: a few pilots for one person never hold a side back. A strike's own
+    /// bombers do not come. True while the server's answer is awaited.
+    /// </summary>
+    private bool TryCrewPlayer(ActiveBot bot, ConnectionSession cs, short station, double now)
+    {
+        var tune = GunnerTuneFor(bot);
+        if (bot.PlayerBoardAsked is { } asked)
+        {
+            if (cs.World.BoardFailureRevision == bot.GunnerBoardRev && now - bot.GunnerSeekSince < tune.BoardConfirmSeconds) return true;
+            Console.WriteLine($"[gunner] {bot.Name} got no turret of player ship {asked}, launching its own");
+            bot.PlayerBoardAsked = null;
+            bot.NextPlayerBoard = now + 10;   // others were faster: fly, and do not ask again at once
+            return false;
+        }
+        if (now < bot.NextPlayerBoard || bot.FinaleBomberReserved || bot.FinaleBomberActive || !GunnerPolicy.CanServeAsGunner(RoleOf(bot))
+            || FreePilotsOnSide(bot.Side) <= tune.MinFreePilots) return false;
+        short? host;
+        lock (cs.Gate) host = PlayerWithOpenTurret(cs.World, station, bot.Side);
+        if (host is not { } ship) return false;
+        bot.PlayerBoardAsked = ship;
+        bot.GunnerSeekSince = now;
+        bot.GunnerBoardRev = cs.World.BoardFailureRevision;
+        cs.SendBoardShip(ship);
+        Console.WriteLine($"[gunner] {bot.Name} asks for a turret of player ship {ship} at station {station}");
+        return true;
+    }
+
+    /// <summary>A person of this side, docked here, in a ship with an armed turret that nobody mans. The caller holds the gate.</summary>
+    internal static short? PlayerWithOpenTurret(ClientWorld world, short station, short side)
+    {
+        var core = Catalog.RepresentativeCore();
+        foreach (var ship in world.Ships.Values)
+        {
+            if (ship.SideId != side || ship.StationId != station || ship.IsDead || ship.ParentId >= 0
+                || ship.Player is not { IsHuman: true } || KnownBot(world, ship)
+                || !core.HullTypes.TryGetValue(ship.HullId, out var hull) || GunnerPolicy.TurretCapacity(hull) == 0) continue;
+            var manned = world.Ships.Values.Where(s => s.ParentId == ship.ShipId).Select(s => s.BoardTurretId).ToHashSet();
+            if (GunnerPolicy.OpenArmedSeats(core, hull, ship.Loadout, manned) > 0) return ship.ShipId;
+        }
+        return null;
     }
 
     /// <summary>P814b scope 3 — is a same-side turret-capable carrier docked at

@@ -2,6 +2,7 @@ using Allegiance.Core;
 using Allegiance.Core.Collision;
 using Allegiance.Core.Model;
 using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
 
 namespace Allegiance.Tools.McpSpawner;
 
@@ -65,7 +66,10 @@ internal static class GunnerPolicy
         float MaxSlewRate = 75.0f * MathF.PI / 180.0f,
         // Fire only when the turret has slewed to within this angle (rad) of the
         // lead point AND the target is inside the turret weapon's range.
-        float FireAngleRad = 0.088f);
+        float FireAngleRad = 0.088f,
+        // Port addition — crew the ship of a person who is docked beside the bot, also when the bots do not crew each
+        // other's ships (the default). Only ALLEGIANCE_GUNNERS=off ends it.
+        bool CrewPlayers = false);
 
     private sealed record CachedTuning(int Generation, Tuning Value);
     private static volatile CachedTuning? _cached;
@@ -85,12 +89,14 @@ internal static class GunnerPolicy
                 // the turret-bomber preference and the gunship slot.
                 bool enabled = env is not null && (env.Equals("on", StringComparison.OrdinalIgnoreCase)
                     || env == "1" || env.Equals("true", StringComparison.OrdinalIgnoreCase));
+                bool never = env?.Trim().ToLowerInvariant() is "0" or "off" or "false";   // as CivCoverage.CrewAllowed
                 double gather = ParseDouble("ALLEGIANCE_GUNNER_GATHER_SECONDS", 28);
                 int cap = ParseInt("ALLEGIANCE_GUNNER_MAX_PER_CARRIER", 2);
                 int minFree = ParseInt("ALLEGIANCE_GUNNER_MIN_FREE_PILOTS", 2);
                 double park = ParseDouble("ALLEGIANCE_GUNNER_BOARD_PARK_SECONDS", 12);
                 var tuning = new Tuning(Enable: enabled, GatherSeconds: gather,
-                    MaxGunnersPerCarrier: cap, MinFreePilots: minFree, BoardParkSeconds: park);
+                    MaxGunnersPerCarrier: cap, MinFreePilots: minFree, BoardParkSeconds: park,
+                    CrewPlayers: !never);
                 _cached = new CachedTuning(generation, tuning);
                 return tuning;
             }
@@ -143,6 +149,12 @@ internal static class GunnerPolicy
 
     /// <summary>Item 2 — free turret seats left on a carrier.</summary>
     internal static int FreeSeats(int capacity, int occupied) => Math.Max(0, capacity - occupied);
+
+    /// <summary>Port addition — how many turrets of this ship a gunner could man now: the mounts that hold a weapon
+    /// (native boards no other, FedSrv.CPP:2377-2392) and have nobody in them.</summary>
+    internal static int OpenArmedSeats(StaticCore core, DataHullTypeIGC hull, IEnumerable<ExpandedPartData>? loadout, IReadOnlySet<short> manned)
+        => loadout?.Where(p => p.Amount > 0 && p.MountId >= hull.MaxFixedWeapons && p.MountId < hull.MaxWeapons && !manned.Contains(p.MountId)
+            && core.PartTypes.TryGetValue(p.PartId, out var part) && part.Type is DataPartTypeIGC.Weapon).Select(p => p.MountId).Distinct().Count() ?? 0;
 
     /// <summary>Item 4 — the cap a carrier will actively recruit (bounded by
     /// the real free-seat count, which the caller takes the min of).</summary>

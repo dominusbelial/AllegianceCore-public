@@ -6604,6 +6604,9 @@ bool isThreat =
         // P814b scope 3 — a docked gunner parks (defers its own launch) while a
         // turret carrier gathers at its station, until this deadline.
         public double? GunnerParkUntil;
+        /// <summary>The person's ship whose turret this pilot asked for, and when it may ask again.</summary>
+        public short? PlayerBoardAsked;
+        public double NextPlayerBoard = double.NegativeInfinity;
         // While this bot is a CARRIER holding its launch for gunners:
         public bool CarrierHullBought;
         public double? CarrierGatherUntil;

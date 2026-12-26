@@ -110,6 +110,7 @@ internal sealed partial class BotManager
         bot.GunnerSeekSince = double.NegativeInfinity;
         bot.GunnerBoardRev = -1;
         bot.GunnerParkUntil = null;
+        bot.PlayerBoardAsked = null;
         bot.CarrierHullBought = false;
         bot.CarrierGatherUntil = null;
         bot.GunnerKillsAtLaunch = 0;
