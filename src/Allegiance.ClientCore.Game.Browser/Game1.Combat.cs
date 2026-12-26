@@ -109,17 +109,18 @@ public sealed partial class Game1
             string model = MissileModelSource.ResolveModelName(missile.TypeId, _shopCatalog?.MissileTypes);
             QueueCombatPack("missile-" + missile.TypeId);
             _missileFacing.Set(-missile.Forward);
+            float size = _combatMissiles!.ScaleOf(missile.TypeId, _shopCatalog?.MissileTypes);
             if (MissileModelSource.ResolveEngine(missile.TypeId, _shopCatalog?.MissileTypes) is { } motor)
                 _combat.GatherMissile(missile, _missileFacing, _combatMissiles!.ExhaustFor(motor.Model), world.MissileAgeSeconds(missile),
                     motor.ReadyTime, Vector3.Distance(V(missile.Position), eye),
-                    MissileModelSource.Thrust(missile.TypeId, world.MissileAgeSeconds(missile), _shopCatalog?.MissileTypes));
-            var matrix = PoseConverter.ToXnaRotation(_missileFacing) * Matrix.CreateTranslation(V(missile.Position) - eye);
+                    MissileModelSource.Thrust(missile.TypeId, world.MissileAgeSeconds(missile), _shopCatalog?.MissileTypes), size);
+            var matrix = Matrix.CreateScale(size) * PoseConverter.ToXnaRotation(_missileFacing) * Matrix.CreateTranslation(V(missile.Position) - eye);
             if (_combatMissiles!.MeshFor(model) is not null)
             {
                 _combatMissiles.Draw(matrix, view, projection, model,
                     _combatMissiles.TextureFor(model, MissileModelSource.ResolveTextureName(missile.TypeId, _shopCatalog?.MissileTypes)), _sceneLighting);
                 if (MissileModelSource.ResolveEngine(missile.TypeId, _shopCatalog?.MissileTypes) is { } engine)
-                    _sceneEffects.GatherMissileGlows(world, missile, _missileFacing, _combatMissiles.NozzlesFor(engine.Model), engine.ReadyTime);
+                    _sceneEffects.GatherMissileGlows(world, missile, _missileFacing, _combatMissiles.NozzlesFor(engine.Model), engine.ReadyTime, size);
             }
             else _flightBolts!.Draw(Matrix.CreateScale(1, 1, 4) * matrix, new(.8f, .7f, .5f), view, projection);
             _combatMissileCount++;
@@ -169,7 +170,7 @@ public sealed partial class Game1
             if (!_treasureBorn.TryGetValue(treasure.TreasureId, out double began)) _treasureBorn[treasure.TreasureId] = began = _nowSeconds;
             bool drawn = visual.IsDecal
                 ? _combatTreasures!.DrawDecal(visual, treasure.TreasureId, V(treasure.Position) - eye, view, projection, _sceneLighting)
-                : _combatTreasures!.DrawModel(visual, treasure.TreasureId, Matrix.CreateTranslation(V(treasure.Position) - eye), view, projection, _nowSeconds - began, _sceneLighting);
+                : _combatTreasures!.DrawModel(visual, treasure.TreasureId, Matrix.CreateScale(_combatTreasures.ScaleOf(visual)) * Matrix.CreateTranslation(V(treasure.Position) - eye), view, projection, _nowSeconds - began, _sceneLighting);
             if (!drawn) _combatGem!.Draw(Matrix.CreateScale(TreasureRenderer.DefaultRadius) * Matrix.CreateTranslation(V(treasure.Position) - eye), view, projection, _flightElapsedSeconds);
             _combatTreasureCount++;
         }

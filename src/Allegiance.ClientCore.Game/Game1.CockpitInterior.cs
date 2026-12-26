@@ -178,13 +178,13 @@ public partial class Game1
         foreach (var build in _drawBuilds)
             into.AddSphere(PoseConverter.ToXna(build.Position) - eye, build.Radius * 1.1f);
 
-        bool classicShots = ShotLookShape.Of(_visuals) == ShotLook.Classic;   // CS1 — the new looks are larger than native's pictures
+        bool classicShots = ShotLookShape.Of(_visuals) == ShotLook.Classic;
         foreach (var bolt in _drawBolts)
         {
             var at = PoseConverter.ToXna(bolt.Pos) - eye;
             if (bolt.Visual.Kind == ProjectileVisualKind.Billboard)
             {
-                into.AddSprite(at, MathF.Max(bolt.Visual.Radius * (classicShots ? ProjectileSpriteRenderer.HalfExtentScale : ShotStyle.HalfPerRadius), MinBoltLength));
+                into.AddSprite(at, MathF.Max(bolt.Visual.Radius * NativeDecalSize.RoundHalfPerRadius, MinBoltLength));
                 continue;
             }
             // Beams, and the box a round falls back to: its length each way along its flight.

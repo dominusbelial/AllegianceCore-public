@@ -66,7 +66,7 @@ public sealed partial class Game1
             if (_projectileSpriteRenderer.TextureFor(visual.TextureName) is { } picture) style = ShotStyle.Of(visual, ArtOf(picture, visual.TextureName));
         }
         else if (visual.Kind == ProjectileVisualKind.Model && _projectileModelRenderer.TextureFor(visual.ModelName) is { } skin)
-            style = ShotStyle.Of(visual, ArtOf(skin, ""), _projectileModelRenderer.SpanOf(visual.ModelName));
+            style = ShotStyle.Of(visual, ArtOf(skin, ""), _projectileModelRenderer.SpanOf(visual.ModelName), _projectileModelRenderer.ScaleOf(visual));
         _shotStyles[type] = style;
         return style;
     }
@@ -79,7 +79,7 @@ public sealed partial class Game1
         if (visual.Kind == ProjectileVisualKind.Model && _projectileModelRenderer.TextureFor(visual.ModelName) is { } skin)
         {
             var (from, to) = _projectileModelRenderer.SpanOf(visual.ModelName);
-            style = ShotStyle.CannonOf(visual, ArtOf(skin, ""), (from, to, _projectileModelRenderer.ThicknessOf(visual.ModelName)));
+            style = ShotStyle.CannonOf(visual, ArtOf(skin, ""), (from, to, _projectileModelRenderer.ThicknessOf(visual.ModelName)), _projectileModelRenderer.ScaleOf(visual));
         }
         _cannonStyles[type] = style;
         return style;

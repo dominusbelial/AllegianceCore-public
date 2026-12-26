@@ -141,7 +141,7 @@ public sealed class FX4ShotLookTests
             Assert.Equal(visual.Kind == ProjectileVisualKind.Directional ? ShotForm.Streak : ring is null ? ShotForm.Ball : ShotForm.Ring, s.Form);
             // The size players know: a streak as long as classic's, anything else inside classic's picture.
             if (s.Form == ShotForm.Streak) Assert.Equal(visual.Radius, s.HalfLength);
-            else Assert.InRange(s.Radius * MathF.Max(1f, s.SecondRing), 0.2f * visual.Radius, 2f * visual.Radius);
+            else Assert.InRange(s.Radius * MathF.Max(1f, s.SecondRing), 0.14f * visual.Radius, MathF.Max(0.4f, 0.7072f * visual.Radius));
             Assert.InRange(s.Pace, 0.35f, 1f);
         }
         Assert.True(models < 10 && core.ProjectileTypes.Count > 90);

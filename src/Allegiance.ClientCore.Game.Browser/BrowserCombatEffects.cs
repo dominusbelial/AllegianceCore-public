@@ -69,11 +69,11 @@ public sealed class BrowserCombatEffects
 
     /// <summary>DS1 — a drawn missile and its model's exhaust. It is drawn at the last place the server gave, twenty a second, so the
     /// velocity is measured between those and not between frames.</summary>
-    public void GatherMissile(MissileEntity missile, Orientation drawn, MissileExhaust exhaust, double ageSeconds, float readySeconds, float distance, float thrust = 0f)
+    public void GatherMissile(MissileEntity missile, Orientation drawn, MissileExhaust exhaust, double ageSeconds, float readySeconds, float distance, float thrust = 0f, float scale = 1f)
     {
         if (missile.ClusterId != _sector) return;
         _motion.Observe(missile.MissileId, missile.Position);
-        Missiles.Add(new(missile.MissileId, missile.Position, missile.Forward, drawn.Copy(), _motion.Velocity(missile.MissileId, missile.Forward * thrust), exhaust, ageSeconds, readySeconds, distance));
+        Missiles.Add(new(missile.MissileId, missile.Position, missile.Forward, drawn.Copy(), _motion.Velocity(missile.MissileId, missile.Forward * thrust), exhaust, ageSeconds, readySeconds, distance, scale));
     }
 
     public void ObserveShip(short id, SimVec position, SimVec velocity, DataHullTypeIGC? hull, Orientation? orientation = null, bool hullDrawn = true)

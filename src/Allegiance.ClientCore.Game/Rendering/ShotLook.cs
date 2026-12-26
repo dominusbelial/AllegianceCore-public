@@ -177,20 +177,22 @@ public readonly record struct ShotStyle(ShotForm Form, float Radius, float HalfL
     /// <summary>From this native radius on a shot counts as heavy: slower to the eye.</summary>
     public const float HeavyRadius = 4f;
 
-    /// <summary>FX5 — the drawn radius (body and glow) of a full cannon's bolt whose native model is half a unit thick.</summary>
-    public const float CannonRadius = 6f;
+    /// <summary>FX5 — the drawn radius (body and glow) of a full cannon's bolt whose native model is half a unit thick in its
+    /// file and drawn at half that size.</summary>
+    public const float CannonRadius = 3f;
 
     /// <summary>FX5 — the heavy bolt of a laser cannon, or null for every other type. It ends where the native model ends. How
     /// strong it is comes from native's own numbers: the thickness of the model tells level 1 (0.50) from level 2 (1.07), the
     /// type's radius the cannon (125) from the Mini-LC (75).</summary>
-    /// <param name="modelSpan">From where to where the model reaches along its flight, and how thick it is.</param>
-    public static ShotStyle? CannonOf(in ProjectileVisual visual, in ShotArt art, (float From, float To, float Thick) modelSpan)
+    /// <param name="modelSpan">From where to where the model reaches along its flight, and how thick it is, in its file's units.</param>
+    /// <param name="scale">The scale native draws it with (<see cref="ProjectileModelRenderer.ScaleOf"/>).</param>
+    public static ShotStyle? CannonOf(in ProjectileVisual visual, in ShotArt art, (float From, float To, float Thick) modelSpan, float scale = 1f)
     {
         if (visual.Kind != ProjectileVisualKind.Model || modelSpan.To <= modelSpan.From
             || !visual.ModelName.StartsWith("dn_ptlascan", StringComparison.OrdinalIgnoreCase)) return null;
         float size = Math.Clamp(visual.Radius / 125f, 0.4f, 1f), level = Math.Clamp((modelSpan.Thick - 0.5f) / 0.5f, 0f, 1f);
-        return new(ShotForm.Cannon, CannonRadius * size * MathHelper.Lerp(1f, 1.4f, level), (modelSpan.To - modelSpan.From) * 0.5f, art.Main, art.Accent,
-            Heart: size, Offset: (modelSpan.To + modelSpan.From) * 0.5f, Strength: level);
+        return new(ShotForm.Cannon, CannonRadius * size * MathHelper.Lerp(1f, 1.4f, level), (modelSpan.To - modelSpan.From) * 0.5f * scale, art.Main, art.Accent,
+            Heart: size, Offset: (modelSpan.To + modelSpan.From) * 0.5f * scale, Strength: level);
     }
 
     /// <summary>Pictures that are rings: the ring's share of the picture's half width, a second ring's, and the heart. Measured
@@ -205,13 +207,13 @@ public readonly record struct ShotStyle(ShotForm Form, float Radius, float HalfL
         _ => null,
     };
 
-    /// <summary>CS1 — the looks were drawn and measured against the port's old picture, 2 radii to each side. They keep it now that
-    /// the classic picture has native's size: these are new pictures, chosen by the owner as they are.</summary>
-    public const float HalfPerRadius = 2f;
+    /// <summary>Native's size (<see cref="NativeDecalSize"/>). Until 2026-12-26 the looks kept the port's old picture, 2 radii to each
+    /// side; in play the owner found every shot, and a turret's most of all, too large.</summary>
+    public const float HalfPerRadius = NativeDecalSize.RoundHalfPerRadius;
 
     /// <summary>The style of a type, or null for one that keeps its classic form alone.</summary>
     /// <param name="modelSpan">From where to where a 3D round's model reaches along its flight; equal when it has none.</param>
-    public static ShotStyle? Of(in ProjectileVisual visual, in ShotArt art, (float From, float To) modelSpan = default)
+    public static ShotStyle? Of(in ProjectileVisual visual, in ShotArt art, (float From, float To) modelSpan = default, float scale = 1f)
     {
         float pace = Math.Clamp(MathF.Sqrt(HeavyRadius / MathF.Max(visual.Radius, HeavyRadius)), 0.35f, 1f);
         switch (visual.Kind)
@@ -225,8 +227,8 @@ public readonly record struct ShotStyle(ShotForm Form, float Radius, float HalfL
                     return new(ShotForm.Ring, half * ring.Ring, 0f, art.Main, art.Accent, ring.Second, ring.Heart, ring.Heart == 0f, pace);
                 return new(ShotForm.Ball, MathF.Max(half * Math.Clamp(art.Extent, 0.2f, 0.75f), 0.4f), 0f, art.Main, art.Accent, Pace: pace);
             case ProjectileVisualKind.Model when modelSpan.To > modelSpan.From && visual.Radius < 1000f && visual.ModelName.StartsWith("dn_ptlas", StringComparison.OrdinalIgnoreCase):
-                return new(ShotForm.Streak, StreakRadius * 1.6f, (modelSpan.To - modelSpan.From) * 0.5f, art.Main, art.Accent, Pace: pace, Over: true,
-                    Offset: (modelSpan.To + modelSpan.From) * 0.5f);
+                return new(ShotForm.Streak, StreakRadius * 1.6f * scale, (modelSpan.To - modelSpan.From) * 0.5f * scale, art.Main, art.Accent, Pace: pace, Over: true,
+                    Offset: (modelSpan.To + modelSpan.From) * 0.5f * scale);
             default:
                 return null;
         }
@@ -272,7 +274,7 @@ public static class ShotLookShape
     /// away it would be easier to see. From <see cref="CannonFarFrom"/> units on it adds no more light to the picture than the model
     /// with its glow does today (measured, LASER_CANNON_FX5.md): the model's thickness over the bolt's.</summary>
     public static float CannonFar(in ShotStyle style, float distance)
-        => MathHelper.Lerp(MathF.Min(1f, 3.1f * MathHelper.Lerp(0.5f, 1f, style.Strength) / style.Radius), 1f, Smooth(CannonFarFrom, 400f, distance));
+        => MathHelper.Lerp(MathF.Min(1f, 1.55f * MathHelper.Lerp(0.5f, 1f, style.Strength) / style.Radius), 1f, Smooth(CannonFarFrom, 400f, distance));
 
     public const float CannonFarFrom = 1800f;
 

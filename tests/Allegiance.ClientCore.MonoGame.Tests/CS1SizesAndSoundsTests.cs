@@ -68,11 +68,11 @@ public sealed class CS1SizesAndSoundsTests
     }
 
     [Fact]
-    public void The_new_shot_looks_keep_the_size_they_were_drawn_for()
+    public void The_new_shot_looks_have_natives_size_too()
     {
         var art = new ShotArt(new(1f, 0.5f, 0.1f), new(1f, 0.5f, 0.1f), 0.5f);
-        Assert.Equal(2f, ShotStyle.HalfPerRadius);
-        Assert.Equal(2f * 2f * 0.5f, ShotStyle.Of(Shot(ProjectileVisualKind.Billboard, 2f), art)!.Value.Radius, 4);
+        Assert.Equal(0.7071f, ShotStyle.HalfPerRadius, 4);
+        Assert.Equal(2f * 0.7071f * 0.5f, ShotStyle.Of(Shot(ProjectileVisualKind.Billboard, 2f), art)!.Value.Radius, 4);
     }
 
     // ── the look of chaff ───────────────────────────────────────────────

@@ -136,6 +136,18 @@ public sealed class NativeMissileRenderer : IDisposable
         return _nozzles[modelName] = Nozzles(file);
     }
 
+    /// <summary>The scale native draws a missile type's model with, and the places of its nozzles.</summary>
+    public float ScaleOf(short typeId, IReadOnlyDictionary<short, DataMissileTypeIGC>? types)
+    {
+        if (types is null || !types.TryGetValue(typeId, out var type)) return 1f;
+        string model = MissileModelSource.ResolveModelName(typeId, types);
+        if (!_radii.TryGetValue(model, out float mesh))
+            _radii[model] = mesh = TryParse(model, out var file) ? NativeModelSize.MeshRadius(file) : 0f;
+        return NativeModelSize.Scale(type.Radius, mesh);
+    }
+
+    private readonly Dictionary<string, float> _radii = [];
+
     /// <summary>The pure part of <see cref="NozzlesFor"/>.</summary>
     public static IReadOnlyList<SimVec> Nozzles(MdlFile file) => FramePoints(file, NativeFrameAnchors.IsThrust);
 

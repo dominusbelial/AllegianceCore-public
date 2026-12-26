@@ -49,6 +49,8 @@ public interface ITrailRandom
 /// <param name="AgeSeconds">Time since it was fired; infinite for one first seen in flight.</param>
 /// <param name="ReadySeconds">Its motor lights after this time (<c>Igc/missileigc.cpp:104,363</c>).</param>
 /// <param name="Distance">From the camera: near missiles come first when the pool is full.</param>
+/// <param name="Scale">Of its drawn model. It moves the nozzles; the smoke keeps its size, as native takes that from the model before
+/// it is scaled (<c>Igc/missileigc.cpp:53,72</c>).</param>
 public readonly record struct TrailMissile(
     short Id,
     Vector3 Position,
@@ -58,7 +60,8 @@ public readonly record struct TrailMissile(
     MissileExhaust Exhaust,
     double AgeSeconds = double.PositiveInfinity,
     float ReadySeconds = 0f,
-    float Distance = 0f);
+    float Distance = 0f,
+    float Scale = 1f);
 
 /// <summary>
 /// The pure, MonoGame-free exhaust-particle pool for the missile trail (P235, DS1): a fixed ring of particles that every live
@@ -191,7 +194,7 @@ public sealed class MissileTrailParticles
         for (int r = 0; r < rockets.Count; r++)
         {
             // Native starts from the place of the last picture (thinggeo.cpp:802).
-            var nozzle = m.Position + rockets[r] * m.Orientation - m.Velocity * (1f / NativeSmoke.Fps);
+            var nozzle = m.Position + rockets[r] * m.Scale * m.Orientation - m.Velocity * (1f / NativeSmoke.Fps);
             int births = NativeSmoke.Births(_now, dtSec, perSecond, NativeSmoke.Phase(m.Id, r), out float newest);
             for (int p = births - 1; p >= 0; p--)
             {

@@ -18,10 +18,9 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// (geometry comes from a real <c>.mdl</c> parsed at runtime, not a
 /// content-pipeline asset). Native's projectile-model branch
 /// (<c>projectileIGC.cpp:50-56</c>) <c>Load</c>s the mesh named by
-/// <c>modelName</c> and <c>SetRadius(radius)</c> — the mesh renders at its
-/// authored size and <c>radius</c> describes its half-length (measured: the
-/// <c>dn_ptlascan1/2</c> beam meshes span ~250 units, matching their radius-125
-/// half-length), so no uniform rescale is applied.
+/// <c>modelName</c> and <c>SetRadius(radius)</c>, which scales it: the farthest
+/// corner of a <c>dn_ptlascan1/2</c> beam lies 250 units from its origin and its
+/// radius is 125, so native draws it at half its size (<see cref="NativeModelSize"/>).
 /// </summary>
 /// <remarks>
 /// <para><b>Orientation / spin.</b> The beam meshes' long axis is model +Z
@@ -206,7 +205,17 @@ public sealed class ProjectileModelRenderer : IDisposable
         return litSolid;
     }
 
-    /// <summary>FX4 — from where to where a model reaches along its flight, in world units from its origin; both 0 when it
+    /// <summary>The scale native draws this round's model with.</summary>
+    public float ScaleOf(in Allegiance.Core.Visual.ProjectileVisual visual)
+    {
+        if (!_radii.TryGetValue(visual.ModelName, out float mesh))
+            _radii[visual.ModelName] = mesh = !string.IsNullOrEmpty(visual.ModelName) && TryParse(visual.ModelName, out var file) ? NativeModelSize.MeshRadius(file) : 0f;
+        return NativeModelSize.Scale(visual.Radius, mesh);
+    }
+
+    private readonly Dictionary<string, float> _radii = [];
+
+    /// <summary>FX4 — from where to where a model reaches along its flight, in its file's units from its origin; both 0 when it
     /// cannot be read.</summary>
     public (float From, float To) SpanOf(string modelName)
     {
@@ -221,7 +230,7 @@ public sealed class ProjectileModelRenderer : IDisposable
         return (from, to);
     }
 
-    /// <summary>FX5 — how far a model reaches sideways from its flight line, in world units; 0 when it cannot be read.</summary>
+    /// <summary>FX5 — how far a model reaches sideways from its flight line, in its file's units; 0 when it cannot be read.</summary>
     public float ThicknessOf(string modelName)
     {
         float most = 0f;

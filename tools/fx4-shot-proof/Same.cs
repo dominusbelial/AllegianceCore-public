@@ -41,7 +41,7 @@ sealed class Same : Game
             if (picture is null) continue;
             var pixels = new Color[picture.Width * picture.Height]; picture.GetData(pixels);
             var art_ = !cannon && ShotStyle.RingOf(visual.TextureName) is { } ring ? ShotArt.RingFromPixels(pixels, picture.Width, picture.Height, ring.Ring) : ShotArt.FromPixels(pixels, picture.Width, picture.Height);
-            if (ShotStyle.Of(visual, art_, cannon ? models.SpanOf(visual.ModelName) : default) is not { } style) continue;
+            if (ShotStyle.Of(visual, art_, cannon ? models.SpanOf(visual.ModelName) : default, models.ScaleOf(visual)) is not { } style) continue;
             // CS1 — a laser cannon also in its own two looks (FX5).
             foreach (var (look, own) in cannon ? Cannons : Shots)
                 foreach (bool low in new[] { false, true })
@@ -51,13 +51,13 @@ sealed class Same : Game
                     {
                         gd.SetRenderTarget(target); gd.Clear(Color.Black);
                         gd.BlendState = BlendState.Opaque; gd.DepthStencilState = DepthStencilState.Default;
-                        if (cannon) models.Draw(models.MeshFor(visual.ModelName)!, picture, at, along, 0f, Matrix.Identity, projection, modelName: visual.ModelName);
+                        if (cannon) models.Draw(models.MeshFor(visual.ModelName)!, picture, at, along, 0f, Matrix.Identity, projection, models.ScaleOf(visual), modelName: visual.ModelName);
                         looks.Simple = low;
                         looks.Begin(Matrix.Identity, projection, 360);
                         if (own != LaserCannonLook.Standard)
                         {
                             var (from, to) = models.SpanOf(visual.ModelName);
-                            var heavy = ShotStyle.CannonOf(visual, art_, (from, to, models.ThicknessOf(visual.ModelName)))!.Value;
+                            var heavy = ShotStyle.CannonOf(visual, art_, (from, to, models.ThicknessOf(visual.ModelName)), models.ScaleOf(visual))!.Value;
                             looks.AddCannon(heavy, at, along, 0.7f, 0.21f, 0.375f, 1f);
                             looks.AddCannonFlash(heavy, at, along, 0.05f, 0.375f, 0.5f, false);
                         }

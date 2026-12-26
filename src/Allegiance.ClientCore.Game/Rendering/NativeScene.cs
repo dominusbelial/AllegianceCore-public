@@ -287,11 +287,11 @@ public static class NativeScene
     /// mesh is drawn with. Sized as a ship's glow (<see cref="GlowView"/>); the client draws missile meshes
     /// at scale 1.</summary>
     public static void AppendMissileGlows(List<EngineGlowView> glows, SimVec position, Orientation orientation,
-        IReadOnlyList<SimVec> nozzles, double ageSeconds, float readyTime)
+        IReadOnlyList<SimVec> nozzles, double ageSeconds, float readyTime, float scale = 1f)
     {
         if (!(ageSeconds > readyTime)) return;
         for (int i = 0; i < nozzles.Count; i++)
-            glows.Add(GlowView(position + nozzles[i] * orientation, 1f, 1f));
+            glows.Add(GlowView(position + nozzles[i] * scale * orientation, 1f, scale));
     }
 
     /// <summary>P363 — feed one ship's ribbon anchor/right/colour to the pool, with no

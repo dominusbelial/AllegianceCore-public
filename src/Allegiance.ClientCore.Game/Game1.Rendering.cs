@@ -1006,7 +1006,7 @@ public sealed partial class Game1
                             if (geo is not null)
                             {
                                 var tex = _projectileModelRenderer.TextureFor(bVis.ModelName);
-                                _projectileModelRenderer.Draw(geo, tex, bXna - cameraEye, bXnaDir, bSpin, view, proj, modelName: bVis.ModelName, lighting: _hullLighting);
+                                _projectileModelRenderer.Draw(geo, tex, bXna - cameraEye, bXnaDir, bSpin, view, proj, _projectileModelRenderer.ScaleOf(bVis), modelName: bVis.ModelName, lighting: _hullLighting);
                                 continue;
                             }
                             break; // missing mesh -> box
@@ -1116,7 +1116,7 @@ public sealed partial class Game1
                     if (MissileModelSource.ResolveEngine(ms.TypeId, _shopCatalog?.MissileTypes) is { } motor)
                         _drawTrailMissiles.Add(new TrailMissile(ms.MissileId, shown, ms.Forward, mo, _missileMotion.Velocity(ms.MissileId, ms.Forward * MissileModelSource.Thrust(ms.TypeId, ms.AgeSeconds, _shopCatalog?.MissileTypes)),
                             _nativeMissileRenderer.ExhaustFor(motor.Model), ms.AgeSeconds, motor.ReadyTime,
-                            Vector3.Distance(PoseConverter.ToXna(shown), cameraEye)));
+                            Vector3.Distance(PoseConverter.ToXna(shown), cameraEye), MissileScale(ms.TypeId)));
                 }
                 if (!VrRepeatPass) _missileMotion.EndFrame();
                 foreach (var (mType, mPos, mOri, mModel, _) in _drawMissiles)
@@ -1124,7 +1124,7 @@ public sealed partial class Game1
                     var mXna = PoseConverter.ToXna(mPos);
                     if (OutsideRadialView(mXna, cameraEye)) continue;   // P979
                     var mRot = PoseConverter.ToXnaRotation(mOri);
-                    var mWorld = mRot * Matrix.CreateTranslation(mXna - cameraEye);
+                    var mWorld = Matrix.CreateScale(MissileScale(mType)) * mRot * Matrix.CreateTranslation(mXna - cameraEye);
                     if (mModel is not null)
                     {
                         // P288 — one of the three imported content models
@@ -1277,7 +1277,7 @@ public sealed partial class Game1
                     }
                     else
                     {
-                        var tworld = Matrix.CreateTranslation(it.Position - cameraEye);
+                        var tworld = Matrix.CreateScale(_nativeTreasureRenderer.ScaleOf(it.Visual)) * Matrix.CreateTranslation(it.Position - cameraEye);
                         if (_nativeTreasureRenderer.DrawModel(it.Visual, it.Id, tworld, view, proj, age, _hullLighting))
                             continue;
                     }
@@ -1418,7 +1418,7 @@ public sealed partial class Game1
                     if (OutsideRadialView(PoseConverter.ToXna(mPos), cameraEye)) continue;
                     if (MissileModelSource.ResolveEngine(mType, _shopCatalog?.MissileTypes) is { } engine)
                         NativeScene.AppendMissileGlows(_drawNozzleGlows, mPos, mOri,
-                            _nativeMissileRenderer.NozzlesFor(engine.Model), mAge, engine.ReadyTime);
+                            _nativeMissileRenderer.NozzlesFor(engine.Model), mAge, engine.ReadyTime, MissileScale(mType));
                 }
                 _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj, _drawNozzleDiscs);
 
@@ -3254,6 +3254,9 @@ public sealed partial class Game1
         if (asset is null) return null;
         return _missileModels.TryGetValue(asset, out var m) ? m : null;
     }
+
+    /// <summary>The scale native draws this missile type's model with.</summary>
+    private float MissileScale(short typeId) => _nativeMissileRenderer.ScaleOf(typeId, _shopCatalog?.MissileTypes);
 
     /// <summary>Draw an imported content missile model (same FBX/cull-none
     /// conventions as the ship models, with the ship nose-alignment so the

@@ -222,8 +222,8 @@ public sealed class BrowserSceneEffects
     /// (<see cref="NativeScene.AppendMissileGlows"/>). <paramref name="orientation"/> is the one its mesh
     /// is drawn with. Drawn with the ship glows.</summary>
     public void GatherMissileGlows(ClientWorld world, MissileEntity missile, Orientation orientation,
-        IReadOnlyList<SimVec> nozzles, float readyTime)
-        => NativeScene.AppendMissileGlows(Glows, missile.Position, orientation, nozzles, world.MissileAgeSeconds(missile), readyTime);
+        IReadOnlyList<SimVec> nozzles, float readyTime, float scale = 1f)
+        => NativeScene.AppendMissileGlows(Glows, missile.Position, orientation, nozzles, world.MissileAgeSeconds(missile), readyTime, scale);
 
     public void FinishParticles(float dt)
     {

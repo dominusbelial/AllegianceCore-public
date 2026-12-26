@@ -105,8 +105,8 @@ sealed class Perf : Game
             var visual = ProjectileVisual.Resolve(core.ProjectileTypes[t]);
             var skin = models.TextureFor(visual.ModelName)!; var pixels = new Color[skin.Width * skin.Height]; skin.GetData(pixels);
             var picture = ShotArt.FromPixels(pixels, skin.Width, skin.Height); var (from, to) = models.SpanOf(visual.ModelName);
-            return (Visual: visual, Mesh: models.MeshFor(visual.ModelName)!, Skin: skin, Glow: ShotStyle.Of(visual, picture, (from, to))!.Value,
-                Heavy: ShotStyle.CannonOf(visual, picture, (from, to, models.ThicknessOf(visual.ModelName)))!.Value);
+            return (Visual: visual, Mesh: models.MeshFor(visual.ModelName)!, Skin: skin, Glow: ShotStyle.Of(visual, picture, (from, to), models.ScaleOf(visual))!.Value,
+                Heavy: ShotStyle.CannonOf(visual, picture, (from, to, models.ThicknessOf(visual.ModelName)), models.ScaleOf(visual))!.Value);
         }).ToArray();
         var cases = new (string Name, bool Low)[] { ("empty", false), ("classic", false), ("standard", true), ("a", true), ("b", true), ("standard", false), ("a", false), ("b", false) };
         Console.WriteLine("bolts detail    look       cpu ms   all ms  calls  bytes/frame     (all = until the picture is finished, less the empty one)");
@@ -146,7 +146,7 @@ sealed class Perf : Game
                             if (name is "classic" or "standard")
                             {
                                 gd.BlendState = BlendState.Opaque; gd.DepthStencilState = DepthStencilState.Default;
-                                models.Draw(kind.Mesh, kind.Skin, s.At, s.Along, 0f, view, projection, modelName: kind.Visual.ModelName);
+                                models.Draw(kind.Mesh, kind.Skin, s.At, s.Along, 0f, view, projection, models.ScaleOf(kind.Visual), modelName: kind.Visual.ModelName);
                                 drawn++;
                             }
                             if (name == "standard")

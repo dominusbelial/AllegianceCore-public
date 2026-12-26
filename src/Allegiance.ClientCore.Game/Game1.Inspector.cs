@@ -1392,7 +1392,7 @@ public sealed partial class Game1
             if (MissileModelSource.ResolveEngine(m.Type, _shopCatalog?.MissileTypes) is not { } engine) continue;
             var mo = new Orientation(); mo.Set(-new SimVec(m.Fwd.X, m.Fwd.Y, m.Fwd.Z));
             NativeScene.AppendMissileGlows(_drawNozzleGlows, new SimVec(m.Pos.X, m.Pos.Y, m.Pos.Z), mo,
-                _nativeMissileRenderer.NozzlesFor(engine.Model), m.Age, engine.ReadyTime);
+                _nativeMissileRenderer.NozzlesFor(engine.Model), m.Age, engine.ReadyTime, MissileScale(m.Type));
         }
 
         // P1154 — the motion-trail ribbon(s): native TrailGeo at the model's authored
@@ -1469,7 +1469,7 @@ public sealed partial class Game1
                         if (geo is not null)
                         {
                             var tex = _projectileModelRenderer.TextureFor(bVis.ModelName);
-                            _projectileModelRenderer.Draw(geo, tex, bXna - cameraEye, bXnaDir, bSpin, view, proj, modelName: bVis.ModelName, lighting: _sectorLighting);
+                            _projectileModelRenderer.Draw(geo, tex, bXna - cameraEye, bXnaDir, bSpin, view, proj, _projectileModelRenderer.ScaleOf(bVis), modelName: bVis.ModelName, lighting: _sectorLighting);
                             continue;
                         }
                         break;
@@ -1487,7 +1487,7 @@ public sealed partial class Game1
         foreach (var m in _inspectMissileSim)
         {
             var mo = new Orientation(); mo.Set(-new SimVec(m.Fwd.X, m.Fwd.Y, m.Fwd.Z));
-            var mWorld = PoseConverter.ToXnaRotation(mo) * Matrix.CreateTranslation(m.Pos - cameraEye);
+            var mWorld = Matrix.CreateScale(MissileScale(m.Type)) * PoseConverter.ToXnaRotation(mo) * Matrix.CreateTranslation(m.Pos - cameraEye);
             var model = MissileModelSource.ResolveModelName(m.Type, _shopCatalog?.MissileTypes);
             var texture = MissileModelSource.ResolveTextureName(m.Type, _shopCatalog?.MissileTypes);
             if (_nativeMissileRenderer.MeshFor(model) is not null)
@@ -1499,7 +1499,7 @@ public sealed partial class Game1
             var (mSpeed, _) = GetMissileFlight(m.Type, m.Age);
             var mFwd = new SimVec(m.Fwd.X, m.Fwd.Y, m.Fwd.Z);
             _drawTrailMissiles.Add(new TrailMissile((short)m.Type, new SimVec(m.Pos.X, m.Pos.Y, m.Pos.Z), mFwd, mo, mFwd * mSpeed,
-                _nativeMissileRenderer.ExhaustFor(motor.Model), m.Age, motor.ReadyTime));
+                _nativeMissileRenderer.ExhaustFor(motor.Model), m.Age, motor.ReadyTime, Scale: MissileScale(m.Type)));
         }
         _trailParticles.Update(dt, _drawTrailMissiles, _trailRandom);
         _trailParticles.CopyTo(_drawTrailViews);

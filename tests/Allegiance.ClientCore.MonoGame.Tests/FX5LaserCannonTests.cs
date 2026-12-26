@@ -91,15 +91,15 @@ public sealed class FX5LaserCannonTests
     [Fact]
     public void The_bolt_covers_the_models_own_length_and_its_strength_comes_from_the_models_numbers()
     {
-        var full1 = ShotStyle.CannonOf(Model("dn_ptlascan1", 125f), Red, (0f, 250f, 0.5f))!.Value;
-        var full2 = ShotStyle.CannonOf(Model("dn_ptlascan2", 125f), Red, (0f, 250f, 1.07f))!.Value;
-        var mini1 = ShotStyle.CannonOf(Model("dn_ptlascan1", 75f), Red, (0f, 250f, 0.5f))!.Value;
-        var mini2 = ShotStyle.CannonOf(Model("DN_PTLASCAN2", 75f), Red, (0f, 250f, 1.07f))!.Value;
-        foreach (var s in new[] { full1, full2, mini1, mini2 })
+        var full1 = ShotStyle.CannonOf(Model("dn_ptlascan1", 125f), Red, (0f, 250f, 0.5f), 0.5f)!.Value;
+        var full2 = ShotStyle.CannonOf(Model("dn_ptlascan2", 125f), Red, (0f, 250f, 1.07f), 0.5f)!.Value;
+        var mini1 = ShotStyle.CannonOf(Model("dn_ptlascan1", 75f), Red, (0f, 250f, 0.5f), 0.3f)!.Value;
+        var mini2 = ShotStyle.CannonOf(Model("DN_PTLASCAN2", 75f), Red, (0f, 250f, 1.07f), 0.3f)!.Value;
+        foreach (var (s, length) in new[] { (full1, 125f), (full2, 125f), (mini1, 75f), (mini2, 75f) })
         {
             Assert.Equal(ShotForm.Cannon, s.Form);
             Assert.Equal(0f, s.Offset - s.HalfLength, 3);     // from the shot's position, which is never behind the gun,
-            Assert.Equal(250f, s.Offset + s.HalfLength, 3);   // to the end of the model
+            Assert.Equal(length, s.Offset + s.HalfLength, 3);   // to the end of the model as native draws it
             Assert.Equal(Red.Main, s.Main);
         }
         Assert.True(mini1.Radius <= full1.Radius * 0.61f && mini2.Radius <= full2.Radius * 0.61f && mini1.Heart < full1.Heart);

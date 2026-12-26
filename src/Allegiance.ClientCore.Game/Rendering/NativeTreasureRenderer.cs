@@ -212,7 +212,7 @@ public sealed class NativeTreasureRenderer : IDisposable
         gd.RasterizerState = _cullCcw;
         gd.SamplerStates[0] = SamplerState.LinearClamp;
 
-        // Native scale = the model's own authored size (1.0 in .mdl units); the
+        // Native's scale is in the caller's world (ScaleOf); the
         // deterministic tumble is applied as a rotation around the model's centre.
         // P805b — a TREASURE tumbles (native gives it a random orientation+rotation
         // at creation, treasureIGC.cpp:180-190); a probe does not, so the target
@@ -243,6 +243,16 @@ public sealed class NativeTreasureRenderer : IDisposable
         gd.RasterizerState = RasterizerState.CullCounterClockwise;
         return true;
     }
+
+    /// <summary>The scale native draws a pickup's model with. The caller folds it into the world of <see cref="DrawModel"/>.</summary>
+    public float ScaleOf(TreasureVisual visual)
+    {
+        if (visual.ModelStem is not { } stem || MeshFor(stem) is null || !_parsed.TryGetValue(stem, out var file)) return 1f;
+        if (!_radii.TryGetValue(stem, out float mesh)) _radii[stem] = mesh = NativeModelSize.MeshRadius(file);
+        return NativeModelSize.Scale(NativeModelSize.Pickup, mesh);
+    }
+
+    private readonly Dictionary<string, float> _radii = [];
 
     /// <summary>CS1 — half the side of a flag in space: a decal of a thing of radius 5.0 (<c>treasureIGC.cpp:193</c>).</summary>
     public const float FlagHalf = 5.0f * NativeDecalSize.RoundHalfPerRadius;

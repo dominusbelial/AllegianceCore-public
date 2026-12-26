@@ -21,7 +21,7 @@ sealed class Check : Game
     private static readonly ShotStyle Ring = new(ShotForm.Ring, 3.5f, 0f, new(0.1f, 1f, 0.9f), new(0.4f, 0.6f, 1f), Heart: 0.8f);
     private static readonly ShotStyle Ball = new(ShotForm.Ball, 2f, 0f, Orange, Orange);
 
-    // FX5 — a full cannon of level 2 and a Mini-LC of level 1, as ShotStyle.CannonOf makes them.
+    // FX5 — a full cannon of level 2 and a Mini-LC of level 1, as ShotStyle.CannonOf makes them from the model at its file's length.
     private static readonly ShotStyle Cannon = Heavy(125f, 1f), Mini = Heavy(75f, 0.5f);
     private static ShotStyle Heavy(float radius, float thick) => ShotStyle.CannonOf(new ProjectileVisual(ProjectileVisualKind.Model, "dn_ptlascan1", "", radius, 0f, 0f, 1f, 1f, 1f),
         new ShotArt(new(1f, 0.2f, 0.04f), new(1f, 0.2f, 0.04f), 0.5f), (0f, 250f, thick))!.Value;
