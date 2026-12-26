@@ -119,6 +119,9 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.ToggleBotChatter:   // port addition
                     ToggleBotChatter();
                     break;
+                case OptionsMenuModel.OptionsCommand.ToggleBombProposals:   // BM1 — port addition
+                    ToggleBombProposals();
+                    break;
                 case OptionsMenuModel.OptionsCommand.ToggleNewEffects:   // port addition
                     ToggleNewEffects();
                     break;
@@ -268,6 +271,7 @@ public sealed partial class Game1
             NewEffectsOn: _optionsPrefs.NewEffects,
             AiPilotKey: KeyOf(Flight.AiPilotTakeover.Toggle).Label,   // AP1
             AiCommanderKey: KeyOf(AiCommanderKey).Label,   // AC1
+            BombProposalsOn: BombProposalsOn,   // BM1
 #endif
             // P948 — the live mouse sensitivity the Mouse Options labels act on.
             MouseSensitivity: _mouseFlight.MouseSensitivity,

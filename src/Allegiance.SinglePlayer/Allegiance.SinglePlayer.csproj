@@ -17,6 +17,7 @@
     <InternalsVisibleTo Include="ac1-commander-proof" />
     <InternalsVisibleTo Include="fs1-final-shot-proof" />
     <InternalsVisibleTo Include="ap1d-online-proof" />
+    <InternalsVisibleTo Include="bm1-bomb-missions-proof" />
   </ItemGroup>
   <ItemGroup>
     <!-- MA-037 — the shipped challenges. Inside the program, so every install has the same ones. -->

@@ -620,6 +620,10 @@ public static class InputActionCatalog
         new("ToggleAiPilot", "SYSTEM", "AI pilot: a bot flies your ship until you touch the controls (if allowed)", A(Keys.P), null),
         // AC1 — port addition; no native key. Under PANES / MENUS and short: more overfills the second help page.
         new("ToggleAiCommander", "PANES / MENUS", "AI commander on or off (offline skirmish)", A(Keys.E), null),
+        // BM1 — port additions; no native keys; under TARGETING / AUTOPILOT because the second help page is full. The last two work only while the popup is open.
+        new("BombRunAssign", "TARGETING / AUTOPILOT", "Bomb run: order, assign", A(Keys.R), null),
+        new("BombRunNext", "TARGETING / AUTOPILOT", "Bomb run: next pilot", A(Keys.N), null),
+        new("BombRunNotNow", "TARGETING / AUTOPILOT", "Bomb run: not now", A(Keys.X), null),
 #endif
     };
 

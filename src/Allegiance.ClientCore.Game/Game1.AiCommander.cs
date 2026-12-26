@@ -194,8 +194,10 @@ public sealed partial class Game1
 
     internal static string AiCommanderLine(bool player, string key) => player ? $"YOU COMMAND - {key}: AI" : $"AI COMMANDS - {key}: you";
 
-    /// <summary>What this file and the AI pilot draw over the HUD, as one place to keep clear.</summary>
-    private Rectangle OwnLines => _aiPilotBox.IsEmpty ? _aiCommanderBox : _aiCommanderBox.IsEmpty ? _aiPilotBox : Rectangle.Union(_aiPilotBox, _aiCommanderBox);
+    /// <summary>What this file, the AI pilot and the bomb run's popup (BM1) draw over the HUD, as one place to keep clear.</summary>
+    private Rectangle OwnLines => _bombBox.IsEmpty ? OwnTextLines : OwnTextLines.IsEmpty ? _bombBox : Rectangle.Union(OwnTextLines, _bombBox);
+
+    private Rectangle OwnTextLines => _aiPilotBox.IsEmpty ? _aiCommanderBox : _aiCommanderBox.IsEmpty ? _aiPilotBox : Rectangle.Union(_aiPilotBox, _aiCommanderBox);
 
     /// <summary>Under the AI pilot's line, or in its place while the player flies: beside it stands the chat.</summary>
     private void DrawAiCommanderLine()

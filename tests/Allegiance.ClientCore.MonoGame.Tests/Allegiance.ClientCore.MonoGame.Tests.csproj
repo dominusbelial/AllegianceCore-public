@@ -64,6 +64,7 @@
     <Compile Include="../../tools/p895-transport-proof/ImpairedUdpProxy.cs" Link="ImpairedUdpProxy.cs" />
     <Compile Include="../../src/Allegiance.ClientCore.MonoGame/MacJoinLinkEvents.cs" Link="P944/MacJoinLinkEvents.cs" />
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
+    <Compile Include="../_shared/BM1BombRunWorld.cs" Link="_shared/BM1BombRunWorld.cs" />
     <Compile Include="../_shared/NG2BFlareShapeTests.cs" Link="_shared/NG2BFlareShapeTests.cs" />
     <Compile Include="../_shared/SZ1ShipSizeTests.cs" Link="_shared/SZ1ShipSizeTests.cs" />
     <Compile Include="../_shared/SI1ContactMarkerFadeTests.cs" Link="_shared/SI1ContactMarkerFadeTests.cs" />

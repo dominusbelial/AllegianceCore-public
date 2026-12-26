@@ -14,3 +14,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("ma031-vr-comfort-proof")]
 [assembly: InternalsVisibleTo("ma013-joystick-proof")]
 [assembly: InternalsVisibleTo("ma027-cockpit-proof")]
+[assembly: InternalsVisibleTo("bm1-bomb-missions-proof")]

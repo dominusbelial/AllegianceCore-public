@@ -99,6 +99,9 @@ public sealed class IntroPreferences
     /// <summary>Hear and read the voice lines of the bots. A port addition, on by default.</summary>
     public bool BotChatter { get; set; } = true;
 
+    /// <summary>BM1 — while the player commands a skirmish, the game proposes bomb runs. A port addition, on by default.</summary>
+    public bool BombRunProposals { get; set; } = true;
+
     /// <summary>The port's own sounds of the largest weapons and its backgrounds, instead of the original's.</summary>
     public bool NewEffects { get; set; } = true;
 

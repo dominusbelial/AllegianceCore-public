@@ -1877,6 +1877,7 @@ internal sealed partial class BotManager : IDisposable
                 SpeakAfterTheEnd(snap, now);   // before a bot forgets the side it was on
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
+                BombMissionTick(snap, now);   // BM1
                 if (_commandMoves > 0) SettleCommand(snap, now);   // AC1
                 else if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
                 {
@@ -2348,6 +2349,7 @@ bool isThreat =
     private void HandleOrders(ActiveBot bot, double now)
     {
         if (bot is { Orders: { } orders, Cs: { } mine }) { HandlePilotOrders(bot, mine, orders, now); return; }   // AP1D
+        if (bot.Cs is { } leading && RefusesForMission(bot, leading)) return;   // BM1
         // 1) Read the bot's real pending queued order from its own wire state.
         QueuedCommandState? pending;
         if (bot.Cs is { } cs)
@@ -2401,6 +2403,7 @@ bool isThreat =
             bot.AcceptedQueuedId = pq.CommandId;
             bot.AcceptedQueuedOrder = pq;
             AnswerOrder(bot, now);
+            NoteStationOrder(bot, pq, now);   // BM1
             if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {
                 long acceptance = Interlocked.Increment(ref bot.OrderAcceptance);
@@ -5146,6 +5149,7 @@ bool isThreat =
         // tick (driving a turret, holding a carrier launch for gunners, or
         // awaiting a board confirmation). Must precede the launch path so a
         // gunner never flies its own ship and a carrier's gather isn't skipped.
+        if (PrepareBombMission(bot, cs, now)) return;   // BM1
         if (TryGunnerFlow(bot, now)) return;
 
         // A reseated ship must buy and launch before combat or pod routing.
@@ -5170,7 +5174,7 @@ bool isThreat =
         // P1133 — an economy-free deathmatch runs no finale, siege, aleph-field or
         // research-refit duty: those target stations/alephs the match does not pay
         // for and park pilots away from the kill goal.
-        if (!bot.EconomyFree)
+        if (!bot.EconomyFree && !LeadsMission(bot))
         {
             if (HasFinaleDestination(bot) && bot.Finale is { } strikeRun
                 && strikeRun.Plans.TryGetValue(bot.Side, out var strikePlan) && bot.TargetSector != strikePlan.Sector)
@@ -5200,6 +5204,7 @@ bool isThreat =
         }
         bot.ExitClearFrom = null;
         if (bot.Lease is not null && (TryDrivePilotOrder(bot, cs, now) || TryDriveMoment(bot, cs, now))) return;   // AP1B, AP1D
+        if (TryLeadBombMission(bot, cs, now)) return;   // BM1
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;

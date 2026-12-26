@@ -31,6 +31,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
     <Compile Include="../_shared/JsonDefaultsGuard.cs" Link="_shared/JsonDefaultsGuard.cs" />
+    <Compile Include="../_shared/BM1BombRunWorld.cs" Link="_shared/BM1BombRunWorld.cs" />
     <Compile Include="../_shared/TestRequire.cs" Link="_shared/TestRequire.cs" />
     <Compile Include="../_shared/ClientReceipt.cs" Link="_shared/ClientReceipt.cs" />
     <Compile Include="../Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs" Link="NoGcAllocationWindow.cs" />

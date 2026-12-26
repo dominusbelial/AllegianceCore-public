@@ -27,7 +27,7 @@ internal sealed partial class BotManager
                 lock (eyes.Gate)
                 {
                     foreach (var ship in eyes.World.Ships.Values)
-                        if (ship.StationId >= 0 && PersonsOpenSeats(eyes.World, ship, side.Key) is > 0 and var seats)
+                        if (ship.StationId >= 0 && PersonsOpenSeats(eyes.World, ship, side.Key, MissionLeader(side.Key)) is > 0 and var seats)
                             open.Add((ship.ShipId, ship.StationId, seats));
                 }
                 foreach (var bot in side)
@@ -35,7 +35,7 @@ internal sealed partial class BotManager
                 if (open.Count == 0) continue;
                 var free = side.Where(b => b.CrewCall is null && AnswersCrewCall(b)).ToList();
                 if (free.Count <= GunnerPolicy.Effective.MinFreePilots) continue;
-                foreach (var (ship, station, seats) in open.OrderBy(o => o.Ship))
+                foreach (var (ship, station, seats) in open.OrderBy(o => o.Ship == MissionLeader(side.Key) ? 0 : 1).ThenBy(o => o.Ship))
                 {
                     // The bots of a side run in several programs that do not know each other: each calls its share of the seats.
                     int wanted = HeroShare(seats, Partition?.Index ?? 0, Partition?.Count ?? 1) - side.Count(b => b.CrewCall?.Ship == ship);
@@ -53,7 +53,7 @@ internal sealed partial class BotManager
                         bot.CrewCall = (ship, station);
                         bot.NextPlayerBoard = 0;
                         Console.WriteLine($"[gunner] {bot.Name} (ship {bot.ShipId}) is called home to man a turret of player ship {ship}, distance {distance:F0}");
-                        if (now - bot.CrewToldAt < 60) continue;
+                        if (now - bot.CrewToldAt < 60 || !IsPerson(eyes, ship)) continue;
                         bot.CrewToldAt = now;
                         bot.Cs!.SendChat("Wait for me, I am coming to man a turret.", ChatTarget.Individual, oidRecipient: ship);
                     }
@@ -62,14 +62,19 @@ internal sealed partial class BotManager
         }
     }
 
-    /// <summary>The armed turrets nobody mans on a person's ship of this side. The caller holds the gate.</summary>
-    private static int PersonsOpenSeats(ClientWorld world, ShipEntity ship, short side)
+    /// <summary>The armed turrets nobody mans on a person's ship of this side, or on that of a mission's leader (BM1). The caller holds the gate.</summary>
+    private static int PersonsOpenSeats(ClientWorld world, ShipEntity ship, short side, short leader = -1)
     {
         var core = Catalog.RepresentativeCore();
-        if (ship.SideId != side || ship.IsDead || ship.ParentId >= 0 || !HeroPerson(world, ship)
+        if (ship.SideId != side || ship.IsDead || ship.ParentId >= 0 || !HeroPerson(world, ship) && ship.ShipId != leader
             || !core.HullTypes.TryGetValue(ship.HullId, out var hull) || GunnerPolicy.TurretCapacity(hull) == 0) return 0;
         var manned = world.Ships.Values.Where(s => s.ParentId == ship.ShipId).Select(s => s.BoardTurretId).ToHashSet();
         return GunnerPolicy.OpenArmedSeats(core, hull, ship.Loadout, manned);
+    }
+
+    private static bool IsPerson(ConnectionSession eyes, short id)
+    {
+        lock (eyes.Gate) return eyes.World.Ships.TryGetValue(id, out var ship) && HeroPerson(eyes.World, ship);
     }
 
     /// <summary>In flight, a fighter and on no mission of its own.</summary>

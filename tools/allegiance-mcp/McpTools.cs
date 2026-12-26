@@ -116,6 +116,10 @@ internal static partial class McpTools
                         hero_escorts = new { type = "integer", @default = 6, minimum = 0, maximum = 20, description = "With hero_teams: fighters in each team. They fly around the bomber and shoot what comes near." },
                         hero_nanites = new { type = "integer", @default = 3, minimum = 0, maximum = 20, description = "With hero_teams: nanite pilots in each team. They repair nothing but the bomber." },
                         hero_wing = new { type = "integer", @default = 0, minimum = 0, maximum = 40, description = "With hero_teams: so many bombers, the person's included, fly together. The bots' bombers wait outside the base of a person's docked bomber, fly around it and attack the enemy base it leads them to, also during a base truce." },
+                        bomb_missions = new { type = "boolean", @default = false, description = "Showcase preset: the bot commander of a side orders one pilot after another to lead a bomb run on one enemy base, after the base truce and with a pause between two runs. The leader gets gunners, escorts, nanite pilots and a wing. While a person commands the side, that person orders the runs." },
+                        mission_escorts = new { type = "integer", @default = 4, minimum = 0, maximum = 20, description = "With bomb_missions: escorts of the leader when hero_teams gives none." },
+                        mission_nanites = new { type = "integer", @default = 2, minimum = 0, maximum = 20, description = "With bomb_missions: nanite pilots of the leader when hero_teams gives none." },
+                        mission_wing = new { type = "integer", @default = 3, minimum = 0, maximum = 40, description = "With bomb_missions: so many bombers, the leader's included, fly together." },
                         bot_voice_lines = new { type = "number", @default = 0, minimum = 0, maximum = 60, description = "Showcase preset: bots speak to their own team with the voice lines of the quick chat (a kill, a lost ship, heavy damage, the start of an attack), at most this many a minute on each side. 0 = silent." },
                         early_strikes = new { type = "boolean", @default = false, description = "MA-034 — each side strikes an observed enemy station before the final phase, as soon as enough pilots carry station-damaging weapons and have a route. Also keeps every wing demand within what the side can field. Set finale_deadline_seconds to the server's own finale timeout." },
                         sustainable_raid = new { type = "boolean", @default = false, description = "Research commander: send one ordinary wing per side when its observed target, route, home reserve and mounted grants support a station kill. Does not start the finale." },
@@ -670,6 +674,7 @@ internal static partial class McpTools
             && (voices.ValueKind != JsonValueKind.Number || !voices.TryGetDouble(out voiceLines) || voiceLines is not (>= 0 and <= 60)))
             throw new ArgumentException("spawn_scenario: bot_voice_lines must be a number from 0 to 60");
         var heroTeams = BotManager.ReadHeroTeams(args);
+        var bombMissions = BotManager.ReadBombMissions(args);
         var finaleSettings = preset is "flags" or "artifacts" or "conquest" or "kills" ? new ShowcaseFinale.Settings(AfterMinutes: 0)
             : ReadFinaleSettings(args, preset == "showcase");
         var finaleNames = new List<string>();
@@ -926,6 +931,7 @@ internal static partial class McpTools
         mgr.StartBaseTruceClock(baseTruce);
         mgr.SetVoiceLines(voiceLines);
         mgr.SetHeroTeams(heroTeams);
+        mgr.SetBombMissions(bombMissions.On, bombMissions.Team);
         var finale = mgr.ConfigureFinale(finaleSettings, finaleNames);
         var (faRep, fbRep) = BuildFleetReport(core, slots, batch);
         var summary = new

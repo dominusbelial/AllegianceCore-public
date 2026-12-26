@@ -44,3 +44,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("ac1-commander-proof")]   // AC1 — who commands and who buys, as the server sees it
 [assembly: InternalsVisibleTo("fs1-final-shot-proof")]   // FS1 — lets a base fall in a real skirmish
 [assembly: InternalsVisibleTo("ap1d-online-proof")]   // AP1D — the wing of the bomber the AI flies, as the server sees it
+[assembly: InternalsVisibleTo("bm1-bomb-missions-proof")]   // BM1 — who flies with the leader of a bomb run, as the server sees it

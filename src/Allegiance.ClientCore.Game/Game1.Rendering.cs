@@ -1944,6 +1944,7 @@ public sealed partial class Game1
         DrawInfectionNotice();   // P1170
         DrawAiPilotLine();   // AP1
         DrawAiCommanderLine();   // AC1
+        DrawBombRunPopup();   // BM1
         if (!_vrEyesDrawn) FlushFrameCaptures();
 
         DrawSkirmishStatus();

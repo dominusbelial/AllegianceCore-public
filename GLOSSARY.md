@@ -3194,6 +3194,14 @@ list in **reverse**.
   Key, HUD line and what counts as commanding: `src/Allegiance.ClientCore.Game/Game1.AiCommander.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/AC1AiCommanderTests.cs`, `tests/Allegiance.ClientCore.Tests/AC1CommandSeatTests.cs`,
   `tests/Allegiance.ClientCore.Tests/AC1CommandSeatLiveTests.cs`; proof: `tools/ac1-commander-proof/`; report: `AI_COMMANDER_AC1.md`.
+- **Bomb mission, leader, bomb run popup (BM1)** — a commander's order to one pilot, the **leader**, to attack one enemy base with a
+  bomber; the leader has the first choice of gunners, escorts, nanite pilots and wing. It is native's attack order plus one team chat
+  line that names base and leader; every client reads the mission from those two (`tools/allegiance-mcp/BombMissions.cs`: the mission,
+  its ends, who can lead, which base). The bots' side: `tools/allegiance-mcp/BotManager.BombMissions.cs`. A player who commands a
+  skirmish is asked in a small popup who leads and has ten seconds: `src/Allegiance.ClientCore.Game/Game1.BombRun.cs`,
+  `src/Allegiance.ClientCore.Game/Rendering/BombRunPopup.cs`. Tests: `tests/Allegiance.ClientCore.Tests/BM1BombMissionTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/BM1BombRunPopupTests.cs`; proof: `tools/bm1-bomb-missions-proof/`; report:
+  `BOMB_MISSIONS_BM1.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

@@ -19,7 +19,7 @@ public sealed partial class Game1
     private long _proofClickCycle = -1;
     private int _proofClickX, _proofClickY;
     // Everybody but the open wing menu reads the mouse here (CB2).
-    private MouseState ReadProofMouse() => WingMenu.Filter(ReadRawMouse());
+    private MouseState ReadProofMouse() => WithoutBombRunClick(WingMenu.Filter(ReadRawMouse()));   // BM1
     private MouseState ReadRawMouse() => _proofEnabled
         ? _proofMouse ?? new MouseState(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2,
             0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released)

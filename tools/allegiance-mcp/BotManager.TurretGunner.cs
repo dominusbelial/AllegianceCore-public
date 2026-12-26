@@ -521,7 +521,7 @@ internal sealed partial class BotManager
         if (now < bot.NextPlayerBoard || bot.FinaleBomberReserved || bot.FinaleBomberActive || !GunnerPolicy.CanServeAsGunner(RoleOf(bot))
             || FreePilotsOnSide(bot.Side) <= tune.MinFreePilots) return false;
         short? host;
-        lock (cs.Gate) host = PlayerWithOpenTurret(cs.World, station, bot.Side);
+        lock (cs.Gate) host = PlayerWithOpenTurret(cs.World, station, bot.Side, MissionLeader(bot.Side));
         bool strike = host is null && bot.Finale is { Rotated: false, Settings.CrewSeconds: > 0 } && !SideGunnerCapReached(bot, cs);
         if (strike) lock (cs.Gate) host = StrikeBomberWithOpenTurret([.. cs.World.Ships.Values], station, bot.Side, bot.ShipId);
         if (host is not { } ship) return false;
@@ -534,13 +534,14 @@ internal sealed partial class BotManager
     }
 
     /// <summary>A person of this side, docked here, in a ship with an armed turret that nobody mans. The caller holds the gate.</summary>
-    internal static short? PlayerWithOpenTurret(ClientWorld world, short station, short side)
+    /// <param name="leader">BM1 — the leader of the side's bomb mission comes first, also when it is a bot.</param>
+    internal static short? PlayerWithOpenTurret(ClientWorld world, short station, short side, short leader = -1)
     {
         var core = Catalog.RepresentativeCore();
-        foreach (var ship in world.Ships.Values)
+        foreach (var ship in world.Ships.Values.OrderBy(s => s.ShipId == leader ? 0 : 1))
         {
             if (ship.SideId != side || ship.StationId != station || ship.IsDead || ship.ParentId >= 0
-                || ship.Player is not { IsHuman: true } || KnownBot(world, ship)
+                || (ship.Player is not { IsHuman: true } || KnownBot(world, ship)) && ship.ShipId != leader
                 || !core.HullTypes.TryGetValue(ship.HullId, out var hull) || GunnerPolicy.TurretCapacity(hull) == 0) continue;
             var manned = world.Ships.Values.Where(s => s.ParentId == ship.ShipId).Select(s => s.BoardTurretId).ToHashSet();
             if (GunnerPolicy.OpenArmedSeats(core, hull, ship.Loadout, manned) > 0) return ship.ShipId;

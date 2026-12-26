@@ -105,8 +105,8 @@ internal sealed partial class BotManager
             {
                 case HangarWait.None:
                     if (CurrentLoadoutShop(cs, bot.Side, bot.ShipId) is not { } shop
-                        || ChosenLoadout(bot.Chosen, shop, me.HullId) is not { } own || !FliesBomber(own.HullId)
-                        || GunnerPolicy.OpenArmedSeats(core, core.HullTypes[own.HullId], own.Parts, new HashSet<short>()) == 0) return false;
+                        || (LeadsMission(bot) ? MissionLoadout(bot, world, me, shop.Budget) : ChosenLoadout(bot.Chosen, shop, me.HullId)) is not { } own || !FliesBomber(own.HullId)
+                        || !LeadsMission(bot) && GunnerPolicy.OpenArmedSeats(core, core.HullTypes[own.HullId], own.Parts, new HashSet<short>()) == 0) return false;
                     ApplyTechLoadout(bot, own);
                     bot.RoleChosen = true;
                     (bot.WaitSince, bot.WaitText) = (now, "");
@@ -117,10 +117,10 @@ internal sealed partial class BotManager
                     {
                         bot.Wait = HangarWait.Asked;
                         cs.ResetBuyLoadoutAcks();
-                        bot.Chosen!.PilotAsks(own.HullId);
+                        bot.Chosen?.PilotAsks(own.HullId);
                         cs.SendBuyLoadout(own.HullId, fLaunch: false, own.Parts);
                     }
-                    Console.WriteLine($"[ai-pilot] {own.Reason}: waits for team mates up to {TeamWaitSeconds:F0} s");
+                    Console.WriteLine($"{WaitTag(bot)} {own.Reason}: waits for team mates up to {TeamWaitSeconds:F0} s");
                     return true;
                 case HangarWait.Asked:
                     if (cs.BuyLoadoutAcks.LastOrDefault() is { } answer && answer.HullId == bot.HullId) (bot.Wait, bot.WaitSince) = (HangarWait.Waiting, now);
@@ -138,7 +138,12 @@ internal sealed partial class BotManager
                     bot.LeavingShownUntil = now + LeavingShownSeconds;   // the ship is out at once
                     (bot.Wait, bot.WaitSince) = (HangarWait.Leaving, now);
                     cs.SendDocked();
-                    Console.WriteLine($"[ai-pilot] leaves the hangar with {gunners}/{seats} gunner(s) and {wing} beside the base after {waited:F0} s");
+                    if (LeadsMission(bot))   // BM1 — as a carrier that leaves (ManageCarrierGather)
+                    {
+                        (bot.CarrierHullBought, bot.CarrierGatherUntil, bot.GunnerCarrierId) = (false, null, null);
+                        (bot.MissionLaunchPending, bot.Launched) = (false, true);
+                    }
+                    Console.WriteLine($"{WaitTag(bot)} leaves the hangar with {gunners}/{seats} gunner(s) and {wing} beside the base after {waited:F0} s");
                     return true;
                 default:
                     if (now - bot.WaitSince <= HangarAnswerSeconds) return true;
@@ -156,6 +161,8 @@ internal sealed partial class BotManager
         !ready ? "the base is under attack, launching"
         : gunners >= seats && wing >= TeamWing ? "all aboard, launching"
         : $"launching with gunners {Math.Min(gunners, seats)}/{seats}, wing {Math.Min(wing, TeamWing)}/{TeamWing}";
+
+    private static string WaitTag(ActiveBot bot) => LeadsMission(bot) ? $"[bomb-run] side={bot.Side} {bot.Name}" : "[ai-pilot]";
 
     internal static bool TeamReady(int gunners, int seats, int wing, double waited) =>
         waited >= TeamWaitSeconds || gunners >= seats && wing >= TeamWing;

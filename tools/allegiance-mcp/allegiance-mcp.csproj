@@ -58,6 +58,7 @@
     <InternalsVisibleTo Include="ma045-part-damage-lab" />
     <!-- AP1D — tells a turret bomber from the other hulls as the bots do. -->
     <InternalsVisibleTo Include="ap1d-online-proof" />
+    <InternalsVisibleTo Include="bm1-bomb-missions-proof" />
   </ItemGroup>
 
   <ItemGroup>

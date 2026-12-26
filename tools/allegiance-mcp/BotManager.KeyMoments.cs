@@ -257,7 +257,7 @@ internal sealed partial class BotManager
         {
             KeyMoment.FlightHome => FlyHomeForRepairs(bot, cs, now),
             KeyMoment.EscortBomber or KeyMoment.HealBomber or KeyMoment.BombRun when !bot.Facts.FliesBomber => WithTheBomber(bot, cs, subject, now),
-            KeyMoment.BombRun => LeadTheBombRun(bot, cs, subject, sector, now),
+            KeyMoment.BombRun => LeadTheBombRun(bot, cs, subject, sector, now, bot.Facts.Wing, double.PositiveInfinity),
             KeyMoment.BaseKill => HitTheBase(bot, cs, subject, now),
             KeyMoment.Duel => Engage(bot, cs, subject, now),
             KeyMoment.NovaBomb => FlyInto(bot, bot.CrowdAt),
@@ -293,8 +293,9 @@ internal sealed partial class BotManager
         return true;
     }
 
-    /// <summary>With a bomber of its own: not alone. It waits one sector before the base until two friends are near.</summary>
-    private bool LeadTheBombRun(ActiveBot bot, ConnectionSession cs, short station, short sector, double now)
+    /// <summary>With a bomber of its own: not alone. It waits one sector before the base until two friends are near, or for <paramref name="patience"/>
+    /// seconds (BM1: a mission goes on without them).</summary>
+    private bool LeadTheBombRun(ActiveBot bot, ConnectionSession cs, short station, short sector, double now, int wing, double patience)
     {
         short goal;
         lock (cs.Gate) { if (!cs.World.Stations.TryGetValue(station, out var target)) return false; goal = target.ClusterId; }
@@ -303,7 +304,11 @@ internal sealed partial class BotManager
         List<short>? path;
         lock (cs.Gate) path = cs.World.Graph?.FindShortestPath(sector, goal);
         if (path is not { Count: >= 2 }) return false;
-        if (path.Count == 2 && bot.Facts.Wing < 2) { LoiterCombat(bot, now); return true; }
+        if (path.Count == 2 && wing < 2)
+        {
+            if (double.IsNaN(bot.MissionGathersSince)) bot.MissionGathersSince = now;
+            if (now - bot.MissionGathersSince < patience) { LoiterCombat(bot, now); return true; }
+        }
         return TransitWarp(cs, bot, sector, path[1]);
     }
 

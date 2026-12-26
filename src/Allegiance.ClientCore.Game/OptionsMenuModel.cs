@@ -242,6 +242,8 @@ public sealed class OptionsMenuModel
         ToggleVoiceCaptions,
         /// <summary>The voice lines of the bots (port addition).</summary>
         ToggleBotChatter,
+        /// <summary>BM1 — the bomb runs the game proposes to a commanding player (port addition).</summary>
+        ToggleBombProposals,
         ToggleNewEffects,
         ToggleFilterChatsToAll,
         ToggleMuteChatSender,
@@ -340,7 +342,9 @@ public sealed class OptionsMenuModel
         bool? NewEffectsOn = null,
         // AP1 — the key of the AI pilot; null where the client has none (browser): no row.
         string? AiPilotKey = null,
-        string? AiCommanderKey = null);
+        string? AiCommanderKey = null,
+        // BM1 — null where the client has no skirmish (browser): no row.
+        bool? BombProposalsOn = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -359,6 +363,7 @@ public sealed class OptionsMenuModel
     }
 
     private const string AiCommanderDetail = "the AI commands your side, or you again (offline skirmish, each battle starts as its menu says)";
+    private const string BombProposalsDetail = "while you command a skirmish, a popup asks who leads the next one";
     private const string AiPilotDetail = "a bot flies your ship until you touch the controls (offline skirmish and servers that allow it, off in every new battle)";
 
     /// <summary>Move the highlight inside the current page, wrapping.</summary>
@@ -427,6 +432,8 @@ public sealed class OptionsMenuModel
                     game = [.. game, new Row($"AI pilot: {(aiKey.Length > 0 ? aiKey : "no key")} - {AiPilotDetail}", OptionsCommand.MapKeysAndControls, 'A', AiPilotDetail)];
                 if (state.AiCommanderKey is { } seatKey)   // AC1
                     game = [.. game, new Row($"AI commander: {(seatKey.Length > 0 ? seatKey : "no key")} - {AiCommanderDetail}", OptionsCommand.MapKeysAndControls, 'O', AiCommanderDetail)];
+                if (state.BombProposalsOn is { } proposals)   // BM1
+                    game = [.. game, new Row($"Bomb run proposals: {OnOff(proposals)} - {BombProposalsDetail}", OptionsCommand.ToggleBombProposals, 'B', BombProposalsDetail)];
                 return state.RecordMatches is not { } record ? game :
                 [
                     .. game,
