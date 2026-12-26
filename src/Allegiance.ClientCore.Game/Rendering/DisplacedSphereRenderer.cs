@@ -94,7 +94,7 @@ public sealed class DisplacedSphereRenderer : IDisposable
         if (all.Count == 0) return;
 
         var eye = new SimVec(cameraEye.X, cameraEye.Y, cameraEye.Z);
-        var kept = VolumeBudget.TrimNearest(all, eye);
+        var kept = VolumeBudget.TrimLargest(all, eye);
         float pxPerUnit = gd.Viewport.Height * projection.M22;
 
         _pWVP.SetValue(vp);

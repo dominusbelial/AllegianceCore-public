@@ -1,0 +1,160 @@
+// FS1 — film the final shot from a recording of a match that ended with the fall of a base.
+//
+//   SDL_VIDEODRIVER=offscreen fs1-final-shot-proof <output dir> <recording.alrec | live> [--size 800x480] [--visuals key=on,...]
+//
+// live: a real skirmish; the player's ship destroys the base it left, and the game does all the rest by itself.
+// Writes final-shot.mp4 (needs ffmpeg). The offscreen surface is always 800x480; a larger size needs a real display. The recording is only read; settings live in the output directory.
+// Run it from the repository root.
+using System.Diagnostics;
+using System.Reflection;
+using Allegiance.ClientCore.MonoGame;
+using Allegiance.ClientCore.MonoGame.LiveProof;
+using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.Replay;
+using Allegiance.ClientCore.Session;
+using Allegiance.ClientCore.State;
+using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
+using Allegiance.SinglePlayer;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+
+string output = Directory.CreateDirectory(Path.GetFullPath(args[0])).FullName, recording = args[1] == "live" ? "" : Path.GetFullPath(args[1]);
+string Option(string name, string fallback) => Array.IndexOf(args, name) is >= 0 and var i ? args[i + 1] : fallback;
+var size = Option("--size", "800x480").Split('x').Select(int.Parse).ToArray();
+string content = Path.GetFullPath("src/Allegiance.ClientCore.MonoGame/bin/Release/net10.0/Content"), local = Path.Combine(AppContext.BaseDirectory, "Content");
+if (!Directory.Exists(local)) Directory.CreateSymbolicLink(local, content);
+Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", Path.Combine(output, "config"));
+Environment.SetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS", Path.Combine(output, "player.json"));
+Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_SETTINGS", Path.Combine(output, "hud.json"));
+Environment.SetEnvironmentVariable("ALLEGIANCE_GRAPHICS_SETTINGS", Path.Combine(output, "graphics.json"));
+new HudSettings { ControlHintSeen = true }.Save(Path.Combine(output, "hud.json"));
+new IntroPreferences { ShowStartupTrainingSuggestion = false, Pilot = "Pilot", Lobby = "http://127.0.0.1:1" }.Save();
+
+var plan = new AutoProofPlan { AutoSide = 0, AutoReady = true, AutoLaunchRequested = true, LaunchHull = "" };
+using var game = new Game1(new Game1.LaunchOptions
+{
+    PlayerName = "Pilot", LobbyUrl = "http://127.0.0.1:1", LobbyUrlExplicit = true, WindowWidth = size[0], WindowHeight = size[1],
+    AutoProof = recording.Length == 0 ? plan : null,
+    SkyTier = "procedural", SkyTierGiven = true,
+    VisualsOverride = "finalShot=on," + Option("--visuals", "remoteTimeline=on"),
+});
+game.Content.RootDirectory = content;
+var film = new Film(game, recording, output);
+game.Components.Add(film);
+game.Run();
+return film.Good ? 0 : 1;
+
+internal sealed class Film(Game1 game, string recording, string output) : DrawableGameComponent(game)
+{
+    private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    private readonly Stopwatch _watch = Stopwatch.StartNew();
+    private readonly List<double> _frames = [];
+    private Process? _ffmpeg;
+    private byte[] _pixels = [];
+    private double _ended = -1, _began = -1, _asked = -1;
+    private long _written;
+    private int _shown = -1;
+    private string _state = "", _stateBefore = "";
+    private object? _live;
+    public bool Good { get; private set; }
+
+    private static FieldInfo Field(string name) => typeof(Game1).GetField(name, Hidden) ?? throw new MissingFieldException(name);
+    private object? Get(string name) => Field(name).GetValue(game);
+
+    public override void Update(GameTime gameTime)
+    {
+        double now = _watch.Elapsed.TotalSeconds;
+        bool playing = Get("_finalShot") is not null;
+        _state = Get("_state")!.ToString()!;
+        if (recording.Length == 0 && _asked < 0) { if (now > 3) Live(now); }
+        else if (now > 3 && _asked < 0)
+        {
+            // As if the match on screen had just been won.
+            _asked = now;
+            _stateBefore = _state;
+            _live = Get("_session");
+            var world = ((ConnectionSession)_live!).World;
+            typeof(ClientWorld).GetField("_gameOver", Hidden)!.SetValue(world, new GameOver());
+            Field("_finalShotAsked").SetValue(game, true);
+            Field("_finalShotUntil").SetValue(game, 1e9);
+            Field("_finalShotOpening").SetValue(game, Task.Run(() => (MatchReplay?)new MatchReplay(recording, "proof")));
+        }
+        if (!playing && _began < 0 && _asked >= 0) _stateBefore = _state;
+        if (!playing && _began > 0 && _ended < 0) { _ended = now; Console.WriteLine($"FS1 back in {_state}, the result waits: {typeof(Game1).GetProperty("ResultWaitsForFinalShot", Hidden)!.GetValue(game)}"); }
+        if (playing && _began < 0) { _began = now; Console.WriteLine($"FS1 ready {now - _asked:0.0} s after the end"); }
+        bool waiting = Get("_finalShotOpening") is not null || Get("_finalShotWinding") is not null;
+        if (_asked >= 0 && now > _asked + (recording.Length == 0 ? 25 : 1) && !playing && !waiting && (_began < 0 || now > _ended + 3) || now > 150)
+        {
+            _ffmpeg?.StandardInput.Close();
+            _ffmpeg?.WaitForExit();
+            Good = _began > 0 && ReferenceEquals(Get("_session"), _live) && Get("_rewatch") is null && (_state == _stateBefore || recording.Length == 0);   // after a real match the server calls everybody to the ready screen
+            _frames.Sort();
+            if (_frames.Count > 10) Console.WriteLine($"FS1 {_written} pictures, a frame takes {_frames[_frames.Count / 2]:0.0} ms, worst {_frames[^1]:0.0}");
+            Console.WriteLine(Good ? "FS1_PASS" : $"FS1_FAIL began={_began} state={_state}");
+            game.Exit();
+        }
+    }
+
+    private bool _begun;
+    private double _launched = -1;
+    private void Live(double now)
+    {
+        if (!_begun)
+        {
+            _begun = true;
+            typeof(Game1).GetMethod("BeginSkirmish", Hidden)!.Invoke(game, [new SkirmishOptions { Size = SkirmishSize.Small, Seed = 39, StartCountdownSeconds = 5 }, "Pilot"]);
+        }
+        if (_state != "Flying" || (bool)Get("_dockedActive")!) return;
+        if (_launched < 0) _launched = now;
+        if (now < _launched + 12) return;
+        _asked = now;
+        _stateBefore = _state;
+        _live = Get("_session");
+        short me = ((ConnectionSession)_live!).World.MyShipId!.Value;
+        Console.WriteLine("FS1 " + ((SkirmishHost)Get("_skirmish")!).OnSimulation(server =>
+        {
+            // The same three steps as Sector's own, when a shot takes the last of a base (Sector.cs, "Death bookkeeping").
+            var ship = server.Ships.First(s => s.Ship.Id == me).Ship;
+            var mission = ship.Mission!;
+            var bases = mission.Sectors.SelectMany(s => s.StationRuntimes).Where(s => s.SideId == ship.SideId).OrderBy(s => s.ClusterId == ship.Sector!.Id).ToList();
+            foreach (var station in bases)
+            {
+                mission.Sectors.First(s => s.Id == station.ClusterId).RemoveStation(station);
+                mission.Site.KillStationEvent(station, ship, 1f);
+                mission.NotifyStationVictory(station, ship);
+                mission.Site.SideLostRestartStation(mission, station.SideId);
+            }
+            return $"{bases.Count} base(s) destroyed by {ship.Name}";
+        }));
+    }
+
+    public override void Draw(GameTime gameTime)
+    {
+        object? shot = Get("_finalShot");
+        if (_began < 0) return;   // the film goes on for three seconds after it, to show the result
+        double now = _watch.Elapsed.TotalSeconds;
+        _frames.Add(gameTime.ElapsedGameTime.TotalMilliseconds);
+        long due = (long)((now - _began) * 30) + 1;
+        if (due <= _written) return;
+        var pp = GraphicsDevice.PresentationParameters;
+        int w = pp.BackBufferWidth, h = pp.BackBufferHeight;
+        if (_ffmpeg is null)
+        {
+            _pixels = new byte[w * h * 4];
+            _ffmpeg = Process.Start(new ProcessStartInfo("ffmpeg", $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {w}x{h} -r 30 -i - -pix_fmt yuv420p -crf 20 \"{Path.Combine(output, "final-shot.mp4")}\"")
+                { RedirectStandardInput = true })!;
+        }
+        GraphicsDevice.GetBackBufferData(_pixels);
+        for (; _written < due; _written++) _ffmpeg.StandardInput.BaseStream.Write(_pixels);
+        if (shot is null) return;
+        var type = shot.GetType();
+        double time = (double)type.GetProperty("Time", Hidden)!.GetValue(shot)!;
+        if ((int)Math.Floor(time * 2) is var half && half != _shown)
+        {
+            _shown = half;
+            var camera = type.GetField("Camera", Hidden)!.GetValue(shot)!;
+            Console.WriteLine($"FS1 {time,5:0.0} s  {camera.GetType().GetProperty("Now")!.GetValue(camera)}");
+        }
+    }
+}

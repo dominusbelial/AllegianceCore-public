@@ -30,6 +30,12 @@ public sealed class MatchReplay : IDisposable
     public MatchRecordingHeader Header { get; }
     public long DurationMicroseconds => Header.DurationMicroseconds;
     public long PositionMicroseconds { get; private set; }
+    /// <summary>FS1 — a base was destroyed, by whom (-1: not a ship) and when.</summary>
+    public readonly record struct FallenBase(long At, short Station, short Launcher);
+    /// <summary>The last base destroyed in this recording.</summary>
+    public FallenBase? LastFallenBase { get; private set; }
+    /// <summary>FS1 — the clock may run on for this long after the end, so that what the last message began can end.</summary>
+    public long Tail { get; set; }
     /// <summary>Everything in the file has been played.</summary>
     public bool Finished => _nextSize < 0 && PositionMicroseconds >= DurationMicroseconds;
 
@@ -71,6 +77,8 @@ public sealed class MatchReplay : IDisposable
                 ushort id = BinaryPrimitives.ReadUInt16LittleEndian(_block.AsSpan(_at + 2));
                 if (size < FedMessageHeader.HeaderSize || size > end - _at) throw MatchRecordingHeader.Damaged();
                 held.Add(id);
+                if (id == StationDestroyed.Fmid && size >= StationDestroyed.FixedSize)
+                    LastFallenBase = new(_nextTime, BinaryPrimitives.ReadInt16LittleEndian(_block.AsSpan(_at + 4)), BinaryPrimitives.ReadInt16LittleEndian(_block.AsSpan(_at + 6)));
                 if (id == MissionDef.Fmid) missions.Add(_block.AsSpan(_at, size).ToArray());
                 _at += size;
             }
@@ -114,7 +122,7 @@ public sealed class MatchReplay : IDisposable
     public void AdvanceTo(ConnectionSession session, long microseconds)
     {
         if (!_coreChecked) CheckCore(session.World.MissionCoreResolver);
-        PositionMicroseconds = Math.Clamp(microseconds, PositionMicroseconds, DurationMicroseconds);
+        PositionMicroseconds = Math.Clamp(microseconds, PositionMicroseconds, DurationMicroseconds + Tail);
         while (_nextSize >= 0 && _nextTime <= PositionMicroseconds)
         {
             Deliver(session);

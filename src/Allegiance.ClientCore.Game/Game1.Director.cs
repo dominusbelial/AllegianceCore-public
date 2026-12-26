@@ -87,6 +87,7 @@ public sealed partial class Game1
         Vector3 myPos, Matrix myRot, Orientation myOrientation, float aspect, float dt)
     {
         // Director / spectator first: the cinematographer takes over entirely.
+        if (_finalShot is { } finalShot) return FinalShotView(finalShot, aspect, dt);   // FS1
         if (_directorActive)
         {
             _headLookYaw = 0f;   // P624 — head-look is a pilot view; the director owns the camera

@@ -300,6 +300,7 @@ public sealed partial class Game1
 
     private void UpdateFrame(GameTime gameTime)
     {
+        if (UpdateFinalShot(ref gameTime)) { base.Update(gameTime); return; }   // FS1
         UpdateSkirmish(Keyboard.GetState());
         UpdateAiCommander(ReadProofKeyboard());   // AC1 — in every state, before anything returns early
         UpdateSizingCalibration();

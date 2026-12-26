@@ -27,11 +27,14 @@ public sealed partial class Game1
         FinishMatchRecording();
         if (training || _trainingSession is not null || _benchmark is not null || _calibration is not null || !MatchRecordingAvailable) return;
         var prefs = IntroPreferences.Load(_playerPrefsPath);
-        if (!prefs.RecordMatches) return;
+        // FS1 — the final shot is played from a recording. Without "Record my matches" it is a file that goes with the game.
+        _recorderIsForFinalShot = !prefs.RecordMatches;
+        if (_recorderIsForFinalShot && !FinalShotOn) return;
         var session = _session;
         _matchRecorder = new(new()
         {
-            Library = RecordingLibrary, LimitBytes = prefs.RecordingLimitMb * 1024L * 1024L, GameVersion = InstalledClientVersion,
+            Library = _recorderIsForFinalShot ? new(FinalShotFolder) : RecordingLibrary,
+            LimitBytes = (_recorderIsForFinalShot ? 512 : prefs.RecordingLimitMb) * 1024L * 1024L, GameVersion = InstalledClientVersion,
             Side = () => session.World.MySideId, Core = () => session.World.MissionCore, MapName = mapName is null ? null : Path.GetFileNameWithoutExtension(mapName),
             // RM1 — what the server tells about the map after the join (MISSIONDEF's mission parameters, kept
             // on the client's mission) names a recording whose join knew no map.
@@ -40,7 +43,7 @@ public sealed partial class Game1
         });
         session.Recording = _matchRecorder;
         _recordedSession = session;
-        Console.WriteLine("[recording] my matches are recorded in this session");
+        Console.WriteLine(_recorderIsForFinalShot ? "[final-shot] ready for the end of the match" : "[recording] my matches are recorded in this session");
     }
 
     /// <summary>Per frame: end the file when its connection has ended, and update the sign.</summary>
@@ -52,7 +55,7 @@ public sealed partial class Game1
             FinishMatchRecording();
             return;
         }
-        _recordingSign.Update(recorder.State, recorder.DeletedForRoom, _nowSeconds);
+        if (!_recorderIsForFinalShot) _recordingSign.Update(recorder.State, recorder.DeletedForRoom, _nowSeconds);
     }
 
     private void FinishMatchRecording(bool wait = false)

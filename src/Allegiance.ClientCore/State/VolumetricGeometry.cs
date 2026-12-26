@@ -69,6 +69,21 @@ public static class VolumetricGeometry
     }
 
     /// <summary>
+    /// FS1 — where a ball shows on one axis of the picture, as slopes (sideways over depth). Seen in perspective a near ball
+    /// off the middle is larger than its radius at the depth of its centre; a square of that size cut it off with a straight edge.
+    /// </summary>
+    /// <param name="side">The centre along the axis.</param>
+    /// <param name="depth">The centre along the view.</param>
+    /// <param name="from">The picture's own edges; the ball never needs more.</param>
+    public static (float From, float To) BallSlopes(float side, float depth, float radius, float from, float to)
+    {
+        if (depth <= radius) return (from, to);   // it reaches the plane of the eye: it can be anywhere
+        float below = depth * depth - radius * radius;
+        float root = radius * MathF.Sqrt(side * side + below);
+        return (Math.Clamp((side * depth - root) / below, from, to), Math.Clamp((side * depth + root) / below, from, to));
+    }
+
+    /// <summary>
     /// P834 — clamp a raymarch interval to the <b>visible</b> depth range: never
     /// before the near plane, never past the opaque scene (both distances
     /// measured along the view ray). The <c>Volumetric.fx</c> pixel shaders do

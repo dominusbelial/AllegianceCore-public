@@ -2269,7 +2269,9 @@ public sealed partial class Game1 : Game
         _connectCancellation?.Cancel();
         _identityCancellation?.Cancel();
         _identityClient?.Dispose();
+        EndFinalShot();
         FinishMatchRecording(wait: true);
+        DeleteFinalShotFiles();
         _rewatch?.Dispose();
         _session.Dispose();
         _connectCancellation?.Dispose();

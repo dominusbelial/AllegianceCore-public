@@ -167,8 +167,8 @@ public static class VolumeScreenPolicy
 /// raymarched volumes. Pure + unit-testable.
 /// <list type="bullet">
 /// <item><b><see cref="MaxVolumes"/></b> (P573) caps how many sub-volumes are
-/// raymarched at all; past it the FARTHEST from the camera are retired first
-/// (<see cref="TrimNearest"/>).</item>
+/// raymarched at all; past it those that look SMALLEST are retired first
+/// (<see cref="TrimLargest"/>).</item>
 /// <item><b><see cref="MaxPixelStepsFor"/></b> (P579, re-tuned P834) caps the
 /// TOTAL per-frame pixel-steps (projected pixel area × raymarch steps, at the
 /// volume's own render scale) across every kept volume. When breached,
@@ -228,11 +228,10 @@ public static class VolumeBudget
     public readonly record struct VolumeCost(float DiameterFraction, float AreaPx, VolumeRenderScale Scale = VolumeRenderScale.Full);
 
     /// <summary>
-    /// Enforce the cap: keep the <see cref="MaxVolumes"/> units closest to
-    /// <paramref name="eye"/>, dropping the rest (returned true when the input
-    /// had to be trimmed — the caller logs the degradation once).
+    /// Enforce the cap: keep the <see cref="MaxVolumes"/> units that look largest from <paramref name="eye"/>. FS1 — until then the
+    /// nearest were kept, so in a large battle 40 small puffs beside the camera replaced the fireballs of a dying base.
     /// </summary>
-    public static List<(VolumetricSubUnit Unit, float DistSq)> TrimNearest(
+    public static List<(VolumetricSubUnit Unit, float DistSq)> TrimLargest(
         List<VolumetricSubUnit> units, Vector3 eye)
     {
         var ranked = new List<(VolumetricSubUnit, float)>(units.Count);
@@ -243,7 +242,8 @@ public static class VolumeBudget
         }
         if (ranked.Count > MaxVolumes)
         {
-            ranked.Sort((a, b) => a.Item2.CompareTo(b.Item2));
+            // Seen size squared is radius² / distance²; compared without dividing, so the eye may be at a centre.
+            ranked.Sort((a, b) => ((double)a.Item2 * b.Item1.PeakRadius * b.Item1.PeakRadius).CompareTo((double)b.Item2 * a.Item1.PeakRadius * a.Item1.PeakRadius));
             ranked.RemoveRange(MaxVolumes, ranked.Count - MaxVolumes);
         }
         return ranked;

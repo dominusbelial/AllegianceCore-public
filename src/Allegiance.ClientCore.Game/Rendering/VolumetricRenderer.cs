@@ -265,11 +265,14 @@ public sealed class VolumetricRenderer : IDisposable
         }
         if (_nearQuality)
             all.RemoveAll(static u => VolumetricNearQuality.Thin(u.Elapsed - u.Born, u.FilmLife) < VolumetricNearQuality.MinThin);
+        // FS1 — what lies behind the camera must not take a place from what is seen.
+        var eye = new SimVec(cameraEye.X, cameraEye.Y, cameraEye.Z);
+        var ahead = VolumetricGeometry.ViewForward(view.M13, view.M23, view.M33);
+        all.RemoveAll(u => (u.Center - eye) * ahead < -u.PeakRadius);
         if (all.Count == 0) return;
 
-        // ---- Volume cap (nearest first) ------------------------------------
-        var eye = new SimVec(cameraEye.X, cameraEye.Y, cameraEye.Z);
-        var kept = VolumeBudget.TrimNearest(all, eye);
+        // ---- Volume cap (largest in the picture first) ---------------------
+        var kept = VolumeBudget.TrimLargest(all, eye);
 
         // Camera billboard basis + projected-diameter scale.
         // Right/up = world axes of the view basis = COLUMNS of the lookAt matrix
@@ -345,6 +348,10 @@ public sealed class VolumetricRenderer : IDisposable
         float fadeLength = 1f / (VolumetricGeometry.SoftnessInv * invRange);
         float nearPlane = projection.M43 / projection.M33;
         var forward = VolumetricGeometry.ViewForward(view.M13, view.M23, view.M33);
+        // FS1 — the edges of the picture as slopes, a little outside it (an eye's picture in VR is not symmetric).
+        const float Edge = 1.02f;
+        float viewLeft = (projection.M31 - Edge) / projection.M11, viewRight = (projection.M31 + Edge) / projection.M11;
+        float viewBottom = (projection.M32 - Edge) / projection.M22, viewTop = (projection.M32 + Edge) / projection.M22;
 
         for (int i = 0; i < kept.Count; i++)
         {
@@ -372,18 +379,25 @@ public sealed class VolumetricRenderer : IDisposable
             // cadence (~0.3-0.5 s for a fighter) instead of swelling across the
             // whole ~3.9 s tail. The shader reads vertex Life as that film clock.
             float shaderLife = u.FilmLife > 0f ? u.FilmLife : u.Life;
-            float pull = soft.Depth is null ? 1f
-                : VolumetricGeometry.QuadDepthScale(center * forward, r, fadeLength, nearPlane);
+            float depth = center * forward;
+            float side = center.X * camRight.X + center.Y * camRight.Y + center.Z * camRight.Z;
+            float height = center.X * camUp.X + center.Y * camUp.Y + center.Z * camUp.Z;
+            var (left, right) = VolumetricGeometry.BallSlopes(side, depth, r, viewLeft, viewRight);
+            var (bottom, top) = VolumetricGeometry.BallSlopes(height, depth, r, viewBottom, viewTop);
+            // How deep the quad lies; the slopes keep every corner on its pixel at any depth.
+            float quadDepth = MathF.Max(depth, nearPlane * 1.01f);
+            if (soft.Depth is not null) quadDepth *= VolumetricGeometry.QuadDepthScale(quadDepth, r, fadeLength, nearPlane);
             for (int c = 0; c < 4; c++)
             {
                 var cn = _quadCorners[c];
+                float sx = (cn.X < 0 ? left : right) * quadDepth, sy = (cn.Y < 0 ? bottom : top) * quadDepth;
                 var world = new XnaVec(
-                    center.X + camRight.X * cn.X * r + camUp.X * cn.Y * r,
-                    center.Y + camRight.Y * cn.X * r + camUp.Y * cn.Y * r,
-                    center.Z + camRight.Z * cn.X * r + camUp.Z * cn.Y * r);
+                    forward.X * quadDepth + camRight.X * sx + camUp.X * sy,
+                    forward.Y * quadDepth + camRight.Y * sx + camUp.Y * sy,
+                    forward.Z * quadDepth + camRight.Z * sx + camUp.Z * sy);
                 target.Add(new VolumeVertex
                 {
-                    Position = world * pull,
+                    Position = world,
                     Center = new XnaVec(center.X, center.Y, center.Z),
                     Radius = r,
                     Tint = new XnaVec(u.Tint.X, u.Tint.Y, u.Tint.Z),

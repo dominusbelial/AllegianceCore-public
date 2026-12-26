@@ -225,6 +225,10 @@ public static class VisualFlags
     /// each. Not in the browser.</summary>
     public const string LaunchViewKey = "launchView";
 
+    /// <summary>FS1 — when the fall of a base ends the match, its last seconds are shown again from outside before the result. Native goes
+    /// straight to the result. Not in the browser or in VR.</summary>
+    public const string FinalShotKey = "finalShot";
+
     /// <summary>SM1 — the marks on the sector map: <see cref="SectorMapLook"/>. <c>classic</c> is native's (<c>WinTrek/sectormap.cpp:1101-1265</c>);
     /// <c>a</c> says the same with plates and numbers. Also in the browser.</summary>
     public const string SectorMapLookKey = "sectorMap.look";
@@ -461,6 +465,9 @@ public static class VisualFlags
         // LV1 — a is the default: the owner chose it on 2026-12-25; classic is the original's. The order is that of LaunchViewLook.
         new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
             VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
+        // FS1 — asked for by the owner on 2026-12-26.
+        new VisualFlag(FinalShotKey, "Final shot", "a replay of the last base's fall before the result",
+            VisualFlagKind.Toggle),
 #endif
         // SM1 — a: the owner chose it on 2026-12-25. The order is that of SectorMapLook.
         new VisualFlag(SectorMapLookKey, "Sector map", "ships and targets: classic dots, a plates with numbers",

@@ -332,6 +332,15 @@ public sealed partial class Game1
         catch (MatchRecordingRefusedException refused) { StopRewatch(refused.Message); return true; }
         if (_session.Lost) { StopRewatch("This recording is damaged and cannot be played."); return true; }
 
+        // What the pilot saw in the hangar was never sent, so a docked pilot is shown from outside.
+        PlayRewatchFrame(ref gameTime, seconds, gameTime.ElapsedGameTime.TotalSeconds, () => _directorActive = _rewatchControls.Director || _rewatchDocked);
+        PlayOwnMatchCues(_session.World);
+        return true;
+    }
+
+    /// <summary>The picture and the sounds of the match <paramref name="seconds"/> further on, <paramref name="elapsed"/> real seconds later.</summary>
+    private void PlayRewatchFrame(ref GameTime gameTime, double seconds, double elapsed, Action? view = null)
+    {
         _rewatchFrameTime = TimeSpan.FromSeconds(seconds);
         gameTime = new GameTime(TimeSpan.FromSeconds(_rewatchMicroseconds / 1e6), _rewatchFrameTime);
         _nowSeconds += seconds;
@@ -354,11 +363,10 @@ public sealed partial class Game1
             _sound?.UpdateShipWarnings(world.ShipWarnings.Mask, world.ShipWarnings.TakeRisingEdges());
         }
         if (own is not null) _throttle = own.Controls.Throttle;
-        // What the pilot saw in the hangar was never sent, so a docked pilot is shown from outside.
-        _directorActive = _rewatchControls.Director || _rewatchDocked;
+        view?.Invoke();
 
-        SetRewatchVolume(_rewatchControls.Rate == 1 && seconds > 0 ? 1f : 0f);
-        _sound?.UpdateAudioFrame((float)gameTime.ElapsedGameTime.TotalSeconds);
+        SetRewatchVolume(_finalShot is not null || _rewatchControls.Rate == 1 && seconds > 0 ? 1f : 0f);
+        _sound?.UpdateAudioFrame((float)elapsed);
         UpdateSoundEvents();
         foreach (var line in feedback) PlayFeedbackCue(line);
         UpdateMissionCountdownSound(_session.World);
@@ -377,12 +385,11 @@ public sealed partial class Game1
         UpdateHitSounds();
         UpdateCollisionSounds();
         UpdateExplosionSounds();
-        PlayOwnMatchCues(_session.World);
-        return true;
     }
 
     private void DrawRewatchBar()
     {
+        if (_finalShot is { } shot) { DrawFinalShotLine(shot); return; }
         if (_rewatch is not { } replay) return;
         float window = GraphicsDevice.Viewport.Width, w = RewatchControls.BarWidth(window);
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);

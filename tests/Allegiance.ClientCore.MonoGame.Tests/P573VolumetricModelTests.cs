@@ -124,7 +124,7 @@ public class P573VolumetricModelTests
             .Select(i => new VolumetricSubUnit(
                 new Vector3(i * 100f, 0, 0), 25f, 0.7f, 0f, 3f, i, new Vector3(1, 1, 1)))
             .ToList();
-        var kept = VolumeBudget.TrimNearest(units, new Vector3(0, 0, 0));
+        var kept = VolumeBudget.TrimLargest(units, new Vector3(0, 0, 0));
         Assert.Equal(VolumeBudget.MaxVolumes, kept.Count);
         // Nearest 40 = indices 0..39 (sorted ascending by distance).
         Assert.Equal(39f * 100f, kept[^1].Unit.Center.X, 3);

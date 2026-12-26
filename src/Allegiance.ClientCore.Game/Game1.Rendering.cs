@@ -1667,7 +1667,7 @@ public sealed partial class Game1
         // through the game-over panel's edges. The game-over draw below uses the
         // exact same condition.
         bool gameOverUp = (_state is ClientState.Flying or ClientState.ReadyCheck)
-            && _frame.Result is not null;
+            && _frame.Result is not null && !ResultWaitsForFinalShot;
 
         // P265 — B scoreboard overlay: the real in-mission roster (name / side /
         // kills / deaths) from ClientWorld.ScoreRoster. Drawn as a compact panel

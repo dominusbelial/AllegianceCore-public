@@ -382,7 +382,7 @@ public sealed partial class Game1
 
     private void DrawSkirmishStatus()
     {
-        if (_skirmish is null || _benchmark is not null || (LocalSpectating && (_helpVisible || _keyBindVisible || _creditsVisible))) return;
+        if (_skirmish is null || _finalShot is not null || _benchmark is not null || (LocalSpectating && (_helpVisible || _keyBindVisible || _creditsVisible))) return;
         string status = _skirmish.Failure ?? _skirmish.Notice ?? (_skirmish.Paused ? "PAUSED"
             : $"Skirmish [{_skirmish.Options.Speed} speed] - " + (_skirmish.PlayerCommands   // AC1
                 ? "You command | I invest | F3 command view" : "AI commander active"));
