@@ -16,6 +16,8 @@ internal sealed partial class ResearchCommander
 
     internal IReadOnlyList<Command> Tick(Snapshot world)
     {
+        _units = world.Units;   // AC1
+        RefreshPlayerSites(world);
         if (world.Goals?.IsProsperityGame != true && Allegiance.Core.Strategy.CivExecutionPlan.TryRead(_plan, out _, out _))
             return TickPortfolio(world);
         // Preserve the original controller, including its trace and telemetry,

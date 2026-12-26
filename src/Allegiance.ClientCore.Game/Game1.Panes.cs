@@ -703,11 +703,13 @@ public sealed partial class Game1
                 // MONEY_CHANGE — we do not locally subtract (P442, P487).
                 if (inv.TryInvest(out var bid, out var amt))
                 {
+                    PlayerBuys();   // AC1
                     _session.SendBucketDonate(bid, amt);
                     Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
                 }
                 else
                 {
+                    PlayerWantsToBuy(inv, partial: false);   // AC1
                     Console.WriteLine("[monogame] INVEST blocked (not investable)");
                 }
             }
@@ -717,9 +719,11 @@ public sealed partial class Game1
                 // the total price, never enough to complete the bucket.
                 if (inv.TryPartialInvest(out var pbid, out var pamt))
                 {
+                    PlayerBuys();   // AC1
                     _session.SendBucketDonate(pbid, pamt);
                     Console.WriteLine($"[monogame] PARTIAL INVEST bucket {pbid} -> BUCKET_DONATE ${pamt}");
                 }
+                else PlayerWantsToBuy(inv, partial: true);   // AC1
             }
             if (sKey && !_invSWasDown) { inv.ToggleShowAll(); Console.WriteLine($"[monogame] invest show-all -> {inv.ShowAll}"); }
             if (hKey && !_invHWasDown) { inv.ToggleHideCompleted(); Console.WriteLine($"[monogame] invest hide-completed -> {inv.HideCompleted}"); }
@@ -753,7 +757,8 @@ public sealed partial class Game1
             int index = Rendering.DockedTouchZones.RowIndex(vp.Width, vp.Height, model.Items.Count, x, y);
             if (index < 0) continue;
             model.MoveCursor(index - model.Cursor);
-            if (model.TryInvest(out var id, out var amount)) _session.SendBucketDonate(id, amount);
+            if (model.TryInvest(out var id, out var amount)) { PlayerBuys(); _session.SendBucketDonate(id, amount); }   // AC1
+            else PlayerWantsToBuy(model, partial: false);
             return;
         }
     }
@@ -860,9 +865,11 @@ public sealed partial class Game1
                 inv.MoveCursor(idx - inv.Cursor);
                 if (inv.TryInvest(out var bid, out var amt))
                 {
+                    PlayerBuys();   // AC1
                     _session.SendBucketDonate(bid, amt);
                     Console.WriteLine($"[monogame] docked touch: INVEST bucket {bid} -> BUCKET_DONATE ${amt}");
                 }
+                else PlayerWantsToBuy(inv, partial: false);   // AC1
                 return;
             }
             if (active && _teleportActive && _teleportModel is { } tel)

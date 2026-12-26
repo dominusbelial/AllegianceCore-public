@@ -257,6 +257,9 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         }, CancellationToken.None);
     }
 
+    /// <summary>AC1 — who commands the player's side from now on; the caller sends one at a time.</summary>
+    internal Task SetPlayerCommandsAsync(PlayerCommand command, CancellationToken ct) => _supervisor.SetPlayerCommandsAsync(command, ct);
+
     internal Task SetFocusAsync(short? sector, CancellationToken ct) => _supervisor.SetFocusSectorAsync(sector, ct);
 
     public Task PauseAsync(bool paused, CancellationToken ct) => _supervisor.PauseAsync(paused, ct);

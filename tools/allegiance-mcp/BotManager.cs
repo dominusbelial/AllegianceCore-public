@@ -1257,7 +1257,7 @@ internal sealed partial class BotManager : IDisposable
             {
                 DisposePeer(existing);
                 _commanders.Remove(side);
-                string name = $"{(_backfill ? "mcp-cmd" : "research-cmd")}{side}-{Interlocked.Increment(ref _nameCounter)}-{1000 + BotStartRandom.Next(StartSeed, side, 4, 8999)}";
+                string name = $"{(_backfill ? $"mcp-cmd{side}-" : CommanderName(side))}{Interlocked.Increment(ref _nameCounter)}-{1000 + BotStartRandom.Next(StartSeed, side, 4, 8999)}";
                 using var ownership = new PendingOwnership(DisposePeer);
                 var cs = ownership.Own(new ConnectionSession(BotWorlds(side)));
                 cs.World.CountOnlyProjectiles = true;
@@ -1877,7 +1877,8 @@ internal sealed partial class BotManager : IDisposable
                 SpeakAfterTheEnd(snap, now);   // before a bot forgets the side it was on
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
-                if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
+                if (_commandMoves > 0) SettleCommand(snap, now);   // AC1
+                else if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
                 {
                     _nextHumanDonation = now + 1;
                     DonateToHumanCommander(Probe);
@@ -2405,6 +2406,7 @@ bool isThreat =
                 AcceptRaidOrder(bot, pq, acceptance);
                 Interlocked.Exchange(ref bot.ExpiredRaidOrder, null);
                 bot.OrderedCommand = pq;
+                bot.PlayerOrder = HumanCommands(bot.Side) ? pq : null;   // AC1
                 bot.OrderedWarpOrigin = null;
             }
             Console.WriteLine($"[p431] bot {bot.Name} (ship {shipId}) AUTO-ACCEPTED queued order cmdID={pq.CommandId} target={pq.TargetType}#{pq.TargetId} — MCP bot obeys immediately (real ORDER_CHANGE CmdAccepted)");

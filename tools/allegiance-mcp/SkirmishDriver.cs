@@ -33,6 +33,7 @@ internal static class SkirmishDriver
                         case "focus": await host.SetFocusAsync(root.GetProperty("sector").ValueKind == JsonValueKind.Null ? null : root.GetProperty("sector").GetInt16(), ct); break;
                         case "pause": await host.PauseAsync(root.GetProperty("paused").GetBoolean(), ct); break;
                         case "seat": await host.ExchangeAsync(root.GetProperty("side").ValueKind == JsonValueKind.Null ? null : root.GetProperty("side").GetInt16(), ct); break;
+                        case "command": await host.SetPlayerCommandsAsync(root.GetProperty("value").Deserialize(PlayerCommandJson.Default.PlayerCommand)!, ct); break;   // AC1
                         default: throw new ArgumentException("Unknown command");
                     }
                 }

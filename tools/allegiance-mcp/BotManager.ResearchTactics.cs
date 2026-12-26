@@ -19,7 +19,7 @@ internal sealed partial class BotManager
         ActiveBot[] bots;
         int strikeRoster;
         bool finaleTriggered;
-        bool AvailableForTactics(ActiveBot b) => !b.IsPod && !b.FinaleBomberActive && !b.FinaleBomberReserved
+        bool AvailableForTactics(ActiveBot b) => !b.IsPod && !BusyForPlayer(b) && !b.FinaleBomberActive && !b.FinaleBomberReserved
             && !b.FinaleRefitting && !((FlagsGame(b.Cs!) || KillsGame(b.Cs!)) && b.FlagTask != FlagDuty.None);
         HashSet<ActiveBot>? available = null;
         lock (_gate)

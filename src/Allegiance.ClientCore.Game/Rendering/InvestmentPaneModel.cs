@@ -231,7 +231,10 @@ public sealed class InvestmentPaneModel
     /// is available (host-fed), the player has no money, or the bucket is 100%
     /// funded.
     /// </summary>
-    public bool CanInvest(InvestmentBucket b)
+    public bool CanInvest(InvestmentBucket b) => _myMoney > 0 && LacksOnlyMoney(b);   // GetMoney() <= 0 refuses
+
+    /// <summary>AC1 — the rule without the wallet: with money it could be bought.</summary>
+    public bool LacksOnlyMoney(InvestmentBucket b)
     {
         if (!_missionInProgress) return false;                 // MyMissionInProgress()
         if (!_hasSide) return false;                           // GetSide()
@@ -249,7 +252,6 @@ public sealed class InvestmentPaneModel
             // (loadout.cpp:1124-1131); the host supplies the build-spot/builder verdict.
             if (!_stationCanBuild(b.StationTypeId)) return false;
         }
-        if (!(_myMoney > 0)) return false;                     // GetMoney() <= 0
         if (PercentBought(b) >= 100) return false;             // already funded
         return true;
     }

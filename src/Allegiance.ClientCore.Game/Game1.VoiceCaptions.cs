@@ -123,7 +123,7 @@ public partial class Game1
         if (!_firstFlightPromptBox.IsEmpty) _captionClear.Add(_firstFlightPromptBox);
         if (!_quickPlayNoticeBox.IsEmpty) _captionClear.Add(_quickPlayNoticeBox);
         if (!_infectionNoticeBox.IsEmpty) _captionClear.Add(_infectionNoticeBox);
-        if (!_aiPilotBox.IsEmpty) _captionClear.Add(_aiPilotBox);
+        if (!OwnLines.IsEmpty) _captionClear.Add(OwnLines);
     }
 
     // A line the player can already read in the chat list or as a tip gets no caption.

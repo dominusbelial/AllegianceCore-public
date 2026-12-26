@@ -3162,6 +3162,14 @@ list in **reverse**.
   flying), `src/Allegiance.ClientCore.Game/Game1.AiPilotWatch.cs` (key, view, line),
   `src/Allegiance.ClientCore.Game/Rendering/Director.Pilot.cs` (camera). Tests: `tests/Allegiance.ClientCore.Tests/AP1BKeyMomentTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/AP1BAiPilotWatchTests.cs`; report: `AI_PILOT_AP1B.md`.
+- **AI commander switch, command seat, parked commander (AC1)** — in an offline skirmish the player hands the side's command (money,
+  research, builders, miners) to the bots and takes it back during the battle. The **command seat** is the one answer to "who
+  commands", kept by the battle in `src/Allegiance.SinglePlayer/SkirmishHost.Command.cs` and told to the bot workers in one message.
+  While the player has it, the side's `ResearchCommander` is **parked**: it exists, spends nothing and orders nothing; handing back
+  resumes the same one (`tools/allegiance-mcp/BotManager.PlayerCommand.cs`, `tools/allegiance-mcp/ResearchCommander.Handover.cs`).
+  Key, HUD line and what counts as commanding: `src/Allegiance.ClientCore.Game/Game1.AiCommander.cs`. Tests:
+  `tests/Allegiance.ClientCore.MonoGame.Tests/AC1AiCommanderTests.cs`, `tests/Allegiance.ClientCore.Tests/AC1CommandSeatTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/AC1CommandSeatLiveTests.cs`; proof: `tools/ac1-commander-proof/`; report: `AI_COMMANDER_AC1.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 

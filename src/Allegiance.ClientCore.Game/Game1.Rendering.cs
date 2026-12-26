@@ -1939,6 +1939,7 @@ public sealed partial class Game1
         DrawQuickPlayNotice();
         DrawInfectionNotice();   // P1170
         DrawAiPilotLine();   // AP1
+        DrawAiCommanderLine();   // AC1
         if (!_vrEyesDrawn) FlushFrameCaptures();
 
         DrawSkirmishStatus();
@@ -2635,7 +2636,7 @@ public sealed partial class Game1
             missionCountdown: hud.Info.Countdown,
             buffers: _hudSnapshotBuffers);
 #if !BROWSER
-        model.KeepClear = _aiPilotBox;   // AP1 — as drawn in the last picture
+        model.KeepClear = OwnLines;   // AP1, AC1 — as drawn in the last picture
 #endif
         _hudRenderer.TargetPaneApart = _vrEyesDrawn && VrHudZoned(model);
         DrawSunShades();   // SU1 — under the marks of both HUD styles

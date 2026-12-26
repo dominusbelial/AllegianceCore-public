@@ -521,6 +521,7 @@ public sealed partial class Game1
         // P1147 — the shared per-client allocator (NextProvisionalBuoyId), the
         // same one both starmap cluster-goto call sites draw from.
         var buoy = new DataBuoyIGC([point.X, point.Y, point.Z], sector, DataBuoyIGC.CBuoyWaypoint, NextProvisionalBuoyId(), true);
+        foreach (var recipient in recipients) PlayerOrders(recipient.Id, verb);   // AC1
         foreach (var recipient in recipients)
             _session.SendChatBuoy("", Allegiance.Core.Sim.ChatTarget.Individual, recipient.Id, buoy, commandId: verb);
         SetComposeState(NativeComposeState.NotComposing);

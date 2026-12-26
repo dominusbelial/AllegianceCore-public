@@ -15,6 +15,7 @@ internal static class WorkerServer
         {
             case "__focus": manager.SetFocusSector(args.ValueKind == JsonValueKind.Null ? null : args.GetInt16()); return new(false, JsonSerializer.SerializeToElement(true, BotFocusJson.Default.Boolean));
             case "__human_side": manager.SetHumanCommandSide(args.ValueKind == JsonValueKind.Null ? null : args.GetInt16()); return new(false, JsonSerializer.SerializeToElement(true, BotFocusJson.Default.Boolean));
+            case "__player_commands": manager.SetPlayerCommands(args.Deserialize(PlayerCommandJson.Default.PlayerCommand)!); return new(false, JsonSerializer.SerializeToElement(true, BotFocusJson.Default.Boolean));   // AC1
             case "__pause": manager.SetPaused(args.GetBoolean()); return new(false, JsonSerializer.SerializeToElement(true));
             case "__ping": return new(false, JsonSerializer.SerializeToElement(new { pid = Environment.ProcessId }));
             case "__hold": manager.HoldCoordination(args.GetBoolean()); return new(false, JsonSerializer.SerializeToElement(true));

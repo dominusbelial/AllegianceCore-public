@@ -17,7 +17,7 @@ internal sealed partial class BotManager
     private readonly Dictionary<short, (string Epoch, ResearchTactics Policy)> _researchTactics = new();
     private Thread? _researchThread;
     // Set only by the owned Skirmish host; multiplayer drivers retain their policy.
-    private readonly string? _humanCommanderName = DriverEnvironment.Get("ALLEGIANCE_SKIRMISH_COMMANDER");
+    private volatile string? _humanCommanderName = DriverEnvironment.Get("ALLEGIANCE_SKIRMISH_COMMANDER");
     private readonly Dictionary<ConnectionSession, (long Generation, short Human)> _humanDonations = new();
     private double _nextHumanDonation;
     // SS2 — the side that human sits on, -1 for none. It moves with the seat (SetHumanCommandSide).
@@ -30,14 +30,15 @@ internal sealed partial class BotManager
     /// the side they leave gets its commander back on the next research pass.</summary>
     internal void SetHumanCommandSide(short? side)
     {
+        int left = _humanCommandSide;
         _humanCommandSide = side ?? -1;
         if (string.IsNullOrEmpty(_humanCommanderName)) return;
         Console.WriteLine($"[human-commander] side={(side is { } id ? id.ToString() : "none")}");
+        if (left >= 0 && left != side) lock (_researchGate) _playerRan.TryAdd((short)left, []);   // AC1
         if (side is not { } taken) return;
         lock (_researchGate)
         {
-            if (_research.Remove(taken, out var stopped)) stopped.ReleaseReservations();
-            RemoveResearchTactics(taken);
+            ParkCommander(taken);   // AC1
         }
     }
 
@@ -102,6 +103,7 @@ internal sealed partial class BotManager
                 if (!_paused)
                 {
                 TickHumanSideCommand();
+                TickParkedCommander();   // AC1
                 ResearchBriefing? probeBriefing;
                 lock (Probe.Gate) probeBriefing = Probe.World.ResearchBriefing;
                 if (probeBriefing is not null)
@@ -175,6 +177,7 @@ internal sealed partial class BotManager
                             lock (_researchGate)
                             {
                                 if (HumanCommands(side)) continue;   // SS2 — taken while this pass was under way
+                                UnparkCommander(side);   // AC1
                                 // P802 — a lobby CHANGE_TEAM_CIV re-selects the side's plan
                                 // (same epoch, new civ). Rebuild the commander so it executes
                                 // the NEW civ's plan instead of the boot-time one.
@@ -190,7 +193,9 @@ internal sealed partial class BotManager
                                         briefing.Loop, briefing.ResearchTimeScale);
                                     _research[side] = commander;
                                 }
-                                foreach (var action in commander.Tick(ResearchSnapshot(peer, side, recordedRocks)))
+                                var picture = ResearchSnapshot(peer, side, recordedRocks);
+                                ResumeAfterPlayer(side, commander, picture, briefing.Settings.InitialMinersPerTeam);   // AC1
+                                foreach (var action in commander.Tick(picture))
                                     switch (action.Kind)
                                     {
                                         // These are ordinary player actions. No grant, CanBuy bypass or direct sim mutation.

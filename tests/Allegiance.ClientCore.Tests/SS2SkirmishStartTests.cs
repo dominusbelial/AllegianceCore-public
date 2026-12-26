@@ -70,7 +70,7 @@ public sealed class SS2SkirmishStartTests
     {
         var manager = (BotManager)RuntimeHelpers.GetUninitializedObject(typeof(BotManager));
         void Set(string name, object value) => typeof(BotManager).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(manager, value);
-        foreach (string name in new[] { "_researchGate", "_research", "_researchTactics" })
+        foreach (string name in new[] { "_researchGate", "_research", "_researchTactics", "_playerRan" })
         {
             var type = typeof(BotManager).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.FieldType;
             Set(name, Activator.CreateInstance(type)!);

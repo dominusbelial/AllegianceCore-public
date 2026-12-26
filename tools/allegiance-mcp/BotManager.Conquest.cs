@@ -162,7 +162,7 @@ internal sealed partial class BotManager
     private bool TryDriveConquest(ActiveBot bot, ConnectionSession cs, double now)
     {
         if (!ConquestGame(cs) || bot.FlagTask is not (FlagDuty.Siege or FlagDuty.Board or FlagDuty.Hold or FlagDuty.Wing or FlagDuty.Recon)) return false;
-        if (HumanCommands(bot.Side) && bot.OrderedCommand is not null) return false;
+        if (ObeysPlayer(bot)) return false;
         bot.TargetId = null;
         short cur = CsSector(cs);
         if (cur < 0) return false;

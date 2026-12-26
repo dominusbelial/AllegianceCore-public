@@ -41,3 +41,4 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("ma038-delay-comparison")]
 [assembly: InternalsVisibleTo("lm1-bot-match")]   // LM1 — counts hits and lost stations in one bot match
 [assembly: InternalsVisibleTo("sb1-battle-log-proof")]   // SB1 — cost and one match seen from both sides
+[assembly: InternalsVisibleTo("ac1-commander-proof")]   // AC1 — who commands and who buys, as the server sees it

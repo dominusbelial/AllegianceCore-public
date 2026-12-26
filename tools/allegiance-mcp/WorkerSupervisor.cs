@@ -152,6 +152,12 @@ internal sealed partial class WorkerSupervisor : IDisposable
         var replies = await FanOut("__human_side", JsonSerializer.SerializeToElement(side, BotFocusJson.Default.NullableInt16), ct);
         if (replies.Any(r => r.IsError)) throw new IOException("Cannot move the command: a bot worker was lost");
     }
+    /// <summary>AC1 — who commands the player's side; done when every worker has taken it over.</summary>
+    internal async Task SetPlayerCommandsAsync(PlayerCommand command, CancellationToken ct)
+    {
+        var replies = await FanOut("__player_commands", JsonSerializer.SerializeToElement(command, PlayerCommandJson.Default.PlayerCommand), ct);
+        if (replies.Any(r => r.IsError)) throw new IOException("Cannot move the command: a bot worker was lost");
+    }
     internal bool Healthy => _workers.All(w => w.Alive);
     internal int[] ProcessIds => _workers.Select(w => w.Pid).ToArray();
     private object[] WorkerStatus() => _workers.Select(w => (object)new { worker = w.Index + 1, pid = w.Pid,

@@ -296,6 +296,7 @@ public sealed partial class Game1
                 }
                 : (short)0;
         }
+        PlayerOrders(_chatTarget == ChatTarget.Individual ? oidRecipient : (short)-1, Allegiance.Core.Wire.OrderChange.CidGoto);   // AC1
         _session.SendChatBuoy("goto", _chatTarget, oidRecipient, db);
         Console.WriteLine($"[monogame] starmap right-click (composing): goto order for sector {cluster} via compose recipient {_chatTarget} (console.cpp:1782-1791)");
     }

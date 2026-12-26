@@ -75,6 +75,8 @@ internal sealed partial class ResearchCommander
         /// <summary>P1077 — rocks this step gave up on after a no-progress stall;
         /// the next rock pick skips them.</summary>
         internal readonly HashSet<short> AvoidedRocks = new();
+        /// <summary>AC1 — the player bought the ship of this step.</summary>
+        internal bool Delivered;
     }
 
     /// <summary>P1077 — a station step the no-progress safety net removed from the
@@ -235,9 +237,10 @@ internal sealed partial class ResearchCommander
                 completed = world.CompletedDevelopments.Contains(step.Id)
                     || DevelopmentLogic.IsObsolete(_tree.Core.Developments[step.Id], world.Developments);
             if (step.Action == "station") completed = HasStation(world, step.Id);
+            if (step.Action == "drone" && work.Before is null) work.Delivered = TakeDelivered(step.Id);   // AC1
             work.Before ??= world.Units.Select(u => u.Id).ToHashSet();
             if (step.Action == "drone")
-                completed = world.Units.Any(u => u.DroneType == step.Id && !work.Before.Contains(u.Id));
+                completed = work.Delivered || world.Units.Any(u => u.DroneType == step.Id && !work.Before.Contains(u.Id));
             var bucket = _buckets.FirstOrDefault(b => step.Action switch
             {
                 "develop" => b.ItemType == BucketItemType.BitDevelopment && b.DevelopmentId == step.Id,
@@ -274,7 +277,7 @@ internal sealed partial class ResearchCommander
                 {
                     progress *= .5;
                     eta = null; // Constructor travel and combat have no reliable finite ETA.
-                    var constructors = world.Units.Where(u => u.StationType == step.Id).ToArray();
+                    var constructors = world.Units.Where(u => u.StationType == step.Id && !KeptByPlayer(u.Id)).ToArray();
                     var builder = constructors.FirstOrDefault(u => u.Alive && (work.Constructor is null || u.Id == work.Constructor));
                     if (work.Constructor is { } old && !constructors.Any(u => u.Id == old && u.Alive))
                     {
@@ -282,7 +285,7 @@ internal sealed partial class ResearchCommander
                         work.Before.UnionWith(world.Units.Select(u => u.Id));
                         status = "constructor lost; replacing";
                     }
-                    if (builder is not null) work.Constructor = builder.Id;
+                    if (builder is not null) { work.Constructor = builder.Id; FollowPlayerSite(work, builder.Id, world); }
                     if (work.Rock is { } rock && !world.Rocks.Any(r => r.Id == rock && (r.Available || r.Building))) Release(work);
                     // P1077 — the PORT-ONLY safety net: a constructor that cannot make measurable
                     // progress toward its reserved rock must not hold the plan for the whole match.
@@ -306,7 +309,7 @@ internal sealed partial class ResearchCommander
                     if (!deferred && work.Constructor is { } constructor && work.Rock is { } rockId)
                     {
                         allowed = false; progress = .5;
-                        if (!world.Rocks.Any(r => r.Id == rockId && r.Building) && world.Time - work.LastOrder >= 5)
+                        if (!world.Rocks.Any(r => r.Id == rockId && r.Building) && world.Time - work.LastOrder >= 5 && !SentByPlayer(constructor))
                         {
                             var rockSector = world.Rocks.First(r => r.Id == rockId).Sector;
                             var shipSector = world.Units.First(u => u.Id == constructor).Sector;
@@ -410,6 +413,7 @@ internal sealed partial class ResearchCommander
         if (!noProgress && !capped) return false;
 
         Release(work);                                  // drop the reservation
+        _playerSites.Remove(constructor);                // AC1 — the player's order leads nowhere either
         work.AvoidedRocks.Add(rockId);                   // never re-pick the same rock for this step
         work.Constructor = null;
         work.LastOrder = double.NegativeInfinity;

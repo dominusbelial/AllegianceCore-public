@@ -496,6 +496,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
     {
         _stop.Cancel();
         EndAiPilot();   // AP1 — before the bots, whose settings it may use
+        EndCommandMoves();   // AC1
         _internet?.Dispose();
         if (Options.HostLan)
         {

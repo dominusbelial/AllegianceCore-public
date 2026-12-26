@@ -64,7 +64,7 @@ internal sealed partial class ResearchCommander
             if (work.Rock is { } rock && !world.Rocks.Any(r => r.Id == rock && (r.Available || r.Building))) Release(work);
             // Lease a travelling site, not a construction shell. A failed route
             // or consumed site cannot hold every other research/fleet job hostage.
-            if (!shell && work.Rock is { } leased && world.Time - work.Began >= ConstructionLeaseSeconds)
+            if (!shell && !(work.Constructor is { } sent && SentByPlayer(sent)) && work.Rock is { } leased && world.Time - work.Began >= ConstructionLeaseSeconds)
             { _rockCooldown[leased] = world.Time + ConstructionLeaseSeconds; Release(work); work.Began = world.Time; }
         }
         var miner = _buckets.Where(b => b.DroneType is { PilotType: Ship.PilotTypeMiner }
@@ -177,9 +177,9 @@ internal sealed partial class ResearchCommander
             bool active = funding.Money > 0;
             if (step.Action == "station")
             {
-                var builder = world.Units.FirstOrDefault(u => u.Alive && u.StationType == step.Id
+                var builder = world.Units.FirstOrDefault(u => u.Alive && u.StationType == step.Id && !KeptByPlayer(u.Id)
                     && !_portfolioWork.Any(p => p.Key != key && p.Value.Constructor == u.Id));
-                if (builder is not null) work.Constructor = builder.Id;
+                if (builder is not null) { work.Constructor = builder.Id; FollowPlayerSite(work, builder.Id, world); }
                 bool shell = work.Rock is { } r && world.Rocks.Any(a => a.Id == r && a.Building);
                 if (work.Constructor is not null || shell) active = true;
                 if (!active && (construction >= ParallelConstructionLimit || index == -1 && repairCount >= 1)) continue;
@@ -195,7 +195,7 @@ internal sealed partial class ResearchCommander
                 else if (work.Constructor is { } constructor && builder is not null)
                 {
                     var rock = world.Rocks.First(r => r.Id == work.Rock);
-                    if (builder.Sector >= 0 && world.Time - work.LastOrder >= 5)
+                    if (builder.Sector >= 0 && world.Time - work.LastOrder >= 5 && !SentByPlayer(constructor))
                     { commands.Add(new(ConstructorOrderKind(rock.Sector, builder.Sector), constructor, Target: rock.Id)); work.LastOrder = world.Time; }
                     state = "constructor delivery";
                 }

@@ -14,6 +14,7 @@
     <!-- P1114 — the in-process/child parity harness reads the embedded mission. -->
     <InternalsVisibleTo Include="p1114-parity-proof" />
     <InternalsVisibleTo Include="challenge" />
+    <InternalsVisibleTo Include="ac1-commander-proof" />
   </ItemGroup>
   <ItemGroup>
     <!-- MA-037 — the shipped challenges. Inside the program, so every install has the same ones. -->

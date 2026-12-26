@@ -182,7 +182,7 @@ internal sealed partial class BotManager
     private bool TryDriveKills(ActiveBot bot, ConnectionSession cs, double now)
     {
         if (!KillsGame(cs)
-            || HumanCommands(bot.Side) && bot.OrderedCommand is not null) return false;
+            || ObeysPlayer(bot)) return false;
         // A station can repair before the next planner pass clears Recover.
         // Complete the sortie even when that pass has already reassigned Hunt.
         lock (cs.Gate)

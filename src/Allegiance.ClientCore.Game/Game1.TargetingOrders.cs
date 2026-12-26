@@ -104,6 +104,7 @@ public sealed partial class Game1
         // HUD-10 — a verb chosen on the native command bar overrides the
         // role/target default for this order (console.cpp:1276 SetVerb).
         short command = CommandVerb != 0 ? CommandVerb : o.CommandId;
+        PlayerOrders(cmd.Id, command, (short)o.ObjectType, o.ObjectId);   // AC1
         command = PrepareBuildOrder(cmd.Id, o.ObjectId, command);
         _session.SendChat("", Allegiance.Core.Sim.ChatTarget.Individual, oidRecipient: cmd.Id,
             commandId: command, otTarget: (short)o.ObjectType, oidTarget: o.ObjectId);

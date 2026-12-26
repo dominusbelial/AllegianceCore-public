@@ -117,6 +117,9 @@ public sealed partial class Game1
             SendDirectoryChat(text[7..].Trim());
             return;
         }
+#if !BROWSER
+        if (TakeCommandWithoutVote(text)) return;   // AC1
+#endif
         Console.WriteLine($"[monogame] chat ({_chatTarget}) >> {text}");
         // P456: send to the compose's current target, not a hardcoded Everyone —
         // the recipient is client state (_chatTarget) so Tab cycling works and

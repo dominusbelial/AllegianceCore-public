@@ -339,7 +339,8 @@ public sealed class OptionsMenuModel
         bool? BotChatterOn = null,
         bool? NewEffectsOn = null,
         // AP1 — the key of the AI pilot; null where the client has none (browser): no row.
-        string? AiPilotKey = null);
+        string? AiPilotKey = null,
+        string? AiCommanderKey = null);
 
     /// <summary>The menu page currently showing (native's open submenu).</summary>
     public Page Current { get; private set; } = Page.Root;
@@ -357,6 +358,7 @@ public sealed class OptionsMenuModel
         _first = 0;   // VP1 — a fresh page opens at its top
     }
 
+    private const string AiCommanderDetail = "the AI commands your side, or you again (offline skirmish, each battle starts as its menu says)";
     private const string AiPilotDetail = "a bot flies your ship until you touch the controls (offline skirmish, off in every new battle)";
 
     /// <summary>Move the highlight inside the current page, wrapping.</summary>
@@ -423,6 +425,8 @@ public sealed class OptionsMenuModel
                 // AP1 — no switch, only what the key does: the AI pilot is off at the start of every battle.
                 if (state.AiPilotKey is { } aiKey)
                     game = [.. game, new Row($"AI pilot: {(aiKey.Length > 0 ? aiKey : "no key")} - {AiPilotDetail}", OptionsCommand.MapKeysAndControls, 'A', AiPilotDetail)];
+                if (state.AiCommanderKey is { } seatKey)   // AC1
+                    game = [.. game, new Row($"AI commander: {(seatKey.Length > 0 ? seatKey : "no key")} - {AiCommanderDetail}", OptionsCommand.MapKeysAndControls, 'O', AiCommanderDetail)];
                 return state.RecordMatches is not { } record ? game :
                 [
                     .. game,

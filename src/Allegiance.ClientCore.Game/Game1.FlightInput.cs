@@ -301,6 +301,7 @@ public sealed partial class Game1
     private void UpdateFrame(GameTime gameTime)
     {
         UpdateSkirmish(Keyboard.GetState());
+        UpdateAiCommander(ReadProofKeyboard());   // AC1 — in every state, before anything returns early
         UpdateSizingCalibration();
         if (UpdateBenchmark(ref gameTime)) { base.Update(gameTime); return; }
         if (_state == ClientState.Connecting)
@@ -437,6 +438,7 @@ public sealed partial class Game1
         var ks = _benchmark is null ? WithoutReconnectKeys(ReadProofKeyboard()) : new KeyboardState();
         ks = WithoutAiPilotKey(ks);   // AP1
         StepAiPilotKey(ks);           // AP1B — before any panel, question or pause can keep the key
+        ks = WithoutAiCommanderKey(ks);   // AC1
         // CB2 — the open wing menu has the mouse and the keyboard to itself (engine/popup.cpp).
         StepWingMenuMouse(ReadRawMouse(), _paneSlides.Progress(Rendering.SlidingPane.CommandPane, _nowSeconds));
         StepWingMenuKeys(ref ks);

@@ -4,6 +4,17 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## AC1 — AI commander switch (2026-12-26)
+
+One Fast sweep, 22,288 cases: 6 failed, 38 over the time limit (one of AC1's, see below; the machine was busy).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `HelpOverlayTests.ControlsPage_fits_with_two_rows_of_headroom` hlpControls2, 720 | text scale 0.50 instead of 0.51: **caused by AC1's new key row, not a flake** | fixed by moving the row to PANES / MENUS; pass 3/3 |
+| `AC1CommandSeatTests.In_a_thousand_random_changes_there_is_one_commander_and_none_acts_after_a_take_over` | passed, but 39.9 s: its loop took the lock straight back and starved the changes | loop now yields; 0.9 s, pass 3/3 |
+
 ## TQ1 — three tests that could not be trusted (2026-12-25)
 
 These three are **no longer known flakes**: a new failure is a real one. This replaces every older entry for them below.

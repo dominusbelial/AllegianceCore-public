@@ -66,7 +66,7 @@ internal sealed partial class BotManager
         foreach (var b in bots.Where(b => b.Cs is { } cs && ObjectiveGame(cs) && (DefenseAvailable(b)
                 || b.ConquestStrike && b.FinaleRefitting && IsParticipating(b) && !b.SpawnPending && !b.IsPod)
             && (!IsSupport(b) || KillsGame(cs)) && (ConquestGame(cs) || KillsGame(cs) || !b.Role.Equals("bomber", StringComparison.OrdinalIgnoreCase))
-            && (b.OrderedCommand is null || !HumanCommands(b.Side)) && (!b.FinaleBomberActive || ConquestGame(cs))
+            && !ObeysPlayer(b) && (!b.FinaleBomberActive || ConquestGame(cs))
             && Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(b), out var hull)
             && (ConquestGame(cs) || KillsGame(cs) || hull.HasCapability(DataHullTypeIGC.HabmFighter))))
         {
@@ -223,7 +223,7 @@ internal sealed partial class BotManager
             // from its last observed action, just like a cargo return below.
             if (me is { StationId: >= 0 } && ConquestGame(cs)
                 && bot.FlagTrace.StartsWith("Board:", StringComparison.Ordinal)
-                && (bot.OrderedCommand is null || !HumanCommands(bot.Side)))
+                && !ObeysPlayer(bot))
             {
                 bot.MissionLaunchPending = true;
                 bot.FlagTask = FlagDuty.None; bot.FlagTrace = "";
@@ -242,7 +242,7 @@ internal sealed partial class BotManager
         if (!(FlagsGame(cs) || ArtifactsGame(cs))) return false;
         var duty = IsObjectiveCargo(cs, carried) ? FlagDuty.Return : bot.FlagTask == FlagDuty.Return
             ? ArtifactsGame(cs) ? FlagDuty.Collect : FlagDuty.Raid : bot.FlagTask;
-        if (duty == FlagDuty.None || HumanCommands(bot.Side) && bot.OrderedCommand is not null && !IsObjectiveCargo(cs, carried)) return false;
+        if (duty == FlagDuty.None || ObeysPlayer(bot) && !IsObjectiveCargo(cs, carried)) return false;
         bot.TargetId = null;
         short cur = CsSector(cs);
         if (cur < 0) return false;

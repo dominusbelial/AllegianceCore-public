@@ -254,7 +254,7 @@ public sealed partial class Game1
         _skExitKey = exitKey;
         // Keep the human's own payday when taking command (native opt-out,
         // FedSrv/FedSrv.CPP:5535-5544). Workers vote/donate via ordinary AUTODONATE.
-        if (_skirmish?.Options.Commander == SkirmishCommander.You)
+        if (_skirmish?.PlayerCommands == true)   // AC1 — as it is now, not as the menu said
             lock (_session.Gate)
                 if (_session.World.MyShipId is { } me && _session.World.MySideId == _skirmish.PlayerSide
                     && _humanCommanderSeat != (_session.World.MissionGeneration, me) && _nowSeconds >= _humanCommanderRetryAt)
@@ -384,7 +384,7 @@ public sealed partial class Game1
     {
         if (_skirmish is null || _benchmark is not null || (LocalSpectating && (_helpVisible || _keyBindVisible || _creditsVisible))) return;
         string status = _skirmish.Failure ?? _skirmish.Notice ?? (_skirmish.Paused ? "PAUSED"
-            : $"Skirmish [{_skirmish.Options.Speed} speed] - " + (_skirmish.Options.Commander == SkirmishCommander.You
+            : $"Skirmish [{_skirmish.Options.Speed} speed] - " + (_skirmish.PlayerCommands   // AC1
                 ? "You command | I invest | F3 command view" : "AI commander active"));
         string? challenge = _skirmish.Failure is null && _skirmish.Notice is null && !_skirmish.Paused ? ChallengeMatchLine() : null;
         if (_seatChange is not null) status = "Changing seat (waiting for a playable match)...";

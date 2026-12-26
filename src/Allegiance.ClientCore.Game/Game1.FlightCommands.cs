@@ -11,6 +11,8 @@ using NumericsVec2 = System.Numerics.Vector2;
 namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
+    /// <summary>AC1 — the player gives a fleet order, which takes the command. Without a body in the browser.</summary>
+    partial void PlayerOrders(short ship, short command, short targetType = -1, short target = -1);
     private readonly CommanderBuildOrders _commanderBuildOrders = new();
     private void UpdateCommanderBuildOrders()
     {
@@ -73,6 +75,7 @@ public sealed partial class Game1
         bool xPress = ActionDown(keys, "LeaderCommand");
         if (xPress && !_xKeyWasDown && _leaderBotCommand is { } lbCmd)
         {
+            PlayerOrders(lbCmd.TargetShipId, OrderChange.CidGoto);   // AC1
             _session.SendOrderChange(lbCmd.TargetShipId, OrderChange.CidGoto, OrderChange.CmdAccepted);
             Console.WriteLine($"[monogame] leader command: {lbCmd.Label} on bot {lbCmd.TargetShipId} (ORDER_CHANGE c_cidGoto/c_cmdAccepted)");
             PlayOrderIssued();
