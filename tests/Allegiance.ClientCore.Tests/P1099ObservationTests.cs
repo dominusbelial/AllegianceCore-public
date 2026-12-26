@@ -12,7 +12,7 @@ namespace Allegiance.ClientCore.Tests;
 [Trait("Tier", "Fast")]
 public sealed class P1099ObservationTests
 {
-    private static Mission MissionFixture()
+    internal static Mission MissionFixture()
     {
         var core = Catalog.RepresentativeCore();
         var file = MissionMap.Load(IgcReader.ParseFile(Path.Combine(Catalog.ArtRoot, "m2xspiderw.igc")));

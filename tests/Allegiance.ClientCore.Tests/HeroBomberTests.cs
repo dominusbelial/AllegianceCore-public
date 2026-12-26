@@ -71,6 +71,11 @@ public sealed class HeroBomberTests
     public void Only_a_leader_close_to_an_aleph_and_flying_at_it_is_about_to_enter(float x, float z, float distance, bool enters) =>
         Assert.Equal(enters, BotManager.HeadsInto(default, new(x, 0, z), new(0, 0, -distance)));
 
+    [Theory]
+    [InlineData(0f, 5000f, true)] [InlineData(10f, 5000f, false)] [InlineData(0f, 7000f, false)] [InlineData(15f, 1000f, true)]
+    public void A_wing_sees_early_which_aleph_its_leader_flies_at_when_the_course_is_straight(float sideways, float distance, bool enters) =>
+        Assert.Equal(enters, BotManager.HeadsInto(default, new(sideways, 0, -75), new(0, 0, -distance), 6000f));
+
     /// <summary>The camera flies 350 behind and 90 above the first bomber.</summary>
     [Theory]
     [InlineData(20f)] [InlineData(60f)]

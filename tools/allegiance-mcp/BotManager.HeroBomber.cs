@@ -14,7 +14,7 @@ namespace Allegiance.Tools.McpSpawner;
 /// in the sector it leads them to, to the end even when it is shot down.</summary>
 internal sealed partial class BotManager
 {
-    private const float HeroGuardRadius = 1500f, HeroLeash = 2500f, HeroRepairReach = 1200f, HeroDockRing = 700f, HeroWingAhead = 1500f, HeroWingLead = 200f, HeroWingEnters = 1200f;
+    private const float HeroGuardRadius = 1500f, HeroLeash = 2500f, HeroRepairReach = 1200f, HeroDockRing = 700f, HeroWingAhead = 1500f, HeroWingLead = 200f, HeroWingEnters = 1200f, HeroWingSees = 6000f, HeroDangerRadius = 2500f;
     private const double HeroWingPatience = 45;
 
     private int _heroTeams, _heroAllEscorts, _heroAllNanites, _heroEscorts, _heroNanites, _heroWing;
@@ -221,7 +221,7 @@ internal sealed partial class BotManager
             if (hero is { StationId: < 0 } && Base(hero.SectorId) is not null) bot.HeroWingBase = hero.SectorId;
             if (bot.HeroWingBase is { } old && Base(old) is null) bot.HeroWingBase = null;
             if (bot.HeroWingBase is { } attacked) goal = attacked;
-            else if (hero is not null) goal = HeroNextSector(cs, hero) ?? HeroSector(cs.World, hero);
+            else if (hero is not null) goal = HeroNextSector(cs, hero, HeroWingSees) ?? HeroSector(cs.World, hero);
             if (goal < 0) return false;
             if (goal != sector) path = cs.World.Graph?.FindShortestPath(sector, goal);
             else if (bot.HeroWingBase is not null) enemyBase = Base(sector);
@@ -276,21 +276,29 @@ internal sealed partial class BotManager
         return true;
     }
 
+    /// <summary>The nearest enemy ship with people in its turrets that can reach the bomber: it does more harm than any fighter. The caller holds the gate.</summary>
+    private static short? HeroDanger(ClientWorld world, List<ShowcaseFinale.EscortEnemy> enemies, Vector3 bomber)
+    {
+        var manned = world.Ships.Values.Where(s => s.ParentId >= 0).Select(s => s.ParentId).ToHashSet();
+        return enemies.Where(e => manned.Contains(e.Id) && (e.Position - bomber).Length() < HeroDangerRadius)
+            .OrderBy(e => (e.Position - bomber).LengthSquared()).Select(e => (short?)e.Id).FirstOrDefault();
+    }
+
     /// <summary>The sector behind the aleph the leader is about to fly into, or null. The caller holds the gate.</summary>
-    private static short? HeroNextSector(ConnectionSession cs, ShipEntity hero)
+    private static short? HeroNextSector(ConnectionSession cs, ShipEntity hero, float within)
     {
         if (hero.StationId >= 0 || hero.Latest is not { } pose || !TryBuildWarpDestMap(cs, out var exits)) return null;
         foreach (short to in exits.Values.Distinct())
-            if (TryFindWarpTo(cs, hero.SectorId, to, exits, out var at, out _) && HeadsInto(pose.Position, pose.Velocity, at)) return to;
+            if (TryFindWarpTo(cs, hero.SectorId, to, exits, out var at, out _) && HeadsInto(pose.Position, pose.Velocity, at, within)) return to;
         return null;
     }
 
-    /// <summary>Is a ship close to an aleph and flying at it?</summary>
-    internal static bool HeadsInto(Vector3 ship, Vector3 velocity, Vector3 aleph)
+    /// <summary>Is a ship flying at an aleph no further away than <paramref name="within"/>? The further it is, the straighter it must fly.</summary>
+    internal static bool HeadsInto(Vector3 ship, Vector3 velocity, Vector3 aleph, float within = HeroWingEnters)
     {
         var way = aleph - ship;
         float distance = way.Length(), speed = velocity.Length();
-        return distance < HeroWingEnters && speed > 20f && way * velocity > 0.94f * distance * speed;
+        return distance < within && speed > 20f && way * velocity > (distance < HeroWingEnters ? 0.94f : 0.995f) * distance * speed;
     }
 
     /// <summary>From a docked leader's base towards the aleph on the way to the nearest known enemy base, or else to the nearest aleph:
@@ -317,13 +325,18 @@ internal sealed partial class BotManager
         float radius, whole = 1f;
         List<short>? path = null;
         var enemies = new List<ShowcaseFinale.EscortEnemy>();
+        short? danger = null;
         lock (cs.Gate)
         {
             if (!cs.World.Ships.TryGetValue(id, out var hero) || hero.IsDead) return false;
             goal = HeroSector(cs.World, hero);
             if (sector < 0 || goal < 0) return false;
+            bool waits = goal != sector && !bot.HeroNanite && HeroNextSector(cs, hero, HeroWingEnters) == sector;
             radius = HullRadius(hero.HullId);
-            if (goal != sector) { path = cs.World.Graph?.FindShortestPath(sector, goal); at = place = pos; }
+            // The guards go in just before the bomber: whoever only follows comes out ten seconds behind it.
+            if (goal == sector && !bot.HeroNanite && HeroNextSector(cs, hero, HeroWingEnters) is { } next) goal = next;
+            if (waits) { goal = sector; at = place = pos; }   // first through the aleph: it does not turn back for the bomber
+            else if (goal != sector) { path = cs.World.Graph?.FindShortestPath(sector, goal); at = place = pos; }
             else if (hero.StationId >= 0)
             {
                 if (!cs.World.Stations.TryGetValue(hero.StationId, out var home) || home.Position is not { Length: 3 }) return false;
@@ -344,6 +357,7 @@ internal sealed partial class BotManager
                     if (enemy.SideId >= 0 && enemy.SideId != bot.Side && !cs.World.AreAllied(bot.Side, enemy.SideId) && !enemy.IsNotVisible && !enemy.IsDead && !enemy.IsGone
                         && enemy.SectorId == sector && enemy.Latest is { } e && !Catalog.IsLifepodHull(enemy.HullId))
                         enemies.Add(new(enemy.ShipId, e.Position, e.Velocity, (e.Position - at).Length() < 700f));
+            if (goal == sector && !bot.HeroNanite) danger = HeroDanger(cs.World, enemies, at);
         }
         bot.LastCluster = sector;
         if (goal != sector)
@@ -359,7 +373,8 @@ internal sealed partial class BotManager
             else CombatFlyTo(bot, place, 15f, 120f, 0);
             return true;
         }
-        bot.TargetId = ShowcaseFinale.EscortTarget(pos, at, enemies, HeroGuardRadius, HeroLeash);
+        // Half of the guards take the ship with gunners; the others keep the fighters away.
+        bot.TargetId = (bot.ShipId & 1) == 0 && danger is not null ? danger : ShowcaseFinale.EscortTarget(pos, at, enemies, HeroGuardRadius, HeroLeash);
         if (bot.TargetId is { } threat) EngageShipAt(bot, cs, threat, now, 0, 0);
         else CombatFlyTo(bot, place, 15f, 150f, 0);
         return true;

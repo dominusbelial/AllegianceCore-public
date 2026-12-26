@@ -11,7 +11,8 @@ namespace Allegiance.ClientCore.MonoGame;
 /// <summary>
 /// FS1 — the final shot (<c>visuals.finalShot</c>): when the fall of a base ends the match, its last seconds are shown again from outside
 /// before the result. It is played from the recording of the match (MA-039) in a session of its own, while the real one stays connected
-/// and waits. A client only knows what happens in its own sector, so there is no replay for a pilot who was somewhere else.
+/// and waits. A client only knows what happens in its own sector. In a skirmish the local server keeps the last seconds around each last
+/// base (<see cref="Allegiance.SinglePlayer.FinalTape"/>); on other servers there is no replay for a pilot who was somewhere else.
 /// </summary>
 public sealed partial class Game1
 {
@@ -31,7 +32,32 @@ public sealed partial class Game1
         public float BaseRadius;
         public string Line = "";
         public ExternalView View;
+        /// <summary>The base was in another sector: the local server's tape of it, and how much of it has been shown.</summary>
+        public SkirmishTapeView? Tape;
+        public short Sector = -1;
         public double Time => (Replay.PositionMicroseconds - Fallen.At) / 1e6;
+    }
+
+    private sealed class SkirmishTapeView(Allegiance.SinglePlayer.FinalTape tape, long fell)
+    {
+        private int _next;
+        public Allegiance.SinglePlayer.FinalTape Tape => tape;
+        public void Play(ConnectionSession theatre, MatchReplay clock, long to)
+        {
+            lock (theatre.Gate)
+            {
+                for (; _next < tape.Frames.Length; _next++)
+                {
+                    long at = fell + (long)((tape.Frames[_next].At - tape.Fell) * 1e6);
+                    if (at > to) break;
+                    if (at < clock.PositionMicroseconds) continue;   // the player's own recording has shown it
+                    clock.Pass(theatre, at);
+                    if (tape.Frames[_next].Health is null) theatre.World.EndTapeBase(tape.Station);
+                    theatre.World.ApplySectorTape(tape.Sector, tape.Frames[_next], clock.PositionMicroseconds / 1000);
+                }
+                clock.Pass(theatre, to);
+            }
+        }
     }
 
     private FinalShot? _finalShot;
@@ -119,8 +145,9 @@ public sealed partial class Game1
         lock (shot.Theatre.Gate)
         {
             var world = shot.Theatre.World;
+            if (!PlayerIsAt(world, shot)) FollowTape(shot);
             if (!world.Stations.TryGetValue(shot.Fallen.Station, out var station) || station.Position is not { Length: 3 }) why = "the base was never seen";
-            else if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own) || own.StationId >= 0 || own.SectorId != station.ClusterId)
+            else if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own) || own.StationId >= 0 && shot.Tape is null || own.SectorId != station.ClusterId)
                 why = $"you were in another sector (base in {station.ClusterId}, you in {(world.MyShipId is { } i && world.Ships.TryGetValue(i, out var s) ? s.StationId >= 0 ? "a hangar" : s.SectorId : "none")})";
             else
             {
@@ -151,7 +178,23 @@ public sealed partial class Game1
         _rewatchKeys = Keyboard.GetState();
         _rewatchMouse = Mouse.GetState();
         _finalShot = shot;
-        Console.WriteLine($"[final-shot] {shot.Line}");
+        Console.WriteLine($"[final-shot] {shot.Line}{(shot.Tape is null ? "" : ", seen by the local server")}");
+    }
+
+    private static bool PlayerIsAt(ClientWorld world, FinalShot shot)
+    {
+        if (world.Stations.TryGetValue(shot.Fallen.Station, out var station)) shot.Sector = station.ClusterId;
+        return world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own) && own.StationId < 0 && own.SectorId == shot.Sector;
+    }
+
+    /// <summary>From here on show what the local server saw at the base. False: there is no such tape.</summary>
+    private bool FollowTape(FinalShot shot)
+    {
+        if (_skirmish?.FinalTapeOf(shot.Fallen.Station) is not { Frames.Length: > 0 } tape) return false;
+        shot.Theatre.World.EnterSectorTape(tape.Sector, tape.Frames[0]);
+        shot.Tape = new(tape, shot.Fallen.At);
+        if (_finalShot is not null) Console.WriteLine($"[final-shot] you left at {shot.Time:0.0} s; the local server's view goes on");
+        return true;
     }
 
     private void PlayFinalShot(FinalShot shot, ref GameTime gameTime)
@@ -168,8 +211,17 @@ public sealed partial class Game1
         double elapsed = gameTime.ElapsedGameTime.TotalSeconds, seconds = elapsed * FinalShotCamera.Rate(shot.Time);
         if (skip || shot.Time >= FinalShotCamera.After || shot.Live.World.GameOverResult is null) { EndFinalShot(); return; }   // over, or a new match has begun
         _rewatchMicroseconds += seconds * 1e6;
-        try { shot.Replay.AdvanceTo(shot.Theatre, (long)_rewatchMicroseconds); }
-        catch (MatchRecordingRefusedException) { EndFinalShot(); return; }
+        if (shot.Tape is { } other) other.Play(shot.Theatre, shot.Replay, (long)_rewatchMicroseconds);
+        else
+            try { shot.Replay.AdvanceTo(shot.Theatre, (long)_rewatchMicroseconds); }
+            catch (MatchRecordingRefusedException) { EndFinalShot(); return; }
+        // The player went home before the base fell, or into the next sector: their recording goes on there.
+        if (shot.Tape is null)
+        {
+            bool stays;
+            lock (shot.Theatre.Gate) stays = PlayerIsAt(shot.Theatre.World, shot) || FollowTape(shot);
+            if (!stays) { EndFinalShot(); return; }
+        }
         _directorActive = true;
         PlayRewatchFrame(ref gameTime, seconds, elapsed);
     }

@@ -449,6 +449,7 @@ public sealed partial class Game1
         UpdateLaunchView();   // LV1
         UpdateQuickPlayNotice();
         UpdateInfectionNotice();   // P1170
+        UpdateLastBaseNotice();    // LB1
         _hudSkinKeys = ks;
         _hudSkinKeysRead = true;
         // P948 — real-window proof of the persisted mouse options on the in-game

@@ -3,6 +3,9 @@
 //   SDL_VIDEODRIVER=offscreen fs1-final-shot-proof <output dir> <recording.alrec | live> [--size 800x480] [--visuals key=on,...]
 //
 // live: a real skirmish; the player's ship destroys the base it left, and the game does all the rest by itself.
+// live --elsewhere on: a comrade destroys the enemy's base in another sector while the player stays at home.
+// live --elsewhere leaves: the player goes through an aleph four seconds before a comrade destroys the base they were at.
+// All write moment.png, the picture two seconds after the base fell.
 // Writes final-shot.mp4 (needs ffmpeg). The offscreen surface is always 800x480; a larger size needs a real display. The recording is only read; settings live in the output directory.
 // Run it from the repository root.
 using System.Diagnostics;
@@ -40,12 +43,12 @@ using var game = new Game1(new Game1.LaunchOptions
     VisualsOverride = "finalShot=on," + Option("--visuals", "remoteTimeline=on"),
 });
 game.Content.RootDirectory = content;
-var film = new Film(game, recording, output);
+var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves");
 game.Components.Add(film);
 game.Run();
 return film.Good ? 0 : 1;
 
-internal sealed class Film(Game1 game, string recording, string output) : DrawableGameComponent(game)
+internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -96,8 +99,23 @@ internal sealed class Film(Game1 game, string recording, string output) : Drawab
         }
     }
 
+    private bool _pictured;
+    private void Picture()
+    {
+        _pictured = true;
+        var pp = GraphicsDevice.PresentationParameters;
+        var pixels = new Color[pp.BackBufferWidth * pp.BackBufferHeight];
+        GraphicsDevice.GetBackBufferData(pixels);
+        using var texture = new Texture2D(GraphicsDevice, pp.BackBufferWidth, pp.BackBufferHeight);
+        texture.SetData(pixels);
+        using var file = File.Create(Path.Combine(output, "moment.png"));
+        texture.SaveAsPng(file, texture.Width, texture.Height);
+        Console.WriteLine($"FS1 notice: {typeof(Game1).GetProperty("LastBaseNotice", Hidden)!.GetValue(game) ?? "none"}");
+    }
+
     private bool _begun;
     private double _launched = -1;
+    private bool _left;
     private void Live(double now)
     {
         if (!_begun)
@@ -107,6 +125,17 @@ internal sealed class Film(Game1 game, string recording, string output) : Drawab
         }
         if (_state != "Flying" || (bool)Get("_dockedActive")!) return;
         if (_launched < 0) _launched = now;
+        if (leaves && !_left && now > _launched + 8)
+        {
+            _left = true;
+            short pilot = ((ConnectionSession)Get("_session")!).World.MyShipId!.Value;
+            ((SkirmishHost)Get("_skirmish")!).OnSimulation(server =>
+            {
+                var ship = server.Ships.First(s => s.Ship.Id == pilot).Ship;
+                ship.Mission!.Site.HitWarpEvent(ship, ship.Sector!.Warps.First());
+                return 0;
+            });
+        }
         if (now < _launched + 12) return;
         _asked = now;
         _stateBefore = _state;
@@ -117,7 +146,8 @@ internal sealed class Film(Game1 game, string recording, string output) : Drawab
             // The same three steps as Sector's own, when a shot takes the last of a base (Sector.cs, "Death bookkeeping").
             var ship = server.Ships.First(s => s.Ship.Id == me).Ship;
             var mission = ship.Mission!;
-            var bases = mission.Sectors.SelectMany(s => s.StationRuntimes).Where(s => s.SideId == ship.SideId).OrderBy(s => s.ClusterId == ship.Sector!.Id).ToList();
+            var bases = mission.Sectors.SelectMany(s => s.StationRuntimes).Where(s => s.SideId == ship.SideId != elsewhere).OrderBy(s => s.ClusterId == ship.Sector!.Id).ToList();
+            if (elsewhere || leaves) ship = server.Ships.Select(s => s.Ship).FirstOrDefault(s => s.Id != me && s.SideId == ship.SideId && s.StationId is null) ?? ship;
             foreach (var station in bases)
             {
                 mission.Sectors.First(s => s.Id == station.ClusterId).RemoveStation(station);
@@ -132,6 +162,7 @@ internal sealed class Film(Game1 game, string recording, string output) : Drawab
     public override void Draw(GameTime gameTime)
     {
         object? shot = Get("_finalShot");
+        if (!_pictured && _asked > 0 && _watch.Elapsed.TotalSeconds > _asked + 2) Picture();
         if (_began < 0) return;   // the film goes on for three seconds after it, to show the result
         double now = _watch.Elapsed.TotalSeconds;
         _frames.Add(gameTime.ElapsedGameTime.TotalMilliseconds);

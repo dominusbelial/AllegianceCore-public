@@ -840,6 +840,8 @@ public sealed partial class Server
     /// (<c>trekigc.cpp:183</c>, tiers &gt;100 / &gt;10 / else at
     /// <c>trekigc.cpp:94-104</c>); the rendered size comes from the type preset,
     /// not this. Logged for the live-proof seam.</remarks>
+    internal Action<ExplosionEvent>? ExplosionSent { get; set; }   // FS1 — for the host in the same process; on the simulation thread
+
     private void SendExplosionEvent(
         IEnumerable<ConnectionId> targets,
         int type,
@@ -856,6 +858,7 @@ public sealed partial class Server
             Position = position,
             Velocity = velocity,
         };
+        ExplosionSent?.Invoke(msg);
         byte[] packet = FedPacket.Pack(new[] { msg.Encode() });
         int n = 0;
         foreach (var t in targets) { SendPeer(t, packet); n++; }

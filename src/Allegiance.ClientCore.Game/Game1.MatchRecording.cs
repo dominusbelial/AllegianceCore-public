@@ -30,6 +30,7 @@ public sealed partial class Game1
         // FS1 — the final shot is played from a recording. Without "Record my matches" it is a file that goes with the game.
         _recorderIsForFinalShot = !prefs.RecordMatches;
         if (_recorderIsForFinalShot && !FinalShotOn) return;
+        _skirmish?.KeepFinalTape(FinalShotOn);
         var session = _session;
         _matchRecorder = new(new()
         {

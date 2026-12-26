@@ -101,4 +101,10 @@ public sealed class FS1FinalShotTests
 
     [Fact]
     public void The_final_shot_is_off_until_it_is_chosen() => Assert.False(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
+
+    [Theory]
+    [InlineData("Raptor_bot", "Your last base was destroyed by Raptor_bot")]
+    [InlineData("", "Your last base was destroyed")]
+    [InlineData(null, "Your last base was destroyed")]
+    public void The_loss_of_the_last_base_is_said_with_the_pilot_who_did_it(string? pilot, string text) => Assert.Equal(text, Game1.LastBaseText(pilot));
 }

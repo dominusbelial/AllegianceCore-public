@@ -34,7 +34,7 @@ public partial class Game1
     private void DrawInfectionNotice()
     {
         _infectionNoticeBox = Rectangle.Empty;
-        if (_infectionNotice is not { } text || _state != ClientState.Flying || _directorActive || _frame.Result is not null) return;
+        if ((LastBaseNotice ?? _infectionNotice) is not { } text || _state != ClientState.Flying || _directorActive || _frame.Result is not null) return;
         var vp = GraphicsDevice.Viewport;
         text = HudFormat.Printable(text);
         var size = _hudBig.MeasureString(text);

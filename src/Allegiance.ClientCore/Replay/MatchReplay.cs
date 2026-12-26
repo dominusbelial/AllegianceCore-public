@@ -145,6 +145,13 @@ public sealed class MatchReplay : IDisposable
         Next();
     }
 
+    /// <summary>FS1 — only the clock goes on; what was recorded in between is not played.</summary>
+    public void Pass(ConnectionSession session, long microseconds)
+    {
+        PositionMicroseconds = Math.Clamp(microseconds, PositionMicroseconds, DurationMicroseconds + Tail);
+        session.World.NowSeconds = () => PositionMicroseconds / 1_000_000d;
+    }
+
     private void Deliver(ConnectionSession session)
     {
         if (_packet.Length < _nextSize + FedPacket.CrcWidth) _packet = new byte[_nextSize + FedPacket.CrcWidth];
