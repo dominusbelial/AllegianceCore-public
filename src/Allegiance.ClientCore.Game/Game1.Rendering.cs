@@ -1515,8 +1515,9 @@ public sealed partial class Game1
                     float hitRadius = hit.Radius > 0f
                         ? hit.Radius
                         : Rendering.HullHitSparkParticles.ShipRadiusDefault;
-                    _hullHitParticles.Emit(hit.Position, hit.Normal, hitRadius, _trailRandom);
+                    EmitHullHit(hit, hitRadius);
                 }
+                FollowHullHits(me);
                 _drawHullHitViews.Clear();
                 _drawHullHitViews.AddRange(_hullHitParticles.Enumerate());
                 _drawHullHitFlashes.Clear();
@@ -2917,6 +2918,24 @@ public sealed partial class Game1
         !InsideHull(id, me) && _frame.DrawShips.Contains(id) && _poses.TryGetValue(id, out var pose)
             && _frame.Ships.TryGetValue(id, out var ship)
             ? (pose.Position, pose.Orientation, ship.HullId) : null;
+
+    private void EmitHullHit(Allegiance.ClientCore.State.HullHitEntity hit, float radius)
+    {
+        var world = _session.World;
+        if (world.Ships.TryGetValue(hit.TargetId, out var ship) && ship.Latest is { } latest)
+        {
+            world.CurrentMotion(ship, latest, out var centre, out _);
+            _hullHitParticles.Emit(hit.Position, hit.Normal, radius, _trailRandom, hit.TargetId,
+                Rendering.HullHitSparkParticles.HitOffset(hit.Position, centre, hit.Normal, radius));
+        }
+        else _hullHitParticles.Emit(hit.Position, hit.Normal, radius, _trailRandom);
+    }
+
+    private void FollowHullHits(short me)
+    {
+        for (int i = _hullHitParticles.FlashCount - 1; i >= 0; i--)
+            if (_hullHitParticles.FlashShip(i) is >= 0 and var ship) _hullHitParticles.MoveFlash(i, DrawnHull(ship, me)?.Center);
+    }
 
     /// <summary>
     /// P569 — per-hull cache of the shield-flare cap's native inputs: the

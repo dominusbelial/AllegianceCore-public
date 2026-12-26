@@ -146,23 +146,27 @@ public sealed class HullHitSparkRenderer : IDisposable
             // spanned by forward·scale and right·scale (efgeo.cpp:733-739).
             tangent.Add(new ParticleBillboardBatcher.AxisQuad(centre, fw * scale, rt * scale, white));
 
-            // Normal decal (fx11): a quad centred at pos + normal·scale, one
-            // edge along the normal·scale, the other along an orthogonal·scale
-            // (efgeo.cpp:741-747 — native passes right = 0, so it derives the
-            // orthogonal).
-            var orth = Orthogonal(n);
-            normal.Add(new ParticleBillboardBatcher.AxisQuad(
-                centre + n * scale, n * scale, orth * scale, white));
+            normal.Add(SparkQuad(centre, n, scale, white));
         }
 
+        // The pictures reach their edges: repeated, the bright root of the sparks shows again as a line at their far end.
+        var gd = _bitEffect.GraphicsDevice;
+        var sampler = gd.SamplerStates[0];
+        gd.SamplerStates[0] = SamplerState.LinearClamp;
         _batcher.DrawAxisQuads(tangent, _native.TextureFor(NativeEffectTextures.HullHitTangentStem) ?? _native.SoftFallback, view, projection);
         _batcher.DrawAxisQuads(normal, _native.TextureFor(NativeEffectTextures.HullHitNormalStem) ?? _native.SoftFallback, view, projection);
+        gd.SamplerStates[0] = sampler;
     }
 
-    private static XnaVec Orthogonal(XnaVec v)
+    /// <summary>The picture of the sparks (fx11): it stands on the hull at the hit, its lower edge there and its upper edge away from the
+    /// hull (engine/context.cpp:205-243: forward is the top of the picture), and turns about the normal to face the viewer, as native's
+    /// decal without a right vector is meant to (engine/context.cpp:2277-2324). <see cref="NativeEffectTextures"/> has the rows of the file
+    /// turned over, so the lower edge of the picture is V = 0 here.</summary>
+    internal static ParticleBillboardBatcher.AxisQuad SparkQuad(XnaVec hitEye, XnaVec n, float scale, Color colour)
     {
-        var up = Math.Abs(v.Y) < 0.985f ? XnaVec.Up : XnaVec.UnitX;
-        return XnaVec.Normalize(XnaVec.Cross(up, v));
+        var across = XnaVec.Cross(n, hitEye);
+        if (across.LengthSquared() < 1e-6f * hitEye.LengthSquared()) across = XnaVec.Cross(n, Math.Abs(n.Y) < 0.9f ? XnaVec.Up : XnaVec.UnitX);
+        return new(hitEye + n * scale, XnaVec.Normalize(across) * scale, n * scale, colour);
     }
 
     // ── Debris bits (native BitsGeo, efgeo.cpp:795-846; utl10 geometry) ─────

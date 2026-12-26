@@ -1,3 +1,5 @@
+using Allegiance.Core;
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using SimVec = Allegiance.Core.Collision.Vector3;
 
@@ -181,6 +183,56 @@ public class HullHitSparkParticlesTests
         Assert.Equal(0f, Dot(flash.Forward, flash.Normal), 5);
     }
 
+
+    [SkippableFact]
+    public void The_picture_of_the_sparks_is_bright_where_it_touches_the_hull()
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        var bytes = AssetSources.ReadAllBytes(new DirectoryAssetSource(ExternalPaths.Require(ExternalResourceKind.Artwork)), "fx11bmp.mdl");
+        var picture = NativeEffectTextures.Resolve(bytes).Texture!;
+        long Light(int from, int to)
+        {
+            long sum = 0;
+            for (int i = from * picture.Width * 4; i < to * picture.Width * 4; i++) sum += i % 4 == 3 ? 0 : picture.Rgba[i];
+            return sum;
+        }
+        int quarter = picture.Height / 4;
+        Assert.True(Light(0, quarter) > 5 * Light(picture.Height - quarter, picture.Height), "V = 0 is the root of the sparks");
+    }
+
+    [Fact]
+    public void The_flash_travels_with_its_ship_and_goes_with_its_hull()
+    {
+        var pool = new HullHitSparkParticles();
+        var normal = new SimVec(1f, 0f, 0f);
+        // The hit is 8 to the right of the ship; 5 along the flight are only the clocks.
+        var offset = HullHitSparkParticles.HitOffset(new SimVec(8f, 0f, 5f), SimVec.Zero, normal, 10f);
+        Assert.Equal(new SimVec(8f, 0f, 0f), offset);
+        Assert.Equal(10f, HullHitSparkParticles.HitOffset(new SimVec(80f, 0f, 0f), SimVec.Zero, normal, 10f).X);
+
+        pool.Emit(new SimVec(8f, 0f, 5f), normal, 10f, new FixedRandom(), ship: 7, offset);
+        Assert.Equal(7, pool.FlashShip(0));
+        pool.MoveFlash(0, new SimVec(0f, 0f, 100f));
+        Assert.Equal(new SimVec(8f, 0f, 100f), Assert.Single(pool.EnumerateFlashes()).Position);
+        pool.MoveFlash(0, null);
+        Assert.Equal(0, pool.FlashCount);
+        Assert.Equal(HullHitSparkParticles.BitsPerHit, pool.ActiveCount);   // the bits fly on by themselves
+    }
+
+    [Theory]
+    [InlineData(1, 0, 0)] [InlineData(0, 1, 0)] [InlineData(0, 0, 1)] [InlineData(0.6f, 0.8f, 0)]
+    public void The_sparks_stand_on_the_hull_and_face_the_viewer(float x, float y, float z)
+    {
+        var n = new Microsoft.Xna.Framework.Vector3(x, y, z);
+        var hit = new Microsoft.Xna.Framework.Vector3(3, -2, -40);
+        var q = HullHitSparkRenderer.SparkQuad(hit, n, 2f, Microsoft.Xna.Framework.Color.White);
+        // V = 0, the file's last row, where the sparks begin, is at the hit; V = 1 is away from the hull.
+        Assert.True((q.CentreEye - q.AxisB - hit).Length() < 1e-4f);
+        Assert.True((q.CentreEye + q.AxisB - (hit + 4f * n)).Length() < 1e-4f);
+        Assert.Equal(2f, q.AxisA.Length(), 4);
+        Assert.True(MathF.Abs(Microsoft.Xna.Framework.Vector3.Dot(q.AxisA, n)) < 1e-4f);
+        Assert.True(MathF.Abs(Microsoft.Xna.Framework.Vector3.Dot(q.AxisA, hit)) < 1e-3f);
+    }
 
     private static float Dot(SimVec a, SimVec b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
 }

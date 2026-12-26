@@ -116,6 +116,8 @@ public sealed class HullHitSparkParticles
         public Vector3 Forward;
         public Vector3 Right;
         public float AgeSec;
+        public short Ship;        // the drawn ship it sits on, or -1
+        public Vector3 Offset;    // from that ship's centre, in the axes of the world as native's (thinggeo.cpp:1573-1579)
     }
 
     private readonly Slot[] _buffer;
@@ -152,7 +154,9 @@ public sealed class HullHitSparkParticles
     /// <param name="radius">The struck target's collision radius (native
     /// <c>m_radius</c>; half it to get the bit size).</param>
     /// <param name="rng">The randomness seam (native <c>random(a,b)</c>).</param>
-    public void Emit(Vector3 impact, Vector3 normal, float radius, ITrailRandom rng)
+    /// <param name="ship">The ship the flash travels with, or -1 for what stands still.</param>
+    /// <param name="offset">The hit from that ship's centre.</param>
+    public void Emit(Vector3 impact, Vector3 normal, float radius, ITrailRandom rng, short ship = -1, Vector3 offset = default)
     {
         float size = radius * 0.5f;                  // thinggeo.cpp:1328
         float speed = SpeedFactor * size;            // thinggeo.cpp:1329
@@ -168,7 +172,7 @@ public sealed class HullHitSparkParticles
             fw = Cross(n, new Vector3(0f, 1f, 0f));
         fw = fw.Normalize();
         Vector3 rt = Cross(fw, n);
-        _flashes.Add(new FlashSlot { Position = impact, Normal = n, Forward = fw, Right = rt, AgeSec = 0f });
+        _flashes.Add(new FlashSlot { Position = impact, Normal = n, Forward = fw, Right = rt, AgeSec = 0f, Ship = ship, Offset = offset });
 
         for (int index = 0; index < BitsPerHit; index++)
         {
@@ -226,6 +230,30 @@ public sealed class HullHitSparkParticles
             else
                 _flashes[i] = f;
         }
+    }
+
+    /// <summary>The surface flashes there are, for <see cref="FlashShip"/> and <see cref="MoveFlash"/>.</summary>
+    public int FlashCount => _flashes.Count;
+
+    public short FlashShip(int index) => _flashes[index].Ship;
+
+    /// <summary>Native draws the flash inside the ship's own geometry: it travels with the ship and is not there when the hull is not drawn
+    /// (thinggeo.cpp:1573-1579). Call for each flash with a ship, the last first; <paramref name="centre"/> is null without a hull.</summary>
+    public void MoveFlash(int index, Vector3? centre)
+    {
+        if (centre is not { } at) { _flashes.RemoveAt(index); return; }
+        var f = _flashes[index];
+        f.Position = at + f.Offset;
+        _flashes[index] = f;
+    }
+
+    /// <summary>The hit from the ship's centre. Native's normal IS that direction (projectileIGC.cpp:222-225), so only the distance along it
+    /// is taken from the two places, whose clocks differ a little; it cannot be larger than the ship.</summary>
+    public static Vector3 HitOffset(Vector3 impact, Vector3 shipCentre, Vector3 normal, float radius)
+    {
+        if (normal.LengthSquared() < 1e-12f) return Vector3.Zero;
+        var n = normal.Normalize();
+        return n * Math.Clamp((impact - shipCentre) * n, 0f, radius);
     }
 
     /// <summary>Enumerate the live surface flashes oldest-first, each with its
