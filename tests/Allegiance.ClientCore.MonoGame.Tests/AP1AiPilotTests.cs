@@ -196,7 +196,7 @@ public sealed partial class AP1AiPilotTests : IDisposable
             bool hangar = place == Place.Hangar;
             switch (random.Next(hangar ? 3 : 8))
             {
-                case 0: keys = [Any(Keys.W, Keys.S, Keys.Left, Keys.Up, Keys.Space, Keys.LeftShift, Keys.OemPlus, Keys.C)]; break;
+                case 0: keys = [Any(Keys.W, Keys.S, Keys.Left, Keys.Up, Keys.Space, Keys.OemPlus, Keys.C)]; break;
                 case 1: keys = [Keys.LeftAlt, Keys.P]; break;
                 case 2: _left = ButtonState.Pressed; break;
                 case 3: _axes[3] = 9000 * random.Next(1, 4) * (random.Next(2) * 2 - 1); break;
@@ -228,6 +228,32 @@ public sealed partial class AP1AiPilotTests : IDisposable
             Assert.Equal(ItsState, frame.Flown.StateM);
             itsFrames++;
         }
+    }
+
+    [Fact]
+    public void Looking_through_the_turrets_and_the_target_keys_leave_the_bot_at_the_controls()
+    {
+        Status(station: -1, parent: -1, sector: 1);
+        Frame();
+        HandOver();
+        Set("_nowSeconds", 100.0);
+        Frame(Keys.LeftShift);
+        Set("_nowSeconds", 100.1);
+        Frame(Keys.LeftShift, Keys.V);
+        Set("_nowSeconds", 101.0);
+        Frame(Keys.LeftShift);
+        Frame();
+        Frame(Keys.K);
+        Frame(Keys.LeftShift, Keys.Z);
+        Assert.True(BotFlies);
+
+        Frame();
+        Set("_nowSeconds", 102.0);
+        Frame(Keys.LeftShift);
+        Assert.True(BotFlies);
+        Set("_nowSeconds", 102.5);
+        Frame(Keys.LeftShift);
+        Assert.False(BotFlies);           // the booster
     }
 
     [Fact]
@@ -473,9 +499,29 @@ public sealed partial class AP1AiPilotTests : IDisposable
         var mine = InputActionCatalog.Definitions.Single(a => a.Name == AiPilotTakeover.Toggle);
         Assert.DoesNotContain(InputActionCatalog.Definitions, a => a != mine && (a.Default == mine.Default || a.NativeDefault == mine.Default));
         foreach (string action in new[] { "ThrustForward", "YawLeft", "FireWeapon", "FireMissile", "FireBooster", "DropChaff", "DropMine", "ToggleCloak",
-            "ThrottleFull", "MatchSpeed", "LockVector", "Ripcord", "ToggleAutopilot", "ExecuteCommand", "Target" })
+            "ThrottleFull", "MatchSpeed", "LockVector", "Ripcord", "ToggleAutopilot", "ExecuteCommand" })
             Assert.Contains(action, AiPilotTakeover.FlightActions);
-        foreach (string action in new[] { "ViewChase", "ViewCommand", "StartChat", "ToggleStarmap", "Scoreboard", AiPilotTakeover.Toggle })
+        foreach (string action in new[] { "ViewChase", "ViewCommand", "StartChat", "ToggleStarmap", "Scoreboard", "ViewTurret", "TargetFriendlyBomber", "TargetEnemyBaseNearest",
+            AiPilotTakeover.Toggle })
             Assert.DoesNotContain(action, AiPilotTakeover.FlightActions);
+    }
+
+    [Fact]
+    public void Shift_alone_is_the_booster_but_Shift_with_another_key_is_not()
+    {
+        var hands = new AiPilotTakeover();
+        hands.Begin();
+        Assert.False(hands.Modifier(down: true, otherKey: false, 0));     // held since before the hand-over
+        Assert.False(hands.Modifier(true, false, 5));
+        hands.Modifier(false, false, 6);
+
+        Assert.False(hands.Modifier(true, false, 7));                     // Shift, then V
+        Assert.False(hands.Modifier(true, true, 7.2));
+        Assert.False(hands.Modifier(true, false, 9));
+        hands.Modifier(false, false, 10);
+
+        Assert.False(hands.Modifier(true, false, 11));                    // the booster
+        Assert.True(hands.Modifier(true, false, 11.01 + AiPilotTakeover.ModifierSeconds));
+        Assert.True(hands.Modifier(true, true, 12));
     }
 }

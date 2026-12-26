@@ -1269,7 +1269,7 @@ public sealed partial class Game1
         // keyboard, effect/help.cpp). P761 — the character-sheet profile editor
         // is a composing surface too (typing the description must not fly).
         bool composing = _chatActive || _qcMenuOpen || quickChatConsumedFrame || _keyBindVisible || _mainMenuVisible || _menuConsumedFrame || _playerPingsVisible || _helpVisible || _pilotProfile.Editing || _wingMenuFrame || settingsOpen;
-        UpdateAiPilotKeys(ks, gameTime, busy: composing || settingsOpen);   // AP1 — before any key does its work
+        ks = UpdateAiPilotKeys(ks, gameTime, busy: composing || settingsOpen);   // AP1 — before any key does its work
         // Investment is modal in flight and command view; ordinary docked
         // command acceptance below must still run when this overlay is closed.
         if ((_investActive || ActionDown(ks, "ToggleInvestmentPane")) && HandleInvestmentScreen(ks, composing)) return;

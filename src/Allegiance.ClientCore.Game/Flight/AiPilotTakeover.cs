@@ -27,12 +27,16 @@ internal sealed class AiPilotTakeover
     private (float Yaw, float Pitch, float Roll) _rest;
     private bool _keysKnown, _stickKnown;
 
-    /// <summary>Every key that flies, shoots, handles the ship's parts or picks its target. By group, so that a new action of these
-    /// groups is one of them too.</summary>
+    /// <summary>Every key that flies, shoots or handles the ship's parts. By group, so that a new action of these groups is one of them
+    /// too. A key that only picks a target is none: see <see cref="TargetActions"/>.</summary>
     internal static readonly string[] FlightActions = [.. InputActionCatalog.Definitions
-        .Where(a => (a.Category is "MOVEMENT" or "CRUISE THROTTLE" or "WEAPONS" or "INVENTORY / CARGO" or "TARGETING / AUTOPILOT"
-            || a.Name == "ExecuteCommand") && a.Name != Toggle)
+        .Where(a => (a.Category is "MOVEMENT" or "CRUISE THROTTLE" or "WEAPONS" or "INVENTORY / CARGO"
+            || a.Name is "ExecuteCommand" or "ToggleAutopilot") && a.Name != Toggle)
         .Select(a => a.Name)];
+
+    /// <summary>They pick what the ship aims at, which is the bot's business while it flies: they do nothing then.</summary>
+    internal static readonly string[] TargetActions = [.. InputActionCatalog.Definitions
+        .Where(a => a.Category == "TARGETING / AUTOPILOT" && a.Name is not ("ToggleAutopilot" or Toggle)).Select(a => a.Name)];
 
     /// <summary>In the hangar also the keys that shop and launch.</summary>
     internal static readonly string[] HangarActions = [.. InputActionCatalog.Definitions
@@ -51,6 +55,24 @@ internal sealed class AiPilotTakeover
         _held.Clear();
         (_joystick, _bits, _mouse, _rest) = (0, 0, Mouse.None, default);
         _keysKnown = _stickKnown = false;
+        (ModifierHeld, _modifierUsed) = (false, true);
+    }
+
+    /// <summary>A flight key that is Shift, Ctrl or Alt alone, as the booster is, may be the first half of another key such as Shift+V.
+    /// It counts after this many seconds without another key.</summary>
+    internal const double ModifierSeconds = 0.35;
+
+    private double _modifierSince;
+    private bool _modifierUsed;
+    public bool ModifierHeld { get; private set; }
+
+    /// <summary>Once a frame for such a key. True: it is meant by itself.</summary>
+    public bool Modifier(bool down, bool otherKey, double now)
+    {
+        if (!down) { ModifierHeld = _modifierUsed = false; return false; }
+        if (!ModifierHeld) (ModifierHeld, _modifierSince) = (true, now);
+        _modifierUsed |= otherKey && now - _modifierSince < ModifierSeconds;
+        return !_modifierUsed && now - _modifierSince >= ModifierSeconds;
     }
 
     /// <summary>Once a frame, before any key does its work. The press is returned, not only noticed, so that the frame can go on with it.</summary>

@@ -53,19 +53,35 @@ public sealed partial class Game1
     /// <summary>Before any key of the frame does its work: every press that takes the ship back. The frame
     /// goes on with that press as if the player had flown all along.</summary>
     /// <param name="busy">A menu, a panel or the chat line has the keys.</param>
-    private void UpdateAiPilotKeys(KeyboardState keys, GameTime gameTime, bool busy)
+    /// <returns>The keys for the rest of the frame.</returns>
+    private KeyboardState UpdateAiPilotKeys(KeyboardState keys, GameTime gameTime, bool busy)
     {
         if (AiPilotFlies && WhyAiPilotEnds() is { } ended) EndAiPilot(ended);
         StepAiPilotKey(keys);   // done already in this frame, except where only this is called
-        if (!AiPilotFlies) return;
+        if (!AiPilotFlies) return keys;
         // Not ActionDown: during the launch shot native's keys are deaf, but the way back is open there too.
         _aiKeys = keys;
-        _aiKeyDown ??= action => KeyBindingStore.Instance.Map.IsDownMostSpecific(_aiKeys, action);
+        _aiKeyDown ??= action => action == Booster && _aiBoosterIsModifier ? _aiBoosterMeant : KeyBindingStore.Instance.Map.IsDownMostSpecific(_aiKeys, action);
+        var booster = KeyBindingStore.Instance.Map.BindingOf(Booster);
+        _aiBoosterIsModifier = IsModifierKey(booster.Key);
+        _aiBoosterMeant = _aiBoosterIsModifier && _aiTakeover!.Modifier(keys.IsKeyDown(booster.Key), keys.GetPressedKeys().Any(k => !IsModifierKey(k)), _nowSeconds);
         var hands = AiPilotMouse();
         if (_aiTakeover!.Pressed(keys.GetPressedKeyCount() > 0 ? _aiKeyDown : null, _dockedActive, CurrentJoystickFrame(gameTime).HeldMask, hands, counts: !busy) is { } hand)
             TakeShipBack(hand);
+        else if (!busy && keys.GetPressedKeyCount() > 0)
+        {
+            // The bot aims: another target would be the ship's too.
+            var map = KeyBindingStore.Instance.Map;
+            Keys[] aims = [.. AiPilotTakeover.TargetActions.Where(_aiKeyDown).Select(a => map.BindingOf(a).Key)];
+            if (aims.Length > 0) return new KeyboardState(keys.GetPressedKeys().Except(aims).ToArray());
+        }
         else if (!busy && !_dockedActive && TouchAvailable() && TouchSamplesNow().Count > 0) TakeShipBack("touch");
+        return keys;
     }
+
+    private const string Booster = "FireBooster";
+    private bool _aiBoosterIsModifier, _aiBoosterMeant;
+    private static bool IsModifierKey(Keys key) => key is Keys.LeftShift or Keys.RightShift or Keys.LeftControl or Keys.RightControl or Keys.LeftAlt or Keys.RightAlt;
 
     private AiPilotTakeover.Mouse AiPilotMouse()
     {
@@ -220,7 +236,7 @@ public sealed partial class Game1
             var sticks = new ControlData(all.Yaw != keys.Yaw ? all.Yaw : 0f, all.Pitch != keys.Pitch ? all.Pitch : 0f,
                 all.Roll != keys.Roll ? all.Roll : 0f, 0f);
             bool mouse = _mouseFlightEnabled && _mouseFlight.DeflectionMovedPast(default, AiPilotMouseMove(_mouseFlight.Deadzone));
-            if (_aiTakeover!.Moved(sticks, mine.StateM, throttleMoved, mouse) is { } hand) { TakeShipBack(hand); return mine; }
+            if (_aiTakeover!.Moved(sticks, _aiTakeover.ModifierHeld ? mine.StateM & ~ShipControlState.AfterburnerButton : mine.StateM, throttleMoved, mouse) is { } hand) { TakeShipBack(hand); return mine; }
         }
         _autoPilotEngaged = false;   // the game's own way home for a pod; the bot flies there itself
 
