@@ -384,6 +384,10 @@ public sealed partial class NativeShipRenderer : IDisposable
     }
     private readonly Dictionary<LookKey, float> _noses = new();
 
+    /// <summary>HH1 — the parts of the model that is drawn in this look, in the file's units; null when it is undecodable.</summary>
+    internal IReadOnlyList<MdlMesh>? MeshesOf(string modelStem, ShipLook wanted)
+        => MeshFor(modelStem, wanted) is not null && _parsed.TryGetValue(new(LookFor(modelStem, wanted), modelStem), out var mdl) ? mdl.Meshes : null;
+
     /// <summary>
     /// The native texture STEM for a hull's model, resolved from the model's own
     /// imported texture namespace(s) — see <see cref="NativeShipResolver.ResolveTextureStem"/>.

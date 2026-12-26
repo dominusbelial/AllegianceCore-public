@@ -1512,7 +1512,8 @@ public sealed partial class Game1
                     // (native AddHullHit is hull-or-worse only, projectileIGC.cpp:193);
                     // it is the P463b shield-flare signal instead. Only the absorbed
                     // flag being clear warrants the debris bits here.
-                    if (hit.AbsorbedByShield) continue;
+                    if (hit.AbsorbedByShield) { ReadyHullHitLook(hit); continue; }
+                    if (AddHullHitLook(hit, me, cameraEye, view, proj)) continue;   // HH1
                     float hitRadius = hit.Radius > 0f
                         ? hit.Radius
                         : Rendering.HullHitSparkParticles.ShipRadiusDefault;
@@ -1524,6 +1525,7 @@ public sealed partial class Game1
                 _drawHullHitFlashes.Clear();
                 _drawHullHitFlashes.AddRange(_hullHitParticles.EnumerateFlashes());
                 _hullHitSparkRenderer.Draw(_drawHullHitViews, _drawHullHitFlashes, cameraEye, view, proj);
+                DrawHullHitLook(me, cameraEye, view, proj);   // HH1
 
                 // P463b / NG2 — shield flares (native ThingGeo::AddFlare,
                 // thinggeo.cpp:1243-1311). One per SHIELD_FLARE(222), on ships whose

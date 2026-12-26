@@ -107,6 +107,7 @@ public sealed class ProbeRenderer : IDisposable
         _textureStem = textureStem ?? meshes.Select(m => m.TextureStem).FirstOrDefault(s => !string.IsNullOrEmpty(s));
         MeshRadius = NativeShipResolver.MaxVertexRadius(meshes, lods);
         _materials = new(meshes, verts, indices);
+        Meshes = meshes;
         _vertices = new VertexBuffer(gd, typeof(VertexPositionNormalTexture), verts.Length, BufferUsage.WriteOnly);
         _vertices.SetData(verts);
         _indices = new IndexBuffer(gd, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.WriteOnly);
@@ -182,6 +183,9 @@ public sealed class ProbeRenderer : IDisposable
             gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, _triangleCount);
         }
     }
+
+    /// <summary>HH1 — the model's parts, in the file's units.</summary>
+    internal IReadOnlyList<MdlMesh> Meshes { get; }
 
     /// <summary>NL1 — the probe in the scene's true depth: raymarched smoke and the soft lamps are hidden by that picture alone.</summary>
     public void DrawDepth(in Matrix world, in Matrix view, in Matrix projection, Effect depthEffect, float near, float far)

@@ -16,6 +16,8 @@ public sealed class FlightEffectPools
     public ShipMotionTrailRibbons Motion { get; } = new();
     public HullHitSparkParticles HullHits { get; } = new();
     public ShieldFlareParticles Shields { get; } = new();
+    /// <summary>HH1 — empty unless <c>visuals.hullHits.look</c> is a.</summary>
+    public HullHitBursts HullBursts { get; } = new();
     public Flight.OwnShotEcho OwnShots { get; } = new();
     public WarpPulseController WarpPulses { get; } = new();
     /// <summary>FX3 — empty unless <c>visuals.miningBeam.look</c> is a or b.</summary>
@@ -45,6 +47,7 @@ public sealed class FlightEffectPools
         BoosterPlumes.Reset();
         Motion.Reset();
         HullHits.Reset();
+        HullBursts.Reset();
         Shields.Reset();
         // A held trigger keeps firing through an aleph, as on the server: only the
         // rounds belong to the old sector.
@@ -67,6 +70,7 @@ public sealed class FlightEffectPools
         BoosterClassic.Update(dt);
         Motion.Advance(dt);
         HullHits.Update(dt);
+        HullBursts.Update(dt);
         Shields.Update(dt);
     }
 }

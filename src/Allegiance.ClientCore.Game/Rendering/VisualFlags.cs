@@ -209,6 +209,9 @@ public static class VisualFlags
     /// <c>classic</c> is native's (<c>effect/thinggeo.cpp:758-917</c>), where a hull without an exhaust frame shows nothing; a and b
     /// are the port's own. Which ships have one, thrust, fuel and sound do not read it. Desktop only.</summary>
     public const string BoosterLookKey = "booster.look";
+    /// <summary>HH1 — how a hit that reaches the hull looks: <see cref="HullHitLook"/>. <c>classic</c> is native's flash and two bits
+    /// (<c>effect/thinggeo.cpp:1324-1345</c>); a is the port's own. Which hits show does not read it. Desktop only.</summary>
+    public const string HullHitsLookKey = "hullHits.look";
     /// <summary>RS1 — the Aleph Resonators, the heaviest missiles and the Nova Bomb: <see cref="HeavyWeaponsLook"/>.</summary>
     public const string HeavyWeaponsLookKey = "heavyWeapons.look";
 
@@ -460,6 +463,9 @@ public static class VisualFlags
         // BP1 — a is the default: the owner chose it on 2026-12-24. The order is that of BoosterLook.
         new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
             VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a"),
+        // HH1 — the order is that of HullHitLook. No key: the help page has no room for one more line.
+        new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down: a sparks and electric arcs",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
         new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "Aleph Resonator, anti-base missiles, Nova Bomb: a glow",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),

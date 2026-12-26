@@ -2233,6 +2233,7 @@ public sealed partial class Game1 : Game
         _motionTrailRenderer?.Dispose();
         _miningBoltRenderer?.Dispose();   // MB1
         _shieldHitRenderer?.Dispose();   // FX3
+        _hullHitLookRenderer?.Dispose();   // HH1
         _boosterPlumeRenderer?.Dispose();   // BP1
         _boosterDecals?.Dispose();
         _modelLampRenderer?.Dispose();   // NL1

@@ -239,6 +239,7 @@ public partial class Game1
 
         foreach (var bit in _drawHullHitViews) into.AddSphere(PoseConverter.ToXna(bit.Position) - eye, bit.Size);
         foreach (var flash in _drawHullHitFlashes) into.AddSphere(PoseConverter.ToXna(flash.Position) - eye, HullHitFlashRadius);
+        ProtectHullHits(into, eye);   // HH1
         foreach (var flare in _drawShieldFlares)
             into.AddSphere(PoseConverter.ToXna(flare.Center) - eye, MathF.Max(flare.Radius, flare.MeshRadius) * 1.3f);
         foreach (var blast in _drawExplosions) ProtectExplosion(into, blast, eye, view);

@@ -172,6 +172,10 @@ public sealed class NativeStationRenderer : IDisposable
         => MeshFor(modelStem) is not null && _parsed.TryGetValue(modelStem, out var mdl)
             ? mdl.Lights : Array.Empty<MdlLight>();
 
+    /// <summary>HH1 — the parts of a station model, in the file's units; null when it is undecodable.</summary>
+    internal IReadOnlyList<MdlMesh>? MeshesOf(string modelStem)
+        => MeshFor(modelStem) is not null && _parsed.TryGetValue(modelStem, out var mdl) ? mdl.Meshes : null;
+
     private void LogMissingModel(string stem, string why)
     {
         if (_missingModelLogged.Add(stem))
