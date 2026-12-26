@@ -55,7 +55,7 @@ public class LiveTurretGunnerBindingTests
         // per-tick teammate posBatch (SINGLE_SHIP_UPDATE); pin the old model
         // explicitly now that "native" is the default (native suppresses the
         // posBatch stream; orientation rides HEAVY/LIGHT there).
-        Broadcast = new() { ShipUpdateModel = "port" },
+        Broadcast = new() { ShipUpdateModel = "port", GunfireBatch = false },   // single shots: the test client reads no bundles
         Games =
         [
             new Gm { Name = "Turret Gunner", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] },
@@ -120,11 +120,14 @@ public class LiveTurretGunnerBindingTests
         private SetCluster? _set;
         private readonly List<ShipStatusMessage> _statuses = new();
         private readonly List<SingleShipUpdate> _singleUpdates = new();
+        private readonly List<ProjectileInstance> _shots = new();
 
         public LogonAck? Ack { get { lock (_gate) return _ack; } }
         public SetCluster? ShipAssignment { get { lock (_gate) return _set; } }
         public IReadOnlyList<ShipStatusMessage> Statuses { get { lock (_gate) return _statuses.ToArray(); } }
         public IReadOnlyList<SingleShipUpdate> SingleUpdates { get { lock (_gate) return _singleUpdates.ToArray(); } }
+
+        public IReadOnlyList<ProjectileInstance> Shots { get { lock (_gate) return _shots.ToArray(); } }
 
         public WireClient() => _t = new TcpTransport(this);
 
@@ -162,6 +165,7 @@ public class LiveTurretGunnerBindingTests
                         case SetCluster.Fmid: _set = SetCluster.Decode(m); break;
                         case ShipStatusMessage.Fmid: _statuses.Add(ShipStatusMessage.Decode(m)); break;
                         case SingleShipUpdate.Fmid: _singleUpdates.Add(SingleShipUpdate.Decode(m)); break;
+                        case ProjectileInstance.Fmid: _shots.Add(ProjectileInstance.Decode(m)); break;
                     }
                 }
             }
@@ -209,6 +213,33 @@ public class LiveTurretGunnerBindingTests
             (uint)Math.Floor(atuTime * 1000),
             new ControlData(0.9f, 0.0f, 0.0f, 1.0f),   // yaw hard over, full throttle → rapid slew
             o);
+    }
+
+    /// <summary>2026-12-26: a pilot in a turret has no pose of its own, so the server took it for a ship nobody had seen yet and sent its
+    /// shots to nobody: they hit and killed, but no screen showed them. The gunner boards in the hangar, as in a match.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void A_turret_shot_reaches_the_pilot_who_flies_the_ship()
+    {
+        Require.Artwork();
+        var (server, carrier, boarder, sp) = Setup(out short cId, out short bId);
+        using var _ = server; using var a = carrier; using var b = boarder;
+        WaitDocked(server, (carrier, sp.Carrier), (boarder, sp.Boarder));
+        boarder.SendBoard(cId);
+        Assert.True(PumpUntil(server, () => sp.Boarder.TurretId is not null, PumpMax) < PumpMax);
+        carrier.SendUndock();
+        Assert.True(PumpUntil(server, () => sp.Carrier.StationId is null, PumpMax) < PumpMax);
+
+        var gun = sp.Carrier.Weapons.First(w => w.MountId == sp.Boarder.TurretId!.Value);
+        for (int attempt = 0; attempt < 200 && !carrier.Shots.Any(s => s.LauncherId == bId); attempt++)
+        {
+            sp.Carrier.Ammo = Math.Max(sp.Carrier.Ammo, (short)100);
+            var atu = ClientActiveTurretUpdate.From((uint)Math.Floor(sp.Boarder.LastUpdate * 1000), ControlData.Neutral, sp.Boarder.Orientation);
+            boarder.SendActiveTurret(atu.Time, atu);
+            PumpUntil(server, () => false, 10);
+        }
+        Assert.True(gun.TurretRoundsFired > 0, "the turret never fired");
+        Assert.Contains(carrier.Shots, s => s.LauncherId == bId);
     }
 
     [Trait("Requires", "Artwork")]

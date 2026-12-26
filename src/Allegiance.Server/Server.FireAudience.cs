@@ -312,7 +312,10 @@ public sealed partial class Server
     private bool SendShipEmission(ConnectionId peer, Ship source, Sector sector, byte[] packet, EmissionPackets? shared = null,
         bool cull = false, EmissionCullOrigin origin = default)
     {
-        if (!EmissionVisible(peer, source, sector))
+        // A gunner in a turret has no pose of its own: what a viewer can place, see or not see is the carrier. The round keeps
+        // the gunner as its launcher (native weaponIGC.cpp:296-299).
+        var placed = source.ParentShip ?? source;
+        if (!EmissionVisible(peer, placed, sector))
         {
             _fireHidden++;
             return false;
@@ -328,18 +331,18 @@ public sealed partial class Server
         }
         // A projectile may hit after its launcher died. Preserve the already
         // known source without sending a pose that would revive a dead ship.
-        if (source.Fraction <= 0 || source.StationId is not null || source.ParentShip is not null)
+        if (placed.Fraction <= 0 || placed.StationId is not null || placed.ParentShip is not null)
         {
             if (!_emissionViewers.TryGetValue(peer, out var prior)
-                || !prior.Poses.TryGetValue(source.Id, out var known) || known.Ship != source)
+                || !prior.Poses.TryGetValue(placed.Id, out var known) || known.Ship != placed)
                 return false;
         }
-        else EnsureEmissionPose(peer, source, sector, shared);
+        else EnsureEmissionPose(peer, placed, sector, shared);
         var state = _emissionViewers[peer];
         // Count deliveries, not unique sim events: one round sent to ten viewers
         // contributes ten. This tests reliable source-pose history at enqueue,
         // never TCP acknowledgement or client rendering.
-        if (!state.Poses.TryGetValue(source.Id, out var pose) || pose.Ship != source)
+        if (!state.Poses.TryGetValue(placed.Id, out var pose) || pose.Ship != placed)
             _fireNeverPosed++;
         _fireSent++;
         SendPeer(peer, packet);
