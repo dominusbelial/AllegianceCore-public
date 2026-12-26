@@ -10,41 +10,54 @@ using Microsoft.Xna.Framework.Input;
 namespace Allegiance.ClientCore.MonoGame;
 
 /// <summary>
-/// FS1 — the final shot (<c>visuals.finalShot</c>): when the fall of a base ends the match, its last seconds are shown again from outside
-/// before the result. It is played from the recording of the match (MA-039) in a session of its own, while the real one stays connected
-/// and waits. A client only knows what happens in its own sector. The server keeps the last seconds around each last base
-/// (<see cref="FinalTape"/>): the skirmish's own always, another one with <c>finalTape</c>. Without that there is no replay for a pilot who was
-/// somewhere else.
+/// FS1/FS2 — the final shot (<c>visuals.finalShot</c>): when one event ends the match (a base falls, is captured or is built, a ship is destroyed,
+/// a flag or an artifact comes home), its last seconds are shown again from outside before the result. It is played from the recording of the
+/// match (MA-039) in a session of its own, while the real one stays connected and waits. A client only knows what happens in its own sector.
+/// The server keeps the last seconds wherever the match can end (<see cref="FinalTape"/>): the skirmish's own always, another one with
+/// <c>finalTape</c>. Without that there is no replay for a pilot who was somewhere else.
 /// </summary>
 public sealed partial class Game1
 {
-    /// <summary>The match must have ended this soon after the base fell.</summary>
-    private const long FinalShotEndsWithin = 15_000_000;
     private const double FinalShotPatience = 6, ServerTapePatience = 4;
     /// <summary>Stands for an answer that has not come; never completed.</summary>
     private static readonly TaskCompletionSource<FinalTape?> _serverTapeComes = new();
 
-    private sealed class FinalShot(MatchReplay replay, ConnectionSession theatre, MatchReplay.FallenBase fallen)
+    private sealed class FinalShot(MatchReplay replay, ConnectionSession theatre, long at, FinalEvent what)
     {
         public readonly MatchReplay Replay = replay;
         public readonly ConnectionSession Theatre = theatre;
-        public readonly MatchReplay.FallenBase Fallen = fallen;
-        public readonly FinalShotCamera Camera = new();
+        /// <summary>When it happened, in the recording.</summary>
+        public readonly long At = at;
+        public readonly FinalEvent What = what;
+        public readonly FinalShotCamera Camera = what.Kind switch
+        {
+            FinalEventKind.ShipDestroyed => new FinalKillCamera(ExplosionPresets.For(what.Blast).RadiusExplosion),
+            FinalEventKind.BaseDestroyed => new FinalShotCamera(),
+            FinalEventKind.BaseBuilt => new FinalShotCamera(FinalShotCamera.BuildFrom),
+            _ => new FinalShotCamera(FinalShotCamera.DockFrom),
+        };
         public ConnectionSession Live = null!;
         public Action Restore = static () => { };
+        /// <summary>The base, or the place where the ship was last seen.</summary>
         public Vector3 Base;
+        /// <summary>How far the ship was drawn from where it blew up, when it did: a drawn ship lags a little.</summary>
+        public Vector3? Slip;
+        public ExplosionEntity? Blast;
         public float BaseRadius;
         public string Line = "";
         public ExternalView View;
-        /// <summary>The base was in another sector: the server's tape of it, and how much of it has been shown.</summary>
+        /// <summary>It was in another sector: the server's tape of it, and how much of it has been shown.</summary>
         public ServerTapeView? Tape;
-        public short Sector = -1;
-        public double Time => (Replay.PositionMicroseconds - Fallen.At) / 1e6;
+        /// <summary>The player's own ship is gone with the event and there is no tape: from then on the clock runs alone.</summary>
+        public bool Alone, EventShown;
+        public short Sector = what.Sector;
+        public double Time => (Replay.PositionMicroseconds - At) / 1e6;
     }
 
-    private sealed class ServerTapeView(FinalTape tape, long fell)
+    private sealed class ServerTapeView(FinalTape tape, long happened)
     {
         private int _next;
+        private bool _done;
         public FinalTape Tape => tape;
         public void Play(ConnectionSession theatre, MatchReplay clock, long to)
         {
@@ -52,11 +65,11 @@ public sealed partial class Game1
             {
                 for (; _next < tape.Frames.Length; _next++)
                 {
-                    long at = fell + (long)((tape.Frames[_next].At - tape.Fell) * 1e6);
+                    long at = happened + (long)((tape.Frames[_next].At - tape.At) * 1e6);
                     if (at > to) break;
                     if (at < clock.PositionMicroseconds) continue;   // the player's own recording has shown it
                     clock.Pass(theatre, at);
-                    if (tape.Frames[_next].Health is null) theatre.World.EndTapeBase(tape.Station);
+                    if (!_done && tape.Frames[_next].At >= tape.At) { _done = true; theatre.World.ApplyTapeEvent(tape.What, tape.Base); }
                     theatre.World.ApplySectorTape(tape.Sector, tape.Frames[_next], clock.PositionMicroseconds / 1000);
                 }
                 clock.Pass(theatre, to);
@@ -97,7 +110,7 @@ public sealed partial class Game1
             _finalShotOpening = null;
             if (opened.IsCompletedSuccessfully && opened.Result is { } replay) WindFinalShot(replay);
         }
-        if (_finalShotWinding is { } waiting && _skirmish is null) ReceiveServerTape(waiting.Shot.Fallen.Station);
+        if (_finalShotWinding is { } waiting && _skirmish is null) ReceiveServerTape(waiting.Shot.What.Subject);
         if (_finalShotWinding is { Work.IsCompleted: true } wound && (_serverTape is null or { IsCompleted: true } || _nowSeconds > _serverTapeUntil))
         {
             _finalShotWinding = null;
@@ -122,7 +135,7 @@ public sealed partial class Game1
     /// <summary>Play a session of its own up to just before the end, without a picture or a sound.</summary>
     private void WindFinalShot(MatchReplay replay)
     {
-        if (replay.LastFallenBase is not { } fallen || replay.DurationMicroseconds - fallen.At > FinalShotEndsWithin)
+        if (replay.Decided is not { } decided)
         {
             replay.Dispose();
             return;   // won in another way
@@ -136,12 +149,12 @@ public sealed partial class Game1
         replay.Tail = (long)(FinalShotCamera.After * 1e6);
         if (_skirmish is null)
         {
-            _session.AskFinalTape(fallen.Station);
+            _session.AskFinalTape(decided.What.Subject);
             _serverTape = _serverTapeComes.Task;
             _serverTapeUntil = Math.Min(_nowSeconds + ServerTapePatience, _finalShotUntil - 0.5);
         }
-        long to = Math.Max(0, fallen.At - (long)(FinalShotCamera.Before * 1e6));
-        _finalShotWinding = (new(replay, theatre, fallen), Task.Run(() =>
+        long to = Math.Max(0, decided.At - (long)(FinalShotCamera.Before * 1e6));
+        _finalShotWinding = (new(replay, theatre, decided.At, decided.What), Task.Run(() =>
         {
             for (long at = 0; at < to;)
             {
@@ -158,16 +171,19 @@ public sealed partial class Game1
         lock (shot.Theatre.Gate)
         {
             var world = shot.Theatre.World;
-            if (!PlayerIsAt(world, shot)) FollowTape(shot);
-            if (!world.Stations.TryGetValue(shot.Fallen.Station, out var station) || station.Position is not { Length: 3 }) why = "the base was never seen";
-            else if (world.MyShipId is not { } me || !world.Ships.TryGetValue(me, out var own) || own.StationId >= 0 && shot.Tape is null || own.SectorId != station.ClusterId)
-                why = $"you were in another sector (base in {station.ClusterId}, you in {(world.MyShipId is { } i && world.Ships.TryGetValue(i, out var s) ? s.StationId >= 0 ? "a hangar" : s.SectorId : "none")})";
+            var what = shot.What;
+            bool here = PlayerIsAt(world, shot), leaves = world.MyShipId is { } mine && what.EndsFlightOf(mine);
+            // The player's own recording ends for this sector in the very moment that is to be shown; the server's does not.
+            if (!here || leaves) FollowTape(shot, showOwn: true);
+            shot.Alone = shot.Tape is null && leaves;
+            if (shot.Tape is null && !here)
+                why = $"you were in another sector (it happened in {shot.Sector}, you in {(world.MyShipId is { } i && world.Ships.TryGetValue(i, out var s) ? s.StationId >= 0 ? "a hangar" : s.SectorId : "none")})";
+            else if (!PlaceFinalShot(world, shot)) why = "the place was never seen";
             else
             {
-                shot.Base = PoseConverter.ToXna(Vec(station.Position));
-                shot.BaseRadius = _shopCatalog?.StationTypes is { } types && types.TryGetValue(station.StationTypeId, out var type) && type.Radius > 0f ? type.Radius : 100f;
-                string pilot = world.Ships.TryGetValue(shot.Fallen.Launcher, out var winner) ? winner.CharacterName ?? "" : "";
-                shot.Line = pilot.Length > 0 ? $"{pilot} destroys {station.Name ?? "the base"}" : station.Name ?? "";
+                string pilot = what.ActorName.Length == 0 && world.Ships.TryGetValue(world.TapeShip(what.Actor), out var winner) ? winner.CharacterName ?? "" : what.ActorName;
+                string thing = what.SubjectName.Length == 0 && what.OfBase && world.Stations.TryGetValue(what.Subject, out var named) ? named.Name ?? "" : what.SubjectName;
+                shot.Line = (what with { ActorName = pilot, SubjectName = thing }).Line();
             }
         }
         if (why is not null) { CloseFinalShot(shot, why); return; }
@@ -196,29 +212,51 @@ public sealed partial class Game1
 
     private static bool PlayerIsAt(ClientWorld world, FinalShot shot)
     {
-        if (world.Stations.TryGetValue(shot.Fallen.Station, out var station)) shot.Sector = station.ClusterId;
+        if (shot.Sector < 0 && world.Stations.TryGetValue(shot.What.Subject, out var station)) shot.Sector = station.ClusterId;   // a server from before FS2
         return world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own) && own.StationId < 0 && own.SectorId == shot.Sector;
     }
 
-    /// <summary>From here on show what the server saw at the base. False: there is no such tape.</summary>
-    private bool FollowTape(FinalShot shot)
+    /// <summary>Where to look, before the first picture. False: nobody knows.</summary>
+    private bool PlaceFinalShot(ClientWorld world, FinalShot shot)
     {
-        var tape = _skirmish is { } own ? own.FinalTapeOf(shot.Fallen.Station) : _serverTape is { IsCompletedSuccessfully: true } came ? came.Result : null;
-        if (tape is not { Frames.Length: > 0 }) return false;
-        shot.Theatre.World.EnterSectorTape(tape.Sector, tape.Base);
-        shot.Tape = new(tape, shot.Fallen.At);
+        var what = shot.What;
+        if (what.Kind == FinalEventKind.ShipDestroyed)
+        {
+            shot.Base = PoseConverter.ToXna(what.Position);
+            shot.BaseRadius = what.Radius;
+            return true;
+        }
+        if (world.Stations.TryGetValue(what.Subject, out var station) && station.Position is { Length: 3 })
+        {
+            shot.Base = PoseConverter.ToXna(Vec(station.Position));
+            shot.BaseRadius = _shopCatalog?.StationTypes is { } types && types.TryGetValue(station.StationTypeId, out var type) && type.Radius > 0f ? type.Radius : 100f;
+            return true;
+        }
+        shot.Base = PoseConverter.ToXna(what.Position);
+        shot.BaseRadius = what.Radius > 0f ? what.Radius : 100f;
+        return what.Sector >= 0;   // one that is not built yet, or that this side never saw
+    }
+
+    /// <summary>From here on show what the server saw. False: there is no such tape.</summary>
+    private bool FollowTape(FinalShot shot, bool showOwn = false)
+    {
+        var tape = _skirmish is { } own ? own.DecidedTape() : _serverTape is { IsCompletedSuccessfully: true } came ? came.Result : null;
+        if (tape is not { Frames.Length: > 0 } || tape.What.Kind != shot.What.Kind || tape.What.Subject != shot.What.Subject) return false;
+        shot.Theatre.World.EnterSectorTape(tape, showOwn);
+        shot.Tape = new(tape, shot.At);
+        if (shot.Sector < 0) shot.Sector = tape.Sector;
         if (_finalShot is not null) Console.WriteLine($"[final-shot] you left at {shot.Time:0.0} s; the server's view goes on");
         return true;
     }
 
     /// <summary>The answer of a server elsewhere is unpacked in the background.</summary>
-    private void ReceiveServerTape(short station)
+    private void ReceiveServerTape(short subject)
     {
         if (_serverTape != _serverTapeComes.Task) return;
         byte[] packed;
         lock (_session.Gate)
         {
-            if (_session.World.FinalTapeAnswer is not { } answer || answer.Station != station) return;
+            if (_session.World.FinalTapeAnswer is not { } answer || answer.Subject != subject) return;
             packed = answer.Packed;
         }
         _serverTape = packed.Length == 0 ? Task.FromResult<FinalTape?>(null) : Task.Run(() =>
@@ -244,11 +282,12 @@ public sealed partial class Game1
         if (skip || shot.Time >= FinalShotCamera.After || shot.Live.World.GameOverResult is null) { EndFinalShot(); return; }   // over, or a new match has begun
         _rewatchMicroseconds += seconds * 1e6;
         if (shot.Tape is { } other) other.Play(shot.Theatre, shot.Replay, (long)_rewatchMicroseconds);
+        else if (shot.Alone && _rewatchMicroseconds >= shot.At) PlayAlone(shot);
         else
             try { shot.Replay.AdvanceTo(shot.Theatre, (long)_rewatchMicroseconds); }
             catch (MatchRecordingRefusedException) { EndFinalShot(); return; }
         // The player went home before the base fell, or into the next sector: their recording goes on there.
-        if (shot.Tape is null)
+        if (shot.Tape is null && !shot.EventShown)
         {
             bool stays;
             lock (shot.Theatre.Gate) stays = PlayerIsAt(shot.Theatre.World, shot) || FollowTape(shot);
@@ -256,6 +295,20 @@ public sealed partial class Game1
         }
         _directorActive = true;
         PlayRewatchFrame(ref gameTime, seconds, elapsed);
+    }
+
+    /// <summary>The recording goes on where the player was sent; the picture stays.</summary>
+    private void PlayAlone(FinalShot shot)
+    {
+        if (!shot.EventShown)
+        {
+            shot.EventShown = true;
+            try { shot.Replay.AdvanceTo(shot.Theatre, shot.At - 1); }
+            catch (MatchRecordingRefusedException) { EndFinalShot(); return; }
+            shot.Replay.Pass(shot.Theatre, shot.At);
+            lock (shot.Theatre.Gate) shot.Theatre.World.ShowEventWithoutTape(shot.What);
+        }
+        shot.Replay.Pass(shot.Theatre, (long)_rewatchMicroseconds);
     }
 
     /// <summary>Back to the real match, with its result.</summary>
@@ -302,23 +355,45 @@ public sealed partial class Game1
             var world = shot.Theatre.World;
             Vector3? ship = null, missile = null;
             float radius = 25f;
-            if (world.Ships.TryGetValue(shot.Fallen.Launcher, out var winner) && winner is { StationId: < 0, IsDead: false } && winner.Latest is { } update)
+            short actor = world.TapeShip(shot.What.Actor), subject = world.TapeShip(shot.What.Subject);
+            bool hunts = shot.What.Kind == FinalEventKind.ShipDestroyed;
+            if (Flying(actor) is { } winner)
             {
-                ship = PoseConverter.ToXna(RemoteShipDrawPose(world, shot.Fallen.Launcher, update, winner).Position);
-                if (HullLength(winner.HullId) is > 0f and var length) radius = length * 0.5f;
+                ship = winner.At;
+                if (winner.Length > 0f) radius = winner.Length * 0.5f;
             }
-            // The first of its missiles that is still on its way to the base.
+            // The ship that is hit is where it is seen; from the hit on, where it blew up. The fireball drifts on with its speed.
+            if (hunts)
+                if (shot.Time < 0) { if (Flying(subject) is { } prey) shot.Base = prey.At; }
+                else
+                {
+                    // The fireball starts where the ship was last drawn, which is not quite where the server had it.
+                    var seen = shot.Blast ??= BlastOf(shot.What);
+                    float age = seen is null ? (float)shot.Time : Math.Max(0, ClientNowMilliseconds - seen.ReceivedLocalMs) * 0.001f;
+                    var fire = PoseConverter.ToXna(seen is null ? shot.What.Position + shot.What.Velocity * age : seen.Position + seen.Velocity * age);
+                    shot.Slip ??= Vector3.Distance(shot.Base, fire) < 200f ? shot.Base - fire : Vector3.Zero;
+                    shot.Base = fire + shot.Slip.Value * MathHelper.Clamp(1f - (float)shot.Time / 0.4f, 0f, 1f);
+                }
+            // The first of its missiles that is still on its way.
             MissileEntity? first = null;
             foreach (var m in world.Missiles.Values)
-                if (m.LauncherId == shot.Fallen.Launcher && m.TargetType == Allegiance.Core.IgcObjectType.Station && m.TargetId == shot.Fallen.Station
+                if (m.LauncherId == actor && m.TargetId == subject && m.TargetType == (hunts ? Allegiance.Core.IgcObjectType.Ship : Allegiance.Core.IgcObjectType.Station)
                     && (first is null || Vector3.DistanceSquared(PoseConverter.ToXna(m.Position), shot.Base) < Vector3.DistanceSquared(PoseConverter.ToXna(first.Position), shot.Base)))
                     first = m;
             if (first is not null) missile = PoseConverter.ToXna(_missileMotion.Shown(first.MissileId, first.Position));
             scene = new(shot.Base, shot.BaseRadius, ship, radius, missile);
+
+            (Vector3 At, float Length)? Flying(short id) => world.Ships.TryGetValue(id, out var one) && one is { StationId: < 0, IsDead: false, IsGone: false } && one.Latest is { } update
+                ? (PoseConverter.ToXna(RemoteShipDrawPose(world, id, update, one).Position), HullLength(one.HullId)) : null;
         }
         shot.View = shot.Camera.Step(shot.Time, dt, scene);
         return (shot.View.View(), Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(ExternalCameras.DefaultFovDegrees), aspect, 3f, ExternalCameras.FarPlane), shot.View.Eye);
     }
+
+    /// <summary>The explosion of the ship that was destroyed, as it is drawn.</summary>
+    private ExplosionEntity? BlastOf(FinalEvent what) => _sceneExplosions
+        .Where(b => b.ClusterId == what.Sector && b.Type == what.Blast && (b.ShipId == what.Subject || (b.Position - what.Position).Length() < 150f))
+        .MinBy(b => (b.Position - what.Position).Length());
 
     private void DrawFinalShotLine(FinalShot shot)
     {

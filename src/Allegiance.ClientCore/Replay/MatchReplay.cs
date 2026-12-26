@@ -15,7 +15,7 @@ namespace Allegiance.ClientCore.Replay;
 /// the client loads itself: the server sends the whole map (sectors, stations, asteroids, alephs) as messages, so it is
 /// in the file.</para>
 /// </summary>
-public sealed class MatchReplay : IDisposable
+public sealed partial class MatchReplay : IDisposable
 {
     private const int MaxPacketBytes = 16 * 1024 * 1024;
     private readonly FileStream _file;
@@ -30,10 +30,8 @@ public sealed class MatchReplay : IDisposable
     public MatchRecordingHeader Header { get; }
     public long DurationMicroseconds => Header.DurationMicroseconds;
     public long PositionMicroseconds { get; private set; }
-    /// <summary>FS1 — a base was destroyed, by whom (-1: not a ship) and when.</summary>
-    public readonly record struct FallenBase(long At, short Station, short Launcher);
-    /// <summary>The last base destroyed in this recording.</summary>
-    public FallenBase? LastFallenBase { get; private set; }
+    /// <summary>FS2 — the event that ended the match, and when (<c>MatchReplay.Ending.cs</c>).</summary>
+    public (long At, FinalEvent What)? Decided { get; private set; }
     /// <summary>FS1 — the clock may run on for this long after the end, so that what the last message began can end.</summary>
     public long Tail { get; set; }
     /// <summary>Everything in the file has been played.</summary>
@@ -77,12 +75,12 @@ public sealed class MatchReplay : IDisposable
                 ushort id = BinaryPrimitives.ReadUInt16LittleEndian(_block.AsSpan(_at + 2));
                 if (size < FedMessageHeader.HeaderSize || size > end - _at) throw MatchRecordingHeader.Damaged();
                 held.Add(id);
-                if (id == StationDestroyed.Fmid && size >= StationDestroyed.FixedSize)
-                    LastFallenBase = new(_nextTime, BinaryPrimitives.ReadInt16LittleEndian(_block.AsSpan(_at + 4)), BinaryPrimitives.ReadInt16LittleEndian(_block.AsSpan(_at + 6)));
+                NoteEnding(id, _block.AsSpan(_at, size));
                 if (id == MissionDef.Fmid) missions.Add(_block.AsSpan(_at, size).ToArray());
                 _at += size;
             }
         }
+        FindEnding();
         // Format 1 has no list of its messages, so this is where a file of that format is found out.
         if (MatchRecordingLayout.Problem(Header, held, changed) is { } problem) throw new MatchRecordingRefusedException(problem);
         foreach (var message in missions)

@@ -345,7 +345,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                 {
                     cost = _server.TickWork();
                     _challenge?.AfterTick(_server);
-                    _finalTape?.Sample(_server.Missions[0]);   // FS1
+                    if (_finalTape is { } tape) _server.SampleFinalTape(tape, _server.Missions[0]);   // FS1
                 }
                 _server.TickCadence(cost);
             }

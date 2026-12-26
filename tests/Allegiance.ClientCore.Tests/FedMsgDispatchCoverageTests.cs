@@ -90,7 +90,7 @@ public class FedMsgDispatchCoverageTests
         // derives the roster from PLAYERINFO(10) + KILL_SHIP(105) as native.
         (211, "SideRoster"),
         (213, "ProjectileHullHit"), (214, "ClusterWarningUpdate"), (215, "QueuedCommandUpdate"),
-        (221, "GunfireBatch"), (222, "ShieldFlare"), (223, "InfectionUpdate"), (224, "BotLogins"), (226, "AiPilots"), (227, "FinalTapePart"),
+        (221, "GunfireBatch"), (222, "ShieldFlare"), (223, "InfectionUpdate"), (224, "BotLogins"), (226, "AiPilots"), (227, "FinalTapePart"), (228, "FinalEvent"),
         (216, "CollisionEvent"), (217, "VictimDamaged"), (853, "MineStrength"), (991, "TimescaleUpdate"),
     };
 
@@ -280,13 +280,13 @@ public class FedMsgDispatchCoverageTests
         Assert.Equal(ExpectedConsumedServerSent.Length, consumed.Count);
         Assert.Equal(KnownUnconsumedServerSent.Length, unconsumed.Count);
         Assert.Equal(100, consumed.Count(f => supportedNativeServerSent.Contains(f)));
-        // 19 port-added consumed messages: P994 adds GUNFIRE_BATCH(221), NG2 SHIELD_FLARE(222), P1170 INFECTION_UPDATE(223),
-        // P1156b BOT_LOGINS(224), AP1D AI_PILOTS(226), FS1 FINAL_TAPE(227).
+        // 20 port-added consumed messages: P994 adds GUNFIRE_BATCH(221), NG2 SHIELD_FLARE(222), P1170 INFECTION_UPDATE(223),
+        // P1156b BOT_LOGINS(224), AP1D AI_PILOTS(226), FS1 FINAL_TAPE(227), FS2 FINAL_EVENT(228).
         // P266's lead stream (210) retired in P804, like P774's 209/219.
-        Assert.Equal(19, consumed.Count(f => !supportedNativeServerSent.Contains(f)));
+        Assert.Equal(20, consumed.Count(f => !supportedNativeServerSent.Contains(f)));
 
-        // Sanity: P820c's 113 entries plus P994's batch frame, NG2's shield flare, P1170's infection, P1156b's bot logins, AP1D's AI pilots and FS1's final tape.
-        Assert.Equal(119, ExpectedConsumedServerSent.Length);
+        // Sanity: P820c's 113 entries plus P994's batch frame, NG2's shield flare, P1170's infection, P1156b's bot logins, AP1D's AI pilots, FS1's final tape and FS2's final event.
+        Assert.Equal(120, ExpectedConsumedServerSent.Length);
         Assert.Equal(3, KnownUnconsumedServerSent.Length);
         Assert.Equal(103, supportedNativeServerSent.Length);
     }

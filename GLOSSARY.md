@@ -3171,6 +3171,21 @@ list in **reverse**.
   shown, not carried out (`src/Allegiance.ClientCore.Game/Game1.AiPilotOnline.cs`). Tests:
   `tests/Allegiance.Core.Tests/AP1DAiPilotServerTests.cs`, `tests/Allegiance.ClientCore.Tests/AP1DPilotOrdersTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/AP1DAiPilotOnlineTests.cs`; proof: `tools/ap1d-online-proof/`; report: `AI_PILOT_AP1D.md`.
+- **Final event, final tape, watched sectors, closing moment (FS1, FS2)** — the *final event* is the one thing that ended the match
+  and can be seen: which kind (ship destroyed, base destroyed, captured or built, flag or artifact home), who did it, to what, where.
+  `FINAL_EVENT(228)` carries it directly before the result; a clock, a vote, an empty side or a technology has none. The *final
+  tape* is the last 12 seconds of the sector of that event, kept by the server in the *watched sectors* (those where the match can
+  end now) and sent after the end to a client that asks (`FINAL_TAPE(227)`, versions 1 and 2, `finalTape`). The *closing moment* is
+  the one picture with the explosion that a tape gets when the result does not wait (`finalExplosionSeconds` 0). The client's *final
+  shot* shows it. Files: `src/Allegiance.Core/Wire/FinalEvent.cs`, `src/Allegiance.Core/Wire/FinalTape.cs`,
+  `src/Allegiance.Server/Server.FinalEvents.cs`, `src/Allegiance.Server/Server.FinalTape.cs`,
+  `src/Allegiance.Server/Server.FinalExplosion.cs`, `src/Allegiance.SinglePlayer/FinalTape.cs`,
+  `src/Allegiance.ClientCore/Replay/MatchReplay.Ending.cs`, `src/Allegiance.ClientCore/State/ClientWorld.SectorTape.cs`,
+  `src/Allegiance.ClientCore.Game/Game1.FinalShot.cs`, `src/Allegiance.ClientCore.Game/Rendering/FinalShotCamera.cs`,
+  `src/Allegiance.ClientCore.Game/Rendering/FinalKillCamera.cs`. Tests: `tests/Allegiance.Core.Tests/FS2MatchEndTests.cs`,
+  `tests/Allegiance.ClientCore.Tests/FS2FinalEventTests.cs`, `tests/Allegiance.ClientCore.Tests/FS2FinalTapeCostTests.cs`,
+  `tests/Allegiance.ClientCore.MonoGame.Tests/FS2FinalKillCameraTests.cs`; proof: `tools/fs1-final-shot-proof/`; report:
+  `FINAL_SHOT_FS2.md`.
 - **AI commander switch, command seat, parked commander (AC1)** — in an offline skirmish the player hands the side's command (money,
   research, builders, miners) to the bots and takes it back during the battle. The **command seat** is the one answer to "who
   commands", kept by the battle in `src/Allegiance.SinglePlayer/SkirmishHost.Command.cs` and told to the bot workers in one message.

@@ -9,6 +9,13 @@ Run from the repository root with artwork configured:
 ~/.dotnet/dotnet run --project tools/p906-tick-order-proof -- broadcast .scratch/p906/broadcast 20
 ```
 
+`--clients 400 --tape on` and `--clients 400 --tape off` after the seconds measure
+the server's final tape (FS2) at 200 against 200: the match is then a deathmatch
+near its goal, so the tape, when on, records the whole battle; `TapeBytes` in
+`result.json` says what it holds. `--tape timed` takes the tape's step beside the
+server's tick and reports its own time (`TapeStepMs`): use it on a busy machine,
+where the whole tick varies more than the tape costs. Without these two options nothing differs.
+
 Each arm creates 200 real TCP clients and a separate server process with server
 GC, native ship updates, pool transport, immutable snapshots, encode-once and
 parallel build. The server holds the firing-range controls; clients observe

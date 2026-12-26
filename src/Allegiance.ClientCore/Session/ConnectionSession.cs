@@ -2200,6 +2200,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                 case FinalTapePart.Fmid:
                     _world.Apply(FinalTapePart.Decode(m));   // FS1
                     break;
+                case FinalEvent.Fmid:
+                    _world.Apply(FinalEvent.Decode(m));   // FS2
+                    break;
                 case AiPilots.Fmid:
                     _world.Apply(AiPilots.Decode(m));   // AP1D
                     break;

@@ -1,4 +1,4 @@
-// FS1 — film the final shot from a recording of a match that ended with the fall of a base.
+// FS1/FS2 — film the final shot: from a recording, or of a skirmish that is made to end in one of the ways that have one.
 //
 //   SDL_VIDEODRIVER=offscreen fs1-final-shot-proof <output dir> <recording.alrec | live> [--size 800x480] [--visuals key=on,...]
 //
@@ -6,8 +6,11 @@
 // live --elsewhere on: a comrade destroys the enemy's base in another sector while the player stays at home.
 // live --elsewhere leaves: the player goes through an aleph four seconds before a comrade destroys the base they were at.
 // live --elsewhere on --remote on: the same, but the game does not know the server as its own and asks it for the tape over the network.
+// live --kind kill|death|lastlife|capture|built|flag|artifact: another event ends the match (Staged.cs); --elsewhere and --remote as above.
+// live --tape off: the skirmish keeps no tape, so that only the player's own recording is shown.
+// --hud classic: the other HUD style. --hide on: as after Ctrl+F1.
 // All write moment.png, the picture two seconds after the base fell.
-// Writes final-shot.mp4 (needs ffmpeg). The offscreen surface is always 800x480; a larger size needs a real display. The recording is only read; settings live in the output directory.
+// Writes sheet.png (twelve moments of the replay) and final-shot.mp4, or final-shot.avi where there is no ffmpeg. The offscreen surface is always 800x480; a larger size needs a real display. The recording is only read; settings live in the output directory.
 // Run it from the repository root.
 using System.Diagnostics;
 using System.Reflection;
@@ -32,7 +35,7 @@ Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", Path.Combine(output, "conf
 Environment.SetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS", Path.Combine(output, "player.json"));
 Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_SETTINGS", Path.Combine(output, "hud.json"));
 Environment.SetEnvironmentVariable("ALLEGIANCE_GRAPHICS_SETTINGS", Path.Combine(output, "graphics.json"));
-new HudSettings { ControlHintSeen = true }.Save(Path.Combine(output, "hud.json"));
+new HudSettings { ControlHintSeen = true, Style = Option("--hud", "modern") == "classic" ? HudStyle.Classic : HudStyle.Modern }.Save(Path.Combine(output, "hud.json"));
 new IntroPreferences { ShowStartupTrainingSuggestion = false, Pilot = "Pilot", Lobby = "http://127.0.0.1:1" }.Save();
 
 var plan = new AutoProofPlan { AutoSide = 0, AutoReady = true, AutoLaunchRequested = true, LaunchHull = "" };
@@ -44,17 +47,21 @@ using var game = new Game1(new Game1.LaunchOptions
     VisualsOverride = "finalShot=on," + Option("--visuals", "remoteTimeline=on"),
 });
 game.Content.RootDirectory = content;
-var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves", Option("--remote", "") == "on");
+var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves", Option("--remote", "") == "on",
+    Option("--kind", "base"), Option("--tape", "on") == "on", Option("--hide", "") == "on");
 game.Components.Add(film);
 game.Run();
 return film.Good ? 0 : 1;
 
-internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote) : DrawableGameComponent(game)
+internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote, string kind, bool tape, bool hide) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
     private readonly List<double> _frames = [];
     private Process? _ffmpeg;
+    private JpegFilm? _jpegs;
+    private Sheet? _sheet;
+    private readonly Staged _staged = new(kind, elsewhere);
     private byte[] _pixels = [];
     private double _ended = -1, _began = -1, _asked = -1;
     private long _written;
@@ -70,6 +77,7 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
     {
         double now = _watch.Elapsed.TotalSeconds;
         bool playing = Get("_finalShot") is not null;
+        if (hide) Field("_hudHidden").SetValue(game, true);
         _state = Get("_state")!.ToString()!;
         if (recording.Length == 0 && _asked < 0) { if (now > 3) Live(now); }
         else if (now > 3 && _asked < 0)
@@ -90,6 +98,8 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
         bool waiting = Get("_finalShotOpening") is not null || Get("_finalShotWinding") is not null;
         if (_asked >= 0 && now > _asked + (recording.Length == 0 ? 25 : 1) && !playing && !waiting && (_began < 0 || now > _ended + 3) || now > 150)
         {
+            _jpegs?.Dispose();
+            _sheet?.Save(GraphicsDevice, Path.Combine(output, "sheet.png"));
             _ffmpeg?.StandardInput.Close();
             _ffmpeg?.WaitForExit();
             Good = _began > 0 && ReferenceEquals(Get("_session"), _live) && Get("_rewatch") is null && (_state == _stateBefore || recording.Length == 0);   // after a real match the server calls everybody to the ready screen
@@ -140,6 +150,19 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
             });
         }
         if (remote) ((SkirmishHost)Get("_skirmish")!).OnSimulation(server => server.Config.FinalTape = true);
+        if (!tape) ((SkirmishHost)Get("_skirmish")!).KeepFinalTape(false);
+        if (kind != "base")
+        {
+            if (now < _launched + 6) return;
+            short pilot = ((ConnectionSession)Get("_session")!).World.MyShipId!.Value;
+            if (!((SkirmishHost)Get("_skirmish")!).OnSimulation(server => _staged.Step(server, pilot))) return;
+            _asked = now;
+            _stateBefore = _state;
+            _live = Get("_session");
+            Console.WriteLine($"FS2 decided {now - _launched:0.0} s after the launch");
+            GoRemote();
+            return;
+        }
         if (now < _launched + 16) return;
         _asked = now;
         _stateBefore = _state;
@@ -161,6 +184,11 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
             }
             return $"{bases.Count} base(s) destroyed by {ship.Name}";
         }));
+        GoRemote();
+    }
+
+    private void GoRemote()
+    {
         if (!remote) return;
         _host = Get("_skirmish");   // the server runs on
         Field("_skirmish").SetValue(game, null);
@@ -177,14 +205,29 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
         if (due <= _written) return;
         var pp = GraphicsDevice.PresentationParameters;
         int w = pp.BackBufferWidth, h = pp.BackBufferHeight;
-        if (_ffmpeg is null)
+        if (_pixels.Length == 0)
         {
             _pixels = new byte[w * h * 4];
-            _ffmpeg = Process.Start(new ProcessStartInfo("ffmpeg", $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {w}x{h} -r 30 -i - -pix_fmt yuv420p -crf 20 \"{Path.Combine(output, "final-shot.mp4")}\"")
-                { RedirectStandardInput = true })!;
+            _sheet = new(w, h);
+            try
+            {
+                _ffmpeg = Process.Start(new ProcessStartInfo("ffmpeg", $"-y -loglevel error -f rawvideo -pix_fmt rgba -s {w}x{h} -r 30 -i - -pix_fmt yuv420p -crf 20 \"{Path.Combine(output, "final-shot.mp4")}\"")
+                    { RedirectStandardInput = true });
+            }
+            catch (System.ComponentModel.Win32Exception) { _jpegs = new(Path.Combine(output, "final-shot.avi"), w, h, 30); }
         }
         GraphicsDevice.GetBackBufferData(_pixels);
-        for (; _written < due; _written++) _ffmpeg.StandardInput.BaseStream.Write(_pixels);
+        if (_jpegs is not null)
+        {
+            using var texture = new Texture2D(GraphicsDevice, w, h);
+            texture.SetData(_pixels);
+            using var jpeg = new MemoryStream();
+            texture.SaveAsJpeg(jpeg, w, h);
+            _jpegs.Add(jpeg.ToArray(), (int)(due - _written));
+            _written = due;
+        }
+        for (; _written < due; _written++) _ffmpeg!.StandardInput.BaseStream.Write(_pixels);
+        if (shot is not null) _sheet!.See((double)shot.GetType().GetProperty("Time", Hidden)!.GetValue(shot)!, _pixels);
         if (shot is null) return;
         var type = shot.GetType();
         double time = (double)type.GetProperty("Time", Hidden)!.GetValue(shot)!;

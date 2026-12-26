@@ -23,10 +23,19 @@ public sealed class FS1FinalTapeTests
         return mission;
     }
 
+    private static IEnumerable<short> LastBases(Mission mission, Func<Side, int> kills) => mission.LastRestartBases().Select(b => b.Data.ClusterId);
+
     private static void Fell(Mission mission, short id)
     {
         var sector = mission.Sectors.First(s => s.StationRuntimes.Any(b => b.StationId == id));
         sector.RemoveStation(sector.StationRuntimes.First(b => b.StationId == id));
+    }
+
+    private static void Decided(FinalTapeKeeper keeper, Mission mission, bool last = false)
+    {
+        var station = mission.Sectors.SelectMany(s => s.StationRuntimes).First(b => b.StationId == Last);
+        Fell(mission, Last);
+        keeper.Decided(mission, new() { Kind = FinalEventKind.BaseDestroyed, Subject = Last, Sector = 10, Position = station.Center }, ExportStation.FromStation(station.Data), last);
     }
 
     private static void Run(FinalTapeKeeper keeper, Mission mission, double seconds)
@@ -34,7 +43,7 @@ public sealed class FS1FinalTapeTests
         for (double end = mission.LastUpdate + seconds; mission.LastUpdate < end;)
         {
             mission.Update(mission.LastUpdate + 0.05);
-            keeper.Sample(mission);
+            keeper.Sample(mission, LastBases);
         }
     }
 
@@ -46,21 +55,20 @@ public sealed class FS1FinalTapeTests
         Run(keeper, mission, 2);
         Fell(mission, Other);                 // not the last one: nothing is kept of it
         Run(keeper, mission, 20);
-        Assert.Null(keeper.Of(Last));
+        Assert.Null(keeper.Of());
 
-        Fell(mission, Last);
+        Decided(keeper, mission);
         keeper.Exploded(new ExplosionEvent { ClusterId = 10, Type = 1 });
         keeper.Exploded(new ExplosionEvent { ClusterId = 99, Type = 1 });
         Run(keeper, mission, 12);
 
-        var tape = keeper.Of(Last)!;
+        var tape = keeper.Of()!;
         Assert.Equal(10, tape.Sector);
-        Assert.InRange(tape.Fell - tape.Frames[0].At, 11.8, 12.2);
-        Assert.InRange(tape.Frames[^1].At - tape.Fell, 6.3, 6.7);
-        Assert.All(tape.Frames, f => Assert.Equal(f.At >= tape.Fell, f.Health is null));
+        Assert.InRange(tape.At - tape.Frames[0].At, 11.8, 12.2);
+        Assert.InRange(tape.Frames[^1].At - tape.At, 6.3, 6.7);
+        Assert.All(tape.Frames, f => Assert.Equal(f.At >= tape.At, f.Health is null));
         Assert.Single(tape.Frames.SelectMany(f => f.Blasts));
-        Assert.Equal(tape.Fell, tape.Frames.First(f => f.Blasts.Length > 0).At);
-        Assert.Null(keeper.Of(Other));
+        Assert.Equal(tape.At, tape.Frames.First(f => f.Blasts.Length > 0).At);
     }
 
     [SkippableFact]
@@ -70,13 +78,13 @@ public sealed class FS1FinalTapeTests
         var keeper = new FinalTapeKeeper();
         Fell(mission, Other);
         Run(keeper, mission, 1);
-        Fell(mission, Last);
+        Decided(keeper, mission);
         Run(keeper, mission, 1);
 
-        keeper.Sample(P1099ObservationTests.MissionFixture());
-        Assert.NotNull(keeper.Of(Last));
+        keeper.Sample(P1099ObservationTests.MissionFixture(), LastBases);
+        Assert.NotNull(keeper.Of());
         Run(keeper, Started(), 1);
-        Assert.Null(keeper.Of(Last));
+        Assert.Null(keeper.Of());
     }
 
     [SkippableFact]
@@ -92,26 +100,26 @@ public sealed class FS1FinalTapeTests
         Run(keeper, mission, 1);
         sector.Remove(ship);
         Run(keeper, mission, 0.5);
-        Fell(mission, Last);
+        Decided(keeper, mission);
         Run(keeper, mission, 1);
-        var tape = keeper.Of(Last)!;
+        var tape = keeper.Of()!;
 
         tape = FinalTape.Unpack(tape.Pack());   // as over the network
         Assert.Throws<InvalidDataException>(() => FinalTape.Unpack(tape.Pack()[..^20]));
         Assert.Throws<InvalidDataException>(() => FinalTape.Unpack(new byte[300]));
         var fewer = FinalTape.Unpack(tape.Pack(7));
         Assert.True(fewer.Frames.Length < tape.Frames.Length / 4);
-        Assert.Equal(tape.Fell, fewer.Frames.First(f => f.Health is null).At);
+        Assert.Equal(tape.At, fewer.Frames.First(f => f.Health is null).At);
 
         var world = new ClientWorld();
-        world.EnterSectorTape(tape.Sector, tape.Base);
+        world.EnterSectorTape(tape);
         Assert.True(world.Stations.ContainsKey(Last));
         world.ApplySectorTape(tape.Sector, tape.Frames[0], 1000);
         Assert.Equal(10, world.Ships[300].SectorId);
         Assert.NotNull(world.Ships[300].Latest);
         world.ApplySectorTape(tape.Sector, tape.Frames.Last(f => f.Health is not null), 2000);
         Assert.NotEqual(10, world.Ships[300].SectorId);
-        world.EndTapeBase(tape.Station);
+        world.ApplyTapeEvent(tape.What, tape.Base);
         Assert.False(world.Stations.ContainsKey(Last));
     }
 
@@ -120,20 +128,20 @@ public sealed class FS1FinalTapeTests
     public void The_world_puts_the_parts_together()
     {
         var bytes = Enumerable.Range(0, 40_000).Select(i => (byte)(i * 7)).ToArray();
-        FinalTapePart Part(int at) => FinalTapePart.Decode(new FinalTapePart { StationId = 5, Total = bytes.Length, Offset = at,
+        FinalTapePart Part(int at) => FinalTapePart.Decode(new FinalTapePart { Subject = 5, Total = bytes.Length, Offset = at,
             Part = bytes[at..Math.Min(bytes.Length, at + FinalTapePart.MostBytes)] }.Encode());
         var world = new ClientWorld();
         world.Apply(Part(0)); world.Apply(Part(FinalTapePart.MostBytes));
         Assert.Null(world.FinalTapeAnswer);
         world.Apply(Part(2 * FinalTapePart.MostBytes));
-        Assert.Equal(5, world.FinalTapeAnswer!.Value.Station);
+        Assert.Equal(5, world.FinalTapeAnswer!.Value.Subject);
         Assert.Equal(bytes, world.FinalTapeAnswer.Value.Packed);
 
         world = new();
         world.Apply(Part(0)); world.Apply(Part(2 * FinalTapePart.MostBytes)); world.Apply(Part(FinalTapePart.MostBytes));
         Assert.Null(world.FinalTapeAnswer);
-        world.Apply(FinalTapePart.Decode(new FinalTapePart { StationId = 6 }.Encode()));
+        world.Apply(FinalTapePart.Decode(new FinalTapePart { Subject = 6 }.Encode()));
         Assert.Empty(world.FinalTapeAnswer!.Value.Packed);
-        Assert.Throws<ArgumentException>(() => FinalTapePart.Decode(new FinalTapePart { StationId = 5, Total = 3, Offset = 1, Part = new byte[3] }.Encode()));
+        Assert.Throws<ArgumentException>(() => FinalTapePart.Decode(new FinalTapePart { Subject = 5, Total = 3, Offset = 1, Part = new byte[3] }.Encode()));
     }
 }

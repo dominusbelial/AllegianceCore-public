@@ -4,6 +4,18 @@ Authoritative, current-state ledger for `AllegianceCore` suite stability (rewrit
 by **P647**; the full historical ledger is preserved verbatim in the History section
 at the end).
 
+## FS2 — final shot for every end (2026-12-26)
+
+One Fast sweep, 22,522 cases: 8 failed, 39 over the time limit (none of FS2's; other work ran on the machine).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | not rerun; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | not rerun; ledgered golden mismatch |
+| `P909TrainingBindingsTests.Key_gate_commander_messages_quick_chat_ack_and_eliminated_target_use_real_client` Classic | 990 expected, -1 actual | pass 3/3; ledgered |
+| `LiveCombatScoringTests.Real_two_peer_kill_updates_both_player_scores` | no KILL_SHIP within budget | pass 6/6 (more runs because FS2 touches kills); ledgered |
+| `BotFlightTests.Bot_trajectory_matches_independent_ExecuteMove_rollout` | 19.3 units apart at tick 81 | pass 6/6; ledgered |
+
 ## AP1D — AI pilot online (2026-12-26)
 
 One Fast sweep, 22,407 cases: 6 failed, 30 over the time limit (one of AP1D's: the live test with a bad line, now in the Live tier).

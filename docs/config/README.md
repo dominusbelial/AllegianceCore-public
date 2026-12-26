@@ -25,8 +25,9 @@ and take it back at any time. The others then read `_bot` behind the name, and w
 person's in the play log and the career. When it is false the server refuses every request, and the key says that this
 server does not allow it. See `AI_PILOT_AP1D.md`.
 
-Absent `finalTape` is false (FS1). With `"finalTape": true` the server keeps the last 12 seconds around each side's last
-base in memory. After the match a client that shows the final shot (`visuals.finalShot`) may ask for them once, so the
+Absent `finalTape` is false (FS1, FS2). With `"finalTape": true` the server keeps in memory the last 12 seconds of the sectors
+where the match can end now: around a side's last base, near the last kills of a deathmatch, where a deciding flag or artifact is
+carried. It is at most 96 MB for each match; 400 ships in one battle take about 41 MB. After the match a client that shows the final shot (`visuals.finalShot`) may ask for them once, so the
 replay also works for a pilot who was in another sector. Nothing is sent while a match runs.
 
 This additive file is documentation for the C# change and the subsequent Rust

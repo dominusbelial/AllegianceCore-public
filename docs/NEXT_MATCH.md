@@ -25,9 +25,11 @@ The native basis is `FedSrv/fsmission.cpp:3539-3546` (restart `SET_START_TIME` w
 
 Verification and measurements: [P660 report](reports/P660_NEXT_MATCH.md).
 
-## The last base explodes before the result
+## What decided the match is seen before the result
 
 Native shows the result in the moment the last base falls, so its explosion is never seen. `liveSettings.finalExplosionSeconds`
 (0 through 30 simulation seconds) lets the battle run on for that long first. The skirmish and the server files in this
 repository use 6; without the setting it is 0, as native. The result is fixed when the base falls: no other win, draw or clock
-replaces it, and the beaten side keeps its pilots in the battle. It applies to a base that is destroyed, not to a captured one.
+replaces it, and the beaten side keeps its pilots in the battle. Since FS2 the same setting applies to everything that decides a
+match and can be seen: a base destroyed, captured or built, the last kill of a deathmatch, the last life of a side, a flag or an
+artifact brought home. A clock that runs out, a vote, an empty side and a technology still show the result at once.

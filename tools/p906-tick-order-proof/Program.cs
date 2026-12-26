@@ -14,31 +14,37 @@ using Bot = Allegiance.Bot.Bot;
 
 // Real TCP loopback, separate server process so process-wide allocation includes
 // server workers but excludes the 200 clients. No remote hosts or synthetic load.
-// Usage: p906-tick-order-proof off|phases|collisions|broadcast output-dir [seconds=20]
+// Usage: p906-tick-order-proof off|phases|collisions|broadcast output-dir [seconds=20] [--clients 200] [--tape on|off|timed]
+// FS2: --tape makes the match a deathmatch near its goal, so that the server's final tape (when on) records this battle all the time.
+// "timed" leaves it off in the server and takes the same step here after every tick, so that its own time is known on a busy machine too.
 string arm = args[0];
 if (arm is not ("off" or "phases" or "collisions" or "broadcast")) throw new ArgumentException("unknown arm");
 string state = Path.GetFullPath(args[1]);
 int seconds = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 20;
 if (seconds is < 5 or > 120) throw new ArgumentException("bounded proof: 5..120 seconds");
+int seats = Option("--clients") is { } many ? int.Parse(many, CultureInfo.InvariantCulture) : 200;
+if (seats is < 2 or > 400 || seats % 2 != 0) throw new ArgumentException("an even number of clients up to 400");
+string? tape = Option("--tape");
+if (tape is not (null or "on" or "off" or "timed")) throw new ArgumentException("--tape on|off|timed");
 Directory.CreateDirectory(state);
 if (args.Contains("--trace")) { Trace(); return; }
 if (args.Contains("--host")) { Host(); return; }
 foreach (string name in new[] { "port", "ready", "stop", "result.json" }) File.Delete(Path.Combine(state, name));
 var start = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
 if (Path.GetFileNameWithoutExtension(Environment.ProcessPath) == "dotnet") start.ArgumentList.Add(Assembly.GetExecutingAssembly().Location);
-foreach (string arg in new[] { arm, state, seconds.ToString(CultureInfo.InvariantCulture), "--host" }) start.ArgumentList.Add(arg);
+foreach (string arg in (string[])[arm, state, seconds.ToString(CultureInfo.InvariantCulture), "--host", .. args.Skip(3)]) start.ArgumentList.Add(arg);
 // Pin environmental overrides too, including the already-existing broadcast flag.
 start.Environment["ALLEGIANCE_SIM_NATIVE_GOTOPLAN"] = "1";
 start.Environment["ALLEGIANCE_SIM_NATIVE_BROADCAST_ORDER"] = arm == "broadcast" ? "1" : "0";
 start.Environment["ALLEGIANCE_TRANSPORT_MODE"] = "pool";
-start.Environment["ALLEGIANCE_TRANSPORT_MAX_PER_IP"] = "256";
+start.Environment["ALLEGIANCE_TRANSPORT_MAX_PER_IP"] = Math.Max(256, seats + 8).ToString(CultureInfo.InvariantCulture);
 using var host = Process.Start(start) ?? throw new IOException("server process failed to start");
 var clients = new List<Bot>();
 try
 {
     Wait(() => File.Exists(Path.Combine(state, "port")), 30);
     ushort port = ushort.Parse(File.ReadAllText(Path.Combine(state, "port")), CultureInfo.InvariantCulture);
-    for (int i = 0; i < 200; i++)
+    for (int i = 0; i < seats; i++)
     {
         var client = new Bot { AutoSelectSideAfterLogon = false }; clients.Add(client);
         client.Connect(port, $"P906-{i:D3}");
@@ -47,7 +53,7 @@ try
         if (i % 20 == 19) Wait(() => clients.All(c => c.ShipAssignment is not null), 30);
     }
     Wait(() => clients.All(c => c.ShipAssignment is not null), 30);
-    File.WriteAllText(Path.Combine(state, "ready"), "200 seated");
+    File.WriteAllText(Path.Combine(state, "ready"), $"{seats} seated");
     // The range holds its firing controls on the server. Clients observe
     // through real sockets and retain normal keepalives; reactive pose echoes
     // would otherwise make input timing an uncontrolled A/B variable.
@@ -99,16 +105,18 @@ void Host()
     {
         ArtPath = ExternalPaths.Require(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0,
         UpdatesPerSecond = 20, BenchmarkSeed = 906, Sim = sim,
-        Transport = new() { Mode = "pool", PoolWorkers = 4, MaxConnectionsPerIp = 256 },
+        Transport = new() { Mode = "pool", PoolWorkers = 4, MaxConnectionsPerIp = Math.Max(256, seats + 8) },
         Broadcast = new() { ImmutableSnapshot = true, EncodeOnce = true, ParallelBuild = true,
             MaxDegreeOfParallelism = 4, ShipUpdateModel = "native", InterestTiers = false, MinUpdateHz = 2 },
         Receive = new() { Decouple = false },
+        FinalTape = tape == "on",
         LiveSettings = new() { TimeDilation = "off", AutoNextMatch = new() { Enabled = false } },
         Games = [new() { Name = "P906 local 100v100", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3],
-            SideNames = ["Alpha", "Bravo"], ShowMap = true, MaxPlayersPerTeam = 200, MaxTeamImbalance = 0x7fff }]
+            SideNames = ["Alpha", "Bravo"], ShowMap = true, MaxPlayersPerTeam = (short)Math.Max(200, seats), MaxTeamImbalance = 0x7fff }]
     });
     var mission = server.Missions[0]; mission.Stage = MissionStage.Started;
     PrepareArena(mission);
+    if (tape is not null) mission.Goals = mission.Goals with { TeamKills = 3 };
     File.WriteAllText(Path.Combine(state, "port"), server.BoundPort.ToString(CultureInfo.InvariantCulture));
     var deadline = Stopwatch.StartNew();
     while (!File.Exists(Path.Combine(state, "ready")))
@@ -117,7 +125,7 @@ void Host()
         server.TickSim(); Thread.Sleep(10);
     }
     var ships = mission.GetShips().OrderBy(s => s.Id).ToArray();
-    if (ships.Length != 200) throw new IOException($"expected 200 placed ships, got {ships.Length}");
+    if (ships.Length != seats) throw new IOException($"expected {seats} placed ships, got {ships.Length}");
     var weapon = mission.Core.PartTypes.Values.Select(p => p.Type).OfType<DataPartTypeIGC.Weapon>()
         .Where(w => w.Dispersion == 0 && w.DtimeBurst > 0
             && mission.Core.ProjectileTypes[w.ProjectileTypeId] is { Power: > 0 } pt
@@ -142,6 +150,8 @@ void Host()
     var projectile = mission.Core.ProjectileTypes[weapon.ProjectileTypeId];
     Console.WriteLine($"[proof] hull={ships[0].HullType.HullId} weaponProjectile={projectile.ProjectileTypeId} speed={projectile.Speed} lifespan={projectile.Lifespan} power={projectile.Power}");
     mission.SeedStartingVisibility();
+    var sample = tape == "timed" ? typeof(Server).GetMethod("SampleFinalTapes", BindingFlags.Instance | BindingFlags.NonPublic)!.CreateDelegate<Action>(server) : null;
+    var samples = new List<double>();
     var ticks = new List<double>(); var allocations = new List<long>();
     // Ten seconds of real battle warm-up, then the requested timed window.
     long shotStart = 0, hitStart = 0, killStart = 0;
@@ -156,25 +166,48 @@ void Host()
         long at = Stopwatch.GetTimestamp();
         server.TickSim();
         double ms = Stopwatch.GetElapsedTime(at).TotalMilliseconds;
+        if (sample is not null)
+        {
+            at = Stopwatch.GetTimestamp();
+            sample();
+            if (tick >= 200) samples.Add(Stopwatch.GetElapsedTime(at).TotalMilliseconds);
+        }
         long bytes = GC.GetTotalAllocatedBytes(precise: false) - allocated;
         if (tick >= 200) { ticks.Add(ms); allocations.Add(bytes); }
         int pause = (int)Math.Max(0, 50 - ms);
         if (pause > 0) Thread.Sleep(pause);
     }
-    ticks.Sort(); allocations.Sort();
+    ticks.Sort(); allocations.Sort(); samples.Sort();
     if (ticks.Count == 0) throw new IOException("measurement was interrupted");
     var result = new Measurement(arm, 906, ships.Length, ticks.Count, ticks.Average(), ticks[(int)(ticks.Count * .95)],
         allocations.Average(), allocations[(int)(allocations.Count * .95)], Count(ShowcaseSkill.Guns) - shotStart,
         Count(ShowcaseSkill.ShipDamage) - hitStart, Count(ShowcaseSkill.ShipKills) - killStart,
         ships.Count(s => s.Dead), ships.Sum(s => (double)s.Fraction), mission.GetShips().Count, server.SimPassStageFailures,
-        Enumerable.Range(0, 100).Count(i => ships[i * 2].SideId != ships[i * 2 + 1].SideId),
-        ships.Count(s => ReferenceEquals(s.Sector, mission.Sectors[0]) && s.StationId is null));
+        Enumerable.Range(0, seats / 2).Count(i => ships[i * 2].SideId != ships[i * 2 + 1].SideId),
+        ships.Count(s => ReferenceEquals(s.Sector, mission.Sectors[0]) && s.StationId is null), TapeBytes(server),
+        samples.Count > 0 ? new(samples.Average(), samples[samples.Count / 2], samples[(int)(samples.Count * .95)], samples[^1]) : null);
     File.WriteAllText(Path.Combine(state, "result.json"), JsonSerializer.Serialize(result, ProofJson.Default.Measurement) + "\n");
-    if (result.ArenaShips != 200) throw new IOException("ships left the firing range");
-    if (result.OpposedPairs != 100) throw new IOException("firing-range sides changed");
+    if (result.ArenaShips != seats) throw new IOException("ships left the firing range");
+    if (result.OpposedPairs != seats / 2) throw new IOException("firing-range sides changed");
     if (result.SimPassStageFailures != 0) throw new IOException("simulation stage failed");
     if (result.Shots == 0 || result.DamageEvents == 0) throw new IOException("combat sample was idle");
     long Count(ShowcaseSkill skill) => mission.Sides.Sum(s => mission.Skills!.Count(s.Id, skill));
+}
+
+string? Option(string name) => Array.IndexOf(args, name) is >= 0 and var i && i + 1 < args.Length ? args[i + 1] : null;
+
+// What the final tape holds at the end; read through reflection because the keeper is internal.
+static long TapeBytes(Server server)
+{
+    const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+    var tapes = (System.Collections.IEnumerable)typeof(Server).GetField("_finalTapes", hidden)!.GetValue(server)!;
+    long bytes = 0;
+    foreach (object pair in tapes)
+    {
+        object kept = pair.GetType().GetProperty("Value")!.GetValue(pair)!, keeper = kept.GetType().GetField("Keeper", hidden)!.GetValue(kept)!;
+        bytes += (long)keeper.GetType().GetProperty("Bytes", hidden)!.GetValue(keeper)!;
+    }
+    return bytes;
 }
 
 // File-map top-up uses an unseeded native-style random source. Pin the arena
@@ -262,7 +295,8 @@ internal sealed record TraceMeasurement(int Seed, int Ticks, int Ships, int Roun
 
 internal sealed record Measurement(string Arm, int Seed, int Clients, int Ticks, double TickMeanMs, double TickP95Ms,
     double AllocationMeanBytes, long AllocationP95Bytes, long Shots, long DamageEvents, long Kills,
-    int DeadInitialShips, double FinalHullFractionSum, int LiveMissionShips, long SimPassStageFailures, int OpposedPairs, int ArenaShips);
+    int DeadInitialShips, double FinalHullFractionSum, int LiveMissionShips, long SimPassStageFailures, int OpposedPairs, int ArenaShips, long TapeBytes, TapeStep? TapeStepMs);
+internal sealed record TapeStep(double Mean, double Median, double P95, double Worst);
 [JsonSourceGenerationOptions(WriteIndented = true)]
 [JsonSerializable(typeof(Measurement))]
 [JsonSerializable(typeof(TraceMeasurement))]

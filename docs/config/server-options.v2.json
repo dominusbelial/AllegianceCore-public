@@ -107,7 +107,7 @@
       "activation": "value",
       "sensitive": false,
       "source": "src/Allegiance.Server/ServerConfig.cs",
-      "consumer": "FS1 (C# only)",
+      "consumer": "FS1, FS2 (C# only)",
       "reason": "Last seconds of a match for the clients, on the C# server; Rust consumer not ported, so Rust refuses the setting. The generated RS-H17 fixtures do not carry the new property yet."
     }
   ]

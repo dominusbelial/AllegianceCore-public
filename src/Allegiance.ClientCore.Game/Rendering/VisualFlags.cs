@@ -473,7 +473,7 @@ public static class VisualFlags
         new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
             VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
         // FS1 — asked for by the owner on 2026-12-26.
-        new VisualFlag(FinalShotKey, "Final shot", "a replay of the last base's fall before the result",
+        new VisualFlag(FinalShotKey, "Final shot", "a replay of what decided the match, before the result",
             VisualFlagKind.Toggle),
 #endif
         // SM1 — a: the owner chose it on 2026-12-25. The order is that of SectorMapLook.

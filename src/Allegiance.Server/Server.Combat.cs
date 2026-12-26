@@ -1672,6 +1672,7 @@ public sealed partial class Server
     /// </summary>
     private void OnVictoryByStationsComputed(Mission mission, bool changed, Side? winner, StationVictory? victory = null)
     {
+        _lastBaseEvent = victory;   // FS2
         if (changed)
         {
             var msg = GameState.ForMission(mission);
@@ -1699,7 +1700,7 @@ public sealed partial class Server
             // restart base before CaptureStation tests its old active flag
             // (fsmission.cpp:3698-3715; fsship.cpp:693-695).
             OnSideLostRestartStation(mission, capture.OldSide, captured: true);
-            if (mission.Sides.Any(side => side.Id == capture.OldSide && side.Active))
+            if (!ResultKnown(mission) && mission.Sides.Any(side => side.Id == capture.OldSide && side.Active))
                 VacateStation(capture.Station);
         }
 
@@ -1724,7 +1725,7 @@ public sealed partial class Server
             string reason = victory is null ? $"{winnerName} won by achieving the conquest/territory victory objective."
                 : mission.StationVictoryReason(winner, victory.Station, victory.Launcher,
                     victory.Launcher is Ship actor ? PeerName(actor) : null, victory.Captured, victory.Built);
-            if (victory is { Captured: false, Built: false }) WinByFallenBase(mission, winner.Id, reason);
+            if (victory is not null) WinByEvent(mission, winner.Id, reason, EventOf(victory));   // FS2
             else DeclareGameOver(mission, winner.Id, reason);
         }
     }
@@ -1819,10 +1820,11 @@ public sealed partial class Server
             // FedSrv/FedSrv.CPP:11790,11846,11875-11880: the outer
             // pshipCredit stays null (the partial-share loop shadows it), so
             // native emits the team reason even for a ship-credited kill.
-            DeclareGameOver(mission, winner.Id,
-                mission.KillsEnabled && winner.Kills >= mission.KillsWinGoal
+            string reason = mission.KillsEnabled && winner.Kills >= mission.KillsWinGoal
                     ? $"{winnerName} won by killing enough of their opponents"
-                    : $"{winnerName} won by achieving the flags/kills victory objective.");
+                    : $"{winnerName} won by achieving the flags/kills victory objective.";
+            if (_countedKill is { } kill) WinByEvent(mission, winner.Id, reason, kill);   // FS2
+            else DeclareGameOver(mission, winner.Id, reason);
         }
     }
 
@@ -1871,6 +1873,8 @@ public sealed partial class Server
             return;
         }
         if (TrainingShipDeath?.Invoke(victim, launcher) == true) return;
+        var loss = LossOf(victim, launcher);   // FS2 — before it becomes a pod or leaves the sector
+        bool ejected = false;
         ClearInfection(victim, InfectionEnd.Death);
         if (victim.HullType.HasCapability(DataHullTypeIGC.HabmLifepod))
             _podTrips.End(victim, now, victim.LifepodTimeToDie is { } deadline && now > deadline
@@ -2049,7 +2053,7 @@ public sealed partial class Server
             // Real kill-credit observability (training host M6 kill goals, TR-4): raised after the credit, so a
             // subscriber sees exactly the kills the side counter records (never an ejected lifepod kill).
             KillCreditGranted?.Invoke(launcher is Ship creditShip ? creditShip.Id : -1, victim.Id);
-            if (killMission!.KillsEnabled)
+            if (killMission!.KillsEnabled && !ResultKnown(killMission))
             {
                 (killsWinner, killsChanged) = killMission.RecomputeFlagsAndKills();
             }
@@ -2102,7 +2106,10 @@ public sealed partial class Server
                     && ejMission.Sides.FirstOrDefault(s => s.Id == ejSideId) is { } ejSide)
                     ejSide.Ejections++;
                 if (EjectSurvivor(victim, launcher, p1, p2))
+                {
+                    ejected = true;
                     return;
+                }
             }
 
             // True death (including the existing missing-eject-data fallback) only.
@@ -2259,13 +2266,17 @@ public sealed partial class Server
             if (IsGhost(_peerShips[conn]) && !SideHasNonGhostPlayers(mission, side.Id))
             {
                 Console.WriteLine($"[lives] ship {victim.Id} is a ghost ({_peerShips[conn].PlayerScore.Deaths} deaths > lives {mission.Lives}) and side {side.Id} has no non-ghost players left — deactivating side (FedSrv.CPP:12070)");
-                DeactivateSide(mission, side);
+                EliminateByEvent(mission, side, EventOf(loss, ejected: false));   // FS2
             }
         }
         finally
         {
             if (killsChanged || killsWinner is not null)
+            {
+                _countedKill = EventOf(loss, ejected);   // FS2
                 killMission!.Site.FlagsKillsComputed(killMission, killsChanged, killsWinner);
+                _countedKill = null;
+            }
         }
     }
 
@@ -2501,7 +2512,7 @@ public sealed partial class Server
     /// SIDE_TEAMLOBBY artifact (-2) delegates to GenerateTreasure in a random
     /// neutral cluster (FedSrv.CPP:13847-13868).
     /// </summary>
-    private void RespawnCarriedFlag(Mission mission, short sidFlag, Side? capturer = null)
+    private void RespawnCarriedFlag(Mission mission, short sidFlag, Side? capturer = null, Ship? carrier = null)
     {
         if (sidFlag == Side.ArtifactSentinelFlag)   // SIDE_TEAMLOBBY = -2 (igc.h:514)
         {
@@ -2528,9 +2539,9 @@ public sealed partial class Server
         {
             // Native FedSrv.CPP:13906-13920: a secure passes the capturer;
             // death/expiry passes NULL. No eligible pedestal after a capture wins.
-            if (capturer is not null && !ResultKnown(mission))
-                DeclareGameOver(mission, capturer.Id,
-                    $"{capturer.Name} wins. Team owning captured flag has no stations left.");
+            if (capturer is not null && carrier is not null && !ResultKnown(mission))
+                WinByEvent(mission, capturer.Id,
+                    $"{capturer.Name} wins. Team owning captured flag has no stations left.", CarrierHome(carrier, sidFlag));   // FS2
             Console.WriteLine($"[loot] flag {sidFlag}: no eligible pedestal station to respawn at — left unspawned");
             return;
         }
@@ -3292,8 +3303,8 @@ public sealed partial class Server
                 if (changed || winner is not null)
                     mission.Site.ProsperityArtifactComputed(mission, changed, null);
                 if (winner is not null && !ResultKnown(mission))
-                    DeclareGameOver(mission, winner.Id,
-                        $"{winner.Name} wins with the artifact recovered by {PeerName(ship) ?? $"ship{ship.Id}"}");
+                    WinByEvent(mission, winner.Id,
+                        $"{winner.Name} wins with the artifact recovered by {PeerName(ship) ?? $"ship{ship.Id}"}", CarrierHome(ship, sidFlag));   // FS2
                 // Native intent: FedSrv.CPP:13149-13158 artifact text; its
                 // sidFlag != NA ternary erroneously selects flag text for -2.
             }
@@ -3303,13 +3314,13 @@ public sealed partial class Server
                 if (changed || winner is not null)
                     mission.Site.FlagsKillsComputed(mission, changed, null);
                 if (winner is not null && !ResultKnown(mission))
-                    DeclareGameOver(mission, winner.Id,
-                        $"{winner.Name} wins with the flag recovered by {PeerName(ship) ?? $"ship{ship.Id}"}"); // FedSrv.CPP:13153-13158
+                    WinByEvent(mission, winner.Id,
+                        $"{winner.Name} wins with the flag recovered by {PeerName(ship) ?? $"ship{ship.Id}"}", CarrierHome(ship, sidFlag)); // FedSrv.CPP:13153-13158
             }
             // Respawn BOTH real flags and artifacts; a picked-up treasure does
             // not respawn, but a secured flag does (FedSrv.CPP:13161,13842-13944).
             if (sidFlag == Side.ArtifactSentinelFlag || mission.FlagsEnabled)
-                RespawnCarriedFlag(mission, sidFlag, side);
+                RespawnCarriedFlag(mission, sidFlag, side, ship);
         }
 
         // P370 — the ship just docked (its StationId was latched by the host's

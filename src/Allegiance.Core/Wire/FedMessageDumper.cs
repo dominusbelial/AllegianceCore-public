@@ -61,6 +61,7 @@ public static class FedMessageCatalog
         [225]="PART_DAMAGE_UPDATE",
         [226]="AI_PILOTS",
         [227]="FINAL_TAPE",
+        [228]="FINAL_EVENT",
         // P574 — port-local extension: the mine-strength thinning update (no
         // native counterpart; see Wire/MineStrength.cs). Listed only so packet
         // dumps name it; decoded by concrete type on the wire path.

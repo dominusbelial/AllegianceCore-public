@@ -39,6 +39,7 @@ public sealed partial class Server
             $"[infection] ship {ship.Id} side {oldSide} -> side {full.HiveSideId}: {outcome}, {full.Seconds:0.0}s from first hit to full; match so far {meter.Tally}"));
 
         var (hull, position, velocity) = (ship.HullType, ship.Position, ship.Velocity);
+        var loss = LossOf(ship, full.Attacker);   // FS2
         KillInfectedShip(mission, ship, full.Attacker);
         if (away is not null)
         {
@@ -54,7 +55,7 @@ public sealed partial class Server
         SendExplosionEvent(_peerShips.Where(kv => ReferenceEquals(kv.Value.Ship.Sector, sector)).Select(kv => kv.Key).ToArray(),
             hull.HasCapability(DataHullTypeIGC.HabmFighter) ? ExplosionType.SmallShip : ExplosionType.BigShip,
             sector.Id, position, velocity, hull.Length);
-        ConvertPilot(mission, ship, conn, oldSide, full.HiveSideId, name, full.Cure);
+        ConvertPilot(mission, ship, conn, oldSide, full.HiveSideId, name, full.Cure, loss);
     }
 
     /// <summary>The ordinary kill event. Native ends everybody aboard first (FedSrv/FedSrv.CPP:11678-11684)
@@ -85,7 +86,7 @@ public sealed partial class Server
         crew.TurretId = null;
     }
 
-    private void ConvertPilot(Mission mission, Ship ship, ConnectionId conn, short oldSide, short newSide, string name, bool cure)
+    private void ConvertPilot(Mission mission, Ship ship, ConnectionId conn, short oldSide, short newSide, string name, bool cure, ShipLoss loss)
     {
         string? account = _peerIdentities.GetValueOrDefault(conn)?.Sub;
         if (cure) RememberCure(mission, account, name);
@@ -112,7 +113,10 @@ public sealed partial class Server
         // The switch skipped this check: judged before the pilot has the new seat, a match against
         // computer pilots alone would end as a draw.
         if (!SideHasNonGhostPlayers(mission, oldSide))
-            DeactivateSideForPeerDeparture(mission, mission.Sides.FirstOrDefault(s => s.Id == oldSide));
+        {
+            if (mission.Sides.FirstOrDefault(s => s.Id == oldSide) is not { } lost) return;
+            EliminateByEvent(mission, lost, EventOf(loss, ejected: false), departed: true);   // FS2 — the last one is infected
+        }
     }
 
     private void AnnounceConversion(Mission mission, string name, short newSide, bool cure)

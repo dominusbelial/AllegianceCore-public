@@ -536,8 +536,8 @@ public sealed class LiveSettingsConfig
     /// an intermission. Enabled by default for this dedicated server. Disable to
     /// retain the ready-up flow. Legacy GameConfig.AutoRestart remains independent.</summary>
     public AutoNextMatchConfig AutoNextMatch { get; set; } = new();
-    /// <summary>Port addition: when a fallen base wins the match, the battle runs on for this many simulation seconds
-    /// before the result covers it, so everybody sees the explosion. 0 = at once, as native. At most 30.</summary>
+    /// <summary>Port addition: when something that can be seen wins the match (a base, a kill, a flag, an artifact), the battle runs on
+    /// for this many simulation seconds before the result covers it, so everybody sees it. 0 = at once, as native. At most 30.</summary>
     public double FinalExplosionSeconds { get; set; }
     /// <summary>
     /// P378 — the server-wide debug-mode flag (default <c>false</c>). When
@@ -1254,8 +1254,8 @@ public sealed class ServerConfig
     /// server refuses every request and sends nothing else about it.</summary>
     public bool AllowAiPilot { get; set; }
 
-    /// <summary>FS1 — keep the last seconds around each side's last base and send them, after the end of the match, to a client that
-    /// asks: its replay of the final shot then also works for a pilot who was in another sector (default off). Nothing is sent while a
+    /// <summary>FS1/FS2 — keep the last seconds of the sectors where the match can end now and send them, after the end of the match, to a
+    /// client that asks: its replay of the final shot then also works for a pilot who was in another sector (default off). Nothing is sent while a
     /// match runs. Off, a request is answered with "none".</summary>
     public bool FinalTape { get; set; }
 

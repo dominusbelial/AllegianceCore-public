@@ -2905,6 +2905,9 @@ public sealed partial class ClientWorld
             case FinalTapePart part:   // FS1
                 Apply(part);
                 break;
+            case FinalEvent what:   // FS2
+                DecidedBy = what;
+                break;
             case AiPilots pilots:   // AP1D
                 Apply(pilots);
                 break;
@@ -5833,6 +5836,7 @@ public sealed partial class ClientWorld
         DetachBotWorld();
         OwnMissilesFired = 0;
         ForgetFinalTape();   // FS1
+        DecidedBy = null;    // FS2
         ForgetAiPilots(permission: false);   // AP1D — the permission is the server's, the ships are the match's
         SectorGeneration++;
         MissionGeneration++;

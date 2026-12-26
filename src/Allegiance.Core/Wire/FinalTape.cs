@@ -9,22 +9,27 @@ public readonly record struct TapeMissile(short Id, short Type, short Launcher, 
 public readonly record struct TapeRound(short Type, short Launcher, Vector3 Position, Vector3 Velocity, Vector3 Forward, float Lifespan);
 
 /// <summary>FS1 — one moment of one sector: everything in it that flies, and what exploded since the moment before.</summary>
-/// <param name="Health">The base's state; null when it has fallen.</param>
+/// <param name="Health">The state of the event's base; null when it is not there (it has fallen, or is not yet built) or the event has none.</param>
 public sealed record SectorTapeFrame(double At, (short Hull, short Side, ServerShipUpdate Pose)[] Ships, TapeMissile[] Missiles,
     TapeRound[] Rounds, ExplosionEvent[] Blasts, StationsUpdateEntry? Health);
 
-/// <summary>FS1 — what happened around a side's last base in the seconds before and after it fell.</summary>
-/// <param name="Fell">When the base fell, on the clock of <see cref="SectorTapeFrame.At"/>.</param>
-public sealed record FinalTape(short Sector, short Station, double Fell, ExportStation Base, SectorTapeFrame[] Frames)
+/// <summary>FS1/FS2 — what happened in the sector of the event that decided a match, in the seconds before and after it.</summary>
+/// <param name="At">When it happened, on the clock of <see cref="SectorTapeFrame.At"/>.</param>
+/// <param name="Base">The base of the event as it was before (one that was built: as it is after); null for a ship.</param>
+public sealed record FinalTape(FinalEvent What, double At, ExportStation? Base, SectorTapeFrame[] Frames)
 {
+    public short Sector => What.Sector;
     /// <summary>The sender's word is not trusted: no more than this is unpacked.</summary>
     public const int MostPacked = 16 << 20, MostUnpacked = 128 << 20;
     private const int MostFrames = 2000, MostThings = 8192;
-    private const byte Version = 1;
+    /// <summary>1 (FS1): only a base that fell, without the event. 2 (FS2): the event stands at the head.</summary>
+    public const byte Version = 2;
 
     /// <summary>For the network: every <paramref name="nth"/> moment, packed. The explosions of the others go into the next one.</summary>
-    public byte[] Pack(int nth = 1)
+    /// <param name="version">1 for a client from before FS2; only for a base that was destroyed.</param>
+    public byte[] Pack(int nth = 1, byte version = Version)
     {
+        if (version == 1 && (What.Kind != FinalEventKind.BaseDestroyed || Base is null)) throw new ArgumentException("Version 1 holds only a base that fell");
         using var packed = new MemoryStream();
         using (var w = new BinaryWriter(new BrotliStream(packed, CompressionLevel.Optimal), Encoding.UTF8))
         {
@@ -33,14 +38,15 @@ public sealed record FinalTape(short Sector, short Station, double Fell, ExportS
             for (int i = 0; i < Frames.Length; i++)
             {
                 blasts.AddRange(Frames[i].Blasts);
-                // The moment of the fall is never left out.
-                bool falls = i > 0 && Frames[i].Health is null && Frames[i - 1].Health is not null;
+                // The moment of the event is never left out.
+                bool falls = Frames[i].At >= At && (i == 0 || Frames[i - 1].At < At);
                 if (i % nth != 0 && i != Frames.Length - 1 && !falls) continue;
                 kept.Add(Frames[i] with { Blasts = blasts.ToArray() });
                 blasts.Clear();
             }
-            w.Write(Version); w.Write(Sector); w.Write(Station); w.Write(Fell);
-            Block(w, Base.Encode());
+            w.Write(version);
+            if (version == 1) { w.Write(Sector); w.Write(What.Subject); w.Write(At); Block(w, Base!.Encode()); }
+            else { Block(w, What.Encode()); w.Write(At); w.Write(Base is not null); if (Base is { } b) Block(w, b.Encode()); }
             w.Write(kept.Count);
             Span<byte> pose = stackalloc byte[ServerShipUpdate.Width], health = stackalloc byte[StationsUpdateEntry.Size];
             foreach (var f in kept)
@@ -68,11 +74,25 @@ public sealed record FinalTape(short Sector, short Station, double Fell, ExportS
         {
             using var limited = new LimitedStream(new BrotliStream(new MemoryStream(packed), CompressionMode.Decompress), MostUnpacked);
             using var r = new BinaryReader(limited, Encoding.UTF8);
-            if (r.ReadByte() != Version) throw new InvalidDataException("tape version");
-            short sector = r.ReadInt16(), station = r.ReadInt16();
-            double fell = Finite(r.ReadDouble());
-            var home = ExportStation.Decode(Block(r));
-            if (home.Station.StationId != station) throw new InvalidDataException("tape base");
+            FinalEvent what;
+            double when;
+            ExportStation? home;
+            switch (r.ReadByte())
+            {
+                case 1:   // a server from before FS2
+                    what = new() { Kind = FinalEventKind.BaseDestroyed, Sector = r.ReadInt16(), Subject = r.ReadInt16() };
+                    when = Finite(r.ReadDouble());
+                    home = ExportStation.Decode(Block(r));
+                    what = what with { SubjectName = home.Station.Name };
+                    break;
+                case 2:
+                    what = FinalEvent.Decode(Block(r));
+                    when = Finite(r.ReadDouble());
+                    home = r.ReadBoolean() ? ExportStation.Decode(Block(r)) : null;
+                    break;
+                default: throw new InvalidDataException("tape version");
+            }
+            if (what.OfBase && home?.Station.StationId != what.Subject) throw new InvalidDataException("tape base");
             var frames = new SectorTapeFrame[Count(r, MostFrames)];
             double last = double.NegativeInfinity;
             for (int i = 0; i < frames.Length; i++)
@@ -97,7 +117,7 @@ public sealed record FinalTape(short Sector, short Station, double Fell, ExportS
                 for (int n = 0; n < blasts.Length; n++) blasts[n] = ExplosionEvent.Decode(Block(r));
                 frames[i] = new(at, ships, missiles, rounds, blasts, health);
             }
-            return new(sector, station, fell, home, frames);
+            return new(what, when, home, frames);
         }
         catch (Exception e) when (e is IOException or ArgumentException or InvalidOperationException or IndexOutOfRangeException) { throw new InvalidDataException("not a tape: " + e.Message, e); }
     }
@@ -132,16 +152,19 @@ public sealed record FinalTape(short Sector, short Station, double Fell, ExportS
 }
 
 /// <summary>FS1 port extension <c>FINAL_TAPE</c> (227), no native counterpart. Client to server, after the end of a match: send me the last
-/// seconds around this base (<see cref="Total"/> and <see cref="Part"/> empty). Server to client: one part of the packed
+/// seconds around the event that decided it (<see cref="Total"/> and <see cref="Part"/> empty). Server to client: one part of the packed
 /// <see cref="FinalTape"/>, in order; a total of 0 says that there is none.
-/// Layout: header(4), stationID(2), 0(2), total(4), offset(4), bytes.</summary>
+/// Layout: header(4), subject(2), version(2), total(4), offset(4), bytes.</summary>
 public sealed class FinalTapePart : IFedMessage
 {
     public const ushort Fmid = 227;
     public const int MostBytes = 16 * 1024;
     private const int Fixed = FedMessageHeader.HeaderSize + 12;
 
-    public short StationId { get; set; }
+    /// <summary>The base or ship of the event. The answer repeats it. A client from before FS2 always asks for a base.</summary>
+    public short Subject { get; set; }
+    /// <summary>In a request: the newest tape version the client reads. FS1 wrote 0 here and ignored it.</summary>
+    public ushort Version { get; set; }
     public int Total { get; set; }
     public int Offset { get; set; }
     public byte[] Part { get; set; } = [];
@@ -153,7 +176,7 @@ public sealed class FinalTapePart : IFedMessage
         var bytes = new byte[Fixed + Part.Length];
         WireWriter w = new(bytes);
         w.WriteU16((ushort)bytes.Length); w.WriteU16(Fmid);
-        w.WriteI16(StationId); w.WriteU16(0); w.WriteI32(Total); w.WriteI32(Offset);
+        w.WriteI16(Subject); w.WriteU16(Version); w.WriteI32(Total); w.WriteI32(Offset);
         w.WriteBytes(Part);
         return bytes;
     }
@@ -163,9 +186,9 @@ public sealed class FinalTapePart : IFedMessage
         var hdr = FedMessageHeader.Read(bytes);
         if (hdr.Fmid != Fmid || hdr.CbMsg != bytes.Length || bytes.Length < Fixed || bytes.Length > Fixed + MostBytes) throw new ArgumentException("Invalid FINAL_TAPE");
         WireReader r = new(bytes); r.Advance(FedMessageHeader.HeaderSize);
-        short station = r.ReadI16(); r.ReadU16();
+        short subject = r.ReadI16(); ushort version = r.ReadU16();
         int total = r.ReadI32(), offset = r.ReadI32(), n = bytes.Length - Fixed;
         if (total is < 0 or > FinalTape.MostPacked || offset < 0 || offset > total - n) throw new ArgumentException("Invalid FINAL_TAPE");
-        return new() { StationId = station, Total = total, Offset = offset, Part = bytes[Fixed..].ToArray() };
+        return new() { Subject = subject, Version = version, Total = total, Offset = offset, Part = bytes[Fixed..].ToArray() };
     }
 }

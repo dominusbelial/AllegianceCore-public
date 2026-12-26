@@ -49,7 +49,7 @@ public sealed partial class MatchRecordingPrivacy
         RipcordDenied.Fmid, RipcordAborted.Fmid, ShipReset.Fmid, Eject.Fmid, PlayerRescued.Fmid,
         OwnShipCloakUpdate.Fmid, TeleportAck.Fmid, Promote.Fmid, HighlightCluster.Fmid, ViewClusterReply.Fmid,
         BoardNack.Fmid, MissileSpoofed.Fmid, EndSpoofing.Fmid, EnterLifepod.Fmid, LeaveShip.Fmid, AsteroidMined.Fmid,
-        CollisionEvent.Fmid, LoadoutChange.Fmid, InfectionUpdate.Fmid, PartDamageUpdate.Fmid,
+        CollisionEvent.Fmid, LoadoutChange.Fmid, InfectionUpdate.Fmid, PartDamageUpdate.Fmid, FinalEvent.Fmid,
     };
 
     /// <summary>Consumed by the client and left out on purpose. BOT_LOGINS only ever reaches bots.</summary>

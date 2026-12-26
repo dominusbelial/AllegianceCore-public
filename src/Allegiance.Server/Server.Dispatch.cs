@@ -1945,7 +1945,7 @@ public sealed partial class Server
             }
             else if (fmid == FinalTapePart.Fmid)   // FS1
             {
-                try { HandleFinalTape(from, command.Read<FinalTapePart>().StationId); }
+                try { HandleFinalTape(from, command.Read<FinalTapePart>()); }
                 catch (Exception e) { Console.WriteLine($"[wire] bad FINAL_TAPE from {from}: {e.Message}"); }
             }
             else if (fmid == AiPilots.Fmid)   // AP1D

@@ -314,8 +314,9 @@ public sealed partial class Server
                 if (st.SideId == sideId && st.Type.HasCapability(DataStationTypeIGC.SabmRestart))
                     return;                           // still owns a restart station — not eliminated
 
-        if (captured) DeactivateSide(mission, side);
-        else EliminateByFallenBase(mission, side);
+        // FS2 — the base event of this same call (Mission.NotifyStationVictory comes first at every caller).
+        if (_lastBaseEvent is { } lost && lost.Captured == captured && !lost.Built && (captured ? lost.OldSide : lost.Station.SideId) == sideId) EliminateByEvent(mission, side, EventOf(lost));
+        else DeactivateSide(mission, side);
     }
 
     /// <summary>
@@ -623,6 +624,7 @@ public sealed partial class Server
         // stats + leaderboard). Fire-and-forget; never blocks the sim.
         ReportMissionResultsToLobby(mission, winnerId);
 
+        SendFinalEvent(mission);   // FS2
         byte[] packet = EncodeGameOverResult(mission, winnerId, reason);
 
         // Whole-mission audience, scoped to THIS mission: every peer whose ship
@@ -805,6 +807,7 @@ public sealed partial class Server
         fresh.BeginReplay();
         // Native resets the same CFSMission (fsmission.cpp:3490-3527), retaining dwCookie.
         fresh.Cookie = mission.Cookie;
+        KeepFinalTape(mission, fresh);   // FS2 — it is asked for after this
         foreach (var (peer, pending) in _pendingSideSelect.ToArray())
             if (ReferenceEquals(pending.Mission, mission))
                 _pendingSideSelect[peer] = pending.WithMission(fresh);
@@ -3442,6 +3445,7 @@ private void CompleteStartCountdown(Mission mission, double now)
     private void ApplyResign(Mission mission, PendingBallot ballot)
     {
         if (mission.Stage != MissionStage.Started) return;   // native STAGE_STARTED gate, fsmission.cpp:6158
+        if (ResultKnown(mission)) return;   // FS2 — the winner cannot resign while the result waits
         short sideId = ballot.VotingSideId;
         var side = mission.Sides.FirstOrDefault(s => s.Id == sideId);
         if (side is null) return;

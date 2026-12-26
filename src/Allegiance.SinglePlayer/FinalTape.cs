@@ -7,7 +7,7 @@ public sealed partial class SkirmishHost
 {
     private FinalTapeKeeper? _finalTape;
 
-    /// <summary>FS1 — from now on keep the seconds around the fall of a last base.</summary>
+    /// <summary>FS1/FS2 — from now on keep the last seconds wherever the match can end.</summary>
     public void KeepFinalTape(bool keep)
     {
         lock (_simGate)
@@ -15,8 +15,10 @@ public sealed partial class SkirmishHost
             if (keep == _finalTape is not null) return;
             _finalTape = keep ? new() : null;
             _server.ExplosionSent = _finalTape is { } tape ? tape.Exploded : null;
+            _server.MatchDecidedBy = _finalTape is { } keeper ? keeper.Decided : null;
         }
     }
 
-    public FinalTape? FinalTapeOf(short station) { lock (_simGate) return _finalTape?.Of(station); }
+    /// <summary>The seconds around the event that decided the last match.</summary>
+    public FinalTape? DecidedTape() { lock (_simGate) return _finalTape?.Of(); }
 }
