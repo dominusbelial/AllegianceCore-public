@@ -12,6 +12,12 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 public sealed partial class HdMaterialRenderer : IDisposable
 {
     public const long DefaultBudgetBytes = 512L * 1024 * 1024;
+    /// <summary>TM1 — graphics memory for detailed textures in MiB, for trying out other sizes than the default.</summary>
+    public const string BudgetEnvVar = "ALLEGIANCE_HD_TEXTURE_MIB";
+    /// <summary>The size a person asked for, kept between 256 MiB and 8 GiB; anything unreadable is the default.</summary>
+    public static long BudgetFor(string? mebibytes)
+        => long.TryParse(mebibytes, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out long mib)
+            ? Math.Clamp(mib, 256, 8192) * 1024 * 1024 : DefaultBudgetBytes;
     private readonly GraphicsDevice _gd;
     private readonly HdPackSource _main;
     private readonly ShaderAssetCache _shaders;

@@ -10,6 +10,18 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 
 public sealed class HdPbrTests
 {
+    /// <summary>TM1 — the size a person asks for, within limits; anything unreadable is the default.</summary>
+    [Theory]
+    [InlineData(null, 512)]
+    [InlineData("", 512)]
+    [InlineData("2 GB", 512)]
+    [InlineData("-5", 512)]
+    [InlineData("2048", 2048)]
+    [InlineData("1", 256)]
+    [InlineData("999999", 8192)]
+    public void Texture_memory_can_be_set_within_limits(string? asked, long mebibytes)
+        => Assert.Equal(mebibytes * 1024 * 1024, HdMaterialRenderer.BudgetFor(asked));
+
     [Fact]
     public void Tangents_follow_native_uvs_and_mirrored_islands_have_opposite_handedness()
     {

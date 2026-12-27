@@ -17,7 +17,9 @@ using Srv = Allegiance.Server.Server;
 //     shots=ship:123:6:35,... ship, probe or station : type : distance in radii : turn in degrees (0 = nose to the camera) : pitch,
 //                             or a named scene: close (the 4K close-up), fight (a busy fight, with hud=), smoke:0.4 (a probe with
 //                             this much hull), yard:3 (eight stations at 3 radii), missiles:30:0 and pickups:30:0 (16 kinds at 30 m,
-//                             from the first on), crowd:300 (that many ships in view), cockpit
+//                             from the first on), crowd:300 (that many ships in view), cockpit,
+//                             tour:3:1.5:3:18 (three laps past all ships and stations of factions 3 and 18, 1.5 s a group;
+//                             ALLEGIANCE_HD_TEXTURE_MIB sets the texture memory)
 //     time=0.1                seconds since the lights began to rise; native's peak is at 0.1
 //     clip=pass               a film of each look: a slow pass along the ships       seconds=6 fps=30
 //                             @0.3 at the end of a shot is its own time

@@ -9,9 +9,9 @@ const string Usage = """
     remodel-pack build --folder <pack> --out <dir> --kind standard|full --version <1.0.0> --key <private.pem> [--name <text>] [--quality 0-11]
         Writes remodel-pack-<kind>-<version>.partNN, .files.txt and remodel-pack-<kind>.json: upload all of them, the .json last.
         The key may also come from the variable REMODEL_PACK_KEY_PEM (its text, not a path).
-    remodel-pack check --folder <dir> --kind standard|full --public-key <public.pem> [--no-unpack]
-        Checks finished files as the game does: signature, checksums, and every part is unpacked into a temporary folder (needs the room;
-        --no-unpack leaves that out).
+    remodel-pack check --folder <dir> --kind standard|full --public-key <public.pem> [--no-unpack] [--scratch <dir>]
+        Checks finished files as the game does: signature, checksums, and every part is unpacked into a temporary folder beside the pack, or
+        in --scratch (needs the room; --no-unpack leaves that out). The temporary folder is deleted afterwards.
     remodel-pack test-key --out <dir>
         Makes a throw-away key pair for trying things out. It is worth nothing: no release of the game accepts it. Never add a key to the tree.
     """;
@@ -53,10 +53,13 @@ try
         }
         case "check":
         {
-            string scratch = Path.Combine(Path.GetTempPath(), "remodel-pack-check-" + Guid.NewGuid().ToString("N"));
+            // The unpacked pack is many gigabytes: it goes next to the pack, because the system's temporary folder is often a RAM disk.
+            string folder = Path.GetFullPath(Need("--folder"));
+            string scratch = Path.Combine(Arg("--scratch") is { } place ? Path.GetFullPath(place) : Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(folder)) ?? folder,
+                "remodel-pack-check-" + Guid.NewGuid().ToString("N"));
             try
             {
-                var pack = RemodelPackBuilder.Verify(Need("--folder"), Kind(), File.ReadAllText(Need("--public-key")), args.Contains("--no-unpack") ? null : scratch);
+                var pack = RemodelPackBuilder.Verify(folder, Kind(), File.ReadAllText(Need("--public-key")), args.Contains("--no-unpack") ? null : scratch);
                 Console.WriteLine($"good: {pack.Kind} {pack.Version}, {pack.FileCount} files, {pack.Parts.Count} part(s), {clock.Elapsed.TotalSeconds:0.0} s");
                 return 0;
             }

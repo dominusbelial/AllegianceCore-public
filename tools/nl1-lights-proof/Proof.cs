@@ -115,6 +115,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
             case "pass": Pass(world, own, F(parts[1]), F(parts[1])); break;
             case "smoke": Smoke(world, own, F(parts[1])); break;
             case "yard": Yard(world, own, F(parts[1])); break;
+            case "tour": Tour(world, own, parts); break;
             case "missiles": case "pickups": Row(world, own, parts[0], F(parts[1]), int.Parse(parts[2])); break;
             case "cockpit": Look(Middle, Ahead); Pose(own, Middle, Ahead, default); Set("_freeCamActive", false); Set("_cameraMode", CameraMode.Cockpit); break;
             default: throw new ArgumentException(_shots[_shot]);
@@ -152,6 +153,43 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         {
             float r = types[i].Radius;
             Station(world, own, (short)(950 + i), types[i].StationTypeId, Middle + Ahead * radii * r + Right * (i % 4 - 1.5f) * 2.2f * r + Up * (i / 4 - .5f) * 2.4f * r, Turned(40f * i));
+        }
+        Look(Middle, Ahead);
+    }
+
+    private readonly Stopwatch _tourClock = new();
+    private readonly List<double> _tourMs = [];
+    private double _tourFrame;
+    private bool _tourOver;
+
+    /// <summary>TM1 — a flight past every ship and station of the given factions, one group after the other, close enough for
+    /// full detail: what a texture memory limit costs. tour:laps:seconds a group:civ:civ...</summary>
+    private void Tour(ClientWorld world, ShipEntity own, string[] parts)
+    {
+        const int Each = 6;
+        int laps = int.Parse(parts[1]); float seconds = F(parts[2]);
+        var stems = HdPrewarm.ModelsFor(core, parts.Skip(3).Select(short.Parse)).Select(m => m.Stem).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var hulls = core.HullTypes.Values.Where(h => stems.Contains(h.ModelName)).GroupBy(h => h.ModelName.ToLowerInvariant()).Select(g => g.First()).OrderBy(h => h.HullId).ToArray();
+        var bases = core.StationTypes.Values.Where(t => stems.Contains(t.ModelName)).GroupBy(t => t.ModelName.ToLowerInvariant()).Select(g => g.First()).OrderBy(t => t.StationTypeId).ToArray();
+        int groups = (hulls.Length + Each - 1) / Each;
+        // The clock starts when every new model is loaded, as in a match that has begun.
+        var looks = Get<NativeShipRenderer>("_nativeShipRenderer");
+        if (!_tourClock.IsRunning && !stems.All(looks.LookDecided)) { looks.PreloadLooks(stems.ToArray()); game.IsFixedTimeStep = false; Look(Middle, Ahead); return; }
+        if (!_tourClock.IsRunning) { _tourClock.Start(); game.IsFixedTimeStep = false; Console.WriteLine($"[nl1] tour: {hulls.Length} ships and {bases.Length} stations in {groups} groups"); }
+        double now = _tourClock.Elapsed.TotalSeconds;
+        int step = (int)(now / seconds);
+        if (step >= groups * laps) { _tourOver = true; step = groups * laps - 1; }
+        int group = step % groups;
+        for (int i = 0; i < Each && group * Each + i < hulls.Length; i++)
+        {
+            var hull = hulls[group * Each + i];
+            float r = hull.Length * .5f, far = 2.2f * r;
+            Extra(world, own, (short)(1000 + group * Each + i), hull.HullId, Middle + Ahead * far + Right * (i % 3 - 1f) * r * 1.5f + Up * (i / 3 - .5f) * r * 1.5f, Turned(40f * i), default);
+        }
+        if (bases.Length > 0)
+        {
+            var type = bases[group % bases.Length];
+            Station(world, own, 950, type.StationTypeId, Middle + Ahead * type.Radius * 3f, Turned(30f));
         }
         Look(Middle, Ahead);
     }
@@ -299,6 +337,19 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         if (!_frozen || Done || !_skyReady) return;
         _frames++;
         if (_clip != "") { Film(); return; }
+        if (_shots[_shot].StartsWith("tour:", StringComparison.Ordinal))
+        {
+            if (!_tourClock.IsRunning) return;
+            double at = _tourClock.Elapsed.TotalMilliseconds;
+            if (_tourMs.Count > 0 || _tourFrame > 0) _tourMs.Add(at - _tourFrame);
+            _tourFrame = at;
+            if (!_tourOver) return;
+            var hd = Get<HdMaterialRenderer>("_hdMaterials");
+            Console.WriteLine($"[nl1] tour textures: streaming {hd.Streaming}, {hd.Mode}, {hd.ResidentMaterials} sets, {hd.ResidentBytes >> 20} MiB");
+            var ordered = _tourMs.Order().ToArray();
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"[nl1] tour with {hd.BudgetBytes >> 20} MiB: {ordered.Length} frames, median {ordered[ordered.Length / 2]:0.00} ms, "
+                + $"99 % {ordered[ordered.Length * 99 / 100]:0.00} ms, worst {ordered[^1]:0.0} ms, {ordered.Count(ms => ms > 8.3)} over 8.3 ms, {ordered.Count(ms => ms > 16.7)} over 16.7 ms; {hd.Uploads}; peak {hd.Uploads.PeakResidentBytes >> 20} MiB"));
+        }
         if (_looks[_look] == "today" || option("from", "") != "")
         {
             // Pictures taken before with single=on: "today" by a build before NL1.
