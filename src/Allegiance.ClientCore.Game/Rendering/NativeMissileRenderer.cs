@@ -69,6 +69,9 @@ public sealed class NativeMissileRenderer : IDisposable
     private readonly BasicEffect _effect;
     private readonly RasterizerState _cullNone;
 
+    /// <summary>RM1 — draws the remodel of a model when the player's look has one; null draws the classic models only.</summary>
+    public NativeShipRenderer? Remodels { get; set; }
+
     public NativeMissileRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdMaterialRenderer? hd = null)
     {
         _gd = gd;
@@ -316,6 +319,11 @@ public sealed class NativeMissileRenderer : IDisposable
         var nose = _noseAlign.TryGetValue(modelName, out var na) ? na : Matrix.Identity;
 
         var gd = _gd;
+        if (Remodels?.TryDrawOther(modelName, null, nose * world, view, projection, lighting) == true)
+        {
+            gd.RasterizerState = RasterizerState.CullCounterClockwise;
+            return;
+        }
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = _cullNone;

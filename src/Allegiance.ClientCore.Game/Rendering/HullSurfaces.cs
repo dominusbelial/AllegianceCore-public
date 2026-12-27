@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Allegiance.Core;
@@ -14,9 +15,10 @@ public sealed class HullSurfaces
     private readonly Dictionary<IReadOnlyList<MdlMesh>, Task<RayMesh>> _made = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The surface, or null while it is being made or when the model has none.</summary>
-    public RayMesh? Of(IReadOnlyList<MdlMesh> model)
+    /// <param name="read">For a model that keeps no geometry in main memory (a loaded remodel): reads it again, on another thread.</param>
+    public RayMesh? Of(IReadOnlyList<MdlMesh> model, Func<IReadOnlyList<MdlMesh>>? read = null)
     {
-        if (!_made.TryGetValue(model, out var task)) _made[model] = task = Start(model);
+        if (!_made.TryGetValue(model, out var task)) _made[model] = task = read is null ? Start(model) : Task.Run(() => RayMesh.From(read()));
         return task.IsCompletedSuccessfully && task.Result.Triangles > 0 ? task.Result : null;
     }
 

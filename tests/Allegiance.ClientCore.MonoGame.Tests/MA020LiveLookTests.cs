@@ -214,7 +214,7 @@ public sealed class MA020LiveLookTests : IDisposable
     }
 
     [SkippableFact]
-    public void Pods_and_drones_have_looks_and_stations_do_not()
+    public void Pods_and_drones_are_loaded_ahead_as_ships_and_stations_are_not()
     {
         Require.Artwork();
         var core = ShopCatalog.TryLoad(new DirectoryAssetSource(ExternalPaths.Require(ExternalResourceKind.Artwork)))!.Core!;
@@ -248,6 +248,7 @@ public sealed class MA020LiveLookTests : IDisposable
         string output = await stdout + await stderr;
         Require.GraphicsDevice(output);
         Assert.True(process.ExitCode == 0, output);
+        Assert.Contains("RM1 stations, missiles, pickups and probes: both looks in the same place", output);
         Assert.Contains("MA020_GL_PASS", output);
     }
 

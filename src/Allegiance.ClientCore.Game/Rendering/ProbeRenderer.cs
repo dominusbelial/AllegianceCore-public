@@ -48,6 +48,9 @@ public sealed class ProbeRenderer : IDisposable
     public float MeshRadius { get; }
     /// <summary>NL1 — the model's own lights; empty when it has none.</summary>
     public IReadOnlyList<MdlLight> Lights { get; init; } = [];
+    /// <summary>RM1 — draws the remodel of a model when the player's look has one; null draws the classic models only.</summary>
+    public NativeShipRenderer? Remodels { get; set; }
+    public string ModelStem => _modelStem;
     public bool TextureResident => _texture is not null;
     private readonly HdMaterialRenderer? _hd;
     private readonly NativeMaterialParts _materials;
@@ -150,6 +153,7 @@ public sealed class ProbeRenderer : IDisposable
         // path follows). So when the real texture is bound, DiffuseColor is
         // white so the texture shows its true colours; the friendly/enemy
         // side tint is used only by the lit-solid fallback.
+        if (Remodels?.TryDrawOther(_modelStem, _textureStem, world, view, projection, lighting) == true) return;
         if (_texture is null && _textureStem is not null) _texture = TextureFor(_textureStem);
         _effect.TextureEnabled = _texture is not null;
         if (_texture is not null)
@@ -190,6 +194,7 @@ public sealed class ProbeRenderer : IDisposable
     /// <summary>NL1 — the probe in the scene's true depth: raymarched smoke and the soft lamps are hidden by that picture alone.</summary>
     public void DrawDepth(in Matrix world, in Matrix view, in Matrix projection, Effect depthEffect, float near, float far)
     {
+        if (Remodels?.TryDrawOtherDepth(_modelStem, world, view, projection, depthEffect, near, far, true) == true) return;
         var gd = _effect.GraphicsDevice;
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;

@@ -385,8 +385,16 @@ public sealed partial class NativeShipRenderer : IDisposable
     private readonly Dictionary<LookKey, float> _noses = new();
 
     /// <summary>HH1 — the parts of the model that is drawn in this look, in the file's units; null when it is undecodable.</summary>
-    internal IReadOnlyList<MdlMesh>? MeshesOf(string modelStem, ShipLook wanted)
+    public IReadOnlyList<MdlMesh>? MeshesOf(string modelStem, ShipLook wanted)
         => MeshFor(modelStem, wanted) is not null && _parsed.TryGetValue(new(LookFor(modelStem, wanted), modelStem), out var mdl) ? mdl.Meshes : null;
+
+    /// <summary>RM1 — how to read those parts again when only the graphics card has them; null when they are in memory.</summary>
+    public Func<IReadOnlyList<MdlMesh>>? MeshReader(string modelStem, ShipLook wanted)
+    {
+        if (LookFor(modelStem, wanted) != ShipLook.Remodelled || MeshesOf(modelStem, wanted) is not { } parts || parts.Any(p => p.VertexCount > 0)) return null;
+        var remodel = _remodel!;
+        return () => MdlFile.Parse(AssetSources.ReadAllBytes(remodel, modelStem + ".mdl")).Meshes;
+    }
 
     /// <summary>
     /// The native texture STEM for a hull's model, resolved from the model's own

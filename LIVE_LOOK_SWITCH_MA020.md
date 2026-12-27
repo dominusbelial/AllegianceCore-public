@@ -7,6 +7,8 @@ With a remodel pack installed, **Alt+L** switches every ship between its classic
 hangar. The last row of the graphics menu (**Ctrl+F6**), "Ship look", does the same. The key can be changed in Controls (F6).
 
 - **It covers** ships in the sector, your own ship, pods and drones, the hangar, the target picture and distant ship sprites.
+- **Since RM1 also stations, probes, missiles and pickups** (see below). Mines, shots and alephs have no remodel. Asteroids have their
+  own option, `asteroids.remodel`.
 - **Nothing stops while it switches.** Each ship type keeps its old look until the new one is completely loaded. With 37 ships
   in view, all of them had changed after 18 to 59 frames.
 - **A ship without a usable remodel stays classic.** One log line says why.
@@ -25,6 +27,20 @@ More pictures:
 [distant ships and the target picture](docs/reports/MA020_assets/distant-and-target-pane-1280x720.jpg), and at 800x600 with the Modern HUD
 [the fleet](docs/reports/MA020_assets/fleet-remodelled-modern-800x600.jpg) and the hangar
 [before](docs/reports/MA020_assets/hangar-classic-800x600.jpg) and [after](docs/reports/MA020_assets/hangar-remodelled-800x600.jpg).
+
+## RM1: stations, probes, missiles and pickups
+The packs had these models, but until RM1 the game drew the classic ones in both looks.
+
+- **One rule for all.** Their renderers ask the ship renderer first (`NativeShipRenderer.Others.cs`): a remodel is drawn when the look is
+  Remodelled and it is loaded whole, otherwise the classic model. The world, the depth pass, the target picture and the Hull Inspector
+  use the same renderers, so they always agree.
+- **Only the picture changes.** Place, turn, size, lights, engine trails and collision come from the classic model.
+- **Loading.** A station's remodel is asked for when its sector loads, everything else when it is first drawn. The classic model stays
+  until then. Models with detail levels use them by size on screen, as ships do.
+- **Hits.** The glowing patch where a shot hits a hull (`hullHits.look`) needs the model's surface. A loaded remodel keeps it on the graphics card
+  alone, so remodelled ships only got sparks. The surface is now read again on another thread at the first hit.
+- **Checked** on a real graphics context: each kind draws a lopsided shape in both looks with not one pixel of the outline moved
+  (`ma019-look-proof live`), and all 80 station and 17 probe types of the classic core were drawn in both looks with a full pack.
 
 ## Needs a person
 1. **Try it with real remodels.** The stand-ins have the classic shapes, so nobody has yet seen how a different shape looks next to

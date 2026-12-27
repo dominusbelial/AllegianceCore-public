@@ -3234,7 +3234,7 @@ public sealed partial class Game1
                     texture = new Texture2D(GraphicsDevice, decoded.Width, decoded.Height);
                     texture.SetData(MdlTextureDecoder.ToPremultipliedRgba(decoded));
                 }
-                renderer = new ProbeRenderer(GraphicsDevice, mdl.Meshes, texture, _hdMaterials, _assets, type.ModelName, stem, mdl.LodLevels) { Lights = mdl.Lights };
+                renderer = new ProbeRenderer(GraphicsDevice, mdl.Meshes, texture, _hdMaterials, _assets, type.ModelName, stem, mdl.LodLevels) { Lights = mdl.Lights, Remodels = _nativeShipRenderer };
             }
             catch (Exception e) when (e is IOException or InvalidDataException or ArgumentException)
             {

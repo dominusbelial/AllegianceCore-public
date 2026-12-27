@@ -142,6 +142,9 @@ internal sealed partial class LookCheck : Game
             File.WriteAllText(Path.Combine(_work, "classic", stem + ".cvh"), "classic " + stem);
         }
         Model("look", "hull", 1.5f, 2, thrustZ: -4); Texture("look", "hullbmp", 0, 0, 255);
+        foreach (string folder in new[] { "classic", "look" })   // RM1 — the same lopsided shape in both looks
+            Model(folder, "lop", .5f, 2, thrustZ: -1, at: new(.6f, .3f, -.8f));
+        Texture("classic", "lopbmp", 255, 0, 0); Texture("look", "lopbmp", 0, 0, 255);
         Model("look", "own", 1, 1, thrustZ: -1); Texture("look", "ownbmp", 0, 0, 255);
         Model("look", "skin", 1.2f, 2, thrustZ: -1);
         Model("look", "hdonly", 1, 2, thrustZ: -1);
@@ -157,7 +160,7 @@ internal sealed partial class LookCheck : Game
         File.WriteAllText(manifest, File.ReadAllText(manifest).Replace("{\"hullbmp\"", "{\"hdonlybmp\":{\"native\":{\"TextureSha256\":\"00\"}},\"hullbmp\""));
     }
 
-    private void Model(string folder, string stem, float half, int copies, float thrustZ, string? texture = null)
+    private void Model(string folder, string stem, float half, int copies, float thrustZ, string? texture = null, Vector3 at = default)
     {
         var positions = new List<float>(); var normals = new List<float>(); var uvs = new List<float>(); var indices = new List<ushort>();
         for (int copy = 0; copy < copies; copy++)
@@ -167,7 +170,7 @@ internal sealed partial class LookCheck : Game
                 int first = positions.Count / 3;
                 foreach (var (x, y) in new[] { (-1, -1), (1, -1), (1, 1), (-1, 1) })
                 {
-                    var p = (n + u * x + v * y) * half * (1 - .1f * copy);
+                    var p = (n + u * x + v * y) * half * (1 - .1f * copy) + at;
                     positions.AddRange([p.X, p.Y, p.Z]); normals.AddRange([n.X, n.Y, n.Z]); uvs.AddRange([(x + 1) / 2f, (y + 1) / 2f]);
                 }
                 // Native winding: clockwise seen from outside.

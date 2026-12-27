@@ -572,7 +572,7 @@ public sealed partial class Game1
         // flip are folded in at draw time (native scale = radius/meshRadius).
         // The procedural StationRenderer above remains as the fallback behind it
         // when a station type's art is missing.
-        _nativeStationRenderer = new Rendering.NativeStationRenderer(GraphicsDevice, _assets, _hdMaterials);
+        _nativeStationRenderer = new Rendering.NativeStationRenderer(GraphicsDevice, _assets, _hdMaterials) { Remodels = _nativeShipRenderer };
 
         // HUD-21 — the target-model-preview renderer: one 256×256 RT created on
         // first use; renders the eligible target's native mesh each frame.
@@ -582,7 +582,7 @@ public sealed partial class Game1
         // shows any target with a hit test + ThingSite, WinTrek.cpp:8783-8818;
         // a treasure's ThingGeo is its LoadDecal billboard or buyable model,
         // treasureIGC.cpp:118-171).
-        _nativeTreasureRenderer = new NativeTreasureRenderer(GraphicsDevice, _assets, _hdMaterials);
+        _nativeTreasureRenderer = new NativeTreasureRenderer(GraphicsDevice, _assets, _hdMaterials) { Remodels = _nativeShipRenderer };
 
         // P227 — the shared procedural warp funnel mesh (the P218 pattern,
         // different shape). Generated once here (no content-pipeline asset)
@@ -790,7 +790,7 @@ public sealed partial class Game1
         // shard" defect — native loads each missile with its own model + texture,
         // missileigc.cpp:49-51). Startup audit resolves mesh + texture for every
         // distinct missile model in the core and reports lit-solid fallbacks.
-        _nativeMissileRenderer = new Rendering.NativeMissileRenderer(GraphicsDevice, _assets, _hdMaterials);
+        _nativeMissileRenderer = new Rendering.NativeMissileRenderer(GraphicsDevice, _assets, _hdMaterials) { Remodels = _nativeShipRenderer };
         if (_shopCatalog is { MissileTypes: { } mts })
         {
             var missileModels = mts.Values

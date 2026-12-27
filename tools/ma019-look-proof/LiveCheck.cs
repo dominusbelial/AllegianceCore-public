@@ -4,6 +4,8 @@ using System.Reflection;
 using System.Security.Cryptography;
 using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.Core;
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
 internal sealed partial class LookCheck
@@ -14,10 +16,10 @@ internal sealed partial class LookCheck
         WritePacks();
         StreamedHd("classic-hd", "classic", (0, 255, 0), "hullbmp", "skinbmp", "ownbmp");
         StreamedHd("look-hd", "look", (255, 255, 0), "hullbmp");
-        string output = Capture(Live);
+        string others = Capture(Others), output = Capture(Live);
         foreach (string stem in new[] { "plain", "broken", "notexture" })
             True(output.Split('\n').Count(l => l.StartsWith($"[look] no remodel for '{stem}'")) == 3, "one line for each of three renderers: " + stem + "\n" + output);
-        Console.Write(output);
+        Console.Write(others + output);
         Console.WriteLine("MA020_GL_PASS");
     }
 
@@ -137,6 +139,85 @@ internal sealed partial class LookCheck
         }
         int left = LiveResources();
         True(left <= before, $"disposed in the middle of a load: {before} then {left} resources");
+    }
+
+    /// <summary>RM1 — stations, missiles, pickups and probes: classic until the remodel is whole, then the remodel in exactly the same place,
+    /// back at once, classic for a model without one, and nothing at all without a pack.</summary>
+    private void Others()
+    {
+        var ships = NewShips(out var hd, streaming: true);
+        var assets = new DirectoryAssetSource(Path.Combine(_work, "classic"));
+        using var station = new NativeStationRenderer(GraphicsDevice, assets, hd);
+        using var missile = new NativeMissileRenderer(GraphicsDevice, assets, hd);
+        using var pickup = new NativeTreasureRenderer(GraphicsDevice, assets, hd);
+        ProbeRenderer Probe(string stem)
+        {
+            var file = MdlFile.Parse(AssetSources.ReadAllBytes(assets, stem + ".mdl"));
+            var pixels = NativeStationTexture.Decode(GraphicsDevice, assets, stem + "bmp");
+            var texture = new Texture2D(GraphicsDevice, pixels.Width, pixels.Height); texture.SetData(pixels.Rgba);
+            return new ProbeRenderer(GraphicsDevice, file.Meshes, texture, hd, assets, stem, stem + "bmp", file.LodLevels);
+        }
+        var world = Matrix.CreateFromYawPitchRoll(.5f, .3f, .2f) * Matrix.CreateScale(1.3f) * Matrix.CreateTranslation(.2f, -.1f, 0);
+        var view = Matrix.CreateLookAt(new(2, 2, 6), Vector3.Zero, Vector3.Up); var lens = Matrix.CreatePerspectiveFieldOfView(.8f, 1, .5f, 100);
+        using (hd) using (ships)
+        {
+            foreach (string stem in new[] { "lop", "plain" })
+            {
+                using var probe = Probe(stem);
+                var kinds = new (string Name, Action<NativeShipRenderer?> Connect, Action Draw)[]
+                {
+                    ("station", s => station.Remodels = s, () => station.Draw(station.MeshFor(stem)!, station.TextureFor(stem + "bmp"), world, view, lens, 1, null, stem, stem + "bmp")),
+                    ("missile", s => missile.Remodels = s, () => missile.Draw(world, view, lens, stem, missile.TextureFor(stem, null))),
+                    ("pickup", s => pickup.Remodels = s, () => pickup.DrawModel(new(TreasureVisualKind.Part, stem, stem + "bmp", "", "", false), 7, world, view, lens, 3, null)),
+                    ("probe", s => probe.Remodels = s, () => probe.Draw(world, view, lens, Color.White)),
+                };
+                foreach (var (name, connect, draw) in kinds)
+                {
+                    string what = $"{name} '{stem}'";
+                    ships.Look = ShipLook.Classic;
+                    connect(null); var alone = Picture(draw);
+                    connect(ships); True(Picture(draw).SequenceEqual(alone), what + ": classic is unchanged by the pack");
+                    True(alone.Any(p => p.R > 40) && alone.All(p => p.B <= p.R), what + ": the classic one is red");
+                    ships.Look = ShipLook.Remodelled;
+                    var shown = Picture(draw);
+                    if (name == "station") True(shown.SequenceEqual(alone), what + ": the switch does not wait");
+                    for (int i = 0; i < 5000 && !ships.LookDecided(stem); i++) { ships.PumpLooks(); hd.PumpUploads(0); Thread.Sleep(1); Picture(draw); }
+                    True(ships.LookDecided(stem), what + ": decided");
+                    shown = Picture(draw);
+                    if (stem == "plain") True(shown.SequenceEqual(alone), what + ": stays classic");
+                    else
+                    {
+                        True(shown.Any(p => p.B > 40) && shown.All(p => p.R <= p.B), what + ": the remodel is blue");
+                        int moved = shown.Zip(alone).Count(p => (p.First.PackedValue != Color.Black.PackedValue) != (p.Second.PackedValue != Color.Black.PackedValue));
+                        True(moved == 0, $"{what}: {moved} pixels of the outline moved");
+                    }
+                    ships.Look = ShipLook.Classic;
+                    True(Picture(draw).SequenceEqual(alone), what + ": back at once");
+                    connect(null);
+                }
+            }
+            // Hits on a hull: a loaded remodel keeps its corners on the graphics card alone and reads them again.
+            True(ships.MeshesOf("lop", ShipLook.Remodelled)!.All(m => m.VertexCount == 0), "no copy in main memory");
+            True(ships.MeshReader("lop", ShipLook.Remodelled)!().Sum(m => m.VertexCount) == 48, "the corners can be read again");
+            True(ships.MeshReader("lop", ShipLook.Classic) is null && ships.MeshReader("plain", ShipLook.Remodelled) is null, "the classic corners are in memory");
+            var surfaces = new HullSurfaces(); RayMesh? surface = null;
+            for (int i = 0; i < 2000 && surface is null; i++)
+            { surface = surfaces.Of(ships.MeshesOf("lop", ShipLook.Remodelled)!, ships.MeshReader("lop", ShipLook.Remodelled)); Thread.Sleep(1); }
+            True(surface is { Triangles: 24 }, $"the surface of a remodel: {surface?.Triangles}");
+        }
+        Console.WriteLine("RM1 stations, missiles, pickups and probes: both looks in the same place");
+    }
+
+    private Color[] Picture(Action draw)
+    {
+        using var target = new RenderTarget2D(GraphicsDevice, Size, Size, false, SurfaceFormat.Color, DepthFormat.Depth24);
+        GraphicsDevice.SetRenderTarget(target);
+        GraphicsDevice.Clear(Color.Black);
+        draw();
+        GraphicsDevice.SetRenderTarget(null);
+        var pixels = new Color[Size * Size];
+        target.GetData(pixels);
+        return pixels;
     }
 
     private void StreamedHd(string folder, string native, (byte R, byte G, byte B) colour, params string[] stems)

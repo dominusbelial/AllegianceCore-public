@@ -524,6 +524,7 @@ public sealed partial class Game1
                 // placeholder is a single shared mesh (loaded at startup).
                 int created = _nativeStationRenderer.Warm(asset.Stem, asset.Hint);
                 if (created < 0) return created;
+                _nativeShipRenderer.ShownLook(asset.Stem);   // RM1 — asks for the remodel, which loads in the background
                 string? tex = _nativeStationRenderer.TextureStemFor(asset.Stem, asset.Hint);
                 if (_hdMaterials is not null && tex is not null
                     && _hdMaterials.Warm(asset.Stem, tex) > 0) created = 1;

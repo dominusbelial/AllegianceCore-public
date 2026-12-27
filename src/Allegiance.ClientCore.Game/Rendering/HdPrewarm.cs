@@ -7,7 +7,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <summary>PW1 — which HD materials a match needs, and at what detail they fit.</summary>
 public static class HdPrewarm
 {
-    /// <param name="Ship">MA-020 — a hull, which can have a second look. Stations cannot.</param>
+    /// <param name="Ship">MA-020 — a hull. Its remodel is loaded ahead for the whole match; a station's (RM1) when its sector is.</param>
     public readonly record struct Model(string Stem, string? Texture, bool Ship = false);
     /// <param name="BytesByQuality">Resident size per detail step, coarsest first.</param>
     public sealed record Candidate(HdPack.Material Material, IReadOnlyList<long> BytesByQuality);

@@ -108,21 +108,26 @@ public sealed partial class Game1
     {
         if (kind == HullKind.Ship)
             return ShipsNativeFor(id) && _nativeShipRefById.TryGetValue(id, out var art) && art?.ModelStem is { } stem
-                && _nativeShipRenderer.MeshesOf(stem, art.Look) is { } hull ? (_hullSurfaces.Of(hull), art.NativeScale) : (null, 1f);
+                ? (SurfaceIn(stem, art.Look), art.NativeScale) : (null, 1f);
         if (kind == HullKind.Station)
         {
             foreach (var station in _drawStations)
                 if (station.StationId == id && station.ModelStem is { Length: > 0 } model && _nativeStationRenderer.MeshesOf(model) is { } hull)
-                    return (_hullSurfaces.Of(hull), NativeStationResolver.ScaleForRadius(station.Radius, _nativeStationRenderer.MeshRadius(model)));
+                    return (Remodelled(model) ? SurfaceIn(model, Assets.ShipLook.Remodelled) : _hullSurfaces.Of(hull), NativeStationResolver.ScaleForRadius(station.Radius, _nativeStationRenderer.MeshRadius(model)));
             return (null, 1f);
         }
         foreach (var (key, probe) in _frame.Probes)
             if (key == id)
             {
                 var renderer = ProbeRendererFor(probe.ProbetypeId) ?? _probeRenderer;
-                return (_hullSurfaces.Of(renderer.Meshes), ProbeScale(probe.ProbetypeId, renderer));
+                return (Remodelled(renderer.ModelStem) ? SurfaceIn(renderer.ModelStem, Assets.ShipLook.Remodelled) : _hullSurfaces.Of(renderer.Meshes),
+                    ProbeScale(probe.ProbetypeId, renderer));
             }
         return (null, 1f);
+
+        bool Remodelled(string model) => _nativeShipRenderer.ShownLook(model) == Assets.ShipLook.Remodelled;
+        RayMesh? SurfaceIn(string model, Assets.ShipLook look) => _nativeShipRenderer.MeshesOf(model, look) is { } parts
+            ? _hullSurfaces.Of(parts, _nativeShipRenderer.MeshReader(model, look)) : null;
     }
 
     /// <summary>How strong the round was. The message does not say, so it is the shooter's round that is nearest to the hit.</summary>

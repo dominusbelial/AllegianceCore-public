@@ -55,6 +55,9 @@ public sealed class NativeTreasureRenderer : IDisposable
     private readonly BasicEffect _decalEffect;
     private readonly RasterizerState _cullCcw;
 
+    /// <summary>RM1 — draws the remodel of a model when the player's look has one; null draws the classic models only.</summary>
+    public NativeShipRenderer? Remodels { get; set; }
+
     public NativeTreasureRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdMaterialRenderer? hd = null)
     {
         _gd = gd;
@@ -207,11 +210,6 @@ public sealed class NativeTreasureRenderer : IDisposable
         var tex = texStem is not null ? TextureFor(texStem) : null;
 
         var gd = _gd;
-        gd.BlendState = BlendState.Opaque;
-        gd.DepthStencilState = DepthStencilState.Default;
-        gd.RasterizerState = _cullCcw;
-        gd.SamplerStates[0] = SamplerState.LinearClamp;
-
         // Native's scale is in the caller's world (ScaleOf); the
         // deterministic tumble is applied as a rotation around the model's centre.
         // P805b — a TREASURE tumbles (native gives it a random orientation+rotation
@@ -219,6 +217,11 @@ public sealed class NativeTreasureRenderer : IDisposable
         // pane draws a probe at its authored orientation instead of inheriting a
         // tumble keyed off its object id.
         var local = spin ? SpinTransform(treasureId, elapsed) * world : world;
+        if (Remodels?.TryDrawOther(visual.ModelStem, texStem, local, view, projection, lighting) == true) return true;
+        gd.BlendState = BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.Default;
+        gd.RasterizerState = _cullCcw;
+        gd.SamplerStates[0] = SamplerState.LinearClamp;
 
         _effect.World = local;
         _effect.View = view;

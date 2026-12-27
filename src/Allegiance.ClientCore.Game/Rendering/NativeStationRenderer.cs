@@ -52,6 +52,9 @@ public sealed class NativeStationRenderer : IDisposable
     private readonly Func<string, Texture2D?> _textureFor;
     private readonly RasterizerState _cullCcw;
 
+    /// <summary>RM1 — draws the remodel of a model when the player's look has one; null draws the classic models only.</summary>
+    public NativeShipRenderer? Remodels { get; set; }
+
     public NativeStationRenderer(GraphicsDevice gd, Assets.IAssetSource assets, HdMaterialRenderer? hd = null)
     {
         _gd = gd;
@@ -200,6 +203,8 @@ public sealed class NativeStationRenderer : IDisposable
         HullWearLook wear = default)
     {
         var gd = _gd;
+        var local = NativeStationResolver.NoseFlip * Matrix.CreateScale(nativeScale) * world;
+        if (Remodels?.TryDrawOther(modelStem, textureStem, local, view, projection, lighting, wear) == true) return;
         // ThingGeo brackets the mesh with BlendModeSourceAlpha
         // (effect/thinggeo.cpp:1642-1645). Binary station skins are opaque;
         // PNG imports retain their authored alpha.
@@ -208,8 +213,6 @@ public sealed class NativeStationRenderer : IDisposable
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = _cullCcw;
         gd.SamplerStates[0] = SamplerState.LinearWrap;
-
-        var local = NativeStationResolver.NoseFlip * Matrix.CreateScale(nativeScale) * world;
 
         _effect.World = local;
         _effect.View = view;
@@ -235,10 +238,11 @@ public sealed class NativeStationRenderer : IDisposable
         string? modelStem = null)
     {
         var gd = _gd;
+        var m = NativeStationResolver.NoseFlip * Matrix.CreateScale(nativeScale) * world;
+        if (Remodels?.TryDrawOtherDepth(modelStem, m, view, projection, depthEffect, near, far, trueDepth) == true) return;
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;
         gd.RasterizerState = _cullCcw;
-        var m = NativeStationResolver.NoseFlip * Matrix.CreateScale(nativeScale) * world;
         depthEffect.Parameters["WorldView"].SetValue(LinearDepth.DepthWorldView(m * view, trueDepth));
         depthEffect.Parameters["WorldViewProj"].SetValue(m * view * projection);
         depthEffect.Parameters["Near"].SetValue(near);
