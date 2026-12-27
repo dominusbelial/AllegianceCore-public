@@ -23,7 +23,7 @@ using Srv = Allegiance.Server.Server;
 //     looks=today,...  today=DIR   the pictures an older build of this tool saved with single=on
 //     from=DIR                     every other picture from DIR as well: only puts the sheet together
 //     sheet=name tile=480x270 crop=W|auto columns=N        single=on: every picture as a PNG
-//     sky=black|native|hd|procedural   globe=1..9 (5 is dark red, 6 blue)   hud=off|classic|modern   detail=Low|Medium|High   bloom=on|off
+//     sky=black|native|hd|procedural   globe=1..9 (5 is dark red, 6 blue)   hud=off|classic|modern   ships=classic|remodelled (needs ALLEGIANCE_REMODEL_PACK_PATH)   detail=Low|Medium|High   bloom=on|off
 //     measure=on              the light the lamps add to the picture, summed over a period
 //
 //   nl1-lights-proof table [dir of remodels as .mdl]   every type's lights, and how far each is from the hull
@@ -44,6 +44,7 @@ Directory.CreateDirectory(output);
 string work = Directory.CreateTempSubdirectory("nl1-").FullName;
 Environment.SetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS", Path.Combine(work, "player.json"));
 Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", work);
+if (Option("ships", "classic") == "remodelled") File.WriteAllText(Path.Combine(work, "player.json"), """{"ShipLook":"remodelled"}""");
 Environment.SetEnvironmentVariable("ALLEGIANCE_NOVSYNC", "1");
 string content = Path.GetFullPath(Path.Combine("src/Allegiance.ClientCore.MonoGame/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0/Content"));
 string localContent = Path.Combine(AppContext.BaseDirectory, "Content");

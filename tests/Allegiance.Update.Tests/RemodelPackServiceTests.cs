@@ -220,6 +220,8 @@ public sealed class RemodelPackServiceTests : IDisposable
         // On this same address a redirect is followed, but not in circles.
         _bench.Host.Redirect = name => name.EndsWith(".part01") ? "/" + name : null;
         Assert.Contains("in circles", (await _bench.Install(service)).Problem);
+        service.Cancel();   // or the next service would go on with this download, and be busy
+        await Until(service, s => s.Phase == RemodelPhase.Idle);
 
         string envelope = RemodelPackFormat.EnvelopeName(RemodelPackKind.Standard);
         _bench.Host.Files[envelope] = RemodelPackFormat.Sign(manifest, UpdateSignature.GenerateKeyPair().PrivatePem);

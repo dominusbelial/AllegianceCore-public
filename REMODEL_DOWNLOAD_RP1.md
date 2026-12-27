@@ -124,7 +124,7 @@ The full text with commands is in `packaging/README.md`, "Publishing a remodel p
 ## Seen on the way, not changed
 
 - The release workflow's feed address ends in `feed-<system>-`, but the updater asks for `<address>/latest.json`; these do not fit together.
-- A pack cannot hold a licence or readme text, because only models and pictures are allowed. If the real packs need one, the rule has to be widened.
+- A pack could not hold a licence or read-me text. Since RP2 `LICENSE.txt` and `README.txt` may lie beside the models.
 - In the Ctrl+F6 panel the title and one older row run slightly over the right edge.
 - In the Jet skin the progress bar is very dim, like that skin's volume bars. The numbers beside it are easy to read.
 - `RP1_BRIEF.md` lies in the tree without being tracked; the publish guard refuses briefs, so leave it out of a commit.

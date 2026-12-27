@@ -30,6 +30,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     private bool _frozen;
     private int _look, _shot, _frames, _warmup, _step;
     private double _light;
+    private readonly bool _remodelled = option("ships", "classic") == "remodelled";
     private Color[]? _dark;
     private Process? _film;
     public bool Done { get; private set; }
@@ -82,6 +83,13 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         if (_hud == "off") typeof(ClientWorld).GetProperty("Graph")!.SetValue(world, null);
         else Get<HudSettings>("_hudSettings").Style = _hud == "modern" ? HudStyle.Modern : HudStyle.Classic;
         Set("_gameSeconds", 40.0 + Moment); Set("_nowSeconds", 50.0 + Moment);   // 50 = forty periods of the lights
+        if (_remodelled)
+        {
+            var hd = Get<Allegiance.ClientCore.MonoGame.Rendering.HdMaterialRenderer>("_hdMaterials");
+            hd.Mode = Allegiance.ClientCore.MonoGame.Rendering.HdDrawMode.Pbr;
+            var hulls = Get<Allegiance.ClientCore.MonoGame.Rendering.NativeShipRenderer>("_nativeShipRenderer");
+            hulls.HdTexturesEnabled = hulls.HdPbrEnabled = true;
+        }
         var visuals = Get<VisualOptions>("_visuals");
         if (VisualFlags.Find("modelLights.look") is not null) visuals.SetChoice("modelLights.look", Math.Max(Array.IndexOf(Names, _looks[_look]), 0));
         visuals.SetToggle(VisualFlags.SubtleDustKey, false);

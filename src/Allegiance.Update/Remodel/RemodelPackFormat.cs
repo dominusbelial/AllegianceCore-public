@@ -71,12 +71,12 @@ public static partial class RemodelPackFormat
     [GeneratedRegex(@"\A[0-9a-f]{64}\z")] private static partial Regex Sha();
     [GeneratedRegex(@"\A[0-9]{1,6}(\.[0-9]{1,6}){1,3}\z")] private static partial Regex VersionText();
     [GeneratedRegex(@"\A[ -~]{1,60}\z")] private static partial Regex NameText();
-    [GeneratedRegex(@"\A(?:[A-Za-z0-9_-]{1,80}\.(?:mdl|png|bmp|jpg|jpeg|tga)|hd/manifest\.json|(?:hd|planets)(?:/[A-Za-z0-9_-]{1,60}){1,3}\.(?:dds|png))\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\A(?:[A-Za-z0-9_-]{1,80}\.(?:mdl|png|bmp|jpg|jpeg|tga)|(?:LICENSE|README)\.txt|hd/manifest\.json|(?:hd|planets)(?:/[A-Za-z0-9_-]{1,60}){1,3}\.(?:dds|png))\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex PackPath();
     [GeneratedRegex(@"\A(?:con|prn|aux|nul|com[0-9]|lpt[0-9])\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
     private static partial Regex WindowsDevice();
 
-    /// <summary>Whether a file may be in a pack: the kinds its readers know (models and pictures at the top, HD maps in <c>hd/</c>,
+    /// <summary>Whether a file may be in a pack: the kinds its readers know (models and pictures at the top, a licence and a read-me text, HD maps in <c>hd/</c>,
     /// planet maps in <c>planets/</c>), under a name that is the same plain file on every system. Never a way out of the folder.</summary>
     public static bool MayContain(string path)
         => PackPath().IsMatch(path) && !path.Split('/').Any(p => WindowsDevice().IsMatch(p.Split('.')[0]));

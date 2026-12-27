@@ -220,6 +220,10 @@ them if the public half lies in the bundle as `autoupdate/feed-public.pem`. **To
 
 **For every pack**, on the machine that has the pack folder and the private key:
 
+0. `dotnet run --project tools/remodel-pack -- cook --folder <working pack> --out <pack folder>` makes the folder to publish: links become files.
+   For the standard pack add `--map 1024 --surface 512 --picture 512`: an HD map already holds its smaller sizes, so the large ones are cut off and
+   nothing is compressed again. The meshes stay whole. `--no-planets` leaves the planet maps out, `--text LICENSE.txt` puts a licence or
+   read-me text into the pack.
 1. `dotnet run --project tools/remodel-pack -- build --folder <pack folder> --out <new folder> --kind standard --version 1.0.0 --key signing-pkcs8.pem`
    (`--kind full` for the full pack). It refuses links, files that do not belong in a pack, and parts of 2 GiB or more.
 2. `dotnet run --project tools/remodel-pack -- check --folder <new folder> --kind standard --public-key feed-public.pem` unpacks everything once and

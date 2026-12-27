@@ -40,7 +40,7 @@ public sealed class RemodelPackFormatTests : IDisposable
         Assert.Throws<RemodelPackException>(() => RemodelPackBuilder.Build(Options(pack, "x") with { PartLimit = RemodelPackFormat.PartLimit + 1 }));
         Assert.Contains("too large for one part", Assert.Throws<RemodelPackException>(() => RemodelPackBuilder.Build(Options(pack, "x", 70_000))).Message);
         Assert.Throws<RemodelPackException>(() => RemodelPackBuilder.Build(Options(pack, "pack/out")));
-        foreach (string stranger in new[] { "readme.txt", "fig05.cvh", "PCore001.igc", ".DS_Store", "hd/other.json", "run.dll", "a b.mdl", "con.mdl" })
+        foreach (string stranger in new[] { "notes.txt", "fig05.cvh", "PCore001.igc", ".DS_Store", "hd/other.json", "run.dll", "a b.mdl", "con.mdl" })
         {
             string path = Path.Combine(pack, stranger);
             File.WriteAllText(path, "x");
@@ -58,6 +58,9 @@ public sealed class RemodelPackFormatTests : IDisposable
 
     [Theory]
     [InlineData("fig05.mdl", true)]
+    [InlineData("LICENSE.txt", true)]
+    [InlineData("README.txt", true)]
+    [InlineData("hd/README.txt", false)]
     [InlineData("hd/manifest.json", true)]
     [InlineData("hd/textures/fig05bmp/basecolor.dds", true)]
     [InlineData("planets/ember/color.dds", true)]

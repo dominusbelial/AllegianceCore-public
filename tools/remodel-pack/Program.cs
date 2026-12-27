@@ -3,6 +3,9 @@ using System.Security.Cryptography;
 using Allegiance.Update.Remodel;
 
 const string Usage = """
+    remodel-pack cook --folder <working pack> --out <new folder> [--map <pixels>] [--surface <pixels>] [--picture <pixels>] [--no-planets] [--text <file>]...
+        Makes the folder that "build" takes: links become files, and the textures get no larger than the sizes given (--surface: metallic and
+        roughness only; --picture: the plain pictures without HD maps). Without sizes every texture stays as it is. The meshes never change.
     remodel-pack build --folder <pack> --out <dir> --kind standard|full --version <1.0.0> --key <private.pem> [--name <text>] [--quality 0-11]
         Writes remodel-pack-<kind>-<version>.partNN, .files.txt and remodel-pack-<kind>.json: upload all of them, the .json last.
         The key may also come from the variable REMODEL_PACK_KEY_PEM (its text, not a path).
@@ -21,6 +24,19 @@ try
     var clock = Stopwatch.StartNew();
     switch (args.FirstOrDefault())
     {
+        case "cook":
+        {
+            int Pixels(string name) => Arg(name) is { } text ? int.Parse(text) : 0;
+            var cooked = RemodelPackCooker.Cook(new()
+            {
+                Folder = Need("--folder"), Output = Need("--out"), MaxMap = Pixels("--map"), MaxSurfaceMap = Pixels("--surface"),
+                MaxPicture = Pixels("--picture"), SkipPlanets = args.Contains("--no-planets"),
+                Texts = [.. args.Select((a, i) => a == "--text" && i + 1 < args.Length ? args[i + 1] : null).OfType<string>()],
+            });
+            Console.WriteLine($"{cooked.Files} files, {RemodelPackService.Size(cooked.BytesBefore)} -> {RemodelPackService.Size(cooked.BytesAfter)}, "
+                + $"{cooked.MapsCut} maps and {cooked.PicturesCut} pictures made smaller, {clock.Elapsed.TotalSeconds:0.0} s");
+            return 0;
+        }
         case "build":
         {
             string key = Arg("--key") is { } file ? File.ReadAllText(file)
