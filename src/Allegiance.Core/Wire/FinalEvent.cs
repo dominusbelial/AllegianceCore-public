@@ -47,6 +47,12 @@ public sealed record FinalEvent : IFedMessage
         _ => ship == Actor,
     };
 
+    /// <summary>The same event with the pilot names the game shows: the server sends the technical names of the bots.</summary>
+    public FinalEvent WithShownNames() => this with
+    {
+        ActorName = Identity.BotPilotNames.Shown(ActorName), SubjectName = OfBase ? SubjectName : Identity.BotPilotNames.Shown(SubjectName),
+    };
+
     /// <summary>One line for the picture: "Ann destroys Bob", "Ann captures the Garrison".</summary>
     public string Line()
     {

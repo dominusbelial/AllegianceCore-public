@@ -41,6 +41,20 @@ public sealed class FS2FinalEventTests : IDisposable
     public void It_is_said_in_one_line(FinalEventKind kind, string actor, string subject, string line)
         => Assert.Equal(line, new FinalEvent { Kind = kind, ActorName = actor, SubjectName = subject }.Line());
 
+    /// <summary>The line on the screen names a bot as everywhere else in the game; persons, bases and names already shown stay.</summary>
+    [Fact]
+    public void The_line_shows_the_pilot_name_of_a_bot()
+    {
+        const string bot = "mcp-w1-b055-5033";
+        string shown = Allegiance.Core.Identity.BotPilotNames.Shown(bot);
+        Assert.EndsWith("_bot", shown);
+        var fallen = new FinalEvent { Kind = FinalEventKind.BaseDestroyed, ActorName = bot, SubjectName = "Garrison" };
+        Assert.Equal($"{shown} destroys the Garrison", fallen.WithShownNames().Line());
+        Assert.Equal(fallen.WithShownNames(), fallen.WithShownNames().WithShownNames());
+        Assert.Equal((shown, shown), (Kill() with { ActorName = bot, SubjectName = bot }).WithShownNames() is var k ? (k.ActorName, k.SubjectName) : default);
+        Assert.Equal(Kill(), Kill().WithShownNames());
+    }
+
     [Fact]
     public void The_message_comes_back_as_it_was_and_a_broken_one_is_refused()
     {

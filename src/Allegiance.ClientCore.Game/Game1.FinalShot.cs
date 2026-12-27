@@ -183,7 +183,7 @@ public sealed partial class Game1
             {
                 string pilot = what.ActorName.Length == 0 && world.Ships.TryGetValue(world.TapeShip(what.Actor), out var winner) ? winner.CharacterName ?? "" : what.ActorName;
                 string thing = what.SubjectName.Length == 0 && what.OfBase && world.Stations.TryGetValue(what.Subject, out var named) ? named.Name ?? "" : what.SubjectName;
-                shot.Line = (what with { ActorName = pilot, SubjectName = thing }).Line();
+                shot.Line = (what with { ActorName = pilot, SubjectName = thing }).WithShownNames().Line();
             }
         }
         if (why is not null) { CloseFinalShot(shot, why); return; }
