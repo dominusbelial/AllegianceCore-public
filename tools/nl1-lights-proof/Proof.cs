@@ -98,6 +98,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         ((Dictionary<short, DataAsteroidIGC>)world.Asteroids).Clear();
         ((Dictionary<short, DataStationIGC>)world.Stations).Clear();
         ((Dictionary<short, ProbeEntity>)world.Probes).Clear();
+        ((Dictionary<short, MissileEntity>)world.Missiles).Clear();
+        ((Dictionary<short, TreasureEntity>)world.Treasures).Clear();
         var ships = (Dictionary<short, ShipEntity>)world.Ships;
         _used.Clear(); _used.Add(own.ShipId);
         // The ships jump to their places, so what their engines left behind goes.
@@ -112,6 +114,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
             case "crowd": Crowd(world, own, int.Parse(parts[1])); break;
             case "pass": Pass(world, own, F(parts[1]), F(parts[1])); break;
             case "smoke": Smoke(world, own, F(parts[1])); break;
+            case "yard": Yard(world, own, F(parts[1])); break;
+            case "missiles": case "pickups": Row(world, own, parts[0], F(parts[1]), int.Parse(parts[2])); break;
             case "cockpit": Look(Middle, Ahead); Pose(own, Middle, Ahead, default); Set("_freeCamActive", false); Set("_cameraMode", CameraMode.Cockpit); break;
             default: throw new ArgumentException(_shots[_shot]);
         }
@@ -138,6 +142,41 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         else if (parts[0] == "station") Station(world, own, 950, type, Middle, Turned(turn, pitch));
         else Probe(world, own, 970, type, Middle, 1f);
         Look(Middle - Ahead * distance, Ahead);
+    }
+
+    /// <summary>RM1 — eight different stations in view, as many as a home sector has.</summary>
+    private void Yard(ClientWorld world, ShipEntity own, float radii)
+    {
+        var types = core.StationTypes.Values.GroupBy(t => t.ModelName).Select(g => g.First()).OrderBy(t => t.StationTypeId).Where((_, i) => i % 10 == 3).Take(8).ToArray();
+        for (int i = 0; i < types.Length; i++)
+        {
+            float r = types[i].Radius;
+            Station(world, own, (short)(950 + i), types[i].StationTypeId, Middle + Ahead * radii * r + Right * (i % 4 - 1.5f) * 2.2f * r + Up * (i / 4 - .5f) * 2.4f * r, Turned(40f * i));
+        }
+        Look(Middle, Ahead);
+    }
+
+    /// <summary>RM1 — sixteen different missiles or pickups side by side, from the given one on.</summary>
+    private void Row(ClientWorld world, ShipEntity own, string kind, float distance, int first)
+    {
+        Vector3 At(int i) => Middle + Ahead * distance + Right * (i % 4 - 1.5f) * .3f * distance + Up * (1.5f - i / 4) * .2f * distance;
+        if (kind == "missiles")
+        {
+            var types = core.MissileTypes.Keys.GroupBy(t => MissileModelSource.ResolveModelName(t, core.MissileTypes)).Select(g => g.First()).Skip(first).Take(16).ToArray();
+            for (int i = 0; i < types.Length; i++)
+                ((Dictionary<short, MissileEntity>)world.Missiles)[(short)(980 + i)] = new() { MissileId = (short)(980 + i), LauncherId = own.ShipId, TypeId = types[i],
+                    ClusterId = own.SectorId, Position = S(At(i)), Forward = S(Turned(70f, 20f)), LastUpdatedLocalMs = Environment.TickCount64 };
+            if (_frames == 0) Console.WriteLine($"[nl1] missiles {string.Join(' ', types.Select(t => MissileModelSource.ResolveModelName(t, core.MissileTypes)))}");
+        }
+        else
+        {
+            var types = core.PartTypes.Values.Where(p => p.PartId > 0).GroupBy(p => p.ModelName).Select(g => g.First()).Skip(first).Take(16).ToArray();
+            for (int i = 0; i < types.Length; i++)
+                ((Dictionary<short, TreasureEntity>)world.Treasures)[(short)(980 + i)] = new() { TreasureId = (short)(980 + i), ClusterId = own.SectorId, PayloadId = types[i].PartId,
+                    Amount = 1, Code = TreasureCode.Part, Position = S(At(i)) };
+            if (_frames == 0) Console.WriteLine($"[nl1] pickups {string.Join(' ', types.Select(t => t.ModelName))}");
+        }
+        Look(Middle, Ahead);
     }
 
     /// <summary>The 4K close-up: a Ga'Taraan fighter in front of a Ga'Taraan capital ship.</summary>
@@ -272,6 +311,16 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         }
         // The same scene in the next look needs less time to arrive.
         if (_frames < (_measure && _dark is not null ? 2 : int.Parse(option("settle", "7")))) return;
+        if (option("times", "off") == "on")
+        {
+            // Frames as fast as they go; reading the picture back makes each wait for the graphics card.
+            game.IsFixedTimeStep = false; Read();
+            if (_ms.Count == 0) { _ms.Add(0); _lap.Restart(); return; }
+            _ms.Add(_lap.Elapsed.TotalMilliseconds); _lap.Restart();
+            if (_ms.Count < 300) return;
+            var sorted = _ms.Skip(60).Order().ToArray(); _ms.Clear();
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"[nl1] times {_shots[_shot]}: median {sorted[sorted.Length / 2]:0.00} ms, 95 % {sorted[sorted.Length * 95 / 100]:0.00} ms"));
+        }
         var (w, h, pixels) = Read();
         string look = _looks[_look], shot = _shots[_shot], name = $"{look}-{shot.Replace(':', '-')}";
         if (_measure)
@@ -294,6 +343,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     }
 
     private double _peak;
+    private readonly List<double> _ms = [];
+    private readonly Stopwatch _lap = new();
 
     private void Next()
     {

@@ -16,7 +16,8 @@ using Srv = Allegiance.Server.Server;
 //     looks=classic,a,b       which looks, in this order
 //     shots=ship:123:6:35,... ship, probe or station : type : distance in radii : turn in degrees (0 = nose to the camera) : pitch,
 //                             or a named scene: close (the 4K close-up), fight (a busy fight, with hud=), smoke:0.4 (a probe with
-//                             this much hull), crowd:300 (that many ships in view), cockpit
+//                             this much hull), yard:3 (eight stations at 3 radii), missiles:30:0 and pickups:30:0 (16 kinds at 30 m,
+//                             from the first on), crowd:300 (that many ships in view), cockpit
 //     time=0.1                seconds since the lights began to rise; native's peak is at 0.1
 //     clip=pass               a film of each look: a slow pass along the ships       seconds=6 fps=30
 //                             @0.3 at the end of a shot is its own time
@@ -24,6 +25,7 @@ using Srv = Allegiance.Server.Server;
 //     from=DIR                     every other picture from DIR as well: only puts the sheet together
 //     sheet=name tile=480x270 crop=W|auto columns=N        single=on: every picture as a PNG
 //     sky=black|native|hd|procedural   globe=1..9 (5 is dark red, 6 blue)   hud=off|classic|modern   ships=classic|remodelled (needs ALLEGIANCE_REMODEL_PACK_PATH)   detail=Low|Medium|High   bloom=on|off
+//     times=on                frame times of each shot, over 240 frames
 //     measure=on              the light the lamps add to the picture, summed over a period
 //
 //   nl1-lights-proof table [dir of remodels as .mdl]   every type's lights, and how far each is from the hull

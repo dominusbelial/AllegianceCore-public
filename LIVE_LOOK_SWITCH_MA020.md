@@ -41,6 +41,8 @@ The packs had these models, but until RM1 the game drew the classic ones in both
   alone, so remodelled ships only got sparks. The surface is now read again on another thread at the first hit.
 - **Checked** on a real graphics context: each kind draws a lopsided shape in both looks with not one pixel of the outline moved
   (`ma019-look-proof live`), and all 80 station and 17 probe types of the classic core were drawn in both looks with a full pack.
+- **Speed.** Eight different stations placed at 3 radii (`nl1-lights-proof ... times=on shots=yard:3`, 800x480, Intel Arc Pro B50): the median frame
+  went from 2.0 to 4.8 ms, at 1.5 radii from 1.5 to 2.3 ms.
 
 ## Needs a person
 1. **Try it with real remodels.** The stand-ins have the classic shapes, so nobody has yet seen how a different shape looks next to
