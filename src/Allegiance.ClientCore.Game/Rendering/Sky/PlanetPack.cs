@@ -34,8 +34,9 @@ public static class PlanetPack
         _ => world == PlanetWorld.Shatter,
     };
 
-    public static string? Find(string? remodelRoot)
-        => remodelRoot is not null && Path.Combine(remodelRoot, "planets") is var folder && Directory.Exists(folder) ? folder : null;
+    /// <summary>The remodel pack's planets (full size) before the ones that come with the game (half size, in <c>planets</c> beside it).</summary>
+    public static string? Find(string? remodelRoot, string? game = null)
+        => new[] { remodelRoot, game }.Where(root => root is not null).Select(root => Path.Combine(root!, "planets")).FirstOrDefault(Directory.Exists);
 
     /// <summary>All maps of a world. A map that the world does not have is null.</summary>
     /// <exception cref="InvalidDataException">A file is missing, cut off or of another kind.</exception>

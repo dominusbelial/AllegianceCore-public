@@ -140,6 +140,13 @@ public class PlanetTests
             Assert.Null(PlanetPack.Find(root));
             Directory.CreateDirectory(Path.Combine(root, "planets", "ember"));
             Assert.NotNull(PlanetPack.Find(root));
+            // The planets that come with the game: used without a pack or with one that has none, and after the pack's own.
+            string game = Path.Combine(root, "game");
+            Assert.Null(PlanetPack.Find(null, game));
+            Directory.CreateDirectory(Path.Combine(game, "planets"));
+            Assert.Equal(Path.Combine(game, "planets"), PlanetPack.Find(null, game));
+            Assert.Equal(Path.Combine(game, "planets"), PlanetPack.Find(Path.Combine(root, "planets"), game));
+            Assert.Equal(Path.Combine(root, "planets"), PlanetPack.Find(root, game));
             Assert.Throws<InvalidDataException>(() => PlanetPack.Read(PlanetPack.Find(root)!, PlanetWorld.Ember));
             foreach (byte[] bad in new[] { [], new byte[10], new byte[400] })
                 Assert.Throws<InvalidDataException>(() => PlanetPack.Check("color", bad));
