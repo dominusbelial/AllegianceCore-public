@@ -90,6 +90,13 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
             var hulls = Get<Allegiance.ClientCore.MonoGame.Rendering.NativeShipRenderer>("_nativeShipRenderer");
             hulls.HdTexturesEnabled = hulls.HdPbrEnabled = true;
         }
+        if (option("panel", "off") != "off")
+        {
+            // TM2 — the settings page at the texture memory row, after as many steps to the right.
+            Set("_graphicsSettingsVisible", true); Set("_graphicsRow", 25);
+            for (; _panelSteps < int.Parse(option("panel", "0")) && _frames > 400; _panelSteps++)
+                typeof(Game1).GetMethod("StepTextureMemory", Hidden)!.Invoke(game, [1]);
+        }
         var visuals = Get<VisualOptions>("_visuals");
         if (VisualFlags.Find("modelLights.look") is not null) visuals.SetChoice("modelLights.look", Math.Max(Array.IndexOf(Names, _looks[_look]), 0));
         visuals.SetToggle(VisualFlags.SubtleDustKey, false);
@@ -161,6 +168,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     private readonly List<double> _tourMs = [];
     private double _tourFrame;
     private bool _tourOver;
+    private int _panelSteps;
 
     /// <summary>TM1 — a flight past every ship and station of the given factions, one group after the other, close enough for
     /// full detail: what a texture memory limit costs. tour:laps:seconds a group:civ:civ...</summary>
@@ -437,6 +445,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     {
         var gd = game.GraphicsDevice;
         int w = gd.PresentationParameters.BackBufferWidth, h = gd.PresentationParameters.BackBufferHeight;
+        // The game draws this page after everything else, so also after this tool.
+        if (option("panel", "off") != "off") typeof(Game1).GetMethod("DrawGpuBudgetOverlay", Hidden)!.Invoke(game, null);
         var pixels = new Color[w * h]; gd.GetBackBufferData(pixels);
         for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
         return (w, h, pixels);

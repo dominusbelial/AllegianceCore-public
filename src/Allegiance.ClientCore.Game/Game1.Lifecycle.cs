@@ -198,7 +198,7 @@ public sealed partial class Game1
             // P566 — the native ship renderer (parses .mdl meshes + native textures
             // at runtime from the artwork source, like ProjectileModelRenderer).
             _hdMaterials = new HdMaterialRenderer(GraphicsDevice, NativeMaterialParts.NativeReader(_assets),
-                budgetBytes: HdMaterialRenderer.BudgetFor(Environment.GetEnvironmentVariable(HdMaterialRenderer.BudgetEnvVar)), seconds: () => ClientNowMilliseconds / 1000d);
+                budgetBytes: ReadTextureMemory(), seconds: () => ClientNowMilliseconds / 1000d);
             // P862 — stamp slow asset loads with the frame they stalled (the
             // [asset] line the sector-load accounting quotes; null-safe in tools).
             Rendering.AssetLoadLog.FrameStamp = () => _frameTelemetry?.FrameId ?? 0;

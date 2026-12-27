@@ -27,6 +27,7 @@ using Srv = Allegiance.Server.Server;
 //     from=DIR                     every other picture from DIR as well: only puts the sheet together
 //     sheet=name tile=480x270 crop=W|auto columns=N        single=on: every picture as a PNG
 //     sky=black|native|hd|procedural   globe=1..9 (5 is dark red, 6 blue)   hud=off|classic|modern   ships=classic|remodelled (needs ALLEGIANCE_REMODEL_PACK_PATH)   detail=Low|Medium|High   bloom=on|off
+//     panel=2                 the settings page (Ctrl+F6) at the texture memory row, two steps from automatic
 //     times=on                frame times of each shot, over 240 frames
 //     measure=on              the light the lamps add to the picture, summed over a period
 //

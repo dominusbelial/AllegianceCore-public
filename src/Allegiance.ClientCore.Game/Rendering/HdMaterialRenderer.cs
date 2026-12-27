@@ -23,7 +23,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
     private readonly ShaderAssetCache _shaders;
     private readonly Dictionary<string, Resident> _resident = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _failed = new(StringComparer.OrdinalIgnoreCase);
-    private readonly long _budget;
+    private long _budget;
     private readonly bool _forceBc3;
     private long _clock;
     private readonly Func<double> _seconds;
@@ -79,7 +79,8 @@ public sealed partial class HdMaterialRenderer : IDisposable
     public EffectLights? Flashes { get; set; }
     public long ResidentBytes { get; private set; }
     public int ResidentMaterials => _resident.Count;
-    public long BudgetBytes => _budget;
+    /// <summary>TM2 — may change while the game runs. A smaller size takes effect as soon as something needs room.</summary>
+    public long BudgetBytes { get => _budget; set => _budget = Math.Max(256L << 20, value); }
 
     public HdMaterialRenderer(GraphicsDevice gd, Func<string, Stream> openNative,
         HdPack? pack = null, long budgetBytes = DefaultBudgetBytes, ShaderAssetCache? shaders = null, Func<double>? seconds = null, bool forceBc3 = false)

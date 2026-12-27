@@ -125,3 +125,26 @@ missing and damaged remodels, a press taken back, 50 switches without a leak, an
 
 To repeat: `tools/ma019-look-proof` has the new modes `pack`, `live`, `battle`, `fleet` and `hangar`. `pack` makes the stand-in pack
 and needs only the classic art, unlike `make_pack.py`, which needs remodel bakes.
+
+## Texture memory (TM1, TM2, 2026-12-27)
+
+Detailed textures share one amount of graphics memory. What does not fit is drawn with smaller textures, or loaded again each time it comes
+close. The amount was fixed at 512 MiB; the full-size pack needs about 1,540 MiB for all ships and stations of two factions.
+
+- **Automatic** (the default): a quarter of the card, at least 512 and at most 2,048 MiB. The driver tells the size on NVIDIA and AMD cards
+  and with Mesa; otherwise Linux's device files or the Windows registry do. If nothing tells it, 512 MiB.
+- **By hand:** Ctrl+F6, row "Texture memory" (only with a remodel pack): automatic, 512, 1024, 1536, 2048, 3072 or 4096 MB, at once, also in a
+  match. Saved in `graphics.json` as `TextureMemoryMib`.
+- **For tests:** `ALLEGIANCE_HD_TEXTURE_MIB`, 256 to 8192, wins over both.
+
+Tried on one card only, with Mesa (16 GB, found, 2,048 MiB chosen). The NVIDIA, AMD and Windows ways have not run on real hardware.
+
+Measured with `nl1-lights-proof … shots=tour:3:1.0:3:18` (Arc Pro B50, 800x480, three laps past all of Ga'Taraan and Gigacorp):
+
+| | 512 MiB | 2,048 MiB |
+|---|---|---|
+| texture sets dropped | 147 | 0 |
+| uploaded | 3,478 MiB | 1,537 MiB |
+| median frame | 5.08 ms | 5.09 ms |
+| 99 % of frames under | 14.85 ms | 12.03 ms |
+| frames over 16.7 ms | 28 | 11 |

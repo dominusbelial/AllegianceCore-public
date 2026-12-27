@@ -20,6 +20,8 @@ public sealed class UpscalingSettings
     /// <summary>0 = no sharpening, 1 = strongest RCAS lobe.</summary>
     public float Sharpness { get; set; } = 0.5f;
     public bool HdTextures { get; set; } = true;
+    /// <summary>TM2 — graphics memory for detailed textures in MiB, one of <see cref="TextureMemory.Choices"/>; 0 = automatic.</summary>
+    public int TextureMemoryMib { get; set; }
     /// <summary>HD-5 — experimental HD lighting (PBR). Default OFF: with HD
     /// textures on and PBR off the client uses the new HD classic default (sharp
     /// pack basecolor with the native lighting); PBR is opt-in and tuned in HD-6.
@@ -50,6 +52,7 @@ public sealed class UpscalingSettings
         if (!Enum.IsDefined(SunGlare)) SunGlare = SunGlareLevel.Normal;
         if (!Enum.IsDefined(Effects)) Effects = Allegiance.ClientCore.State.EffectsDetail.Medium;
         if (!Enum.IsDefined(Upscaling)) Upscaling = UpscalingMode.Off;
+        TextureMemoryMib = TextureMemory.Normalize(TextureMemoryMib);
         if (!Enum.IsDefined(Preset)) Preset = FsrPreset.Quality;
         Sharpness = float.IsFinite(Sharpness) ? Math.Clamp(Sharpness, 0, 1) : 0.5f;
         TargetFrameMs = float.IsFinite(TargetFrameMs) ? Math.Clamp(TargetFrameMs, 8, 100) : 16.667f;

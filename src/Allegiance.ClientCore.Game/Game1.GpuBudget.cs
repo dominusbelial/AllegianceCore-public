@@ -217,7 +217,7 @@ public sealed partial class Game1
     /// while Jet is the active skin with the gate on).</summary>
     private int PanelRowCount => LookPackFirstRow + LookPackRowCount + RemodelRowCount + (JetPaletteRowVisible() ? 1 : 0);
     /// <summary>MA-031 — VR's rows come last, after the ship look (MA-020). Both exist only when they apply.</summary>
-    private int VrSettingsFirstRow => GraphicsRowCount + (HasShipLooks ? 1 : 0);
+    private int VrSettingsFirstRow => GraphicsRowCount + (HasShipLooks ? 2 : 0);
     /// <summary>P1041 — map a semantic row (the pre-P1041 index) to its panel row:
     /// the variant row inserted at 7 shifts every later row down by one.</summary>
     private int GraphicsRowFor(int semantic) =>
@@ -228,6 +228,8 @@ public sealed partial class Game1
     private const int GraphicsRowMouseSensitivity = 23;
     /// <summary>MA-020 — it exists only with a remodel pack, so <see cref="GraphicsRowCount"/> stays.</summary>
     private const int GraphicsRowShipLook = GraphicsRowCount;
+    /// <summary>TM2 — under it, and also only with a remodel pack: nothing else fills this memory.</summary>
+    private const int GraphicsRowTextureMemory = GraphicsRowCount + 1;
     private Action<long, bool, double>? _receiveGpu;
     private long _budgetStart;
     private double _budgetDuration;
@@ -405,6 +407,9 @@ public sealed partial class Game1
                     SwitchShipLook();
                     changed = false;
                     break;
+                case GraphicsRowTextureMemory:
+                    StepTextureMemory(direction);
+                    break;
                 // Native Graphics Options "Debris Low/Medium/High/Off" (idmToggleDebris 'D',
                 // WinTrek.cpp:4511,4633-4653): one cycle step per press, saved, applied live.
                 case 20:
@@ -556,7 +561,11 @@ public sealed partial class Game1
                 // and the sensitivity row native's Game Options carry.
                 $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
                 $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
-            if (HasShipLooks) rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
+            if (HasShipLooks)
+            {
+                rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
+                rows.Add(TextureMemory.Label(_textureMemoryAsked, _upscaling.TextureMemoryMib, _hdMaterials.BudgetBytes, _hdMaterials.ResidentBytes));
+            }
             AddVrSettingsRows(rows);
             for (int i = 0; i < LookPackRowCount; i++) rows.Add(_lookPacks!.Row(i).Label);   // MA-047
             if (RemodelRowCount > 0) rows.Add(RemodelRowLabel());   // RP1

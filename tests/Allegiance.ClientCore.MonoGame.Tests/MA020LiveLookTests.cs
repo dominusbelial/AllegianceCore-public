@@ -160,7 +160,7 @@ public sealed class MA020LiveLookTests : IDisposable
     {
         var (game, ships) = NewGame(hud, pack: true);
         Call(game, "EnsureOptionsPrefs", Profile);         // a snapshot from before the switch
-        Assert.Equal(25, Rows(game));
+        Assert.Equal(26, Rows(game));   // 24, ship look, texture memory
         Set(game, "_graphicsSettingsVisible", true); Set(game, "_graphicsRow", 24);
         Call(game, "UpdateGraphicsSettings", new KeyboardState(Keys.Right));
         Assert.Equal(ShipLook.Remodelled, ships.Look);
@@ -194,7 +194,7 @@ public sealed class MA020LiveLookTests : IDisposable
         var (game, ships) = NewGame("classic", pack: true);
         var host = RuntimeHelpers.GetUninitializedObject(typeof(Game1).GetField("_vrHost", Hidden)!.FieldType);
         Set(game, "_vrHost", host);
-        Assert.Equal(27, Rows(game));   // 24, ship look, vignette, snap turn
+        Assert.Equal(28, Rows(game));   // 24, ship look, texture memory, vignette, snap turn
         void Right(int row)
         {
             Set(game, "_graphicsSettingsVisible", true);
@@ -207,9 +207,9 @@ public sealed class MA020LiveLookTests : IDisposable
         Set(game, "_vrSnap", new Vr.VrSnapTurn());
         Right(24);
         Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Off, false), Now());
-        Right(25);
-        Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Low, false), Now());
         Right(26);
+        Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Low, false), Now());
+        Right(27);
         Assert.Equal((ShipLook.Remodelled, Vr.VrVignetteLevel.Low, true), Now());
     }
 
