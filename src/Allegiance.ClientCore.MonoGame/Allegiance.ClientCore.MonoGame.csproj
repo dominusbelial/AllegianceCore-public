@@ -14,6 +14,10 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <ServerGarbageCollection>false</ServerGarbageCollection>
+    <!-- A .NET 10 bug (like dotnet/runtime issue 131476) closed the game in about 1 of 60 starts: AccessViolationException in the GC's write
+         barrier, which still used a table the GC had moved. Without background collection: 0 of 389 starts (2026-12-27). Try again
+         before turning it back on. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <RollForward>Major</RollForward>
     <AssemblyName>Allegiance.ClientCore.MonoGame</AssemblyName>
     <RootNamespace>Allegiance.ClientCore.MonoGame</RootNamespace>

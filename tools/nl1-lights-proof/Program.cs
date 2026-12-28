@@ -61,6 +61,8 @@ server.Boot(new Allegiance.Server.ServerConfig
     Games = [new() { Name = "NL1 proof", Map = "XXV_simple.igc", Teams = 2, CivIds = [1, 3], SideNames = ["Alpha", "Bravo"] }],
 });
 server.Missions[0].Stage = MissionStage.Started;
+// SDL's offscreen driver keeps the size a window was made with, and MonoGame first makes every window at its default size (as sk1-sky-proof).
+if (Environment.GetEnvironmentVariable("SDL_VIDEODRIVER") == "offscreen") (FirstSize.Width(null!), FirstSize.Height(null!)) = (size[0], size[1]);
 using var game = new Game1(new Game1.LaunchOptions
 {
     DirectHost = System.Net.IPAddress.Loopback.ToString(), DirectPort = server.BoundPort, PlayerName = "NL1 proof",
