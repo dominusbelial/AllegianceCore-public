@@ -11,7 +11,7 @@ namespace Allegiance.ClientCore.Browser.Assets;
 public sealed class SectorTexturePool : IDisposable
 {
     public const int RowsPerFrame = 8;
-    public const int MaximumPlanetPosters = AlephGlimpseRenderer.MaxGlimpses + 2;
+    public const int MaximumPlanetPosters = 2 * (AlephGlimpseRenderer.MaxGlimpses + 2);   // a planet and a nebula dome for each sector
     private sealed record Ready(string? Hash, Texture2D Texture, int Frames = 0, int ResidentFrames = 0);
     private sealed class Upload(string source, string? hash, CancellationToken token)
     {
@@ -60,7 +60,9 @@ public sealed class SectorTexturePool : IDisposable
         planetInterest = _planetNames.ToArray(), pendingPlanets = _posters.Select(p => p.Source).ToArray(),
         surfaces = _ready.Select(pair => new { source = pair.Key, sha256 = pair.Value.Hash, width = pair.Value.Texture.Width,
             height = pair.Value.Texture.Height, preparationFrames = pair.Value.Frames, residentFrames = pair.Value.ResidentFrames }).ToArray() };
-    private static bool IsPlanet(string source) => source.StartsWith("nebplnt", StringComparison.OrdinalIgnoreCase)
+    /// <summary>A sky picture: a planet or the nebula of the dome. Both are 2048x2048 and never decoded in one frame.</summary>
+    private static bool IsPlanet(string source) => (source.StartsWith("nebplnt", StringComparison.OrdinalIgnoreCase)
+            || source.StartsWith("environment", StringComparison.OrdinalIgnoreCase))
         && source.EndsWith("bmp.mdl", StringComparison.OrdinalIgnoreCase);
     private (bool, Texture2D?) Lookup(string stem, bool colorKey)
     {
@@ -135,7 +137,7 @@ public sealed class SectorTexturePool : IDisposable
     /// Names come from those clusters, never from the full map's planet library.</summary>
     public void RetainPlanets(IEnumerable<string> stems)
     {
-        var names = stems.Where(s => !string.IsNullOrEmpty(s)).Select(s => s + ".mdl")
+        var names = stems.Where(s => !string.IsNullOrEmpty(s)).Select(s => s + ".mdl").Distinct(StringComparer.OrdinalIgnoreCase)
             .Take(MaximumPlanetPosters).ToHashSet(StringComparer.OrdinalIgnoreCase);
         bool changed = !_planetNames.SetEquals(names);
         if (!changed && _planetContentRevision == _base.ContentRevision) return;

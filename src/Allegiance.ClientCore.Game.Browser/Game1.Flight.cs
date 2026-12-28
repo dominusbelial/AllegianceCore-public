@@ -101,7 +101,7 @@ public sealed partial class Game1
     private NativeShipRenderer? _flightShips;
     private NativeStationRenderer? _flightStations;
     private NativeAsteroidRenderer? _flightRocks;
-    private BlackSkyRenderer? _flightSky;
+    private NativeSkyRenderer? _flightSky;
     private short _skySector = -1;
     private bool _flightLoaded;
     private HdMaterialRenderer? _browserNativeMaterials;
@@ -178,7 +178,12 @@ public sealed partial class Game1
         AutoRipcord.Reset();
         Console.WriteLine("[browser] " + reason);
     }
-    public void BeginFlight() => _throttle = FlightInput.DefaultThrottle;
+    public void BeginFlight() { _throttle = FlightInput.DefaultThrottle; _waitForPilot = false; }
+    /// <summary>Quick play puts a newcomer into space without a click: the ship brakes and
+    /// waits there until the pilot touches a control, instead of flying into the first rock.</summary>
+    public void BeginFlightWaiting() { _throttle = -1; _waitForPilot = true; }
+    private bool _waitForPilot;
+    public bool WaitingForPilot => _waitForPilot && Flying;
     public void DockHome()
     {
         if (!Flying) return;
@@ -248,6 +253,7 @@ public sealed partial class Game1
             && dockShip.StationId >= 0,
         hud = new { readoutActive = _ownSim.Power > 0f, power = _ownSim.Power, afterburnerActive = (_ownSim.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
             serverPower = _flightSession?.World.MyShipId is { } hpId && _flightSession.World.Ships.TryGetValue(hpId, out var hpShip) ? hpShip.Latest?.Power : null },
+        waitingForPilot = WaitingForPilot,
         battle = new { sectorShips = SectorShipCount, contacts = _drawRadarContacts.Count, meshes = DrawnMeshes,
             standIns = DrawnStandIns, hullIds = _battleScene?.Ships.Select(s => s.HullId).Distinct().ToArray(),
             culledRocks = CulledRocks, shipPassMs = ShipPassMilliseconds, maxShipPassMs = MaxShipPassMilliseconds,
@@ -329,7 +335,7 @@ public sealed partial class Game1
     {
         _browserPad = null; _gamePadFlight.Reset(); _padRbWasDown = _padLbWasDown = false;
         _flightKeys = _lastFlightKeys = default;
-        _throttle = -1; _mouseButtons = 0; _autoPilotEngaged = false;
+        _throttle = -1; _mouseButtons = 0; _autoPilotEngaged = false; _waitForPilot = false;
         PointerCapture(false);
         if (_flightSession is not null && Flying)
         {
@@ -470,6 +476,12 @@ public sealed partial class Game1
         input = input with { ThrottleChanged = FlightInput.ThrottleChange(_throttleWriters, _analogThrottleMoved) };
         _analogThrottleMoved = false;
         _throttleWriters = FlightInput.ThrottleWriter.None;
+        if (_waitForPilot && QuickPlayWait.PilotTookOver(composing, input, _autoPilotEngaged,
+            _pointerLocked && (_pointerDx != 0 || _pointerDy != 0), !composing && _browserPad is { } held && QuickPlayWait.PadUsed(held)))
+        {
+            _waitForPilot = false;
+            if (!input.ThrottleChanged && _throttle == -1) _throttle = FlightInput.DefaultThrottle;   // felt from the next frame
+        }
         if (composing) command = new(new ControlData(0, 0, 0, _throttle), 0);
         _pointerDx = _pointerDy = 0;
         bool padTurnActive = _browserPad is { } pad &&
@@ -909,7 +921,7 @@ public sealed partial class Game1
             commandWing: _commandWing, commandRecipientColumn: _commandRecipientColumn, commandVerb: _commandVerb,
             commandHover: _commandBarHoverState?.Text ?? "",
             centreReticleInWorld: false, flightReferenceInWorld: false, diagnostics: null, hidden: false,
-            trainingOverlayId: 0, showJoystickIndicator: true, controlHint: null,
+            trainingOverlayId: 0, showJoystickIndicator: true, controlHint: WaitingForPilot ? QuickPlayWait.Hint : null,
             orderArrows: commands.Arrows,
             leaderCommand: commands.Leader, ripcord: commands.Ripcord,
             commandee: commands.Commandee, turret: commands.Turret,

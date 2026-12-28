@@ -52,6 +52,8 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
     private SpaceStarRenderer? _nativeTails;
     private VertexStar[] _tailStars = [];
     private readonly LensFlareRenderer _simSun;
+    /// <summary>The original's own sun flare (WinTrek.cpp:2714, 3218: on by default), when the sim glare is off.</summary>
+    public bool SunFlare { get; init; }
     private VertexPositionColor[] _stars = [];
     private uint _starSeed;
     private short _nStars = -1;
@@ -167,7 +169,7 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
     /// </summary>
     public void Draw(Matrix view, Matrix projection, Vector3 cameraEye, SpaceVisualFrame frame = default)
     {
-        if (_stars.Length == 0 && _activeDome is null && !_planet.HasPlanet && !frame.SimGlare)
+        if (_stars.Length == 0 && _activeDome is null && !_planet.HasPlanet && !frame.SimGlare && !SunFlare)
         {
             // Nothing to draw (no cluster yet) — leave the caller's clear colour.
             return;
@@ -218,7 +220,7 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
             // 3) Planet poster — billboarded square at the planet direction
             //    (shared PlanetPoster, camera-relative).
             _planet.Draw(view, skyProj, cameraEye, StarRadius);
-            if (frame.SimGlare) _simSun.Draw(view, skyProj, true);
+            if (frame.SimGlare || SunFlare) _simSun.Draw(view, skyProj, frame.SimGlare);
         }
         finally
         {
@@ -339,9 +341,12 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
 
     private Texture2D? EnvTextureFor(string poster)
     {
-        if (!TryPosterIndex(poster, out int n)) return null;
-        return TextureFor($"environment{n}bmp");
+        return EnvironmentStem(poster) is { } stem ? TextureFor(stem) : null;
     }
+
+    /// <summary>The nebula picture of a sector's dome ("globe3" uses "environment3bmp"); null without a dome.</summary>
+    internal static string? EnvironmentStem(string? poster)
+        => !string.IsNullOrEmpty(poster) && TryPosterIndex(poster, out int n) ? $"environment{n}bmp" : null;
 
     private Texture2D? TextureFor(string stem)
     {

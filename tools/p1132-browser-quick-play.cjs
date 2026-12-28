@@ -90,7 +90,21 @@ async function main() {
       assert.equal(metrics.gameStyle, style);
       assert.equal(metrics.dev, false);
       const shipId = metrics.online.shipId;
-      await until(() => state().ships.some(ship => ship.Id === shipId && ship.StationId === null && ship.speed > 1), 'server confirms undocked moving browser ' + index);
+      const mine = () => state().ships.find(ship => ship.Id === shipId);
+      // Nobody steers yet: the ship brakes after the launch and stays where it is.
+      await until(() => mine()?.StationId === null && mine().speed < 1, 'the untouched ship stops, browser ' + index, 30000);
+      const parked = mine().position;
+      await delay(3000);
+      assert.ok(mine().speed < 1, 'the untouched ship waits');
+      assert.ok(await page.evaluate(() => gameMenu.metrics().flight.waitingForPilot), 'the hint is up');
+      // The first view shows the real ship, never a plain block (nobody else is near the station).
+      const first = await page.evaluate(() => { const f = gameMenu.metrics().flight; return { meshes: f.battle.meshes, standIns: f.battle.standIns, sky: f.sky, scene: f.scene }; });
+      fs.writeFileSync(path.join(output, `first-view-${index + 1}.json`), JSON.stringify(first, null, 1));
+      if (mode === 'on') await page.screenshot({ path: path.join(output, `waiting-${index + 1}.png`) });
+      assert.ok(first.meshes >= 1, 'the own ship is drawn as a model: ' + JSON.stringify(first));
+      await page.keyboard.press('ArrowLeft', { delay: 120 });
+      await until(() => mine()?.StationId === null && mine().speed > 1, 'the first flight key takes off, browser ' + index);
+      assert.equal(await page.evaluate(() => gameMenu.metrics().flight.waitingForPilot), false);
       const initial = state().ships.find(ship => ship.Id === shipId);
       await delay(700);
       const final = state().ships.find(ship => ship.Id === shipId);
@@ -106,7 +120,7 @@ async function main() {
       assert.equal(clicks, 0);
       assert.ok(await page.locator('#theCanvas').evaluate(canvas => document.activeElement === canvas));
       const player = { style, clicks, shipId, side: final.SideId, hull: final.hullId, station: final.StationId,
-        speed: final.speed, startPosition: initial.position, endPosition: final.position, pageToFlightMs: Date.now() - started,
+        speed: final.speed, parked, startPosition: initial.position, endPosition: final.position, pageToFlightMs: Date.now() - started,
         flow: metrics.quickPlay, wire };
       players.push(player);
       if (mode === 'on') {

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add the default desktop B1 scene artwork as verified on-demand closures.
-Never alters the join/sector manifests. Original scene bytes plus a verified
-derived P1110 galaxy atlas and P1110b premultiplied paintings. No network/packages.
+Never alters the join/sector manifests. Original scene bytes; with --galaxy-atlas also
+the verified derived P1110 galaxy atlas and P1110b premultiplied paintings. No network/packages.
 """
 import argparse
 import gzip
@@ -112,7 +112,10 @@ def radar_icon_sources(paths):
     return sorted(name for name in names if name in paths)
 
 
-def notices(root):
+def notices(root, photographs):
+    if not photographs:
+        (root / 'scene-NOTICE.txt').write_text('B1 scene artwork. Native Allegiance art: MIT (2017 FreeAllegiance); see artwork-NOTICE.txt.\n')
+        return
     repo = Path(__file__).resolve().parents[1]
     parts = ['B1 scene artwork. Native Allegiance art: MIT (2017 FreeAllegiance); see artwork-NOTICE.txt.\n'
              'The following processed astronomical paintings retain their original licenses.\n'
@@ -167,14 +170,18 @@ def build(root, artwork, galaxy_atlas=None):
     combat = [name + '.mdl' for name in ('exp20bmp', 'exp22bmp', 'exp23bmp', 'exp24bmp', 'exp25bmp',
               'fx18bmp', 'fx09bmp', 'fx11bmp', 'f103bmp', 'utl10', 'fxminebmp', 'cc_cmtexbmp',
               'e_firebmp', 'e_smokebmp')] + ['lens30.x']
+    # The astronomical photographs of the old black sky are left out unless their derived atlas is given:
+    # the browser draws the original game's nebula sky, which has no place for them.
+    photo = ('p589gal/', 'p589obj/', 'giantobj/', 'giant-objects.json')
+    if galaxy_atlas is None:
+        paths = {n: p for n, p in paths.items() if not n.startswith(photo)}
+        entries = {n: a for n, a in entries.items() if not n.startswith(photo)}
     galaxy_sources = sorted(n for n in paths if n.startswith('p589gal/') and n.endswith('.png'))
     painting_sources = sorted(n for n in paths if n.startswith('p589obj/') and n.endswith('.png'))
     paintings = []
     derived = set()
     atlas_metadata = None
     if galaxy_sources:
-        if galaxy_atlas is None:
-            raise ValueError('Galaxy sprites require --galaxy-atlas from tools/galaxy-atlas')
         source_hash = galaxy_source_hash(artwork, [paths[n] for n in galaxy_sources])
         name = 'p589gal/atlas-' + source_hash + '.rgba'
         path = galaxy_atlas / name
@@ -192,8 +199,6 @@ def build(root, artwork, galaxy_atlas=None):
         atlas_metadata = dict(source=name, sourceHash=source_hash, spriteCount=count, width=width, height=height)
     distant_metadata = []
     for source in painting_sources:
-        if galaxy_atlas is None:
-            raise ValueError('Distant paintings require --galaxy-atlas from tools/galaxy-atlas')
         source_hash = galaxy_source_hash(artwork, [paths[source]])
         name = source[:-4] + '-' + source_hash + '.rgba'
         path = galaxy_atlas / name
@@ -322,7 +327,7 @@ def build(root, artwork, galaxy_atlas=None):
                    originalFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra if a['source'] not in derived],
                    derivedFiles=[dict(source=a['source'], sha256=a['sha256'], byteSize=a['byteSize']) for a in extra if a['source'] in derived],
                    galaxyAtlas=atlas_metadata, distantTextures=distant_metadata)
-    notices(root)
+    notices(root, galaxy_atlas is not None)
     (root / 'scene-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     return receipt
 
@@ -331,6 +336,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--artwork', required=True, type=Path)
-    parser.add_argument('--galaxy-atlas', type=Path, help='Derived output directory of tools/galaxy-atlas (required for galaxy sprites or distant paintings)')
+    parser.add_argument('--galaxy-atlas', type=Path, help='Derived output directory of tools/galaxy-atlas (adds the photographs of the old black sky)')
     args = parser.parse_args()
     print(json.dumps({k: v for k, v in build(args.root, args.artwork, args.galaxy_atlas).items() if k != 'originalFiles'}, indent=2))

@@ -751,6 +751,7 @@ enemybmp.mdl
 energygauge2bmp.mdl
 energyspinebmp.mdl
 enttxt.ogg
+environment3bmp.mdl
 er30mm.ogg
 er30mmi.ogg
 er800mm.ogg

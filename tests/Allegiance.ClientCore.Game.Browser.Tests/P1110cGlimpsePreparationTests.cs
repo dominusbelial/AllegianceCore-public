@@ -82,6 +82,36 @@ public sealed class P1110cGlimpsePreparationTests
         Assert.True(source.TryGetTexture("nebplnt19bmp", true, out _)); Assert.Equal(1, pool.PendingTextures);
     }
 
+    [Fact]
+    public async Task The_nebula_of_the_dome_is_prepared_in_small_steps_like_a_planet()
+    {
+        var source = await Stage(["nebplnt19bmp.mdl", "environment3bmp.mdl"], Surface(19, 23));
+        using var pool = new SectorTexturePool(new(1, "fixture", 1, 1, []), source);
+        Assert.True(source.TryGetTexture("environment3bmp", true, out var texture)); Assert.Null(texture);
+        Assert.Equal(0, pool.PendingTextures);   // no interest yet
+        pool.RetainPlanets(["nebplnt19bmp", "environment3bmp", "environment3bmp"]);
+        Assert.Equal(2, pool.PendingTextures);
+        Assert.False(pool.IsSourceReady("environment3bmp.mdl"));
+        pool.RetainPlanets(["nebplnt19bmp"]);
+        Assert.Equal(1, pool.PendingTextures);
+    }
+
+    [Theory]
+    [InlineData("globe3", "environment3bmp")]
+    [InlineData("globe10", "environment10bmp")]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    [InlineData("globe", null)]
+    public void The_dome_names_its_nebula(string? poster, string? expected) => Assert.Equal(expected, NativeSkyRenderer.EnvironmentStem(poster));
+
+    [Fact]
+    public void The_original_look_has_the_native_dust_stars_and_flare()
+    {
+        var original = WholeLooks.Of(WholeLook.Original).Visuals!;
+        foreach (string key in new[] { VisualFlags.SubtleDustKey, VisualFlags.SimStarsKey, VisualFlags.SimGlareKey, VisualFlags.SunKey, VisualFlags.AlephGlimpseKey })
+            Assert.False(original.IsOn(key), key);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -60,11 +60,6 @@ public partial class Menu
         if (_battleStreamer is { } battle && _session is { } session)
         {
             battle.RequestPack("scene-b1");
-            // Decorative libraries follow the first view's native geometry and sky.
-            // Priority 2 keeps the verified originals queued for the 30 s grace.
-            if (battle.IsReady("scene-b1")) battle.RequestPack("scene-paintings", 2);
-            if (_battleManifest?.SceneGiantSectors is { } giantSectors && Array.IndexOf(giantSectors, sector) >= 0)
-                battle.RequestPack("scene-giants");
             foreach (var effect in (Dictionary<short, Allegiance.ClientCore.State.BuildingEffectEntity>)session.World.BuildingEffects)
                 if (effect.Value.ClusterId == sector) { battle.RequestPack("scene-build"); break; }
             foreach (var missile in session.World.Missiles.Values)

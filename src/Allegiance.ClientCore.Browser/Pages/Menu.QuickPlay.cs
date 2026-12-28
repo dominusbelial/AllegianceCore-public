@@ -66,6 +66,7 @@ public partial class Menu
                 catch (Exception error) when (_quickPlayActive && !_disposed)
                 { flow.Refused(RequestError(error)); }
             }
+            if (flow.Current == QuickPlayFlow.Step.Launch) await WaitOwnShipArtAsync(session);
             while (flow.Current == QuickPlayFlow.Step.Launch)
             {
                 QuickPlayAlive();
@@ -74,7 +75,7 @@ public partial class Menu
                     // Manual U/HTML Launch uses this same no-purchase undock after buying.
                     session.SendPlayerReady(true, session.World.MyShipId!.Value); ++_readySends;
                     await WaitOnlineForStartAsync(session);
-                    _game?.BeginFlight();
+                    _game?.BeginFlightWaiting();
                     session.SendDocked();
                     await WaitQuickPlayAsync(session, () => QuickPlaySteps.Airborne(session));
                     flow.Launched();
@@ -104,6 +105,22 @@ public partial class Menu
             _onlineBusy = false;
             if (!_disposed) StateHasChanged();
         }
+    }
+
+    /// <summary>The first thing a newcomer sees is the own ship: fetch its model before the launch, or it is a plain block.
+    /// A slow line launches after ten seconds anyway.</summary>
+    private async Task WaitOwnShipArtAsync(ConnectionSession session)
+    {
+        if (_game is not { } game || session.World.MyShipId is not { } id
+            || !session.World.Ships.TryGetValue(id, out var own)) return;
+        string pack = "hull-" + own.HullId;
+        if (game.BattlePackExists?.Invoke(pack) == false) return;
+        long until = Environment.TickCount64 + 10_000;
+        await WaitQuickPlayAsync(session, () =>
+        {
+            game.RequestBattlePack?.Invoke(pack);
+            return game.BattlePackReady?.Invoke(pack) != false || Environment.TickCount64 > until;
+        });
     }
 
     private async Task WaitQuickPlayAsync(ConnectionSession session, Func<bool> condition)

@@ -83,8 +83,14 @@ class ScenePacksTests(unittest.TestCase):
             painting_name = 'p589obj/helix-nebula-' + painting_hash + '.rgba'
             painting_data = struct.pack('<8s3i32s', b'PMULRGBA', 1, 2, 3, bytes.fromhex(painting_hash)) + bytes(24)
             (atlas_root / painting_name).write_bytes(painting_data)
-            with self.assertRaisesRegex(ValueError, 'require --galaxy-atlas'):
-                packs.build(root, art)
+            # Without the atlas no photograph of the old black sky is published.
+            plain = packs.build(root, art)
+            self.assertEqual([], plain['derivedFiles'])
+            plain_index = json.loads((root / 'battle-manifest.json').read_text())
+            self.assertFalse(any(a['source'].startswith(('p589', 'giant')) for a in plain_index['assets']))
+            self.assertFalse(any(p['key'] in ('scene-paintings', 'scene-giants') for p in plain_index['packs']))
+            self.assertEqual([], plain_index['sceneGiantSectors'])
+            self.assertNotIn('NASA', (root / 'scene-NOTICE.txt').read_text())
             receipt = packs.build(root, art, atlas_root)
             self.assertEqual([atlas_name, painting_name], [a['source'] for a in receipt['derivedFiles']])
             self.assertFalse(any(a['source'].startswith('p589obj/') for a in receipt['originalFiles']))

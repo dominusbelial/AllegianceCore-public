@@ -256,8 +256,9 @@ public sealed class BrowserSceneEffects
         foreach (var target in preparation) Add(target.DestSector);
         void Add(short sector)
         {
-            if (world.Clusters.TryGetValue(sector, out var cluster) && !string.IsNullOrEmpty(cluster.PlanetName))
-                planets.Add(cluster.PlanetName);
+            if (!world.Clusters.TryGetValue(sector, out var cluster)) return;
+            if (!string.IsNullOrEmpty(cluster.PlanetName)) planets.Add(cluster.PlanetName);
+            if (NativeSkyRenderer.EnvironmentStem(cluster.PosterName) is { } nebula) planets.Add(nebula);
         }
     }
 

@@ -68,8 +68,7 @@ public sealed partial class Game1
         // P1069 — live engine effect counts the harness samples.
         exhaust = _sceneEffects.Engines.ActiveCount, glows = _sceneEffects.Glows.Count,
         ribbons = _sceneEffects.Motion.RibbonCount, enginesReady = _sceneEnginesReady,
-        glimpses = _sceneGlimpses?.LoadedTargetCount ?? 0, skyTier = "black",
-        paintingsReady = BattlePackReady?.Invoke("scene-paintings") == true,
+        glimpses = _sceneGlimpses?.LoadedTargetCount ?? 0, skyTier = "native",
         constructionReady = BattlePackReady?.Invoke("scene-build") == true };
 
     private void ResetScene()
@@ -86,25 +85,16 @@ public sealed partial class Game1
         _sceneMotion.Reset(); _sceneGameSeconds = 0; _sceneMissionGeneration = -1; _skySector = -1;
     }
 
-    private Rendering.Sky.SunRenderer? _flightSun;
-
-    /// <summary>SU1 — the new sun in its cheap form: disc and halo, nothing that needs a test of what covers it.</summary>
-    private void SyncBrowserSun()
-    {
-        if (_flightSky is null) return;
-        bool on = _visuals.IsOn(VisualFlags.SunKey);
-        _flightSky.Sun = on ? _flightSun ??= new(GraphicsDevice) { Cheap = true } : null;
-        if (_sceneGlimpses is not null) _sceneGlimpses.SunState = on ? 1 : 0;
-    }
+    private NativeSkyRenderer NewFlightSky() => new(GraphicsDevice, _assets) { SunFlare = true };
 
     private void EnsureSceneRenderers()
     {
         bool hadSky = _flightSky is not null;
         if (!hadSky)
         {
-            // Stars, the resident planet/flare and dust draw immediately. A
-            // failed deferred moon/spark pack must never leave an empty sky.
-            _flightSky = new BlackSkyRenderer(GraphicsDevice, _assets);
+            // The seeded stars and the dust draw immediately; the nebula dome, the planet
+            // and the flare follow when their verified pictures are there.
+            _flightSky = NewFlightSky();
             _sceneDustRenderer = new(GraphicsDevice, _assets);
             _sceneTextures = NativeEffectTextures.Load(GraphicsDevice, _assets);
             _sceneStrobes = new(GraphicsDevice, _sceneTextures);
@@ -116,7 +106,6 @@ public sealed partial class Game1
             _sceneNozzleGlow = new(GraphicsDevice, _sceneTextures);
             _sceneRibbons = new(GraphicsDevice);
         }
-        SyncBrowserSun();
         // P1123 — no glimpse resources or destination preparation while disabled.
         // Live Options toggles can create this owner after the scene is resident.
         if (_visuals.IsOn(VisualFlags.AlephGlimpseKey) && _sceneGlimpses is null)
@@ -136,10 +125,9 @@ public sealed partial class Game1
         if (_sceneNativeReady || BattlePackReady?.Invoke("scene-b1") != true) return;
         if (hadSky)
         {
-            // The fallback tier remembers unavailable moon files. Recreate it
+            // The first sky remembers unavailable flare files. Recreate it
             // once at verified promotion; never retry a decode in a steady frame.
-            _flightSky!.Dispose(); _flightSky = new BlackSkyRenderer(GraphicsDevice, _assets);
-            SyncBrowserSun();
+            _flightSky!.Dispose(); _flightSky = NewFlightSky();
             _sceneGlimpses?.InvalidateAll(); _skySector = -1; _skyTextureRevision = -1;
         }
         _sceneSparks = new(GraphicsDevice, _sceneTextures!);
@@ -187,8 +175,6 @@ public sealed partial class Game1
             {
                 _flightSky.SetCluster(cluster); _skySector = RenderSector(own.SectorId);
             }
-            if (_flightSky.PromoteResidentLayers(BattlePackReady?.Invoke("scene-paintings") == true,
-                    BattlePackReady?.Invoke("scene-giants") == true)) _sceneGlimpses?.InvalidateAll();
             // P1075 — glimpse targets use DiscardContents. Prepare before the main
             // sky/geometry pass; rebinding the backbuffer after it discards the scene.
             if (_visuals.IsOn(VisualFlags.AlephGlimpseKey))

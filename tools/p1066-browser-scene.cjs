@@ -56,7 +56,7 @@ async function main(){
   const held=await page.evaluate(()=>gameMenu.metrics());assert.equal(held.flight.battle.contacts,held.flight.battle.meshes+held.flight.battle.standIns);
   releasePacks();
   await until(async()=>{const m=await page.evaluate(()=>gameMenu.metrics());return m.battlePacks.retries>=1&&m.flight.battle.meshes>1},'failed fetch retries then swaps stand-ins for original meshes');
-  await page.waitForFunction(()=>gameMenu.metrics().flight.scene.ready&&gameMenu.metrics().flight.scene.paintingsReady,null,{timeout:240000});
+  await page.waitForFunction(()=>gameMenu.metrics().flight.scene.ready,null,{timeout:240000});
   const swapped=await page.evaluate(()=>gameMenu.metrics());
   const timing=[];
   for(const [style,width,height]of [['Classic',1920,1080],['Modern',1920,1080],['Classic',800,480],['Modern',800,480]]){
@@ -77,7 +77,7 @@ async function main(){
    assert.equal(latest.sectorId,target);assert.ok(latest.flying);assert.ok(latest.battle.contacts>=Math.min(3,size*2-1));
    if(size>=5)assert.ok(latest.battle.hullIds.length>=2,'multiple hull types actually visible');
    await page.locator('#flight-contact').click();await delay(200);
-   assert.equal((await page.evaluate(()=>gameMenu.metrics())).flight.scene.skyTier,'black');
+   assert.equal((await page.evaluate(()=>gameMenu.metrics())).flight.scene.skyTier,'native');
    const file=`scene-${size}-${style.toLowerCase()}-${width}x${height}.png`;await page.screenshot({path:path.join(out,file),type:'png'});
    assert.ok(fs.statSync(path.join(out,file)).size<=2*1024*1024,'each PNG <=2 MiB');captures.push({file,style,width,height,battle:latest.battle});await page.locator('#flight-contact').click();
   }

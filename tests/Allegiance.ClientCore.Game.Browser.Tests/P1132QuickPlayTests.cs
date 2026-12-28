@@ -1,9 +1,13 @@
 using System.Text.Json;
 using Allegiance.ClientCore.Browser.Pages;
+using Allegiance.ClientCore.MonoGame;
+using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.Core;
 using Allegiance.Core.Model;
 using Allegiance.TestInfra;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace Allegiance.ClientCore.Game.Browser.Tests;
 
@@ -13,6 +17,21 @@ public sealed class P1132QuickPlayTests
     private static BrowserServer Server(string id = "first") => new(id, "server", 6073, "mission", "PCore001.igc",
         true, "issuer", "wss://game.invalid/game", AcceptsGuests: true, MaxPlayers: 64,
         Missions: [new(1, "running", Game: new(true, 32))]);
+
+    [Fact]
+    public void A_quick_play_ship_waits_until_the_pilot_steers()
+    {
+        FlightInputState nothing = default, left = new FlightInputState() with { YawLeft = true };
+        Assert.False(QuickPlayWait.PilotTookOver(false, nothing, false, false, false));
+        Assert.True(QuickPlayWait.PilotTookOver(false, left, false, false, false));
+        Assert.True(QuickPlayWait.PilotTookOver(false, nothing with { ThrottleChanged = true }, false, false, false));
+        Assert.True(QuickPlayWait.PilotTookOver(false, nothing, false, true, false));
+        Assert.True(QuickPlayWait.PilotTookOver(false, nothing, false, false, true));
+        Assert.True(QuickPlayWait.PilotTookOver(true, nothing, true, false, false));
+        Assert.False(QuickPlayWait.PilotTookOver(true, left, false, true, true));   // typing in the chat
+        Assert.False(QuickPlayWait.PadUsed(default));
+        Assert.True(QuickPlayWait.PadUsed(new GamePadState(new Vector2(.5f, 0), default, 0, 0)));
+    }
 
     [Fact]
     public void First_joinable_listing_and_first_running_open_mission_preserve_directory_order()

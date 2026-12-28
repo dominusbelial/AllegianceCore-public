@@ -260,7 +260,7 @@ public partial class Menu
             if (_session is not null) await _session.DisposeAsync();
             if (generation != _onlineGeneration) return;
             var core = StaticCore.Load(IgcReader.Parse(Allegiance.ClientCore.MonoGame.Assets.AssetSources.ReadAllBytes(_assets, "PCore001.igc")));
-            var session = ownedSession = _session = new ConnectionSession { WebSocketEndpoint = WebSocketEndpoint.FromLoopbackDirectoryListing(server.Route(LoopbackDirectory)!) };
+            var session = ownedSession = _session = new ConnectionSession { World = { ShowBotPilotNames = true }, WebSocketEndpoint = WebSocketEndpoint.FromLoopbackDirectoryListing(server.Route(LoopbackDirectory)!) };
             // P894/P1061 — the resume logon reports the same build identity as the first one.
             session.ClientVersion = _clientVersion;
             session.InstalledTerms = BrowserJoinPolicy.Installed;

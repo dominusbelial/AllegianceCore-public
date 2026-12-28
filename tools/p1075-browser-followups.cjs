@@ -82,7 +82,7 @@ try{for(const style of ['Classic','Modern']){
  await page.locator('#flight-keys').click();await page.waitForFunction(()=>gameMenu.metrics().flight.keyboard.keyHelpOpen);await wait(300);const helpFile=`help-${style.toLowerCase()}.jpg`;await page.locator('#theCanvas').screenshot({path:path.join(out,helpFile),type:'jpeg',quality:85});run.captures.push(helpFile);await page.keyboard.press('Escape',{delay:180});await page.waitForFunction(()=>!gameMenu.metrics().flight.keyboard.keyHelpOpen);
  // Let deferred decorative art finish too: unchanged eventual visuals and no
  // discard during their later promotions are part of this proof.
- if(!baseline)await page.waitForFunction(()=>gameMenu.metrics().flight.scene.paintingsReady===true,null,{timeout:180000,polling:500});
+ if(!baseline)await page.waitForFunction(()=>gameMenu.metrics().flight.scene.ready===true,null,{timeout:180000,polling:500});
  await wait(250);run.metricsFinal=await page.evaluate(()=>gameMenu.metrics());
  run.frames=await page.evaluate(()=>p1075Frames);if(!baseline){assert.ok(run.frames.sampled>30,'per-frame sampling ran');assert.deepEqual(run.frames.discarded,[],'zero discard-colour frames');assert.deepEqual(run.frames.errors,[]);}
  assert.deepEqual(errors,[]);fs.writeFileSync(path.join(out,'followups.json'),JSON.stringify(evidence,null,2));await context.unrouteAll({behavior:'ignoreErrors'});await context.close();

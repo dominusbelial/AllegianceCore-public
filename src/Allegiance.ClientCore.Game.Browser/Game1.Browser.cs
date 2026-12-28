@@ -97,7 +97,9 @@ public sealed partial class Game1 : Game
         var prefs = IntroPreferences.Load();
         _introEditingPilot = false;
         MouseOptions.Apply(_mouseFlight, prefs);
-        _visuals = VisualOptions.Resolve(prefs.Visuals, null, out _);
+        // The browser draws the original ships, so everything around them is the original's too: sky, stars, dust,
+        // sun flare, shots and alephs. The new look needs art that is not in this build.
+        _visuals = VisualOptions.Resolve(prefs.Visuals ?? WholeLooks.Of(WholeLook.Original).Visuals, null, out _);
         Console.WriteLine("[browser] visuals: " + _visuals.Describe());
         Console.WriteLine(AlephVisuals.StartupDescription(_visuals));
         _chatFilterChatsToAll = prefs.FilterChatsToAll;
@@ -238,7 +240,7 @@ public sealed partial class Game1 : Game
             _commandGridRenderer?.Dispose();
             _feedbackTextures?.Dispose(); _hudNativeTextures?.Dispose();
             _menuAudio?.Dispose(); _modernFlightHud?.Dispose();
-            _browserPreviewRenderer?.Dispose(); _flightShips?.Dispose(); _flightStations?.Dispose(); _flightRocks?.Dispose(); _flightSky?.Dispose(); _flightSun?.Dispose(); _flightBolts?.Dispose(); _flightWarps?.Dispose(); _browserNativeMaterials?.Dispose();
+            _browserPreviewRenderer?.Dispose(); _flightShips?.Dispose(); _flightStations?.Dispose(); _flightRocks?.Dispose(); _flightSky?.Dispose(); _flightBolts?.Dispose(); _flightWarps?.Dispose(); _browserNativeMaterials?.Dispose();
         }
         base.Dispose(disposing);
     }

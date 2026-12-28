@@ -283,7 +283,8 @@ public sealed partial class Game1
         for (int messageIndex = 0; messageIndex < world.Events.Chats.Count; messageIndex++)
         {
             var msg = world.Events.Chats[messageIndex];
-            if (!ChatLinePassesPaneFilter(world, msg))
+            // An order to a drone has no text: without this it is a line with only a name.
+            if (string.IsNullOrWhiteSpace(msg.Message) || !ChatLinePassesPaneFilter(world, msg))
             {
                 window.Messages.Add(null);
                 continue;

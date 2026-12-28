@@ -56,6 +56,16 @@ committing the base manifest, so an otherwise warm base commit does not purge
 streamed visuals. Bounded eviction still applies after a larger sector tour;
 zero-byte warm reload is qualified for the fitting base + entry working set.
 
+## The look of the browser version
+
+The browser draws the original ships, so everything around them is the original's
+too: the "Original" list of the desktop's look switch (`WholeLooks.OriginalVisuals`)
+is the base of its visual options. That gives the seeded stars, the nebula dome,
+the planet, the sun flare, the native dust, shots and alephs. The photographs of
+the old black sky (galaxies, nebulae, the giant Milky Way) are no longer built or
+downloaded; `tools/p1066-scene-packs.py --galaxy-atlas` can still add them to a
+private build. A stored choice of visual options wins over this base.
+
 ## Straight-to-flight quick play (P1132)
 
 Open `/?play=1` on the lobby origin, or `/play/?play=1` under the browser
@@ -65,7 +75,10 @@ first running open game with capacity and a compatible browser route/core/versio
 Password-protected and unavailable games are skipped. It requests any side,
 buys the native default hull/loadout, waits for confirmation, then undocks.
 Purchase and launch each retry once before returning to the hangar with a reason;
-join failures offer **Try again** and **Menu**.
+join failures offer **Try again** and **Menu**. The launch waits up to ten seconds for
+the model of the own ship. After the launch the ship brakes
+and waits, with a short hint on screen, until the first flight key, mouse or pad
+input or an autopilot order. Launches from the hangar are unchanged.
 
 `quickPlayBalance` is false by default. When enabled, NA side requests choose the
 eligible side with the fewest human pilots, then the fewest total ships including
