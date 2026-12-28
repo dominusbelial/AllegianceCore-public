@@ -1970,14 +1970,14 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
                     // decodes through the staged resident runtime decoder, exactly
                     // as the mission briefing (996) already does.
 #if BROWSER
-                    _world.Apply((BrowserResearchBriefingDecoder ?? throw new InvalidOperationException("Research briefing decoder is not staged"))(m));
+                    _world.Apply((BrowserResearchBriefingDecoder ?? (b => ResearchBriefing.Decode(b)))(m));
 #else
                     _world.Apply(ResearchBriefing.Decode(m));
 #endif
                     break;
                 case MissionBriefingInfo.Fmid:
 #if BROWSER
-                    _world.Apply((BrowserMissionBriefingDecoder ?? throw new InvalidOperationException("Briefing decoder is not staged"))(m));
+                    _world.Apply((BrowserMissionBriefingDecoder ?? (b => MissionBriefingInfo.Decode(b)))(m));
 #else
                     _world.Apply(MissionBriefingInfo.Decode(m));
 #endif
@@ -2486,7 +2486,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     public void Shutdown()
     {
 #if BROWSER
-        throw new PlatformNotSupportedException("Use ShutdownAsync in the browser");
+        _ = ShutdownAsync();   // nothing can wait for it on the page's only thread
 #else
         ShutdownAsync().GetAwaiter().GetResult();
 #endif
@@ -2523,7 +2523,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     public void Dispose()
     {
 #if BROWSER
-        throw new PlatformNotSupportedException("Use DisposeAsync in the browser");
+        _ = DisposeAsync().AsTask();   // the same; IsDisposed is true at once
 #else
         TaskCompletionSource completion;
         bool dispose;

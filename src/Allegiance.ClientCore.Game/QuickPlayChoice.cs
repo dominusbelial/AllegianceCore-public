@@ -69,6 +69,7 @@ public static class QuickPlayChoice
     {
         bool reachable = game.PlayerHosted ? !string.IsNullOrWhiteSpace(game.Id)
             : !string.IsNullOrWhiteSpace(game.Address) && game.Port is > 0 and <= ushort.MaxValue;
+        if (!HostPlatform.HasSockets) reachable = game.WebSocketUrl is not null;
         if (!reachable || game.Game is not { MaxPlayersPerGame: > 0 } settings) return Reject.Unusable;
         if (!settings.InProgress) return Reject.NotRunning;
         if (game.PasswordRequired) return Reject.Password;

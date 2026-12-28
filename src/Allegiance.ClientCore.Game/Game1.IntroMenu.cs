@@ -128,7 +128,7 @@ public sealed partial class Game1
         var fsz = _hudSmall.MeasureString(hint);
         float hintScale = Math.Min(1f, (w - 40f) / Math.Max(1f, fsz.X));
         return new IntroMainFrame(GraphicsDevice.Viewport,
-            "ALLEGIANCE", "Choose how to play  -  Single Player or Multiplayer",
+            "ALLEGIANCE", HostPlatform.HasSockets ? "Choose how to play  -  Single Player or Multiplayer" : "Play online with other pilots",
             IntroEntries.Select(e => e.Label).ToArray(), lay, _introIndex,
             _identityScreen.PilotLabel(pilotText), pilotText, pilotFocus,
             IntroLayout.PilotField(w, h), _hudSmall.MeasureString("Pilot: " + pilotText).X,

@@ -88,12 +88,15 @@ public sealed record ServerListing(
 
     // Directory input always uses the listing rule, including JSON ingestion
     // and mission expansion. Invalid optional routes never reject the listing.
-    private string? _webSocketUrl = Allegiance.Core.Transport.WebSocketEndpoint.NormalizeServerListing(WebSocketUrl);
+    private string? _webSocketUrl = Allegiance.Core.Transport.WebSocketEndpoint.NormalizeServerListing(WebSocketUrl, LoopbackDirectory);
     public string? WebSocketUrl
     {
         get => _webSocketUrl;
-        init => _webSocketUrl = Allegiance.Core.Transport.WebSocketEndpoint.NormalizeServerListing(value);
+        init => _webSocketUrl = Allegiance.Core.Transport.WebSocketEndpoint.NormalizeServerListing(value, LoopbackDirectory);
     }
+
+    /// <summary>The page's own lobby runs on this machine, so it may list routes on this machine too. Set once, by a page only.</summary>
+    internal static bool LoopbackDirectory { get; set; }
 
     /// <summary>The default lobby-directory URL the client browses when none is
     /// given. This is the lobby's real default listen address — confirmed by

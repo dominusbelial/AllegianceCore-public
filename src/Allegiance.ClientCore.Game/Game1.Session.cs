@@ -1352,6 +1352,17 @@ public sealed partial class Game1
     private Func<CancellationToken, Task> CaptureTransportSetup(string host, ushort port, uint cookie, Discovery.DiscoveredServer? found)
     {
         var session = _session;
+        if (!HostPlatform.HasSockets)
+        {
+            string route = _connectListingTarget?.WebSocketUrl
+                ?? throw new InvalidOperationException("this game does not take players from a web page");
+            return _ =>
+            {
+                session.InternetJoinTarget = null;
+                session.WebSocketEndpoint = Allegiance.Core.Transport.WebSocketEndpoint.FromLoopbackDirectoryListing(route);
+                return Task.CompletedTask;
+            };
+        }
         if (_skirmish is not null || _trainingSession is not null || _embeddedHost is not null)
             return _ =>
             {

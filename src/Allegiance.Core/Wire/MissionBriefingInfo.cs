@@ -74,8 +74,7 @@ public sealed class MissionBriefingInfo : IFedMessage
     {
         var header = FedMessageHeader.Read(bytes);
         if (header.Fmid != Fmid || header.CbMsg != bytes.Length) throw new ArgumentException("invalid mission briefing info header");
-        using var input = new MemoryStream(bytes[4..].ToArray());
-        using var zip = new BrotliStream(input, CompressionMode.Decompress);
+        using var zip = BrotliInput.Open(bytes[4..].ToArray(), 4 * 1024 * 1024);
         using var output = new MemoryStream();
         var buffer = new byte[4096];
         int read;

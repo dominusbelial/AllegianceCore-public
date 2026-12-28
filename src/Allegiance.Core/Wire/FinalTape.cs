@@ -72,7 +72,7 @@ public sealed record FinalTape(FinalEvent What, double At, ExportStation? Base, 
     {
         try
         {
-            using var limited = new LimitedStream(new BrotliStream(new MemoryStream(packed), CompressionMode.Decompress), MostUnpacked);
+            using var limited = new LimitedStream(BrotliInput.Open(packed, MostUnpacked), MostUnpacked);
             using var r = new BinaryReader(limited, Encoding.UTF8);
             FinalEvent what;
             double when;
