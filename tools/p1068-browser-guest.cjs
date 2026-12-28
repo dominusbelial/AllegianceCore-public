@@ -6,7 +6,7 @@ const fs = require('node:fs'), path = require('node:path'), assert = require('no
 const modules = path.resolve(process.argv[2], 'node_modules'), stateDir = path.resolve(process.argv[3]);
 const output = path.resolve(process.argv[4]), generation = path.resolve(process.argv[5]);
 const { chromium: playwright } = require(path.join(modules, 'playwright'));
-const origin = 'https://localhost:8443', delay = ms => new Promise(r => setTimeout(r, ms));
+const origin = process.env.PROOF_ORIGIN||'https://localhost:8443', delay = ms => new Promise(r => setTimeout(r, ms));
 const readState = () => JSON.parse(fs.readFileSync(path.join(stateDir, 'state.json')));
 const password = fs.readFileSync(path.join(stateDir, 'game-password'), 'utf8').trim();
 const version = fs.readFileSync(path.join(stateDir, 'client-version'), 'utf8').trim();

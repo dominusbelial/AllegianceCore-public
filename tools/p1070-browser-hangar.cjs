@@ -21,7 +21,7 @@ const modules = path.resolve(process.argv[2], 'node_modules'), stateDir = path.r
 const out = path.resolve(process.argv[4]), generation = path.resolve(process.argv[5]);
 assert.ok(fs.existsSync(generation), 'the published browser generation exists');
 const { chromium: playwright } = require(path.join(modules, 'playwright'));
-const origin = 'https://localhost:8443';
+const origin = process.env.PROOF_ORIGIN||'https://localhost:8443';
 const menu = query => origin + '/play/menu.html' + query;
 const state = () => JSON.parse(fs.readFileSync(path.join(stateDir, 'state.json'))), delay = ms => new Promise(r => setTimeout(r, ms));
 async function until(test, label, timeout = 180000) {
@@ -118,11 +118,15 @@ async function run() {
 
     // A different hull, then a part in a slot, then a buy — all by drawn row.
     const hullRows = (await hangar(page)).loadout.elements.filter(e => e.kind === 'Hull');
-    const otherHull = hullRows.find(e => e.index !== 0) ?? hullRows[hullRows.length - 1];
-    assert.ok(otherHull, 'the hull column has more than one row');
-    await clickAt(otherHull.bounds, 'hull row ' + otherHull.index);
-    await until(async () => (await hangar(page)).hull !== startHull || (await hangar(page)).hullName !== docked.hullName,
-      'the chosen hull changed', 30000);
+    assert.ok(hullRows.length > 1, 'the hull column has more than one row');
+    // Any row can be the hull we already have: click down the list until one changes it.
+    let changed = false;
+    for (const row of hullRows) {
+      await clickAt(row.bounds, 'hull row ' + row.index);
+      const now = await hangar(page);
+      if (now.hull !== startHull || now.hullName !== docked.hullName) { changed = true; break; }
+    }
+    assert.ok(changed, 'the chosen hull changed: ' + JSON.stringify({ startHull, startName: docked.hullName, rows: hullRows, now: { ...(await hangar(page)), loadout: undefined, verbs: undefined } }));
     const chosenHull = await hangar(page);
     const slot = (await hangar(page)).loadout.elements.find(e => e.kind === 'Slot');
     assert.ok(slot, 'the loadout draws at least one slot');
@@ -144,8 +148,11 @@ async function run() {
     await clickAt(buy.bounds, 'Buy');
     await until(async () => {
       const h = await hangar(page);
-      return h.money !== startMoney || h.lastAction.startsWith('purchase');
-    }, 'the buy reached the server', 60000);
+      // A free hull moves no money: the ship the server now says is ours is the proof.
+      return h.currentHull === chosen.hull && chosen.hull !== chosen.currentHull;
+    }, 'the buy reached the server', 20000).catch(async error => {
+      throw new Error(error.message + ' ' + JSON.stringify({ button: buy, chosen, now: { ...(await hangar(page)), loadout: undefined, verbs: undefined } }));
+    });
     const bought = await hangar(page);
     cases.push({ phase: 'loadout', startHull, chosenHull: chosen.hull, chosenHullName: chosen.hullName, parts: chosen.parts,
       moneyBefore: startMoney, moneyAfter: bought.money, state: bought.state, lastAction: bought.lastAction,

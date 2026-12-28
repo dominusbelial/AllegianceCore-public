@@ -11,6 +11,11 @@
     <DefineConstants>$(DefineConstants);BLAZORGL</DefineConstants>
     <KniPlatform>BlazorGL</KniPlatform>
   </PropertyGroup>
+  <!-- The core comes as a whole assembly: leave out what the browser never calls. Not the client
+       assembly: the page reads its status objects by name at run time, and trimming breaks those. -->
+  <ItemGroup>
+    <TrimmableAssembly Include="Allegiance.Core.Browser" />
+  </ItemGroup>
 
   <PropertyGroup>
     <BlazorEnableTimeZoneSupport>false</BlazorEnableTimeZoneSupport>

@@ -7,8 +7,10 @@ const modules=path.resolve(process.argv[2],'node_modules'),stateDir=path.resolve
 const sampleSeconds=Number(process.argv[6]||60);
 assert.ok(Number.isFinite(sampleSeconds)&&sampleSeconds>=1&&sampleSeconds<=300);
 const {chromium:playwright}=require(path.join(modules,'playwright'));
-const origin='https://localhost:8443',menu=origin+'/play/menu.html?dev=1';
+const origin=process.env.PROOF_ORIGIN||'https://localhost:8443',menu=origin+'/play/menu.html?dev=1';
 const state=()=>JSON.parse(fs.readFileSync(path.join(stateDir,'state.json'))),delay=ms=>new Promise(r=>setTimeout(r,ms));
+// The page's `contacts` counts everything on the radar; the ships on screen are meshes + stand-ins.
+const drawn=b=>b.meshes+b.standIns;
 const percentile=(a,p)=>[...a].sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))];
 async function until(test,label,timeout=180000){const end=Date.now()+timeout;while(Date.now()<end){if(await test())return;await delay(100)}throw Error('Timed out: '+label)}
 async function type(page,selector,value){await page.locator(selector).evaluate((input,text)=>{input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}))},String(value))}
@@ -49,10 +51,10 @@ async function main(){
   await page.locator('#theCanvas').focus();await page.keyboard.press('Backspace',{delay:100});
   // Fly into the rendezvous with ordinary waypoint input, then park the pilot.
   await page.locator('#flight-waypoint').click();for(const axis of ['x','y','z'])await type(page,'#waypoint-'+axis,axis==='y'?550:0);await page.locator('#waypoint-go').click();
-  await until(async()=>{const m=await page.evaluate(()=>gameMenu.metrics());return m.flight.battle.contacts>=Math.min(3,size*2-1)},'several real visible contacts in battle',240000);
+  await until(async()=>{const m=await page.evaluate(()=>gameMenu.metrics());return drawn(m.flight.battle)>=Math.min(3,size*2-1)},'several real visible contacts in battle',240000);
   await page.locator('#theCanvas').focus();await page.keyboard.press('Backspace',{delay:100});
   await until(async()=>{const m=await page.evaluate(()=>gameMenu.metrics());return m.flight.battle.standIns>0},'visible contacts survive held mesh fetches');
-  const held=await page.evaluate(()=>gameMenu.metrics());assert.equal(held.flight.battle.contacts,held.flight.battle.meshes+held.flight.battle.standIns);
+  const held=await page.evaluate(()=>gameMenu.metrics());assert.ok(held.flight.battle.sectorShips>=drawn(held.flight.battle));
   releasePacks();
   await until(async()=>{const m=await page.evaluate(()=>gameMenu.metrics());return m.battlePacks.retries>=1&&m.flight.battle.meshes>1},'failed fetch retries then swaps stand-ins for original meshes');
   const swapped=await page.evaluate(()=>gameMenu.metrics());
@@ -65,14 +67,14 @@ async function main(){
     const m=await page.evaluate(()=>{const m=gameMenu.metrics(),wasmMemoryBuffers=[...p1065Memories].map(memory=>memory.buffer.byteLength);return {metrics:m,wasmMemoryBuffers,wasmLinearBytes:wasmMemoryBuffers.reduce((n,b)=>n+b,0),jsHeapBytes:performance.memory?.usedJSHeapSize??null}});
     const s=state(),own=s.ships.find(x=>x.Id===shipId),inSector=s.ships.filter(x=>x.StationId==null&&x.sectorId===m.metrics.flight.sectorId);
     const b=m.metrics.flight.battle;
-    if(m.metrics.flight.flying){assert.equal(b.contacts,b.meshes+b.standIns);assert.ok(b.sectorShips>=b.contacts)}
+    if(m.metrics.flight.flying){assert.ok(b.sectorShips>=drawn(b))}
     samples.push({style,width,height,sampledAt:s.sampledAt,serverShipsInSector:inSector.length,serverHullIds:[...new Set(inSector.map(x=>x.hullId))],ownSector:own?.sectorId,...m});
     await delay(500);
    }
    const intervals=await page.evaluate(()=>{battleSample.active=false;return battleSample.intervals});timing.push({style,width,height,frames:intervals.length,p50Ms:percentile(intervals,.5),p95Ms:percentile(intervals,.95),headlessGpuRepresentative:false});
    const latest=samples.at(-1).metrics.flight;
    // Do not silently save empty/home-sector frames as combat evidence.
-   assert.equal(latest.sectorId,target);assert.ok(latest.flying);assert.ok(latest.battle.contacts>=Math.min(3,size*2-1));
+   assert.equal(latest.sectorId,target);assert.ok(latest.flying);assert.ok(drawn(latest.battle)>=Math.min(3,size*2-1));
    if(size>=5)assert.ok(latest.battle.hullIds.length>=2,'multiple hull types actually visible');
    await page.locator('#flight-contact').click();await delay(200);
    const file=`battle-${size}-${style.toLowerCase()}-${width}x${height}.jpg`;await page.screenshot({path:path.join(out,file),type:'jpeg',quality:80});captures.push({file,style,width,height,battle:latest.battle});await page.locator('#flight-contact').click();

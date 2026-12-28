@@ -13,6 +13,7 @@ internal static class QuickPlayProof
         preset.Port = local.Port;
         preset.BindAddress = local.BindAddress;
         preset.WebSocket = local.WebSocket;
+        preset.MinimumClientVersion = local.MinimumClientVersion;
         preset.Discovery = local.Discovery;
         preset.Identity = local.Identity;
         preset.Lobby = local.Lobby;

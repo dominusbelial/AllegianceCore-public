@@ -47,7 +47,11 @@ File.Delete(Path.Combine(scratch, "stop"));
 // One proof origin, exactly the production shape: HTTPS on loopback terminated by a
 // local proxy, lobby and game listener behind it on their own loopback ports.
 string origin = $"https://localhost:{options.HttpsPort}";
-const string ClientVersion = "2.0.0";
+// The published pages say which version they are; the server asks for exactly that one.
+string versionFile = Path.Combine(assets, "client-version.json");
+string ClientVersion = File.Exists(versionFile)
+    ? JsonDocument.Parse(File.ReadAllText(versionFile)).RootElement.GetProperty("version").GetString()!
+    : "2.0.0";
 const string GamePassword = "p1061-proof-password";
 var (certPath, keyPath) = WriteCertificate(scratch);
 File.WriteAllText(Path.Combine(scratch, "game-password"), GamePassword);
