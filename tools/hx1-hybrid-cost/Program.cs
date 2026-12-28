@@ -10,11 +10,9 @@
 //   hx1-hybrid-cost first on|off [--size ...] [--detail ...]     the first blast of a fresh game: is there a hitch?
 //   hx1-hybrid-cost pictures OUT_DIR [--size ...] [--detail ...] [--types 3,4,7] [--dist near,middle,far] [--ages 0.1,0.3,...] [--flag on|off]
 //   hx1-hybrid-cost series OUT_DIR SCENE FROM COUNT STEP [--crop WxH] [...]    frames FROM, FROM+STEP, ... of a scene
-//   hx1-hybrid-cost clip OUT_DIR                                 A, B and C of the explosion's length side by side, as a silent film (needs ffmpeg)
 //   hx1-hybrid-cost scan RECORDING.alrec [SECTOR_MIN_SHIPS]       the busiest stretches of a match recording
 //   hx1-hybrid-cost cut RECORDING.alrec START_SECOND SECONDS FILE.alr
 //
-// --length A|B|C: how long the explosions last (HybridPace); default as the game.
 // Run from the repository root after building the game in the same configuration, with ALSOFT_DRIVERS=null SDL_VIDEODRIVER=offscreen.
 // ALLEGIANCE_ARTWORK_PATH must be set. Recordings and cuts contain other people's names: keep them out of the repository.
 using System.Globalization;
@@ -26,7 +24,6 @@ switch (args[0])
     case "scan": return Recording.Scan(args[1], args.Length > 2 ? int.Parse(args[2]) : 20);
     case "cut": return Recording.Cut(args[1], double.Parse(args[2]), double.Parse(args[3]), args[4]);
 }
-if (Option("--length", "") is { Length: > 0 } pace) Allegiance.ClientCore.State.HybridPace.Current = Allegiance.ClientCore.State.HybridPace.Of(pace);
 string work = Path.Combine(Path.GetTempPath(), "hx1-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(work);
 try
@@ -39,7 +36,6 @@ try
         case "first": Cost.First(stage, args[1] == "on"); break;
         case "pictures": Pictures.Stills(stage, args[1], Option("--types", "3,4,7"), Option("--dist", "near,middle,far"), Option("--ages", "0.1,0.3,0.8,2,4"), Option("--flag", "on")); break;
         case "series": Pictures.Series(stage, args[1], args[2], int.Parse(args[3]), int.Parse(args[4]), int.Parse(args[5]), Option("--crop", ""), Option("--flag", "on")); break;
-        case "clip": Pictures.Clip(stage, args[1]); break;
         default: throw new ArgumentException("see the header of Program.cs");
     }
     return 0;

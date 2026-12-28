@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using Allegiance.ClientCore.State;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -38,47 +37,6 @@ internal static class Pictures
                     Save(stage, pixels, stage.Width, stage.Height, Path.Combine(output, $"type{type}-{distance}-{flag}-{age:0.0}s.png"));
                 }
             }
-    }
-
-    /// <summary>A small and a large ship, near and at a middle distance, in the three lengths beside each other; 1080 lines, 60 a
-    /// second. Start with --size 1920x1080.</summary>
-    public static void Clip(Stage stage, string output)
-    {
-        Directory.CreateDirectory(output);
-        const int Wide = 640, Seconds = 7;
-        var parts = new List<string>();
-        foreach (var (type, what) in new[] { (3, "small ship"), (4, "big ship") })
-            foreach (var (share, distance) in new[] { (0.4f, "near"), (1f / 7f, "middle") })
-            {
-                foreach (string pace in new[] { "A", "B", "C" })
-                {
-                    HybridPace.Current = HybridPace.Of(pace);
-                    stage.Begin(Scene.Named("calm"), true);
-                    string file = Path.Combine(output, $"{type}-{distance}-{pace}.mkv");
-                    using var film = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ffmpeg",
-                        $"-v error -y -f rawvideo -pix_fmt rgba -s {Wide}x{stage.Height} -r 60 -i - -c:v libx264 -preset veryfast -threads 4 -crf 8 \"{file}\"") { RedirectStandardInput = true })!;
-                    int start = stage.Replay.Frame;
-                    var strip = new Color[Wide * stage.Height];
-                    double brightest = 0; string lights = "";
-                    stage.Blast(type, stage.DistanceFor(type, share), 0f, 0.42f);   // above the own ship
-                    for (int f = 0; f < Seconds * 60; f++)
-                    {
-                        stage.Frame();
-                        var all = stage.Grab();
-                        for (int y = 0; y < stage.Height; y++) Array.Copy(all, y * stage.Width + (stage.Width - Wide) / 2, strip, y * Wide, Wide);
-                        film.StandardInput.BaseStream.Write(MemoryMarshal.AsBytes(strip.AsSpan()));
-                        if (f % 30 != 29) continue;
-                        double light = 0;
-                        foreach (var p in strip) light += p.R + p.G + p.B;
-                        brightest = Math.Max(brightest, light); lights += $" {light / strip.Length:0.00}";
-                    }
-                    film.StandardInput.Close(); film.WaitForExit();
-                    if (film.ExitCode != 0) throw new InvalidOperationException("ffmpeg failed");
-                    Console.WriteLine($"HX1_CLIP {what} {distance} {pace}: mean light each half second{lights}");
-                    parts.Add(file);
-                }
-            }
-        File.WriteAllLines(Path.Combine(output, "parts.txt"), parts);
     }
 
     public static void Series(Stage stage, string output, string name, int from, int count, int step, string crop, string flag)

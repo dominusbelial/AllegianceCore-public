@@ -292,9 +292,9 @@ public static class VisualFlags
     /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
     public const string ExplosionEjectaKey = "explosions.ejecta";
 
-    /// <summary>FX1 — the ejecta rule: the flag is on and the Volumetric tier is live.</summary>
-    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality) =>
-        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
+    /// <summary>FX1 — the ejecta rule: the flag is on and the Volumetric tier is live. HX1 — Low detail keeps the simple explosions.</summary>
+    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality, EffectsDetail detail) =>
+        quality == EffectsQuality.Volumetric && detail != EffectsDetail.Low && visuals.IsOn(ExplosionEjectaKey);
 
     /// <summary>DW1 — damaged remodelled ships show panel seams, then edge wear, then molten cracks,
     /// step by step with their native damage smoke. PBR lighting and an HD pack with damage masks

@@ -10,7 +10,7 @@ public sealed partial class Game1
     /// <c>visuals.explosions.ejecta</c> is off or the Volumetric tier is not live.</summary>
     private ExplosionEjecta? GatherExplosionEjecta(short sector, Vector3 eye, Matrix view, long nowMs)
     {
-        bool on = _vfxAssets is not null && VisualFlags.ExplosionEjectaActive(_visuals, ShownEffects);
+        bool on = _vfxAssets is not null && VisualFlags.ExplosionEjectaActive(_visuals, ShownEffects, _upscaling.Effects);
         if (_flightEffects.SyncEjecta(on) is not { } ejecta) return null;
         _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft);
         LoadNearVolumes();
