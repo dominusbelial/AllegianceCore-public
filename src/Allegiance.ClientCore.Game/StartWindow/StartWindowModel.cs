@@ -4,12 +4,13 @@ namespace Allegiance.ClientCore.MonoGame.StartWindow;
 /// <param name="Percent">The filled part of a slider; null has none.</param>
 /// <param name="SetPercent">A click on the slider or a drag along it.</param>
 /// <param name="Choice">"off" is one of several names, so it is no switch.</param>
+/// <param name="Key">An action and its key.</param>
 /// <param name="Button">It does something and has no value to step through.</param>
 public sealed record StartRow(string Label, string? Value, string? Detail, Action<int> Change,
-    int? Percent = null, Action<int>? SetPercent = null, bool Button = false, bool Choice = false)
+    int? Percent = null, Action<int>? SetPercent = null, bool Button = false, bool Choice = false, bool Key = false)
 {
     /// <summary>Whether a switch is on; null when it is no switch. "on (inactive: ...)" is one too.</summary>
-    public bool? On => Value is null || Percent is not null || Choice ? null : Word(Value, "on") ? true : Word(Value, "off") ? false : null;
+    public bool? On => Value is null || Percent is not null || Choice || Key ? null : Word(Value, "on") ? true : Word(Value, "off") ? false : null;
     private static bool Word(string value, string word)
         => value.StartsWith(word, StringComparison.OrdinalIgnoreCase) && (value.Length == word.Length || value.AsSpan(word.Length).StartsWith(" ("));
 
@@ -30,8 +31,8 @@ public sealed record StartRow(string Label, string? Value, string? Detail, Actio
     }
 }
 
-public enum StartPage { First, Normal, Advanced }
-public enum StartQuestion { None, KeepWindow, Defaults }
+public enum StartPage { First, Normal, Controls, Advanced }
+public enum StartQuestion { None, KeepWindow, Defaults, SwapKeys, StandardKeys, OtherLayout }
 
 /// <summary>LA1 — the start window's state without its drawing: page, section, selection, scrolling, and the questions.</summary>
 public sealed class StartWindowModel
@@ -39,7 +40,11 @@ public sealed class StartWindowModel
     public const int KeepSeconds = 15;
 
     public StartPage Page { get; private set; }
-    public int Section { get; private set; }
+    private readonly int[] _sections = new int[4];
+    /// <summary>Each page remembers its own.</summary>
+    public int Section => _sections[(int)Page];
+    /// <summary>What was typed on the Controls page; while there is something, the list shows what fits.</summary>
+    public string Search { get; private set; } = "";
     /// <summary>The first line shown of a long list.</summary>
     public int First { get; set; }
     /// <summary><see cref="LauncherItem.Id"/> of the one the keys act on.</summary>
@@ -49,11 +54,22 @@ public sealed class StartWindowModel
 
     public void Show(StartPage page, string? select = null)
     {
-        (Page, First) = (page, 0);
+        (Page, First, Search) = (page, 0, "");
         Selected = select ?? (page == StartPage.First ? "Play:Play" : $"Tab:{page}");
     }
 
-    public void ShowSection(int section) => (Section, First) = (section, 0);
+    public void ShowSection(int section) => (_sections[(int)Page], First, Search) = (section, 0, "");
+
+    /// <summary>The settings page beside this one, round and round.</summary>
+    public StartPage Beside(int direction) => (StartPage)(((int)Page - 1 + direction + 3) % 3 + 1);
+
+    public const string SearchField = "Field:Find";
+
+    public void Find(string text)
+    {
+        text = text.TrimStart();
+        if (text.Length <= 24) (Search, First, Selected) = (text, 0, SearchField);
+    }
 
     // ── the questions ───────────────────────────────────────────────────────
 

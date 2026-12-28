@@ -51,6 +51,7 @@ public sealed partial class Game1
     private void PrepareStartWindow(LaunchOptions opts)
     {
         _startWindowWanted = opts.StartWindow;
+        (_vrAsked, _vrLook) = (opts.VrAsked, opts.VrSoftware);
         _savedWindow = opts.Window;
         _shownWindow = new() { Mode = opts.Borderless ? WindowMode.Borderless : WindowMode.Window, Width = opts.WindowWidth ?? WindowChoice.DefaultWidth, Height = opts.WindowHeight ?? WindowChoice.DefaultHeight };
         if (!opts.DefaultWindow) _launchWindow = _shownWindow;
@@ -186,10 +187,11 @@ public sealed partial class Game1
         (prefs.Visuals ??= new()).SetToggle(VisualFlags.ShipFullDetailKey, low.FullShipDetail);
         KeepOverBenchmark(low);
         prefs.Window = _savedWindow = WindowChoice.Safe;
+        prefs.VrHeadset = _vrAsked = false;
         prefs.Save(_playerPrefsPath);
         try { _upscaling.Save(UpscalingSettings.DefaultPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[quality] cannot save graphics preferences: {e.Message}"); }
-        Console.WriteLine("[quality] safe settings: 1280x720 in a window, quality Low (saved)");
+        Console.WriteLine("[quality] safe settings: 1280x720 in a window, quality Low, VR off (saved)");
     }
 
     // ── the rows ────────────────────────────────────────────────────────────
@@ -202,18 +204,19 @@ public sealed partial class Game1
         if (_start.Page == StartPage.First)
             return new([ExperienceRow(false), ExperienceRow(true)], _classicEffects ? 1 : 0, new("Play", null, null, _ => PlayFromStart(), Button: true), null,
                 [new("Settings", null, null, _ => _start.Show(StartPage.Normal), Button: true)], [], [], 0);
-        StartRow Tab(StartPage page) => new(page.ToString(), null, page == StartPage.Normal ? "the settings most players need" : "every setting of the game", _ => _start.Show(page), Button: true);
+        StartRow Tab(StartPage page) => new(page.ToString(), null, page switch { StartPage.Normal => "the settings most players need", StartPage.Controls => "keys, mouse and joystick", _ => "every setting of the game" }, _ => _start.Show(page), Button: true);
         StartRow back = new("Back", null, WindowUnsaved ? "to the first page; the window is saved when you press Play, everything else already" : "to the first page; everything is saved already", _ => { _startSummary = null; _start.Show(StartPage.First); }, Button: true);
-        StartRow[] tabs = [Tab(StartPage.Normal), Tab(StartPage.Advanced)],
+        StartRow[] tabs = [Tab(StartPage.Normal), Tab(StartPage.Controls), Tab(StartPage.Advanced)],
             links =
             [
                 new("Back to default settings", null, "everything on these pages; your name, passwords, keys, recordings and look packs stay", _ => _start.Ask(StartQuestion.Defaults, _nowSeconds), Button: true),
-                new("Use safe settings", null, "1280 x 720 in a window and quality Low, for when something does not work", _ => UseSafeSettings(), Button: true),
+                new("Use safe settings", null, "1280 x 720 in a window, quality Low and VR off, for when something does not work", _ => UseSafeSettings(), Button: true),
             ];
         if (_start.Page == StartPage.Normal) return new(tabs, 0, null, back, links, NormalGroups(), [], 0);
+        if (_start.Page == StartPage.Controls) return ControlsContent(tabs, back);
         var rows = AdvancedRows();
         int[] filled = [.. Enumerable.Range(0, rows.Length).Where(i => rows[i].Count > 0)];   // "More" is there only for a flag nobody sorted yet
-        return new(tabs, 1, null, back, links, [new(LauncherSections.Names[_start.Section], rows[_start.Section])],
+        return new(tabs, 2, null, back, links, [new(LauncherSections.Names[_start.Section], rows[_start.Section])],
             [.. filled.Select(i => new StartRow(LauncherSections.Names[i], null, null, _ => _start.ShowSection(i), Button: true))], Array.IndexOf(filled, _start.Section));
     }
 
@@ -236,21 +239,27 @@ public sealed partial class Game1
         if (_monitors.Count > 1)
             picture.Add(new("Monitor", $"{wanted.Monitor + 1}: {WindowRules.MonitorOf(wanted, _monitors).Name}", "used when you press Play",
                 d => _chosenWindow = WindowRules.StepMonitor(wanted, d == 0 ? 1 : d, _monitors)));
+        picture.AddRange(VrRows());
         var volumes = _optionsPrefs.Volumes;
         var sound = OptionsMenuModel.VolumeLabels.Select((name, at) => new StartRow(name, $"{volumes[at]} %", "volume",
             d => ChangeOptionsVolumes(volumes.With(at, volumes[at] + d * SoundVolumes.Step)), volumes[at], percent => ChangeOptionsVolumes(volumes.With(at, percent)))).ToArray();
+        var theme = ChosenTheme;
+        StartRow colours = new("Colours", theme.ToString(), "System follows your desktop's light or dark theme", d => ChangeTheme((ThemeChoice)(((int)theme + (d == 0 ? 1 : d) + 3) % 3)));
+        return [new("Picture", picture), new("Sound", sound), new("Mouse", MouseRows()), new("This window", [colours])];
+    }
+
+    /// <summary>On the Normal and on the Controls tab.</summary>
+    private StartRow[] MouseRows()
+    {
         const float least = MouseFlightController.MinMouseSensitivity, most = MouseFlightController.MaxMouseSensitivity;
         float speed = _mouseFlight.MouseSensitivity;
-        StartRow[] mouse =
+        return
         [
             new("Mouse sensitivity", MouseOptions.Percent(speed), "how far the ship turns when the mouse moves", d => { if (d != 0) StepMouseSensitivity(d * 5); },
                 (int)MathF.Round((speed - least) / (most - least) * 100),
                 percent => { int steps = (int)MathF.Round((least + percent / 100f * (most - least) - speed) * 100); if (steps != 0) StepMouseSensitivity(steps); }),
             new("Invert mouse up and down", OptionsMenuModel.OnOff(_mouseFlight.InvertPitch), "the mouse forward raises the nose, or lowers it", _ => SetInvertMouseY(!_mouseFlight.InvertPitch)),
         ];
-        var theme = ChosenTheme;
-        StartRow colours = new("Colours", theme.ToString(), "System follows your desktop's light or dark theme", d => ChangeTheme((ThemeChoice)(((int)theme + (d == 0 ? 1 : d) + 3) % 3)));
-        return [new("Picture", picture), new("Sound", sound), new("Mouse", mouse), new("This window", [colours])];
     }
 
     /// <summary>The lines of the options menu and of the graphics panel, made by them and changed by them, sorted into sections. A new
@@ -380,6 +389,7 @@ public sealed partial class Game1
         _launcherShip?.Dispose(); _launcherPainter?.Dispose();
         (_launcherShip, _launcherPainter) = (null, null);
         Console.WriteLine("[start] -> main menu");
+        StartVrForPlay();
     }
 
     private void Answer(bool yes)
@@ -387,6 +397,7 @@ public sealed partial class Game1
         var question = _start.Question;
         _start.Answered();
         if (question == StartQuestion.Defaults) { if (yes) ResetSettings(); return; }
+        if (AnswerAboutKeys(question, yes)) return;
         if (yes) { SaveWindow(_shownWindow); LeaveStartWindow(); return; }
         _chosenWindow = _savedWindow is { } saved ? WindowRules.Fit(saved, _monitors) : null;
         ShowLauncherWindow();
@@ -398,6 +409,7 @@ public sealed partial class Game1
     {
         var now = QualityNow();
         ApplyQuality(QualityPresets.Of(QualityPreset.Low), QualityPresets.Which(now) == QualityPreset.Own ? now : IntroPreferences.Load(_playerPrefsPath).OwnQuality);
+        SwitchVrOff();
         SaveWindow(WindowChoice.Safe);
         _chosenWindow = WindowRules.Fit(WindowChoice.Safe, _monitors);
     }
@@ -432,6 +444,7 @@ public sealed partial class Game1
         (_onlineMusic, _botChatter, _bombProposals, _chatFilterChatsToAll, _chatHistoryVisible) = (prefs.OnlineMusic, prefs.BotChatter, prefs.BombRunProposals, prefs.FilterChatsToAll, true);
         ApplyOptionsChatFilter();
         SaveVrComfort(prefs.VrVignette, prefs.VrSnapTurn);
+        _vrAsked = false;   // the saved switch is off by now
         (_savedWindow, _chosenWindow, _startSummary) = (null, null, null);
         Console.WriteLine("[start] back to default settings (saved)");
     }
@@ -459,6 +472,9 @@ public sealed partial class Game1
     private void UpdateStartWindow(KeyboardState ks, bool up, bool down, bool enter, bool esc, bool tab, PadNav pad)
     {
         FollowSystemLook();
+        LookForVr();
+        LookForSticks();
+        if (UpdateTakenKey(ks, cancel: esc && !_iEsc || _introClick)) { _startPad = pad; return; }
         var was = _startPad;
         _startPad = pad;
         int dx = (ks.IsKeyDown(Keys.Right) && !_iRight || pad.Right && !was.Right ? 1 : 0) - (ks.IsKeyDown(Keys.Left) && !_iLeft || pad.Left && !was.Left ? 1 : 0);
@@ -482,13 +498,15 @@ public sealed partial class Game1
         if (esc && !_iEsc)
         {
             if (_start.Page == StartPage.First) { Exit(); return; }
+            if (_start.Search.Length > 0) { _start.Find(""); return; }
             _startSummary = null;
             _start.Show(StartPage.First);
             return;
         }
         if (_start.Page != StartPage.First && (tab && !_iTab || pad.LeftShoulder && !was.LeftShoulder || pad.RightShoulder && !was.RightShoulder))
         {
-            _start.Show(_start.Page == StartPage.Normal ? StartPage.Advanced : StartPage.Normal);
+            bool back = pad.LeftShoulder || tab && (ks.IsKeyDown(Keys.LeftShift) || ks.IsKeyDown(Keys.RightShift));
+            _start.Show(_start.Beside(back ? -1 : 1));
             return;
         }
 
@@ -507,11 +525,11 @@ public sealed partial class Game1
             if (item.Row.SetPercent is { } set && LauncherLayout.PercentAt(item, x) is var percent && percent != item.Row.Percent) set(percent);
             return;
         }
-        if (_introClick) { if (hit >= 0 && item.Row.Percent is null) item.Row.Change(item.Kind == ItemKind.Stepper ? LauncherLayout.Side(item, x) : 0); }
+        if (_introClick) { if (hit >= 0 && item.Row.Percent is null && item.Kind != ItemKind.Field) item.Row.Change(item.Kind == ItemKind.Stepper ? LauncherLayout.Side(item, x) : 0); }
         else if (go) { if (item.Row.Percent is null) item.Row.Change(0); }
         else if (dx != 0 && item.Steps) item.Row.Change(dx);
         else if (dx != 0 || dy != 0)
-            _start.Selected = dy != 0 && content.Sections.Count > 0 && item.Kind is not (ItemKind.Tab or ItemKind.Section or ItemKind.Button) ? InList(content, layout, at, dy) : layout.Items[layout.Next(at, dx, dy)].Id;
+            _start.Selected = dy != 0 && content.Sections.Count > 0 && item.Kind is not (ItemKind.Tab or ItemKind.Section or ItemKind.Button or ItemKind.Field or ItemKind.Clear) ? InList(content, layout, at, dy) : layout.Items[layout.Next(at, dx, dy)].Id;
     }
 
     private void Scroll(LauncherContent content, LauncherLayout layout, int lines)
@@ -546,6 +564,7 @@ public sealed partial class Game1
         if (preset != QualityPreset.Own) parts.Add(QualityPresets.Name(preset));
         if (preset == QualityPreset.Own || look == WholeLook.Own || SettingsReset.HasOwn(prefs, _hudSettings, _upscaling)) parts.Add("own settings");
         var window = WantedWindow;
+        if (VrWanted) parts.Add("VR headset");
         parts.Add($"{WindowRules.Name(window.Mode).ToLowerInvariant()} {new ScreenSize(window.Width, window.Height)}");
         return string.Join(", ", parts);
     }
@@ -606,7 +625,7 @@ public sealed partial class Game1
             }
             DrawLauncherItem(paint, ink, item, on);
         }
-        string? note = first ? _startSummary ??= StartSummary() : selected?.Row.Detail ?? (selected?.Row.Value is { Length: > 20 } cut ? cut : null);
+        string? note = StartTakesKey ? _startKeyNote ?? $"Press the new key for {_startControls!.Keys.CapturingAction}, alone or together with Ctrl, Alt or Shift. ESC or a click cancels." : first ? _startSummary ??= StartSummary() : selected?.Row.Detail ?? (selected?.Row.Value is { Length: > 20 } cut ? cut : null);
         if (note is not null) paint.Write(paint.Text, note, layout.Note, ink.Dim);
     }
 
@@ -629,6 +648,15 @@ public sealed partial class Game1
                 if (item.Chosen) paint.Plate(new IntroRect(place.X + 1, place.Y + 8, 3, place.Height - 16), 1, ink.Accent);
                 paint.Write(item.Chosen ? paint.Bold : paint.Text, row.Label, new(place.X + 14, place.Y, place.Width - 20, place.Height), item.Chosen || on ? ink.Text : ink.Dim);
                 return;
+            case ItemKind.Field:
+                bool typing = on && _start.ByKeys || row.Value is { Length: > 0 };
+                paint.Plate(place, 7, ink.Ground, on ? ink.Accent : ink.Edge);
+                paint.Write(paint.Text, typing ? row.Value + (_nowSeconds % 1 < .6 ? "|" : "") : "Find an action or a key", new(place.X + 10, place.Y, place.Width - 16, place.Height), typing ? ink.Text : ink.Dim);
+                return;
+            case ItemKind.Clear:
+                paint.Plate(place with { X = place.X + 4, Width = place.Width - 4 }, 7, on ? ink.Hover : ink.Control, ink.Edge);
+                paint.Write(paint.Text, "x", place with { X = place.X + 4, Width = place.Width - 4 }, ink.Text, .5f);
+                return;
             case ItemKind.Button when place.Height > LauncherLayout.RowHeight - .5f && place.Width < 400:
                 paint.Plate(place, 9, on ? ink.Hover : ink.Control, ink.Edge);
                 if (row.Label == "Back") paint.Arrow(place.X + 20, place.CenterY, -1, ink.Text);
@@ -638,9 +666,18 @@ public sealed partial class Game1
 
         if (on) paint.Plate(place, 7, ink.Control);
         var control = LauncherLayout.Control(item);
-        paint.Write(paint.Text, row.Label, new(place.X + 8, place.Y, control.X - place.X - 16, place.Height), ink.Text);
+        float room = control.X - place.X - 16;
+        paint.Write(paint.Text, row.Label, new(place.X + 8, place.Y, room, place.Height), ink.Text);
         switch (item.Kind)
         {
+            case ItemKind.Key:
+                bool waits = StartTakesKey && _startControls!.Keys.CapturingAction == row.Label;
+                const float names = 244;   // the longest one
+                if (room > names + 60 && row.Detail is { } about) paint.Write(paint.Text, about, new(place.X + 8 + names, place.Y, room - names, place.Height), ink.Dim);
+                paint.Plate(control, 7, waits ? ink.Accent : on ? ink.Hover : ink.Control, waits ? ink.Accent : ink.Edge);
+                paint.Write(paint.Text, waits ? "Press a key" : row.Value is { Length: > 0 } key ? key : "no key", control with { X = control.X + 6, Width = control.Width - 12 },
+                    waits ? ink.OnAccent : row.Value is { Length: > 0 } ? ink.Text : ink.Dim, .5f);
+                break;
             case ItemKind.Switch:
                 bool lit = row.On == true;
                 var body = new IntroRect(control.X, control.CenterY - 11, control.Width, 22);
@@ -675,17 +712,36 @@ public sealed partial class Game1
         if (!window) paint.Plate(new IntroRect(0, 0, w + 1, h + 1), 0, Color.Black * .55f);
         var (box, yes, no) = StartWindowModel.QuestionPlaces(w, h);
         paint.Plate(box, 12, ink.Panel, ink.Edge);
-        IntroRect Line(int i) => new(box.X + 24, box.Y + 20 + i * 30, box.Width - 48, 28);
-        paint.Write(paint.Title, window ? "Keep this window?" : "Back to default settings?", Line(0), ink.Text);
-        paint.Write(paint.Text, window ? $"{WindowRules.Name(_shownWindow.Mode)}, {new ScreenSize(_shownWindow.Width, _shownWindow.Height)}" : "Look, quality, window, sound, mouse and Advanced.",
-            Line(1) with { Y = box.Y + 56 }, ink.Text);
-        paint.Write(paint.Text, window ? $"It goes back by itself in {_start.SecondsLeft(_nowSeconds)} s" : "Your name, passwords, keys, recordings and look packs stay.", Line(2) with { Y = box.Y + 84 }, window ? ink.Warning : ink.Dim);
+        var ask = QuestionText();
+        IntroRect Line(float y) => new(box.X + 24, box.Y + y, box.Width - 48, 28);
+        paint.Write(paint.Title, ask.Title, Line(20), ink.Text);
+        paint.Write(paint.Text, ask.What, Line(56), ink.Text);
+        paint.Write(paint.Text, ask.Then, Line(84), window ? ink.Warning : ink.Dim);
         void Choice(IntroRect place, string text, bool on)
         {
             paint.Plate(place, 9, on ? ink.Accent : ink.Control, on ? ink.Accent : ink.Edge);
             paint.Write(paint.Bold, text, place, on ? ink.OnAccent : ink.Text, .5f);
         }
-        Choice(yes, window ? "Keep it" : "Back to defaults", _start.YesChosen);
-        Choice(no, window ? "Go back" : "Cancel", !_start.YesChosen);
+        Choice(yes, ask.Yes, _start.YesChosen);
+        Choice(no, ask.No, !_start.YesChosen);
+    }
+
+    private (string Title, string What, string Then, string Yes, string No) QuestionText()
+    {
+        switch (_start.Question)
+        {
+            case StartQuestion.SwapKeys:
+                var (taken, swap) = StartControls.Conflict();
+                return ("Swap the keys?", taken, swap, "Swap", "Cancel");
+            case StartQuestion.StandardKeys:
+                return ("Back to the standard keys?", "Every key you changed goes back.", "All other settings stay.", "Back to standard", "Cancel");
+            case StartQuestion.OtherLayout:
+                return ("Change the standard keys?", $"The {LayoutName(InputLayouts.Next(StartControls.Keys.Map.Layout))} takes the place of all keys.", "The keys you changed yourself are lost.", "Change them", "Cancel");
+            case StartQuestion.Defaults:
+                return ("Back to default settings?", "Look, quality, window, VR, sound, mouse and Advanced.", "Your name, passwords, keys, recordings and look packs stay.", "Back to defaults", "Cancel");
+            default:
+                return ("Keep this window?", $"{WindowRules.Name(_shownWindow.Mode)}, {new ScreenSize(_shownWindow.Width, _shownWindow.Height)}",
+                    $"It goes back by itself in {_start.SecondsLeft(_nowSeconds)} s", "Keep it", "Go back");
+        }
     }
 }

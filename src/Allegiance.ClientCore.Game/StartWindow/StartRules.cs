@@ -12,7 +12,7 @@ public sealed record StartRules(bool Plain, bool Asked, bool SafeSettings, bool 
     [
         "ALLEGIANCE_KEYMAP", "ALLEGIANCE_GAME_PASSWORDS", "ALLEGIANCE_MENU_PICTURE", "ALLEGIANCE_HUD_DISPLAY_SCALE", "ALLEGIANCE_HD_TEXTURE_MIB",
         "ALLEGIANCE_UPDATE_FEED", "ALLEGIANCE_UPDATE_PUBLIC_KEY", "ALLEGIANCE_UPDATE_PUBLIC_KEY_FILE", "ALLEGIANCE_CLIENT_GC_LOWLATENCY",
-        "ALLEGIANCE_TRANSPORT_PROTOCOL", "ALLEGIANCE_TRANSPORT_UDP_PORT",
+        "ALLEGIANCE_TRANSPORT_PROTOCOL", "ALLEGIANCE_TRANSPORT_UDP_PORT", "ALLEGIANCE_VR", "ALLEGIANCE_OPENXR_LOADER",
     ];
 
     public static bool IsHarmless(string variable) => !variable.StartsWith("ALLEGIANCE_", StringComparison.OrdinalIgnoreCase)
@@ -27,6 +27,14 @@ public sealed record StartRules(bool Plain, bool Asked, bool SafeSettings, bool 
         bool harmless = environment.All(IsHarmless);
         return new(args.Length == 0 && harmless, asked, safe, harmless);
     }
+
+    /// <summary>Asked for VR by an argument or a variable, the game starts in the headset at once as it always did; only somebody who also asks
+    /// for the start window gets it first.</summary>
+    public bool ShowsBefore(bool vrAsked, bool switchedOff) => vrAsked ? Asked || SafeSettings : Shows(switchedOff);
+
+    /// <summary>Whether the headset is attached when the game opens. Behind the start window it waits for Play; without it the saved switch counts
+    /// as much as the argument, but not on a computer whose system has no VR here, and not in a start with safe settings.</summary>
+    public bool VrAtOnce(bool asked, bool saved, bool startWindow, bool possible) => !startWindow && !SafeSettings && (asked || saved && possible);
 
     /// <summary>"Do not show again" does not count against somebody who asks for the window or for safe settings.</summary>
     public bool Shows(bool switchedOff) => Asked || SafeSettings || Plain && !switchedOff;

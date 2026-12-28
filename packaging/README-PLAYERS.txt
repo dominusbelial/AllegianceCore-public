@@ -63,7 +63,8 @@ Example (replace the public example hostname with your server operator's address
   {"Server":"game.example.org","Port":6073,"Pilot":"My Pilot","Lobby":"http://127.0.0.1:5000"}
 The launcher creates the file on first run. The client opens the start window:
 Play goes to the main menu, borderless at the size of your monitor; Settings has
-quality, window, resolution, sound, mouse and, under Advanced, everything else.
+quality, window, resolution, VR, sound and mouse, under Controls every key, and
+under Advanced everything else.
 "Back to default settings" is there, too. Advanced -> This window switches the
 start window off; --start-window shows it again. If the picture does not work
 after a change, start once with --safe-settings (1280x720 in a window).
@@ -76,7 +77,11 @@ is promised. Command-line overrides:
   macOS: /Applications/AllegianceCore.app/Contents/MacOS/Allegiance game.example.org 6073 "My Pilot"
 Explicit arguments take precedence over player.json.
 
-Pick a team and press Y to ready up. F1: help/keys. F6: rebind keys.
+Pick a team and press Y to ready up. F1: help/keys. F6: rebind keys
+(also in the start window: Settings -> Controls).
+VR: switch on "VR headset" in the start window (or start with --vr). Start your
+headset's software first. On Windows VR also needs the file openxr_loader.dll
+beside the game; it is not in this package.
 keymap.json is saved in the same per-user config directory.
 The folders artwork and planets must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).

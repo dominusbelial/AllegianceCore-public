@@ -1,6 +1,6 @@
 namespace Allegiance.ClientCore.MonoGame.StartWindow;
 
-public enum ItemKind { Tab, Section, Stepper, Switch, Slider, Button, Play }
+public enum ItemKind { Tab, Section, Stepper, Switch, Slider, Button, Play, Key, Field, Clear }
 
 /// <summary>Something the pointer, the keys and the pad can reach.</summary>
 public sealed record LauncherItem(ItemKind Kind, IntroRect Place, StartRow Row, bool Chosen = false)
@@ -15,9 +15,10 @@ public sealed record LauncherGroup(string Title, IReadOnlyList<StartRow> Rows);
 
 /// <summary>What the launcher shows, without places. The first page has <paramref name="Play"/>; the settings pages have <paramref name="Back"/>.</summary>
 /// <param name="Tabs">Modern and Classic on the first page, Normal and Advanced in the settings.</param>
+/// <param name="Field">The search field in the panel's title, and what empties it.</param>
 /// <param name="Links">Settings on the first page; what puts settings back on the others.</param>
 public sealed record LauncherContent(IReadOnlyList<StartRow> Tabs, int Tab, StartRow? Play, StartRow? Back, IReadOnlyList<StartRow> Links,
-    IReadOnlyList<LauncherGroup> Groups, IReadOnlyList<StartRow> Sections, int Section);
+    IReadOnlyList<LauncherGroup> Groups, IReadOnlyList<StartRow> Sections, int Section, StartRow? Field = null, StartRow? Clear = null);
 
 /// <summary>LA1 — where everything in the launcher is, in units of a desktop at 100 %. No drawing.</summary>
 /// <param name="Note">The quiet line: what will start, or what the row under the pointer means.</param>
@@ -74,11 +75,23 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
         else
         {
             const float side = 196;
+            float down = MathF.Min(38, (bottom - Head) / content.Sections.Count);
             for (int i = 0; i < content.Sections.Count; i++)
-                items.Add(new(ItemKind.Section, new(Edge, Head + i * 38, side - 14, 34), content.Sections[i], i == content.Section));
+                items.Add(new(ItemKind.Section, new(Edge, Head + i * down, side - 14, down - MathF.Min(4, down * .1f)), content.Sections[i], i == content.Section));
             var group = content.Groups[0];
             var place = new IntroRect(Edge + side, Head, left - side, bottom - Head);
             panels.Add(new(group.Title, place));
+            if (content.Field is { } field)
+            {
+                float wide = MathF.Min(280, place.Width * .5f);
+                var box = new IntroRect(place.Right - 12 - wide, place.Y + 4, wide, 25);
+                if (content.Clear is { } clear)
+                {
+                    items.Add(new(ItemKind.Clear, new(box.Right - 28, box.Y, 28, box.Height), clear));
+                    box = box with { Width = wide - 28 };
+                }
+                items.Add(new(ItemKind.Field, box, field));
+            }
             shown = Math.Min((int)((place.Height - PanelTitle - 8) / RowHeight), group.Rows.Count);
             firstRow = Math.Clamp(firstRow, 0, group.Rows.Count - shown);
             for (int i = 0; i < shown; i++)
@@ -93,9 +106,9 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
         float at = bottom;
         for (int i = content.Links.Count - 1; i >= 0; i--)
             items.Add(new(ItemKind.Button, new(width - Edge - SideWidth, at -= i == content.Links.Count - 1 ? 36 : 44, SideWidth, 36), content.Links[i]));
-        float clear = Edge + left + 14, room = at - Head;
-        float size = MathF.Min(room * 1.05f, (width - clear) * 1.35f);
-        return new(items, panels, new(clear, Head + (room - size) / 2 - 10, size, size), new(Edge, height - 34, width - Edge * 2, 22), track, thumb, shown);
+        float beside = Edge + left + 14, room = at - Head;
+        float size = MathF.Min(room * 1.05f, (width - beside) * 1.35f);
+        return new(items, panels, new(beside, Head + (room - size) / 2 - 10, size, size), new(Edge, height - 34, width - Edge * 2, 22), track, thumb, shown);
     }
 
     /// <summary>34 where there is room; a little less in a low window.</summary>
@@ -115,7 +128,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
     }
 
     private static LauncherItem Row(StartRow row, IntroRect place)
-        => new(row.Percent is not null ? ItemKind.Slider : row.On is not null ? ItemKind.Switch : row.Button ? ItemKind.Button : ItemKind.Stepper, place, row);
+        => new(row.Key ? ItemKind.Key : row.Percent is not null ? ItemKind.Slider : row.On is not null ? ItemKind.Switch : row.Button ? ItemKind.Button : ItemKind.Stepper, place, row);
 
     // ── the parts of a row ──────────────────────────────────────────────────
 
@@ -123,7 +136,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
     public static IntroRect Control(LauncherItem item)
     {
         var p = item.Place;
-        float high = MathF.Min(26, p.Height - 4), wide = item.Kind == ItemKind.Switch ? 44 : item.Kind == ItemKind.Button ? 92 : MathF.Min(218, p.Width * 0.56f);
+        float high = MathF.Min(26, p.Height - 4), wide = item.Kind == ItemKind.Switch ? 44 : item.Kind == ItemKind.Button ? 92 : item.Kind == ItemKind.Key ? 170 : MathF.Min(218, p.Width * 0.56f);
         return new(p.Right - 8 - wide, p.Y + (p.Height - high) / 2, wide, high);
     }
 

@@ -3,7 +3,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.MonoGame.StartWindow;
+using Allegiance.ClientCore.MonoGame.Vr;
 using Allegiance.ClientCore.State;
+using Allegiance.ClientCore.Vr;
 using Allegiance.TestInfra;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
@@ -131,6 +133,50 @@ public sealed class LA1StartWindowTests : IDisposable
     }
 
     [Fact]
+    public void Asked_for_VR_the_game_starts_at_once_and_wins_over_the_saved_switch()
+    {
+        StartRules Rules(params string[] args) => StartRules.Take(ref args, ["ALLEGIANCE_VR", "ALLEGIANCE_OPENXR_LOADER"]);
+        // As before: --vr goes straight to the headset. Only who also asks for the start window gets it, and VR then waits for Play.
+        Assert.False(Rules().ShowsBefore(vrAsked: true, false));
+        Assert.True(Rules(StartRules.AskFor).ShowsBefore(true, false));
+        Assert.True(Rules().ShowsBefore(false, false)); Assert.False(Rules().ShowsBefore(false, switchedOff: true));
+        foreach (bool asked in new[] { false, true })
+            foreach (bool saved in new[] { false, true })
+            {
+                Assert.Equal(asked || saved, Rules().VrAtOnce(asked, saved, startWindow: false, possible: true));
+                Assert.Equal(asked, Rules().VrAtOnce(asked, saved, false, possible: false));
+                Assert.False(Rules().VrAtOnce(asked, saved, startWindow: true, true));
+                Assert.False(Rules(StartRules.Safe).VrAtOnce(asked, saved, false, true));
+            }
+        Assert.False(new IntroPreferences().VrHeadset);
+    }
+
+    [Fact]
+    public void The_look_for_VR_reads_what_the_headsets_software_registered_and_tells_the_truth()
+    {
+        string File_(string name, string text) { string path = Path.Combine(_dir, name); File.WriteAllText(path, text); return path; }
+        string library = File_("libruntime.so", "");
+        string named = File_("a.json", """{"file_format_version":"1.0.0","runtime":{"name":"Monado","library_path":"./libruntime.so"}}""");
+        string nameless = File_("steamxr.json", JsonSerializer.Serialize(new { runtime = new { library_path = library } }));
+        string gone = File_("gone.json", """{"runtime":{"name":"Gone","library_path":"./not-there.so"}}""");
+        string broken = File_("broken.json", "{");
+        Assert.Equal("Monado", OpenXrProbe.Runtime([Path.Combine(_dir, "none.json"), broken, gone, named, nameless]));
+        Assert.Equal("SteamVR", OpenXrProbe.Runtime([nameless]));
+        Assert.Null(OpenXrProbe.Runtime([gone, broken, File_("list.json", "[]"), File_("empty.json", "{}")]));
+        Assert.Equal(["/x/own.json"], OpenXrProbe.Manifests(n => n == OpenXrProbe.RuntimeVariable ? "/x/own.json" : null));
+        if (OperatingSystem.IsLinux())
+        {
+            var places = OpenXrProbe.Manifests(n => n switch { "HOME" => "/h", "XDG_CONFIG_DIRS" => "/one:/two", _ => null });
+            Assert.StartsWith("/h/.config/openxr/1/active_runtime.", places[0]);
+            Assert.Equal(["/h/.config", "/one", "/two", "/usr/local/etc", "/etc"], places.Select(p => p[..p.IndexOf("/openxr/1/")]).Distinct());
+            Assert.StartsWith("/c/openxr/1/", OpenXrProbe.Manifests(n => n switch { "HOME" => "/h", "XDG_CONFIG_HOME" => "/c", _ => null })[0]);
+        }
+        Assert.StartsWith("no VR software found", new VrSoftware(true, "x", null).Describe());
+        Assert.StartsWith("ready: Monado", new VrSoftware(true, "x", "Monado").Describe());
+        Assert.Contains("openxr_loader.dll", new VrSoftware(false, "openxr_loader.dll", "SteamVR").Describe());
+    }
+
+    [Fact]
     public void Tests_and_tools_that_make_the_game_themselves_do_not_get_it()
     {
         var options = new Game1.LaunchOptions();
@@ -225,6 +271,8 @@ public sealed class LA1StartWindowTests : IDisposable
             new(tabs, 0, Row("Play"), null, [Row("Settings")], [], [], 0),
             new(tabs, 0, null, Row("Back"), links, [Group("Picture", 4), Group("Sound", 5), Group("Mouse", 2), Group("This window", 1)], [], 0),   // with a second monitor
             new(tabs, 1, null, Row("Back"), links, [Group("Sky", 40)], [.. LauncherSections.Names.Select(n => Row(n))], 0),
+            new([.. tabs, Row("e")], 1, null, Row("Back"), [Row("c")], [new("Keys", [.. Enumerable.Range(0, 40).Select(i => Row("key" + i) with { Key = true })])], [.. Enumerable.Range(0, 20).Select(i => Row("s" + i))], 0, Row("Find"), Row("Clear")),
+            new([.. tabs, Row("e")], 1, null, Row("Back"), [Row("c")], [new("Nothing found", [])], [.. Enumerable.Range(0, 20).Select(i => Row("s" + i))], -1, Row("Find")),
         ];
         foreach (var page in pages)
             for (int first = 0; first < 40; first += 13)
@@ -263,6 +311,88 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.False(model.Expired(1000));
         model.Ask(StartQuestion.Defaults, 100);
         Assert.False(model.YesChosen); Assert.False(model.Expired(1000));
+    }
+
+    // ── keys ────────────────────────────────────────────────────────────
+
+    private static ControlsPage KeyPage(Action? save = null) => new(new KeyBindingController(new ActionMap(InputActionCatalog.Definitions), save));
+
+    [Fact]
+    public void The_controls_tab_has_every_action_of_the_key_page_once()
+    {
+        var page = KeyPage();
+        Assert.Equal(page.Keys.Actions, page.Groups.SelectMany(page.ActionsOf));
+        Assert.Equal(InputActionCatalog.Definitions.Count, page.Keys.Actions.Count);
+        Assert.Equal(page.Groups.Length, page.Groups.Select(ControlsPage.Short).Distinct().Count());
+        Assert.Equal("Queued orders", ControlsPage.Short("QUEUED ORDERS (RECEIVED COMMAND)"));
+        Assert.All(page.Keys.Actions, a => Assert.DoesNotContain("[TK_", page.Explain(a)));
+    }
+
+    [Fact]
+    public void A_search_finds_keys_first_and_then_words()
+    {
+        var page = KeyPage();
+        string help = page.KeyOf("Help"), keys = page.KeyOf("OpenKeyBindings");
+        Assert.Equal("Help", page.Find(help.ToLowerInvariant())[0]);
+        Assert.Equal("OpenKeyBindings", page.Find(keys)[0]);
+        // One letter is a key: everything found is on it, alone or with Ctrl, Alt or Shift.
+        Assert.NotEmpty(page.Find("k"));
+        Assert.All(page.Find("k"), a => Assert.Contains(page.Keys.Map.AlternatesOf(a).Select(k => k.Label).Prepend(page.KeyOf(a)), l => l == "K" || l.EndsWith("+ K")));
+        Assert.Contains("Help", page.Find("  HELP "));
+        Assert.Empty(page.Find("")); Assert.Empty(page.Find("no such thing"));
+        page.Keys.Map.SetBinding("Help", new(Microsoft.Xna.Framework.Input.Keys.T, InputModifiers.Control | InputModifiers.Alt), force: true);
+        foreach (string way in new[] { page.KeyOf("Help"), page.KeyOf("Help").Replace(" ", ""), page.KeyOf("Help").Replace("+", "").ToLowerInvariant() }) Assert.Equal("Help", page.Find(way)[0]);
+        Assert.All(page.Find("fire missile"), a => Assert.Contains("missile", (a + page.Explain(a) + page.GroupOf(a)).ToLowerInvariant()));
+    }
+
+    [Fact]
+    public void A_taken_key_can_be_swapped_and_the_question_says_who_gets_what()
+    {
+        var page = KeyPage();
+        var map = page.Keys.Map;
+        var (help, keys) = (map.BindingOf("Help"), map.BindingOf("OpenKeyBindings"));
+        void Press() => page.Keys.CaptureKey(keys.Key, keys.Modifiers.HasFlag(InputModifiers.Control), keys.Modifiers.HasFlag(InputModifiers.Alt), keys.Modifiers.HasFlag(InputModifiers.Shift));
+        Assert.False(page.Keys.Pick("no such action"));
+        Assert.True(page.Keys.Pick("Help")); Press();
+        Assert.Equal(KeyBindPhase.Conflict, page.Keys.Phase);
+        Assert.Equal(($"{keys.Label} is used by OpenKeyBindings.", $"Help gets {keys.Label}, OpenKeyBindings gets {help.Label}."), page.Conflict());
+        page.Keys.Answer(false);
+        Assert.Equal((help, keys, false), (map.BindingOf("Help"), map.BindingOf("OpenKeyBindings"), map.HasOwnKeys));
+        Assert.True(page.Keys.Pick("Help")); Press(); page.Keys.Answer(true);
+        Assert.Equal((keys, help, true), (map.BindingOf("Help"), map.BindingOf("OpenKeyBindings"), map.HasOwnKeys));
+        // What is saved is what the next start reads.
+        var next = new ActionMap(InputActionCatalog.Definitions); next.ApplyJson(map.ToJson());
+        Assert.Equal((keys, help), (next.BindingOf("Help"), next.BindingOf("OpenKeyBindings")));
+        page.Keys.RequestReset(); page.Keys.Answer(false); Assert.True(map.HasOwnKeys);
+        page.Keys.RequestReset(); page.Keys.Answer(true); Assert.False(map.HasOwnKeys);
+    }
+
+    [Fact]
+    public void The_key_page_of_the_game_takes_keys_again_when_it_is_opened_again()
+    {
+        var keys = KeyPage(() => { }).Keys;
+        foreach (var close in new Action[] { keys.Commit, keys.Close })
+        {
+            close(); Assert.Equal(KeyBindPhase.Closed, keys.Phase);
+            keys.Open(); Assert.Equal(KeyBindPhase.Browse, keys.Phase);
+        }
+        keys.Pick("Help"); keys.Open();
+        Assert.Equal(KeyBindPhase.Capture, keys.Phase);
+    }
+
+    [Fact]
+    public void The_tabs_go_round_and_each_remembers_its_section()
+    {
+        var model = new StartWindowModel();
+        model.Show(StartPage.Normal);
+        Assert.Equal((StartPage.Controls, StartPage.Advanced), (model.Beside(1), model.Beside(-1)));
+        model.Show(StartPage.Advanced); model.ShowSection(3);
+        Assert.Equal((StartPage.Normal, StartPage.Controls), (model.Beside(1), model.Beside(-1)));
+        model.Show(StartPage.Controls); Assert.Equal(0, model.Section);
+        model.Find("fire"); Assert.Equal((" fire".Trim(), StartWindowModel.SearchField), (model.Search, model.Selected));
+        model.Find(new string('x', 40)); Assert.Equal("fire", model.Search);
+        model.ShowSection(5); Assert.Equal("", model.Search);
+        model.Show(StartPage.Advanced); Assert.Equal(3, model.Section);
     }
 
     // ── theme ───────────────────────────────────────────────────────────

@@ -314,6 +314,9 @@ public sealed partial class ActionMap
         _current[b] = ka;
     }
 
+    /// <summary>Whether some action has another key than the layout gives it.</summary>
+    public bool HasOwnKeys => _current.Any(kv => kv.Value != _defaults[kv.Key]);
+
     /// <summary>Restore every action to the CURRENT layout's default (the Port
     /// preset for a fresh profile, native's stock map when the player picked
     /// "Classic Allegiance").</summary>

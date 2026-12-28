@@ -464,6 +464,8 @@ public sealed partial class Game1
                 _lanJoinPassword.Length--;
             else if (_introEditingDirect && !_editingLanPassword && _introView == IntroView.DirectConnect && _directBuf.Length > 0)
                 _directBuf.Length--;
+            else if (_introView == IntroView.Start)
+                TypeInStartWindow('\b');
         }
     }
     private int _iBackRepeat;

@@ -10,14 +10,43 @@ Alt+L already change, through the same functions.
   The line says "own settings" when something else differs from the defaults. Escape or closing the window quits.
 - **The pod** (`p1_pod`, one constant in `LauncherShip`) is drawn by the game's own ship renderer: the remodelled one for Modern, the original one for Classic and
   without a remodel pack. It turns 9 degrees a second at 30 pictures a second and stands still when the desktop asks for less motion. The window never waits for it.
-- **Settings, Normal:** quality, how the game is shown, resolution, monitor (with more than one), five volumes, mouse, colours.
+- **Settings, Normal:** quality, how the game is shown, resolution, monitor (with more than one), VR headset, five volumes, mouse, colours.
+- **Settings, Controls:** every action of the game's key page (F6) in its groups, a search, the standard keys and the mouse. See below.
 - **Settings, Advanced:** nine sections. The lines come from the options menu and the Ctrl+F6 panel, so a new flag appears by itself, in the section "More" when no
-  rule knows it. "Do not show this window again" is in the last section, away from everything else. Keys and remodelled ships keep their own screens in the options.
+  rule knows it. "Do not show this window again" is in the last section, away from everything else. Remodelled ships keep their own screen in the options.
 - **Back to default settings** asks once. Pilot name, servers, passwords, keys, progress, recordings and look packs stay.
-- **Safe settings:** 1280x720 in a window, quality Low.
+- **Safe settings:** 1280x720 in a window, quality Low, VR off.
 - **Theme:** System, Light or Dark. System asks the desktop in the background (Linux: portal, then gsettings; Windows: `AppsUseLightTheme`; macOS:
   `AppleInterfaceStyle`), gives up after 1.5 seconds and is dark until there is an answer. A change is followed within seconds.
 - Mouse, keys and gamepad work. Text has fonts of its own for 100 to 300 % (made from the bundled DejaVu, 7.9 MB built), so it is never enlarged.
+
+## Keys
+
+The Controls tab and F6 are two views of one thing: the same catalogue of actions, the same map, the same `keymap.json`. The launcher adds no action, name or key. What
+differs is when a change is saved: at once here, with OK there, as in the original.
+
+- Click a row or press Enter, then the new key, alone or with Ctrl, Alt or Shift. Escape or a click cancels. Ctrl, Alt and Shift alone are refused and the line below
+  says why; Escape cannot be chosen, because it cancels. No other key is reserved. Mouse buttons stay fixed, as they are in the game.
+- A key that is in use asks: "Swap the keys?", with both actions and the keys they will have. Cancel is the first answer.
+- Typing anywhere on the tab searches: first the action on a key of that name (`F6`, `ctrl+t`), then names and explanations, then groups. Escape empties the search.
+- "Back to the standard keys" asks first. "Standard keys" changes between the port's and the original's map, and asks when own keys would be lost.
+- A connected joystick adds a row that opens the game's own joystick page. "Back to default settings" leaves all keys alone.
+
+The key page of the game changed in two places: its last line and long explanations now stay inside the panel in small windows, and it takes keys again when it is
+opened a second time (after OK or Cancel it used to show the list but react to nothing until the next start).
+
+## VR
+
+"VR headset" is off by default and saved as `VrHeadset` in `player.json`. The launcher is always on the monitor; Play attaches the headset. With the launcher switched
+off, a saved "on" attaches it at the start. `--vr` and `ALLEGIANCE_VR=1` go straight to the headset as before, win for that run and are not saved; together with
+`--start-window` the row says that they are the reason. Safe settings and "Back to default settings" switch VR off.
+
+The line below the row comes from a look at the computer each time the page is opened, in the background: can the OpenXR loader be loaded, and has a headset's software
+registered itself as the active runtime (the files or the registry value the loader itself reads). Nothing of VR is started for that, so "ready" does not say that a
+headset is connected. Without one the game says so after Play and goes on flat; the switch stays on.
+
+While a headset runs it sets the pace: VSync, frame limit and the pause in the background are off. The window on the monitor keeps its mode and size.
+macOS has no VR path in the game and no row. **The Windows package has no OpenXR loader** (`openxr_loader.dll`), so VR needs that file beside the game there.
 
 ## The game's window
 
@@ -41,10 +70,10 @@ accepted choice do not ask.
 ## When it is shown
 
 At every start without arguments, until "Do not show this window again". Any argument, a join link, and any `ALLEGIANCE_*` variable that does not just name a path, a
-settings file or a player's preference skip it, as do VR, benchmarks and captures. An unknown variable counts as a test. Programs that create `Game1` themselves
+settings file or a player's preference skip it, as do `--vr`, benchmarks and captures. An unknown variable counts as a test. Programs that create `Game1` themselves
 do not get it unless they ask. `--start-window` always shows it; `--safe-settings` shows it with the plainest settings.
 
-The first start changes nothing in an existing profile: the new keys (`Window`, `OwnQuality`, `SkipStartWindow`, `LauncherTheme`) appear in `player.json` only once
+The first start changes nothing in an existing profile: the new keys (`Window`, `OwnQuality`, `SkipStartWindow`, `LauncherTheme`, `VrHeadset`) appear in `player.json` only once
 used. A player who had no saved window does get the borderless default.
 
 ## The menus after Play
@@ -114,15 +143,18 @@ slower each time, because the enlarging costs more than the smaller picture save
 ## Proof
 
 - `LA1StartWindowTests`: Modern and Best against the definitions, preset contents, old profiles, which starts show the launcher, the default window, launcher sizes and
-  scalings, nothing overlapping, contrast in both themes, desktop answers and a desktop that hangs, what the reset keeps, the 15 seconds.
+  scalings, nothing overlapping, contrast in both themes, the Controls tab against the key page, search, swap and reset, which starts attach a headset, desktop answers and a desktop that hangs, what the reset keeps, the 15 seconds.
 - `tools/la1-start-proof check` drives the real client: every row by keys, pointer and pad, every advanced line, values against the options and the files,
-  the questions, the next start, the reset, safe settings. It passes with a remodel pack (432 checks) and without (429).
+  the questions, the next start, the reset, safe settings. It passes with a remodel pack (2,171 checks) and without (2,148).
+  Keys: taking, refusing, swapping and resetting them by keyboard, each read back from the file; then a key changed in the launcher works in the main menu and in a
+  skirmish, and its old key does not. VR: with a counter in place of a headset, nothing is attached before Play, and a headset that fails leaves the switch on.
   It also opens the menus at six sizes from 1024x768 to 5120x2160: nothing runs over the edge, and a click finds what is drawn there.
 - `tools/la1-start-proof menus OUT SIZES` and `sides OUT SIZES` make pictures of the menus, side select and ready check; `cost SIZE` measures the menu's sky.
 - `MenuZoomTests`: the size rule, rows inside the window and under the pointer at six sizes, and that the pages draw only through the helpers.
+- `tools/la1-start-proof controls OUT SIZES` makes the pictures of Controls and of the VR row.
 - `tools/la1-start-proof pictures OUT 1280x720@100,1920x1080@125,5120x2160@200`: seven views, light and dark. The hidden screen driver has one made-up monitor of
   1024x768, so the first page's line and the "Keep this window?" picture show sizes that no real screen has.
-- Full MonoGame suite on a build machine that draws in software: 9,696 passed, 5 failed, 7 skipped of 9,708. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
+- Full MonoGame suite on a build machine that draws in software: 9,705 passed, 5 failed, 7 skipped of 9,717. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
   two cases at 1920 wide; `P1098SkyTests`, three skies) and pass on an Intel Arc Pro B50. The skipped ones need files that machine does not have.
 - Browser tests 1,035 and 69, updater tests 103, packaging tests 25: all passed. One of the 69 needs node, which the build machine lacks; it passed elsewhere.
 - The desktop program itself, started hidden in five ways: plain and `--start-window` show the launcher, `--safe-settings` too, `--window` does not, and with the launcher
@@ -133,6 +165,9 @@ slower each time, because the enlarging costs more than the smaller picture save
 
 - **The menus' new size, sky and title in a visible window:** hidden pictures and checks only. The launcher, borderless and a skirmish before this change were tried on
   a real 5120x2160 Linux desktop and worked.
+- **A real headset**, on any system. Play, the fallback and the look at the computer were tested with stand-ins; with the switch saved and the launcher off, the game
+  reached a running session with Monado's simulated headset on Linux.
+- **Borderless over the dock** of a real GNOME desktop: checked is what the game asks of SDL (its desktop full screen), not the picture on a monitor.
 - **Windows and macOS**, including the theme, desktop scaling (`SetProcessDpiAwarenessContext`) and monitor names there.
 - **Several monitors** and **desktop scaling on KDE:** tested with described monitors, not with real ones.
-- **A real gamepad:** the check hands the pad's state to the window; no device was used.
+- **A real gamepad:** the check hands the pad's state to the window; no device was used. The same holds for a real joystick.

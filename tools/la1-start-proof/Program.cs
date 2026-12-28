@@ -5,6 +5,8 @@
 //       new window; the saved window at the next start; safe settings. Run by LA1StartWindowTests.
 //   la1-start-proof pictures OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
 //       The first page, the settings and both questions, light and dark, on a monitor of that size with that desktop scaling.
+//   la1-start-proof controls OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
+//       The Controls tab (list, taking a key, a taken key, a search) and Normal with VR off and on.
 //   la1-start-proof menus OUT_DIR WIDTHxHEIGHT[,...]
 //       Main menu, options, find server, skirmish setup and more, Modern and Classic.
 //   la1-start-proof sides OUT_DIR WIDTHxHEIGHT[,...]
@@ -42,6 +44,10 @@ try
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size);
             break;
+        case ["controls", var output, var sizes]:
+            Directory.CreateDirectory(output);
+            foreach (string size in sizes.Split(',')) Pictures(output, size, controls: true);
+            break;
         case ["menus", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, true, false); break;
         case ["sides", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, false, true); break;
         case ["cost", var size]: int[] at = size.Split('x').Select(int.Parse).ToArray(); Menus.Cost(at[0], at[1]); break;
@@ -52,12 +58,12 @@ try
 catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 finally { Directory.Delete(work, true); }
 
-static void Pictures(string output, string screen)
+static void Pictures(string output, string screen, bool controls = false)
 {
     int[] at = screen.Split('x', '@').Select(int.Parse).ToArray();
     Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_DISPLAY_SCALE", (at[2] / 100f).ToString());
     Client.FreshProfile();
-    using var client = new Client(new() { Intro = true, StartWindow = true, DefaultWindow = true, PlayerName = "Pilot" });
+    using var client = new Client(new() { Intro = true, StartWindow = true, DefaultWindow = true, PlayerName = "Pilot", VrSoftware = Vr.Found });
     var monitor = new MonitorInfo("Main monitor", 0, 0, new(at[0], at[1]), [new(1920, 1080), new(at[0], at[1])]);
     client.Set("_monitors", new[] { monitor });
     var (scale, size) = LauncherWindow.For(at[2] / 100f, monitor);
@@ -69,10 +75,11 @@ static void Pictures(string output, string screen)
         client.Set("_systemLook", null);
         client.Set("_systemLookNow", new SystemLook(dark, false)); client.Set("_systemLookAskedAt", 1e9);
         client.Frames(3);
-        File.WriteAllBytes(Path.Combine(output, $"{name}-{(dark ? "dark" : "light")}-{screen}.png"), client.Picture(out int width, out int height) is var pixels ? CapturePngSaver.Encode(pixels, width, height) : []);
+        File.WriteAllBytes(Path.Combine(output, $"{name}-{(dark ? "dark" : "light")}-{screen}.png"), (client.Get<bool>("_keyBindVisible") ? client.Frame(out int width, out int height) : client.Picture(out width, out height)) is var pixels ? CapturePngSaver.Encode(pixels, width, height) : []);
     }
     void Both(string name) { Shot(name, true); Shot(name, false); }
     client.PodReady();
+    if (controls) { Controls.Pictures(client, Both); return; }
     Both("1-first");
     client.Click("Tab:Classic"); client.PodReady();
     Both("2-classic");
@@ -100,6 +107,7 @@ internal sealed class Client : IDisposable
 
     public static void FreshProfile()
     {
+        if (KeyBindingStore.Instance.Map is { } map) { map.SetLayout(InputLayout.Port); File.Delete(Environment.GetEnvironmentVariable("ALLEGIANCE_KEYMAP")!); }
         foreach (string name in new[] { "PLAYER", "HUD", "GRAPHICS" }) File.Delete(Environment.GetEnvironmentVariable($"ALLEGIANCE_{name}_SETTINGS")!);
         new HudSettings().Save(Environment.GetEnvironmentVariable("ALLEGIANCE_HUD_SETTINGS")!);   // a player.json without it is an old profile, with the Classic HUD
         new IntroPreferences { ShowStartupTrainingSuggestion = false, Pilot = "Pilot", Remodelled = true }.Save();   // as after the first start with a downloaded pack
@@ -137,9 +145,9 @@ internal sealed class Client : IDisposable
 
     private void Updated() { double from = Get<double>("_nowSeconds"); Until(() => Get<double>("_nowSeconds") > from + 0.02); }
 
-    public void Press(Keys key)
+    public void Press(params Keys[] keys)
     {
-        Set("_introProofKeys", new[] { key }); Updated();
+        Set("_introProofKeys", keys); Updated();
         Set("_introProofKeys", Array.Empty<Keys>()); Updated();
     }
 
@@ -172,6 +180,8 @@ internal sealed class Client : IDisposable
     }
 
     public Color[] Picture(out int width, out int height) { (width, height) = Size; return Shoot(() => Call("DrawIntro")); }
+
+    public Color[] Frame(out int width, out int height) { (width, height) = Size; return Frame(); }
 
     /// <summary>The whole picture of a state without a flight.</summary>
     public Color[] Frame() => Shoot(() => { Call("DrawPreparedFrame", new GameTime(), false, false); Call("DrawGpuBudgetOverlay"); });
@@ -221,12 +231,12 @@ internal static class Sdl
 internal static class Check
 {
     private static int _checks;
-    private static void Is(bool good, string what) { _checks++; if (!good) throw new InvalidOperationException("LA1: " + what); }
-    private static IntroPreferences Saved => IntroPreferences.Load();
+    public static void Is(bool good, string what) { _checks++; if (!good) throw new InvalidOperationException("LA1: " + what); }
+    public static IntroPreferences Saved => IntroPreferences.Load();
     private static UpscalingSettings SavedGraphics => UpscalingSettings.Load(UpscalingSettings.DefaultPath);
 
     private static Game1.LaunchOptions Start(WindowChoice? window = null, bool safe = false)
-        => new() { Intro = true, StartWindow = true, DefaultWindow = !safe, PlayerName = "Pilot", Window = window, SafeSettings = safe };
+        => new() { Intro = true, StartWindow = true, DefaultWindow = !safe, PlayerName = "Pilot", Window = window, SafeSettings = safe, VrSoftware = Vr.Found };
 
     public static void Run(string work)
     {
@@ -271,10 +281,20 @@ internal static class Check
         using (var client = new Client(Start(kept)))
         {
             Is(((WindowChoice)client.Call("get_WantedWindow")!) == kept, "the next start offers the saved window");
+            Controls.Launcher(client);
+            Vr.Row(client);
             Advanced(client);
             Defaults(client, desktop);
+            Controls.AfterDefaults(client);
+            Vr.Off(client, "Back to default settings");
+            Vr.Play(client);
+            Controls.InTheMenu(client);
+            Controls.InFlight(client);
         }
         kept = null;
+        using (var client = new Client(Start(kept))) Vr.SafeSettings(client);
+        using (var client = new Client(new() { Intro = true, StartWindow = true, DefaultWindow = true, PlayerName = "Pilot", VrAsked = true, VrSoftware = Vr.Found })) Vr.Asked(client);
+        using (var client = new Client(Start(kept))) Vr.NotHere(client);
         // A benchmark result the player took over comes back at every start; a preset chosen after it stays.
         new BenchmarkPreferences { OfferHandled = true, Applied = new() { EffectsQuality = EffectsDetail.High, Bloom = true, HdTextures = true } }.Save();
         string Quality(Client client) { client.Model.Show(StartPage.Normal); return client.Row("Quality").Value!; }
@@ -327,9 +347,9 @@ internal static class Check
             Is(MathF.Abs((float)client.Call("get_PageZoom")! - zoom) < 0.001f, $"{width}x{height}: zoom {client.Call("get_PageZoom")}");
             foreach (string page in Menus.Pages)
             {
-                if (zoom == 1f && page.EndsWith("controls")) continue;   // its last line was always too long for a small window
                 Menus.Open(client, page);
                 client.Frames(2);
+                if (page.EndsWith("controls")) Controls.PageInside(client, width / zoom, height / zoom);
                 var picture = client.Frame();
                 bool cut = false;
                 for (int x = 0; x < width; x++) cut |= Lit(picture[x]) || Lit(picture[(height - 1) * width + x]);
@@ -411,7 +431,13 @@ internal static class Check
         Is(client.Model.Page == StartPage.Normal, "DOWN and ENTER open the settings, not " + client.Model.Page + " " + client.Model.Selected);
         Page("normal");
         client.Press(Keys.Tab);
+        Is(client.Model.Page == StartPage.Controls, "TAB opens Controls");
+        Page("controls");
+        client.Press(Keys.Tab);
         Is(client.Model.Page == StartPage.Advanced, "TAB opens Advanced");
+        client.Press(Keys.LeftShift, Keys.Tab);
+        Is(client.Model.Page == StartPage.Controls, "Shift+TAB goes back");
+        client.Press(Keys.Tab);
         for (int i = 0; i < LauncherSections.Names.Length; i++)
         {
             if (i == LauncherSections.More && client.Content.Sections.All(r => r.Label != "More")) continue;
@@ -431,7 +457,9 @@ internal static class Check
         client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new()); client.Pad(new() { Accept = true }); client.Set("_iEnter", false); client.Pad(new());
         Is(client.Model.Page == StartPage.Normal, "the pad opens the settings");
         client.Pad(new() { RightShoulder = true }); client.Pad(new());
-        Is(client.Model.Page == StartPage.Advanced, "the pad's shoulder buttons change the tab");
+        Is(client.Model.Page == StartPage.Controls, "the pad's shoulder buttons change the tab");
+        client.Pad(new() { LeftShoulder = true }); client.Pad(new());
+        Is(client.Model.Page == StartPage.Normal, "and back");
         client.Click("Button:Back");
         Is(client.Model.Page == StartPage.First, "Back goes back");
         client.Set("_quickPlayMouse", null);

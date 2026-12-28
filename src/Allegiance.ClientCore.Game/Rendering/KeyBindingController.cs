@@ -87,6 +87,23 @@ public sealed class KeyBindingController
     public void MoveUp() { if (SelectedIndex > 0) SelectedIndex--; Message = ""; }
     public void MoveDown() { if (SelectedIndex < _actions.Length - 1) SelectedIndex++; Message = ""; }
 
+    /// <summary>Shown again after OK or Cancel: with the list, as at first.</summary>
+    public void Open()
+    {
+        if (Phase == KeyBindPhase.Closed) Phase = KeyBindPhase.Browse;
+        Message = "";
+    }
+
+    /// <summary>Choose a command by its name and wait for its new key; for a page that has its own way to choose.</summary>
+    public bool Pick(string action)
+    {
+        int at = Array.IndexOf(_actions, action);
+        if (at < 0 || Phase != KeyBindPhase.Browse) return false;
+        SelectedIndex = at;
+        SelectCurrent();
+        return true;
+    }
+
     // -- browse actions ------------------------------------------------------
 
     /// <summary>Pick the highlighted command and enter Capture mode (native: you

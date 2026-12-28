@@ -31,7 +31,7 @@ public static class SettingsReset
     private static readonly string[] SaidElsewhere =
     [
         nameof(IntroPreferences.Window), nameof(IntroPreferences.SkipStartWindow), nameof(IntroPreferences.LauncherTheme), nameof(IntroPreferences.OwnQuality), nameof(IntroPreferences.OwnLook),
-        nameof(IntroPreferences.OtherLook), nameof(IntroPreferences.ClassicEffects), nameof(IntroPreferences.NewEffects), nameof(IntroPreferences.NewSoundMix), nameof(IntroPreferences.Visuals),
+        nameof(IntroPreferences.OtherLook), nameof(IntroPreferences.ClassicEffects), nameof(IntroPreferences.NewEffects), nameof(IntroPreferences.NewSoundMix), nameof(IntroPreferences.Visuals), nameof(IntroPreferences.VrHeadset),
     ];
 
     private static IEnumerable<PropertyInfo> Saved(Type type)

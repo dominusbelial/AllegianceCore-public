@@ -625,7 +625,7 @@ public static partial class PanelScreenFrames
             rows.Add(new("", label, new Vector2(innerX + 330f, ry),
                 new RectangleF(innerX + 330f, ry, kl.X, kl.Y), false, 1f, BindKey,
                 ScreenInkRole.Highlight, false, false, 120f));
-            string desc = ctl.DefinitionOf(action).Description;
+            string desc = KeyBindingRenderer.Description(small, ctl.DefinitionOf(action).Description, panelX + panelW - padding - (innerX + 330f + kl.X + 16f));
             var dsz = Measure(small, desc) * 0.82f;
             rows.Add(new("", desc, new Vector2(innerX + 330f + kl.X + 16f, ry),
                 new RectangleF(innerX + 330f + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
@@ -647,7 +647,7 @@ public static partial class PanelScreenFrames
         rows.Add(new("", msg, new Vector2((w - msz.X) / 2f, my),
             new RectangleF((w - msz.X) / 2f, my, msz.X, msz.Y), false, 1f, warn ? BindWarn : BindNote,
             warn ? ScreenInkRole.Warning : ScreenInkRole.Dim, false, false));
-        string hint = "Up/Down = move   Enter = pick   P = layout preset   R = reset to defaults   Space = OK (save)   Esc = cancel (discard)";
+        string hint = KeyBindingRenderer.Hint(small, panelW - 2f * padding);
         // The classic footer centres the run on its UNSCALED width and then draws it at 0.9.
         var hz = Measure(small, hint);
         rows.Add(new("", hint, new Vector2((w - hz.X) / 2f, panelY + panelH - 40f),

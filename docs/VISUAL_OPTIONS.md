@@ -248,7 +248,7 @@ in the in-flight Ctrl+F6 panel.
 ## The start window
 
 The first page has Play, Settings and Modern or Classic, which is the look switch below. **Settings** shows the same values as the options menu and the
-Ctrl+F6 panel, under the same names: Normal holds the common ones, Advanced all of them by subject. **Back to default settings** resets both pages.
+Ctrl+F6 panel, under the same names: Normal holds the common ones, Controls the keys of the F6 page, Advanced all of them by subject. **Back to default settings** resets both pages.
 **Quality** sets eight graphics settings at once and never touches the look:
 
 | Quality | What differs from Best |

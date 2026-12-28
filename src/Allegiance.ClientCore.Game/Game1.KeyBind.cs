@@ -94,6 +94,7 @@ public partial class Game1
         if (!_keyBindVisible)
         {
             _keyBindVisible = true;
+            _keyBindController.Open();   // OK and Cancel close the list; it took no key when the page was opened again
             _joystickPage = null;
             _helpVisible = false;
             Console.WriteLine("[keymap] Controls open");
@@ -175,6 +176,11 @@ public partial class Game1
 
         _keyBindPrevKs = ks;
 
+        FollowKeyLayout();
+    }
+
+    private void FollowKeyLayout()
+    {
         // P941 — a preset switch inside the popup (P) re-applies the layout's
         // virtual-joystick default: native's map assumes the mouse as a virtual
         // joystick (training text "left click to fire"), the port preset keeps the

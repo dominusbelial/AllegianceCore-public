@@ -111,7 +111,7 @@ public sealed class KeyBindingRenderer
                 var label = _ctl.Map.LabelOf(action);
                 var kl = _small.MeasureString(label);
                 Draw(label, new Vector2(innerX + 330f, ry), KeyColor, 1f);
-                Draw(_ctl.DefinitionOf(action).Description,
+                Draw(Description(_small, _ctl.DefinitionOf(action).Description, panelX + panelW - Padding - (innerX + 330f + kl.X + 16f)),
                     new Vector2(innerX + 330f + kl.X + 16f, ry), NoteColor, 0.82f);
             }
 
@@ -135,6 +135,25 @@ public sealed class KeyBindingRenderer
         _ => "CONTROLS",
     };
 
+    /// <summary>What the keys do, in fewer words where the long line would leave the panel.</summary>
+    public static string Hint(SpriteFont small, float room)
+    {
+        string[] lines =
+        [
+            "Up/Down = move   Enter = pick   P = layout preset   R = reset to defaults   Space = OK (save)   Esc = cancel (discard)",
+            "Up/Down = move   Enter = pick   P = preset   R = reset   Space = OK   Esc = cancel",
+            "Enter = pick  P = preset  R = reset  Space = OK  Esc = cancel",
+        ];
+        // Both screens centre the line at its full width and draw it at 0.9.
+        return Array.Find(lines, line => small.MeasureString(line).X <= room) ?? lines[^1];
+    }
+
+    /// <summary>An explanation as far as it fits into the panel; it is drawn at <see cref="DescriptionScale"/>.</summary>
+    public static string Description(SpriteFont small, string text, float room)
+        => ChatLineTruncationCache.FitToWidth(text, room, t => small.MeasureString(t).X * DescriptionScale);
+
+    public const float DescriptionScale = 0.82f;
+
     private void DrawFooter(float panelX, float panelY, float panelH, float w)
     {
         string msg = _ctl.Message;
@@ -144,7 +163,7 @@ public sealed class KeyBindingRenderer
         bool warn = _ctl.Phase is KeyBindPhase.Conflict or KeyBindPhase.ConfirmReset;
         Draw(msg, new Vector2((w - sz.X) / 2f, my), warn ? WarnColor : NoteColor, 1f);
 
-        string hint = "Up/Down = move   Enter = pick   P = layout preset   R = reset to defaults   Space = OK (save)   Esc = cancel (discard)";
+        string hint = Hint(_small, w * 0.72f - 2f * Padding);
         var hz = _small.MeasureString(hint);
         Draw(hint, new Vector2((w - hz.X) / 2f, panelY + panelH - 40f), NoteColor, 0.9f);
     }
