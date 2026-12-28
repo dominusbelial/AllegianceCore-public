@@ -215,7 +215,7 @@ in the in-flight Ctrl+F6 panel.
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
 | `--fx` | `native`, `enhanced`, `volumetric`, `displaced` | Volumetric on desktop, Enhanced on Android | Explosion and smoke budget. Damaged ships, stations and missiles smoke as much as in the original on every tier (DS1); the tiers differ in how the puffs look. The heavier tiers put more smoke on screen; a player with smoke on can see less of a fight than one with it off. Measured: the raymarched tier costs about +1.5 ms scene time over native on software rendering. |
-| `--sky` | `black`, `native`, `hd`, `procedural` | the saved choice; `procedural` for new players | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. `procedural` replaces all of that with one computed cloud, stars and a sun per sector; it can also be chosen in the menu (Visuals → Sky, key Y) and is then saved. |
+| `--sky` | `black`, `native`, `hd`, `procedural` | the saved choice; `procedural` for new players | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. `procedural` replaces all of that with one computed cloud, stars and a sun per sector; it can also be chosen in the menu (Visuals → Sky, key Y) and is then saved. The ship look switch (Alt+L) changes `native` and `procedural` along with the ships. `hd` needs the separate sky pack; without it the game uses `procedural`. |
 | `--sky-intensity` | 0–2 | 1.0 | Brightness of the whole HD backdrop. |
 | `--bloom` | `on`, `off` | `off` | Thresholded glow over bright areas; never adds detail. |
 | `--soft` | `on`, `off` | `on` | Smoke fades where it meets opaque geometry instead of hard edges; Enhanced tiers only. |
@@ -260,7 +260,7 @@ Notes:
   simpler way.
 - `space.skyLight` acts only with `--sky procedural` and HD lighting.
 - `space.planets` acts only with `--sky procedural`.
-- The computed sky is the default. Add `--sky procedural` if you chose another one, or `--sky hd` if you have the HD sky.
+- The computed sky is the default. Add `--sky procedural` if you chose another one, or `--sky hd` if you have the separate sky pack.
 
 ### Slower computer
 

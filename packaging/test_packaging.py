@@ -167,7 +167,7 @@ class PackagingTests(unittest.TestCase):
         # A real executable stand-in lets us test cwd and argument forwarding on Linux.
         (bundle / 'Allegiance').write_text('#!/bin/sh\npwd\nprintf "%s\\n" "$@"\n')
         (bundle / 'README-PLAYERS.txt').write_text('players')
-        for folder in ('artwork', 'sky', 'Content'):
+        for folder in ('artwork', 'Content'):
             (bundle / folder).mkdir()
             (bundle / folder / 'asset').write_text(folder)
         package.mac_app(bundle)

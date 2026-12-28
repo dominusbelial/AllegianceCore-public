@@ -21,7 +21,7 @@ python3 packaging/package.py --rid linux-x64 --format all --version 1.2.3 \
   --appimage-runtime /tmp/allegiance-appimage-tools/runtime-x86_64
 python3 packaging/package.py --rid win-x64 --format portable --version 1.2.3
 python3 packaging/package.py --rid osx-arm64
-python3 packaging/smoke.py dist/Allegiance-linux-x64.tar.gz
+python3 packaging/smoke.py dist/Allegiance-linux-x64.tar.xz
 # On Windows with Inno Setup on PATH:
 python packaging/package.py --rid win-x64 --format installer --version 1.2.3 \
   --from-portable dist/Allegiance-win-x64.zip
@@ -32,7 +32,7 @@ python3 packaging/smoke.py dist/Allegiance-osx-arm64.zip
 
 The packer fetches exact `sources.json` commits, verifies them and copies only
 tracked files. For offline builds use `--artwork-path /path/to/Artwork
---sky-path /path/to/AllegianceCore-sky --nuget-source /path/to/.nuget/packages`.
+--planets-path /path/to/planets --nuget-source /path/to/.nuget/packages`.
 The half-size planets (`tools/planet-pack/half_size.py`) come from `--planets-path`, or from the
 release archive that a `planets` entry (`url`, `sha256`) in `sources.json` pins. Without either the
 bundle has no planets, the packer says so, and players see the maps' own planet pictures.
@@ -40,8 +40,8 @@ Overrides must have the pinned HEAD and no tracked modifications; untracked
 files are ignored. No copy silently skips a missing file. Generated archives,
 checksums and byte-count metadata live in ignored `dist/`. Archives at or above
 2 GiB fail the build rather than producing an unpublishable release asset.
-The whole tracked sky pack, including credits/licenses, is shipped separately
-from artwork. The `bundle-files.sha256` inventory covers artwork, sky and MGCB
+The old sky pack (telescope pictures, galaxies) is not in the bundles since 1.0.0:
+every sector has a computed sky. The `bundle-files.sha256` inventory covers artwork, planets and MGCB
 Content; `sources.json` records the external provenance. Packaging also checks
 that every fixed `Sounds/...` reference in the live SoundManager has a compiled
 XNB, so a missing cue cannot silently disable the rest of audio initialization.
@@ -107,7 +107,7 @@ SmartScreen handling and optional Linux desktop integration are in README-PLAYER
 `Allegiance-osx-arm64.zip` contains `AllegianceCore.app` and a visible copy of
 `README-PLAYERS.txt`. The app's `Contents/MacOS/Allegiance` launcher changes to
 `Contents/Resources` and executes the self-contained arm64 runtime there. All
-managed/native runtime files, Content, artwork, sky, catalogues, manifests and
+managed/native runtime files, Content, artwork, planets, catalogues, manifests and
 licenses stay together in Resources, preserving executable-relative resolution.
 Arguments (including paths/pilot names with spaces) pass through unchanged.
 `Info.plist` declares an APPL bundle, icon, Retina support and macOS 14 minimum.
@@ -177,14 +177,15 @@ Packaged launches automatically guard artwork OpenRead calls against the
 manifest. Sky overrides have their own layer. Unlisted artwork opens
 are remembered even if a loader catches the exception; the client exits 2.
 Missing optional probes retain the normal fallback. `--check-assets` runs the
-same census and verifies the SHA256 inventory, including all sky/Content files.
+same census and verifies the SHA256 inventory, including all planet/Content files.
 CI extracts outside the repository and clears ALLEGIANCE_* environment overrides
 so the check cannot accidentally borrow a developer's configured art directory.
 It is an asset-resolution smoke, not proof that a GPU rendered or a server
 connection succeeded. No new live-session coverage is claimed by this task.
 
 Optional content omitted from player bundles: the private Meshy pack. Native
-art is the supported fallback. No sky layers are intentionally omitted.
+art is the supported fallback. The old sky pack is left out as well: a player who wants its telescope
+sky downloads it and sets `ALLEGIANCE_SKY_PACK_PATH`.
 
 ## Release signing (P810 auto-update feed)
 
@@ -226,7 +227,8 @@ that advertise a feed.
 **For every pack**, on the machine that has the pack folder and the private key:
 
 0. `dotnet run --project tools/remodel-pack -- cook --folder <working pack> --out <pack folder>` makes the folder to publish: links become files.
-   For the standard pack add `--map 1024 --surface 512 --picture 512`: an HD map already holds its smaller sizes, so the large ones are cut off and
+   Always add `--picture 512`: the plain pictures show only until the HD maps are loaded, but lie uncompressed on the graphics card (1.2 GB for
+   two factions at 2048 pixels). For the standard pack add `--map 1024 --surface 512` as well: an HD map already holds its smaller sizes, so the large ones are cut off and
    nothing is compressed again. The meshes stay whole. `--no-planets` leaves the planet maps out, `--text LICENSE.txt` puts a licence or
    read-me text into the pack.
 1. `dotnet run --project tools/remodel-pack -- build --folder <pack folder> --out <new folder> --kind standard --version 1.0.0 --key signing-pkcs8.pem`
@@ -250,7 +252,7 @@ A release holds at most 1000 files of less than 2 GiB each; both packs together 
    Verify the private-to-public publish filter includes `packaging/` and
    `.github/workflows/release.yml`, as well as the P498 input recording.
 2. Build all five downloads; on Linux run the extracted client against a local
-   server using the live smoke below. Check native and HD sky, the shop, every
+   server using the live smoke below. Check the new, native and black sky, the shop, every
    inspector hull/station, effects, lobby/menus, F1/F6 and audio. Look for
    unlisted-artwork failures or unavailable sky messages. Confirm user config
    survives replacing the install folder.
@@ -272,7 +274,7 @@ packaging/smoke-live.sh /absolute/path/Allegiance-linux-x64 127.0.0.1 6073
 ```
 
 The server must already be running; this launches capture for 30 seconds with
-HD sky, manifest enforcement and a recording. Xvfb can provide a virtual display
+the computed sky, manifest enforcement and a recording. Xvfb can provide a virtual display
 on a machine with working Mesa/OpenGL. Keep the log/frames, verify connection
 and visible layers, and inspect the manifest. The script rejects unavailable
 assets. Ordinary native-art launches do not emit private Meshy-pack notices.

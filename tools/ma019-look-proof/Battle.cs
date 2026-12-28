@@ -248,6 +248,23 @@ var kinds = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic | B
         Print("5 later switches to classic", toClassic);
         Print("5 later switches to remodelled", toRemodelled);
         Settle();
+        // SK5 — the sky goes with the ships. How long until it is whole again, and what the frames cost meanwhile.
+        void SkySwitch(string what, string picture)
+        {
+            var ms = new List<double>(); long start = Stopwatch.GetTimestamp(); double whole = 0;
+            ms.Add(Frame(() => Press(Keys.LeftAlt, Keys.L)));
+            Save(picture + "-at-once");
+            string tier = Field<string>("_skyTier");
+            while (Stopwatch.GetElapsedTime(start).TotalSeconds < 3)
+            {
+                ms.Add(Frame());
+                if (whole == 0 && (tier != "procedural" || Field<Allegiance.ClientCore.MonoGame.Rendering.Sky.ProceduralSkyRenderer>("_proceduralSky").Settled)) whole = Stopwatch.GetElapsedTime(start).TotalSeconds;
+            }
+            Print($"sky {what}: now {tier}, whole after {whole:F2} s; first ten {string.Join(' ', ms.Take(10).Select(m => m.ToString("F0")))}; over 16.7 ms: {ms.Count(m => m > 16.7)}", ms);
+            Save(picture);
+        }
+        for (int round = 1; round <= 2; round++) { SkySwitch("to classic", $"5-sky-classic-{round}"); SkySwitch("to remodelled", $"6-sky-remodelled-{round}"); }
+        Settle();
         Set("_graphicsSettingsVisible", true); Set("_graphicsRow", 24);
         Frame(); Frame(); Save("4-menu");
         Set("_graphicsSettingsVisible", false);

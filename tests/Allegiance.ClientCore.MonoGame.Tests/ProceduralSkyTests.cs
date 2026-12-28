@@ -342,8 +342,14 @@ public sealed class ProceduralSkyTests
     public void The_setting_goes_through_all_four_and_is_saved()
     {
         var seen = new List<string> { "black" };
-        for (int i = 0; i < 4; i++) seen.Add(Game1.LaunchOptions.NextSkyTier(seen[^1]));
+        for (int i = 0; i < 4; i++) seen.Add(Game1.LaunchOptions.NextSkyTier(seen[^1], skyPack: true));
         Assert.Equal(["black", "native", "hd", "procedural", "black"], seen);
+        // SK5 — the installers have no sky pack: no telescope sky, and who had chosen it gets the new one.
+        Assert.Equal("procedural", Game1.LaunchOptions.NextSkyTier("native", skyPack: false));
+        Assert.Equal("black", Game1.LaunchOptions.NextSkyTier("procedural", skyPack: false));
+        Assert.Equal("procedural", Game1.LaunchOptions.AvailableSkyTier("hd", skyPack: false));
+        Assert.Equal("hd", Game1.LaunchOptions.AvailableSkyTier("hd", skyPack: true));
+        foreach (string kept in new[] { "black", "native", "procedural" }) Assert.Equal(kept, Game1.LaunchOptions.AvailableSkyTier(kept, skyPack: false));
 
         string path = Path.Combine(Path.GetTempPath(), "sk1-" + Guid.NewGuid().ToString("N") + ".json");
         try
@@ -356,6 +362,17 @@ public sealed class ProceduralSkyTests
         }
         finally { File.Delete(path); }
     }
+
+    [Theory]
+    [InlineData("procedural", false, "native")]
+    [InlineData("native", true, "procedural")]
+    [InlineData("procedural", true, "procedural")]
+    [InlineData("native", false, "native")]
+    [InlineData("black", false, "black")]
+    [InlineData("black", true, "black")]
+    [InlineData("hd", true, "hd")]
+    public void The_sky_goes_with_the_ship_look(string now, bool remodelled, string then)
+        => Assert.Equal(then, Game1.LaunchOptions.SkyTierFor(remodelled, now));
 
     [Fact]
     public void The_menu_has_one_row_for_it_or_none()

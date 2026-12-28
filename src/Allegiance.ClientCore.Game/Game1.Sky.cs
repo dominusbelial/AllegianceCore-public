@@ -94,7 +94,15 @@ public sealed partial class Game1
     /// <summary>The graphics setting: next tier, at once and saved.</summary>
     private void CycleSkyTier()
     {
-        _upscaling.Sky = LaunchOptions.NextSkyTier(_skyTier);
+        SaveSkyTier(LaunchOptions.NextSkyTier(_skyTier, HasSkyPack));
+    }
+
+    /// <summary>SK5 — the telescope pictures are there. They belong to the old sky pack, a separate download.</summary>
+    private bool HasSkyPack => _assets.Exists("hdsky/stars/stars_equirect_2048x1024.png");
+
+    private void SaveSkyTier(string tier)
+    {
+        _upscaling.Sky = tier;
         try { _upscaling.Save(UpscalingSettings.DefaultPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         { Console.WriteLine($"[sky] cannot save graphics preferences: {e.Message}"); }
@@ -103,7 +111,7 @@ public sealed partial class Game1
 
     private void SelectSkyTier(string tier)
     {
-        tier = LaunchOptions.EffectiveSkyTier(tier);
+        tier = LaunchOptions.AvailableSkyTier(tier, HasSkyPack);
         if (tier == _skyTier) return;
         _skyTier = tier;
         Console.WriteLine($"[sky] tier: {tier}");

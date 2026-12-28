@@ -44,7 +44,7 @@ jobs:
         rid: [linux-x64, win-x64, osx-arm64]
     steps:
       - name: Free runner disk space
-        # The AppImage step (bundle + tar.gz + squashfs) ran / out of space on the 72 GB image
+        # The AppImage step (bundle + tar.xz + squashfs) ran / out of space on the 72 GB image
         # (70 GB used, 2 GB free; run 39717034202). Drop preinstalled toolchains this job never uses.
         if: matrix.rid == 'linux-x64'
         run: |
@@ -87,14 +87,14 @@ jobs:
           --roots packaging/artwork-roots.txt --asset-manifest dist/census-${{ matrix.rid }}.json
       - name: Linux extracted bundle smoke
         if: matrix.rid == 'linux-x64'
-        run: python3 packaging/smoke.py dist/Allegiance-linux-x64.tar.gz
+        run: python3 packaging/smoke.py dist/Allegiance-linux-x64.tar.xz
       - uses: actions/upload-artifact@v4
         with:
           name: player-${{ matrix.rid }}
           # Intermediate: only needed until the publish job attaches it to the release.
           retention-days: 1
           path: |
-            dist/Allegiance-*.tar.gz
+            dist/Allegiance-*.tar.xz
             dist/Allegiance-*.zip
             dist/Allegiance-*.AppImage
             dist/Allegiance-*.sha256
@@ -169,7 +169,7 @@ jobs:
     strategy:
       matrix:
         include:
-          - { rid: linux-x64, artifact: player-linux-x64, archive: Allegiance-linux-x64.tar.gz, format: tar }
+          - { rid: linux-x64, artifact: player-linux-x64, archive: Allegiance-linux-x64.tar.xz, format: tar }
           - { rid: win-x64, artifact: player-win-x64, archive: Allegiance-win-x64.zip, format: zip }
           - { rid: osx-arm64, artifact: player-osx-arm64, archive: Allegiance-osx-arm64.zip, format: zip }
     steps:
@@ -191,10 +191,10 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then version="${RELEASE_REF#v}"; fi
           mkdir -p "dist/unpacked-${{ matrix.rid }}"
           case '${{ matrix.format }}' in
-            tar) tar -xzf "dist/${{ matrix.archive }}" -C "dist/unpacked-${{ matrix.rid }}" --strip-components=1 ;;
+            tar) tar -xf "dist/${{ matrix.archive }}" -C "dist/unpacked-${{ matrix.rid }}" --strip-components=1 ;;
             zip) python3 -m zipfile -e "dist/${{ matrix.archive }}" "dist/unpacked-${{ matrix.rid }}" ;;
           esac
-          # The bundle roots differ (linux tar.gz nests one dir; zips carry the
+          # The bundle roots differ (linux tar.xz nests one dir; zips carry the
           # App/.app payloads) — feedbuild takes the deepest dir that contains
           # the entry assembly.
           approot="dist/unpacked-${{ matrix.rid }}"
@@ -307,5 +307,5 @@ jobs:
         run: >-
           gh release create "$RELEASE_TAG" --verify-tag --title "AllegianceCore $RELEASE_TAG"
           --notes-file packaging/RELEASE-NOTES.md
-          dist/Allegiance-*.tar.gz dist/Allegiance-*.zip dist/Allegiance-*.AppImage dist/Allegiance-*-setup.exe
+          dist/Allegiance-*.tar.xz dist/Allegiance-*.zip dist/Allegiance-*.AppImage dist/Allegiance-*-setup.exe
           dist/SHA256SUMS.txt dist/Allegiance-*.json

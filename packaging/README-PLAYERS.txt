@@ -72,9 +72,8 @@ is promised. Command-line overrides:
 Explicit arguments take precedence over player.json.
 
 Pick a team and press Y to ready up. F1: help/keys. F6: rebind keys.
-keymap.json is saved in the same per-user config directory. To use HD sky,
-add --sky hd to a direct-connect command. The black sky also uses the
-included moon/galaxy/giant layers. Artwork and sky must stay with the runtime
+keymap.json is saved in the same per-user config directory.
+The folders artwork and planets must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).
 About 30 optional visual effects (main menu Options -> Visuals, or --visuals) are
 described in docs/VISUAL_OPTIONS.md in the source distribution.
@@ -103,10 +102,10 @@ Troubleshooting:
 - A malformed player.json prevents startup; fix it or delete it and run the launcher.
 - Windows SmartScreen: verify the download/checksum, then "More info" ->
   "Run anyway" for this unsigned release.
-- The client uses native FreeAllegiance art. No optional sky layers are omitted.
+- The client uses native FreeAllegiance art.
 
-Licenses: LICENSE, NOTICE, CREDITS.md; artwork/LICENSE; sky/CREDITS.md,
-sky/LICENSE and sky/licenses/; Content/Vfx/licenses/. Icon is original MIT artwork.
+Licenses: LICENSE, NOTICE, CREDITS.md; artwork/LICENSE;
+planets/LICENSE; Content/Vfx/licenses/. Icon is original MIT artwork.
 Releases: https://github.com/dominusbelial/AllegianceCore-public/releases
 
 Single player (offline)

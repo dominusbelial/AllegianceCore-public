@@ -57,7 +57,7 @@ def executable(bundle):
         for path in (exe, resources / 'Allegiance'):
             if not path.is_file() or not path.stat().st_mode & 0o111:
                 raise ValueError(f'Missing executable bit: {path}')
-        for folder in ('artwork', 'sky', 'Content'):
+        for folder in ('artwork', 'Content'):
             if not (resources / folder).is_dir():
                 raise ValueError(f'Missing macOS resource folder: {folder}')
         return exe

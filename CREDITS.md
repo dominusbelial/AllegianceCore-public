@@ -79,7 +79,7 @@ removed cleanly); its files have been removed from the repository.
 
 Licences: [`docs/reports/P592_assets/licenses/`](docs/reports/P592_assets/licenses/)
 
-## Optional HD sky tier (P577/P577b, `--sky hd`; off by default)
+## Optional HD sky tier (P577/P577b, `--sky hd`; only with the separate sky pack, not in the downloads)
 
 Licences: [`docs/reports/P577_assets/licenses/`](docs/reports/P577_assets/licenses/) · manifest
 [`docs/reports/P577_assets/sky-hd.json`](docs/reports/P577_assets/sky-hd.json)

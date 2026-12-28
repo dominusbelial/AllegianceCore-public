@@ -652,7 +652,7 @@ public static class InputActionCatalog
     /// <summary>The action set with or without a remodel pack. Without one the look key does not exist, so it is not
     /// listed, cannot clash, and Alt+L still counts as L.</summary>
     internal static IReadOnlyList<InputActionDef> For(bool remodelPack) => remodelPack
-        ? [.. D, .. Looks, new(SwitchShipLook, "CAMERA / VIEW", "Switch all ships: classic / remodelled look", A(Keys.L), null)]
+        ? [.. D, .. Looks, new(SwitchShipLook, "CAMERA / VIEW", "Switch ships and sky: classic / remodelled look", A(Keys.L), null)]
         : [.. D, .. Looks];
 
     /// <summary>SD1 — switches between today's sound mix and the new one in flight. A port addition. Not listed where the

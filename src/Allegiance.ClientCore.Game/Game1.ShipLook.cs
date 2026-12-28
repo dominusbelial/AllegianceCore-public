@@ -53,6 +53,9 @@ public sealed partial class Game1
         prefs.Remodelled = look == ShipLook.Remodelled;
         prefs.Save(_playerPrefsPath);
         if (_optionsPrefsLoaded) _optionsPrefs.Remodelled = prefs.Remodelled;   // its next save must not undo this one
+        // SK5 — one switch for the whole look: the sky goes with the ships.
+        string sky = LaunchOptions.SkyTierFor(look == ShipLook.Remodelled, _skyTier);
+        if (sky != LaunchOptions.EffectiveSkyTier(_skyTier)) SaveSkyTier(sky);
         _hudSkinNotice = "SHIPS: " + ShipLookName(look);
         _hudSkinNoticeUntil = _nowSeconds + 2;
         Console.WriteLine($"[look] ships -> {ShipLookName(look).ToLowerInvariant()} (saved)");

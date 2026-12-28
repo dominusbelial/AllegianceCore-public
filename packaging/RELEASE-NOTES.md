@@ -82,16 +82,16 @@ browser client's HUD and commander screens at parity with the desktop, and a .NE
 client is a preview for Chromium-based browsers. Behaviour parity with native Allegiance is about
 99.6 % of the tracked rules; the per-area scorecard is in `docs/parity/`.
 
-## Downloads (all self-contained, with native artwork and the complete sky pack):
+## Downloads (all self-contained, with native artwork and the new sky and planets):
 
 - Windows x64 installer: `Allegiance-win-x64-setup.exe` (per-user by default).
 - Windows x64 portable: `Allegiance-win-x64.zip`.
 - Linux x64 AppImage: `Allegiance-linux-x64.AppImage` (chmod +x, then run).
-- Linux x64 portable: `Allegiance-linux-x64.tar.gz`.
+- Linux x64 portable: `Allegiance-linux-x64.tar.xz`.
 - macOS Apple silicon, macOS 14+: `Allegiance-osx-arm64.zip` (contains the .app).
 
 Extract the entire archive and run `allegiance.sh` (Linux) or `play.bat`
-(Windows), or open `AllegianceCore.app` (macOS 14+). .NET, native FreeAllegiance artwork and the sky pack are included.
+(Windows), or open `AllegianceCore.app` (macOS 14+). .NET, native FreeAllegiance artwork, the new sky and the planets are included.
 Read `README-PLAYERS.txt` for server/pilot configuration, system libraries and
 troubleshooting. F1 shows help; F6 rebinds controls.
 

@@ -241,7 +241,21 @@ public sealed partial class Game1
         public static readonly string[] SkyTiers = ["black", "native", "hd", "procedural"];
 
         /// <summary>SK1 — the tier after this one, round and round.</summary>
-        public static string NextSkyTier(string tier) => SkyTiers[(Array.IndexOf(SkyTiers, EffectiveSkyTier(tier)) + 1) % SkyTiers.Length];
+        /// <remarks>SK5 — <c>hd</c> is skipped without the sky pack: its pictures are not in the installers.</remarks>
+        public static string NextSkyTier(string tier, bool skyPack)
+        {
+            string next = SkyTiers[(Array.IndexOf(SkyTiers, EffectiveSkyTier(tier)) + 1) % SkyTiers.Length];
+            return next == "hd" && !skyPack ? NextSkyTier(next, skyPack) : next;
+        }
+
+        /// <summary>SK5 — the tier to use: without the sky pack a saved or asked <c>hd</c> becomes the new sky.</summary>
+        public static string AvailableSkyTier(string? requested, bool skyPack)
+            => EffectiveSkyTier(requested) is var tier && tier == "hd" && !skyPack ? "procedural" : tier;
+
+        /// <summary>SK5 — the sky that goes with a ship look: the original nebulas with the classic ships, the new sky with the
+        /// remodels. A player on the black or the telescope sky keeps it.</summary>
+        public static string SkyTierFor(bool remodelled, string tier)
+            => EffectiveSkyTier(tier) is var now && now is "native" or "procedural" ? remodelled ? "procedural" : "native" : now;
 
         /// <summary>P588 — resolve a requested sky-tier string to the canonical
         /// tier name: <c>black</c> (default) | <c>native</c> | <c>hd</c> | <c>procedural</c>.

@@ -177,7 +177,7 @@ Task reports are in [`docs/reports/`](docs/reports/).
 Download the Windows x64 setup `.exe`, Linux x64 AppImage, or a portable bundle from
 [GitHub Releases](https://github.com/dominusbelial/AllegianceCore-public/releases).
 Windows setup installs per-user by default; Linux users can make the AppImage
-executable and run it. Portable `.tar.gz` (Linux) and `.zip` (Windows) downloads
+executable and run it. Portable `.tar.xz` (Linux) and `.zip` (Windows) downloads
 remain available: extract the whole folder and run `allegiance.sh` or `play.bat`.
 On macOS Apple silicon (macOS 14+), open the ZIP and drag the `.app` to Applications.
 Every format includes .NET, native artwork and sky; no SDK, git or `local.env`
@@ -211,9 +211,9 @@ export DOTNET_ROOT="$HOME/.dotnet"
 export PATH="$DOTNET_ROOT:$PATH"
 dotnet --version        # must print 10.0.405
 
-# 2. Get the original art (not included in this repo), plus the optional sky pack
+# 2. Get the original art (not included in this repo), plus the optional old sky pack
 git clone https://github.com/FreeAllegiance/Artwork ../Artwork
-git clone https://github.com/dominusbelial/AllegianceCore-sky ../AllegianceCore-sky   # HD stars, nebulae, galaxies
+git clone https://github.com/dominusbelial/AllegianceCore-sky ../AllegianceCore-sky   # only for --sky hd and the galaxies of the black sky
 
 # 3. Copy the local config template and point it at both (absolute paths;
 #    UNCOMMENT the lines — remove the leading '#')
@@ -248,14 +248,12 @@ After game over, connected players enter the next match automatically: a default
 30-second scoreboard intermission, then the normal 15-second briefing. See
 [automatic next-match configuration](docs/NEXT_MATCH.md) to change or disable it.
 Both timers follow simulation time under dilation.
-**F1** shows every key; **F6** rebinds them. If the log says
-`HD sky asset '…' unavailable`, the sky pack path isn't set (step 3).
+**F1** shows every key; **F6** rebinds them.
 
 The client and server need the art to render/run; `local.env` keys mirror the
 `ALLEGIANCE_ARTWORK_PATH` / `ALLEGIANCE_SKY_PACK_PATH` / `ALLEGIANCE_NATIVE_SRC_PATH`
 environment variables (`local.env` is gitignored — never commit machine paths). The sky
-pack is optional: without it the client runs with a plainer sky and logs
-`HD sky asset '…' unavailable` once per missing layer.
+pack is optional and not part of the downloads: the normal sky is computed and needs no pictures.
 
 ## Recommended settings (what we run for 200v200 tests)
 
@@ -412,11 +410,11 @@ and left off are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ## More
 
-- **[Sky pack](https://github.com/dominusbelial/AllegianceCore-sky)** — optional HD sky art (star field,
+- **[Sky pack](https://github.com/dominusbelial/AllegianceCore-sky)** — the older sky, a separate download (star field,
   nebulae, deep-field galaxies, distant and giant sky objects; NASA/ESA/Hubble/Webb imagery,
   credited). Clone it and set `ALLEGIANCE_SKY_PACK_PATH` (see Quick start).
 - **Remodel pack (optional, for testing)** — a second look for ships. Set `ALLEGIANCE_REMODEL_PACK_PATH` and press
-  **Alt+L** in a match or the hangar to switch all ships; **M** in the [Hull Inspector](docs/HULL_INSPECTOR.md) swaps one.
+  **Alt+L** in a match or the hangar to switch all ships and the sky; **M** in the [Hull Inspector](docs/HULL_INSPECTOR.md) swaps one.
   Classic stays the default. Once packs are published, the game gets them itself: **Options → Remodelled Ships**.
 - **[Editing a core](docs/EDIT_A_CORE.md)** — change one value (a gun's damage) in the game's
   core file and play the result: `tools/core2txt` and `tools/corecheck`, step by step.

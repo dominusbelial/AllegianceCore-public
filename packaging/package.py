@@ -5,6 +5,7 @@ import datetime
 import os
 import hashlib
 import json
+import lzma
 import plistlib
 import re
 import stat
@@ -74,7 +75,7 @@ def record_artifact(pending, output, args, unpacked, manifest_count, pins):
 def emit_artifacts(bundle, staging, output, args, manifest_count, pins):
     unpacked = sum(p.stat().st_size for p in bundle.rglob('*') if p.is_file())
     if args.format in ('portable', 'all') or args.rid == 'osx-arm64':
-        archive = staging / (bundle.name + ('.tar.gz' if args.rid == 'linux-x64' else '.zip'))
+        archive = staging / (bundle.name + ('.tar.xz' if args.rid == 'linux-x64' else '.zip'))
         archive_bundle(bundle, archive, args.rid)
         record_artifact(archive, output, args, unpacked, manifest_count, pins)
     if args.format in ('installer', 'all') and args.rid != 'osx-arm64':
@@ -168,8 +169,13 @@ def archive_bundle(bundle, archive, rid):
             for path in sorted(bundle.rglob('*')):
                 z.write(path, path.relative_to(bundle.parent))
     else:
-        with tarfile.open(archive, 'w:gz', compresslevel=9) as tar:
-            tar.add(bundle, arcname=bundle.name)
+        # The bot driver has its own copy of .NET. With the artwork at the end both copies lie within
+        # xz's window, so the second one costs almost nothing. Unpacking needs 128 MiB of memory.
+        window = [{'id': lzma.FILTER_LZMA2, 'preset': 6, 'dict_size': 128 << 20}]
+        with lzma.open(archive, 'wb', filters=window) as packed, tarfile.open(fileobj=packed, mode='w|') as tar:
+            tar.add(bundle, arcname=bundle.name, recursive=False)
+            for path in sorted(bundle.iterdir(), key=lambda p: (p.name in ('artwork', 'planets'), p.name)):
+                tar.add(path, arcname=f'{bundle.name}/{path.name}')
 
 
 def required_content():
@@ -340,7 +346,6 @@ def build(args):
         return
     pins = json.loads((REPO / 'packaging/sources.json').read_text())
     art, art_files = source('artwork', args.artwork_path, output / 'sources', pins)
-    sky, sky_files = source('sky', args.sky_path, output / 'sources', pins)
     planet_root = planets(args.planets_path, output / 'sources', pins)
     run(sys.executable, REPO / 'packaging/generate-manifest.py', '--artwork', art, '--check')
     manifest = paths(REPO / 'packaging/artwork-manifest.txt')
@@ -383,8 +388,6 @@ def build(args):
         for name in manifest:
             copy(art, name, bundle / 'artwork', art_files)
         copy(art, 'LICENSE', bundle / 'artwork', art_files)
-        for name in sorted(sky_files):
-            copy(sky, name, bundle / 'sky', sky_files)
         for name in planet_files() if planet_root else ():
             target = bundle / 'planets' / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -410,7 +413,7 @@ def build(args):
         # Validate that compiled content actually made it through dotnet publish.
         validate_content(bundle)
         inventory = []
-        for folder in ('artwork', 'sky', 'planets', 'Content', 'bot-driver', 'showcase-plans'):
+        for folder in ('artwork', 'planets', 'Content', 'bot-driver', 'showcase-plans'):
             for p in sorted((bundle / folder).rglob('*')):
                 if p.is_file():
                     inventory.append(f'{checksum(p)}  {p.relative_to(bundle).as_posix()}\n')
@@ -439,7 +442,6 @@ if __name__ == '__main__':
     parser.add_argument('--appimagetool', default='appimagetool')
     parser.add_argument('--appimage-runtime', type=Path, help='Pinned type2-runtime runtime-x86_64')
     parser.add_argument('--artwork-path', type=Path)
-    parser.add_argument('--sky-path', type=Path)
     parser.add_argument('--planets-path', type=Path, help='Folder with the half-size planets and their LICENSE')
     parser.add_argument('--nuget-source', help='Offline NuGet source, e.g. ~/.nuget/packages')
     build(parser.parse_args())

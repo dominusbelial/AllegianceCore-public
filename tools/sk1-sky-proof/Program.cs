@@ -77,6 +77,14 @@ switch (args[0])
         int[] size = [.. args[2].Split('x').Select(int.Parse)];
         return Views.Run(art, Agreed.Map, args[1], size[0], size[1], [.. Agreed.Four(Sectors(Agreed.Map)).Where(s => s.Name is "bright" or "sun").Select(s => s with { Name = $"{args[3]}-{s.Name}" })]);
     }
+    // switch <out dir> <WxH>: SK5, the look switch: one agreed view, original sky and new sky in turn.
+    case "switch":
+    {
+        int[] size = [.. args[2].Split('x').Select(int.Parse)];
+        var view = Agreed.Four(Sectors(Agreed.Map)).First(s => s.Name == "sun");
+        return Views.Run(art, Agreed.Map, args[1], size[0], size[1], [.. new[] { "procedural", "native", "procedural", "native", "procedural" }
+            .Select((tier, i) => view with { Planet = true, Name = $"switch-{i}-{tier}", Tier = tier })]);
+    }
     // turn <map> <sector> <out dir> <WxH>: all the way round, then straight up and straight down.
     case "turn":
     {

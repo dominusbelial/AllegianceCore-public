@@ -1742,7 +1742,7 @@ public sealed partial class Game1 : Game
         ApplyEffectsDetail(opts.EffectsDetail ?? _upscaling.Effects);
         // P576 — sky tier + aleph glimpse (client-only; --sky black|native|hd|procedural, --aleph-glimpse on|off).
         // SK1 — the launch flag wins over the saved graphics setting.
-        _skyTier = LaunchOptions.EffectiveSkyTier(opts.SkyTierGiven || opts.SkyTier != "black" ? opts.SkyTier : _upscaling.Sky);
+        _skyTier = LaunchOptions.AvailableSkyTier(opts.SkyTierGiven || opts.SkyTier != "black" ? opts.SkyTier : _upscaling.Sky, HasSkyPack);
         // P577 — HD sky global intensity + low-res asset set (client-only).
         _skyIntensity = Math.Clamp(opts.SkyIntensity, 0f, 2f);
         _skyLowRes = opts.SkyLowRes;

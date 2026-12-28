@@ -69,12 +69,8 @@ internal static class PlayerBundleCheck
                 throw new InvalidDataException("Unlisted assets: " + string.Join(", ", guard.Violations));
             if (args.Contains("--check-assets"))
             {
-                string sky = ExternalPaths.Require(ExternalResourceKind.SkyPack);
-                foreach (string required in new[] { "sky-hd.json", "giant-objects.json" })
-                    if (!File.Exists(Path.Combine(sky, required)))
-                        throw new FileNotFoundException("Sky pack is incomplete", required);
-                // Validate every packaged art/sky/Content file, including rarely
-                // selected sky layers, without requiring a graphics/audio device.
+                // Validate every packaged art/planet/Content file without requiring
+                // a graphics/audio device.
                 // Normalise the base exactly like each entry: on Windows GetFullPath expands 8.3
                 // short names (C:\Users\RUNNER~1\... from a short %TEMP%), which BaseDirectory
                 // keeps as launched, and the file system is case-insensitive.
@@ -91,7 +87,6 @@ internal static class PlayerBundleCheck
                     if (!hash.Equals(line[..64], StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException("Bundle checksum mismatch: " + relative);
                 }
-                Console.WriteLine($"Sky pack verified: {sky}");
             }
             string output = Option("--asset-manifest", "");
             if (output.Length > 0) File.WriteAllText(output, recorder.ToManifestJson(AssetSources.ResolveRoot()));

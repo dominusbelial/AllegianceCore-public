@@ -538,7 +538,7 @@ public sealed class OptionsMenuModel
             // VP2 — the name and the explanation stay separable: the label keeps
             // the whole "name - explanation" wording, Detail carries the part a
             // too-long line may cut.
-            string skyName = sky switch { "native" => "native", "hd" => "hd", "procedural" => "new", _ => "black" };
+            string skyName = sky switch { "native" => "original", "hd" => "hd", "procedural" => "new", _ => "black" };
             string skyNote = sky switch
             {
                 "native" => "the original nebula pictures",
