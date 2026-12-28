@@ -61,6 +61,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
             if (!_frozen)
             {
                 freeze(); _frozen = true;
+                if (_hud == "own") Get<HudSettings>("_hudSettings").Skin = "modern";   // the profile above counts as an old one, which starts classic
                 if (!_skyReady)
                 {
                     // One environment for the sector, always with the same seed, and the camera towards its cloud.
@@ -82,7 +83,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         Set("_disconnectTransitioned", true);
         Set("_briefingDismissed", true); Set("_hideHud", _hud == "off");
         if (_hud == "off") typeof(ClientWorld).GetProperty("Graph")!.SetValue(world, null);
-        else Get<HudSettings>("_hudSettings").Style = _hud == "modern" ? HudStyle.Modern : HudStyle.Classic;
+        else if (_hud != "own") Get<HudSettings>("_hudSettings").Style = _hud == "modern" ? HudStyle.Modern : HudStyle.Classic;
         Set("_gameSeconds", 40.0 + Moment); Set("_nowSeconds", 50.0 + Moment);   // 50 = forty periods of the lights
         if (_remodelled)
         {

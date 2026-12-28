@@ -26,7 +26,7 @@ using Srv = Allegiance.Server.Server;
 //     looks=today,...  today=DIR   the pictures an older build of this tool saved with single=on
 //     from=DIR                     every other picture from DIR as well: only puts the sheet together
 //     sheet=name tile=480x270 crop=W|auto columns=N        single=on: every picture as a PNG
-//     sky=black|native|hd|procedural   globe=1..9 (5 is dark red, 6 blue)   hud=off|classic|modern   ships=classic|remodelled (needs ALLEGIANCE_REMODEL_PACK_PATH)   detail=Low|Medium|High   bloom=on|off
+//     sky=black|native|hd|procedural   globe=1..9 (5 is dark red, 6 blue)   hud=off|classic|modern|own (own: what the look key makes of it)   ships=classic|remodelled (needs ALLEGIANCE_REMODEL_PACK_PATH)   detail=Low|Medium|High   bloom=on|off
 //     panel=2                 the settings page (Ctrl+F6) at the texture memory row, two steps from automatic
 //     switch=on               press the look key (Alt+L) between two looks: looks=a,b,a shows new, original, new
 //     resources=on            what is on the graphics card at the end

@@ -6,13 +6,15 @@ using Allegiance.ClientCore.State;
 
 namespace Allegiance.ClientCore.MonoGame;
 
-/// <summary>WL1 — the look of the whole game: ships, stations, sky, effects and sounds together. The options have a row with the ready
+/// <summary>WL1 — the look of the whole game: ships, stations, sky, effects, sounds and HUD together. The options have a row with the ready
 /// looks; the look key (MA-020) changes between the new side and the original side in the middle of a match. Each side comes back
 /// exactly as the player left it.</summary>
 public sealed partial class Game1
 {
     /// <summary>The original's explosions, smoke and flat light. Read by the renderers every frame.</summary>
     private bool _classicEffects;
+    /// <summary>Shown instead of the skin's name when the skin came with a look.</summary>
+    private string? _lookNotice;
 
     private EffectsQuality ShownEffects => _classicEffects ? EffectsQuality.Native : _effectsQuality;
 
@@ -21,7 +23,7 @@ public sealed partial class Game1
         Visuals = WholeLooks.Pick(_visuals), Sky = LaunchOptions.EffectiveSkyTier(_skyTier),
         Remodelled = _nativeShipRenderer?.Look == ShipLook.Remodelled,
         NewSoundMix = _sound?.NewMix ?? _optionsPrefs?.NewSoundMix ?? true, NewEffects = _sound?.NewEffects ?? _optionsPrefs?.NewEffects ?? true,
-        ClassicEffects = _classicEffects,
+        ClassicEffects = _classicEffects, HudSkin = _hudSettings.Skin,
     };
 
     private WholeLook WhichLook() => WholeLooks.Which(LookNow(), HasShipLooks, SoundManager.NewMixSupported);
@@ -68,6 +70,7 @@ public sealed partial class Game1
             UseNewEffects(sound, look.NewEffects);
         }
         if (LaunchOptions.EffectiveSkyTier(_skyTier) != "black" && look.Sky != _skyTier && _upscaling is not null) SaveSkyTier(look.Sky);
+        _hudSettings.Skin = WholeLooks.HudOf(look, _hudSettings.Skin);   // shown and saved at the next frame boundary (CommitHudSkinChange)
         bool remodels = HasShipLooks;
         ChangeSoundPreferences(prefs =>
         {
@@ -79,7 +82,7 @@ public sealed partial class Game1
             alsoSave(prefs);
         });
         string name = WholeLooks.Name(WhichLook());
-        _hudSkinNotice = "LOOK: " + name;
+        _lookNotice = _hudSkinNotice = "LOOK: " + name;
         _hudSkinNoticeUntil = _nowSeconds + 2;
         Console.WriteLine($"[look] whole look -> {name.ToLowerInvariant()} (saved)");
     }

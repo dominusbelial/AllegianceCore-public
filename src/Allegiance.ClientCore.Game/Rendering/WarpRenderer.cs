@@ -15,6 +15,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// now TEXTURED with the original game's flowing <c>alephbmp</c> vortex and
 /// driven by native's animated UVs instead of a rigid whole-mesh spin — the
 /// "water draining" look.
+/// <para>WL1 — the <c>classic</c> look is now the original's single funnel, at the warp's own radius and with the star on its tip.
+/// The double horn stays only with <c>aleph.glimpse</c>, whose view of the next sector needs the room.</para>
 /// <para>AL2 — all of this is the <c>classic</c> look. The default is look a, drawn by <see cref="AlephLookRenderer"/> or
 /// <see cref="AlephLookSimple"/> with the same star core.</para>
 /// </summary>
@@ -134,14 +136,15 @@ public sealed class WarpRenderer : IDisposable
         _native = NativeEffectTextures.Load(gd, assets);
 
         // Build one mesh per native LOD tier (finest first).
-        _lodMeshes = new WarpMesh[WarpMeshFactory.LodTiers.Length];
+        int tiers = WarpMeshFactory.LodTiers.Length;
+        _lodMeshes = new WarpMesh[tiers * 2];   // the original's funnel, then the double horn
         _lodBuffers = new DynamicVertexBuffer[_lodMeshes.Length];
         _lodIndices = new IndexBuffer[_lodMeshes.Length];
         _scratch = new VertexPositionColorTexture[_lodMeshes.Length][];
         for (int i = 0; i < _lodMeshes.Length; i++)
         {
-            var (depth, section) = WarpMeshFactory.LodTiers[i];
-            var mesh = WarpMeshFactory.Generate(depth, section);
+            var (depth, section) = WarpMeshFactory.LodTiers[i % tiers];
+            var mesh = i < tiers ? WarpMeshFactory.GenerateNative(depth, section) : WarpMeshFactory.Generate(depth, section);
             _lodMeshes[i] = mesh;
             _scratch[i] = new VertexPositionColorTexture[mesh.VertexCount];
             _lodBuffers[i] = new DynamicVertexBuffer(
@@ -214,8 +217,15 @@ public sealed class WarpRenderer : IDisposable
             return;
         }
 
-        // --- Funnel: textured double-horn vortex ---------------------------------
-        int tier = SelectLodTier(world, projection, worldRadius);
+        // --- Funnel: the original's textured vortex --------------------------------
+        bool native = Visuals?.IsOn(VisualFlags.AlephGlimpseKey) != true;
+        // Everyone else gives an aleph the port's larger size; the target pane (no perspective) already frames it.
+        if (native && projection.M44 == 0f)
+        {
+            world = Matrix.CreateScale(1f / VisualScaleMultiplier) * world;
+            worldRadius /= VisualScaleMultiplier;
+        }
+        int tier = SelectLodTier(world, projection, worldRadius) + (native ? 0 : WarpMeshFactory.LodTiers.Length);
         var nativeTexture = FunnelTexture(textureName);
         string? stem = _funnelStems.GetValueOrDefault(textureName);
         var hdTexture = stem is null ? null : _hd.EmissiveTexture(stem);
@@ -245,8 +255,8 @@ public sealed class WarpRenderer : IDisposable
         _gd.Indices = _lodIndices[tier];
         _gd.DrawIndexedPrimitives(PrimitiveType.TriangleList, 0, 0, _lodMeshes[tier].TriangleCount);
 
-        // --- Star core: two counter-rotating f02 decals --------------------------
-        DrawStarCore(world, view, projection, worldRadius, warpId);
+        // --- Star core: two counter-rotating f02 decals, on the tip (alephgeo.cpp:188-208) ---
+        DrawStarCore(native ? Matrix.CreateTranslation(0f, 0f, -1f) * world : world, view, projection, worldRadius, warpId, native);
 
         // P568 — per-aleph diagnostics (throttled; ALLEGIANCE_DEBUG_WARP=1).
         MaybeLogDiag(warpId, world, worldRadius, tier);
@@ -328,7 +338,7 @@ public sealed class WarpRenderer : IDisposable
         return AlephPalette.FromPixels(pixels);
     }
 
-    private void DrawStarCore(Matrix world, Matrix view, Matrix projection, float worldRadius, short warpId)
+    private void DrawStarCore(Matrix world, Matrix view, Matrix projection, float worldRadius, short warpId, bool native = false)
     {
         var relPos = new Vector3(world.M41, world.M42, world.M43);   // camera-relative centre
 
@@ -338,7 +348,7 @@ public sealed class WarpRenderer : IDisposable
         WarpBombVisual.Countdown? bomb = BombCountdowns is not null && BombCountdowns.TryGetValue(warpId, out var countdown)
             ? countdown : null;
         float starScale = WarpBombVisual.ResolveStarScale(Visuals, bomb, transitScale);
-        float starSize = starScale * worldRadius;                    // 0.1 × rim radius idle
+        float starSize = starScale * worldRadius * (native ? 2f : 1f);   // native: 0.1 × radius to each side (engine/context.cpp:211-224)
 
         var tex = _starTexture ?? _native.SoftFallback;
         if (_starTexture is null)

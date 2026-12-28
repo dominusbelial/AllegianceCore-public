@@ -28,6 +28,21 @@ public class WarpMeshFactoryTests
         Assert.Equal(0, mesh.Indices.Length % 3);
     }
 
+    [Theory]
+    [InlineData(0, 0f, 0f, -1f)]        // the tip, forward
+    [InlineData(4, 0.5f, 0.5f, -0.25f)]
+    [InlineData(8, 1f, 0f, 0f)]         // the rim
+    public void Native_funnel_has_the_originals_single_shape(int ring, float radius, float bright, float z)
+    {
+        var mesh = WarpMeshFactory.GenerateNative();
+        Assert.Equal(9 * 33, mesh.VertexCount);
+        Assert.Equal(8 * 32 * 2, mesh.TriangleCount);
+        int vertex = ring * 33;
+        Assert.Equal((radius, z), (mesh.Positions[vertex * 3], mesh.Positions[vertex * 3 + 2]));
+        Assert.Equal(bright, mesh.Colors[vertex * 4]);
+        Assert.All(mesh.Indices, i => Assert.InRange(i, 0, mesh.VertexCount - 1));
+    }
+
     [Fact]
     public void AllIndices_AreWithinVertexRange()
     {

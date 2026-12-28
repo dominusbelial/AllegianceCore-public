@@ -169,11 +169,16 @@ public sealed partial class Game1
         // no half-switched frame). The palette needs no republish: the Jet screen
         // adapter reads the published variant per frame.
         if (skinChanged) _screenSkins?.Publish(_hudSkins!.Active.Renderer.Id, JetSkinEnabled());
+#if !BROWSER
+        string? look = _lookNotice; _lookNotice = null;
+#else
+        string? look = null;
+#endif
         if (!skinChanged && !paletteChanged) return;
         // MA-048 — Classic also draws outside the active skin (docked objectives, VR): no left-over colours there.
         if (skinChanged && _hudRenderer is not null) _hudRenderer.SkinInk = null;
         SaveHudSettingsQuietly(); // activation succeeded; now persist and announce
-        _hudSkinNotice = HudSkinNotice.Format(_hudSkins!.Active.Definition.Name, ActiveJetPalette());
+        _hudSkinNotice = look ?? HudSkinNotice.Format(_hudSkins!.Active.Definition.Name, ActiveJetPalette());
         _hudSkinNoticeUntil = _nowSeconds + 2;
     }
 

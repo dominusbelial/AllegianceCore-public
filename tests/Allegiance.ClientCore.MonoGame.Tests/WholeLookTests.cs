@@ -62,6 +62,18 @@ public sealed class WholeLookTests
     }
 
     [Fact]
+    public void The_original_brings_the_classic_hud_and_the_way_back_the_players_own()
+    {
+        var original = WholeLooks.Of(WholeLook.Original); var fresh = WholeLooks.Of(WholeLook.New);
+        Assert.Equal("classic", WholeLooks.HudOf(original, "modern"));
+        Assert.Equal("modern", WholeLooks.HudOf(fresh, "classic"));
+        Assert.Equal("jet", WholeLooks.HudOf(fresh, "jet"));
+        fresh.HudSkin = "classic";   // a player who flies the new look with the classic HUD
+        Assert.Equal("classic", WholeLooks.HudOf(fresh, "classic"));
+        Assert.Equal(WholeLook.New, WholeLooks.Which(fresh, true, true));
+    }
+
+    [Fact]
     public void The_menu_goes_round_and_offers_an_own_mix_while_it_is_kept()
     {
         WholeLook[] Round(bool own) { var l = WholeLook.New; return [.. Enumerable.Range(0, 4).Select(_ => l = WholeLooks.Next(l, own))]; }

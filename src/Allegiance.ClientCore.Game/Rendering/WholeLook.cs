@@ -1,12 +1,13 @@
 using System.Text.Json.Serialization;
+using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>WL1 — the look of the whole game in one choice. A port addition; <see cref="New"/> is the default.</summary>
 public enum WholeLook { New, Best, Original, Own }
 
-/// <summary>WL1 — everything the choice covers. What the player sees and hears of the battle; never what decides it: the view range,
-/// the target marks and the rest of the HUD are not in here.</summary>
+/// <summary>WL1 — everything the choice covers. What the player sees and hears of the battle; never what decides it: the view range
+/// and the target marks are not in here.</summary>
 public sealed class LookState
 {
     public VisualOptions? Visuals { get; set; }
@@ -18,6 +19,9 @@ public sealed class LookState
     /// <summary>The original's explosions, smoke and flat light instead of the port's.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool ClassicEffects { get; set; }
+    /// <summary>The HUD skin the player had on this side; null is the look's own (<see cref="WholeLooks.HudOf"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? HudSkin { get; set; }
 }
 
 public static class WholeLooks
@@ -47,7 +51,7 @@ public static class WholeLooks
     {
         WholeLook.New => "new ships, sky, effects and sounds",
         WholeLook.Best => "the new look with every effect, for a strong graphics card",
-        WholeLook.Original => "ships, sky, effects and sounds as in 2000",
+        WholeLook.Original => "ships, sky, effects, sounds and HUD as in 2000",
         _ => "the mix you made yourself",
     };
 
@@ -56,7 +60,12 @@ public static class WholeLooks
         ? new() { Visuals = VisualOptions.Parse(OriginalVisuals, out _), Sky = "native", Remodelled = false, NewSoundMix = false, NewEffects = false, ClassicEffects = true }
         : new() { Visuals = VisualOptions.Parse(look == WholeLook.Best ? BestVisuals : "", out _) };
 
-    /// <summary>Which choice this is. The black sky is the light one for slow computers: it fits every look.</summary>
+    /// <summary>The HUD that comes with a look: the original has the classic one; the new look leaves it for the modern one and keeps any
+    /// other skin.</summary>
+    public static string HudOf(LookState look, string shown)
+        => look.HudSkin ?? (look.ClassicEffects ? HudSkinIds.Classic : shown == HudSkinIds.Classic ? HudSkinIds.Modern : shown);
+
+    /// <summary>Which choice this is; the HUD does not count, so any skin can go with any look. The black sky is the light one for slow computers: it fits every look.</summary>
     public static WholeLook Which(LookState now, bool remodels, bool newMix)
     {
         foreach (var look in new[] { WholeLook.New, WholeLook.Best, WholeLook.Original })

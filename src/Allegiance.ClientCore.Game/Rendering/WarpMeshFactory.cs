@@ -228,11 +228,40 @@ public static class WarpMeshFactory
             }
         }
 
+        return new WarpMesh(pos, col, uv, Triangles(ringCount, countSection));
+    }
+
+    /// <summary>WL1 — the original's own aleph (effect/alephgeo.cpp:80-124): one funnel. The rim lies at z = 0, the tip at z = -1,
+    /// in the warp's forward direction, and the star sits on the tip.</summary>
+    public static WarpMesh GenerateNative(int countDepth = DefaultCountDepth, int countSection = DefaultCountSection)
+    {
+        int sections = countSection + 1, count = (countDepth + 1) * sections;
+        var pos = new float[count * 3];
+        var col = new float[count * 4];
+        var uv = new float[count * 2];
+        for (int ring = 0; ring <= countDepth; ring++)
+        {
+            float r = (float)ring / countDepth, bright = Brightness(r);
+            for (int j = 0; j < sections; j++)
+            {
+                float angle = MathF.Tau * j / countSection;
+                int vi = ring * sections + j;
+                (pos[vi * 3], pos[vi * 3 + 1], pos[vi * 3 + 2]) = (r * MathF.Cos(angle), r * MathF.Sin(angle), (1f - r) * (r - 1f));
+                (col[vi * 4], col[vi * 4 + 1], col[vi * 4 + 2], col[vi * 4 + 3]) = (bright, bright, bright, 1f);
+                (uv[vi * 2], uv[vi * 2 + 1]) = (TwistU(j, countSection, r), r);
+            }
+        }
+        return new WarpMesh(pos, col, uv, Triangles(countDepth + 1, countSection));
+    }
+
+    private static int[] Triangles(int ringCount, int countSection)
+    {
+        int sections = countSection + 1;
         // Grid triangulation between consecutive rings: each pair of adjacent
         // vertices on ring i and the same pair on ring i+1 forms a quad → 2
         // triangles. Winding is arbitrary here: WarpRenderer renders with
         // back-face culling disabled (a hollow funnel must show its inner wall).
-        var indices = new List<int>(2 * countDepth * countSection * 6);
+        var indices = new List<int>((ringCount - 1) * countSection * 6);
         for (int ring = 0; ring < ringCount - 1; ring++)
         {
             int row0 = ring * sections;
@@ -249,6 +278,6 @@ public static class WarpMeshFactory
             }
         }
 
-        return new WarpMesh(pos, col, uv, indices.ToArray());
+        return indices.ToArray();
     }
 }

@@ -226,7 +226,7 @@ in the in-flight Ctrl+F6 panel.
 
 ## Three ready sets
 
-In the game: **Options → Look** goes through New (the default), Best looking and Original, sounds included. With a remodel pack
+In the game: **Options → Look** goes through New (the default), Best looking and Original, sounds and HUD included. With a remodel pack
 **Alt+L** changes between new and original at any moment, also in a battle. The sets below are for start options.
 
 Copy a set into one `--visuals ...` start option, or flip the same rows on the

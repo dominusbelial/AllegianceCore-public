@@ -158,6 +158,7 @@ sealed class Check : Game
         double Average(int choice, float distance)
         {
             _visuals.SetChoice(VisualFlags.AlephLookKey, choice);
+            _visuals.SetToggle(VisualFlags.AlephGlimpseKey, choice == 0);   // against the double horn, the size the well replaced (WL1)
             double sum = 0;
             for (int second = 0; second < 10; second++)
             {
@@ -173,6 +174,7 @@ sealed class Check : Game
             Expect(share is > 0.8 and < 1.4, $"{name} has {share:0.00} of classic's light at {distance:0}");
         }
         _visuals.SetChoice(VisualFlags.AlephLookKey, (int)look);
+        _visuals.SetToggle(VisualFlags.AlephGlimpseKey, false);
     }
 
     private void Memory(string name)
