@@ -250,12 +250,7 @@ public sealed partial class Game1
 
         /// <summary>SK5 — the tier to use: without the sky pack a saved or asked <c>hd</c> becomes the new sky.</summary>
         public static string AvailableSkyTier(string? requested, bool skyPack)
-        {
-            string tier = EffectiveSkyTier(requested);
-            if (tier == "hd" && !skyPack) tier = "procedural";
-            // The new sky is computed on threads of its own.
-            return tier == "procedural" && !HostPlatform.HasThreads ? "black" : tier;
-        }
+            => EffectiveSkyTier(requested) is var tier && tier == "hd" && !skyPack ? "procedural" : tier;
 
         /// <summary>P588 — resolve a requested sky-tier string to the canonical
         /// tier name: <c>black</c> (default) | <c>native</c> | <c>hd</c> | <c>procedural</c>.

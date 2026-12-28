@@ -71,7 +71,27 @@ internal sealed class ProceduralSky
         Rows();
         foreach (var helper in helpers) helper.Join();
         if (Volatile.Read(ref givenUp)) return null;
+        return Finish(look, size, field, faces, rows, cloudsOnly, veil);
+    }
 
+    /// <summary>The same sky on the calling thread, a row a step: null until the last step brings it.</summary>
+    public static IEnumerable<ProceduralSky?> CreateInSteps(SectorLook look, int size)
+    {
+        var field = new SkyField(look);
+        int stride = size + 2 * Border;
+        var faces = new uint[6][];
+        var rows = new Vector3[6 * stride][];
+        for (int row = 0; row < rows.Length; row++)
+        {
+            var face = faces[row / stride] ??= new uint[stride * stride];
+            rows[row] = Row(field, face, row / stride, row % stride, size, veil: true);
+            yield return null;
+        }
+        yield return Finish(look, size, field, faces, rows, cloudsOnly: false, veil: true);
+    }
+
+    private static ProceduralSky Finish(SectorLook look, int size, SkyField field, uint[][] faces, Vector3[][] rows, bool cloudsOnly, bool veil)
+    {
         var stars = cloudsOnly ? [] : MakeStars(look, field);
         // Added up in a fixed order, so that thread timing cannot change the last bit.
         var light = new Vector3[9];

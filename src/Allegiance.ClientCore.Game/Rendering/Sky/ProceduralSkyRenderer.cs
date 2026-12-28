@@ -58,7 +58,9 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     private readonly Dictionary<SectorLook, Entry> _skies = new();
     private readonly CancellationTokenSource _stop = new();
     private readonly AutoResetEvent _work = new(false);
-    private readonly Thread _thread;
+    private readonly Thread? _thread;   // null on a page: Pump computes, a few milliseconds a frame
+    private const double StepMilliseconds = 3;
+    private (Entry Job, int Size, IEnumerator<ProceduralSky?> Steps, double Milliseconds)? _stepping;
     private Entry? _viewed, _next;
     private float _pixel = 0.0014f;
 
@@ -110,6 +112,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
         SunDisc = _sun.DrawDisc;
         SunGlow = _sun.DrawGlow;
         // One thread that outlives the skies; lower priority, so that the frame always comes first.
+        if (!HostPlatform.HasThreads) return;
         _thread = new Thread(Work) { IsBackground = true, Name = "procedural sky", Priority = ThreadPriority.BelowNormal };
         _thread.Start();
     }
@@ -238,21 +241,10 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
                 if (job is null) { _work.WaitOne(); continue; }
                 var watch = Stopwatch.StartNew();
                 // Give up on a full sky nobody waits for any more.
-                bool Wanted() => !_stop.IsCancellationRequested && (size == PreviewSize || job == _viewed || job == _next);
+                bool Wanted() => !_stop.IsCancellationRequested && StillWanted(job, size);
                 var sky = ProceduralSky.Create(job.Look, size, _workers, Wanted);
                 if (sky is null) continue;
-                var vertices = size == PreviewSize ? StarQuads(sky.Stars, _pixel) : null;
-                lock (_gate)
-                {
-                    if (size == PreviewSize)
-                    {
-                        job.Stars = sky.Stars;
-                        (job.StarVertices, job.StarPixel) = (vertices, _pixel);
-                        job.Light = sky.Light;
-                        job.PreviewData = sky;
-                    }
-                    else (job.FullData, job.FullRows) = (sky, 0);
-                }
+                Take(job, size, sky);
                 if (size != PreviewSize)
                     Console.WriteLine($"[sky] sector {job.Look.SectorId}: {job.Look.Family} sky, 6 x {size}, computed in {watch.ElapsedMilliseconds} ms on {_workers} background thread(s)");
             }
@@ -262,6 +254,46 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
         {
             // A sky is decoration: without this thread new sectors stay black, but the game goes on.
             Console.WriteLine($"[sky] the procedural sky stopped: {e}");
+        }
+    }
+
+    private bool StillWanted(Entry job, int size) => size == PreviewSize || job == _viewed || job == _next;
+
+    /// <summary>The worker of a machine without threads: some rows of a sky in every frame.</summary>
+    private void Step()
+    {
+        var watch = Stopwatch.StartNew();
+        if (_stepping is { } old && !StillWanted(old.Job, old.Size)) _stepping = null;
+        if (_stepping is null)
+        {
+            var (next, wantedSize) = NextJob();
+            if (next is null) return;
+            _stepping = (next, wantedSize, ProceduralSky.CreateInSteps(next.Look, wantedSize).GetEnumerator(), 0);
+        }
+        var (job, size, steps, spent) = _stepping.Value;
+        do steps.MoveNext();
+        while (steps.Current is null && watch.Elapsed.TotalMilliseconds < StepMilliseconds);
+        spent += watch.Elapsed.TotalMilliseconds;
+        _stepping = (job, size, steps, spent);
+        if (steps.Current is not { } sky) return;
+        _stepping = null;
+        Take(job, size, sky);
+        Console.WriteLine($"[sky] sector {job.Look.SectorId}: {job.Look.Family} sky, 6 x {size}, computed in {spent:0} ms between frames");
+    }
+
+    private void Take(Entry job, int size, ProceduralSky sky)
+    {
+        var vertices = size == PreviewSize ? StarQuads(sky.Stars, _pixel) : null;
+        lock (_gate)
+        {
+            if (size == PreviewSize)
+            {
+                job.Stars = sky.Stars;
+                (job.StarVertices, job.StarPixel) = (vertices, _pixel);
+                job.Light = sky.Light;
+                job.PreviewData = sky;
+            }
+            else (job.FullData, job.FullRows) = (sky, 0);
         }
     }
 
@@ -284,6 +316,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     /// <summary>Move finished skies to the graphics card, at most a slice per call. Call once per frame.</summary>
     public void Pump()
     {
+        if (_thread is null) Step();
         Entry? full;
         lock (_gate)
         {
@@ -504,7 +537,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     {
         _stop.Cancel();
         _work.Set();
-        _thread.Join(TimeSpan.FromSeconds(5));
+        _thread?.Join(TimeSpan.FromSeconds(5));
         lock (_gate)
         {
             foreach (var entry in _skies.Values) Release(entry);
