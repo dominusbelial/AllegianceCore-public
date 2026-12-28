@@ -205,6 +205,10 @@ jobs:
           keyargs=()
           if [[ -n "${RELEASE_UPDATE_SIGNING_KEY_PEM:-}" ]]; then
             printf '%s' "$RELEASE_UPDATE_SIGNING_KEY_PEM" > "$RUNNER_TEMP/signing.pem"
+            # The game only accepts what fits the public key it ships with.
+            if ! diff <(openssl pkey -in "$RUNNER_TEMP/signing.pem" -pubout) packaging/feed-public.pem > /dev/null; then
+              rm -f "$RUNNER_TEMP/signing.pem"; echo "::error::The signing secret does not fit packaging/feed-public.pem"; exit 1
+            fi
             keyargs=(--key "$RUNNER_TEMP/signing.pem")
           fi
           dotnet run --project tools/feedbuild -- \

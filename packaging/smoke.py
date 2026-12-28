@@ -71,6 +71,8 @@ def installed_version(bundle):
     path = (app if app.is_dir() else bundle) / 'autoupdate' / 'installed.json'
     if not path.is_file():
         raise ValueError('Missing autoupdate/installed.json')
+    if 'BEGIN PUBLIC KEY' not in (path.parent / 'feed-public.pem').read_text():
+        raise ValueError('autoupdate/feed-public.pem is not a public key')
     return json.loads(path.read_text())['version']
 
 

@@ -322,6 +322,15 @@ def write_installed_manifest(bundle, version):
     (state_dir / 'installed.json').write_text(json.dumps(manifest, separators=(',', ':')) + '\n')
 
 
+def ship_feed_key(bundle):
+    """The public half of the release key: with it the game accepts our signed updates and remodel packs, and only ours."""
+    key = (REPO / 'packaging/feed-public.pem').read_text()
+    if 'BEGIN PUBLIC KEY' not in key or 'PRIVATE' in key:
+        raise ValueError('packaging/feed-public.pem must hold a public key and nothing else')
+    (bundle / 'autoupdate').mkdir(parents=True, exist_ok=True)
+    (bundle / 'autoupdate/feed-public.pem').write_text(key)
+
+
 def build(args):
     validate_args(args)
     output = args.output.resolve()
@@ -411,6 +420,7 @@ def build(args):
         # fallback that an untouched tree would return anyway. Write this after
         # the packaging-only inventory so the manifest is a complete, consistent
         # picture of the files that ship.
+        ship_feed_key(bundle)
         write_installed_manifest(bundle, args.version)
         if args.rid == 'osx-arm64':
             mac_app(bundle)

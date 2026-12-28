@@ -418,6 +418,21 @@ class PackagingTests(unittest.TestCase):
             manifest = json.loads((bundle / 'autoupdate' / 'installed.json').read_text())
             self.assertEqual(['game.dll'], [entry['path'] for entry in manifest['files']])
 
+    def test_bundle_holds_the_public_release_key_and_never_a_private_one(self):
+        with tempfile.TemporaryDirectory() as temp:
+            bundle = Path(temp) / 'Allegiance-linux-x64'
+            bundle.mkdir()
+            package.ship_feed_key(bundle)
+            package.write_installed_manifest(bundle, '1.0.0')
+            self.assertEqual((package.REPO / 'packaging/feed-public.pem').read_text(),
+                             (bundle / 'autoupdate/feed-public.pem').read_text())
+            self.assertEqual('1.0.0', smoke.installed_version(bundle))
+            repo = Path(temp) / 'repo'
+            (repo / 'packaging').mkdir(parents=True)
+            (repo / 'packaging/feed-public.pem').write_text((package.REPO / 'packaging/feed-public.pem').read_text().replace('PUBLIC', 'PRIVATE'))
+            with patch.object(package, 'REPO', repo), self.assertRaisesRegex(ValueError, 'public key'):
+                package.ship_feed_key(bundle)
+
     def test_dev_bundle_reports_zero_version(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

@@ -105,8 +105,8 @@ The full text with commands is in `packaging/README.md`, "Publishing a remodel p
 3. `remodel-pack check` unpacks everything and compares it, as the game does.
 4. Once: make the release `remodel-packs` and mark it as a **pre-release**. Otherwise it becomes "latest" and hides the game's own release.
 5. Upload the parts and the file list first and the `.json` **last**. From that moment players see the pack.
-6. Start the workflow `remodel-pack-check` by hand. It downloads what is published and checks it; it cannot publish. It needs the repository variable
-   `REMODEL_PACK_PUBLIC_KEY`. It has never run, because there is nothing to check yet.
+6. Start the workflow `remodel-pack-check` by hand. It downloads what is published and checks it; it cannot publish. It uses
+   `packaging/feed-public.pem`, the key every bundle ships with. It has never run, because there is nothing to check yet.
 
 ## What a person has to try
 

@@ -198,7 +198,9 @@ key once, outside the repo (the publish guard scans for secrets):
   `RELEASE_UPDATE_SIGNING_KEY_PEM` (release.yml's `feed` job reads it; the file
   never enters the tree or an artifact).
 - The public half (derive with `openssl ec -in signing.pem -pubout`) is what
-  clients pin: ship it as `<app>/autoupdate/feed-public.pem` with the bundle, or
+  clients pin: it is `packaging/feed-public.pem` in this repository, and `package.py`
+  puts it into every bundle as `<app>/autoupdate/feed-public.pem`. A new key pair needs
+  a new game release first: older games refuse what the new key signs. For tests,
   set `ALLEGIANCE_UPDATE_PUBLIC_KEY` / `ALLEGIANCE_UPDATE_PUBLIC_KEY_FILE`.
 - The feed itself: release.yml's `feed` job unpacks each verified portable
   bundle and runs `tools/feedbuild` (manifest of every application file with
@@ -217,9 +219,9 @@ The remodelled ships are not in any installer. Players get them from the game's 
 the tag `remodel-packs` of the public repository (`RemodelPackSource.Official` in `src/Allegiance.Update/Remodel/RemodelPackSource.cs`).
 Until a manifest lies there the game says "not published yet". A pack folder is the same thing `ALLEGIANCE_REMODEL_PACK_PATH` points to.
 
-**Once, before the first pack.** Packs are signed with the same key as the update feed (see "Release signing" above). A player's game can only check
-them if the public half lies in the bundle as `autoupdate/feed-public.pem`. **Today `package.py` does not put it there**, so released games say
-"not in this version" and download nothing. Shipping it also switches on the automatic update for lobbies that advertise a feed: decide both together.
+Packs are signed with the same key as the update feed (see "Release signing" above). The game checks them with `autoupdate/feed-public.pem`, which every
+bundle holds since 1.0.0; older released games say "not in this version" and download nothing. The key also switches on the automatic update for lobbies
+that advertise a feed.
 
 **For every pack**, on the machine that has the pack folder and the private key:
 
