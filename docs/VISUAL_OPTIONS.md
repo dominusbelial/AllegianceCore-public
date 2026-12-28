@@ -203,7 +203,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
 | Aleph transit swell (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. The flash stays small: at most 0.8 of the rim radius and about 20 degrees of the view. (The large swell is native's sign of a bombed aleph and is always drawn.) | off | not measured | — |
 | Aleph bomb pulse (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |
-| Remodelled asteroids (`asteroids.remodel`) | Detailed rocks from the remodel pack wherever it has one; position, size, collision and spin stay as the original. The menu row only appears when a rock pack is installed. | off | not measured | rock remodel pack |
+| Remodelled asteroids (`asteroids.remodel`) | Detailed rocks from the remodel pack wherever it has one; position, size, collision and spin stay as the original. The menu row only appears when a rock pack is installed. | on (with a pack) | not measured | rock remodel pack |
 | Crystal Lance beam (`crystalLance`) | Crystal-race laser projectiles draw as a red beam with a white-hot core; no stock weapon uses that look, so a normal game never shows it. | off | not measured | — |
 
 ## Related start options (not in the Visuals page)

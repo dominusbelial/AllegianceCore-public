@@ -556,6 +556,7 @@ public static class VisualFlags
             "Remodelled asteroids",
             "detailed rocks from the remodel pack",
             VisualFlagKind.Toggle,
+            DefaultOn: true,   // WL1 — part of the new look; nothing without a pack
             NeedsRockPack: true),
         // MA027 — native draws no cabin.
         new VisualFlag(

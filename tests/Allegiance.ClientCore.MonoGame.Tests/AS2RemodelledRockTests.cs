@@ -90,11 +90,11 @@ public sealed class AS2RemodelledRockTests : IDisposable
     }
 
     [Fact]
-    public void The_flag_is_off_by_default_and_can_be_saved_and_overridden()
+    public void The_flag_is_on_by_default_and_can_be_saved_and_overridden()
     {
-        Assert.False(new VisualOptions().IsOn(VisualFlags.AsteroidRemodelKey));
-        var on = new VisualOptions(); on.SetToggle(VisualFlags.AsteroidRemodelKey, true);
-        Assert.True(on.Clone().IsOn(VisualFlags.AsteroidRemodelKey));
+        Assert.True(new VisualOptions().IsOn(VisualFlags.AsteroidRemodelKey));   // WL1 — part of the new look
+        var off = new VisualOptions(); off.SetToggle(VisualFlags.AsteroidRemodelKey, false);
+        Assert.False(off.Clone().IsOn(VisualFlags.AsteroidRemodelKey));
         Assert.Equal("asteroids.remodel", VisualFlags.AsteroidRemodelKey);
     }
 
@@ -109,7 +109,7 @@ public sealed class AS2RemodelledRockTests : IDisposable
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
         Assert.Equal(OptionsMenuModel.Page.Visuals, menu.Current);
-        Assert.Equal(pack ? 1 : 0, menu.Rows(state).Count(r => r.Label.StartsWith("Remodelled asteroids: off - ")));
+        Assert.Equal(pack ? 1 : 0, menu.Rows(state).Count(r => r.Label.StartsWith("Remodelled asteroids: on - ")));
     }
 
     [Theory]

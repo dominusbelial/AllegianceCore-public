@@ -38,6 +38,13 @@ public sealed class WholeLookTests
     }
 
     [Fact]
+    public void Remodelled_rocks_belong_to_the_new_look()
+    {
+        Assert.True(WholeLooks.Of(WholeLook.New).Visuals!.IsOn(VisualFlags.AsteroidRemodelKey));
+        Assert.False(WholeLooks.Of(WholeLook.Original).Visuals!.IsOn(VisualFlags.AsteroidRemodelKey));
+    }
+
+    [Fact]
     public void Nothing_that_decides_a_fight_is_in_a_look()
     {
         string[] covered = [.. WholeLooks.OriginalVisuals.Split(',').Select(pair => pair.Split('=')[0])];

@@ -28,6 +28,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     private readonly double _limit = double.Parse(option("limit", "100"));
     private readonly List<(string Look, string Shot, int W, int H, Color[] Pixels)> _tiles = [];
     private bool _frozen;
+    private int _switched;
     private int _look, _shot, _frames, _warmup, _step;
     private double _light;
     private readonly bool _remodelled = option("ships", "classic") == "remodelled";
@@ -96,6 +97,11 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
             Set("_graphicsSettingsVisible", true); Set("_graphicsRow", 25);
             for (; _panelSteps < int.Parse(option("panel", "0")) && _frames > 400; _panelSteps++)
                 typeof(Game1).GetMethod("StepTextureMemory", Hidden)!.Invoke(game, [1]);
+        }
+        if (option("switch", "off") == "on" && _look != _switched)   // WL1 — the look key between two looks of the sheet
+        {
+            typeof(Game1).GetMethod("SwitchWholeLook", Hidden)!.Invoke(game, null);
+            _switched = _look;
         }
         var visuals = Get<VisualOptions>("_visuals");
         if (VisualFlags.Find("modelLights.look") is not null) visuals.SetChoice("modelLights.look", Math.Max(Array.IndexOf(Names, _looks[_look]), 0));

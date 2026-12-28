@@ -29,7 +29,7 @@ public static class WholeLooks
         + "shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,"
         + "stationRing.look=classic,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
         + "chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,"
-        + "engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off";
+        + "engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off";
 
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =
