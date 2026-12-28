@@ -16,6 +16,12 @@ missions, spectating), a **dedicated TCP server**, a **lobby**, **autonomous
 bots** and an **MCP bot driver**. Everything is cross-checked against the
 445k-line native C++ source (`src/`), with wire messages byte-exact.
 
+## See it in action
+
+- [**200 vs 200 Space Battle**](https://www.youtube.com/watch?v=vcMQk9N3xCw): the trailer, recorded in the game
+- [**Press F2 – The Game Films Itself**](https://www.youtube.com/watch?v=AbAvuj8sF58): the automatic camera
+- [**Watch Yourself Fly**](https://www.youtube.com/watch?v=iEG8ekVaTrg): V, Shift+V and F11, three ways to see your own ship
+
 ## What works today
 
 **Playing**
