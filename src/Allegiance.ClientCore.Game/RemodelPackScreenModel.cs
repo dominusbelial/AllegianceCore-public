@@ -191,7 +191,7 @@ public sealed class RemodelPackScreenModel
         {
             Say($"Installed: {KindName(have.PackKind)}, version {have.Version}", Tone.Strong);
             if (s.RestartNeeded) Say("Close the game and start it again: then your ships have the new look.", Tone.Warning);
-            else if (s.Damage.Length == 0 && LookKey.Length > 0) Say($"{LookKey} changes between the classic and the remodelled ships during a match.");
+            else if (s.Damage.Length == 0 && LookKey.Length > 0) Say($"{LookKey} changes between the new and the original look of the whole game, also in a match.");
         }
         else if (s.RestartNeeded) Say("The pack is removed. After the next start of the game all ships have the classic look.", Tone.Strong);
         Say(s.Problem, Tone.Warning);

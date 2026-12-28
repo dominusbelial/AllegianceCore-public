@@ -325,7 +325,7 @@ One Fast sweep, 20,484 cases, 1477.8 s, on a machine shared with other sessions 
 | --- | --- | --- |
 | `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch, same hashes |
 | `P656cFinaleLiveTests` side 1, both methods | "loopback condition timed out", 15 s | OS1's own: the rig parked its ship in front of the door without touching it. It now flies in; pass 3/3 |
-| `MinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station` | not docked within the tick budget, 24 s | pass 3/3; ledgered; **cause found**, below |
+| `MinerDecisionCycleLiveTests.Idle_npc_autonomously_mines_full_bag_and_sells_at_friendly_station` | not docked within the tick budget, 24 s | pass 3/3; ledgered; **cause found**, below; again on 2026-12-27, then 15/15 alone |
 | `P855TrapHackTests.Out_of_range_wing_id_emits_one_traphack_event_and_flood_is_rate_limited` | a `GetMoney()` line among the nine | pass 3/3; ledgered |
 | `LiveRelaunchTests.Depleted_lander_relaunches_off_carrier_with_slots_and_is_resupplied` | cookie 1, not 2 | pass 3/3; ledgered, same signature |
 

@@ -40,6 +40,16 @@ Renders of original ship models (reference images used to generate the Meshy
 models below) are in `docs/meshy_hints/`, and many screenshots in
 `docs/reports/` show original game art.
 
+## Made for this project
+
+| What | Made how | Licence |
+|---|---|---|
+| Music: menu, hangar, patrol, battle (`Content/Music/`) | composed for this game with Tumblefly and an FM-1 synthesizer; the orchestral samples in it are CC0 1.0 | MIT, see [`Content/Music/README.md`](src/Allegiance.ClientCore.MonoGame/Content/Music/README.md) |
+| New sounds for the Nova Bomb, the aleph blast and the backgrounds (`Content/Sounds/port_*.ogg`) | computed, no recordings from elsewhere; parts of them with Tumblefly and an FM-1 synthesizer | MIT, like the code |
+| The skies and suns of the sectors | computed by the game | MIT, part of the code |
+| The five planets in the player downloads: Ember, Tempest, Haven, Rust and Shatter | computed maps, no photographs; not in this repository | MIT, the licence is in the `planets` folder |
+| Remodelled ships, stations, missiles, probes and asteroids (the separate remodel packs) | new models based on the original artwork | MIT, FreeAllegiance and the AllegianceCore-remodels contributors; the licence is in the pack |
+
 ## Meshy-generated ship models
 
 108 `.fbx` ship models (`src/Allegiance.ClientCore.MonoGame/Content/Models/`,

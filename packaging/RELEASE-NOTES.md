@@ -1,86 +1,83 @@
-AllegianceCore: portable bundles plus Windows setup and Linux AppImage.
+AllegianceCore 1.0.0: the space battles of the year 2000, with the original's rules and a new look.
 
-## New since v0.1.8
+## The game has a new look, and the old one is one key away
 
-This release brings a large round of behaviour fixes against the original game (combat, ripcord,
-economy, drone orders, scoring, autopilot and loadouts), a faster server for big battles, the
-browser client's HUD and commander screens at parity with the desktop, and a .NET security update.
+![The same flight in the new look and, one key later, in the original look](https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/v1.0.0/docs/images/look-switch-1.0.0.jpg)
 
-**Hangar and loadouts**
-- Buying a loadout re-uses the parts you already have, launches only when everything was bought, and
-  arms the re-used parts, as in the original.
-- **Default** fills the cargo hold; your custom loadout slots are saved per core, and the same hull
-  restores your last loadout.
-- In the browser hangar, **Ctrl+digit** saves and **digit** restores a custom loadout slot.
+- **New sky, sun and planets** for everybody. Each sector has its own computed sky with a glowing sun that ships and
+  stations can hide, and a planet that turns. The sky colours the ships, stations and rocks in it.
+- **New effects:** weapon shots, shield hits, mining beams, booster exhaust, ship lights, alephs and explosions.
+- **Remodelled ships, stations, missiles, probes and asteroids** of all factions, in their original paint, as a free
+  extra download from the game's own menu (see below).
+- **Options → Look** changes everything at once: **New**, **Best looking** (every effect, for a strong graphics card) or
+  **Original** (ships, sky, effects, sounds and HUD as in 2000). With a remodel pack, **Alt+L** does it at any moment,
+  also in the middle of a battle.
+- The look never changes the rules: sizes, weapon mounts, docking places and collisions are the original's in both.
+- If you played an earlier version, your own settings stay. Choose **Options → Look → New** to get the new look.
 
-**Gameplay closer to the original**
-- **Combat:** blast damage, gunners, missile spread and retargeting, warp bombs, pod position, loot,
-  kill credit, and ejecting clears missiles locked on you.
-- **Ripcord:** the anchor is the nearest friendly station (or the right ship), and autopilot can
-  ripcord you to a friendly station in another sector.
-- **Ships:** carrier launches, probes, cloak swaps, launch slots and collision hulls behave as in the
-  original; crowding and out-of-bounds damage are credited like the original's collision damage.
-- **Economy:** start-of-game donations, resupply and cargo restock, drone launch rules, and asteroid
-  mining and regrowth follow the original; players who join mid-game donate automatically.
-- **Drone orders** and **match rules and scoring** match the original.
-- **Autopilot** disengages on any throttle input and on the same keys as the original, in both the
-  desktop and browser clients; starmap goto and order buoys work as in the original.
-- NPC constructors accept a build order at an asteroid in another sector and travel there.
-- Training **Mission 4** no longer stalls at its third goal.
+## Remodelled ships: which pack for which card
 
-**Visuals and sound**
-- A compact **Modern HUD** (on by default): smaller labels, tidier gauges, and bar-style target
-  hull and shield. Weapon rows and target text no longer overlap.
-- The motion trail starts at the ship's original trail point. Optional per-engine trails:
-  `--visuals trail.perEngine=on`.
-- Every engine nozzle glows, not just one per ship, and missiles glow once their motor lights.
-  Each glow has a halo in the side's colour; for the original look use `--visuals engine.factionTint=off`.
-- Ship engine glows are now the original size, about half as wide as before. Optional:
-  `--visuals engine.glowFromThrust=on` brightens the engines while you thrust forward and darkens them
-  while you thrust backward; `engine.glowFade=on` fades throttle changes; `engine.nozzleGlow=on` gives
-  calmer, evenly lit nozzles.
-- Optional cabin in the cockpit view: `--visuals cockpit-interior=on`. It opens up wherever it would cover a
-  contact or part of the HUD. `cockpit-displays=on` adds a small display with a copy of your gauges and weapon,
-  readable at 1920x1080 and most larger windows.
-- Optional detailed asteroids, for players who have a remodel pack: `--visuals asteroids.remodel=on`, or
-  Options → Visuals. Only the looks change.
-- The controls list now gives the right size for a throttle step: 10%, not 20%.
-- Optional **voice captions** (Options → Sound, off by default): the text of a pilot's voice line while it
-  plays, when the chat does not already show it. The computer's own lines have no text yet.
-- Alephs look as in the original by default; the newer glimpse, transit swell and bomb pulse effects
-  are optional visuals settings.
-- Bots no longer flood sectors with probes, and probe ambient sounds are limited to the nearest ones.
-- A missing or damaged smoke texture falls back to the original smoke instead of crashing.
+| Your graphics card | What to get |
+| --- | --- |
+| 2 GB | the game as it is: original ships with the new sky, planets and effects |
+| 4 GB | the **standard pack**, about 2 GB to download |
+| 6 GB, or 8 GB for a 4K screen | the **full pack** with the largest textures, about 8 GB to download |
 
-**Skirmish and bots**
-- Stopping a skirmish no longer freezes the game.
-- A new **bot deathmatch** mode: no economy, fight to the kill goal.
-- New optional bot tactics for raids, finale strikes and leaving home (off by default).
+Get it from the main menu, **Options**. The game shows the exact size, checks every file, and goes on where it stopped
+when a download is interrupted. The packs unpack to more than twice their download size.
 
-**Performance**
-- The server does much less work per tick in large battles (about 60 % fewer allocations), with
-  faster pickups and discovery late in a match. Big battles stay at full speed for longer.
-- The client streams sector textures off the game thread and draws with less garbage, so there are
-  fewer hitches when you enter a sector.
+## Single player
 
-**Browser client (preview)**
-- The HUD, radar, chat, targeting and commander screens (orders, command camera, drag-select,
-  command bar) now match the desktop.
-- **Quick play**: open `/play/?play=1` on a lobby to go straight into flight: guest callsign, the
-  first open game, default ship.
-- Faster first load (prebuilt galaxy and distant-object art).
+- **Quick Skirmish** on the main menu puts you straight into a scout in a small battle.
+- **First Flight**, a short first lesson that leads into an easy skirmish.
+- **AI pilot (Alt+P):** a bot flies your ship and leads bomb runs or escorts bombers while you watch. Any flight key gives
+  you the ship back. **AI commander (Alt+E)** hands over your side's command and takes it back.
+- **Your team works with you.** Bots man the turrets of your bomber, escort it, talk in the chat and answer. They have
+  pilot names that end in `_bot`.
+- The bots leave the bases alone for the first eight minutes of a skirmish.
+- **A weekly challenge** against bots: three come with the game, and you can add your own as files.
+- **The final shot:** the moment that decides a match is shown again from outside before the result.
 
-**Security**
-- Updated to .NET 10.0.16 for a security fix (GHSA-rqwp-67g9-2w53) in all downloads, the browser
-  client and the server images.
+## Battles
 
-**Experimental (off by default)**
-- **VR:** a Meta Quest build (flat panel and immersive OpenXR) with Touch-controller flight and
-  offline skirmish. Not part of the downloads yet.
+- Stations and big rocks are solid where you see them, and your ship bounces off them at once.
+- Other ships are drawn where the server has them, and appear when they enter your scanner range, as in the original.
+- Alephs move at the start of every game, as in the original, and no longer end up inside asteroids.
+- Ships, probes, shots, missiles and asteroids are drawn at the original's size.
+- A marker shows when a missile fired now would reach your target, and a warning when your side sees an enemy Nova Bomb.
+- The sector map shows ships, ripcord targets, orders and build sites.
+- When you are hit, the edges of the screen turn red and the middle stays clear.
 
-**Known limits**: the Android and Quest clients are experimental and have no download. The browser
-client is a preview for Chromium-based browsers. Behaviour parity with native Allegiance is about
-99.6 % of the tracked rules; the per-area scorecard is in `docs/parity/`.
+## Sound
+
+- **Music** in the menu, the hangar and in skirmishes (Options → Sound turns it off). In online matches it is off until you
+  switch it on.
+- A new sound mix for large battles, and separate volumes for effects, your own ship, voices and music.
+- New sounds for the Nova Bomb and the aleph blast. The original's sounds are one switch away.
+
+## Your own setup
+
+- Joysticks are set up on screen instead of in a file.
+- Record your matches and watch them again (off until you switch it on).
+- Your own HUD skins, models, textures and sounds from folders. Only you see and hear them.
+- Long lists scroll, and pages with many options fit into small windows.
+
+## For people who run servers
+
+All of these are off until you switch them on: humans against AI in three levels, zombie games with infection and cure,
+holding the ship of a player whose connection drops, a battle log, a report of unusual movement, and messages to a chat
+channel. The settings are in `docs/GUIDE.md` and `docs/PORT_ADDITIONS.md`.
+
+## Good to know
+
+- **Skirmishes are still easy.** The bots fight and bomb bases, but good pilots will beat them. Better bots are the next step.
+- Epic (60 against 60) needs a strong computer; Grand (200 against 200) runs in slow motion on most.
+- If the game is slow, turn off **Planets**, **New sun** and **Sky light** under Options, Visuals, or set **Effects detail**
+  to Low (Ctrl+F6).
+- One rare crash at the start comes from .NET itself. The game avoids it with a setting; if you still see it, start the
+  game again.
+- This game has its own servers. Playing on servers of the original Allegiance is not tested.
+- The browser client is a preview, and Android and Quest have no download yet.
 
 ## Downloads (all self-contained, with native artwork and the new sky and planets):
 
