@@ -4,13 +4,14 @@ namespace Allegiance.ClientCore.MonoGame.StartWindow;
 /// <param name="Percent">The filled part of a slider; null has none.</param>
 /// <param name="SetPercent">A click on the slider or a drag along it.</param>
 /// <param name="Choice">"off" is one of several names, so it is no switch.</param>
-/// <param name="Key">An action and its key.</param>
+/// <param name="Key">The row is this action (<see cref="InputActionDef.Name"/>) and its key.</param>
+/// <param name="Fixed">There is only this value: plain text, nothing to step through.</param>
 /// <param name="Button">It does something and has no value to step through.</param>
 public sealed record StartRow(string Label, string? Value, string? Detail, Action<int> Change,
-    int? Percent = null, Action<int>? SetPercent = null, bool Button = false, bool Choice = false, bool Key = false)
+    int? Percent = null, Action<int>? SetPercent = null, bool Button = false, bool Choice = false, string? Key = null, bool Fixed = false)
 {
     /// <summary>Whether a switch is on; null when it is no switch. "on (inactive: ...)" is one too.</summary>
-    public bool? On => Value is null || Percent is not null || Choice || Key ? null : Word(Value, "on") ? true : Word(Value, "off") ? false : null;
+    public bool? On => Value is null || Percent is not null || Choice || Fixed || Key is not null ? null : Word(Value, "on") ? true : Word(Value, "off") ? false : null;
     private static bool Word(string value, string word)
         => value.StartsWith(word, StringComparison.OrdinalIgnoreCase) && (value.Length == word.Length || value.AsSpan(word.Length).StartsWith(" ("));
 
@@ -85,7 +86,7 @@ public sealed class StartWindowModel
     /// <summary>The box in the middle and its two answers.</summary>
     public static (IntroRect Box, IntroRect Yes, IntroRect No) QuestionPlaces(float width, float height)
     {
-        var box = new IntroRect(MathF.Round((width - 500) / 2), MathF.Round((height - 210) / 2), 500, 210);
-        return (box, new(box.X + 24, box.Bottom - 64, 220, 42), new(box.Right - 244, box.Bottom - 64, 220, 42));
+        var box = new IntroRect(MathF.Round((width - 560) / 2), MathF.Round((height - 210) / 2), 560, 210);
+        return (box, new(box.X + 24, box.Bottom - 64, 250, 42), new(box.Right - 274, box.Bottom - 64, 250, 42));
     }
 }

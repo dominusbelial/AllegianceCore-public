@@ -11,6 +11,8 @@ Alt+L already change, through the same functions.
 - **The pod** (`p1_pod`, one constant in `LauncherShip`) is drawn by the game's own ship renderer: the remodelled one for Modern, the original one for Classic and
   without a remodel pack. It turns 9 degrees a second at 30 pictures a second and stands still when the desktop asks for less motion. The window never waits for it.
 - **Settings, Normal:** quality, how the game is shown, resolution, monitor (with more than one), VR headset, five volumes, mouse, colours.
+  Borderless has one size only, the monitor's: plain text without arrows, and the line below says how to get another. The log has one line per monitor with the
+  number of modes SDL reports.
 - **Settings, Controls:** every action of the game's key page (F6) in its groups, a search, the standard keys and the mouse. See below.
 - **Settings, Advanced:** nine sections. The lines come from the options menu and the Ctrl+F6 panel, so a new flag appears by itself, in the section "More" when no
   rule knows it. "Do not show this window again" is in the last section, away from everything else. Remodelled ships keep their own screen in the options.
@@ -25,6 +27,11 @@ Alt+L already change, through the same functions.
 The Controls tab and F6 are two views of one thing: the same catalogue of actions, the same map, the same `keymap.json`. The launcher adds no action, name or key. What
 differs is when a change is saved: at once here, with OK there, as in the original.
 
+- Every action has a name a player can read ("Select weapon 3 / group"). All of them come from one place, `Rendering/InputActionNames.cs`: the description
+  without its remarks, or a shorter name where that is long. The tab, F6 and their questions use it. What the name leaves out and the internal name
+  (`ToggleWeapon3`, as in `keymap.json`) stand in the line below; the search finds both. The help keeps the full descriptions.
+- W and S are "Thrust forward" and "Thrust backward", the original's names (`trekinput.cpp:1448-1449`): they do not change the set throttle. A search for "throttle"
+  still finds them.
 - Click a row or press Enter, then the new key, alone or with Ctrl, Alt or Shift. Escape or a click cancels. Ctrl, Alt and Shift alone are refused and the line below
   says why; Escape cannot be chosen, because it cancels. No other key is reserved. Mouse buttons stay fixed, as they are in the game.
 - A key that is in use asks: "Swap the keys?", with both actions and the keys they will have. Cancel is the first answer.
@@ -145,7 +152,7 @@ slower each time, because the enlarging costs more than the smaller picture save
 - `LA1StartWindowTests`: Modern and Best against the definitions, preset contents, old profiles, which starts show the launcher, the default window, launcher sizes and
   scalings, nothing overlapping, contrast in both themes, the Controls tab against the key page, search, swap and reset, which starts attach a headset, desktop answers and a desktop that hangs, what the reset keeps, the 15 seconds.
 - `tools/la1-start-proof check` drives the real client: every row by keys, pointer and pad, every advanced line, values against the options and the files,
-  the questions, the next start, the reset, safe settings. It passes with a remodel pack (2,171 checks) and without (2,148).
+  the questions, the next start, the reset, safe settings. It passes with a remodel pack (3,433 checks) and without (3,406).
   Keys: taking, refusing, swapping and resetting them by keyboard, each read back from the file; then a key changed in the launcher works in the main menu and in a
   skirmish, and its old key does not. VR: with a counter in place of a headset, nothing is attached before Play, and a headset that fails leaves the switch on.
   It also opens the menus at six sizes from 1024x768 to 5120x2160: nothing runs over the edge, and a click finds what is drawn there.
@@ -154,12 +161,17 @@ slower each time, because the enlarging costs more than the smaller picture save
 - `tools/la1-start-proof controls OUT SIZES` makes the pictures of Controls and of the VR row.
 - `tools/la1-start-proof pictures OUT 1280x720@100,1920x1080@125,5120x2160@200`: seven views, light and dark. The hidden screen driver has one made-up monitor of
   1024x768, so the first page's line and the "Keep this window?" picture show sizes that no real screen has.
-- Full MonoGame suite on a build machine that draws in software: 9,705 passed, 5 failed, 7 skipped of 9,717. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
+- Full MonoGame suite on a build machine that draws in software: 9,711 passed, 5 failed, 7 skipped of 9,723. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
   two cases at 1920 wide; `P1098SkyTests`, three skies) and pass on an Intel Arc Pro B50. The skipped ones need files that machine does not have.
 - Browser tests 1,035 and 69, updater tests 103, packaging tests 25: all passed. One of the 69 needs node, which the build machine lacks; it passed elsewhere.
 - The desktop program itself, started hidden in five ways: plain and `--start-window` show the launcher, `--safe-settings` too, `--window` does not, and with the launcher
   switched off the game opens borderless. The plain start wrote no `player.json`. `--safe-settings` with a used profile kept the pilot's name, the volumes and the
   player's own quality, and made a saved full screen window and a custom quality safe.
+
+- Picture tests on the B50: `BB3` 4, `MA022` 1, `MA027` 4 and `MA028` 8 passed; `P922` 1 passed, 1 skipped (it needs the HD pack). They had gone stale: the proof tools
+  left the sky half set up, compared a faction picture or let the planet turn between two frames. Two were faults of the game, now mended: after a mesh upload the next draw
+  could use that mesh's index buffer, so a ship could be missing for as long (`HdMaterialRenderer.Streaming.cs`); and the optional cockpit interior showed through the
+  bar of the roll gauge, in Classic and Modern.
 
 ## Not verified
 

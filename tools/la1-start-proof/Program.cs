@@ -536,12 +536,35 @@ internal static class Check
         Is(Saved.SkipStartWindow, "do not show again is saved");
     }
 
+    /// <summary>Borderless has the monitor's size only: plain text, and neither a click nor a key changes it.</summary>
+    private static void SizeRow(Client client)
+    {
+        var paint = client.Get<LauncherPainter?>("_launcherPainter")!;
+        client.Set("_chosenWindow", null); client.Frames(1);
+        var item = client.Item("Fixed:Resolution");
+        Is(item.Row.Value!.EndsWith(" (your monitor)") && !item.Steps && item.Row.Detail!.Contains("Full screen or In a window"), "one size and what to do: " + item.Row.Value);
+        Is(paint.Fit(paint.Text, item.Row.Value!, LauncherLayout.Control(item).Width) == item.Row.Value, "it is not cut off");
+        Is(paint.Fit(paint.Text, item.Row.Detail!, client.Layout.Note.Width) == item.Row.Detail, "nor is the line below");
+        client.Click(item.Id); client.Set("_quickPlayMouse", null); client.Press(Keys.Enter);
+        Is(client.Get<WindowChoice?>("_chosenWindow") is null, "it stays");
+        // The made-up monitor of the hidden screen has room for no second size; a real one has.
+        var made = client.Get<IReadOnlyList<MonitorInfo>>("_monitors");
+        client.Set("_monitors", new[] { new MonitorInfo("", 0, 0, new(5120, 2160), []) });
+        client.Set("_chosenWindow", new WindowChoice { Mode = WindowMode.Window, Width = 1920, Height = 1080 });
+        client.Choose("Stepper:Resolution"); client.Press(Keys.Right);
+        Is(client.Get<WindowChoice?>("_chosenWindow") is { Width: 1920, Height: 1200 }, "a window has sizes to choose from");
+        client.Set("_chosenWindow", null); client.Frames(1);
+        Is(client.Item("Fixed:Resolution") is { Row.Value: "5120 x 2160 (your monitor)" } wide && paint.Fit(paint.Text, wide.Row.Value!, LauncherLayout.Control(wide).Width) == wide.Row.Value, "the owner's monitor is not cut off");
+        client.Set("_monitors", made);
+    }
+
     private static void Windows(Client client, ScreenSize desktop)
     {
         // A window is only kept once it was seen, and the page says so.
         client.Model.Show(StartPage.Normal);
         string Back() => client.Content.Back!.Detail!;
         Is(Back().EndsWith("everything is saved already"), "nothing is open: " + Back());
+        SizeRow(client);
         client.Choose("Stepper:Show the game"); client.Press(Keys.Left);
         Is(client.Get<WindowChoice?>("_chosenWindow") is not null && Saved.Window is null && Back().Contains("saved when you press Play"), "a chosen window that is not saved yet is said: " + Back());
         client.Set("_chosenWindow", null);

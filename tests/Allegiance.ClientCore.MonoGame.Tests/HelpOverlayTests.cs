@@ -90,7 +90,7 @@ public class HelpOverlayTests(Xunit.Abstractions.ITestOutputHelper output)
     [Theory]
     // Representative one per group — proves the table actually captures the
     // real bindings implemented in Game1 (cross-checked against the code).
-    [InlineData("W", "Throttle")]
+    [InlineData("W", "Thrust forward")]
     [InlineData("Shift", "Afterburner")]
     [InlineData("Space", "Fire weapons")]
     [InlineData("Ctrl", "Fire missile")]

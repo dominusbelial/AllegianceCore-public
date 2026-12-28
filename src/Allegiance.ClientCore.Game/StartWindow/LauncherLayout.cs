@@ -1,11 +1,11 @@
 namespace Allegiance.ClientCore.MonoGame.StartWindow;
 
-public enum ItemKind { Tab, Section, Stepper, Switch, Slider, Button, Play, Key, Field, Clear }
+public enum ItemKind { Tab, Section, Stepper, Switch, Slider, Button, Play, Key, Field, Clear, Fixed }
 
 /// <summary>Something the pointer, the keys and the pad can reach.</summary>
 public sealed record LauncherItem(ItemKind Kind, IntroRect Place, StartRow Row, bool Chosen = false)
 {
-    public string Id => $"{Kind}:{Row.Label}";
+    public string Id => $"{Kind}:{Row.Key ?? Row.Label}";
     /// <summary>LEFT and RIGHT change it instead of going to the next one.</summary>
     public bool Steps => Kind is ItemKind.Stepper or ItemKind.Switch or ItemKind.Slider;
 }
@@ -128,7 +128,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
     }
 
     private static LauncherItem Row(StartRow row, IntroRect place)
-        => new(row.Key ? ItemKind.Key : row.Percent is not null ? ItemKind.Slider : row.On is not null ? ItemKind.Switch : row.Button ? ItemKind.Button : ItemKind.Stepper, place, row);
+        => new(row.Fixed ? ItemKind.Fixed : row.Key is not null ? ItemKind.Key : row.Percent is not null ? ItemKind.Slider : row.On is not null ? ItemKind.Switch : row.Button ? ItemKind.Button : ItemKind.Stepper, place, row);
 
     // ── the parts of a row ──────────────────────────────────────────────────
 
@@ -136,7 +136,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
     public static IntroRect Control(LauncherItem item)
     {
         var p = item.Place;
-        float high = MathF.Min(26, p.Height - 4), wide = item.Kind == ItemKind.Switch ? 44 : item.Kind == ItemKind.Button ? 92 : item.Kind == ItemKind.Key ? 170 : MathF.Min(218, p.Width * 0.56f);
+        float high = MathF.Min(26, p.Height - 4), wide = item.Kind == ItemKind.Switch ? 44 : item.Kind == ItemKind.Button ? 92 : item.Kind == ItemKind.Key ? 170 : item.Kind == ItemKind.Fixed ? p.Width * .68f : MathF.Min(218, p.Width * 0.56f);
         return new(p.Right - 8 - wide, p.Y + (p.Height - high) / 2, wide, high);
     }
 

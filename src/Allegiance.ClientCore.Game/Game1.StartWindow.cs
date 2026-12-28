@@ -67,6 +67,7 @@ public sealed partial class Game1
     {
         if (!_startWindowWanted && _savedWindow is null && _launchWindow is not null) return;
         _monitors = Monitors.Read();
+        foreach (string line in WindowRules.Report(_monitors)) Console.WriteLine(line);
         _chosenWindow = _savedWindow is { } saved ? WindowRules.Fit(saved, _monitors) : null;
         if (_startWindowWanted) ShowLauncherWindow();
         else ShowWindow(WantedWindow);
@@ -233,8 +234,7 @@ public sealed partial class Game1
             new("Quality", QualityPresets.Name(preset), QualityPresets.Describe(preset), StepQuality),
             new("Show the game", WindowRules.Name(wanted.Mode), "used when you press Play; this window here stays as it is",
                 d => _chosenWindow = WindowRules.StepMode(wanted, d == 0 ? 1 : d, _monitors)),
-            new("Resolution", new ScreenSize(wanted.Width, wanted.Height).ToString(), wanted.Mode == WindowMode.Borderless ? "borderless always has the size of the monitor" : "used when you press Play",
-                d => _chosenWindow = WindowRules.StepSize(wanted, d == 0 ? 1 : d, _monitors)),
+            WindowRules.SizeRow(wanted, _monitors, choice => _chosenWindow = choice),
         ];
         if (_monitors.Count > 1)
             picture.Add(new("Monitor", $"{wanted.Monitor + 1}: {WindowRules.MonitorOf(wanted, _monitors).Name}", "used when you press Play",
@@ -625,7 +625,7 @@ public sealed partial class Game1
             }
             DrawLauncherItem(paint, ink, item, on);
         }
-        string? note = StartTakesKey ? _startKeyNote ?? $"Press the new key for {_startControls!.Keys.CapturingAction}, alone or together with Ctrl, Alt or Shift. ESC or a click cancels." : first ? _startSummary ??= StartSummary() : selected?.Row.Detail ?? (selected?.Row.Value is { Length: > 20 } cut ? cut : null);
+        string? note = StartTakesKey ? _startKeyNote ?? $"Press the new key for \"{_startControls!.NameOf(_startControls.Keys.CapturingAction!)}\", alone or together with Ctrl, Alt or Shift. ESC or a click cancels." : first ? _startSummary ??= StartSummary() : selected?.Row.Detail ?? (selected?.Row.Value is { Length: > 20 } cut ? cut : null);
         if (note is not null) paint.Write(paint.Text, note, layout.Note, ink.Dim);
     }
 
@@ -671,9 +671,7 @@ public sealed partial class Game1
         switch (item.Kind)
         {
             case ItemKind.Key:
-                bool waits = StartTakesKey && _startControls!.Keys.CapturingAction == row.Label;
-                const float names = 244;   // the longest one
-                if (room > names + 60 && row.Detail is { } about) paint.Write(paint.Text, about, new(place.X + 8 + names, place.Y, room - names, place.Height), ink.Dim);
+                bool waits = StartTakesKey && _startControls!.Keys.CapturingAction == row.Key;
                 paint.Plate(control, 7, waits ? ink.Accent : on ? ink.Hover : ink.Control, waits ? ink.Accent : ink.Edge);
                 paint.Write(paint.Text, waits ? "Press a key" : row.Value is { Length: > 0 } key ? key : "no key", control with { X = control.X + 6, Width = control.Width - 12 },
                     waits ? ink.OnAccent : row.Value is { Length: > 0 } ? ink.Text : ink.Dim, .5f);
@@ -692,6 +690,9 @@ public sealed partial class Game1
                 paint.Plate(bar with { Width = filled }, 2, ink.Accent);
                 paint.Plate(new IntroRect(bar.X + filled - 8, bar.CenterY - 8, 16, 16), 8, ink.Accent);
                 paint.Write(paint.Text, row.Value ?? "", new(bar.Right + 6, control.Y, control.Right - bar.Right - 6, control.Height), ink.Text, 1);
+                break;
+            case ItemKind.Fixed:
+                paint.Write(paint.Text, row.Value ?? "", control, ink.Text, 1);
                 break;
             case ItemKind.Stepper:
                 paint.Plate(control, 7, on ? ink.Hover : ink.Control);
@@ -716,7 +717,8 @@ public sealed partial class Game1
         IntroRect Line(float y) => new(box.X + 24, box.Y + y, box.Width - 48, 28);
         paint.Write(paint.Title, ask.Title, Line(20), ink.Text);
         paint.Write(paint.Text, ask.What, Line(56), ink.Text);
-        paint.Write(paint.Text, ask.Then, Line(84), window ? ink.Warning : ink.Dim);
+        string[] then = ask.Then.Split('\n');
+        for (int i = 0; i < then.Length; i++) paint.Write(paint.Text, then[i], Line(84 + 24 * i), window ? ink.Warning : ink.Dim);
         void Choice(IntroRect place, string text, bool on)
         {
             paint.Plate(place, 9, on ? ink.Accent : ink.Control, on ? ink.Accent : ink.Edge);

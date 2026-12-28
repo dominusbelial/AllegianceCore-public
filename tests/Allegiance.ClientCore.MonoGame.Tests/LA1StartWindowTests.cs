@@ -244,6 +244,25 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.Equal(Choice(WindowMode.Borderless, 1366, 768, 1), WindowRules.StepMonitor(Choice(WindowMode.Borderless, 5120, 2160), 1, both));
     }
 
+    [Fact]
+    public void A_single_size_has_no_arrows_and_the_line_below_says_what_to_do()
+    {
+        WindowChoice? chosen = null;
+        StartRow Row(WindowMode mode, MonitorInfo monitor, int w, int h) => WindowRules.SizeRow(Choice(mode, w, h), [monitor], c => chosen = c);
+        var whole = Row(WindowMode.Borderless, Wide, 5120, 2160);
+        Assert.Equal((true, "5120 x 2160 (your monitor)", "Borderless always fills the monitor. For another size choose Full screen or In a window."), (whole.Fixed, whole.Value, whole.Detail));
+        whole.Change(1); Assert.Null(chosen);
+        var item = new LauncherItem(ItemKind.Fixed, new(0, 0, 400, 30), whole);
+        Assert.False(item.Steps);
+        // The monitor itself has only one: Full screen says so, a window has more.
+        var one = new MonitorInfo("one", 0, 0, new(1920, 1080), [new(1920, 1080)]) { Reported = 3 };
+        Assert.True(Row(WindowMode.FullScreen, one, 1920, 1080) is { Fixed: true, Detail: "The monitor offers no other size for Full screen. For another size choose In a window." });
+        var window = Row(WindowMode.Window, one, 1280, 720);
+        Assert.False(window.Fixed); window.Change(1); Assert.Equal(1366, chosen!.Width);
+        Assert.False(Row(WindowMode.Borderless, MonitorInfo.Unknown, 1280, 720).Fixed);   // nothing is known: every size can be tried
+        Assert.Equal(["[window] monitor 1: 1920x1080, SDL reports 3 modes; 1 sizes for Full screen"], WindowRules.Report([one]));
+    }
+
     // ── the launcher ────────────────────────────────────────────────────
 
     [Theory]
@@ -271,7 +290,7 @@ public sealed class LA1StartWindowTests : IDisposable
             new(tabs, 0, Row("Play"), null, [Row("Settings")], [], [], 0),
             new(tabs, 0, null, Row("Back"), links, [Group("Picture", 4), Group("Sound", 5), Group("Mouse", 2), Group("This window", 1)], [], 0),   // with a second monitor
             new(tabs, 1, null, Row("Back"), links, [Group("Sky", 40)], [.. LauncherSections.Names.Select(n => Row(n))], 0),
-            new([.. tabs, Row("e")], 1, null, Row("Back"), [Row("c")], [new("Keys", [.. Enumerable.Range(0, 40).Select(i => Row("key" + i) with { Key = true })])], [.. Enumerable.Range(0, 20).Select(i => Row("s" + i))], 0, Row("Find"), Row("Clear")),
+            new([.. tabs, Row("e")], 1, null, Row("Back"), [Row("c")], [new("Keys", [.. Enumerable.Range(0, 40).Select(i => Row("key" + i) with { Key = "key" + i })])], [.. Enumerable.Range(0, 20).Select(i => Row("s" + i))], 0, Row("Find"), Row("Clear")),
             new([.. tabs, Row("e")], 1, null, Row("Back"), [Row("c")], [new("Nothing found", [])], [.. Enumerable.Range(0, 20).Select(i => Row("s" + i))], -1, Row("Find")),
         ];
         foreach (var page in pages)
@@ -325,7 +344,53 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.Equal(InputActionCatalog.Definitions.Count, page.Keys.Actions.Count);
         Assert.Equal(page.Groups.Length, page.Groups.Select(ControlsPage.Short).Distinct().Count());
         Assert.Equal("Queued orders", ControlsPage.Short("QUEUED ORDERS (RECEIVED COMMAND)"));
-        Assert.All(page.Keys.Actions, a => Assert.DoesNotContain("[TK_", page.Explain(a)));
+        Assert.All(page.Keys.Actions, a => { Assert.DoesNotContain("[", page.Explain(a, withGroup: true)); Assert.EndsWith("nternal name: " + a, page.Explain(a, withGroup: true)); });
+    }
+
+    [Theory] [InlineData(true)] [InlineData(false)]
+    public void Every_action_has_a_name_that_a_player_can_read(bool remodelPack)
+    {
+        var all = InputActionCatalog.For(remodelPack);
+        Assert.All(all, a =>
+        {
+            Assert.True(a.Title.Length is > 3 and <= 40, $"{a.Name}: \"{a.Title}\"");
+            Assert.DoesNotMatch(@"[\[\]_]|[a-z][A-Z]|opt-in|unbound|debug|\bP\d|V2|idm|TK|LOD\b", a.Title);
+            Assert.True(char.IsUpper(a.Title[0]) && a.Title == a.Title.Trim() && a.Title.All(c => c is >= ' ' and < '\x7f'), a.Title);
+            Assert.True(a.Title != a.Name || a.Name is "Help" or "Scoreboard" or "Credits", a.Name);
+        });
+        // Two rows with one name could not be told apart, in the list or in the question about a swap.
+        Assert.Empty(all.GroupBy(a => a.Title.ToLowerInvariant()).Where(g => g.Count() > 1).Select(g => string.Join(" and ", g.Select(a => a.Name)) + ": " + g.Key));
+        Assert.Empty(InputActionNames.Named.Except(all.Select(a => a.Name)));
+    }
+
+    [Fact]
+    public void The_key_page_and_the_tab_use_the_same_names()
+    {
+        var page = KeyPage();
+        Assert.All(page.Keys.Actions, a => Assert.Equal(page.Keys.TitleOf(a), page.NameOf(a)));
+        Assert.Equal("Select weapon 3 / group", page.NameOf("ToggleWeapon3"));
+        Assert.Equal("", page.Keys.ExplanationOf("ToggleWeapon3"));   // nothing more to say
+        Assert.StartsWith("Promote turret gunner seat 1 to command; ", page.Explain("PromoteTurret1", withGroup: false));
+        foreach (string text in new[] { "ToggleWeapon3", "weapon 3", "PromoteTurret1", "turret gunner 1", "seat 1" }) Assert.NotEmpty(page.Find(text));
+        Assert.True(page.Keys.Pick("Help"));
+        Assert.Contains("for Help ", page.Keys.Message);
+        page.Keys.Cancel(); page.Keys.Pick("PromoteTurret1");
+        Assert.Contains("Give the command to turret gunner 1", page.Keys.Message);
+    }
+
+    [Theory]
+    [InlineData("ThrustForward", "Thrust forward")]
+    [InlineData("ThrustBackward", "Thrust backward")]
+    public void Held_thrust_is_not_called_a_throttle(string action, string name)
+    {
+        // The original's names (trekinput.cpp:1448-1449). Neither key changes the throttle that is set, but a player may look there.
+        var page = KeyPage();
+        Assert.Equal(name, page.NameOf(action));
+        Assert.Contains("while held; the ship then returns to the set throttle", page.Explain(action, withGroup: false));
+        Assert.Contains(action, page.Find("throttle"));
+        string flight = string.Join(" ", HelpManualModel.BuildTopics(page.Keys.Map).First(t => t.Id == "hlpFlight").Lines);
+        Assert.Contains("thrust forward/backward while held", flight);
+        Assert.DoesNotContain("throttle up/down", flight);
     }
 
     [Fact]
@@ -342,7 +407,7 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.Empty(page.Find("")); Assert.Empty(page.Find("no such thing"));
         page.Keys.Map.SetBinding("Help", new(Microsoft.Xna.Framework.Input.Keys.T, InputModifiers.Control | InputModifiers.Alt), force: true);
         foreach (string way in new[] { page.KeyOf("Help"), page.KeyOf("Help").Replace(" ", ""), page.KeyOf("Help").Replace("+", "").ToLowerInvariant() }) Assert.Equal("Help", page.Find(way)[0]);
-        Assert.All(page.Find("fire missile"), a => Assert.Contains("missile", (a + page.Explain(a) + page.GroupOf(a)).ToLowerInvariant()));
+        Assert.All(page.Find("fire missile"), a => Assert.Contains("missile", (page.NameOf(a) + page.Explain(a, withGroup: true)).ToLowerInvariant()));
     }
 
     [Fact]
@@ -355,7 +420,7 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.False(page.Keys.Pick("no such action"));
         Assert.True(page.Keys.Pick("Help")); Press();
         Assert.Equal(KeyBindPhase.Conflict, page.Keys.Phase);
-        Assert.Equal(($"{keys.Label} is used by OpenKeyBindings.", $"Help gets {keys.Label}, OpenKeyBindings gets {help.Label}."), page.Conflict());
+        Assert.Equal(($"{keys.Label} is used by \"Controls: change the keys\".", $"\"Help\" gets {keys.Label},\n\"Controls: change the keys\" gets {help.Label}."), page.Conflict());
         page.Keys.Answer(false);
         Assert.Equal((help, keys, false), (map.BindingOf("Help"), map.BindingOf("OpenKeyBindings"), map.HasOwnKeys));
         Assert.True(page.Keys.Pick("Help")); Press(); page.Keys.Answer(true);

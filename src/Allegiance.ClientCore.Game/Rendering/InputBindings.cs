@@ -134,7 +134,11 @@ public sealed record InputActionDef(
     string Description,
     KeyBinding Default,
     KeyBinding? NativeDefault = null,
-    IReadOnlyList<KeyBinding>? Alternate = null);
+    IReadOnlyList<KeyBinding>? Alternate = null)
+{
+    /// <summary>What a player reads (<see cref="InputActionNames"/>). <see cref="Name"/> is for the settings file and the code.</summary>
+    public string Title { get; } = InputActionNames.Of(Name, Description);
+}
 
 /// <summary>
 /// P625/P941 - the live, data-driven action map. Owns the current binding of every

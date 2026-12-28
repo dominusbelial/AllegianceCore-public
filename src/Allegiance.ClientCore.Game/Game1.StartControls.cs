@@ -38,7 +38,7 @@ public sealed partial class Game1
             : new(ControlsPage.Short(page.Groups[section]), [.. page.ActionsOf(page.Groups[section]).Select(a => KeyRow(page, a, withGroup: false))]);
         StartRow standard = new("Back to the standard keys", null, $"every key as the {LayoutName(map.Layout)} has it", _ => _start.Ask(StartQuestion.StandardKeys, _nowSeconds), Button: true);
         StartRow field = new("Find", _start.Search, "just type: a part of a name, or a key such as F6 or Ctrl+T; ESC empties it",
-            _ => { if (group.Rows.Count > 0 && _start.Search.Length > 0) _start.Selected = "Key:" + group.Rows[0].Label; }, Button: true);
+            _ => { if (group.Rows.Count > 0 && _start.Search.Length > 0) _start.Selected = "Key:" + group.Rows[0].Key; }, Button: true);
         return new(tabs, 1, null, back, [standard], [group],
             [.. sections.Select((name, i) => new StartRow(i < page.Groups.Length ? ControlsPage.Short(name) : name, null, null, _ => _start.ShowSection(i), Button: true))], section,
             field, _start.Search.Length > 0 ? new("Clear", null, "the groups again", _ => _start.Find(""), Button: true) : null);
@@ -47,12 +47,7 @@ public sealed partial class Game1
     private static string LayoutName(InputLayout layout) => layout == InputLayout.Native ? "classic layout" : "port's layout";
 
     private StartRow KeyRow(ControlsPage page, string action, bool withGroup)
-    {
-        string detail = page.Explain(action);
-        if (withGroup) detail += $" ({ControlsPage.Short(page.GroupOf(action))})";
-        if (page.Keys.Map.AlternatesOf(action) is { Count: > 0 } others) detail += "; also on " + string.Join(", ", others.Select(o => o.Label));
-        return new(action, page.KeyOf(action), detail, _ => TakeKey(action), Key: true);
-    }
+        => new(page.NameOf(action), page.KeyOf(action), page.Explain(action, withGroup), _ => TakeKey(action), Key: action);
 
     private List<StartRow> OtherControls(ActionMap map)
     {

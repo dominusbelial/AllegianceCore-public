@@ -38,6 +38,8 @@ public sealed record MonitorInfo(string Name, int X, int Y, ScreenSize Desktop, 
 {
     /// <summary>The system told nothing: one monitor of unknown size.</summary>
     public static readonly MonitorInfo Unknown = new("", 0, 0, new(0, 0), []);
+    /// <summary>How many the system reported: each size once per refresh rate and colour depth.</summary>
+    public int Reported { get; init; }
     public bool Known => Desktop.Width > 0 && Desktop.Height > 0;
 }
 
@@ -123,6 +125,27 @@ public static class WindowRules
         var next = sizes[((at + Math.Sign(direction)) % sizes.Count + sizes.Count) % sizes.Count];
         return now with { Width = next.Width, Height = next.Height };
     }
+
+    /// <summary>The row for the size. Where only one exists it has no arrows, and the line below says how to get another.</summary>
+    public static StartRow SizeRow(WindowChoice now, IReadOnlyList<MonitorInfo> monitors, Action<WindowChoice> choose)
+    {
+        const string name = "Resolution";
+        var monitor = MonitorOf(now, monitors);
+        var size = new ScreenSize(now.Width, now.Height);
+        if (Sizes(now.Mode, monitor) is not [var only] || only != size)
+            return new(name, size.ToString(), now.Mode == WindowMode.Borderless ? "Borderless always fills the monitor" : "used when you press Play",
+                d => choose(StepSize(now, d == 0 ? 1 : d, monitors)));
+        return new(name, size == monitor.Desktop ? $"{size} (your monitor)" : size.ToString(), now.Mode switch
+        {
+            WindowMode.Borderless => "Borderless always fills the monitor. For another size choose Full screen or In a window.",
+            WindowMode.FullScreen => "The monitor offers no other size for Full screen. For another size choose In a window.",
+            _ => "No other size fits on this monitor.",
+        }, _ => { }, Fixed: true);
+    }
+
+    /// <summary>For the log: a short list for Full screen comes from the system, not from here.</summary>
+    public static IEnumerable<string> Report(IReadOnlyList<MonitorInfo> monitors)
+        => monitors.Select((m, i) => $"[window] monitor {i + 1}: {m.Desktop.Width}x{m.Desktop.Height}, SDL reports {m.Reported} modes; {Sizes(WindowMode.FullScreen, m).Count} sizes for Full screen");
 
     public static WindowChoice StepMonitor(WindowChoice now, int direction, IReadOnlyList<MonitorInfo> monitors)
     {
@@ -213,9 +236,10 @@ public static class Monitors
             {
                 if (bounds(i, out var at) != 0) return found;
                 var sizes = new List<ScreenSize>();
-                for (int m = 0; m < modes(i); m++)
+                int reported = modes(i);
+                for (int m = 0; m < reported; m++)
                     if (mode(i, m, out var one) == 0) sizes.Add(new(one.W, one.H));
-                found.Add(new(Marshal.PtrToStringUTF8(title(i)) ?? "", at.X, at.Y, new(at.W, at.H), sizes.Distinct().ToArray()));
+                found.Add(new(Marshal.PtrToStringUTF8(title(i)) ?? "", at.X, at.Y, new(at.W, at.H), sizes.Distinct().ToArray()) { Reported = reported });
             }
             return found;
         }

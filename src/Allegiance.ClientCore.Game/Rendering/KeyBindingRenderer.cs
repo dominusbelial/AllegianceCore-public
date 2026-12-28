@@ -105,13 +105,13 @@ public sealed class KeyBindingRenderer
                 string action = rows[i].Action!;
                 if (i == selRow)
                     FillRect(innerX - 4f, ry, panelW - 2f * Padding + 8f, RowHeight - 2f, SelBg);
-                Draw(action.Replace("TK_", ""), new Vector2(innerX, ry), DescColor, 1f);
+                Draw(_ctl.TitleOf(action), new Vector2(innerX, ry), DescColor, 1f);
                 // P941 — the label carries the mouse/wheel binding too
                 // (native mouseButtonCommandMap, defaultinputmap.mdl:109-116).
                 var label = _ctl.Map.LabelOf(action);
                 var kl = _small.MeasureString(label);
                 Draw(label, new Vector2(innerX + 330f, ry), KeyColor, 1f);
-                Draw(Description(_small, _ctl.DefinitionOf(action).Description, panelX + panelW - Padding - (innerX + 330f + kl.X + 16f)),
+                Draw(Description(_small, _ctl.ExplanationOf(action), panelX + panelW - Padding - (innerX + 330f + kl.X + 16f)),
                     new Vector2(innerX + 330f + kl.X + 16f, ry), NoteColor, 0.82f);
             }
 
@@ -129,7 +129,7 @@ public sealed class KeyBindingRenderer
         KeyBindPhase.Browse =>
             "CONTROLS - pick a command, press Enter to rebind (Esc closes)",
         KeyBindPhase.Capture =>
-            $"REBIND {_ctl.CapturingAction} - press the new key (Esc cancels)",
+            $"REBIND {_ctl.TitleOf(_ctl.CapturingAction!)} - press the new key (Esc cancels)",
         KeyBindPhase.Conflict => "CONFLICT - that key is taken",
         KeyBindPhase.ConfirmReset => "RESET KEY BINDINGS",
         _ => "CONTROLS",

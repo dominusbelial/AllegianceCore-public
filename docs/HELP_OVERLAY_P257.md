@@ -22,7 +22,7 @@ Built from `Game1.UpdateFlying` / `UpdateLobby` and `Flight.FlightInput.Translat
 referenced in `Game1.cs` today are covered.
 
 MOVEMENT (always, while flying)
-- W / S — throttle forward / backward
+- W / S — thrust forward / backward (held)
 - Q / E — strafe left / right
 - Up / Down — pitch up / down
 - Left / Right — yaw left / right

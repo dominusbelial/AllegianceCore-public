@@ -40,14 +40,25 @@ internal static class Controls
         var seen = new List<StartRow>();
         var groups = client.Content.Sections.Select(s => s.Label).ToArray();
         for (int i = 0; i < groups.Length - 1; i++) { client.Model.ShowSection(i); seen.AddRange(client.Content.Groups[0].Rows); }
-        Is(ReferenceEquals(controller.Map, Map) && seen.Select(r => r.Label).SequenceEqual(controller.Actions), "every action of F6 in its order");
-        Is(seen.All(r => r.Value == Map.LabelOf(r.Label)), "with its key");
+        Is(ReferenceEquals(controller.Map, Map) && seen.Select(r => r.Key!).SequenceEqual(controller.Actions), "every action of F6 in its order");
+        Is(seen.All(r => r.Value == Map.LabelOf(r.Key!) && r.Label == controller.TitleOf(r.Key!)), "with its name and its key");
         Is(groups[^1] == ControlsPage.OtherSection, "layout and mouse come last");
         var paint = client.Get<LauncherPainter?>("_launcherPainter")!;
+        var place = client.Layout.Items.First(item => item.Kind == ItemKind.Key);
+        float room = LauncherLayout.Control(place).X - place.Place.X - 16;
         foreach (var row in seen)
         {
-            Is(paint.Fit(paint.Text, row.Label, 240) == row.Label, row.Label + " has room for its name");
+            Is(paint.Fit(paint.Text, row.Label, room) == row.Label, $"{row.Key}: \"{row.Label}\" is not cut off in {room:F0}");
+            Is(row.Detail!.EndsWith("nternal name: " + row.Key), "the line below has the internal name of " + row.Key);
             Is(paint.Fit(paint.Text, row.Value!, 158) == row.Value, $"{row.Label}: the key {row.Value} is not cut off");
+        }
+        var question = StartWindowModel.QuestionPlaces(1280, 720).Item1;
+        foreach (var row in seen)
+        {
+            foreach (string line in new[] { $"\"{row.Label}\" gets Ctrl + PageDown,", $"Ctrl + PageDown is used by \"{row.Label}\"." })
+                Is(paint.Fit(paint.Text, line, question.Width - 48) == line, "the question has room for " + line);
+            string press = $"Press the new key for \"{row.Label}\", alone or together with Ctrl, Alt or Shift. ESC or a click cancels.";
+            Is(paint.Fit(paint.Text, press, client.Layout.Note.Width) == press, "the line below has room for " + press);
         }
         foreach (string group in groups) Is(paint.Fit(paint.Text, group, 150) == group, group + " has room on the side");
 
@@ -56,17 +67,17 @@ internal static class Controls
         client.Click("Section:" + groups[longest]);
         client.Set("_quickPlayMouse", null);
         var rows = client.Content.Groups[0].Rows;
-        client.Choose("Key:" + rows[0].Label);
+        client.Choose("Key:" + rows[0].Key);
         for (int i = 1; i < rows.Count; i++) client.Press(Keys.Down);
-        Is(client.Model.Selected == "Key:" + rows[^1].Label && client.Item(client.Model.Selected).Row.Label == rows[^1].Label, "DOWN reaches the last action, not " + client.Model.Selected);
+        Is(client.Model.Selected == "Key:" + rows[^1].Key && client.Item(client.Model.Selected).Row.Label == rows[^1].Label, "DOWN reaches the last action, not " + client.Model.Selected);
 
         // A search by name, by words and by key.
         Type(client, "help");
-        Is(client.Model.Search == "help" && client.Content.Groups[0].Rows.Any(r => r.Label == Mine), "typing finds Help");
+        Is(client.Model.Search == "help" && client.Content.Groups[0].Rows.Any(r => r.Key == Mine), "typing finds Help");
         client.Press(Keys.Escape);
         Is(client.Model.Search == "" && client.Model.Page == StartPage.Controls, "ESC empties the search first");
         Type(client, Map.LabelOf(Pages));
-        Is(client.Content.Groups[0].Rows[0].Label == Pages, "a key's name finds what is on it, not " + client.Content.Groups[0].Rows.FirstOrDefault()?.Label);
+        Is(client.Content.Groups[0].Rows[0].Key == Pages, "a key's name finds what is on it, not " + client.Content.Groups[0].Rows.FirstOrDefault()?.Label);
         Type(client, "\b\b\b\b\b\b\b\b\b\b\b\b");
         Is(client.Model.Search == "", "Backspace erases");
         Type(client, "qqq");
@@ -108,7 +119,7 @@ internal static class Controls
         Ask();
         Is(client.Model.Question == StartQuestion.SwapKeys && !client.Model.YesChosen, "a taken key is asked about, " + client.Model.Question);
         var text = ((string Title, string What, string Then, string Yes, string No))client.Call("QuestionText")!;
-        Is(text.What == $"{other.Label} is used by {Pages}." && text.Then == $"{Mine} gets {other.Label}, {Pages} gets {Map.LabelOf(Mine)}.", "it names both: " + text.What + " " + text.Then);
+        Is(text.What == $"{other.Label} is used by \"{controller.TitleOf(Pages)}\"." && text.Then == $"\"{controller.TitleOf(Mine)}\" gets {other.Label},\n\"{controller.TitleOf(Pages)}\" gets {Map.LabelOf(Mine)}.", "it names both: " + text.What + " " + text.Then);
         client.Press(Keys.Enter);
         Is(Map.BindingOf(Mine).Key == free && Map.BindingOf(Pages) == other && Saved().BindingOf(Pages) == other, "Cancel comes first and changes nothing");
         Ask(); client.Press(Keys.Left); client.Press(Keys.Enter);

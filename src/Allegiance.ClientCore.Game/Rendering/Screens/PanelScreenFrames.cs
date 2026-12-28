@@ -610,7 +610,7 @@ public static partial class PanelScreenFrames
                 continue;
             }
             string action = list[i].Action!;
-            string labelText = action.Replace("TK_", "");
+            string labelText = ctl.TitleOf(action);
             if (i == selRow)
                 fills.Add(new(new RectangleF(innerX - 4f, ry, panelW - 2f * padding + 8f, rowHeight - 2f),
                     BindSel, "selection"));
@@ -625,7 +625,7 @@ public static partial class PanelScreenFrames
             rows.Add(new("", label, new Vector2(innerX + 330f, ry),
                 new RectangleF(innerX + 330f, ry, kl.X, kl.Y), false, 1f, BindKey,
                 ScreenInkRole.Highlight, false, false, 120f));
-            string desc = KeyBindingRenderer.Description(small, ctl.DefinitionOf(action).Description, panelX + panelW - padding - (innerX + 330f + kl.X + 16f));
+            string desc = KeyBindingRenderer.Description(small, ctl.ExplanationOf(action), panelX + panelW - padding - (innerX + 330f + kl.X + 16f));
             var dsz = Measure(small, desc) * 0.82f;
             rows.Add(new("", desc, new Vector2(innerX + 330f + kl.X + 16f, ry),
                 new RectangleF(innerX + 330f + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
