@@ -57,7 +57,7 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
     private VertexPositionColor[] _stars = [];
     private uint _starSeed;
     private short _nStars = -1;
-#if BROWSER
+#if KNI
     /// <summary>P1073 — expanded one-pixel line dots; the KNI WebGL backend has no
     /// <c>PrimitiveType.PointList</c> (ConcreteGraphicsContext.PrimitiveTypeGL).</summary>
     private VertexPositionColor[] _starDots = [];
@@ -71,7 +71,7 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
     // P588 — the native planet poster, shared with the black/HD tiers so all
     // three draw the identical native alien planet billboard.
     private readonly PlanetPoster _planet;
-#if !BROWSER
+#if !SMALLGAME
     internal PlanetPoster Planet => _planet;
 #endif
 
@@ -252,7 +252,7 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
         {
             var pass = effect.CurrentTechnique.Passes[passIndex];
             pass.Apply();
-#if BROWSER
+#if KNI
             gd.DrawUserPrimitives(PrimitiveType.LineList, BrowserStarDots.Expand(_stars, ref _starDots), 0, _stars.Length);
 #else
             gd.DrawUserPrimitives(PrimitiveType.PointList, _stars, 0, _stars.Length);

@@ -75,7 +75,7 @@ public interface IScreenSkinRenderer : IDisposable
     /// frames and the info-pane chrome may change.</summary>
     void DrawStarmap(in StarmapScreenFrame frame);
 
-#if !BROWSER
+#if !SMALLGAME
     /// <summary>P1042c — draw the game-over result screen. The two result tables are
     /// content (drawn by <see cref="GameOverScreenRenderer"/>); a vector skin frames the panel
     /// and the table header bands it reports.</summary>

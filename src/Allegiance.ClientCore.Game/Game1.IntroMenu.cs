@@ -22,11 +22,13 @@ public sealed partial class Game1
     /// offered there, and the skirmish runs in-process.</summary>
     private IntroEntry[]? _introEntries;
     private IntroEntry[] IntroEntries => _introEntries ??=
-        IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel
-#if !BROWSER
-            , recordings: MatchRecordingAvailable, challenges: ChallengesAvailable, quickSkirmish: QuickSkirmishLabel
+#if SMALLGAME
+        IntroScreenModel.Entries(lanHosting: !_offlinePanel, lanDiscovery: !_offlinePanel);
+#else
+        IntroScreenModel.Entries(lanHosting: !_offlinePanel && HostPlatform.HasSockets, lanDiscovery: !_offlinePanel && HostPlatform.HasSockets,
+            recordings: MatchRecordingAvailable, challenges: ChallengesAvailable,
+            quickSkirmish: HostPlatform.OfflineBattles ? QuickSkirmishLabel : null, page: OperatingSystem.IsBrowser());
 #endif
-            );
 
     private void UpdateIntroMainKeys(bool up, bool down, bool enter, bool tab)
     {

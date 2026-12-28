@@ -84,8 +84,8 @@ public sealed class FlareDepthQueries : IFlareDepthQueries, IDisposable
     {
         reason = null;
         if (softParticle is null) reason = "SoftParticle.fx is not loaded";
-        // MonoGame asks for GL_SAMPLES_PASSED, which OpenGL ES does not have.
-        else if (OperatingSystem.IsAndroid()) reason = "no sample-count queries on OpenGL ES";
+        // MonoGame asks for GL_SAMPLES_PASSED, which OpenGL ES and WebGL do not have.
+        else if (!HostPlatform.HasDesktopLibraries) reason = "no sample-count queries on OpenGL ES";
         if (reason is not null) return null;
         FlareDepthQueries? made = null;
         try

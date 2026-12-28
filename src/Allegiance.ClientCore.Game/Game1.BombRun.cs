@@ -200,7 +200,7 @@ public sealed partial class Game1
 
     /// <summary>A click on the popup is not a click on what lies under it, also when the popup closes with it.</summary>
     private MouseState WithoutBombRunClick(MouseState mouse) => !_bombMouseHeld && !(_bombPopup is { IsOpen: true } && IsMouseVisible && _bombBox.Contains(mouse.X, mouse.Y)) ? mouse
-        : new MouseState(mouse.X, mouse.Y, mouse.ScrollWheelValue, ButtonState.Released, mouse.MiddleButton, mouse.RightButton, mouse.XButton1, mouse.XButton2, mouse.HorizontalScrollWheelValue);
+        : MouseCopy.With(mouse, mouse.X, mouse.Y, ButtonState.Released);
 
     // ---- the proposal ----
 

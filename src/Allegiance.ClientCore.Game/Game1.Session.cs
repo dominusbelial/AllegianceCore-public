@@ -245,12 +245,17 @@ public sealed partial class Game1
         public static string NextSkyTier(string tier, bool skyPack)
         {
             string next = SkyTiers[(Array.IndexOf(SkyTiers, EffectiveSkyTier(tier)) + 1) % SkyTiers.Length];
-            return next == "hd" && !skyPack ? NextSkyTier(next, skyPack) : next;
+            return AvailableSkyTier(next, skyPack) != next ? NextSkyTier(next, skyPack) : next;
         }
 
         /// <summary>SK5 — the tier to use: without the sky pack a saved or asked <c>hd</c> becomes the new sky.</summary>
         public static string AvailableSkyTier(string? requested, bool skyPack)
-            => EffectiveSkyTier(requested) is var tier && tier == "hd" && !skyPack ? "procedural" : tier;
+        {
+            string tier = EffectiveSkyTier(requested);
+            if (tier == "hd" && !skyPack) tier = "procedural";
+            // The new sky is computed on threads of its own.
+            return tier == "procedural" && !HostPlatform.HasThreads ? "black" : tier;
+        }
 
         /// <summary>P588 — resolve a requested sky-tier string to the canonical
         /// tier name: <c>black</c> (default) | <c>native</c> | <c>hd</c> | <c>procedural</c>.

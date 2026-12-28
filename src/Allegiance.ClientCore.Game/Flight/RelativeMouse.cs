@@ -109,7 +109,7 @@ internal sealed class SdlRelativeMouse : IRelativeMouseBackend
 
     internal static IRelativeMouseBackend? TryCreate()
     {
-        if (OperatingSystem.IsAndroid()) return null;
+        if (!HostPlatform.HasDesktopLibraries) return null;
         string name = OperatingSystem.IsWindows() ? "SDL2.dll"
             : OperatingSystem.IsMacOS() ? "libSDL2-2.0.0.dylib" : "libSDL2-2.0.so.0";
         // DesktopGL's universal macOS SDL package uses "osx", not "osx-arm64".

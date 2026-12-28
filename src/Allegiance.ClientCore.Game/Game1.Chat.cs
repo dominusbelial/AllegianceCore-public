@@ -117,7 +117,7 @@ public sealed partial class Game1
             SendDirectoryChat(text[7..].Trim());
             return;
         }
-#if !BROWSER
+#if !SMALLGAME
         if (TakeCommandWithoutVote(text)) return;   // AC1
 #endif
         Console.WriteLine($"[monogame] chat ({_chatTarget}) >> {text}");
@@ -559,7 +559,7 @@ public sealed partial class Game1
                 // SIM-0319 — native StartChat() plays chatKeySound before it
                 // opens the composer (console.cpp:2423; sounddef.mdl:324 text wave).
                 if (ChatKeySound.OnStartChat())
-#if BROWSER
+#if SMALLGAME
                     PlayChatKeySound();
 #else
                     _sound?.PlayChatKey();
@@ -886,16 +886,18 @@ public sealed partial class Game1
         if (c >= 'a' && c <= 'z') return Keys.A + (c - 'a');   // physical key, not shifted
         return null;
     }
-    private void OnTextInput(object? sender, TextInputEventArgs e)
+    private void OnTextInput(object? sender, TextInputEventArgs e) => TypeCharacter(e.Character);
+
+    /// <summary>One typed character, from the window or from the page around the game.</summary>
+    internal void TypeCharacter(char c)
     {
         if (ChatTextBlocked) return;
-        char c = e.Character;
         if (c == '\r' || c == '\n' || c == '\b' || c == (char)27) // Enter / Back / Esc
             return;
         if (c < 32 || c == 127)
             return;
 
-#if !BROWSER
+#if !SMALLGAME
         if (_state == ClientState.Lobby && _editingLanPassword)
         {
             if (c <= 126 && _lanJoinPassword.Length < 15) _lanJoinPassword.Append(c);
@@ -972,7 +974,7 @@ public sealed partial class Game1
                 // printable key while composing past the mouse-command state
                 // (console.cpp:2337; sounddef.mdl:324 text wave).
                 if (ChatKeySound.OnChar(LiveComposeState))
-#if BROWSER
+#if SMALLGAME
                     PlayChatKeySound();
 #else
                     _sound?.PlayChatKey();
@@ -981,7 +983,7 @@ public sealed partial class Game1
             return;
         }
 
-#if !BROWSER
+#if !SMALLGAME
         // P761 — the character sheet's profile editor draft (native's edit pane
         // owns typed text until Apply).
         if (_state == ClientState.Flying && _pilotProfile.Editing)

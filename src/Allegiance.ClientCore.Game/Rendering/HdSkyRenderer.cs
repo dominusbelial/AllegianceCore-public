@@ -78,7 +78,7 @@ public sealed class HdSkyRenderer : ISkyRenderer, IDisposable
     // all three draw the identical native alien planet billboard (with the HD
     // tier's global intensity tint applied on draw).
     private readonly PlanetPoster _planet;
-#if !BROWSER
+#if !SMALLGAME
     internal PlanetPoster Planet => _planet;
 #endif
 

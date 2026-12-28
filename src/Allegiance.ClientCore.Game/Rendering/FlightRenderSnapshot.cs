@@ -99,7 +99,7 @@ internal sealed class FlightRenderSnapshot
         Countdown = world.IsIntermission ? world.CountdownRemainingSeconds() : null;
     }
 
-#if !BROWSER
+#if !SMALLGAME
     internal GameOverScreenRenderer.Tables BuildTables(GameOverTablesLayout.SideSort sideSort, GameOverTablesLayout.PlayerSort playerSort, string? ownName = null)
     {
         var result = Result!;

@@ -32,6 +32,7 @@ public sealed partial class Game1
     private void BeginSkirmish(SkirmishOptions options, string pilot = "skirmish-test-pilot")
     {
         if (_skirmish is not null || _skirmishStart is not null) return;
+        if (!HostPlatform.OfflineBattles) { _skirmishError = "Offline battles need the desktop game."; return; }
         _quickSkirmish = false;
         // P1116 — a panel run uses the offline profile (in-process bots forced, only
         // the fleets its budget carries); a desktop run is the identity function.

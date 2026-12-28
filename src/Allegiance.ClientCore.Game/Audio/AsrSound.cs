@@ -15,7 +15,7 @@ public sealed record SoundPcm(byte[] Data, int SampleRate, int Channels)
     public static SoundPcm ReadContent(string root, string asset)
     {
         string path = Path.Combine(root, asset + ".xnb");
-        using var stream = Path.IsPathRooted(path) ? File.OpenRead(path) : TitleContainer.OpenStream(path);
+        using var stream = Path.IsPathRooted(path) ? File.OpenRead(path) : ContentFiles.Open(path);
         return ReadXnb(stream);
     }
 

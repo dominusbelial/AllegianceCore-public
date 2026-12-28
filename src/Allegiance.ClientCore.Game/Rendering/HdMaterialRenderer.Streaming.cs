@@ -127,7 +127,7 @@ public sealed partial class HdMaterialRenderer
         return true;
     }
 
-#if !BROWSER
+#if !SMALLGAME
     /// <summary>MA-047 — the player's look packs, or null. It is here because every renderer of native objects has this one.</summary>
     public LookPackArt? LookPacks { get; set; }
 #endif

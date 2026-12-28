@@ -158,7 +158,7 @@ public sealed partial class ConnectionSession
         {
             RequireOwner(owner);
             transport =
-#if !BROWSER
+#if !SMALLGAME
                 _joinedInternet is not null ? new UdpTransport(site) :
 #endif
                 TransportFactoryForTesting?.Invoke(site) ?? TransportFactory.CreateClient(site, _joinedProtocol, _joinedUdpPort, _joinedWebSocketEndpoint, _joinedWebSocketOrigin, _joinedWebSocketCertificateValidation);
@@ -166,7 +166,7 @@ public sealed partial class ConnectionSession
             owner.Transport = transport;
             _transport = transport;
         }
-#if !BROWSER
+#if !SMALLGAME
         if (_joinedInternet is { } internet)
         {
             var udp = (UdpTransport)transport;

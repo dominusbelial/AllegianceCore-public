@@ -29,7 +29,7 @@ public sealed partial class Game1
 
     /// <summary>VP1 — whether the benchmark-sharing line under the hint is drawn;
     /// it reserves a little more room so the scroll sign and the hint stay free.</summary>
-#if BROWSER
+#if SMALLGAME
     private bool OptionsShareLine => false;
 #else
     private bool OptionsShareLine => _benchmarkSharing?.Available == true;
@@ -109,7 +109,7 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.Toggle3DSound:       // P893 — port addition (no native counterpart)
                     ToggleOptions3DSound();
                     break;
-#if !BROWSER
+#if !SMALLGAME
                 case OptionsMenuModel.OptionsCommand.ToggleVoiceCaptions:   // MA-016 — port addition
                     ToggleOptionsVoiceCaptions();
                     break;
@@ -187,7 +187,7 @@ public sealed partial class Game1
                 case OptionsMenuModel.OptionsCommand.LowerVisualRange:
                     StepVisualRange(_optionsMenu.VisualKeyAt(_optionsMenu.Row0, state), -1);
                     break;
-#if !BROWSER
+#if !SMALLGAME
                 case OptionsMenuModel.OptionsCommand.CycleAntialiasing:
                     _upscaling.Antialiasing = Rendering.AntialiasingOptions.Next(_upscaling.Antialiasing);
                     try { _upscaling.Save(Rendering.UpscalingSettings.DefaultPath); }
@@ -236,7 +236,7 @@ public sealed partial class Game1
         // IS the Music row (WinTrek.cpp:4492), and acting on it twice switched
         // the music back again, so nothing happened (SD1, SOUND_LARGE_BATTLES_SD1.md:224).
         if (Press(Keys.M) && !hotkeyRan && OptionsMusic is not null) OptionsMusic.Toggle();
-#if !BROWSER
+#if !SMALLGAME
         if (Press(Keys.B)) { if (_benchmarkSharing?.Available == true) _sharePanel = true; }
 #endif
         if (Press(Keys.OemPlus) && OptionsMusic is not null) OptionsMusic.VolumeUp();
@@ -257,7 +257,7 @@ public sealed partial class Game1
             Deadzone: _mouseFlight.Deadzone,
             ForceFeedback: _optionsPrefs.EnableForceFeedback,
             Sound3DOn: OptionsSound?.Sound3DEnabled ?? _optionsPrefs.Enable3DSound,
-#if BROWSER
+#if SMALLGAME
             ChatMuteTarget: null,
             ChatMuteTargetMuted: false,
 #else
@@ -266,7 +266,7 @@ public sealed partial class Game1
                 && _directoryChat.IsMuted(newest.SenderId),
 #endif
             AudioQuality: OptionsSound?.Quality ?? _optionsPrefs.AudioQuality,
-#if !BROWSER
+#if !SMALLGAME
             VoiceCaptionsOn: _optionsPrefs.VoiceCaptions,
             OnlineMusicOn: _optionsPrefs.OnlineMusic,
             BotChatterOn: _optionsPrefs.BotChatter,
@@ -283,7 +283,7 @@ public sealed partial class Game1
             // P989 — so a flag that depends on the HDR scene path can say it is
             // inactive (null before a flight session created the post-processor).
             HdrSceneActive: OptionsHdrSceneActive
-#if !BROWSER
+#if !SMALLGAME
             , Antialiasing: _upscaling.Antialiasing
             , SkyTier: _skyTier
             , Look: WhichLook()
@@ -376,7 +376,7 @@ public sealed partial class Game1
         Console.WriteLine($"[intro] sound options: positional 3D -> {(_optionsPrefs.Enable3DSound ? "on" : "off")}");
     }
 
-#if !BROWSER
+#if !SMALLGAME
     /// <summary>MA-016 — flip "Voice Captions" (Sound Options): save it with the
     /// player's preferences and apply it at once.</summary>
     private void ToggleOptionsVoiceCaptions()
@@ -452,7 +452,7 @@ public sealed partial class Game1
         int detailLineCount = 0;
         for (int i = 0; i < rows.Count; i++)
         {
-#if !BROWSER
+#if !SMALLGAME
             // The desktop HUD font lacks em dash; the drawn line (and its cut)
             // uses the ASCII form the painter draws.
             string label = rows[i].Label.Replace('\u2014', '-');
@@ -541,7 +541,7 @@ public sealed partial class Game1
                 + (scroll.MoreBelow ? "v more below" : "");
             lines.Add(new(more, new Vector2(72, y + 2f), 1f, ScreenInkRole.Dim, dim));
         }
-#if !BROWSER
+#if !SMALLGAME
         if (_benchmarkSharing?.Available == true)
             lines.Add(new("B: Anonymous benchmark sharing\n" + _benchmarkSharing.Status,
                 new Vector2(72, y + (scroll.Scrolls ? 50f : 60f)), 1f, ScreenInkRole.Plain, Color.White));

@@ -411,7 +411,7 @@ public sealed partial class Game1
     private void PlayCommandBarVerb()
     {
         if (ChatKeySound.OnVerb(LiveComposeState))
-#if BROWSER
+#if SMALLGAME
             PlayChatKeySound();
 #else
             _sound?.PlayChatKey();

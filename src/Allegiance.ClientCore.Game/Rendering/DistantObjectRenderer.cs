@@ -48,7 +48,7 @@ public sealed class DistantObjectRenderer : IDisposable
     }
 
     public int LibraryCount => _library.Count;
-#if BROWSER
+#if SMALLGAME
     private readonly Queue<(string Source, string[]? Names)> _pendingPaintings = new();
     public bool LibraryReady => _listed && _pendingPaintings.Count == 0;
 #endif
@@ -57,7 +57,7 @@ public sealed class DistantObjectRenderer : IDisposable
     public void SetCluster(DataClusterIGC cluster)
     {
         EnsureListed();
-#if BROWSER
+#if SMALLGAME
         // The pack is atomic on disk; its GPU layer becomes visible atomically
         // too, after one painting upload per promotion frame.
         if (!LibraryReady) { _objects = []; return; }
@@ -85,7 +85,7 @@ public sealed class DistantObjectRenderer : IDisposable
 
     private void EnsureListed()
     {
-#if BROWSER
+#if SMALLGAME
         if (_revision.Changed() && _library.Count == 0 && _pendingPaintings.Count == 0) _listed = false;
         if (_listed) { LoadNextPainting(); return; }
 #else
@@ -95,7 +95,7 @@ public sealed class DistantObjectRenderer : IDisposable
         _listed = true;
         try
         {
-#if BROWSER
+#if SMALLGAME
             var published = _assets.Enumerate(Dir).Where(PremultipliedTexture.IsAssetName)
                 .GroupBy(PremultipliedTexture.SourceName).ToDictionary(g => g.Key, g => g.ToArray(), StringComparer.Ordinal);
             var names = _assets.Enumerate(Dir).Where(n => n.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
@@ -121,7 +121,7 @@ public sealed class DistantObjectRenderer : IDisposable
         }
     }
 
-#if BROWSER
+#if SMALLGAME
     private void LoadNextPainting()
     {
         if (!_pendingPaintings.TryDequeue(out var next)) return;

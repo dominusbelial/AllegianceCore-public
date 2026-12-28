@@ -5,6 +5,12 @@ public static class AssetSources
     public static IAssetSource Artwork { get; set; } = null!;
     public static IAssetSource Game => Artwork;
     public static string? SkyPackRoot => null;
+#if !SMALLGAME
+    // No packs are installed in a page: the remodelled look has to arrive as a download of its own first.
+    public static string? RemodelPackRoot => null;
+    internal static readonly Lazy<(string? Folder, string? Problem)> InstalledRemodel = new((null, null));
+    public static LookAssetSource? RemodelOver(IAssetSource classic) => null;
+#endif
     public static string ResolveRoot() => throw new PlatformNotSupportedException("Physical artwork paths are not available in the browser.");
     public static byte[] ReadAllBytes(IAssetSource assets, string relativePath)
     {

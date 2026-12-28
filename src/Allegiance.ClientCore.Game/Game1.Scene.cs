@@ -13,7 +13,7 @@ namespace Allegiance.ClientCore.MonoGame;
 // P1066: desktop orchestration extracted verbatim; shared primitives are NativeScene.
 // Browser owns its cadence/visibility and calls the same primitives. B2/B3 can
 // add adapters here and GPU-free preparation to NativeScene without sharing a host.
-#if !BROWSER
+#if !SMALLGAME
 public sealed partial class Game1
 {
     /// <summary>P367 — per-ship inputs that drive one frame of its navigation

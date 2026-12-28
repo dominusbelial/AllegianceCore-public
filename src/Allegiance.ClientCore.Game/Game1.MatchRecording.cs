@@ -12,7 +12,7 @@ public sealed partial class Game1
     private readonly MatchRecordingSign _recordingSign = new();
 
     /// <summary>Desktop only (browser and Quest are out of MA-039's scope).</summary>
-    private bool MatchRecordingAvailable => !_offlinePanel && !OperatingSystem.IsAndroid();
+    private bool MatchRecordingAvailable => !_offlinePanel && !OperatingSystem.IsAndroid() && HostPlatform.HasThreads;
 
     /// <summary>The folder beside player.json, so an isolated profile has its own recordings.</summary>
     internal static string RecordingsFolder(string settingsPath)

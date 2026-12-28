@@ -48,7 +48,7 @@ public sealed partial class HdCompressedUpload
     }
     public static HdCompressedUpload? TryCreate()
     {
-        if (OperatingSystem.IsAndroid()) return null;
+        if (!HostPlatform.HasDesktopLibraries) return null;
         foreach (string lib in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
         {
             if (!NativeLibrary.TryLoad(lib, out var handle)) continue;

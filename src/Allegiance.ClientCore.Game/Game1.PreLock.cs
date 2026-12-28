@@ -22,7 +22,7 @@ public sealed partial class Game1
         if (!_visuals.IsOn(VisualFlags.PreLockKey)) { _preLock = null; return state; }
         _preLock ??= new();
         bool shown = _preLock.Update(_nowSeconds, PreLockSceneFor(world, lockState, state != MissileLockFeedback.LockState.None));
-#if !BROWSER
+#if !SMALLGAME
         if (_preLock.TakeTone()) _sound?.PlayNonCriticalMessage();
 #endif
         return shown ? MissileLockFeedback.LockState.PreLock : state;

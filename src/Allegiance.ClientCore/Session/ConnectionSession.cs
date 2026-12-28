@@ -53,7 +53,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
     public string? TransportProtocol { get; set; }
     /// <summary>Advertised UDP port; null uses the game TCP port/environment override.</summary>
     public ushort? UdpPort { get; set; }
-#if !BROWSER
+#if !SMALLGAME
     public InternetJoin? InternetJoinTarget { get; set; }
     private InternetJoin? _joinedInternet;
     internal HttpClient? TraversalHttpForTesting { get; set; }
@@ -70,7 +70,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
 #endif
 
     /// <summary>Opt-in timestamped raw server stream; attach before Connect. Caller owns it.</summary>
-#if !BROWSER
+#if !SMALLGAME
     public Allegiance.ClientCore.Replay.IWireRecorder? Recording { get; set; }
 #endif
     public long? ReplayMilliseconds { get; private set; }
@@ -489,13 +489,13 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
             if (UdpPort is null && _joinedProtocol.Trim().Equals("udp", StringComparison.OrdinalIgnoreCase)
                 && Environment.GetEnvironmentVariable("ALLEGIANCE_TRANSPORT_UDP_PORT") is { Length: > 0 } envPort)
                 _joinedUdpPort = ushort.Parse(envPort, System.Globalization.CultureInfo.InvariantCulture);
-#if !BROWSER
+#if !SMALLGAME
             _joinedInternet = InternetJoinTarget;
 #endif
             _joinedWebSocketEndpoint = WebSocketEndpoint;
             _joinedWebSocketOrigin = WebSocketOrigin;
             _joinedWebSocketCertificateValidation = WebSocketCertificateValidation;
-#if !BROWSER
+#if !SMALLGAME
             if (_joinedInternet is not null && _joinedWebSocketEndpoint is not null)
                 throw new InvalidOperationException("Choose either an Internet UDP join or a WebSocket listing");
 #endif
@@ -1633,7 +1633,7 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
 
     void ITransportSite.OnReceive(ConnectionId from, ReadOnlySpan<byte> data)
     {
-#if !BROWSER
+#if !SMALLGAME
         Recording?.Write(data);
 #endif
         if (_disposed || _lost) return; // a rejected core cannot be followed by a partial join burst

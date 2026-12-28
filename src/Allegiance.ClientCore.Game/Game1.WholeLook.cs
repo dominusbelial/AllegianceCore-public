@@ -1,4 +1,4 @@
-#if !BROWSER
+#if !SMALLGAME
 using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Audio;
 using Allegiance.ClientCore.MonoGame.Rendering;

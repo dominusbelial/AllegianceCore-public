@@ -10,7 +10,7 @@ public sealed class SpaceStarRenderer(GraphicsDevice device) : IDisposable
     private readonly BasicEffect _effect = new(device) { VertexColorEnabled = true, World = Matrix.Identity };
     private VertexPositionColor[] _points = [];
     private VertexPositionColor[] _lines = [];
-#if BROWSER
+#if KNI
     private VertexPositionColor[] _dots = [];
 #endif
     private Matrix _previous;
@@ -55,7 +55,7 @@ public sealed class SpaceStarRenderer(GraphicsDevice device) : IDisposable
         _effect.View = rotation;
         _effect.Projection = projection;
         if (drawPoints && stars.Length > 0)
-#if BROWSER
+#if KNI
             for (int passIndex = 0; passIndex < _effect.CurrentTechnique.Passes.Count; passIndex++)
             {
                 var pass = _effect.CurrentTechnique.Passes[passIndex];
@@ -64,7 +64,7 @@ public sealed class SpaceStarRenderer(GraphicsDevice device) : IDisposable
             {
 #endif
                 pass.Apply();
-#if BROWSER
+#if KNI
                 device.DrawUserPrimitives(PrimitiveType.LineList, BrowserStarDots.Expand(_points, ref _dots), 0, _points.Length);
 #else
                 device.DrawUserPrimitives(PrimitiveType.PointList, _points, 0, _points.Length);
@@ -74,7 +74,7 @@ public sealed class SpaceStarRenderer(GraphicsDevice device) : IDisposable
         {
             _effect.View = Matrix.Identity;
             _effect.Projection = Matrix.CreateOrthographicOffCenter(0, viewport.X, viewport.Y, 0, 0, 1);
-#if BROWSER
+#if KNI
             for (int passIndex = 0; passIndex < _effect.CurrentTechnique.Passes.Count; passIndex++)
             {
                 var pass = _effect.CurrentTechnique.Passes[passIndex];
@@ -118,7 +118,7 @@ public sealed class SimStarLayer(GraphicsDevice device) : IDisposable
     public void Dispose() => _renderer.Dispose();
 }
 
-#if BROWSER
+#if KNI
 /// <summary>The KNI WebGL backend has no point primitive (<c>PrimitiveTypeGL</c> throws
 /// <see cref="NotSupportedException"/> for <see cref="PrimitiveType.PointList"/>), so the
 /// browser draws each star as a one-to-two pixel line: the point and a second vertex

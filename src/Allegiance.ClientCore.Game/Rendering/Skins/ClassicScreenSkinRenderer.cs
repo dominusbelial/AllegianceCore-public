@@ -71,7 +71,7 @@ public sealed class ClassicScreenSkinRenderer : IScreenSkinRenderer
                 frame.OwnSideColor, frame.Expanded);
     }
 
-#if !BROWSER
+#if !SMALLGAME
     /// <summary>P1042c — the game-over result screen forwards to the unchanged renderer.</summary>
     public void DrawGameOver(in GameOverScreenFrame frame)
         => _extra?.GameOver?.Draw(frame.Viewport, frame.Info, frame.Tables, frame.NextMatchSeconds, frame.Perf);

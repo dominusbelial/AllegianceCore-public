@@ -541,7 +541,7 @@ public sealed class JetScreenSkinRenderer : IScreenSkinRenderer
         finally { _surface.End(); }
     }
 
-#if !BROWSER
+#if !SMALLGAME
     /// <summary>
     /// P1042c — the game-over result screen: the two tables (and the winner/reason panel text)
     /// are CONTENT drawn by the unchanged P752 renderer; Jet frames the panel and the two

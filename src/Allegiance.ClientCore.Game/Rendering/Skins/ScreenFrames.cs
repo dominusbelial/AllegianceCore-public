@@ -267,7 +267,7 @@ public readonly record struct StarmapScreenFrame(
     public int Height => Viewport.Height;
 }
 
-#if !BROWSER
+#if !SMALLGAME
 /// <summary>
 /// P1042c — the game-over result screen as a read-only frame: the resolved panel text
 /// (<see cref="GameOverPanelInfo"/>) and the two result tables the unchanged

@@ -213,7 +213,7 @@ public sealed partial class ActionMap
     {
         var chord = BindingOf(action);
         if (chord.Key != Keys.None)
-#if BROWSER
+#if SMALLGAME
             return Allegiance.ClientCore.MonoGame.BrowserKeyboardBindings.Label(action, chord);
 #else
             return chord.Label;

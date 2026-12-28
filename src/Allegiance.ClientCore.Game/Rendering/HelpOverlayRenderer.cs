@@ -111,7 +111,7 @@ public sealed class HelpOverlayRenderer
             // "H TOGGLE" went stale when P623 moved Help to F1). P757: with the
             // manual active, the header also names the navigation.
             var map = KeyBindingStore.Instance.Map;
-#if BROWSER
+#if SMALLGAME
             string header = $"KEYBOARD  ({map.LabelOf("Help")} TOGGLE - LEFT/RIGHT PAGES - ESC BACK)";
 #else
             string header = HelpHeader.Line(map.BindingOf("Help").Label, map.BindingOf("OpenKeyBindings").Label);
@@ -196,7 +196,7 @@ public sealed class HelpOverlayRenderer
 
     public static string NavigationFooter =>
         "Most keys are disabled while typing chat or in the quick-chat menu.  " +
-#if BROWSER
+#if SMALLGAME
         "LEFT/RIGHT or PGUP/PGDN pages   UP/DOWN scroll   BACKSPACE back   Esc closes.";
 #else
         "UP/DOWN topics   BACKSPACE back   PGUP/PGDN scroll   Esc closes.";

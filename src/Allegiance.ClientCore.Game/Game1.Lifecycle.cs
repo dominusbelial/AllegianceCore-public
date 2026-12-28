@@ -895,7 +895,7 @@ public sealed partial class Game1
         _warpParticleRenderer = new WarpTransitParticleRenderer(GraphicsDevice, nativeEffects);
         _damageDebrisRenderer = new DamageDebrisRenderer(GraphicsDevice, nativeEffects, _enhancedSmoke);
         _engineTrailRenderer = new Rendering.ShipEngineTrailRenderer(GraphicsDevice, nativeEffects, _enhancedSmoke);
-#if !BROWSER
+#if !SMALLGAME
         LoadWholeLook();   // WL1
 #endif
         _nozzleGlowRenderer = new Rendering.EngineNozzleGlowRenderer(GraphicsDevice, nativeEffects);

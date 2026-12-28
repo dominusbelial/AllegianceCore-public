@@ -28,6 +28,7 @@ public sealed partial class Game1
         IsMouseVisible = owner == MouseCaptureOwner.None;
     }
 
+#if !KNI   // KNI: Platform/KniGame.cs
     protected override void OnDeactivated(object sender, EventArgs args)
     {
         _relativeMouse.SetOwner(MouseCaptureOwner.None);
@@ -42,6 +43,7 @@ public sealed partial class Game1
         _relativeMouse.SetOwner(MouseCaptureOwner.None);
         IsMouseVisible = true;
     }
+#endif
 
     protected override void Dispose(bool disposing)
     {

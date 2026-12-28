@@ -254,17 +254,25 @@ public sealed partial class Game1
         _careerStatus = "SEARCH: " + _careerSearchBuf + "_  (ENTER query / ESC cancel)";
     }
 
+    private async Task SaveCareerDescription(string text)
+    {
+        _characterInfo.CommitDescription(text);
+        _careerEditingDesc = false;
+        _careerStatus = "Saving the profile description...";
+        bool saved = false;
+        // The desktop waits for this call on the frame's own thread, so the answer must not need that thread.
+        try { saved = _careerClient is { } client && await client.SetDescriptionAsync(_careerViewAccount, text).ConfigureAwait(false); }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { /* unsigned client falls through */ }
+        _careerStatus = saved ? "Profile description saved to the lobby." : "Saved locally (sign in to save to the lobby).";
+    }
+
     private void HandleCareerDescTyping(KeyboardState ks, bool back, bool enter, bool esc)
     {
         if (enter && !_careerEnterPrev)
         {
             string text = _careerDescBuf.ToString();
-            bool saved = false;
-            try { saved = _careerClient?.SetDescriptionAsync(_careerViewAccount, text).GetAwaiter().GetResult() == true; }
-            catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { /* unsigned client falls through */ }
-            _characterInfo.CommitDescription(text);
-            _careerEditingDesc = false;
-            _careerStatus = saved ? "Profile description saved to the lobby." : "Saved locally (sign in to save to the lobby).";
+            var saving = SaveCareerDescription(text);
+            if (HostPlatform.HasThreads) saving.GetAwaiter().GetResult();
             return;
         }
         if (esc && !_careerEscPrev)

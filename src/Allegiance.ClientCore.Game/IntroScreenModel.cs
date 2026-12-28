@@ -192,7 +192,8 @@ public sealed class IntroScreenModel
     /// </summary>
     /// <param name="quickSkirmish">SS2 — the Quick Skirmish row's words (they carry its size), or null for a head without
     /// the offline skirmish.</param>
-    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery, bool recordings = false, bool challenges = false, string? quickSkirmish = null)
+    /// <param name="page">BR1 — the game is a web page: no battle of its own, no address to dial, nothing to exit.</param>
+    public static IntroEntry[] Entries(bool lanHosting, bool lanDiscovery, bool recordings = false, bool challenges = false, string? quickSkirmish = null, bool page = false)
     {
         var entries = new List<IntroEntry>(MainLabels.Length);
         for (int i = 0; i < MainLabels.Length; i++)
@@ -200,6 +201,7 @@ public sealed class IntroScreenModel
             var command = Activate(i);
             if (!lanDiscovery && command == IntroCommand.FindServer) continue;
             if (!lanHosting && command is IntroCommand.HostLan or IntroCommand.HostInternet) continue;
+            if (page && command is (IntroCommand.SinglePlayer or IntroCommand.Benchmark or IntroCommand.DirectConnect or IntroCommand.Exit)) continue;
             entries.Add(new(MainLabels[i], command));
             // SS2 — right below Single Player, the first row: a new player reads the two ways to play alone together, the
             // short one after the long one, and the cursor still starts on Single Player. The others keep their order.

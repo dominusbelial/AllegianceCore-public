@@ -26,6 +26,7 @@ public sealed partial class Game1
     private void UpdateSoundMixInput(KeyboardState keys, bool focused)
     {
         var map = KeyBindingStore.Instance.Map;
+        if (!SoundManager.NewMixSupported) return;   // and there is no such key
         bool down = map.IsDown(keys, InputActionCatalog.SwitchSoundMix);
         if (down && !_soundMixKeyHeld && !AppearanceKeyBlocked(map, keys, InputActionCatalog.SwitchSoundMix, focused)) SwitchSoundMix();
         _soundMixKeyHeld = down;

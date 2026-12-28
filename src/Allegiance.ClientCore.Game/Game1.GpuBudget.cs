@@ -169,7 +169,7 @@ public sealed partial class Game1
         // no half-switched frame). The palette needs no republish: the Jet screen
         // adapter reads the published variant per frame.
         if (skinChanged) _screenSkins?.Publish(_hudSkins!.Active.Renderer.Id, JetSkinEnabled());
-#if !BROWSER
+#if !SMALLGAME
         string? look = _lookNotice; _lookNotice = null;
 #else
         string? look = null;

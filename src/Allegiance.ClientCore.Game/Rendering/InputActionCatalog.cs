@@ -615,7 +615,7 @@ public static class InputActionCatalog
         new("Credits", "SYSTEM", "Toggle the Credits / Licences overlay", K(Keys.F12), null),
         new("CreditsScrollUp", "SYSTEM", "Credits overlay: scroll up", K(Keys.PageUp), null),
         new("CreditsScrollDown", "SYSTEM", "Credits overlay: scroll down", K(Keys.PageDown), null),
-#if !BROWSER
+#if !SMALLGAME
         // AP1 — port addition; no native key. Under SYSTEM because the flight page of the help is full.
         new("ToggleAiPilot", "SYSTEM", "AI pilot: a bot flies your ship until you touch the controls (if allowed)", A(Keys.P), null),
         // AC1 — port addition; no native key. Under PANES / MENUS and short: more overfills the second help page.
@@ -629,7 +629,7 @@ public static class InputActionCatalog
 
     /// <summary>The full rebindable action set.</summary>
     public static IReadOnlyList<InputActionDef> Definitions { get; } =
-#if BROWSER
+#if SMALLGAME
         D;   // no second look in the browser
 #else
         For(Assets.AssetSources.RemodelPackRoot is not null);
@@ -660,7 +660,7 @@ public static class InputActionCatalog
     public const string SwitchSoundMix = "SwitchSoundMix";
 
     private static InputActionDef[] Looks =>
-#if !BROWSER
+#if !SMALLGAME
         Audio.SoundManager.NewMixSupported
             ? [AlephLookAction, ShotLookAction, .. EffectLookActions, new(SwitchSoundMix, "SYSTEM", "Switch the sound mix: classic / new", A(Keys.M), null)] :
             [AlephLookAction, ShotLookAction, .. EffectLookActions];

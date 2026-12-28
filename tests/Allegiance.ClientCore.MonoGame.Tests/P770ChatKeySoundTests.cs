@@ -80,7 +80,7 @@ public class P770ChatKeySoundTests
     [Fact]
     public void Char_site_routes_through_ChatKeySound_OnChar_before_playing()
     {
-        var body = Method(Src("Game1.Chat.cs"), "void OnTextInput(object? sender, TextInputEventArgs e)");
+        var body = Method(Src("Game1.Chat.cs"), "void TypeCharacter(char c)");
         int gate = body.IndexOf("ChatKeySound.OnChar(LiveComposeState)", StringComparison.Ordinal);
         int play = body.IndexOf("_sound?.PlayChatKey()", StringComparison.Ordinal);
         Assert.True(gate >= 0, "missing ChatKeySound.OnChar call");

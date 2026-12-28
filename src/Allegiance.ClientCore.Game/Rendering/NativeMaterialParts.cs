@@ -112,7 +112,7 @@ public sealed class NativeMaterialParts : IDisposable
         float opacity, SectorLighting? lighting, HdDrawMode? mode = null, HullWearLook wear = default,
         HdPackSource? packs = null)
     {
-#if !BROWSER
+#if !SMALLGAME
         // MA-047 — a look pack's model takes the place of either ship look; only the picture changes, the caller's transform stays.
         if (hd.LookPacks is { } looks)
         {
@@ -149,7 +149,7 @@ public sealed class NativeMaterialParts : IDisposable
             vertices, indices, world, view, projection, opacity, lighting, mode, wear, packs);
     }
 
-#if !BROWSER
+#if !SMALLGAME
     private bool ChangedByPack(LookPackArt looks, string? inheritedStem)
     {
         bool changed = false;
@@ -162,7 +162,7 @@ public sealed class NativeMaterialParts : IDisposable
         Texture2D? inheritedTexture, Func<string, Texture2D?> textureFor, BasicEffect native,
         VertexBuffer vertices, IndexBuffer indices, Matrix world, Matrix view, Matrix projection,
         float opacity, SectorLighting? lighting, HdDrawMode? mode, HullWearLook wear, HdPackSource? packs
-#if !BROWSER
+#if !SMALLGAME
         , LookPackArt? looks = null
 #endif
         )
@@ -183,7 +183,7 @@ public sealed class NativeMaterialParts : IDisposable
         {
             string? stem = part.TextureStem ?? inheritedStem;
             hdStem = stem;
-#if !BROWSER
+#if !SMALLGAME
             if (looks?.Texture(stem) is { } packTexture)
             {
                 native.Texture = packTexture;

@@ -5,7 +5,8 @@
   <PropertyGroup>
     <AssemblyName>Allegiance.ClientCore.Game.Browser</AssemblyName>
     <RootNamespace>Allegiance.ClientCore.MonoGame</RootNamespace>
-    <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
+    <!-- SMALLGAME: this build leaves parts of the shared game out; Allegiance.ClientCore.Game.Web does not. -->
+    <DefineConstants>$(DefineConstants);BROWSER;SMALLGAME;KNI</DefineConstants>
     <KniPlatform>BlazorGL</KniPlatform>
   </PropertyGroup>
   <ItemGroup>

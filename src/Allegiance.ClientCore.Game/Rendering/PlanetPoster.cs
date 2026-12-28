@@ -22,7 +22,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// </summary>
 public sealed class PlanetPoster : IDisposable
 {
-#if !BROWSER
+#if !SMALLGAME
     internal SectorTexturePreparation? Preparation { get; set; }
 
     internal SectorTexture? ColdTexture(string stem) =>
@@ -102,7 +102,7 @@ public sealed class PlanetPoster : IDisposable
     /// </summary>
     public void Draw(Matrix view, Matrix projection, Vector3 cameraEye, float dist, Color? tint = null)
     {
-#if BROWSER
+#if SMALLGAME
         // Interest can evict the previous sector while its replacement sky bytes
         // are still arriving. Its poster must stop drawing with that resource.
         if (_texture?.IsDisposed == true) { _texture = null; _has = false; }
@@ -138,7 +138,7 @@ public sealed class PlanetPoster : IDisposable
 
     private Texture2D? PlanetTextureFor(string planetName)
     {
-#if BROWSER
+#if SMALLGAME
         // The browser owns preparation and residency. Even a resident MDL must
         // wait for the row-bounded pump; never fall through to the desktop decoder.
         return _assets is IResidentTextureSource browser && browser.TryGetTexture(planetName, true, out var texture)
@@ -147,7 +147,7 @@ public sealed class PlanetPoster : IDisposable
         if (_assets is IResidentTextureSource resident && resident.TryGetTexture(planetName, true, out var prepared)) return prepared;
         if (_textures.TryGetValue(planetName, out var t)) return t;
         if (_missing.Contains(planetName)) return null;
-#if !BROWSER
+#if !SMALLGAME
         if (Preparation?.Upload(_gd, new(planetName, true, _textures), required: true) == WarmTextureResult.Created)
             return _textures[planetName];
 #endif

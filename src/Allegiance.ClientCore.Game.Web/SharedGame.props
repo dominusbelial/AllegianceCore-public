@@ -1,0 +1,28 @@
+<Project>
+  <!-- The whole desktop game for one browser assembly, whatever framework draws it (BR1). -->
+  <ItemGroup>
+    <Compile Include="../Allegiance.Core/**/*.cs" Exclude="../Allegiance.Core/obj/**;../Allegiance.Core/bin/**" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Allegiance.ClientCore/**/*.cs" Exclude="../Allegiance.ClientCore/obj/**;../Allegiance.ClientCore/bin/**" Link="ClientCore/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Allegiance.ClientCore.Game/**/*.cs"
+      Exclude="../Allegiance.ClientCore.Game/obj/**;../Allegiance.ClientCore.Game/bin/**"
+      Link="Game/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The offline battle, its server and the bots compile in, because the game names their types everywhere and the AI pilot is
+         one of the bots. OfflineBattles.Available says whether a battle may start here. -->
+    <Compile Include="../Allegiance.SinglePlayer/**/*.cs" Exclude="../Allegiance.SinglePlayer/obj/**;../Allegiance.SinglePlayer/bin/**" Link="SinglePlayer/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Allegiance.Server/**/*.cs"
+      Exclude="../Allegiance.Server/obj/**;../Allegiance.Server/bin/**;../Allegiance.Server/Program.cs;../Allegiance.Server/Properties/**;
+               ../Allegiance.Server/Transport/WebSocketServerTransport.cs;../Allegiance.Server/Transport/WebSocketTransportFactory.cs;../Allegiance.Server/Transport/WebSocketSendQueue.cs"
+      Link="Server/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Allegiance.Update/**/*.cs" Exclude="../Allegiance.Update/obj/**;../Allegiance.Update/bin/**" Link="Update/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../Allegiance.Bot/**/*.cs" Exclude="../Allegiance.Bot/obj/**;../Allegiance.Bot/bin/**;../Allegiance.Bot/Program.cs" Link="Bot/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../tools/allegiance-mcp/**/*.cs"
+      Exclude="../../tools/allegiance-mcp/obj/**;../../tools/allegiance-mcp/bin/**;../../tools/allegiance-mcp/Program.cs"
+      Link="Bots/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Remove="Platform/WebSocketTransportFactory.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Platform/WebSocketTransportFactory.cs" Link="Platform/WebSocketTransportFactory.cs" />
+    <Compile Include="../Allegiance.ClientCore.Game.Browser/Platform/BrowserProfileJson.cs" Link="Platform/BrowserProfileJson.cs" />
+    <EmbeddedResource Include="../Allegiance.ClientCore.Game/Rendering/Skins/*.skin.json" LogicalName="Allegiance.ClientCore.Game.Rendering.Skins.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Allegiance.ClientCore.Game/Rendering/ShopTexts/*.tsv" LogicalName="ShopTexts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../Allegiance.SinglePlayer/Challenges/Shipped/*.json" LogicalName="challenge.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

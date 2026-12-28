@@ -26,7 +26,7 @@ public sealed class AudioVoice : IDisposable
         (_bus, _trim) = (bus, trim);
         if (Mix is { } mix) (mix.Bus, mix.Trim) = (bus, trim);
     }
-    private static IAsrAudioVoice Create(AsrSoundTemplate template) => OperatingSystem.IsAndroid() || OperatingSystem.IsIOS()
+    private static IAsrAudioVoice Create(AsrSoundTemplate template) => !HostPlatform.HasDesktopLibraries || OperatingSystem.IsIOS()
         ? new DynamicAsrVoice(template) : new OpenAlAsrVoice(template);
     public bool Disposed { get; private set; }
 

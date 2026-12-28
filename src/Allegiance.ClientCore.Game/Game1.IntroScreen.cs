@@ -180,7 +180,7 @@ public sealed partial class Game1
         // until the player trains or ticks "don't ask me again" (Ui.ShowStartupTrainingSuggestion).
         _trainingSuggestDontAsk = false;
         _trainingSuggestHandled = false;
-        if (_introView == IntroView.Main && prefs.ShowStartupTrainingSuggestion)
+        if (_introView == IntroView.Main && prefs.ShowStartupTrainingSuggestion && HostPlatform.OfflineBattles)
         {
             _introView = IntroView.TrainingSuggest;
             Console.WriteLine("[intro] first-run training suggestion shown (Ui.ShowStartupTrainingSuggestion)");
@@ -656,7 +656,7 @@ public sealed partial class Game1
     /// <summary>Background scan loop: run a full multi-source scan, publish
     /// incrementally, then re-scan on native's LAN poll cadence (1.0 s, native
     /// introscreen.cpp:824) while the view is open.</summary>
-    private void IntroScanLoop(CancellationToken ct)
+    private async Task IntroScanLoop(CancellationToken ct)
     {
         var coord = new DiscoveryCoordinator(_introEngine!);
         var opts = new DiscoveryScanOptions
@@ -676,7 +676,7 @@ public sealed partial class Game1
         {
             try
             {
-                coord.Scan(opts, ct);
+                if (HostPlatform.HasSockets) coord.Scan(opts, ct);
                 _termsStatus.Refresh();
                 // Merge lobby listings (Play Online's directory) as Lobby entries.
                 MergeIntroLobby();
@@ -687,8 +687,8 @@ public sealed partial class Game1
                 _introFindError = ex.Message;
                 break;
             }
-            if (ct.WaitHandle.WaitOne((int)(DiscoveryDefaults.LanRefreshSeconds * 1000)))
-                break;
+            try { await Task.Delay((int)(DiscoveryDefaults.LanRefreshSeconds * 1000), ct).ConfigureAwait(false); }
+            catch (OperationCanceledException) { break; }
         }
     }
 
@@ -804,7 +804,7 @@ public sealed partial class Game1
     {
         _introScanRunning = false;
         _introScanCts?.Cancel();
-        try { _introScanTask?.Wait(200); } catch { /* ignore */ }
+        try { if (HostPlatform.HasThreads) _introScanTask?.Wait(200); } catch { /* ignore */ }
         _introScanTask = null;
         _introScanCts?.Dispose();
         _introScanCts = null;

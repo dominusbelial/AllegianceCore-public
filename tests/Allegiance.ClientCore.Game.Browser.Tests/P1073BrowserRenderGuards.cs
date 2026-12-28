@@ -80,15 +80,15 @@ public sealed class P1073BrowserRenderGuards
                 if (line.StartsWith("//", StringComparison.Ordinal)
                     || !line.Contains("PrimitiveType.PointList", StringComparison.Ordinal)) continue;
                 // The shared renderers keep native points for desktop inside the
-                // nearest `#if !BROWSER`, with a LineList/BROWSER alternative; a
-                // point draw under a BROWSER-active (or no) guard is the trap.
+                // nearest `#if !BROWSER` or `#if !KNI`, with a LineList alternative; a
+                // point draw that KNI compiles (or under no guard) is the trap.
                 int guardIndex = -1;
                 for (int j = i - 1; j >= 0; j--)
                     if (lines[j].TrimStart().StartsWith("#if", StringComparison.Ordinal)) { guardIndex = j; break; }
                 string? guard = guardIndex < 0 ? null : lines[guardIndex].Trim();
-                bool desktopOnly = guard is not null && Regex.IsMatch(guard, @"^#if\s+!BROWSER\b");
-                if (!desktopOnly && guard is not null && Regex.IsMatch(guard, @"^#if\s+BROWSER\b"))
-                    // The point draw is the #else arm of `#if BROWSER` (desktop-only).
+                bool desktopOnly = guard is not null && Regex.IsMatch(guard, @"^#if\s+!(BROWSER|KNI)\b");
+                if (!desktopOnly && guard is not null && Regex.IsMatch(guard, @"^#if\s+(BROWSER|KNI)\b"))
+                    // The point draw is the #else arm of `#if BROWSER` or `#if KNI`.
                     desktopOnly = lines.Skip(guardIndex + 1).Take(i - guardIndex - 1)
                         .Any(l => l.TrimStart().StartsWith("#else", StringComparison.Ordinal));
                 bool hasLineAlternative = lines.Any(l => !l.TrimStart().StartsWith("//", StringComparison.Ordinal)

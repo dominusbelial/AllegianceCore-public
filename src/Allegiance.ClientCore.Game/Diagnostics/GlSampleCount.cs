@@ -10,7 +10,7 @@ public static class GlSampleCount
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Get(uint name, out int value);
     public static int? Current()
     {
-        if (OperatingSystem.IsAndroid()) return null;
+        if (!HostPlatform.HasDesktopLibraries) return null;
         foreach (string library in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
         {
             if (!NativeLibrary.TryLoad(library, out var handle)) continue;

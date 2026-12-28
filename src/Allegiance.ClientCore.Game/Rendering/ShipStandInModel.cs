@@ -95,7 +95,7 @@ public static class ShipStandInModel
         var ibuf = new IndexBuffer(gd, IndexElementSize.ThirtyTwoBits, indices.Length, BufferUsage.WriteOnly);
         ibuf.SetData(indices);
 
-#if BROWSER
+#if KNI
         return KniCompatibility.StandIn(gd, vbuf, ibuf, indices.Length / 3, verts.Length);
 #else
         var effect = new BasicEffect(gd);

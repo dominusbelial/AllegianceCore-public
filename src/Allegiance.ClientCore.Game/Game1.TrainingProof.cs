@@ -243,7 +243,7 @@ public sealed partial class Game1
             if (IsBriefingVisible(out _) || !_chatActive) keys.Add(Keys.Enter);
             else if (_chatTarget != ChatTarget.Everyone) keys.Add(Keys.Tab);
             else if (_chatBuffer.Length == 0)
-                OnTextInput(this, new Microsoft.Xna.Framework.TextInputEventArgs('x', Keys.X));
+                TypeCharacter('x');
             else keys.Add(Keys.Enter);
         }
         if (ProofCount(site, "Press the TILDE") > 0 && !_proofM4QuickSent)

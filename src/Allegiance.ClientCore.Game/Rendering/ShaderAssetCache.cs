@@ -48,7 +48,7 @@ public sealed class ShaderAssetCache : IDisposable
     /// callers degrade gracefully (soft → near-fade, bloom → off).
     /// </summary>
     public Effect? Load(string contentPath)
-        => LoadFrom(contentPath, () => TitleContainer.OpenStream(contentPath));
+        => LoadFrom(contentPath, () => ContentFiles.Open(contentPath));
 
     /// <summary>Same as <see cref="Load(string)"/> but with an explicit stream
     /// opener (used by tests to simulate a missing/corrupt source).</summary>

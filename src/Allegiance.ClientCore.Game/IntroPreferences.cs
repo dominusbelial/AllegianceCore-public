@@ -32,7 +32,7 @@ public sealed class IntroPreferences
 
     /// <summary>SP-6 — remembered local skirmish choices (offline), restored when the
     /// Skirmish setup screen opens. Absent <c>null</c> leaves the defaults.</summary>
-#if !BROWSER
+#if !SMALLGAME
     public Allegiance.SinglePlayer.SkirmishPrefs? Skirmish { get; set; }
 
     /// <summary>SS2 — the size on the main menu's Quick Skirmish row, apart from the skirmish screen's. Absent: the

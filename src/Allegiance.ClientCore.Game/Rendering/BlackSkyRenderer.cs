@@ -46,7 +46,7 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
     /// <summary>P1073 — a verified pack was promoted; let the planet poster retry.</summary>
     public void InvalidateMissingArt() => _planet.InvalidateMissingArt();
 
-#if BROWSER
+#if SMALLGAME
     private bool _paintingsResident, _giantsResident;
     /// <summary>Promote optional original layers without rebuilding native sky
     /// textures. Called only after verified packs are resident (P1066).</summary>
@@ -76,7 +76,7 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
     private readonly Starfield _starMid;
     private readonly Starfield _starFar;
     private readonly PlanetPoster _planet;
-#if !BROWSER
+#if !SMALLGAME
     internal PlanetPoster Planet => _planet;
 #endif
     private readonly LensFlareRenderer _lensFlare;
@@ -142,7 +142,7 @@ public sealed class BlackSkyRenderer : ISkyRenderer, IDisposable
         var toward = TowardLight(cluster);
         _lensFlare.SetLightDirection(toward);
         _moons.SetCluster(cluster);
-#if BROWSER
+#if SMALLGAME
         if (_paintingsResident) { _distant.SetCluster(cluster); _galaxies.SetCluster(cluster); }
         if (_giantsResident) _giants.SetCluster(cluster);
 #else

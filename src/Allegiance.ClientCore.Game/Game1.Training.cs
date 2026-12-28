@@ -156,7 +156,8 @@ public sealed partial class Game1
         // P749 — a missing training core/map (or any start-time asset fault) must
         // NOT kill the app: it returns to the chooser with a clear message and
         // points the player at the log. Never leaves a half-built host behind.
-        var started = TryStartTraining(variant, v => TrainingHost.Start(v));
+        var started = TryStartTraining(variant, v => HostPlatform.OfflineBattles ? TrainingHost.Start(v)
+            : throw new PlatformNotSupportedException("Training needs the desktop game."));
         if (started.Error is not null)
         {
             _embeddedHost = null;

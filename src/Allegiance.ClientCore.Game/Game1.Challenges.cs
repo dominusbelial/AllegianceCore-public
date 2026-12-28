@@ -22,7 +22,7 @@ public sealed partial class Game1
     private (float W, float H) _challengeWindow;
 
     /// <summary>Desktop only: the browser has no local match and the Quest panel its own menu.</summary>
-    private bool ChallengesAvailable => !_offlinePanel && !OperatingSystem.IsAndroid();
+    private bool ChallengesAvailable => !_offlinePanel && !OperatingSystem.IsAndroid() && HostPlatform.OfflineBattles;
 
     /// <summary>The folder beside player.json, so an isolated profile has its own.</summary>
     internal static string ChallengesFolder(string settingsPath)

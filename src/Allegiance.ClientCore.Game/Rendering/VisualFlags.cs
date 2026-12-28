@@ -450,7 +450,7 @@ public static class VisualFlags
         // AL2 — a is the default. The order stays: it is the order of AlephLook, of the options row and of Alt+Y.
         new VisualFlag(AlephLookKey, "Aleph look", "a deep well, b spiral, c bent space; Alt+Y in flight",
             VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a"),
-#if !BROWSER
+#if !SMALLGAME
         // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
         new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
             VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
@@ -593,7 +593,7 @@ public static class VisualFlags
             // while using the modern hud"): the compact proportions are the Modern look.
             // OFF restores the pre-P1107 Modern layout; Classic never reads it.
             DefaultOn: true),
-#if !BROWSER
+#if !SMALLGAME
         // CS1 — classic is the default: the owner chose it on 2026-12-25. The order is that of ChaffLook.
         new VisualFlag(ChaffLookKey, "Chaff", "classic as in the original, a bright foil glints",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),

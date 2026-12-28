@@ -14,7 +14,7 @@ public sealed partial class Game1
     {
         float ripcord = world.OwnRipcordAnchor is not null && world.MyShipId is { } me && world.Ships.TryGetValue(me, out var own)
             ? RipcordDurationSecondsFor(world, own) : 0f;
-#if BROWSER
+#if SMALLGAME
         bool teleport = false;   // no teleport pane in the browser yet
 #else
         bool teleport = _teleportActive;

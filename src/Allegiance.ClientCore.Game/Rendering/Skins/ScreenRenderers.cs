@@ -22,7 +22,7 @@ public sealed class ScreenRenderers
     /// <summary>The P272 sector info pane renderer.</summary>
     public SectorInfoPaneRenderer? SectorInfo { get; init; }
 
-#if !BROWSER
+#if !SMALLGAME
     /// <summary>The P262/P752 game-over result renderer (its two tables are content).</summary>
     public GameOverScreenRenderer? GameOver { get; init; }
 #endif

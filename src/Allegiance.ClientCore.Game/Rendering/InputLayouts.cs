@@ -284,7 +284,7 @@ public static class InputLayouts
             if (_relocationMap.TryGetValue(def.Name, out var moved)) chord = moved;
             map[def.Name] = chord;
         }
-#if BROWSER
+#if SMALLGAME
         Allegiance.ClientCore.MonoGame.BrowserKeyboardBindings.ApplyDefaults(map);
 #endif
         return map;

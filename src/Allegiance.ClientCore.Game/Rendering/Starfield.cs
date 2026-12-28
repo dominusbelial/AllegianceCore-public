@@ -27,7 +27,7 @@ public sealed class Starfield : IDisposable
     private readonly Vector3[] _worldPositions;
     private readonly Color[] _colors;
     private readonly VertexPositionColor[] _scratch;
-#if BROWSER
+#if KNI
     private VertexPositionColor[] _dots = [];
 #endif
     private readonly BasicEffect _effect;
@@ -110,7 +110,7 @@ public sealed class Starfield : IDisposable
 
         _effect.View = view;
         _effect.Projection = projection;
-#if BROWSER
+#if KNI
         for (int passIndex = 0; passIndex < _effect.CurrentTechnique.Passes.Count; passIndex++)
         {
             var pass = _effect.CurrentTechnique.Passes[passIndex];
@@ -119,7 +119,7 @@ public sealed class Starfield : IDisposable
         {
 #endif
             pass.Apply();
-#if BROWSER
+#if KNI
             _effect.GraphicsDevice.DrawUserPrimitives(PrimitiveType.LineList, BrowserStarDots.Expand(_scratch, ref _dots), 0, _scratch.Length);
 #else
             _effect.GraphicsDevice.DrawUserPrimitives(PrimitiveType.PointList, _scratch, 0, _scratch.Length);

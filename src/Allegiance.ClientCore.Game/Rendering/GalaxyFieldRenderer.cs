@@ -153,7 +153,7 @@ public sealed class GalaxyFieldRenderer : IDisposable
         if (_libraryReady) return;
         _libraryReady = true;
         _sprites.Clear();
-#if BROWSER
+#if SMALLGAME
         if (TryLoadPublishedAtlas()) return;
 #endif
         try
@@ -225,7 +225,7 @@ public sealed class GalaxyFieldRenderer : IDisposable
         foreach (var uv in atlas.Uvs) _uvs.Add((uv.U0, uv.V0, uv.U1, uv.V1));
     }
 
-#if BROWSER
+#if SMALLGAME
     private bool _publishedAtlasFailureLogged;
     private bool TryLoadPublishedAtlas()
     {

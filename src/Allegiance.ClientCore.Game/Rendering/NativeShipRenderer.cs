@@ -529,7 +529,7 @@ public sealed partial class NativeShipRenderer : IDisposable
         depthEffect.Parameters["Near"].SetValue(near);
         depthEffect.Parameters["InvRange"].SetValue(LinearDepth.InvRange(near, far));
         depthEffect.CurrentTechnique.Passes[0].Apply();
-#if !BROWSER
+#if !SMALLGAME
         if (_hd.LookPacks?.DrawDepth(modelStem, m, view, projection) == true) return;   // MA-047
 #endif
         gd.SetVertexBuffer(geo.Vertices);

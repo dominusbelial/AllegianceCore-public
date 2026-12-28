@@ -60,7 +60,7 @@ public sealed class VfxAssets : IDisposable
     /// <summary>Number of 8×8-grid billowy-smoke frames.</summary>
     public const int SmokeGridFrames = 64;
 
-    public VfxAssets(GraphicsDevice gd) : this(gd, TitleContainer.OpenStream, (frame, pixels) => frame.SetData(pixels)) { }
+    public VfxAssets(GraphicsDevice gd) : this(gd, ContentFiles.Open, (frame, pixels) => frame.SetData(pixels)) { }
 
     internal VfxAssets(GraphicsDevice gd, Func<string, Stream> open, Action<Texture2D, Color[]> upload)
     {

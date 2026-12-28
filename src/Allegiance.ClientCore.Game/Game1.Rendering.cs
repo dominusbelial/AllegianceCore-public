@@ -2641,7 +2641,7 @@ public sealed partial class Game1
             missionClockSeconds: hud.Info.Clock,
             missionCountdown: hud.Info.Countdown,
             buffers: _hudSnapshotBuffers);
-#if !BROWSER
+#if !SMALLGAME
         model.KeepClear = OwnLines;   // AP1, AC1 — as drawn in the last picture
 #endif
         _hudRenderer.TargetPaneApart = _vrEyesDrawn && VrHudZoned(model);

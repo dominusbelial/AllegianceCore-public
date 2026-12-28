@@ -132,8 +132,7 @@ public sealed partial class Game1
     private static MouseState OnHudImage(MouseState mouse, int windowWidth, int windowHeight)
     {
         var at = VrScreenPointer.OnHudImage(new Vector2(mouse.X, mouse.Y), windowWidth, windowHeight);
-        return new MouseState((int)MathF.Floor(at.X), (int)MathF.Floor(at.Y), mouse.ScrollWheelValue, mouse.LeftButton,
-            mouse.MiddleButton, mouse.RightButton, mouse.XButton1, mouse.XButton2, mouse.HorizontalScrollWheelValue);
+        return MouseCopy.With(mouse, (int)MathF.Floor(at.X), (int)MathF.Floor(at.Y), mouse.LeftButton);
     }
 
     /// <summary>A touch in the HUD's pixels, as <see cref="HudMouse"/>.</summary>
