@@ -1,0 +1,114 @@
+// The game reads its files at once, from the page's own file system. Packs fill that ahead of time. A file that no pack has
+// brought is still there with its right size, and the first read of it waits for the server: slower, never wrong.
+let index, fileSystem;
+const nodes = new Map(), late = [];
+
+/** Registers every file; none is loaded yet. Returns the version of the site. */
+export async function open() {
+    fileSystem = globalThis.getDotnetRuntime(0).Module.FS;
+    index = await (await fetched("content.json")).json();
+    for (const [path, size, hash] of index.files) {
+        const slash = path.lastIndexOf("/");
+        fileSystem.mkdirTree("/Content/" + path.slice(0, Math.max(0, slash)));
+        const node = fileSystem.create("/Content/" + path, 0o666) && fileSystem.lookupPath("/Content/" + path).node;
+        const reading = node.stream_ops;
+        node.stream_ops = { ...reading, read(...at) { bring(path); return reading.read(...at); }, mmap(...at) { bring(path); return reading.mmap(...at); } };
+        Object.defineProperty(node, "usedBytes", { configurable: true, get: () => size });
+        nodes.set(path, { node, reading, size, hash });
+    }
+    globalThis.allegianceContent = { late };
+    return index.version;
+}
+
+/** Loads one pack; resolves to false when the site has none of that name. */
+export async function stage(name) {
+    const pack = index.packs[name];
+    if (!pack) return false;
+    const bytes = new Uint8Array(await (await fetched("packs/" + pack.hash)).arrayBuffer());
+    let at = 0;
+    for (const number of pack.files) {
+        const [path, size] = index.files[number];
+        put(path, bytes.slice(at, at += size));
+    }
+    return true;
+}
+
+function put(path, bytes) {
+    const file = nodes.get(path);
+    if (!file) return;
+    if (bytes.length !== file.size) throw Error("wrong size: " + path);
+    nodes.delete(path);
+    file.node.contents = bytes;
+    file.node.stream_ops = file.reading;
+    Object.defineProperty(file.node, "usedBytes", { configurable: true, writable: true, value: bytes.length });
+}
+
+function bring(path) {
+    const file = nodes.get(path);
+    if (!file) return;
+    const began = performance.now(), request = new XMLHttpRequest();
+    request.open("GET", "packs/" + file.hash, false);
+    request.overrideMimeType("text/plain; charset=x-user-defined");   // the only way to read bytes in a waiting request
+    request.send();
+    if (request.status !== 200) throw Error(`${path}: HTTP ${request.status}`);
+    const text = request.responseText, bytes = new Uint8Array(text.length);
+    for (let i = 0; i < text.length; i++) bytes[i] = text.charCodeAt(i);
+    put(path, bytes);
+    late.push([path, bytes.length, Math.round(performance.now() - began)]);
+}
+
+async function fetched(path) {
+    const response = await fetch(path);
+    if (!response.ok) throw Error(`${path}: HTTP ${response.status}`);
+    return response;
+}
+
+/** Decodes an Ogg file of the site with the browser's own decoder: { rate, channels, samples } with 16-bit samples. */
+export async function decode(path) {
+    const [, , hash] = index.files.find(file => file[0] === path);
+    const packed = await (await fetched("packs/" + hash)).arrayBuffer();
+    const sound = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(packed);
+    const channels = Math.min(2, sound.numberOfChannels), samples = new Int16Array(sound.length * channels);
+    for (let c = 0; c < channels; c++) {
+        const from = sound.getChannelData(c);
+        for (let i = 0; i < from.length; i++) samples[i * channels + c] = Math.max(-1, Math.min(1, from[i])) * 32767;
+    }
+    return { rate: sound.sampleRate, channels, samples: new Uint8Array(samples.buffer) };
+}
+
+export const lengthOf = sound => sound.samples.length;
+export const copy = (sound, to) => to.set(sound.samples);
+
+// ---- the player's settings: the game writes files, the browser keeps them for the next visit ----
+const profileKey = "allegiance-profile", largestProfileFile = 256 * 1024;
+let kept;
+
+/** Puts the kept files back under the folder and keeps every later change. */
+export function openProfile(folder) {
+    fileSystem.mkdirTree(folder);
+    try {
+        kept = localStorage.getItem(profileKey);
+        for (const [path, text] of Object.entries(JSON.parse(kept ?? "{}"))) {
+            fileSystem.mkdirTree(folder + path.slice(0, path.lastIndexOf("/")));
+            fileSystem.writeFile(folder + path, text);
+        }
+    } catch (error) { console.warn("[profile] starting with the normal settings: " + error); }
+    const keep = () => {
+        const files = {};
+        const walk = at => {
+            for (const name of fileSystem.readdir(folder + at).sort()) {
+                if (name === "." || name === "..") continue;
+                const path = at + "/" + name, { mode, size } = fileSystem.stat(folder + path);
+                if (fileSystem.isDir(mode)) walk(path);
+                else if (name.endsWith(".json") && size <= largestProfileFile) files[path] = fileSystem.readFile(folder + path, { encoding: "utf8" });
+            }
+        };
+        try {
+            walk("");
+            const now = JSON.stringify(files);
+            if (now !== kept) localStorage.setItem(profileKey, kept = now);
+        } catch (error) { console.warn("[profile] the settings are not kept: " + error); }
+    };
+    setInterval(keep, 2000);
+    addEventListener("pagehide", keep);
+}

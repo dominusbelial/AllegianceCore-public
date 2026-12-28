@@ -181,7 +181,8 @@ internal static class CombatProof
             case "pod":
             {
                 _protectedPilot = null;
-                var attacker = ships.First(s => s.SideId != pilot.SideId && s.Sector == sector && !s.Dead);
+                var enemies = ships.Where(s => s.SideId != pilot.SideId && !s.Dead);
+                var attacker = enemies.FirstOrDefault(s => s.Sector == sector) ?? enemies.First();
                 // Drive the real combat kill/eject path, rather than editing the
                 // browser world, injecting EJECT or manufacturing a blast. The
                 // browser's native KILL_SHIP cue must supply the hull explosion.

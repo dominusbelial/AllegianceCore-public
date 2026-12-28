@@ -52,7 +52,8 @@ string versionFile = Path.Combine(assets, "client-version.json");
 string ClientVersion = File.Exists(versionFile)
     ? JsonDocument.Parse(File.ReadAllText(versionFile)).RootElement.GetProperty("version").GetString()!
     : "2.0.0";
-const string GamePassword = "p1061-proof-password";
+// --open 1: no password, so that quick play may choose the game.
+string GamePassword = options.Open ? "" : "p1061-proof-password";
 var (certPath, keyPath) = WriteCertificate(scratch);
 File.WriteAllText(Path.Combine(scratch, "game-password"), GamePassword);
 File.WriteAllText(Path.Combine(scratch, "client-version"), ClientVersion);
