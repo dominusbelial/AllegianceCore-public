@@ -94,6 +94,7 @@ public sealed partial class Game1
     // ── one attempt ────────────────────────────────────────────────────────
     private void StartQuickPlay()
     {
+        if (WaitForFlightContent(StartQuickPlay)) return;
         // The attempt owns the window: no pane may stay open over it.
         _helpVisible = _creditsVisible = _keyBindVisible = false;
         _quickPlayNotice = null;

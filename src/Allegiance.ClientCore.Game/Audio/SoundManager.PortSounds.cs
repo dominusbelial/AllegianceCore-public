@@ -45,13 +45,20 @@ public sealed partial class SoundManager
     public bool NewEffects { get; set; } = true;
     internal PortBackground Background => _background is null ? PortBackground.None : _backgroundPlace;
 
+    /// <summary>They are the largest sounds by far. On a page the original's play until these have come.</summary>
+    private async Task LoadPortSoundsLater()
+    {
+        await ContentFiles.Stage!("beds");
+        LoadPortSounds();
+    }
+
     private void LoadPortSounds()
     {
         try
         {
-            SoundEffect[] three(string stem) => [LoadSound($"Sounds/{stem}1"), LoadSound($"Sounds/{stem}2"), LoadSound($"Sounds/{stem}3")];
-            (_novaFar, _hangarBed, _spaceBed, _alephBed) = (LoadSound("Sounds/port_novafar"), LoadSound("Sounds/port_hangar"),
-                LoadSound("Sounds/port_space"), LoadSound("Sounds/port_aleph"));
+            SoundEffect[] three(string stem) => [LoadSoundOrThrow($"Sounds/{stem}1"), LoadSoundOrThrow($"Sounds/{stem}2"), LoadSoundOrThrow($"Sounds/{stem}3")];
+            (_novaFar, _hangarBed, _spaceBed, _alephBed) = (LoadSoundOrThrow("Sounds/port_novafar"), LoadSoundOrThrow("Sounds/port_hangar"),
+                LoadSoundOrThrow("Sounds/port_space"), LoadSoundOrThrow("Sounds/port_aleph"));
             (_novas, _charges, _alephBlasts) = (three("port_nova"), three("port_charge"), three("port_warpblast"));
         }
         catch (Exception e) { WarnOnce($"the port's own sounds are missing, playing the original's: {e.Message}"); }

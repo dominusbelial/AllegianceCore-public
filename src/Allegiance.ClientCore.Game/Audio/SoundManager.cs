@@ -79,6 +79,17 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     // with ship-status and station announcements from earlier sound waves.
     private SoundEffect LoadSound(string asset)
     {
+        try { return LoadSoundOrThrow(asset); }
+        catch (ContentLoadException error) when (error.InnerException is not DirectoryNotFoundException)
+        {   // one missing file is one silent sound, not a silent game; without the folder there is no sound at all
+            Console.WriteLine($"[monogame] audio: '{asset}' stays silent: {error.Message}");
+            return new SoundEffect(new byte[4410], 22050, AudioChannels.Mono);   // a tenth of a second of nothing
+        }
+    }
+
+    /// <summary>For the callers that have something else to play.</summary>
+    private SoundEffect LoadSoundOrThrow(string asset)
+    {
         var sound = _content.Load<SoundEffect>(asset);
         string stem = asset[(asset.LastIndexOf('/') + 1)..];
         var cue = NativeVoiceCatalog.Definitions.Values.FirstOrDefault(c => c.Stem == stem && c.Mutex.Length > 0);
@@ -1042,7 +1053,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _crowdingVoice = LoadSound($"Sounds/{ShipWarningState.CrowdingVoice}");
             _bombVoice = LoadSound($"Sounds/{BombWarning.Voice}");
             _ambienceVariants = AmbienceStems.Select(s => LoadSound($"Sounds/{s}")).ToArray();
-            LoadPortSounds();
+            if (ContentFiles.ComesInPacks) _ = LoadPortSoundsLater(); else LoadPortSounds();
             _apEngage = LoadSound("Sounds/vo_sal_autopilotengage");
             _apDisengage = LoadSound("Sounds/vo_sal_autopilotdisengage");
             _countdownStart = LoadSound("Sounds/countdownstart");
@@ -3044,7 +3055,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             return sfx;
         try
         {
-            var loaded = LoadSound($"Sounds/{assetStem}");
+            var loaded = LoadSoundOrThrow($"Sounds/{assetStem}");
             _voices[assetStem] = loaded;
             return loaded;
         }

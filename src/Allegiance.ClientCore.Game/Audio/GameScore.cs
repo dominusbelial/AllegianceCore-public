@@ -45,9 +45,10 @@ public sealed class ScoreMix
 /// folder. Read in the background. A missing or broken file is silent.</summary>
 internal sealed class GameScore : IDisposable
 {
-    private sealed class Track(Task<SoundPcm>? read)
+    private sealed class Track(string? file)
     {
-        public Task<SoundPcm>? Read = read;
+        public string? File = file;   // until it is asked for
+        public Task<SoundPcm>? Read;
         public SoundEffect? Effect;
         public AudioVoice? Voice;
     }
@@ -81,7 +82,18 @@ internal sealed class GameScore : IDisposable
     private GameScore(string[] files, Func<SoundEffect, AudioVoice> voice)
     {
         _voice = voice;
-        _tracks = files.Select(f => new Track(File.Exists(f) ? Task.Run(() => TrainingVoicePcm.Read(f)) : null)).ToArray();
+        _tracks = files.Select(f => new Track(File.Exists(f) ? f : null)).ToArray();
+        if (!ContentFiles.ComesInPacks) foreach (var track in _tracks) Start(track);
+    }
+
+    /// <summary>Reads an Ogg file without holding up the frame, where that needs more than a thread of the pool.</summary>
+    internal static Func<string, Task<SoundPcm>>? DecodeMusic { get; set; }
+
+    private static void Start(Track track)
+    {
+        if (track.File is not { } file) return;
+        track.File = null;
+        track.Read = DecodeMusic is { } decode ? decode(file) : Task.Run(() => TrainingVoicePcm.Read(file));
     }
 
     public ScorePlace Flight(bool threatened, double now) => _mix.Flight(threatened, now);
@@ -92,6 +104,9 @@ internal sealed class GameScore : IDisposable
         for (int i = 0; i < _tracks.Length; i++) Finish(_tracks[i], ScoreMix.Tracks[i]);
         if (place != _place) Console.WriteLine($"[music] {_place} -> {place}");
         _place = place;
+        // Only a page still has tracks that nobody asked for: it fetches a track for the place that plays it.
+        if (place is ScorePlace.Patrol or ScorePlace.Battle) { Start(_tracks[2]); Start(_tracks[3]); }
+        else if (place != ScorePlace.None) Start(_tracks[Array.IndexOf(ScoreMix.Tracks, place)]);
         _mix.Step(place, seconds);
         Play(0, volume, _mix.Gain(0) > 0);
         Play(1, volume, _mix.Gain(1) > 0);

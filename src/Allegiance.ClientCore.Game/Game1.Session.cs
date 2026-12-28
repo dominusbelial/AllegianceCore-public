@@ -1393,6 +1393,7 @@ public sealed partial class Game1
 
     private void BeginConnect(string host, ushort port, uint missionCookie = uint.MaxValue, Discovery.DiscoveredServer? discovered = null, bool training = false, ServerListing? listingTarget = null, string? listingLobby = null, JoinOrigin origin = JoinOrigin.Intro)
     {
+        if (WaitForFlightContent(() => BeginConnect(host, port, missionCookie, discovered, training, listingTarget, listingLobby, origin))) return;
         if (!training) ReleaseTraining();
         _connectCancellation?.Cancel();
         _connectCancellation?.Dispose();

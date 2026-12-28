@@ -494,7 +494,7 @@ public sealed partial class SoundManager
     }
 
     /// <summary>A music bed that follows the mix and the volumes like every other sound.</summary>
-    internal AudioVoice MusicVoice(string asset) => MusicVoice(LoadSound(asset));
+    internal AudioVoice MusicVoice(string asset) => MusicVoice(LoadSoundOrThrow(asset));
     internal AudioVoice MusicVoice(SoundEffect sound)
     {
         var voice = NewVoice(sound);

@@ -283,6 +283,7 @@ public sealed partial class Game1
 
     protected override void Draw(GameTime gameTime)
     {
+        if (DrawFlightContent()) { base.Draw(gameTime); return; }
         if (_state != ClientState.Flying || _dockedActive) ResetEjectBlasts();
         unchecked { _hudFrame++; }   // P786B — frame stamp for the side-scanner cache
         BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)

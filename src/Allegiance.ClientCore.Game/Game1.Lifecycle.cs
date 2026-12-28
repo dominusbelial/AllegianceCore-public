@@ -433,6 +433,46 @@ public sealed partial class Game1
         UseCatalogHulls();
         if (_shopCatalog is null)
             Console.WriteLine("[monogame] P333 ship scaling DISABLED — artwork core unavailable, every ship renders at scale 1");
+        _flightContent = LoadFlightContent().GetEnumerator();
+        if (!ContentFiles.ComesInPacks) while (AdvanceFlightContent()) { }
+
+        // P213 — real audio. Loaded after the render content so a sound failure
+        // (no audio device) never blocks the visuals; SoundManager degrades
+        // gracefully to silent rather than throwing.
+        var audioDevice = new Audio.AudioDevice(diagnostic: Console.WriteLine);
+        _sound = new Audio.SoundManager(Content, audioDevice);
+        if (!ContentFiles.ComesInPacks) _sound.Load();
+        // P893 — the positional-3D switch (Sound Options) persists in player.json;
+        // default ON = native behaviour.
+        var audioPreferences = IntroPreferences.Load();
+        _sound.Sound3DEnabled = audioPreferences.Enable3DSound;
+        _sound.Quality = audioPreferences.AudioQuality;
+        ApplySoundPreferences(audioPreferences);   // SD1
+        ApplyVoiceCaptions(audioPreferences.VoiceCaptions);
+        ApplyVrComfort(audioPreferences.VrVignette, audioPreferences.VrSnapTurn);
+        // P614 — the voice-budget telemetry console line (active voices by
+        // category + drops/s) is opt-in via env var for quiet normal-play logs.
+        if (Environment.GetEnvironmentVariable("ALLEGIANCE_AUDIO_TELEMETRY") == "1")
+            _sound.LogBudgetTelemetry = true;
+
+        // P304 — background music beds. Loaded after the render content like the
+        // SFX manager, and equally graceful: no audio device leaves it inert
+        // (silent) rather than blocking the visuals. Tracks are real-asset-first,
+        // missing-bed silence (see Audio.Music remarks).
+        _music = new Audio.Music(Content, audioDevice, _sound);
+        _music.Load();
+        _music.Restore(audioPreferences.Music, audioPreferences.MusicLevel);
+        _onlineMusic = audioPreferences.OnlineMusic;   // GM3
+        _botChatter = audioPreferences.BotChatter;
+        _sound.NewEffects = audioPreferences.NewEffects;
+        _music.Changed = () => ChangeSoundPreferences(p => { p.Music = _music.Enabled; p.MusicLevel = _music.Volume; });
+    }
+
+    /// <summary>What only a flight needs, in the order the game loads it. Yields what comes next: a web page
+    /// loads one step a frame (Game1.FlightContent.cs), every other client all of it at once.</summary>
+    private IEnumerable<string> LoadFlightContent()
+    {
+        var mcm = _meshyContent;   // null when the pack is absent
         // P871 / SIM-0223 — wire the core-type preload requests (native
         // WinTrekClient::Preload, trekigc.cpp:4912-4937, called from
         // Igc/hullTypeIGC.cpp:49-51 and Igc/modelIGC.cpp) to the client content
@@ -449,6 +489,7 @@ public sealed partial class Game1
         // every hull's ModelName .mdl must resolve (exists + decodes to a mesh),
         // mirroring the P593b audit. Reports N hulls and the unresolved list
         // (0 = every hull renders native; anything else is logged by name).
+        yield return "ships";
         AuditNativeShipResolution();
         _dockedScreenRenderer = new Rendering.DockedScreenRenderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig);
 
@@ -480,6 +521,7 @@ public sealed partial class Game1
         // once, exactly like native's LoadRadarIcon at model creation
         // (trekigc.cpp:2731-2744). Missing/blank art keeps the procedural shape.
         _radarIconNames = new Rendering.RadarIconNameCache(_shopCatalog, _hullById);
+        yield return "radar";
         _radarIconTextures = Rendering.RadarIconTextures.Load(GraphicsDevice, _assets, _radarIconNames);
         _radarRenderer.SetRadarIcons(_radarIconTextures);
         _modernHudRenderer.SetRadarIcons(_radarIconTextures);
@@ -500,6 +542,7 @@ public sealed partial class Game1
         // brighter and sparser (fast, sharp parallax); farther layers are
         // dimmer and denser (slow, backdrop-like) — real depth cues on top
         // of the parallax-rate difference itself.
+        yield return "sky";
         CreateSkyTier();   // SK1 — Game1.Sky.cs
         // P862b — the glimpse renders its destination skies through the SAME sky-tier
         // renderer the sector uses (shared art caches: the sector you just left is
@@ -551,6 +594,7 @@ public sealed partial class Game1
         _asteroidRenderers[3] = new AsteroidRenderer(GraphicsDevice);   // procedural fallback variant
         _asteroidTextures = new Dictionary<RockTextureFactory.AsteroidResourceType, Texture2D>();
 
+        yield return "asteroids";
         // P421 — the real original per-resource-type asteroid surface bitmaps
         // (bgrndNNbmp.mdl, 2048×2048), decoded via the same MdlTextureDecoder
         // pipeline GaugeTextures uses. Types with no real asset (gold) — or whose
@@ -566,6 +610,7 @@ public sealed partial class Game1
         // above remain as the fallback chain behind the --asteroids setting.
         _nativeAsteroidRenderer = new Rendering.NativeAsteroidRenderer(GraphicsDevice, _assets, _hdMaterials, _rockRemodel);
 
+        yield return "stations";
         // P564 — the native per-station-type renderer: parses each station's OWN
         // .mdl station model + native texture at runtime from the artwork source
         // (the P566 native pipeline reused), replacing the procedural placeholder
@@ -646,6 +691,7 @@ public sealed partial class Game1
             Console.WriteLine($"[monogame] P593 projectile-model audit: {modelNames.Count} model(s), {litSolid} lit-solid fallback(s)");
         }
 
+        yield return "weapons";
         // P234 — the shared REAL missile model mesh (the P218/P227 "generated or
         // loaded once, drawn per instance" pattern, but the geometry comes from
         // P233's parsed .mdl rather than a procedural generator). Loaded once
@@ -829,6 +875,7 @@ public sealed partial class Game1
         var nativeEffects = Rendering.NativeEffectTextures.Load(GraphicsDevice, _assets);
         _nativeEffects = nativeEffects;
 
+        yield return "effects";
         // P546 — the ENHANCED smoke path: the shared animated CC0 smoke field
         // (premultiplied, sector-lit, near-faded, density-budgeted). Only
         // constructed in Enhanced mode; the native-art trail renderers below
@@ -888,6 +935,7 @@ public sealed partial class Game1
             + $"postScene={_post?.SceneRT?.MultiSampleCount.ToString() ?? "unallocated"} "
             + $"FSRScene={_fsr?.Scene?.MultiSampleCount.ToString() ?? "unallocated"} "
             + $"requested={Rendering.AntialiasingOptions.Describe(_upscaling.Antialiasing)}");
+        yield return "engines";
         _trailRenderer = new MissileTrailRenderer(GraphicsDevice, nativeEffects, _enhancedSmoke);
 
         // P296 — the warp-transit teleport-spark billboard renderer (native
@@ -903,6 +951,7 @@ public sealed partial class Game1
         _motionTrailRenderer = new Rendering.ShipMotionTrailRenderer(GraphicsDevice);
         _miningBoltRenderer = new Rendering.MiningBoltRenderer(GraphicsDevice, nativeEffects);   // MB1
 
+        yield return "explosions";
         // P263 — the real explosion sprite artwork (decoded from the .mdl
         // strips at runtime) + the explosion billboard renderer that plays each
         // blast with native size/duration/fade.
@@ -973,43 +1022,13 @@ public sealed partial class Game1
         {
             _effectsQuality = _requestedQuality;   // Native or Enhanced exactly as requested
         }
+        yield return "explosions";
         _hullHitSparkRenderer = new Rendering.HullHitSparkRenderer(GraphicsDevice, nativeEffects, _assets);
         _shieldFlareRenderer = new Rendering.ShieldFlareRenderer(GraphicsDevice, nativeEffects, _assets);   // P463b / P569
         // P449a — the ambient space-dust renderer (native DebrisGeo decal). Loads
         // the real debris1bmp.mdl artwork through the .mdl pipeline; falls back to a
         // procedural soft dot if the asset can't be decoded (AmbientDustRenderer).
         _debrisRenderer = new Rendering.AmbientDustRenderer(GraphicsDevice, _assets);
-
-        // P213 — real audio. Loaded after the render content so a sound failure
-        // (no audio device) never blocks the visuals; SoundManager degrades
-        // gracefully to silent rather than throwing.
-        var audioDevice = new Audio.AudioDevice(diagnostic: Console.WriteLine);
-        _sound = new Audio.SoundManager(Content, audioDevice);
-        _sound.Load();
-        // P893 — the positional-3D switch (Sound Options) persists in player.json;
-        // default ON = native behaviour.
-        var audioPreferences = IntroPreferences.Load();
-        _sound.Sound3DEnabled = audioPreferences.Enable3DSound;
-        _sound.Quality = audioPreferences.AudioQuality;
-        ApplySoundPreferences(audioPreferences);   // SD1
-        ApplyVoiceCaptions(audioPreferences.VoiceCaptions);
-        ApplyVrComfort(audioPreferences.VrVignette, audioPreferences.VrSnapTurn);
-        // P614 — the voice-budget telemetry console line (active voices by
-        // category + drops/s) is opt-in via env var for quiet normal-play logs.
-        if (Environment.GetEnvironmentVariable("ALLEGIANCE_AUDIO_TELEMETRY") == "1")
-            _sound.LogBudgetTelemetry = true;
-
-        // P304 — background music beds. Loaded after the render content like the
-        // SFX manager, and equally graceful: no audio device leaves it inert
-        // (silent) rather than blocking the visuals. Tracks are real-asset-first,
-        // missing-bed silence (see Audio.Music remarks).
-        _music = new Audio.Music(Content, audioDevice, _sound);
-        _music.Load();
-        _music.Restore(audioPreferences.Music, audioPreferences.MusicLevel);
-        _onlineMusic = audioPreferences.OnlineMusic;   // GM3
-        _botChatter = audioPreferences.BotChatter;
-        _sound.NewEffects = audioPreferences.NewEffects;
-        _music.Changed = () => ChangeSoundPreferences(p => { p.Music = _music.Enabled; p.MusicLevel = _music.Volume; });
     }
 
     private void ComputeCaptureCamera(float aspect, out Matrix view, out Matrix proj, out Vector3 cameraEye)

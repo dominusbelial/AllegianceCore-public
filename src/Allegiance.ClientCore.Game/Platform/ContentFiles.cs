@@ -7,4 +7,10 @@ namespace Allegiance.ClientCore.MonoGame;
 public static class ContentFiles
 {
     public static Func<string, Stream> Open { get; set; } = TitleContainer.OpenStream;
+
+    /// <summary>Brings a named pack of files; false when there is none of that name. A page sets it: its files come in
+    /// packs, the menu's before the game starts.</summary>
+    public static Func<string, Task<bool>>? Stage { get; set; }
+
+    public static bool ComesInPacks => Stage is not null;
 }
