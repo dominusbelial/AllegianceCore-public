@@ -26,6 +26,7 @@ using Srv = Allegiance.Server.Server;
 //     visuals=aleph.glimpse=on+...   more visual flags, joined with +
 //     clip=tour|chase|cockpit        tour: an animated GIF of 8 seconds (rest, round to the side, fly in, arrive);
 //                                    chase, cockpit: a strip of 8 pictures of the way in and the arrival
+//     switch=on               press the look key (Alt+L) between two looks: looks=a,classic shows new and original
 //     swell=on                the star at the height of a passing ship's flash (needs visuals=aleph.transitSwell=on)
 //     still=on                stop every clock and print a hash of each picture, to compare two builds
 //     measure=on              print the drawn outline, its light, and what a still ship behind or in front loses
@@ -45,6 +46,7 @@ Directory.CreateDirectory(output);
 string work = Directory.CreateTempSubdirectory("al1-").FullName;
 Environment.SetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS", Path.Combine(work, "player.json"));
 Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", work);
+if (Option("switch", "off") == "on") File.WriteAllText(Path.Combine(work, "player.json"), """{"ShipLook":"remodelled"}""");   // so the first press goes to the original
 Environment.SetEnvironmentVariable("ALLEGIANCE_NOVSYNC", "1");
 string content = Path.GetFullPath(Path.Combine("src/Allegiance.ClientCore.MonoGame/bin", new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name, "net10.0/Content"));
 string localContent = Path.Combine(AppContext.BaseDirectory, "Content");
@@ -93,7 +95,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     private readonly double _limit = double.Parse(option("limit", "75"));
     private readonly List<(string Look, string Shot, int W, int H, Color[] Pixels)> _tiles = [];
     private bool _frozen;
-    private int _look, _shot, _frames;
+    private int _look, _shot, _frames, _switched;
     private DataWarpIGC _warp;
     private readonly List<Color[]> _film = [];
     public bool Done { get; private set; }
@@ -152,7 +154,9 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
             ((Dictionary<short, float>)typeof(WarpRenderer).GetField("_swellTrigger", Hidden)!.GetValue(renderer)!)[_warp.WarpId] = now - WarpRenderer.TransitSwellDurationSeconds + 0.02f;
         }
         var visuals = Get<VisualOptions>("_visuals");
-        visuals.SetChoice(VisualFlags.AlephLookKey, Array.IndexOf(Names, _looks[_look]));
+        // switch=on — WL1, the look key pressed before every look but the first; the look's name is only a label then.
+        if (option("switch", "off") != "on") visuals.SetChoice(VisualFlags.AlephLookKey, Array.IndexOf(Names, _looks[_look]));
+        else if (_look != _switched) { typeof(Game1).GetMethod("SwitchWholeLook", Hidden)!.Invoke(game, null); _switched = _look; }
         visuals.SetToggle(VisualFlags.SubtleDustKey, false);
         string[] parts = _shots[_shot].Split(':');
         string angle = parts[0];
