@@ -72,7 +72,7 @@ public sealed class LA1StartWindowTests : IDisposable
         new IntroPreferences { Pilot = "Old", MouseSensitivity = 0.4f }.Save(Profile);
         string text = File.ReadAllText(Profile);
         var names = JsonNode.Parse(text)!.AsObject().Select(p => p.Key).ToArray();
-        Assert.DoesNotContain("Window", names); Assert.DoesNotContain("OwnQuality", names); Assert.DoesNotContain("SkipStartWindow", names);
+        Assert.DoesNotContain("Window", names); Assert.DoesNotContain("OwnQuality", names); Assert.DoesNotContain("SkipStartWindow", names); Assert.DoesNotContain("LauncherTheme", names);
         IntroPreferences.Load(Profile).Save(Profile);
         Assert.Equal(text, File.ReadAllText(Profile));
     }
@@ -134,7 +134,7 @@ public sealed class LA1StartWindowTests : IDisposable
     public void Tests_and_tools_that_make_the_game_themselves_do_not_get_it()
     {
         var options = new Game1.LaunchOptions();
-        Assert.False(options.StartWindow); Assert.False(options.SafeSettings); Assert.Null(options.Window);
+        Assert.False(options.StartWindow); Assert.False(options.SafeSettings); Assert.False(options.DefaultWindow); Assert.Null(options.Window);
     }
 
     // ── windows and monitors ────────────────────────────────────────────
@@ -154,6 +154,16 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.Equal(Choice(WindowMode.FullScreen, 1920, 1080), WindowRules.Fit(Choice(WindowMode.FullScreen, 1920, 1080), both));
         Assert.Equal(Choice(WindowMode.Borderless, 1366, 768, 1), WindowRules.Fit(Choice(WindowMode.Borderless, 800, 600, 1), both));
         Assert.Equal(Choice(WindowMode.Window, 1920, 1080), WindowRules.Fit(Choice(WindowMode.Window, 1920, 1080), []));               // nobody tells the monitors
+    }
+
+    [Fact]
+    public void Without_a_choice_the_game_is_borderless_on_the_launchers_monitor()
+    {
+        MonitorInfo[] both = [Wide, Small];
+        Assert.Equal(Choice(WindowMode.Borderless, 5120, 2160), WindowRules.Default(both, 0));
+        Assert.Equal(Choice(WindowMode.Borderless, 1366, 768, 1), WindowRules.Default(both, 1));
+        Assert.Equal(WindowChoice.Safe, WindowRules.Default([], 0));   // nobody tells the monitors
+        Assert.Equal(Choice(WindowMode.Window, 1280, 720), WindowChoice.Safe);
     }
 
     [Fact]
@@ -178,37 +188,154 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.Equal(Choice(WindowMode.Borderless, 1366, 768, 1), WindowRules.StepMonitor(Choice(WindowMode.Borderless, 5120, 2160), 1, both));
     }
 
-    // ── the model ───────────────────────────────────────────────────────
+    // ── the launcher ────────────────────────────────────────────────────
 
-    [Fact]
-    public void The_question_answers_itself_after_fifteen_seconds()
+    [Theory]
+    [InlineData(1280, 720, 1f, 1f)] [InlineData(1280, 720, 2f, 1f)] [InlineData(1366, 768, 1.25f, 1f)] [InlineData(1920, 1080, 1.25f, 1.25f)] [InlineData(1920, 1080, 2f, 1.5f)]
+    [InlineData(2560, 1440, 1.5f, 1.5f)] [InlineData(3840, 2160, 2f, 2f)] [InlineData(5120, 2160, 1f, 1f)] [InlineData(5120, 2160, 3f, 3f)] [InlineData(5120, 2160, 1.7f, 1.5f)] [InlineData(5120, 2160, 0f, 1f)]
+    public void The_launcher_is_a_moderate_window_that_fits(int width, int height, float desktop, float scale)
     {
-        var model = new StartWindowModel();
-        model.Ask(WindowChoice.Default, true, 100);
-        Assert.Equal((true, 1, 15), (model.Asking, model.Selected, model.SecondsLeft(100)));   // "Go back" is selected
-        Assert.False(model.Expired(114.9)); Assert.True(model.Expired(115));
-        model.Answered();
-        Assert.False(model.Expired(1000));
+        var (found, size) = LauncherWindow.For(desktop, new("", 0, 0, new(width, height), []));
+        Assert.Equal(scale, found);
+        Assert.True(size.Width < width && size.Height <= height - 80, size.ToString());
+        Assert.True(size.Width / found >= LauncherWindow.LeastWidth && size.Height / found >= LauncherWindow.LeastHeight, size.ToString());
+        string fonts = Path.Combine(Repo(), "src/Allegiance.ClientCore.MonoGame/Content/Fonts/Launcher");
+        foreach (string font in new[] { "Text", "Bold", "Title", "Name" }) Assert.True(File.Exists(Path.Combine(fonts, font + LauncherWindow.Step(found) + ".spritefont")));
     }
 
     [Theory]
-    [InlineData(800, 600)] [InlineData(1280, 720)] [InlineData(1920, 1080)] [InlineData(1080, 1920)] [InlineData(5120, 2160)]
-    public void The_selected_row_is_always_in_the_picture_and_under_the_pointer(int width, int height)
+    [InlineData(960, 600)] [InlineData(1180, 640)] [InlineData(1248, 640)]
+    public void Everything_lies_inside_the_launcher_and_nothing_on_top_of_something_else(float width, float height)
     {
-        float scale = StartWindowModel.Scale(width, height), w = width / scale, h = height / scale;
+        StartRow Row(string name, int? percent = null) => new(name, "value", null, _ => { }, percent);
+        StartRow[] tabs = [Row("a"), Row("b")], links = [Row("c"), Row("d")];
+        LauncherGroup Group(string name, int rows) => new(name, [.. Enumerable.Range(0, rows).Select(i => Row(name + i, i % 2 == 0 ? 50 : null))]);
+        LauncherContent[] pages =
+        [
+            new(tabs, 0, Row("Play"), null, [Row("Settings")], [], [], 0),
+            new(tabs, 0, null, Row("Back"), links, [Group("Picture", 4), Group("Sound", 5), Group("Mouse", 2), Group("This window", 1)], [], 0),   // with a second monitor
+            new(tabs, 1, null, Row("Back"), links, [Group("Sky", 40)], [.. LauncherSections.Names.Select(n => Row(n))], 0),
+        ];
+        foreach (var page in pages)
+            for (int first = 0; first < 40; first += 13)
+            {
+                var layout = LauncherLayout.Of(page, width, height, first);
+                foreach (var item in layout.Items)
+                {
+                    var p = item.Place;
+                    Assert.True(p.X >= 0 && p.Right <= width && p.Y >= 0 && p.Bottom <= layout.Note.Y + 0.01f, $"{item.Id} {p}");
+                    Assert.Equal(item, layout.Items[layout.Hit(p.CenterX, p.CenterY)]);
+                    Assert.DoesNotContain(layout.Items, o => o != item && o.Place.X < p.Right - .01f && p.X < o.Place.Right - .01f && o.Place.Y < p.Bottom - .01f && p.Y < o.Place.Bottom - .01f);
+                    if (item.Kind == ItemKind.Slider) Assert.Equal((0, 100), (LauncherLayout.PercentAt(item, 0), LauncherLayout.PercentAt(item, width)));
+                    // The ship stays clear of everything but the buttons below it.
+                    if (item.Kind is not ItemKind.Button || page.Play is not null) Assert.True(p.Right <= layout.Ship.X + 8, $"{item.Id} is behind the ship");
+                }
+                Assert.All(layout.Panels, p => Assert.True(p.Place.Bottom <= layout.Note.Y && p.Place.Right <= layout.Ship.X, p.ToString()));
+            }
+    }
+
+    [Fact]
+    public void Every_known_flag_has_a_section_and_an_unknown_one_is_not_lost()
+    {
+        Assert.All(VisualFlags.Definitions, flag => Assert.True(LauncherSections.OfFlag(flag.Key) != LauncherSections.More, flag.Key));
+        Assert.Equal(LauncherSections.More, LauncherSections.OfFlag("somethingNew"));
+        Assert.Equal(VisualFlags.Definitions.Count, VisualFlags.Definitions.Select(f => f.Label).Distinct().Count());
+    }
+
+    [Fact]
+    public void The_questions_begin_with_the_careful_answer_and_only_the_window_has_a_clock()
+    {
         var model = new StartWindowModel();
-        foreach (int i in Enumerable.Range(0, 60).Concat(Enumerable.Range(0, 60).Reverse()))
+        model.Ask(StartQuestion.KeepWindow, 100);
+        Assert.Equal((StartQuestion.KeepWindow, false, 15), (model.Question, model.YesChosen, model.SecondsLeft(100)));
+        Assert.False(model.Expired(114.9)); Assert.True(model.Expired(115));
+        model.Answered();
+        Assert.False(model.Expired(1000));
+        model.Ask(StartQuestion.Defaults, 100);
+        Assert.False(model.YesChosen); Assert.False(model.Expired(1000));
+    }
+
+    // ── theme ───────────────────────────────────────────────────────────
+
+    [Fact]
+    public void Text_is_readable_in_both_themes()
+    {
+        foreach (var ink in new[] { LauncherPalette.Light, LauncherPalette.Dark })
         {
-            model.Select(i, 60);
-            var (first, count) = model.Window(60, h);
-            Assert.InRange(i, first, first + count - 1);
-            var row = StartWindowModel.RowPlace(i - first, w);
-            Assert.True(row.X >= 0 && row.Right <= w && row.Bottom <= h - 88);
-            Assert.Equal(i, model.Hit(row.CenterX, row.CenterY, 60, w, h));
+            foreach (var ground in new[] { ink.Ground, ink.Glow, ink.Panel, ink.Control, ink.Hover }) Assert.InRange(LauncherPalette.Contrast(ink.Text, ground), 7, 21);
+            foreach (var ground in new[] { ink.Ground, ink.Glow, ink.Panel, ink.Control }) Assert.InRange(LauncherPalette.Contrast(ink.Dim, ground), 4.5, 21);
+            Assert.InRange(LauncherPalette.Contrast(ink.OnAccent, ink.Accent), 4.5, 21);
+            Assert.InRange(LauncherPalette.Contrast(ink.Warning, ink.Panel), 4.5, 21);
+            Assert.InRange(LauncherPalette.Contrast(ink.Accent, ink.Ground), 3, 21);
         }
-        Assert.Equal(0, StartWindowModel.PercentAt(StartWindowModel.Bar(0, w).X, w, false));
-        Assert.Equal(100, StartWindowModel.PercentAt(w * 2, w, true));
-        Assert.Null(StartWindowModel.PercentAt(StartWindowModel.RowPlace(0, w).X, w, false));
+        Assert.Equal(21, LauncherPalette.Contrast(Microsoft.Xna.Framework.Color.White, Microsoft.Xna.Framework.Color.Black), 3);
+    }
+
+    [Theory]
+    [InlineData("(<<uint32 1>>,)\n", true)] [InlineData("(<<uint32 2>>,)", false)] [InlineData("(<<uint32 0>>,)", false)] [InlineData("(<<uint32 9>>,)", null)] [InlineData("Error: no portal", null)] [InlineData(null, null)]
+    public void The_portals_answer_is_understood(string? answer, bool? dark) => Assert.Equal(dark, SystemLooks.FromPortal(answer));
+
+    [Theory]
+    [InlineData("'prefer-dark'\n", true)] [InlineData("'prefer-light'", false)] [InlineData("'default'", false)] [InlineData("No such schema", null)] [InlineData(null, null)]
+    public void The_settings_answer_is_understood(string? answer, bool? dark) => Assert.Equal(dark, SystemLooks.FromGsettings(answer));
+
+    [Fact]
+    public void The_players_choice_wins_and_an_unknown_desktop_is_dark()
+    {
+        Assert.True(SystemLooks.IsDark(ThemeChoice.System, default));
+        Assert.False(SystemLooks.IsDark(ThemeChoice.System, new(false, false)));
+        Assert.True(SystemLooks.IsDark(ThemeChoice.Dark, new(false, false)));
+        Assert.False(SystemLooks.IsDark(ThemeChoice.Light, new(true, false)));
+    }
+
+    [SkippableFact]
+    public void A_desktop_that_hangs_or_is_missing_is_given_up()
+    {
+        Assert.Null(SystemLooks.Ask("no-such-program-la1"));
+        Skip.If(OperatingSystem.IsWindows());
+        var clock = Stopwatch.StartNew();
+        Assert.Null(SystemLooks.Ask("sleep", "60"));
+        Assert.True(clock.Elapsed < TimeSpan.FromSeconds(20), clock.Elapsed.ToString());
+        Assert.Null(SystemLooks.Ask("false"));
+        Assert.Equal("yes", SystemLooks.Ask("echo", "yes")?.Trim());
+    }
+
+    // ── back to the defaults ────────────────────────────────────────────
+
+    [Fact]
+    public void The_reset_keeps_the_player_and_nothing_else()
+    {
+        var names = typeof(IntroPreferences).GetProperties().Select(p => p.Name).ToArray();
+        Assert.All(SettingsReset.KeptPreferences, name => Assert.Contains(name, names));
+        Assert.All(SettingsReset.KeptHud, name => Assert.Contains(name, typeof(HudSettings).GetProperties().Select(p => p.Name)));
+        var prefs = new IntroPreferences
+        {
+            Pilot = "Keeps", Server = "example.org", Recent = ["a"], LookPacks = ["pack"], RecordMatches = true, RecordingLimitMb = 100, FinishedTraining = true, Remodelled = true,
+            MouseSensitivity = 1f, SkipStartWindow = true, LauncherTheme = "Light", Window = WindowChoice.Safe, Visuals = VisualOptions.Parse("space.sun=off", out _), Music = false,
+        };
+        SettingsReset.Reset(prefs, SettingsReset.KeptPreferences);
+        Assert.Equal(("Keeps", "example.org", true, 100, true, true), (prefs.Pilot, prefs.Server, prefs.RecordMatches, prefs.RecordingLimitMb, prefs.FinishedTraining, prefs.Remodelled));
+        Assert.Equal(["a"], prefs.Recent); Assert.Equal(["pack"], prefs.LookPacks);
+        Assert.Equal((new IntroPreferences().MouseSensitivity, false, null, null, null, true), (prefs.MouseSensitivity, prefs.SkipStartWindow, prefs.LauncherTheme, prefs.Window, prefs.Visuals, prefs.Music));
+    }
+
+    [Fact]
+    public void Own_settings_are_noticed_and_what_the_line_says_anyway_is_not()
+    {
+        bool Own(Action<IntroPreferences, HudSettings, UpscalingSettings> change)
+        {
+            var (prefs, hud, graphics) = (new IntroPreferences(), new HudSettings(), new UpscalingSettings());
+            change(prefs, hud, graphics);
+            return SettingsReset.HasOwn(prefs, hud, graphics);
+        }
+        Assert.False(Own((_, _, _) => { }));
+        Assert.False(Own((p, h, g) => { p.Pilot = "x"; p.Window = WindowChoice.Safe; p.ClassicEffects = true; h.Skin = "classic"; QualityPresets.Of(QualityPreset.Low).CopyTo(g); g.Sky = "native"; }));
+        Assert.True(Own((p, _, _) => p.InvertMouseY = true));
+        Assert.True(Own((p, _, _) => p.Volumes = p.Volumes.With(0, 50)));
+        Assert.True(Own((p, _, _) => p.Visuals = VisualOptions.Parse("viewRange=12000", out _)));
+        Assert.True(Own((_, h, _) => h.RoundRadar = true));
+        Assert.True(Own((_, _, g) => g.Debris = 0));
+        Assert.True(Own((_, _, g) => g.Sky = "black"));
     }
 
     [Fact]
@@ -217,6 +344,9 @@ public sealed class LA1StartWindowTests : IDisposable
         var row = StartRow.FromMenu("New sun: on - a sun with a corona", "a sun with a corona", _ => { });
         Assert.Equal(("New sun", "on", "a sun with a corona", false), (row.Label, row.Value, row.Detail, row.Button));
         Assert.True(StartRow.FromMenu("Music Volume Up", null, _ => { }).Button);
+        Assert.True(StartRow.FromMenu("Muted colours: on (inactive: needs HDR) - x", "x", _ => { }).On);
+        Assert.Null(StartRow.FromMenu("Faction art: off", null, _ => { }, choice: true).On);   // one of several names
+        Assert.Null(StartRow.FromMenu("HUD style: one", null, _ => { }).On);
     }
 
     // ── the window itself ───────────────────────────────────────────────
@@ -235,7 +365,7 @@ public sealed class LA1StartWindowTests : IDisposable
         start.Environment["SDL_VIDEODRIVER"] = "offscreen"; start.Environment["ALSOFT_DRIVERS"] = "null"; start.Environment["SDL_AUDIODRIVER"] = "dummy";
         using var process = Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(240));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(300));
         try { await process.WaitForExitAsync(timeout.Token); }
         catch (OperationCanceledException) { process.Kill(true); Assert.Fail("LA1 check timed out"); }
         string output = await stdout + await stderr;

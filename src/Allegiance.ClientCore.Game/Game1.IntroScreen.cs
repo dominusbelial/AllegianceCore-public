@@ -119,7 +119,7 @@ public sealed partial class Game1
     {
         bool anyKey = ks.GetPressedKeyCount() > 0;
         bool click = PointerMouse.LeftButton == ButtonState.Pressed;
-        if (_nowSeconds - _splashStartSeconds >= SplashTimeoutSeconds || anyKey || click)
+        if (_startWindowWanted || _nowSeconds - _splashStartSeconds >= SplashTimeoutSeconds || anyKey || click)   // LA1 — the start window comes first
         {
             _state = ClientState.Intro;
             InitIntro();
@@ -826,6 +826,7 @@ public sealed partial class Game1
     // ── Drawing ─────────────────────────────────────────────────────────────
     private void DrawIntro()
     {
+        if (_introView == IntroView.Start) { DrawStartWindow(); return; }   // LA1 — a look of its own
         var vp = GraphicsDevice.Viewport;
         float w = vp.Width, h = vp.Height;
         if (_introView == IntroView.Help && Rendering.HelpManualModel.IsControlsTopic(_helpManual.CurrentTopic))
@@ -835,8 +836,7 @@ public sealed partial class Game1
             return;
         }
         _spriteBatch.Begin(_introView is IntroView.Benchmark or IntroView.BenchmarkOffer ? SpriteSortMode.Immediate : SpriteSortMode.Deferred,
-            BlendState.AlphaBlend, _introView == IntroView.Start ? SamplerState.LinearClamp : SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone,
-            transformMatrix: _introView == IntroView.Start ? Matrix.CreateScale(StartWindow.StartWindowModel.Scale(w, h)) : null);   // LA1
+            BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
         try
         {
             var titleCol = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
@@ -868,7 +868,6 @@ public sealed partial class Game1
                 case IntroView.Challenge: DrawChallenges(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Remodels: DrawRemodels(w, h, titleCol, dimCol, textCol); break;   // RP1
                 case IntroView.QuickSkirmish: DrawQuickSkirmish(w, h, titleCol, dimCol, textCol); break;
-                case IntroView.Start: DrawStartWindow(w, h, titleCol, dimCol, textCol); break;   // LA1
             }
         }
         finally

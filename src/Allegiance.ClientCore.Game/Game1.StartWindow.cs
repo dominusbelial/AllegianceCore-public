@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Audio;
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
@@ -21,6 +22,8 @@ public sealed partial class Game1
         public bool StartWindow;
         /// <summary>The window the player saved; null leaves <see cref="WindowWidth"/> and the rest in charge.</summary>
         public WindowChoice? Window;
+        /// <summary>A player's plain start: without a saved window the game uses <see cref="WindowRules.DefaultMode"/>.</summary>
+        public bool DefaultWindow;
         /// <summary>One start with the plainest settings, for somebody whose own do not work.</summary>
         public bool SafeSettings;
     }
@@ -28,39 +31,65 @@ public sealed partial class Game1
     private readonly StartWindowModel _start = new();
     private bool _startWindowWanted;
     private IntroView _startThen = IntroView.Main;
+
+    // ── the game's window, and the launcher's ───────────────────────────────
+
     private WindowChoice? _savedWindow;
-    /// <summary>The window as it is, and as the rows have it.</summary>
-    private WindowChoice _shownWindow = WindowChoice.Default, _wantedWindow = WindowChoice.Default;
+    private WindowChoice _shownWindow = WindowChoice.Safe;
+    /// <summary>What the rows say. Null: nothing was chosen, so it is the default on the monitor the launcher is on.</summary>
+    private WindowChoice? _chosenWindow;
+    /// <summary>Set by <c>--window</c> and <c>--borderless</c>; null when the default is <see cref="WindowRules.DefaultMode"/>.</summary>
+    private WindowChoice? _launchWindow;
     private IReadOnlyList<MonitorInfo> _monitors = [];
-    private long _windowChangedAt;
-    private bool _startDragging;
-    private PadNav _startPad;
-    private (float W, float H) _startSize;
+    private bool _launcherShown;
+    private (bool Fixed, TimeSpan Step)? _gamePace;
+    private Task<float>? _desktopScale;
+
+    private WindowChoice UntouchedWindow => _launchWindow ?? WindowRules.Default(_monitors, _launcherShown ? Monitors.Under(Window.Handle) : 0);
+    private WindowChoice WantedWindow => _chosenWindow ?? UntouchedWindow;
 
     private void PrepareStartWindow(LaunchOptions opts)
     {
         _startWindowWanted = opts.StartWindow;
         _savedWindow = opts.Window;
+        _shownWindow = new() { Mode = opts.Borderless ? WindowMode.Borderless : WindowMode.Window, Width = opts.WindowWidth ?? WindowChoice.DefaultWidth, Height = opts.WindowHeight ?? WindowChoice.DefaultHeight };
+        if (!opts.DefaultWindow) _launchWindow = _shownWindow;
         if (opts.SafeSettings) SaveSafeSettings();
-        _shownWindow = _wantedWindow = _savedWindow is { Mode: WindowMode.Window } saved ? WindowRules.Fit(saved, [])
-            : new() { Mode = opts.Borderless ? WindowMode.Borderless : WindowMode.Window, Width = opts.WindowWidth ?? WindowChoice.DefaultWidth, Height = opts.WindowHeight ?? WindowChoice.DefaultHeight };
+        if (!_startWindowWanted) return;
+        // Asked now, needed much later: a desktop that does not answer delays nothing.
+        _desktopScale = Task.Run(() => Math.Max(DisplayDensity.DetectDesktopScale(), Monitors.WindowsScale()));
+        _systemLook = Task.Run(SystemLooks.Read);
     }
 
     /// <summary>Before the content is loaded: the targets are then made for the right size.</summary>
     private void ShowSavedWindow()
     {
-        if (!_startWindowWanted && _savedWindow is null) return;
+        if (!_startWindowWanted && _savedWindow is null && _launchWindow is not null) return;
         _monitors = Monitors.Read();
-        if (_savedWindow is not { } saved) return;
-        ShowWindow(saved);
-        _wantedWindow = _shownWindow;
+        _chosenWindow = _savedWindow is { } saved ? WindowRules.Fit(saved, _monitors) : null;
+        if (_startWindowWanted) ShowLauncherWindow();
+        else ShowWindow(WantedWindow);
     }
 
-    /// <param name="asItWas">A window that was there before comes back as it was, even if it would not be offered.</param>
-    private void ShowWindow(WindowChoice choice, bool asItWas = false)
+    /// <summary>Always a plain window of moderate size, whatever the game's is.</summary>
+    private void ShowLauncherWindow()
+    {
+        float desktop = _desktopScale is { } asked && asked.Wait(400) ? asked.Result : 1f;
+        int monitor = _chosenWindow?.Monitor ?? Monitors.Under(Window.Handle);
+        var (scale, size) = LauncherWindow.For(desktop, WindowRules.MonitorOf(new() { Monitor = monitor }, _monitors));
+        _launcherScale = scale;
+        _launcherShown = true;
+        ShowWindow(new() { Width = size.Width, Height = size.Height, Monitor = monitor }, centre: true, fit: false);
+        AllowResizing(false);
+    }
+
+    private void AllowResizing(bool on) { try { Window.AllowUserResizing = on; } catch (Exception e) when (e is InvalidOperationException or NotSupportedException) { } }
+
+    /// <param name="fit">Off for the launcher, which may be smaller than any window offered for the game.</param>
+    private void ShowWindow(WindowChoice choice, bool centre = false, bool fit = true)
     {
         var before = _shownWindow;
-        if (!asItWas) choice = WindowRules.Fit(choice, _monitors);
+        if (fit) choice = WindowRules.Fit(choice, _monitors);
         var monitor = WindowRules.MonitorOf(choice, _monitors);
         try
         {
@@ -73,7 +102,7 @@ public sealed partial class Game1
             _graphics.IsFullScreen = choice.Mode == WindowMode.FullScreen;
             _graphics.ApplyChanges();
             if (choice.Mode == WindowMode.Borderless) Window.Position = new Point(monitor.X, monitor.Y);
-            else if (choice.Mode == WindowMode.Window && monitor.Known && (before.Mode != WindowMode.Window || before.Monitor != choice.Monitor))
+            else if (choice.Mode == WindowMode.Window && monitor.Known && (centre || before.Mode != WindowMode.Window || before.Monitor != choice.Monitor))
                 Window.Position = new Point(monitor.X + (monitor.Desktop.Width - choice.Width) / 2, monitor.Y + Math.Max(32, (monitor.Desktop.Height - choice.Height) / 2));
         }
         catch (Exception e) when (e is InvalidOperationException or NoSuitableGraphicsDeviceException or ArgumentException)
@@ -81,8 +110,7 @@ public sealed partial class Game1
             Console.WriteLine($"[window] {choice.Mode} {choice.Width}x{choice.Height} cannot be shown: {e.Message}");
         }
         _shownWindow = choice;
-        _windowChangedAt = Environment.TickCount64;
-        Console.WriteLine($"[window] {choice.Mode} {choice.Width}x{choice.Height} on monitor {choice.Monitor + 1} of {Math.Max(1, _monitors.Count)}");
+        Console.WriteLine($"[window] {(_launcherShown ? "launcher" : choice.Mode)} {choice.Width}x{choice.Height} on monitor {choice.Monitor + 1} of {Math.Max(1, _monitors.Count)}");
     }
 
     private void SaveWindow(WindowChoice? choice)
@@ -90,17 +118,6 @@ public sealed partial class Game1
         _savedWindow = choice;
         ChangeSoundPreferences(p => p.Window = choice);
         Console.WriteLine(choice is null ? "[window] back to the default (saved)" : "[window] kept (saved)");
-    }
-
-    /// <summary>The player pulled the window to another size: that is the one the rows go on from.</summary>
-    private void NoteWindowSize()
-    {
-        if (_start.Asking || _shownWindow.Mode != WindowMode.Window || Environment.TickCount64 - _windowChangedAt < 700) return;
-        var target = GraphicsDevice.PresentationParameters;
-        var now = _shownWindow with { Width = target.BackBufferWidth, Height = target.BackBufferHeight };
-        if (now == _shownWindow) return;
-        if (_wantedWindow == _shownWindow) _wantedWindow = now;
-        _shownWindow = now;
     }
 
     // ── quality ─────────────────────────────────────────────────────────────
@@ -156,7 +173,7 @@ public sealed partial class Game1
         low.CopyTo(_upscaling);
         (prefs.Visuals ??= new()).SetToggle(VisualFlags.ShipFullDetailKey, low.FullShipDetail);
         KeepOverBenchmark(low);
-        prefs.Window = _savedWindow = null;
+        prefs.Window = _savedWindow = WindowChoice.Safe;
         prefs.Save(_playerPrefsPath);
         try { _upscaling.Save(UpscalingSettings.DefaultPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[quality] cannot save graphics preferences: {e.Message}"); }
@@ -165,95 +182,131 @@ public sealed partial class Game1
 
     // ── the rows ────────────────────────────────────────────────────────────
 
-    private List<StartRow> StartRows()
+    private StartRow ExperienceRow(bool original) => new(original ? "Classic" : "Modern", null, original ? "ships, sky, effects, sounds and HUD as in 2000" : "new ships, sky, effects and sounds",
+        _ => { if (_classicEffects != original) ShowSide(toOriginal: original); _startSummary = null; }, Button: true);
+
+    private LauncherContent StartContent()
     {
-        if (_start.Asking)
-            return [new("Keep this window", null, null, _ => AnswerWindow(true), Button: true), new("Go back", null, null, _ => AnswerWindow(false), Button: true)];
-        return _start.Tab == StartWindowModel.Page.Normal ? NormalRows() : AdvancedRows();
+        if (_start.Page == StartPage.First)
+            return new([ExperienceRow(false), ExperienceRow(true)], _classicEffects ? 1 : 0, new("Play", null, null, _ => PlayFromStart(), Button: true), null,
+                [new("Settings", null, null, _ => _start.Show(StartPage.Normal), Button: true)], [], [], 0);
+        StartRow Tab(StartPage page) => new(page.ToString(), null, page == StartPage.Normal ? "the settings most players need" : "every setting of the game", _ => _start.Show(page), Button: true);
+        StartRow back = new("Back", null, "to the first page; everything is saved already", _ => { _startSummary = null; _start.Show(StartPage.First); }, Button: true);
+        StartRow[] tabs = [Tab(StartPage.Normal), Tab(StartPage.Advanced)],
+            links =
+            [
+                new("Back to default settings", null, "everything on these pages; your name, passwords, keys, recordings and look packs stay", _ => _start.Ask(StartQuestion.Defaults, _nowSeconds), Button: true),
+                new("Use safe settings", null, "1280 x 720 in a window and quality Low, for when something does not work", _ => UseSafeSettings(), Button: true),
+            ];
+        if (_start.Page == StartPage.Normal) return new(tabs, 0, null, back, links, NormalGroups(), [], 0);
+        var rows = AdvancedRows();
+        int[] filled = [.. Enumerable.Range(0, rows.Length).Where(i => rows[i].Count > 0)];   // "More" is there only for a flag nobody sorted yet
+        return new(tabs, 1, null, back, links, [new(LauncherSections.Names[_start.Section], rows[_start.Section])],
+            [.. filled.Select(i => new StartRow(LauncherSections.Names[i], null, null, _ => _start.ShowSection(i), Button: true))], Array.IndexOf(filled, _start.Section));
     }
 
-    private List<StartRow> NormalRows()
+    private List<LauncherGroup> NormalGroups()
     {
         EnsureOptionsPrefs();
-        var look = WhichLook();
-        bool original = _classicEffects;   // not the ships: they can be the old ones in an otherwise new look
-        string experience = original ? "Classic" : "Modern";
-        if (look == WholeLook.Best) experience += ", every effect";
-        if (look == WholeLook.Own) experience += ", with your changes";
         var preset = QualityPresets.Which(QualityNow());
-        var wanted = _wantedWindow;
-        var monitor = WindowRules.MonitorOf(wanted, _monitors);
-        List<StartRow> rows =
+        var wanted = WantedWindow;
+        List<StartRow> picture =
         [
-            new("Play", null, "on to the main menu", _ => PlayFromStart(), Button: true),
-            new("Experience", experience, original ? "ships, sky, effects, sounds and HUD as in 2000" : "new ships, sky, effects and sounds", _ => ShowSide(toOriginal: !original)),
             new("Quality", QualityPresets.Name(preset), QualityPresets.Describe(preset), StepQuality),
-            new("Window", WindowRules.Name(wanted.Mode), wanted.Mode == WindowMode.Window ? "you can also pull its edges with the mouse" : "fills the monitor",
-                d => _wantedWindow = WindowRules.StepMode(wanted, d == 0 ? 1 : d, _monitors)),
-            new("Resolution", new ScreenSize(wanted.Width, wanted.Height).ToString(),
-                wanted.Mode == WindowMode.Borderless ? "borderless always has the size of the monitor" : "asks whether to keep it, and goes back by itself if you do not answer",
-                d => _wantedWindow = WindowRules.StepSize(wanted, d == 0 ? 1 : d, _monitors)),
+            new("Show the game", WindowRules.Name(wanted.Mode), "used when you press Play; this window here stays as it is",
+                d => _chosenWindow = WindowRules.StepMode(wanted, d == 0 ? 1 : d, _monitors)),
+            new("Resolution", new ScreenSize(wanted.Width, wanted.Height).ToString(), wanted.Mode == WindowMode.Borderless ? "borderless always has the size of the monitor" : "used when you press Play",
+                d => _chosenWindow = WindowRules.StepSize(wanted, d == 0 ? 1 : d, _monitors)),
         ];
         if (_monitors.Count > 1)
-            rows.Add(new("Monitor", $"{wanted.Monitor + 1}: {monitor.Name}", null, d => _wantedWindow = WindowRules.StepMonitor(wanted, d == 0 ? 1 : d, _monitors)));
-        if (wanted != (_savedWindow ?? WindowChoice.Default))
-            rows.Add(new(wanted == _shownWindow ? "Keep this window size" : "Try this window", null, "Play does it, too", _ => UseWantedWindow(thenPlay: false), Button: true));
+            picture.Add(new("Monitor", $"{wanted.Monitor + 1}: {WindowRules.MonitorOf(wanted, _monitors).Name}", "used when you press Play",
+                d => _chosenWindow = WindowRules.StepMonitor(wanted, d == 0 ? 1 : d, _monitors)));
         var volumes = _optionsPrefs.Volumes;
-        for (int i = 0; i < OptionsMenuModel.VolumeLabels.Length; i++)
-        {
-            int at = i;
-            rows.Add(new(OptionsMenuModel.VolumeLabels[i], $"{volumes[i]} %", "volume", d => ChangeOptionsVolumes(volumes.With(at, volumes[at] + d * SoundVolumes.Step)),
-                volumes[i], percent => ChangeOptionsVolumes(volumes.With(at, percent))));
-        }
+        var sound = OptionsMenuModel.VolumeLabels.Select((name, at) => new StartRow(name, $"{volumes[at]} %", "volume",
+            d => ChangeOptionsVolumes(volumes.With(at, volumes[at] + d * SoundVolumes.Step)), volumes[at], percent => ChangeOptionsVolumes(volumes.With(at, percent)))).ToArray();
         const float least = MouseFlightController.MinMouseSensitivity, most = MouseFlightController.MaxMouseSensitivity;
         float speed = _mouseFlight.MouseSensitivity;
-        rows.Add(new("Mouse sensitivity", MouseOptions.Percent(speed), null, d => { if (d != 0) StepMouseSensitivity(d * 5); },
-            (int)MathF.Round((speed - least) / (most - least) * 100),
-            percent => { int steps = (int)MathF.Round((least + percent / 100f * (most - least) - speed) * 100); if (steps != 0) StepMouseSensitivity(steps); }));
-        rows.Add(new("Invert mouse up and down", OptionsMenuModel.OnOff(_mouseFlight.InvertPitch), null, _ => SetInvertMouseY(!_mouseFlight.InvertPitch)));
-        bool skip = _optionsPrefs.SkipStartWindow;
-        rows.Add(new("Do not show this window again", OptionsMenuModel.OnOff(skip), $"the options in the game have the same settings; {StartRules.AskFor} shows it again",
-            _ => ChangeSoundPreferences(p => p.SkipStartWindow = !skip)));
-        rows.Add(new("Use safe settings", null, "1280 x 720 in a window and quality Low, for when something does not work", _ => UseSafeSettings(), Button: true));
-        rows.Add(new("Quit", null, null, _ => Exit(), Button: true));
-        return rows;
+        StartRow[] mouse =
+        [
+            new("Mouse sensitivity", MouseOptions.Percent(speed), "how far the ship turns when the mouse moves", d => { if (d != 0) StepMouseSensitivity(d * 5); },
+                (int)MathF.Round((speed - least) / (most - least) * 100),
+                percent => { int steps = (int)MathF.Round((least + percent / 100f * (most - least) - speed) * 100); if (steps != 0) StepMouseSensitivity(steps); }),
+            new("Invert mouse up and down", OptionsMenuModel.OnOff(_mouseFlight.InvertPitch), "the mouse forward raises the nose, or lowers it", _ => SetInvertMouseY(!_mouseFlight.InvertPitch)),
+        ];
+        var theme = ChosenTheme;
+        StartRow colours = new("Colours", theme.ToString(), "System follows your desktop's light or dark theme", d => ChangeTheme((ThemeChoice)(((int)theme + (d == 0 ? 1 : d) + 3) % 3)));
+        return [new("Picture", picture), new("Sound", sound), new("Mouse", mouse), new("This window", [colours])];
     }
 
-    /// <summary>The lines of the options menu and of the graphics panel, made by them and changed by them. A new flag is here by itself.</summary>
-    private List<StartRow> AdvancedRows()
+    /// <summary>The lines of the options menu and of the graphics panel, made by them and changed by them, sorted into sections. A new
+    /// flag is here by itself.</summary>
+    private List<StartRow>[] AdvancedRows()
     {
-        List<StartRow> rows = [new("Show", StartWindowModel.Name(_start.Part), "LEFT and RIGHT change the list", _start.StepPart)];
-        if (_start.Part == StartWindowModel.Section.Graphics)
-        {
-            var lines = GraphicsPanelRows();
-            for (int i = 0; i < lines.Count - RemodelRowCount; i++)   // the packs have a screen of their own
-            {
-                int at = i;
-                rows.Add(StartRow.FromMenu(lines[i], null, d => { if (ChangeGraphicsRow(at, d == 0 ? 1 : d)) SaveGraphicsPanel(); }));
-            }
-            return rows;
-        }
+        var sections = LauncherSections.Names.Select(_ => new List<StartRow>()).ToArray();
+        EnsureOptionsPrefs();
+        sections[LauncherSections.Sky].Add(new("Whole look", WholeLooks.Name(WhichLook()), WholeLooks.Describe(WhichLook()), _ => NextWholeLook()));
         var state = CurrentOptionsState();
-        OptionsMenuModel.Page[] pages = _start.Part switch
-        {
-            StartWindowModel.Section.Pictures => [OptionsMenuModel.Page.Visuals],
-            StartWindowModel.Section.Sound => [OptionsMenuModel.Page.Sound],
-            _ => [OptionsMenuModel.Page.Game, OptionsMenuModel.Page.Chat, OptionsMenuModel.Page.Mouse],
-        };
-        if (_start.Part == StartWindowModel.Section.Pictures)
-            rows.Add(new("Look", WholeLooks.Name(WhichLook()), WholeLooks.Describe(WhichLook()), _ => NextWholeLook()));
-        foreach (var page in pages)
+        void Menu(OptionsMenuModel.Page page, int section)
         {
             var menu = OptionsMenuModel.At(page);
             var lines = menu.Rows(state);
             for (int i = 0; i < lines.Count; i++)
             {
-                if (lines[i].Command is not { } command || OptionsMenuModel.OpensAnotherScreen(command)) continue;
+                void Run(int line) { if (lines[line].Command is { } command) { menu.Row0 = line; RunOptionsCommand(command, menu, state); } }
                 int at = i;
-                rows.Add(StartRow.FromMenu(lines[i].Label, lines[i].Detail, _ => { menu.Row0 = at; RunOptionsCommand(command, menu, state); }));
+                if (page == OptionsMenuModel.Page.Visuals)
+                {
+                    string? key = menu.VisualKeyAt(i, state);
+                    int to = key is not null ? LauncherSections.OfFlag(key) : lines[i].Command == OptionsMenuModel.OptionsCommand.CycleAntialiasing ? LauncherSections.Graphics : LauncherSections.Sky;
+                    if (lines[i].Command is null)   // a number: its value, then a line to raise and one to lower it
+                    {
+                        sections[to].Add(StartRow.FromMenu(lines[i].Label, lines[i].Detail, d => Run(d < 0 ? at + 2 : at + 1)));
+                        i += 2;
+                    }
+                    else sections[to].Add(lines[i].Command == OptionsMenuModel.OptionsCommand.CycleAntialiasing
+                        ? new("Antialiasing", AntialiasingOptions.Describe(_upscaling.Antialiasing), "smooth edges; costs the graphics card time", _ => Run(at), Choice: true)
+                        : StartRow.FromMenu(lines[i].Label, lines[i].Detail, _ => Run(at),
+                            choice: lines[i].Command == OptionsMenuModel.OptionsCommand.CycleSunGlare || key is not null && VisualFlags.Find(key) is { Kind: VisualFlagKind.Choice }));
+                    continue;
+                }
+                if (lines[i].Command is not { } it || OptionsMenuModel.OpensAnotherScreen(it) || it == OptionsMenuModel.OptionsCommand.MusicVolumeDown) continue;
+                if (it == OptionsMenuModel.OptionsCommand.MusicVolumeUp)
+                    sections[section].Add(new("Music level", $"{(_music?.Volume ?? _optionsPrefs.MusicLevel) * 100:F0} %", "before the volumes on the Normal tab", d => { if (d < 0) OptionsMusic?.VolumeDown(); else OptionsMusic?.VolumeUp(); }));
+                else sections[section].Add(StartRow.FromMenu(lines[i].Label, lines[i].Detail, _ => Run(at)));
             }
         }
-        return rows;
+        Menu(OptionsMenuModel.Page.Visuals, LauncherSections.More);
+        Menu(OptionsMenuModel.Page.Sound, LauncherSections.Sound);
+        Menu(OptionsMenuModel.Page.Game, LauncherSections.Controls);
+        Menu(OptionsMenuModel.Page.Chat, LauncherSections.Controls);
+        var panel = GraphicsPanelRows();
+        for (int i = 0; i < panel.Count - RemodelRowCount; i++)   // the packs have a screen of their own
+        {
+            int at = i;
+            var row = StartRow.FromMenu(panel[i], null, d => { if (ChangeGraphicsRow(at, d == 0 ? 1 : d)) SaveGraphicsPanel(); });
+            if (row.Label.Contains("ouse")) continue;   // on the Normal tab
+            sections[LauncherSections.OfPanelLine(row.Label)].Add(row);
+        }
+        bool skip = _optionsPrefs.SkipStartWindow;
+        sections[LauncherSections.Launcher].Add(new("Show this window at every start", OptionsMenuModel.OnOff(!skip), $"off: straight to the main menu; {StartRules.AskFor} shows it again",
+            _ => ChangeSoundPreferences(p => p.SkipStartWindow = !skip)));
+        return sections;
+    }
+
+    // ── the theme ───────────────────────────────────────────────────────────
+
+    private Task<SystemLook>? _systemLook;
+    private SystemLook _systemLookNow;
+    private double _systemLookAskedAt;
+
+    private ThemeChoice ChosenTheme => Enum.TryParse<ThemeChoice>(_optionsPrefs?.LauncherTheme, true, out var theme) && Enum.IsDefined(theme) ? theme : ThemeChoice.System;
+    private void ChangeTheme(ThemeChoice theme) => ChangeSoundPreferences(p => p.LauncherTheme = theme == ThemeChoice.System ? null : theme.ToString());
+
+    /// <summary>Takes the desktop's answer when it is there and asks again now and then, so that a change is followed.</summary>
+    private void FollowSystemLook()
+    {
+        if (_systemLook is { IsCompletedSuccessfully: true } answered) (_systemLookNow, _systemLook, _systemLookAskedAt) = (answered.Result, null, _nowSeconds);
+        else if (_systemLook is null && IsActive && ChosenTheme == ThemeChoice.System && _nowSeconds - _systemLookAskedAt > 5) _systemLook = Task.Run(SystemLooks.Read);
     }
 
     // ── what the rows do ────────────────────────────────────────────────────
@@ -263,150 +316,353 @@ public sealed partial class Game1
         _startWindowWanted = false;
         _startThen = then;
         _introView = IntroView.Start;
-        _start.Show(StartWindowModel.Page.Normal);
+        _startSummary = null;
+        _start.Show(StartPage.First);
+        EnsureOptionsPrefs();
+        LauncherPace(true);
         Console.WriteLine($"[start] start window ({_monitors.Count} monitors)");
+    }
+
+    /// <summary>Sixty pictures a second are enough for a page of buttons, whatever the monitor and the options say.</summary>
+    private void LauncherPace(bool on)
+    {
+        if (on) { _gamePace ??= (IsFixedTimeStep, TargetElapsedTime); (IsFixedTimeStep, TargetElapsedTime) = (true, TimeSpan.FromSeconds(1 / 60.0)); }
+        else if (_gamePace is { } pace) { (IsFixedTimeStep, TargetElapsedTime) = pace; _gamePace = null; }
     }
 
     private void PlayFromStart()
     {
-        if (_wantedWindow != _shownWindow) UseWantedWindow(thenPlay: true);
-        else LeaveStartWindow();
+        bool chosen = _chosenWindow is not null;
+        var wanted = WindowRules.Fit(WantedWindow, _monitors);
+        bool accepted = !chosen || _savedWindow is { } saved && wanted == WindowRules.Fit(saved, _monitors);
+        _launcherShown = false;
+        AllowResizing(true);
+        ShowWindow(wanted, centre: true);
+        // A plain window cannot leave anybody in front of a black screen.
+        if (!accepted && wanted.Mode != WindowMode.Window)
+        {
+            // The question has to fit a small full screen, too.
+            _launcherScale = LauncherWindow.For(_launcherScale, new("", 0, 0, new(wanted.Width, wanted.Height), [])).Scale;
+            _start.Ask(StartQuestion.KeepWindow, _nowSeconds);
+            return;
+        }
+        if (!accepted) SaveWindow(wanted);
+        LeaveStartWindow();
     }
 
     private void LeaveStartWindow()
     {
+        LauncherPace(false);
         _introView = _startThen;
+        _launcherShip?.Dispose(); _launcherPainter?.Dispose();
+        (_launcherShip, _launcherPainter) = (null, null);
         Console.WriteLine("[start] -> main menu");
     }
 
-    private void UseWantedWindow(bool thenPlay)
+    private void Answer(bool yes)
     {
-        if (_wantedWindow == _shownWindow) { SaveWindow(_shownWindow); return; }
-        var before = _shownWindow;
-        ShowWindow(_wantedWindow);
-        _wantedWindow = _shownWindow;
-        _start.Ask(before, thenPlay, _nowSeconds);
-    }
-
-    private void AnswerWindow(bool keep)
-    {
-        if (_start.Before is not { } before) return;
-        bool play = keep && _start.ThenPlay;
+        var question = _start.Question;
         _start.Answered();
-        if (keep) SaveWindow(_shownWindow == WindowChoice.Default ? null : _shownWindow);
-        else
-        {
-            ShowWindow(before, asItWas: true);
-            _wantedWindow = _shownWindow;
-        }
-        if (play) LeaveStartWindow();
+        if (question == StartQuestion.Defaults) { if (yes) ResetSettings(); return; }
+        if (yes) { SaveWindow(_shownWindow); LeaveStartWindow(); return; }
+        _chosenWindow = _savedWindow is { } saved ? WindowRules.Fit(saved, _monitors) : null;
+        ShowLauncherWindow();
+        _startSummary = null;
+        _start.Show(StartPage.First);
     }
 
     private void UseSafeSettings()
     {
         var now = QualityNow();
         ApplyQuality(QualityPresets.Of(QualityPreset.Low), QualityPresets.Which(now) == QualityPreset.Own ? now : IntroPreferences.Load(_playerPrefsPath).OwnQuality);
-        if (_shownWindow != WindowChoice.Default) ShowWindow(WindowChoice.Default);
-        _wantedWindow = _shownWindow;
-        SaveWindow(null);
+        SaveWindow(WindowChoice.Safe);
+        _chosenWindow = WindowRules.Fit(WindowChoice.Safe, _monitors);
+    }
+
+    /// <summary>Everything the start window offers, as it came. At once and saved; <see cref="SettingsReset"/> says what stays.</summary>
+    private void ResetSettings()
+    {
+        ApplyLook(WholeLooks.Of(WholeLook.New), _ => { });
+        foreach (var flag in VisualFlags.Definitions)
+        {
+            var plain = new VisualOptions();
+            if (flag.Kind == VisualFlagKind.Toggle) { _visuals.SetToggle(flag.Key, plain.IsOn(flag.Key)); ApplyOptionsRemoteTimeline(flag.Key, plain.IsOn(flag.Key)); }
+            else if (flag.Kind == VisualFlagKind.Range) _visuals.SetValue(flag.Key, plain.Value(flag.Key));
+            else _visuals.SetChoice(flag.Key, plain.Choice(flag.Key));
+        }
+        SettingsReset.Reset(_upscaling, []);
+        SelectSkyTier(_upscaling.Sky);
+        _debrisGeo.Density = _upscaling.Debris;
+        SettingsReset.Reset(_hudSettings, SettingsReset.KeptHud);
+        ApplyQuality(QualityPresets.Of(QualityPreset.Best), null);
+        ChangeSoundPreferences(p => SettingsReset.Reset(p, SettingsReset.KeptPreferences));
+        var prefs = _optionsPrefs;
+        MouseOptions.Apply(_mouseFlight, prefs);
+        (_mouseFlight.LinearControls, _mouseFlight.Deadzone) = (false, MouseFlightController.DeadZone);
+        _mouseFlightEnabled = InputLayouts.MouseFlightByDefault(_keyBindLayoutSeen);
+        if (_mouseFlightEnabled) _mouseFlight.Enable(); else _mouseFlight.Reset();
+        ForceFeedback.SetEnabled(prefs.EnableForceFeedback);
+        ApplySoundPreferences(prefs);
+        if (_sound is { } sound) { UseNewEffects(sound, prefs.NewEffects); (sound.Quality, sound.Sound3DEnabled) = (prefs.AudioQuality, prefs.Enable3DSound); }
+        _music?.Restore(prefs.Music, prefs.MusicLevel);
+        ApplyVoiceCaptions(prefs.VoiceCaptions);
+        (_onlineMusic, _botChatter, _bombProposals, _chatFilterChatsToAll, _chatHistoryVisible) = (prefs.OnlineMusic, prefs.BotChatter, prefs.BombRunProposals, prefs.FilterChatsToAll, true);
+        ApplyOptionsChatFilter();
+        SaveVrComfort(prefs.VrVignette, prefs.VrSnapTurn);
+        (_savedWindow, _chosenWindow, _startSummary) = (null, null, null);
+        Console.WriteLine("[start] back to default settings (saved)");
+    }
+
+    // ── keys, pointer and pad ───────────────────────────────────────────────
+
+    private float _launcherScale = 1f;
+    private bool _startDragging;
+    private PadNav _startPad;
+
+    private (float W, float H) StartSize()
+    {
+        var target = GraphicsDevice.PresentationParameters;
+        return (target.BackBufferWidth / _launcherScale, target.BackBufferHeight / _launcherScale);
+    }
+
+    private LauncherLayout StartLayout(LauncherContent content) { var (w, h) = StartSize(); return LauncherLayout.Of(content, w, h, _start.First); }
+
+    private static int IndexOf(LauncherLayout layout, string id)
+    {
+        for (int i = 0; i < layout.Items.Count; i++) if (layout.Items[i].Id == id) return i;
+        return -1;
     }
 
     private void UpdateStartWindow(KeyboardState ks, bool up, bool down, bool enter, bool esc, bool tab, PadNav pad)
     {
-        NoteWindowSize();
-        if (_start.Expired(_nowSeconds)) AnswerWindow(false);
+        FollowSystemLook();
         var was = _startPad;
         _startPad = pad;
-        var rows = StartRows();
-        var (w, h) = _startSize;
-        float scale = StartWindowModel.Scale(w, h);
-        float vw = w / scale, vh = h / scale, x = _introMouseAt.X / scale, y = _introMouseAt.Y / scale;
-        if (!_start.Asking && (tab && !_iTab || pad.LeftShoulder && !was.LeftShoulder || pad.RightShoulder && !was.RightShoulder
-            || _introClick && w > 0 && StartWindowModel.HitTab(x, y, vw) is >= 0 and var clicked && clicked != (int)_start.Tab))
+        int dx = (ks.IsKeyDown(Keys.Right) && !_iRight || pad.Right && !was.Right ? 1 : 0) - (ks.IsKeyDown(Keys.Left) && !_iLeft || pad.Left && !was.Left ? 1 : 0);
+        int dy = (down && !_iDown ? 1 : 0) - (up && !_iUp ? 1 : 0);
+        bool go = enter && !_iEnter;
+        float x = _introMouseAt.X / _launcherScale, y = _introMouseAt.Y / _launcherScale;
+        if (dx != 0 || dy != 0 || go) _start.ByKeys = true;
+        else if (_introPointerMoved || _introClick) _start.ByKeys = false;
+
+        if (_start.Question != StartQuestion.None)
         {
-            _start.OtherTab();
+            if (_start.Expired(_nowSeconds) || esc && !_iEsc) { Answer(false); return; }
+            var (w, h) = StartSize();
+            var (_, yes, no) = StartWindowModel.QuestionPlaces(w, h);
+            bool On(IntroRect r) => x >= r.X && x < r.Right && y >= r.Y && y < r.Bottom;
+            if (dx != 0 || dy != 0) _start.YesChosen = !_start.YesChosen;
+            else if ((_introPointerMoved || _introClick) && (On(yes) || On(no))) _start.YesChosen = On(yes);
+            if (go || _introClick && (On(yes) || On(no))) Answer(_start.YesChosen);
             return;
         }
-        if (up && !_iUp) _start.Move(-1, rows.Count);
-        if (down && !_iDown) _start.Move(1, rows.Count);
-        if (_introWheel != 0) _start.Select(_start.Selected - _introWheel, rows.Count);
-        int hit = w > 0 ? _start.Hit(x, y, rows.Count, vw, vh) : -1;
-        if (hit >= 0 && (_introPointerMoved || _introClick) && !_startDragging) _start.Select(hit, rows.Count);
         if (esc && !_iEsc)
         {
-            if (_start.Asking) AnswerWindow(false);
-            else if (_start.Tab == StartWindowModel.Page.Advanced) _start.Show(StartWindowModel.Page.Normal);
-            else { _wantedWindow = _shownWindow; LeaveStartWindow(); }
+            if (_start.Page == StartPage.First) { Exit(); return; }
+            _startSummary = null;
+            _start.Show(StartPage.First);
             return;
         }
-        if (rows.Count == 0) return;
-        var row = rows[Math.Clamp(_start.Selected, 0, rows.Count - 1)];
+        if (_start.Page != StartPage.First && (tab && !_iTab || pad.LeftShoulder && !was.LeftShoulder || pad.RightShoulder && !was.RightShoulder))
+        {
+            _start.Show(_start.Page == StartPage.Normal ? StartPage.Advanced : StartPage.Normal);
+            return;
+        }
+
+        var content = StartContent();
+        var layout = StartLayout(content);
+        int hit = layout.Hit(x, y);
+        if (_introWheel != 0 && content.Sections.Count > 0) { Scroll(content, layout, -_introWheel * 2); return; }
         if (!_introMouseDown) _startDragging = false;
-        else if (_introClick && hit >= 0 && row.SetPercent is not null && StartWindowModel.PercentAt(x, vw, false) is not null) _startDragging = true;
+        if (hit >= 0 && !_startDragging && (_introPointerMoved || _introClick)) _start.Selected = layout.Items[hit].Id;
+        int at = IndexOf(layout, _start.Selected);
+        if (at < 0) at = Math.Max(0, IndexOf(layout, _start.Page == StartPage.First ? "Play:Play" : $"Tab:{_start.Page}"));
+        var item = layout.Items[at];
+        if (_introClick && hit >= 0 && item.Row.SetPercent is not null && x >= LauncherLayout.Bar(item).X - 10) _startDragging = true;
         if (_startDragging)
         {
-            if (row.SetPercent is { } set && StartWindowModel.PercentAt(x, vw, true) is { } percent && percent != row.Percent) set(percent);
+            if (item.Row.SetPercent is { } set && LauncherLayout.PercentAt(item, x) is var percent && percent != item.Row.Percent) set(percent);
             return;
         }
-        bool left = ks.IsKeyDown(Keys.Left) && !_iLeft || pad.Left && !was.Left, right = ks.IsKeyDown(Keys.Right) && !_iRight || pad.Right && !was.Right;
-        if (enter && !_iEnter || _introClick && hit >= 0) { if (row.Percent is null) row.Change(0); }
-        else if (left != right && !row.Button) row.Change(right ? 1 : -1);
+        if (_introClick) { if (hit >= 0 && item.Row.Percent is null) item.Row.Change(item.Kind == ItemKind.Stepper ? LauncherLayout.Side(item, x) : 0); }
+        else if (go) { if (item.Row.Percent is null) item.Row.Change(0); }
+        else if (dx != 0 && item.Steps) item.Row.Change(dx);
+        else if (dx != 0 || dy != 0)
+            _start.Selected = dy != 0 && content.Sections.Count > 0 && item.Kind is not (ItemKind.Tab or ItemKind.Section or ItemKind.Button) ? InList(content, layout, at, dy) : layout.Items[layout.Next(at, dx, dy)].Id;
+    }
+
+    private void Scroll(LauncherContent content, LauncherLayout layout, int lines)
+        => _start.First = Math.Clamp(_start.First + lines, 0, content.Groups[0].Rows.Count - layout.RowsShown);
+
+    /// <summary>One line up or down in a long list; the list follows at its ends.</summary>
+    private string InList(LauncherContent content, LauncherLayout layout, int at, int dy)
+    {
+        var rows = content.Groups[0].Rows;
+        int line = Enumerable.Range(0, rows.Count).First(i => ReferenceEquals(rows[i], layout.Items[at].Row)) + dy;
+        if (line < 0 || line >= rows.Count) return layout.Items[layout.Next(at, 0, dy)].Id;
+        if (line < _start.First) _start.First = line;
+        else if (line >= _start.First + layout.RowsShown) _start.First = line - layout.RowsShown + 1;
+        return StartLayout(content).Items.First(i => ReferenceEquals(i.Row, rows[line])).Id;
     }
 
     // ── the picture ─────────────────────────────────────────────────────────
 
-    private void DrawStartWindow(float w, float h, Color title, Color dim, Color text)
-    {
-        _startSize = (w, h);
-        float scale = StartWindowModel.Scale(w, h);
-        (w, h) = (w / scale, h / scale);
-        var rows = StartRows();
-        var (first, count) = _start.Window(rows.Count, h);
-        var frameRows = new List<ScreenRow>();
-        var lines = new List<ScreenTextRun>();
-        var plates = new List<ScreenPlate>();
-        float Wide(string value) => _hudSmall.MeasureString(value).X;
-        string Fit(string value, float room) => TeamPaneRenderer.Fit(FontText.Safe(_hudSmall, value), _hudSmall, room);
-        void Centred(string value, float y, ScreenInkRole role, Color ink) => lines.Add(new(value, new Vector2(MathF.Round((w - Wide(value)) / 2f), y), 1f, role, ink));
+    private LauncherPainter? _launcherPainter;
+    private LauncherShip? _launcherShip;
+    private string? _startSummary;
+    private int _startFrames;
 
-        if (!_start.Asking)
-            for (int i = 0; i < 2; i++)
-            {
-                var place = StartWindowModel.TabPlace(i, w);
-                bool open = i == (int)_start.Tab;
-                string name = ((StartWindowModel.Page)i).ToString();
-                plates.Add(new(new RectangleF(place.X, place.Y, place.Width, place.Height), ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f) * (open ? 1f : 0.35f)));
-                lines.Add(new(name, new Vector2(MathF.Round(place.X + (place.Width - Wide(name)) / 2f), place.Y + 5), 1f, open ? ScreenInkRole.Title : ScreenInkRole.Dim, open ? title : dim));
-            }
-        for (int i = 0; i < count; i++)
+    /// <summary>What Play starts: "Modern, Best, borderless 5120 x 2160".</summary>
+    private string StartSummary()
+    {
+        var prefs = IntroPreferences.Load(_playerPrefsPath);
+        var look = WhichLook();
+        var preset = QualityPresets.Which(QualityNow());
+        var parts = new List<string> { _classicEffects ? "Classic" : "Modern" };
+        if (look == WholeLook.Best) parts.Add("every effect");
+        if (preset != QualityPreset.Own) parts.Add(QualityPresets.Name(preset));
+        if (preset == QualityPreset.Own || look == WholeLook.Own || SettingsReset.HasOwn(prefs, _hudSettings, _upscaling)) parts.Add("own settings");
+        var window = WantedWindow;
+        parts.Add($"{WindowRules.Name(window.Mode).ToLowerInvariant()} {new ScreenSize(window.Width, window.Height)}");
+        return string.Join(", ", parts);
+    }
+
+    private void DrawStartWindow()
+    {
+        bool dark = SystemLooks.IsDark(ChosenTheme, _systemLookNow);
+        var ink = dark ? LauncherPalette.Dark : LauncherPalette.Light;
+        var content = StartContent();
+        var layout = StartLayout(content);
+        var (w, h) = StartSize();
+        bool asking = _start.Question == StartQuestion.KeepWindow;
+        // The window first: the ship is loaded once there is something to look at.
+        if (++_startFrames > 3 && !asking)
+            (_launcherShip ??= new()).Draw(GraphicsDevice, _nativeShipRenderer, _classicEffects ? ShipLook.Classic : ShipLook.Remodelled, dark, _systemLookNow.Still,
+                (int)MathF.Round(layout.Ship.Width * _launcherScale), _nowSeconds);
+        if (_launcherPainter?.Scale != _launcherScale) { _launcherPainter?.Dispose(); _launcherPainter = new(GraphicsDevice, _spriteBatch, Content, _launcherScale); }
+        var paint = _launcherPainter!;
+        paint.Begin();
+        try
         {
-            var row = rows[first + i];
-            bool selected = first + i == _start.Selected;
-            var at = StartWindowModel.RowPlace(i, w);
-            var band = new RectangleF(at.X, at.Y, at.Width, at.Height);
-            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
-            var (role, ink) = selected ? (ScreenInkRole.Title, title) : (ScreenInkRole.Body, text);
-            float value = StartWindowModel.ValueX(w), y = at.Y + 3;
-            string label = Fit(row.Label, row.Value is null ? at.Width - 24 : value - at.X - 24);
-            frameRows.Add(BandedRow(row.Label, label, at.X + 12, y, band, selected, role, ink));
-            if (row.Value is { } shown)
-                lines.Add(new(Fit(selected && row.Percent is null ? $"< {shown} >" : shown, at.Right - value - 12), new Vector2(value, y), 1f, role, ink));
-            if (row.Percent is not { } percent) continue;
-            var bar = StartWindowModel.Bar(i, w);
-            plates.Add(new(new RectangleF(bar.X, bar.Y + bar.Height / 2 - 1, bar.Width, 2), ScreenPlateRole.UnderlineIdle, new Color(0.2f, 0.45f, 0.45f)));
-            if (percent > 0)
-                plates.Add(new(new RectangleF(bar.X, bar.Y, bar.Width * percent / 100f, bar.Height), selected ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle,
-                    selected ? title : new Color(0.2f, 0.55f, 0.55f)));
+            paint.Plate(new IntroRect(0, 0, w + 1, h + 1), 0, ink.Ground);
+            if (!asking)
+            {
+                var ship = layout.Ship;
+                paint.Glow(new(ship.X - ship.Width * .25f, ship.Y - ship.Height * .25f, ship.Width * 1.5f, ship.Height * 1.5f), ink.Glow);
+                if (_launcherShip?.Picture is { } picture) paint.Picture(picture, ship, _launcherShip.Opacity);
+                DrawLauncherPage(paint, ink, content, layout);
+            }
+            if (_start.Question != StartQuestion.None) DrawLauncherQuestion(paint, ink, w, h);
         }
-        string more = (first > 0 ? "^ more above   " : "") + (first + count < rows.Count ? "v more below" : "");
-        if (more.Length > 0) lines.Add(new(more.Trim(), new Vector2(StartWindowModel.RowPlace(0, w).X + 12, h - 88), 1f, ScreenInkRole.Dim, dim));
-        if (_start.Asking) Centred($"It goes back by itself in {_start.SecondsLeft(_nowSeconds)} s", h - 62, ScreenInkRole.Warning, Color.Orange);
-        else if (rows.Count > 0 && rows[Math.Clamp(_start.Selected, 0, rows.Count - 1)].Detail is { Length: > 0 } detail) Centred(Fit(detail, w - 60), h - 62, ScreenInkRole.Body, text);
-        Centred(_start.Asking ? "UP/DOWN or mouse select   ENTER or click choose   ESC go back"
-            : _start.Tab == StartWindowModel.Page.Normal ? "UP/DOWN select   LEFT/RIGHT or click change   TAB advanced   ESC main menu"
-            : "UP/DOWN select   LEFT/RIGHT or click change   TAB or ESC normal", h - 34, ScreenInkRole.Dim, dim);
-        DrawIntroSubView(new IntroViewFrame(new Viewport(0, 0, (int)MathF.Round(w), (int)MathF.Round(h)), "start",
-            _start.Asking ? "Keep this window?" : "ALLEGIANCE", _start.Asking ? $"{WindowRules.Name(_shownWindow.Mode)}, {new ScreenSize(_shownWindow.Width, _shownWindow.Height)}" : "",
-            frameRows, lines, plates, new ScreenInks(title, text, dim, Color.Orange)));
+        finally { paint.End(); }
+    }
+
+    private void DrawLauncherPage(LauncherPainter paint, LauncherPalette ink, LauncherContent content, LauncherLayout layout)
+    {
+        bool first = content.Play is not null;
+        if (first) paint.Write(paint.Name, "ALLEGIANCE", new(layout.Items[0].Place.X, 40, 420, 56), ink.Text);
+        foreach (var panel in layout.Panels)
+        {
+            paint.Plate(panel.Place, 10, ink.Panel, ink.Edge);
+            paint.Write(paint.Bold, panel.Title, new(panel.Place.X + 14, panel.Place.Y + 4, panel.Place.Width - 28, 28), ink.Text);
+        }
+        var tabs = layout.Items.Where(i => i.Kind == ItemKind.Tab).ToArray();
+        paint.Plate(new(tabs[0].Place.X, tabs[0].Place.Y, tabs[^1].Place.Right - tabs[0].Place.X, tabs[0].Place.Height), 18, ink.Control, ink.Edge);
+        if (layout.Track is { } track && layout.Thumb is { } thumb) { paint.Plate(track, 3, ink.Control); paint.Plate(thumb, 3, ink.Dim); }
+
+        LauncherItem? selected = null;
+        foreach (var item in layout.Items)
+        {
+            bool on = item.Id == _start.Selected;
+            if (on) selected = item;
+            if (on && _start.ByKeys && _start.Question == StartQuestion.None)   // a frame for the keys and the pad
+            {
+                var r = item.Place;
+                paint.Plate(new IntroRect(r.X - 3, r.Y - 3, r.Width + 6, r.Height + 6), item.Kind == ItemKind.Tab ? 21 : item.Kind == ItemKind.Play ? 17 : 11, item.Kind == ItemKind.Play ? ink.Text : ink.Accent);
+                if (item.Kind == ItemKind.Tab) paint.Plate(r, 18, ink.Control);
+            }
+            DrawLauncherItem(paint, ink, item, on);
+        }
+        string? note = first ? _startSummary ??= StartSummary() : selected?.Row.Detail ?? (selected?.Row.Value is { Length: > 20 } cut ? cut : null);
+        if (note is not null) paint.Write(paint.Text, note, layout.Note, ink.Dim);
+    }
+
+    private void DrawLauncherItem(LauncherPainter paint, LauncherPalette ink, LauncherItem item, bool on)
+    {
+        var (place, row) = (item.Place, item.Row);
+        switch (item.Kind)
+        {
+            case ItemKind.Play:
+                paint.Plate(place, 14, on ? Color.Lerp(ink.Accent, ink.Text, .12f) : ink.Accent);
+                paint.Write(paint.Title, row.Label, place, ink.OnAccent, .5f);
+                return;
+            case ItemKind.Tab:
+                if (item.Chosen) paint.Plate(place, 18, ink.Panel, ink.Accent, 1.5f);
+                paint.Write(item.Chosen ? paint.Bold : paint.Text, row.Label, place, item.Chosen || on ? ink.Text : ink.Dim, .5f);
+                return;
+            case ItemKind.Section:
+                if (item.Chosen) paint.Plate(place, 8, ink.Panel, ink.Edge);
+                else if (on) paint.Plate(place, 8, ink.Control);
+                if (item.Chosen) paint.Plate(new IntroRect(place.X + 1, place.Y + 8, 3, place.Height - 16), 1, ink.Accent);
+                paint.Write(item.Chosen ? paint.Bold : paint.Text, row.Label, new(place.X + 14, place.Y, place.Width - 20, place.Height), item.Chosen || on ? ink.Text : ink.Dim);
+                return;
+            case ItemKind.Button when place.Height > LauncherLayout.RowHeight - .5f && place.Width < 400:
+                paint.Plate(place, 9, on ? ink.Hover : ink.Control, ink.Edge);
+                if (row.Label == "Back") paint.Arrow(place.X + 20, place.CenterY, -1, ink.Text);
+                paint.Write(place.Height > 40 ? paint.Bold : paint.Text, row.Label, row.Label == "Back" ? place with { X = place.X + 14 } : place, ink.Text, .5f);
+                return;
+        }
+
+        if (on) paint.Plate(place, 7, ink.Control);
+        var control = LauncherLayout.Control(item);
+        paint.Write(paint.Text, row.Label, new(place.X + 8, place.Y, control.X - place.X - 16, place.Height), ink.Text);
+        switch (item.Kind)
+        {
+            case ItemKind.Switch:
+                bool lit = row.On == true;
+                var body = new IntroRect(control.X, control.CenterY - 11, control.Width, 22);
+                paint.Plate(body, 11, lit ? ink.Accent : ink.Panel, lit ? ink.Accent : ink.Dim, 1.5f);
+                paint.Plate(new IntroRect(lit ? body.Right - 18 : body.X + 4, body.Y + 4, 14, 14), 7, lit ? ink.OnAccent : ink.Dim);
+                break;
+            case ItemKind.Slider:
+                var bar = LauncherLayout.Bar(item);
+                float filled = bar.Width * Math.Clamp(row.Percent ?? 0, 0, 100) / 100f;
+                paint.Plate(bar, 2, on ? ink.Hover : ink.Control);
+                if (on) paint.Plate(bar, 2, ink.Edge);
+                paint.Plate(bar with { Width = filled }, 2, ink.Accent);
+                paint.Plate(new IntroRect(bar.X + filled - 8, bar.CenterY - 8, 16, 16), 8, ink.Accent);
+                paint.Write(paint.Text, row.Value ?? "", new(bar.Right + 6, control.Y, control.Right - bar.Right - 6, control.Height), ink.Text, 1);
+                break;
+            case ItemKind.Stepper:
+                paint.Plate(control, 7, on ? ink.Hover : ink.Control);
+                paint.Arrow(control.X + 15, control.CenterY, -1, ink.Text);
+                paint.Arrow(control.Right - 15, control.CenterY, 1, ink.Text);
+                paint.Write(paint.Text, row.Value ?? "", new(control.X + 28, control.Y, control.Width - 56, control.Height), ink.Text, .5f);
+                break;
+            default:
+                paint.Plate(control, 7, on ? ink.Hover : ink.Control, ink.Edge);
+                paint.Write(paint.Text, "Change", control, ink.Text, .5f);
+                break;
+        }
+    }
+
+    private void DrawLauncherQuestion(LauncherPainter paint, LauncherPalette ink, float w, float h)
+    {
+        bool window = _start.Question == StartQuestion.KeepWindow;
+        if (!window) paint.Plate(new IntroRect(0, 0, w + 1, h + 1), 0, Color.Black * .55f);
+        var (box, yes, no) = StartWindowModel.QuestionPlaces(w, h);
+        paint.Plate(box, 12, ink.Panel, ink.Edge);
+        IntroRect Line(int i) => new(box.X + 24, box.Y + 20 + i * 30, box.Width - 48, 28);
+        paint.Write(paint.Title, window ? "Keep this window?" : "Back to default settings?", Line(0), ink.Text);
+        paint.Write(paint.Text, window ? $"{WindowRules.Name(_shownWindow.Mode)}, {new ScreenSize(_shownWindow.Width, _shownWindow.Height)}" : "Look, quality, window, sound, mouse and Advanced.",
+            Line(1) with { Y = box.Y + 56 }, ink.Text);
+        paint.Write(paint.Text, window ? $"It goes back by itself in {_start.SecondsLeft(_nowSeconds)} s" : "Your name, passwords, keys, recordings and look packs stay.", Line(2) with { Y = box.Y + 84 }, window ? ink.Warning : ink.Dim);
+        void Choice(IntroRect place, string text, bool on)
+        {
+            paint.Plate(place, 9, on ? ink.Accent : ink.Control, on ? ink.Accent : ink.Edge);
+            paint.Write(paint.Bold, text, place, on ? ink.OnAccent : ink.Text, .5f);
+        }
+        Choice(yes, window ? "Keep it" : "Back to defaults", _start.YesChosen);
+        Choice(no, window ? "Go back" : "Cancel", !_start.YesChosen);
     }
 }

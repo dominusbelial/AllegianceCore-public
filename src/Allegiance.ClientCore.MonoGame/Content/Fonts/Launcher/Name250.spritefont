@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LA1: the launcher's text at 250 % desktop scale. Points at 96 dpi; the outline is the repo-bundled copy. -->
+<XnaContent xmlns:Graphics="Microsoft.Xna.Framework.Content.Pipeline.Graphics">
+  <Asset Type="Graphics:FontDescription">
+    <FontName>../DejaVuSans-Bold.ttf</FontName>
+    <Size>82.5</Size>
+    <Spacing>0</Spacing>
+    <UseKerning>true</UseKerning>
+    <Style>Regular</Style>
+    <DefaultCharacter>?</DefaultCharacter>
+    <CharacterRegions>
+      <CharacterRegion><Start>&#63;</Start><End>&#78;</End></CharacterRegion>
+    </CharacterRegions>
+  </Asset>
+</XnaContent>

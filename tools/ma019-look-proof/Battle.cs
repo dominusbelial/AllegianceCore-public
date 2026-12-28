@@ -150,7 +150,7 @@ internal sealed class Battle(string work)
     }
 
     /// <summary>LA1 - what each graphics setting costs in this scene, with the drawing finished before the clock stops.</summary>
-    private void Cost(string size, bool single, Action settle, Func<Action?, double> frame, Action<string> save)
+    private void Cost(string size, bool single, bool upscale, Action settle, Func<Action?, double> frame, Action<string> save)
     {
         var finish = Finish();
         var u = Field<UpscalingSettings>("_upscaling");
@@ -163,8 +163,15 @@ internal sealed class Battle(string work)
             ? [("effects low", new() { Effects = EffectsDetail.Low }), ("no detailed textures", new() { HdTextures = false }),
                 ("simple distant ships", new() { FullShipDetail = false }), ("HD lighting", new() { HdLighting = true })]
             : [.. new[] { QualityPreset.High, QualityPreset.Medium, QualityPreset.Low }.Select(p => (p.ToString(), QualityPresets.Of(p)))];
-        double Measure(QualityState quality)
+        var than = new QualityState();
+        if (upscale)   // the same preset drawn at its own size and at a lower one
         {
+            than = QualityPresets.Of(QualityPreset.Medium);
+            cases = [("Medium at 67 %", than with { Upscaling = UpscalingMode.FSR1 }), ("Medium at 50 %", than with { Upscaling = UpscalingMode.FSR1 })];
+        }
+        double Measure(QualityState quality, FsrPreset preset = FsrPreset.Quality)
+        {
+            Field<UpscalingSettings>("_upscaling").Preset = preset;
             Call("ApplyQuality", quality, null);
             settle();
             var ms = new List<double>();
@@ -185,14 +192,14 @@ internal sealed class Battle(string work)
             long memory = 0, bestMemory = 0;
             for (int round = 0; round < 3; round++)
             {
-                best.Add(Measure(new()));
+                best.Add(Measure(than));
                 bestMemory = materials.ResidentBytes;
-                other.Add(Measure(quality));
+                other.Add(Measure(quality, name.Contains("50 %") ? FsrPreset.Performance : FsrPreset.Quality));
                 memory = materials.ResidentBytes;
             }
-            save("cost-" + name.Replace(' ', '-'));
+            save("cost-" + name.Replace(' ', '-').Replace("%", ""));
             if (Field<IDictionary>("_poses").Count < 30) throw new InvalidOperationException("the recording ended before " + name + " was measured");
-            Console.WriteLine($"LA1_COST {size} {name}: Best {string.Join(' ', best.Select(m => m.ToString("F2")))} ms, this {string.Join(' ', other.Select(m => m.ToString("F2")))} ms, "
+            Console.WriteLine($"LA1_COST {size} {name}: {(upscale ? "at its own size" : "Best")} {string.Join(' ', best.Select(m => m.ToString("F2")))} ms, this {string.Join(' ', other.Select(m => m.ToString("F2")))} ms, "
                 + $"median difference {other.Order().ElementAt(1) - best.Order().ElementAt(1):+0.00;-0.00} ms, detailed textures {bestMemory >> 20} -> {memory >> 20} MiB");
         }
     }
@@ -291,7 +298,7 @@ var kinds = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic | B
 
         if (options.Contains("cost"))   // LA1
         {
-            Cost(size, options.Contains("single"), Settle, Frame, Save);
+            Cost(size, options.Contains("single"), options.Contains("upscale"), Settle, Frame, Save);
             return;
         }
         Settle();

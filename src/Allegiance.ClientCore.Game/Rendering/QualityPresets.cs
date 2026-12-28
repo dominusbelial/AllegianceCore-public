@@ -52,6 +52,13 @@ public static class QualityPresets
         _ => new(),
     };
 
+    /// <summary>The graphics settings a preset sets; how far down to scale belongs to the player's own mix.</summary>
+    public static readonly string[] Covered =
+    [
+        nameof(UpscalingSettings.Effects), nameof(UpscalingSettings.HdTextures), nameof(UpscalingSettings.TextureMemoryMib), nameof(UpscalingSettings.HdPbr),
+        nameof(UpscalingSettings.Antialiasing), nameof(UpscalingSettings.Upscaling), nameof(UpscalingSettings.DynamicResolution),
+    ];
+
     public static QualityPreset Which(QualityState now)
     {
         foreach (var preset in new[] { QualityPreset.Best, QualityPreset.High, QualityPreset.Medium, QualityPreset.Low })

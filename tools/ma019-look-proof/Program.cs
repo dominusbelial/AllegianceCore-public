@@ -15,9 +15,9 @@
 //       MA-020: plays a recorded battle and writes one line per frame with the world, drawn poses, target and hits.
 //       Switches the look every FRAMES frames; 0 never switches. With PACKS (MA-047, a folder from ma047-pack-proof packs)
 //       it switches the first look pack instead. The files of two runs must be equal.
-//   ma019-look-proof fleet OUT_DIR WIDTHxHEIGHT [pbr|classic|off] [classic-hud|modern-hud] [SHIPS] [far] [cost [single]]
+//   ma019-look-proof fleet OUT_DIR WIDTHxHEIGHT [pbr|classic|off] [classic-hud|modern-hud] [SHIPS] [far] [cost [single|upscale]]
 //       MA-020: times the first and later switches with that many ships in view (36), with pictures.
-//       cost (LA1): instead, what each quality preset, or with single each setting behind them, costs against Best. Needs SDL_VIDEODRIVER=offscreen.
+//       cost (LA1): instead, what each quality preset, with single each setting behind them, costs against Best; with upscale Medium at a lower resolution against itself. Needs SDL_VIDEODRIVER=offscreen.
 //   ma019-look-proof hangar OUT_DIR WIDTHxHEIGHT classic|modern
 //       MA-020: joins a real server, switches the look in the hangar and saves both pictures.
 //   ma019-look-proof still OUT_DIR WIDTHxHEIGHT classic|modern

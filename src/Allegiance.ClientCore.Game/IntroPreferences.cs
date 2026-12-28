@@ -194,13 +194,16 @@ public sealed class IntroPreferences
     public bool RemodelOfferDismissed { get; set; }
 
 #if !BROWSER
-    /// <summary>LA1 — the window the player chose in the start window. Absent: 1280x720 in a window.</summary>
+    /// <summary>LA1 — the window the player chose in the start window. Absent: borderless on the monitor the start window is on.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StartWindow.WindowChoice? Window { get; set; }
     /// <summary>LA1 — the graphics settings the player had made before choosing a preset, offered again beside the presets.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Rendering.QualityState? OwnQuality { get; set; }
 #endif
+    /// <summary>LA1 — the start window's colours, <c>Light</c> or <c>Dark</c>. Absent, or anything else: as the desktop has it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LauncherTheme { get; set; }
     /// <summary>LA1 — "do not show again" in the start window.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool SkipStartWindow { get; set; }

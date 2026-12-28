@@ -19,19 +19,19 @@ the battle than the server sends. They change only how things are drawn.
    effect, each with its current state (`on`/`off`, or the metres for *View
    range*).
 3. Move with **Up/Down**. Press **Enter** on a row to flip it, or press the
-   row's letter hotkey (shown in brackets, e.g. `R` for Radial visibility).
-   *View range* is a number: use its **Raise** (`U`) and **Lower** (`D`) rows,
+   row's letter hotkey (shown in brackets, e.g. `R` for Even view distance).
+   *View distance* is a number: use its **Raise** (`U`) and **Lower** (`D`) rows,
    which step by 1000 m between 1000 m and 50000 m.
 4. **Esc** leaves the page; **Esc** again leaves the Options menu.
 
 Every change is saved to your settings file immediately and the running game
 uses it from the next frame — no restart. Two exceptions:
 
-- **HDR scene** (`space.hdrPipeline`): the floating-point scene target is built
+- **Wide light range (HDR)** (`space.hdrPipeline`): the floating-point scene target is built
   when the game starts. Flipping this row saves the choice, but the new scene
   path only appears after you restart the game.
-- **ACES output curve** and **Sim palette** do nothing until HDR scene is
-  really active; their rows then say *(inactive: needs HDR scene)*.
+- **Film-like contrast** and **Muted colours** do nothing until Wide light range is
+  really active; their rows then say *(inactive: needs Wide light range (HDR))*.
 
 The in-flight menu (Esc while flying) has a separate graphics panel (default
 key **Ctrl+F6**) for resolution scaling, HUD size and similar. It does not carry
@@ -78,7 +78,7 @@ Allegiance --visuals radialVisibility=on,viewRange=12000,aleph.glimpse=off
 - Pairs are comma-separated `key=value`.
 - Toggle values: `on`, `off` (also `true`/`false`, `1`/`0`, `yes`/`no`).
   A bare `key` means `on`.
-- Numbers are clamped to the effect's range (View range: 1000–50000 m).
+- Numbers are clamped to the effect's range (View distance: 1000–50000 m).
 - An unknown key or a malformed value prints a console warning and is ignored.
 - The override sits on top of the settings file and applies at startup; the
   resolved set is logged on the console (`visuals: key=on ...`).
@@ -111,7 +111,7 @@ file and start-option changes apply at the next start.
 
 | Way you change it | When it takes effect |
 | --- | --- |
-| Visuals page (menu) | next frame, except **HDR scene** (restart; see above) |
+| Visuals page (menu) | next frame, except **Wide light range (HDR)** (restart; see above) |
 | `player.json` | next start |
 | `--visuals` / `--aleph-glimpse` | next start |
 | `--fx`, `--sky`, `--bloom`, `--soft`, `--debris`, `--ships`, `--asteroids`, `--sky-intensity` (below) | start only; Debris and Effects detail also have live rows in the Ctrl+F6 in-flight panel |
@@ -127,49 +127,49 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
-| Sim glare (`simGlare`) | The sun as a small disc with a soft flare instead of the original's big bright lens flare; hulls near the sun stay easier to read. | on | not measured | — |
-| HDR scene (`space.hdrPipeline`) | The scene drawn in high-dynamic-range float and tone-mapped once before the HUD; richer highlights. Off restores the original 8-bit path. | on | not measured | restart to change |
-| ACES output curve (`space.hdrAces`) | Swaps the tone curve to the filmic ACES approximation — a comparison switch, nothing more. | off | not measured | HDR scene |
-| Sim palette (`space.simPalette`) | A slightly darker, less colourful grade with a restrained bloom. | off | not measured | HDR scene (really active) |
+| Soft sun glare (`simGlare`) | The sun as a small disc with a soft flare instead of the original's big bright lens flare; hulls near the sun stay easier to read. | on | not measured | — |
+| Wide light range (HDR) (`space.hdrPipeline`) | The scene drawn in high-dynamic-range float and tone-mapped once before the HUD; richer highlights. Off restores the original 8-bit path. | on | not measured | restart to change |
+| Film-like contrast (`space.hdrAces`) | Swaps the tone curve to the filmic ACES approximation — a comparison switch, nothing more. | off | not measured | Wide light range (HDR) |
+| Muted colours (`space.simPalette`) | A slightly darker, less colourful grade with a restrained bloom. | off | not measured | Wide light range (HDR) (really active) |
 
 ### Sky and space backdrop
 
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
-| Sim stars (`simStars`) | Sparse, neutral stars at infinity behind everything. | on | not measured | — |
-| New sun (`space.sun`) | A bright sun with a wide glow, different in each sector. Ships, stations and rocks in front of it hide it, and with HD lighting their edges light up. **Sun glare** on the same page sets the glow: off (disc only), low or normal. | on | software rendering: +2 to +9 ms at 1920x1080, +31 to +45 ms at 3840x2160 | `--sky procedural` or `black`; Effects detail Low draws a cheaper form |
-| Sky light (`space.skyLight`) | Ships, stations and rocks take on a little of the colour of their sector's sky. The strong blue on their shaded sides is gone. | on | software rendering: see `docs/reports/SKY_LIGHT_SK2.md` | `--sky procedural` and HD lighting |
+| Realistic stars (`simStars`) | Sparse, neutral stars at infinity behind everything. | on | not measured | — |
+| New sun (`space.sun`) | A bright sun with a wide glow, different in each sector. Ships, stations and rocks in front of it hide it, and with Detailed lighting their edges light up. **Sun glare** on the same page sets the glow: off (disc only), low or normal. | on | software rendering: +2 to +9 ms at 1920x1080, +31 to +45 ms at 3840x2160 | `--sky procedural` or `black`; Effects detail Low draws a cheaper form |
+| Light from the sky (`space.skyLight`) | Ships, stations and rocks take on a little of the colour of their sector's sky. The strong blue on their shaded sides is gone. | on | software rendering: see `docs/reports/SKY_LIGHT_SK2.md` | `--sky procedural` and Detailed lighting |
 | Planets (`space.planets`) | The sector's planet is a real globe: lit by the sector's sun, with clouds, a dark night side, city lights, lava or lightning. It covers the sun. Half-size planets come with the game, full-size ones with the remodel pack. Without either you see the map's own planet picture. The planet of the sector you will probably see next is loaded ahead (about 30 MB more), so it is there in the first picture after a launch or a jump; not with low effects. | on | the shader costs most where the planet fills the view: see `docs/reports/PLANETS_SK3B.md` and `docs/reports/PLANETS_SK3D.md` | `--sky procedural`; Effects detail Low draws a cheaper form |
 | Star streaks (`starStreaks`) | Short tails on the stars while you turn the view. | on | not measured | — |
-| Subtle dust (`subtleDust`) | Faint dust grains drifting ahead of the eye; density follows the Debris setting. | on | not measured | — |
+| Faint dust (`subtleDust`) | Faint dust grains drifting ahead of the eye; density follows the Debris setting. | on | not measured | — |
 
 ### Engines and explosions
 
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
-| Per-engine trail (`trail.perEngine`) | One motion trail per engine instead of a single trail for the whole ship (never wider than the original's trail). | off | not measured | — |
+| Trail for each engine (`trail.perEngine`) | One motion trail per engine instead of a single trail for the whole ship (never wider than the original's trail). | off | not measured | — |
 | Soft trail end (`trail.softEnd`) | A trail younger than eight seconds, for example after an aleph, fades out at its end instead of stopping in a bright line, and trails fade where they pass close to the camera. | on | not measured | — |
-| Faction engine glow (`engine.factionTint`) | Engine glows carry a halo in your side's colour. | on | yes: about +0.3 ms per frame with ~1,200 engine glows on screen (software rendering) | — |
-| Glow from thrust keys (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off | not measured | — |
-| Engine glow fade (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off | not measured | — |
-| Calm nozzle glow (`engine.nozzleGlow`) | Evenly lit nozzle openings with a soft halo instead of a bright decal; not while the afterburner fires. | off | not measured | — |
-| Explosion ejecta (`explosions.ejecta`) | Sparks, smoke and debris thrown out by blasts. Its smoke can hide other ships behind a blast. | off | yes: about +0.5 to +2.4 ms mean added at 1–100 blasts (software rendering) | Volumetric effects tier (`--fx volumetric`) |
+| Engine glow in side colour (`engine.factionTint`) | Engine glows carry a halo in your side's colour. | on | yes: about +0.3 ms per frame with ~1,200 engine glows on screen (software rendering) | — |
+| Engine glow follows thrust (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off | not measured | — |
+| Engine glow fades (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off | not measured | — |
+| Calm engine glow (`engine.nozzleGlow`) | Evenly lit nozzle openings with a soft halo instead of a bright decal; not while the afterburner fires. | off | not measured | — |
+| Explosion sparks and debris (`explosions.ejecta`) | Sparks, smoke and debris thrown out by blasts. Its smoke can hide other ships behind a blast. | off | yes: about +0.5 to +2.4 ms mean added at 1–100 blasts (software rendering) | Volumetric effects tier (`--fx volumetric`) |
 
 ### Damage
 
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
-| Ship damage wear (`ships.damageWear`) | Damaged remodelled ships grow panel seams, then edge wear, then molten cracks as the hull drops. | off | not measured | HD lighting pack |
-| Station damage wear (`stations.damageWear`) | The same wear on remodelled stations. | off | not measured | HD lighting pack |
+| Visible ship damage (`ships.damageWear`) | Damaged remodelled ships grow panel seams, then edge wear, then molten cracks as the hull drops. | off | not measured | Detailed lighting |
+| Visible station damage (`stations.damageWear`) | The same wear on remodelled stations. | off | not measured | Detailed lighting |
 
 ### Cockpit and view
 
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
-| View range (`viewRange`) | How far the draw rule reaches, in metres (1000–50000). The original stops drawing at 10000 m. Above that only distant scenery — stations, rocks, alephs — grows; ships stay under a pixel. | 10000 m | not measured | — |
-| Radial visibility (`radialVisibility`) | Objects are drawn by true distance from the camera instead of a flat far plane, so nothing pops in at the edge. | on | measured as negligible (~0.01% of a 16.7 ms frame) | — |
-| Remote timeline (`remoteTimeline`) | Other ships are smoothed on a server-timestamped timeline; they are drawn slightly behind real time, never ahead. Experimental. | off | not measured | — |
-| Full ship detail (`ships.fullDetail`) | Distant ships keep their full model instead of swapping to sprites or simpler meshes. | on | not measured | — |
+| View distance (`viewRange`) | How far the draw rule reaches, in metres (1000–50000). The original stops drawing at 10000 m. Above that only distant scenery — stations, rocks, alephs — grows; ships stay under a pixel. | 10000 m | not measured | — |
+| Even view distance (`radialVisibility`) | Objects are drawn by true distance from the camera instead of a flat far plane, so nothing pops in at the edge. | on | measured as negligible (~0.01% of a 16.7 ms frame) | — |
+| Smoother ship movement (`remoteTimeline`) | Other ships are smoothed on a server-timestamped timeline; they are drawn slightly behind real time, never ahead. Experimental. | off | not measured | — |
+| Full detail far away (`ships.fullDetail`) | Distant ships keep their full model instead of swapping to sprites or simpler meshes. | on | not measured | — |
 | Nova Bomb warning (`hud.bombWarning`) | An enemy Nova Bomb your side has seen in your sector: the text `NOVA BOMB` with its distance, a flashing red marker and one red alert call. The browser client has no voice. | on | not measured | — |
 | Missile pre-lock (`hud.preLock`) | The target flower in white with `IN RANGE` when a missile fired now would already reach your target from beyond the lock range, because it keeps your ship's speed. A quiet tone when it begins on a base. It changes nothing about the lock. The Jet HUD shows it in grey as `MSL IN RANGE`; the browser client has no tone. | off | up to 0.06 ms, 20 times a second, only with an enemy targeted and a missile loaded | — |
 | Cockpit interior (`cockpit-interior`) | A plain cabin around you in cockpit view that gives way to everything in the scene and on the HUD. | off | not measured | — |
@@ -180,9 +180,9 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
-| Instant build hand-off (`constructionHandoff`) | The shrinking build shell disappears as soon as the finished station exists. | off | not measured | — |
-| Loadout V2 (`hangar.loadoutV2`) | A three-column hangar loadout screen; off restores the original layout. | on | not measured | — |
-| What is this for? (`hangar.itemPurpose`) | One sentence at the bottom of the Loadout V2 screen: when to pick the ship or part you point at (Iron Coalition). Shows nothing while Loadout V2 is off. | off | not measured | — |
+| Quick construction finish (`constructionHandoff`) | The shrinking build shell disappears as soon as the finished station exists. | off | not measured | — |
+| New loadout screen (`hangar.loadoutV2`) | A three-column hangar loadout screen; off restores the original layout. | on | not measured | — |
+| What is this for? (`hangar.itemPurpose`) | One sentence at the bottom of the New loadout screen: when to pick the ship or part you point at (Iron Coalition). Shows nothing while that screen is off. | off | not measured | — |
 | Jet HUD (`hud.jetSkin`) | Puts the in-development military-vector "Jet" HUD skin into the skin cycle (Shift+F12). | off | not measured | — |
 | Aleph look (`aleph.look`) | The shape of the alephs: `a` is a deep funnel, `classic` the original, `b` a spiral of gas and dust, `c` a black hole that bends the sky. Alt+Y changes it in flight. A ship behind an aleph is harder to see with `a`, `b` and `c` than with `classic`. The Low effects setting draws a simpler form. | `a` | not measured on a graphics card | — |
 | Weapon shots (`shots.look`) | How gun shots are drawn: `classic` the original pictures, `a` electric (white cores with small lightning), `b` plasma (flowing, boiling matter). Each weapon keeps its colour and size, and a short flash shows at the gun. Alt+O changes it in flight. Lasers are thicker and easier to see than with `classic`. The Low effects setting draws a simpler form. The browser has no such row, and Android always draws `classic`. | `a` | no more than `classic`: about 0.5 ms for 400 shots (Arc Pro B50) | — |
@@ -200,9 +200,9 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Sector map (`sectorMap.look`) | How the small and the expanded sector map show ships, ripcord targets, orders and build sites. Both looks say the same: `classic` draws the original's coloured dots, at most seven ships a team, and its small arrows; `a` draws a plate in each team's colour with the number of ships, which lights up shortly when it changes, and rings with a slow light around the sectors you can ripcord to. Where the small map has no room for numbers (large maps, many teams) `a` shows bars that grow up to 40 ships. | `a` | none you can measure | — |
 | Launch view (`launchView`) | What you see when your ship leaves a station or a carrier. `classic` is the original: three seconds from in front of your ship, looking back at the station; then the camera glides into the cockpit in one second. In those three seconds the keyboard does not steer, but mouse, stick, guns, booster and thrusters work, and no key ends it. `a` lasts as long: the camera swings slowly round your ship and slides into the cockpit from behind. `b` waits ahead, lets you fly past and follows you in. With `a` and `b` you steer all the time: steer, fire or press a view key and you are in the cockpit in 0.4 seconds. `off` shows the cockpit at once and leaves the throttle where you had it; every other choice sets full throttle when you leave a station, like the original. Not shown in VR, to turret gunners and observers, or in lessons. The browser has no such row; on Android it is not tried yet. | `a` | less than 0.1 ms a frame; about 3 ms once at the launch | — |
 | Final shot (`finalShot`) | When something that can be seen ends the match, its last eight seconds are shown again from outside before the result, in slow motion around the moment itself: a base that is destroyed (the ship that fired, its missile, the base), captured or built, the last kill of a deathmatch or the last life of a side (the ship and its explosion), a flag or an artifact that is brought home. A line under the title says who did it, for example "Ann captures the Garrison". After a clock that runs out, a vote, an empty side or a technology the result comes at once. Any key or click skips it; `Ctrl+F1` hides its title. In a skirmish you see it wherever you are, because the server runs in your own game. On other servers also, if they keep the last seconds for it (`finalTape` in the server's settings); without that only if you were in the same sector, in space or in your pod: a client is not told what happens elsewhere. The original goes straight to the result. While it is on, the game keeps a recording of the running match in the temporary folder and deletes it when it closes, also with "Record my matches" off. Not in VR and not in the browser. | off | the result comes about 15 to 20 seconds later; up to 512 MB of disk during the match | — |
-| Aleph glimpse (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
-| Aleph transit swell (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. The flash stays small: at most 0.8 of the rim radius and about 20 degrees of the view. (The large swell is native's sign of a bombed aleph and is always drawn.) | off | not measured | — |
-| Aleph bomb pulse (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |
+| View through alephs (`aleph.glimpse`) | The destination sector's sky — stars, planet, nebula — shows inside an aleph's funnel, so you can see where a warp leads before entering. Sky only, never ships. | off | not measured | — |
+| Aleph swells on passage (`aleph.transitSwell`) | The aleph's star swells as a visible ship crosses it. The flash stays small: at most 0.8 of the rim radius and about 20 degrees of the view. (The large swell is native's sign of a bombed aleph and is always drawn.) | off | not measured | — |
+| Aleph bomb warning (`aleph.bombPulse`) | A red pulse in the funnel alongside the bombing countdown. | off | not measured | — |
 | Remodelled asteroids (`asteroids.remodel`) | Detailed rocks from the remodel pack wherever it has one; position, size, collision and spin stay as the original. The menu row only appears when a rock pack is installed. | on (with a pack) | not measured | rock remodel pack |
 | Crystal Lance beam (`crystalLance`) | Crystal-race laser projectiles draw as a red beam with a white-hot core; no stock weapon uses that look, so a normal game never shows it. | off | not measured | — |
 
@@ -226,7 +226,8 @@ in the in-flight Ctrl+F6 panel.
 
 ## The start window
 
-It shows the same settings as the options menu and the Ctrl+F6 panel, before the main menu. **Experience** is the look switch below.
+The first page has Play, Settings and Modern or Classic, which is the look switch below. **Settings** shows the same values as the options menu and the
+Ctrl+F6 panel, under the same names: Normal holds the common ones, Advanced all of them by subject. **Back to default settings** resets both pages.
 **Quality** sets eight graphics settings at once and never touches the look:
 
 | Quality | What differs from Best |
@@ -236,7 +237,7 @@ It shows the same settings as the options menu and the Ctrl+F6 panel, before the
 | Medium | as High, with effects detail Low and at most 512 MB for detailed textures |
 | Low | as Medium, without detailed textures |
 
-Best keeps antialiasing and HD lighting off, as they are for a new player. Any other mix is shown as "Your own" and is kept while you try the presets.
+Best keeps antialiasing and Detailed lighting off, as they are for a new player. Any other mix is shown as "Your own" and is kept while you try the presets.
 Measured costs: [`docs/reports/START_WINDOW_LA1.md`](reports/START_WINDOW_LA1.md).
 
 ## Three ready sets
@@ -256,13 +257,13 @@ Everything back to the 2000 look, plus the original's effect and sky tiers:
 --visuals radialVisibility=off,remoteTimeline=off,viewRange=10000,subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.hdrPipeline=off,space.hdrAces=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,constructionHandoff=off,hangar.loadoutV2=off,hangar.itemPurpose=off,hud.jetSkin=off,ships.fullDetail=off,hud.preLock=off,aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,modelLights.look=classic,factionArt.look=classic,sectorMap.look=classic,launchView=classic,finalShot=off,chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,cockpit-interior=off,cockpit-displays=off,crystalLance=off,compactHud=off --fx native --sky black
 ```
 
-Restart needed: yes, if HDR scene was on (the float scene target is built at
+Restart needed: yes, if Wide light range (HDR) was on (the float scene target is built at
 startup).
 
 ### Best looking
 
 Better light, engines, explosions and damage. It leaves out the switches that are a matter of taste rather than of beauty
-(the Jet HUD, the cockpit cabin, the darker Sim palette):
+(the Jet HUD, the cockpit cabin, the darker Muted colours):
 
 ```
 --visuals space.hdrPipeline=on,space.hdrAces=on,space.sun=on,space.skyLight=on,space.planets=on,simStars=on,simGlare=on,starStreaks=on,subtleDust=on,aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,shieldHits.look=a,miningBeam.look=a,hullHits.look=a,damageFlash.look=edge,modelLights.look=b,factionArt.look=b,sectorMap.look=a,launchView=a,finalShot=on,chaff.look=a,trail.perEngine=on,trail.softEnd=on,engine.factionTint=on,engine.glowFromThrust=on,engine.glowFade=on,engine.nozzleGlow=on,explosions.ejecta=on,ships.damageWear=on,stations.damageWear=on,asteroids.remodel=on,ships.fullDetail=on --fx volumetric --bloom on
@@ -271,12 +272,12 @@ Better light, engines, explosions and damage. It leaves out the switches that ar
 Notes:
 
 - `asteroids.remodel` needs a rock remodel pack; `ships.damageWear` and
-  `stations.damageWear` need the HD lighting pack. Without them nothing breaks.
+  `stations.damageWear` need the Detailed lighting. Without them nothing breaks.
 - Ejecta smoke can cover other ships behind a blast; use
   `explosions.ejecta=off` if that bothers you.
 - In very large battles, `ships.fullDetail=off` draws distant ships in a
   simpler way.
-- `space.skyLight` acts only with `--sky procedural` and HD lighting.
+- `space.skyLight` acts only with `--sky procedural` and Detailed lighting.
 - `space.planets` acts only with `--sky procedural`.
 - The computed sky is the default. Add `--sky procedural` if you chose another one, or `--sky hd` if you have the separate sky pack.
 

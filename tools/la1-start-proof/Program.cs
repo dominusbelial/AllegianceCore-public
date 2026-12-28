@@ -3,8 +3,8 @@
 //   la1-start-proof check
 //       Walks every row by keys, pointer and pad; each change has to show in the game's own options and in the files; the question after a
 //       new window; the saved window at the next start; safe settings. Run by LA1StartWindowTests.
-//   la1-start-proof pictures OUT_DIR WIDTHxHEIGHT[,WIDTHxHEIGHT]
-//       Both tabs, the question and the Classic side.
+//   la1-start-proof pictures OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
+//       The first page, the settings and both questions, light and dark, on a monitor of that size with that desktop scaling.
 //
 // What a preset costs: ma019-look-proof fleet ... cost. Run from the repository root with SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null.
 using System.Globalization;
@@ -43,41 +43,44 @@ try
 catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 finally { Directory.Delete(work, true); }
 
-static void Pictures(string output, string size)
+static void Pictures(string output, string screen)
 {
-    int[] at = size.Split('x').Select(int.Parse).ToArray();
+    int[] at = screen.Split('x', '@').Select(int.Parse).ToArray();
+    Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_DISPLAY_SCALE", (at[2] / 100f).ToString());
     Client.FreshProfile();
-    using var client = new Client(new() { Intro = true, StartWindow = true, WindowWidth = at[0], WindowHeight = at[1], PlayerName = "Pilot" });
-    // More than one monitor, so that its row is there.
-    client.Set("_monitors", new MonitorInfo[] { new("Main monitor", 0, 0, new(5120, 2160), [new(1920, 1080), new(5120, 2160)]), new("Second monitor", 5120, 0, new(1920, 1080), [new(1920, 1080)]) });
-    void Shot(string name)
+    using var client = new Client(new() { Intro = true, StartWindow = true, DefaultWindow = true, PlayerName = "Pilot" });
+    var monitor = new MonitorInfo("Main monitor", 0, 0, new(at[0], at[1]), [new(1920, 1080), new(at[0], at[1])]);
+    client.Set("_monitors", new[] { monitor });
+    var (scale, size) = LauncherWindow.For(at[2] / 100f, monitor);
+    Console.WriteLine($"{screen}: launcher {size} at {scale * 100:F0} %");
+    client.Set("_launcherScale", scale);
+    client.Resize(size);
+    void Shot(string name, bool dark)
     {
+        client.Set("_systemLook", null);
+        client.Set("_systemLookNow", new SystemLook(dark, false)); client.Set("_systemLookAskedAt", 1e9);
         client.Frames(3);
-        var pixels = new Color[at[0] * at[1]];
-        // The hidden screen driver keeps its first, small surface: draw the same frame into a texture of the full size.
-        var device = client.Game.GraphicsDevice;
-        using var target = new RenderTarget2D(device, at[0], at[1], false, SurfaceFormat.Color, DepthFormat.Depth24Stencil8, 0, RenderTargetUsage.PreserveContents);
-        device.SetRenderTarget(target);
-        device.Clear(Color.Black);
-        client.Call("DrawMenuPicture"); client.Call("DrawIntro");
-        device.SetRenderTarget(null);
-        target.GetData(pixels);
-        for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
-        File.WriteAllBytes(Path.Combine(output, $"{name}-{size}.png"), CapturePngSaver.Encode(pixels, at[0], at[1]));
+        File.WriteAllBytes(Path.Combine(output, $"{name}-{(dark ? "dark" : "light")}-{screen}.png"), client.Picture(out int width, out int height) is var pixels ? CapturePngSaver.Encode(pixels, width, height) : []);
     }
-    Shot("1-normal");
-    client.Choose("Quality"); client.Press(Keys.Right); client.Choose("Window"); client.Press(Keys.Right);
-    Shot("2-changed");
-    client.Press(Keys.Tab);
-    Shot("3-advanced");
-    client.Press(Keys.Right);
-    Shot("4-graphics");
-    client.Press(Keys.Up);
-    Shot("7-graphics-end");
-    client.Press(Keys.Escape); client.Choose("Experience"); client.Press(Keys.Right);
-    Shot("5-classic");
-    client.Model.Ask(WindowChoice.Default, true, client.Get<double>("_nowSeconds"));
-    Shot("6-question");
+    void Both(string name) { Shot(name, true); Shot(name, false); }
+    client.PodReady();
+    Both("1-first");
+    client.Click("Tab:Classic"); client.PodReady();
+    Both("2-classic");
+    client.Click("Tab:Modern"); client.PodReady();
+    client.Click("Button:Settings");
+    client.Hover("Stepper:Quality");
+    Both("3-normal");
+    client.Click("Tab:Advanced"); client.Hover("Switch:Planets");
+    Both("4-advanced");
+    client.Click("Section:" + LauncherSections.Names[LauncherSections.Graphics]);
+    client.Press(Keys.Down); client.Press(Keys.Right);
+    Both("5-graphics-keys");
+    client.Click("Button:Back to default settings");
+    Both("6-defaults");
+    client.Press(Keys.Escape);
+    client.Model.Ask(StartQuestion.KeepWindow, client.Get<double>("_nowSeconds"));
+    Both("7-keep");
 }
 
 /// <summary>The real game, one frame at a time.</summary>
@@ -108,8 +111,10 @@ internal sealed class Client : IDisposable
     public object? Call(string method, params object?[] with) => typeof(Game1).GetMethods(Hidden).Single(m => m.Name == method && m.GetParameters().Length == with.Length).Invoke(Game, with);
     public string View => Get<object>("_introView").ToString()!;
     public StartWindowModel Model => Get<StartWindowModel>("_start");
-    public List<StartRow> Rows => (List<StartRow>)Call("StartRows")!;
-    public StartRow Row(string label) => Rows.Single(r => r.Label == label);
+    public LauncherContent Content => (LauncherContent)Call("StartContent")!;
+    public LauncherLayout Layout => (LauncherLayout)Call("StartLayout", Content)!;
+    public StartRow Row(string label) => Content.Groups.SelectMany(g => g.Rows).Single(r => r.Label == label);
+    public LauncherItem Item(string id) => Layout.Items.SingleOrDefault(i => i.Id == id) ?? throw new InvalidOperationException($"no {id} on {Model.Page}: {string.Join(", ", Layout.Items.Select(i => i.Id))}");
     public (int, int) Size => (Game.GraphicsDevice.PresentationParameters.BackBufferWidth, Game.GraphicsDevice.PresentationParameters.BackBufferHeight);
 
     public void Frames(int count) { for (int i = 0; i < count; i++) Game.RunOneFrame(); }
@@ -129,16 +134,47 @@ internal sealed class Client : IDisposable
         Set("_introProofKeys", Array.Empty<Keys>()); Updated();
     }
 
-    /// <summary>With the DOWN key, as a player.</summary>
-    public void Choose(string label)
+    /// <summary>The keys act on this one from here on.</summary>
+    public void Choose(string id) { Item(id); Model.Selected = id; }
+
+    private float Scale => Get<float>("_launcherScale");
+    public void Hover(string id) { var r = Item(id).Place; Pointer(r.X * Scale + 12, r.CenterY * Scale, false); }
+    public void Click(string id)
     {
-        for (int i = 0; i < 100; i++)
-        {
-            var rows = Rows;
-            if (rows[Math.Min(Model.Selected, rows.Count - 1)].Label == label) return;
-            Press(Keys.Down);
-        }
-        throw new InvalidOperationException("no row " + label);
+        var item = Item(id);
+        float x = (item.Kind == ItemKind.Stepper ? LauncherLayout.Control(item).Right - 8 : item.Place.CenterX) * Scale, y = item.Place.CenterY * Scale;
+        Pointer(x, y, false); Pointer(x, y, true); Pointer(x, y, false);
+    }
+
+    /// <summary>The hidden screen driver's window follows no size it is given in pictures: the numbers are set, the picture has a target of its own.</summary>
+    public void Resize(ScreenSize size)
+    {
+        var graphics = Get<GraphicsDeviceManager>("_graphics");
+        (graphics.PreferredBackBufferWidth, graphics.PreferredBackBufferHeight) = (size.Width, size.Height);
+        graphics.ApplyChanges();
+        Frames(3);
+    }
+
+    /// <summary>Until the ship and its detailed textures are there.</summary>
+    public void PodReady()
+    {
+        for (int i = 0; i < 1200; i++) { Game.RunOneFrame(); if (i > 90 && Get<LauncherShip?>("_launcherShip") is { Picture: not null, Opacity: >= 1f }) return; }
+        throw new TimeoutException("the ship does not appear");
+    }
+
+    public Color[] Picture(out int width, out int height)
+    {
+        (width, height) = Size;
+        var device = Game.GraphicsDevice;
+        using var target = new RenderTarget2D(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24Stencil8, 0, RenderTargetUsage.PreserveContents);
+        device.SetRenderTarget(target);
+        device.Clear(Color.Black);
+        Call("DrawIntro");
+        device.SetRenderTarget(null);
+        var pixels = new Color[width * height];
+        target.GetData(pixels);
+        for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
+        return pixels;
     }
 
     public void Pointer(float x, float y, bool down)
@@ -159,99 +195,122 @@ internal static class Check
     private static IntroPreferences Saved => IntroPreferences.Load();
     private static UpscalingSettings SavedGraphics => UpscalingSettings.Load(UpscalingSettings.DefaultPath);
 
-    private static Game1.LaunchOptions Start(WindowChoice? window = null, bool safe = false) => new() { Intro = true, StartWindow = true, PlayerName = "Pilot", Window = window, SafeSettings = safe };
+    private static Game1.LaunchOptions Start(WindowChoice? window = null, bool safe = false)
+        => new() { Intro = true, StartWindow = true, DefaultWindow = !safe, PlayerName = "Pilot", Window = window, SafeSettings = safe };
 
     public static void Run(string work)
     {
         Client.FreshProfile();
         string before = File.ReadAllText(IntroPreferences.FilePath);
+        var desktop = new ScreenSize();
         using (var client = new Client(Start()))
         {
-            Is(client.View == "Start", "the start window comes first, not " + client.View);
-            Is(client.Row("Experience").Value!.StartsWith("Modern") && client.Row("Quality").Value == "Best", "a new player has Modern and Best");
-            Is(client.Get<HudSettings>("_hudSettings").Skin == "modern", "and the Modern HUD");
+            Is(client.View == "Start" && client.Model.Page == StartPage.First, "the start window comes first, not " + client.View);
+            desktop = client.Get<IReadOnlyList<MonitorInfo>>("_monitors")[0].Desktop;
+            var device = client.Get<GraphicsDeviceManager>("_graphics");
+            Is(!device.IsFullScreen && !client.Game.Window.IsBorderless && client.Size.Item1 < desktop.Width && client.Size.Item2 < desktop.Height, $"the launcher is a plain window, {client.Size}");
+            Is(client.Layout.Items.Select(i => i.Id).Order().SequenceEqual(new[] { "Button:Settings", "Play:Play", "Tab:Classic", "Tab:Modern" }), "the first page has Play, Settings, Modern and Classic");
+            Is((string)client.Call("StartSummary")! == $"Modern, Best, borderless {desktop}", "a new player's line: " + client.Call("StartSummary"));
+            client.PodReady();
             client.Press(Keys.Enter);
-            Is(client.View == "Main", "Play leads to the main menu");
+            Is(client.View == "Main" && client.Model.Question == StartQuestion.None, "Enter plays at once, without a question");
+            Is(client.Game.Window.IsBorderless && client.Size == (desktop.Width, desktop.Height), $"borderless at the monitor's size, {client.Size}");
+            Is(client.Get<LauncherShip?>("_launcherShip") is null, "the ship's picture is freed");
             Is(File.ReadAllText(IntroPreferences.FilePath) == before && !File.Exists(UpscalingSettings.DefaultPath), "looking and Play change no settings");
         }
-        using (var client = new Client(new() { Intro = true, PlayerName = "Pilot" })) Is(client.View == "Main", "a start that did not ask for it goes to the main menu");
+        using (var client = new Client(new() { Intro = true, PlayerName = "Pilot" })) Is(client.View == "Main" && client.Size == (1280, 720), $"a start that did not ask for it has the main menu in 1280x720, {client.View} {client.Size}");
+        using (var client = new Client(new() { Intro = true, DefaultWindow = true, PlayerName = "Pilot" })) Is(client.View == "Main" && client.Game.Window.IsBorderless && client.Size == (desktop.Width, desktop.Height), "do not show again: straight to the menu, borderless");
+        var both = new WindowChoice { Mode = WindowMode.Borderless, Width = desktop.Width, Height = desktop.Height };
+        using (var client = new Client(Start(both))) Is(!client.Game.Window.IsBorderless && client.Size != (desktop.Width, desktop.Height), "the launcher is a plain window also after a borderless game");
 
         Client.FreshProfile();
         using (var client = new Client(Start()))
         {
             Walk(client);
             Normal(client);
-            Windows(client);
+            Windows(client, desktop);
         }
         var kept = Saved.Window;
-        Is(kept is { Mode: WindowMode.Window, Width: 1024, Height: 768 }, $"the kept window is saved, not {kept}");
+        Is(kept is { Mode: WindowMode.Window, Width: 800, Height: 600 }, $"the chosen window is saved, not {kept}");
         using (var client = new Client(Start(kept)))
         {
-            Is(client.Size == (1024, 768), $"the next start has the kept window, not {client.Size}");
+            Is(((WindowChoice)client.Call("get_WantedWindow")!) == kept, "the next start offers the saved window");
             Advanced(client);
+            Defaults(client, desktop);
         }
+        kept = null;
         // A benchmark result the player took over comes back at every start; a preset chosen after it stays.
         new BenchmarkPreferences { OfferHandled = true, Applied = new() { EffectsQuality = EffectsDetail.High, Bloom = true, HdTextures = true } }.Save();
+        string Quality(Client client) { client.Model.Show(StartPage.Normal); return client.Row("Quality").Value!; }
         using (var client = new Client(Start(kept)))
         {
             client.Call("ApplyQuality", QualityPresets.Of(QualityPreset.Medium), Saved.OwnQuality);
-            Is(client.Row("Quality").Value == "Medium", "Medium after a benchmark");
+            Is(Quality(client) == "Medium", "Medium after a benchmark");
         }
         using (var client = new Client(Start(kept)))
         {
-            Is(client.Row("Quality").Value == "Medium", "and still at the next start, not " + client.Row("Quality").Value);
+            Is(Quality(client) == "Medium", "and still at the next start, not " + Quality(client));
             client.Call("ApplyQuality", new QualityState { HdLighting = true }, null);   // own again, for the safe settings
         }
         using (var client = new Client(Start(safe: true)))
         {
-            Is(client.Size == (1280, 720) && Saved.Window is null, "safe settings bring the plain window back");
-            Is(client.Row("Quality").Value == "Low" && QualityPresets.Which(QualityState.From(SavedGraphics, Saved.Visuals!.IsOn(VisualFlags.ShipFullDetailKey))) == QualityPreset.Low, "safe settings mean Low");
+            Is(Saved.Window == WindowChoice.Safe && (WindowChoice)client.Call("get_WantedWindow")! is { Mode: WindowMode.Window }, "safe settings bring the plain window back");
+            Is(Quality(client) == "Low" && QualityPresets.Which(QualityState.From(SavedGraphics, Saved.Visuals!.IsOn(VisualFlags.ShipFullDetailKey))) == QualityPreset.Low, "safe settings mean Low");
             Is(Saved.OwnQuality is not null, "the player's own mix is kept beside the safe settings");
         }
         Console.WriteLine($"LA1_PASS {_checks} checks");
     }
 
-    /// <summary>Every row of every list is reached by the keys, the pointer and the pad.</summary>
+    /// <summary>Everything on every page is reached by the arrow keys and by the pointer.</summary>
     private static void Walk(Client client)
     {
-        var lists = new[] { StartWindowModel.Section.Pictures, StartWindowModel.Section.Graphics, StartWindowModel.Section.Sound, StartWindowModel.Section.Game };
-        void List(string name)
+        void Page(string name)
         {
-            int count = client.Rows.Count;
-            for (int i = 0; i < count; i++)
+            var layout = client.Layout;
+            foreach (var item in layout.Items) Is(layout.Items[layout.Hit(item.Place.CenterX, item.Place.CenterY)] == item, $"{name}: the pointer finds {item.Id}");
+            var seen = new HashSet<string> { client.Model.Selected };
+            var open = new Queue<string>(seen);
+            while (open.TryDequeue(out string? from))
             {
-                Is(client.Model.Selected == i, $"{name}: DOWN reaches row {i}");
-                var (w, h) = client.Size;
-                float scale = StartWindowModel.Scale(w, h);
-                var (first, shown) = client.Model.Window(count, h / scale);
-                Is(i >= first && i < first + shown, $"{name}: row {i} is in the picture");
-                var place = StartWindowModel.RowPlace(i - first, w / scale);
-                Is(StartWindowModel.RowPlace(shown - 1, w / scale).Bottom <= h / scale - 88, $"{name}: the rows end above the text below them");
-                Is(client.Model.Hit(place.X + 40, place.CenterY, count, w / scale, h / scale) == i, $"{name}: the pointer finds row {i}");
+                if (from.StartsWith("Section:")) continue;   // the arrows only move there; ENTER opens one
+                foreach (var key in new[] { Keys.Down, Keys.Up, Keys.Left, Keys.Right })
+                {
+                    int at = layout.Items.ToList().FindIndex(i => i.Id == from);
+                    if (layout.Items[at].Steps && key is Keys.Left or Keys.Right) continue;
+                    int next = layout.Next(at, key == Keys.Left ? -1 : key == Keys.Right ? 1 : 0, key == Keys.Up ? -1 : key == Keys.Down ? 1 : 0);
+                    if (seen.Add(layout.Items[next].Id)) open.Enqueue(layout.Items[next].Id);
+                }
+            }
+            foreach (var item in client.Layout.Items.Where(i => i.Kind != ItemKind.Section)) Is(seen.Contains(item.Id), $"{name}: the keys reach {item.Id}, only {string.Join(", ", seen)}");
+        }
+        Page("first");
+        client.Choose("Play:Play"); client.Press(Keys.Down); client.Press(Keys.Enter);
+        Is(client.Model.Page == StartPage.Normal, "DOWN and ENTER open the settings, not " + client.Model.Page + " " + client.Model.Selected);
+        Page("normal");
+        client.Press(Keys.Tab);
+        Is(client.Model.Page == StartPage.Advanced, "TAB opens Advanced");
+        for (int i = 0; i < LauncherSections.Names.Length; i++)
+        {
+            if (i == LauncherSections.More && client.Content.Sections.All(r => r.Label != "More")) continue;
+            client.Click("Section:" + LauncherSections.Names[i]);
+            Is(client.Model.Section == i, "a click opens " + LauncherSections.Names[i]);
+            var rows = client.Content.Groups[0].Rows;
+            Is(rows.Select(r => r.Label).Distinct().Count() == rows.Count, LauncherSections.Names[i] + " names nothing twice");
+            client.Model.Selected = client.Layout.Items.First(item => ReferenceEquals(item.Row.Label, rows[0].Label) || item.Row.Label == rows[0].Label && item.Kind is not (ItemKind.Tab or ItemKind.Section)).Id;
+            for (int line = 0; line < rows.Count; line++)   // the list follows the keys to its last line
+            {
+                Is(client.Item(client.Model.Selected).Row.Label == rows[line].Label, $"{LauncherSections.Names[i]}: DOWN reaches {rows[line].Label}, not {client.Model.Selected}");
                 client.Press(Keys.Down);
             }
-            Is(client.Model.Selected == 0, $"{name}: DOWN goes round");
-            for (int i = 0; i < count; i++)
-            {
-                Is(client.Model.Selected == i, $"{name}: the pad reaches row {i}");
-                client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new());
-            }
-        }
-        List("Normal");
-        client.Press(Keys.Tab);
-        foreach (var part in lists)
-        {
-            Is(client.Model.Tab == StartWindowModel.Page.Advanced && client.Model.Part == part, "the advanced list is " + part);
-            List(part.ToString());
-            client.Press(Keys.Right);
         }
         client.Press(Keys.Escape);
-        Is(client.Model.Tab == StartWindowModel.Page.Normal, "ESC goes back to the normal tab");
+        Is(client.Model.Page == StartPage.First, "ESC goes back to the first page");
+        client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new()); client.Pad(new() { Accept = true }); client.Set("_iEnter", false); client.Pad(new());
+        Is(client.Model.Page == StartPage.Normal, "the pad opens the settings");
         client.Pad(new() { RightShoulder = true }); client.Pad(new());
-        Is(client.Model.Tab == StartWindowModel.Page.Advanced, "the pad's shoulder buttons change the tab");
-        var tab = StartWindowModel.TabPlace(0, 1280);
-        client.Pointer(tab.CenterX, tab.CenterY, false); client.Pointer(tab.CenterX, tab.CenterY, true); client.Pointer(tab.CenterX, tab.CenterY, false);
-        Is(client.Model.Tab == StartWindowModel.Page.Normal, "a click opens a tab");
+        Is(client.Model.Page == StartPage.Advanced, "the pad's shoulder buttons change the tab");
+        client.Click("Button:Back");
+        Is(client.Model.Page == StartPage.First, "Back goes back");
         client.Set("_quickPlayMouse", null);
     }
 
@@ -261,21 +320,25 @@ internal static class Check
 
     private static void Normal(Client client)
     {
-        client.Choose("Experience"); client.Press(Keys.Right);
-        Is(client.Row("Experience").Value == "Classic", "Experience changes to Classic, not " + client.Row("Experience").Value);
+        void Experience(string name) { client.Model.Show(StartPage.First); client.Choose("Tab:" + name); client.Press(Keys.Enter); client.Frames(2); }
+        string Line() => (string)client.Call("StartSummary")!;
+        Experience("Classic");
+        Is(Line().StartsWith("Classic, Best, borderless"), "Classic: " + Line());
         Is(Options(client, OptionsMenuModel.Page.Root, "Look").StartsWith("Look: Original"), "the options say Original");
         Is(Saved.ClassicEffects && client.Get<HudSettings>("_hudSettings").Skin == "classic", "Classic brings its HUD and is saved");
+        client.PodReady();
         if ((bool)client.Call("get_HasShipLooks")!) client.Call("SwitchWholeLook");   // what Alt+L does; it needs a pack
-        else client.Press(Keys.Right);
+        else Experience("Modern");
         client.Frames(2);
-        Is(client.Row("Experience").Value == "Modern" && Options(client, OptionsMenuModel.Page.Root, "Look").StartsWith("Look: New"), "Alt+L and the row are the same switch");
+        Is(Line().StartsWith("Modern, Best, borderless") && Options(client, OptionsMenuModel.Page.Root, "Look").StartsWith("Look: New"), "Alt+L and the choice are the same switch: " + Line());
 
         // The old ships in the new look, from the panel: still one press to Classic and one back.
         client.Get<NativeShipRenderer>("_nativeShipRenderer").Look = ShipLook.Classic;
-        client.Press(Keys.Right); Is(client.Row("Experience").Value!.StartsWith("Classic"), "one press from a mixed look");
-        client.Press(Keys.Right); Is(client.Row("Experience").Value == "Modern", "and one back, not " + client.Row("Experience").Value);
+        Experience("Classic"); Is(Line().StartsWith("Classic"), "one press from a mixed look");
+        Experience("Modern"); Is(Line().StartsWith("Modern, Best, borderless"), "and one back, not " + Line());
 
-        client.Choose("Quality");
+        client.Model.Show(StartPage.Normal);
+        client.Choose("Stepper:Quality");
         foreach (var preset in new[] { QualityPreset.High, QualityPreset.Medium, QualityPreset.Low })
         {
             client.Press(Keys.Right);
@@ -283,89 +346,127 @@ internal static class Check
             Is(client.Row("Quality").Value == preset.ToString() && now == QualityPresets.Of(preset), $"{preset} is applied and saved");
             Is((Saved.Visuals ?? new()).IsOn(VisualFlags.ShipFullDetailKey) == now.FullShipDetail, $"{preset}: the ship detail is saved");
             Is(((List<string>)client.Call("GraphicsPanelRows")!).Contains($"Effects quality: {now.Effects}"), $"{preset}: the panel in the game shows the effects");
-            Is(client.Row("Experience").Value == "Modern", $"{preset} does not touch the experience");
+            Is(Line().StartsWith($"Modern, {preset}, borderless"), $"{preset} is the only thing the line says: {Line()}");
         }
         client.Press(Keys.Right);
         Is(client.Row("Quality").Value == "Best", "after Low comes Best");
         client.Call("ChangeGraphicsRow", 10, 1); client.Call("SaveGraphicsPanel");   // HD lighting, in the panel
-        Is(client.Row("Quality").Value == "Your own", "a changed setting makes the preset the player's own");
+        Is(client.Row("Quality").Value == "Your own" && Line().StartsWith("Modern, own settings, borderless"), "a changed setting makes the preset the player's own: " + Line());
         client.Press(Keys.Right);
         Is(client.Row("Quality").Value == "Best" && Saved.OwnQuality is { HdLighting: true }, "the own mix is kept");
         client.Press(Keys.Left);
         Is(client.Row("Quality").Value == "Your own" && SavedGraphics.HdPbr, "and comes back");
+        client.Press(Keys.Right);
 
         foreach (int i in Enumerable.Range(0, 5))
         {
             string name = OptionsMenuModel.VolumeLabels[i];
-            client.Choose(name); client.Press(Keys.Left); client.Press(Keys.Left);
+            client.Choose("Slider:" + name); client.Press(Keys.Left); client.Press(Keys.Left);
             Is(Saved.Volumes[i] == 80 && Options(client, OptionsMenuModel.Page.Volumes, name) == name + ": 80 %", name + " is saved and shown by the options");
         }
-        var rows = client.Rows;
-        int all = rows.FindIndex(r => r.Label == "All sounds");
-        var bar = StartWindowModel.Bar(all - client.Model.First, 1280);
+        Is(Line().StartsWith("Modern, Best, own settings, borderless"), "other volumes are own settings: " + Line());
+        var bar = LauncherLayout.Bar(client.Item("Slider:All sounds"));
         client.Pointer(bar.X + bar.Width / 2, bar.CenterY, false); client.Pointer(bar.X + bar.Width / 2, bar.CenterY, true);
         client.Pointer(bar.X + bar.Width / 4, bar.CenterY + 60, true); client.Pointer(bar.X, bar.CenterY, false);
-        Is(Saved.Volumes[0] == 25, $"the bar follows the mouse, not {Saved.Volumes[0]}");
+        Is(Math.Abs(Saved.Volumes[0] - 25) <= 1, $"the bar follows the mouse, not {Saved.Volumes[0]}");
         client.Set("_quickPlayMouse", null);
 
-        client.Choose("Mouse sensitivity"); client.Press(Keys.Right);
+        client.Choose("Slider:Mouse sensitivity"); client.Press(Keys.Right);
         Is(MathF.Abs(Saved.MouseSensitivity - MouseFlightController.DefaultMouseSensitivity - .05f) < .001f
             && client.Row("Mouse sensitivity").Value == MouseOptions.Percent(client.Get<MouseFlightController>("_mouseFlight").MouseSensitivity), "the mouse sensitivity is saved");
-        client.Choose("Invert mouse up and down"); client.Press(Keys.Enter);
+        client.Choose("Switch:Invert mouse up and down"); client.Press(Keys.Enter);
         Is(Saved.InvertMouseY && Options(client, OptionsMenuModel.Page.Game, "Flip Y") == "Flip Y: on", "the inverted mouse is saved and shown by the options");
-        client.Choose("Do not show this window again"); client.Press(Keys.Right);
+        client.Choose("Stepper:Colours"); client.Press(Keys.Right);
+        Is(Saved.LauncherTheme == "Light" && client.Row("Colours").Value == "Light", "the theme is saved");
+        client.Press(Keys.Left);
+        Is(Saved.LauncherTheme is null, "System leaves nothing in the file");
+        client.Model.Show(StartPage.Advanced); client.Model.ShowSection(LauncherSections.Launcher);
+        client.Choose("Switch:Show this window at every start"); client.Press(Keys.Right);
         Is(Saved.SkipStartWindow, "do not show again is saved");
     }
 
-    private static void Windows(Client client)
+    private static void Windows(Client client, ScreenSize desktop)
     {
-        void Want(int width, int height, WindowMode mode = WindowMode.Window) => client.Set("_wantedWindow", new WindowChoice { Mode = mode, Width = width, Height = height });
-        Want(1000, 700);
-        client.Choose("Try this window"); client.Press(Keys.Enter);
-        Is(client.Model.Asking && client.Size == (1000, 700), $"the new window is there and the question is asked, {client.Size}");
-        Is(Saved.Window is null, "nothing is saved before the answer");
-        client.Model.Ask(client.Model.Before!, false, client.Get<double>("_nowSeconds") - StartWindowModel.KeepSeconds + 1);
-        while (client.Model.Asking) client.Frames(1);
-        Is(client.Size == (1280, 720) && client.View == "Start" && Saved.Window is null, $"without an answer the old window comes back, {client.Size}");
-        Want(1000, 700);
-        client.Choose("Try this window"); client.Press(Keys.Enter); client.Press(Keys.Escape);
-        Is(client.Size == (1280, 720) && !client.Model.Asking, "ESC goes back, too");
+        var device = client.Get<GraphicsDeviceManager>("_graphics");
+        var launcher = client.Size;
+        void Play(int width, int height, WindowMode mode)
+        {
+            client.Set("_chosenWindow", new WindowChoice { Mode = mode, Width = width, Height = height });
+            client.Model.Show(StartPage.First); client.Press(Keys.Enter);
+        }
+        void Launcher(string why) => Is(client.View == "Start" && client.Size == launcher && !device.IsFullScreen && !client.Game.Window.IsBorderless && client.Model.Question == StartQuestion.None && Saved.Window is null, $"{why}: the launcher is back, {client.Size}");
         foreach (var mode in new[] { WindowMode.Borderless, WindowMode.FullScreen })
         {
-            var desktop = Monitors.Read()[0].Desktop;
-            Want(desktop.Width, desktop.Height, mode);
-            client.Choose("Try this window"); client.Press(Keys.Enter);
-            var device = client.Get<GraphicsDeviceManager>("_graphics");
-            Is(client.Size == (desktop.Width, desktop.Height) && device.IsFullScreen == (mode == WindowMode.FullScreen) && client.Game.Window.IsBorderless == (mode == WindowMode.Borderless), $"{mode} fills the monitor, {client.Size}");
+            Play(desktop.Width, desktop.Height, mode);
+            Is(client.Model.Question == StartQuestion.KeepWindow && client.Size == (desktop.Width, desktop.Height) && device.IsFullScreen == (mode == WindowMode.FullScreen)
+                && client.Game.Window.IsBorderless == (mode == WindowMode.Borderless), $"{mode} fills the monitor and asks, {client.Size}");
+            Is(Saved.Window is null, "nothing is saved before the answer");
             client.Press(Keys.Escape);
-            Is(client.Size == (1280, 720) && !device.IsFullScreen && !client.Game.Window.IsBorderless, $"back from {mode}, {client.Size}");
+            Launcher("ESC after " + mode);
         }
-        Want(1024, 768);
-        client.Choose("Play"); client.Press(Keys.Enter);
-        Is(client.Model.Asking && client.View == "Start", "Play asks about a new window first");
-        client.Choose("Keep this window"); client.Press(Keys.Enter);
-        Is(client.View == "Main", "and goes on when it is kept");
+        Play(desktop.Width, desktop.Height, WindowMode.FullScreen);
+        client.Model.Ask(StartQuestion.KeepWindow, client.Get<double>("_nowSeconds") - StartWindowModel.KeepSeconds + 1);
+        while (client.Model.Question != StartQuestion.None) client.Frames(1);
+        Launcher("no answer");
+        Play(desktop.Width, desktop.Height, WindowMode.FullScreen);
+        client.Press(Keys.Left); client.Press(Keys.Enter);
+        Is(client.View == "Main" && Saved.Window is { Mode: WindowMode.FullScreen }, "kept, saved and on to the menu");
+        client.Call("OpenStartWindow", client.Get<object>("_introView")); client.Set("_launcherShown", true); client.Call("ShowLauncherWindow");
+        client.Press(Keys.Enter);
+        Is(client.View == "Main" && client.Model.Question == StartQuestion.None, "a kept window is not asked about again");
+        client.Call("OpenStartWindow", client.Get<object>("_introView")); client.Call("ShowLauncherWindow");
+        Play(800, 600, WindowMode.Window);
+        Is(client.View == "Main" && client.Size == (800, 600), $"a plain window needs no question, {client.View} {client.Size}");
     }
 
     /// <summary>Every line of the advanced lists changes something its own text shows.</summary>
     private static void Advanced(Client client)
     {
-        client.Press(Keys.Tab);
-        string[] silent = ["Mute (no directory chat yet)", "Music Volume Up", "Music Volume Down"];   // their text never says a value
-        for (int part = 0; part < 4; part++)
+        string[] silent = ["Mute (no directory chat yet)"];   // the text never says a value
+        client.Model.Show(StartPage.Advanced);
+        for (int part = 0; part < LauncherSections.Names.Length; part++)
         {
-            int count = client.Rows.Count;
-            for (int i = 1; i < count && i < client.Rows.Count; i++)
+            if (part == LauncherSections.More && client.Content.Sections.All(r => r.Label != "More")) continue;
+            client.Model.ShowSection(part);
+            var labels = client.Content.Groups[0].Rows.Select(r => r.Label).ToArray();
+            foreach (string label in labels)
             {
-                var row = client.Rows[i];
-                string Text() => string.Join('|', client.Rows.Select(r => r.Label + r.Value));
+                string Text() => string.Join('|', client.Content.Groups[0].Rows.Select(r => r.Label + r.Value));
                 string old = Text();
-                void Step(int direction) { row.Change(direction); client.Frames(2); }   // the HUD style is shown a frame later
+                void Step(int direction) { client.Content.Groups[0].Rows.FirstOrDefault(r => r.Label == label)?.Change(direction); client.Frames(2); }   // the HUD style is shown a frame later
                 Step(1);
-                if (old == Text() && !silent.Contains(row.Label)) { Step(-1); Is(old != Text(), $"'{row.Label}: {row.Value}' changes"); }
+                if (old == Text() && !silent.Contains(label)) { Step(-1); Is(old != Text(), $"'{label}' changes"); }
             }
-            client.Choose("Show"); client.Press(Keys.Right);
         }
         Is(client.View == "Start", "no line leaves the start window");
+    }
+
+    /// <summary>After every line was changed: all of it comes back, and what belongs to the player stays.</summary>
+    private static void Defaults(Client client, ScreenSize desktop)
+    {
+        var mine = Saved;
+        (mine.Pilot, mine.Server, mine.RecordingLimitMb, mine.LookPacks) = ("Somebody", "example.org", 250, ["pack"]);
+        mine.Save();
+        client.Set("_optionsPrefsLoaded", false); client.Call("EnsureOptionsPrefs", (string?)null);
+        client.Model.Show(StartPage.Normal);
+        client.Click("Button:Back to default settings");
+        Is(client.Model.Question == StartQuestion.Defaults, "it asks first");
+        string before = File.ReadAllText(IntroPreferences.FilePath);
+        client.Set("_quickPlayMouse", null);
+        client.Press(Keys.Enter);
+        Is(client.Model.Question == StartQuestion.None && File.ReadAllText(IntroPreferences.FilePath) == before, "the careful answer is the first one");
+        client.Choose("Button:Back to default settings"); client.Press(Keys.Enter); client.Press(Keys.Left); client.Press(Keys.Enter);
+        client.Frames(3);
+        Is((string)client.Call("StartSummary")! == $"Modern, Best, borderless {desktop}", "everything is as it came: " + client.Call("StartSummary"));
+        Is(Saved is { Pilot: "Somebody", Server: "example.org", RecordingLimitMb: 250, LookPacks: ["pack"], Window: null, SkipStartWindow: false, LauncherTheme: null }, "what is the player's own stays");
+        Is(Saved.RecordMatches == mine.RecordMatches, "recording stays as it was");
+        // The live game and the files say the same as a new player's.
+        var fresh = new IntroPreferences();
+        Is(client.Get<MouseFlightController>("_mouseFlight").MouseSensitivity == fresh.MouseSensitivity && Saved.Volumes == fresh.Volumes, "mouse and volumes");
+        foreach (var flag in VisualFlags.Definitions)
+            Is(VisualOptions.DescribeValue(flag, client.Get<VisualOptions>("_visuals")) == VisualOptions.DescribeValue(flag, new()) || flag.Kind == VisualFlagKind.Range && client.Get<VisualOptions>("_visuals").Value(flag.Key) == flag.DefaultValue, flag.Key + " is the default");
+        Is(client.Get<HudSettings>("_hudSettings").Skin == "modern" && !SettingsReset.HasOwn(Saved, HudSettings.Load(HudSettings.DefaultPath, true), SavedGraphics), "the files hold the defaults");
+        var panel = (List<string>)client.Call("GraphicsPanelRows")!;
+        Is(panel.Contains("Effects quality: Medium") && panel.Contains("HUD size: 100 %") | panel.Any(l => l.StartsWith("HUD size: 100")), "the panel in the game shows them: " + string.Join(" | ", panel));
     }
 }

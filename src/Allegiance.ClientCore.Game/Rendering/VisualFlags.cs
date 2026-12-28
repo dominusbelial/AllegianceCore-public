@@ -329,44 +329,44 @@ public static class VisualFlags
     {
         new VisualFlag(
             RadialVisibilityKey,
-            "Radial visibility",
-            "true distance, no far-plane pop-in",
+            "Even view distance",
+            "ships appear at the same distance in every direction, not suddenly at the edge",
             VisualFlagKind.Toggle,
             DefaultOn: true,
             Hotkey: 'R'),
         new VisualFlag(
             RemoteTimelineKey,
-            "Remote timeline",
-            "server-time remote ship smoothing",
+            "Smoother ship movement",
+            "other ships move by the server's clock",
             VisualFlagKind.Toggle,
             Hotkey: 'M'),
         new VisualFlag(
             ViewRangeKey,
-            "View range",
-            "metres the radial rule draws to",
+            "View distance",
+            "how far away ships are still drawn",
             VisualFlagKind.Range,
             DefaultValue: 10000f,
             MinValue: 1000f,
             MaxValue: 50000f,
             Step: 1000f),
-        new VisualFlag(SubtleDustKey, "Subtle dust", "faint shell; uses Debris level", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'S'),
-        new VisualFlag(SimStarsKey, "Sim stars", "sparse neutral stars at infinity", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'T'),
-        new VisualFlag(SimGlareKey, "Sim glare", "small sun and restrained central flare", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'G'),
+        new VisualFlag(SubtleDustKey, "Faint dust", "fine dust around the ship; needs Space dust", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'S'),
+        new VisualFlag(SimStarsKey, "Realistic stars", "few, white stars, infinitely far away", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'T'),
+        new VisualFlag(SimGlareKey, "Soft sun glare", "a small sun with a gentle flare", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'G'),
         new VisualFlag(StarStreaksKey, "Star streaks", "short star tails while the view turns", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'K'),
         // P984 — the HDR foundation (default ON since 2026-11-09; switching it off
         // restores the 8-bit native path). The ACES row is a comparison switch, so it is listed
         // right after the pipeline it belongs to.
         new VisualFlag(
             HdrPipelineKey,
-            "HDR scene",
-            "float scene target + one output transform",
+            "Wide light range (HDR)",
+            "keeps detail in very bright and very dark parts",
             VisualFlagKind.Toggle,
             DefaultOn: true,
             Hotkey: 'H'),
         new VisualFlag(
             HdrAcesKey,
-            "ACES output curve",
-            "compare the filmic curve with neutral",
+            "Film-like contrast",
+            "stronger contrast, as in films",
             VisualFlagKind.Toggle,
             Hotkey: 'A',
             RequiresKey: HdrPipelineKey),
@@ -375,8 +375,8 @@ public static class VisualFlags
         // renderer. 'P' is the one free Visuals-page hotkey left.
         new VisualFlag(
             SimPaletteKey,
-            "Sim palette",
-            "filmic world grade, restrained bloom",
+            "Muted colours",
+            "calmer colours with less glow",
             VisualFlagKind.Toggle,
             Hotkey: 'P',
             RequiresKey: HdrPipelineKey),
@@ -390,8 +390,8 @@ public static class VisualFlags
         // SK2 — on since SK3F.
         new VisualFlag(
             SkyLightKey,
-            "Sky light",
-            "the sky colours ships, stations and rocks (new sky and HD lighting only)",
+            "Light from the sky",
+            "the sky colours ships, stations and rocks (needs the new sky and Detailed lighting)",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // SK3B — on since SK3F.
@@ -404,14 +404,14 @@ public static class VisualFlags
         // P997 review — native keeps the 10 s shrink tail around the new station.
         new VisualFlag(
             ConstructionHandoffKey,
-            "Instant build hand-off",
-            "hide the build shell once the station exists",
+            "Quick construction finish",
+            "the building shell disappears as soon as the station is there",
             VisualFlagKind.Toggle,
             Hotkey: 'B'),
         new VisualFlag(
             LoadoutV2Key,
-            "Loadout V2",
-            "hulls, ship and inline equipment offers",
+            "New loadout screen",
+            "ships, parts and equipment side by side",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // MA-010 — shown by the Loadout V2 screen only.
@@ -429,8 +429,8 @@ public static class VisualFlags
             VisualFlagKind.Toggle),
         new VisualFlag(
             ShipFullDetailKey,
-            "Full ship detail",
-            "never swap distant ships for sprites or simpler meshes",
+            "Full detail far away",
+            "distant ships never become simpler shapes",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // NB1 — on by default: the owner asked for it on 2026-12-25. Native gives no warning.
@@ -440,11 +440,11 @@ public static class VisualFlags
         new VisualFlag(PreLockKey, "Missile pre-lock", "the target flower in white when a missile would already reach",
             VisualFlagKind.Toggle),
         // P1123 — independent enhancements, all off by default.
-        new VisualFlag(AlephGlimpseKey, "Aleph glimpse", "destination sky, transit flare and funnel boost",
+        new VisualFlag(AlephGlimpseKey, "View through alephs", "the sky behind, and a flash when you pass",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'L'),
-        new VisualFlag(AlephTransitSwellKey, "Aleph transit swell", "swell the star when a visible ship crosses",
+        new VisualFlag(AlephTransitSwellKey, "Aleph swells on passage", "its star grows when a visible ship passes",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'W'),
-        new VisualFlag(AlephBombPulseKey, "Aleph bomb pulse", "red funnel pulse alongside native bomb star swell",
+        new VisualFlag(AlephBombPulseKey, "Aleph bomb warning", "the funnel pulses red while a bomb counts down",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
         // AL1 — native has one aleph (effect/alephgeo.cpp); the classic choice is the port's P562 picture of it.
         // AL2 — a is the default. The order stays: it is the order of AlephLook, of the options row and of Alt+Y.
@@ -496,8 +496,8 @@ public static class VisualFlags
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,
-            "Per-engine trail",
-            "one trail ribbon per engine (native draws one)",
+            "Trail for each engine",
+            "one trail for each engine instead of one for the ship",
             VisualFlagKind.Toggle,
             Hotkey: 'N'),
         // TS1 — on: the owner asked for it on 2026-12-26; off is native's hard end.
@@ -506,8 +506,8 @@ public static class VisualFlags
         // NG4 — native's glow colour depends on thrust only.
         new VisualFlag(
             EngineFactionTintKey,
-            "Faction engine glow",
-            "side-coloured halo around each engine glow",
+            "Engine glow in side colour",
+            "a halo in the colour of the ship's side",
             VisualFlagKind.Toggle,
             // Domingo 2026-12-22 approved it from the NG4 captures.
             DefaultOn: true,
@@ -515,40 +515,40 @@ public static class VisualFlags
         // NG4B — native's glow ignores the thrust keys.
         new VisualFlag(
             EngineGlowFromThrustKey,
-            "Glow from thrust keys",
-            "forward brightens the engines, backward darkens them",
+            "Engine glow follows thrust",
+            "forward makes the engines brighter, backward darker",
             VisualFlagKind.Toggle,
             Hotkey: 'O'),
         // NG4C — native changes the glow at once, and draws one bright decal per nozzle.
         new VisualFlag(
             EngineGlowFadeKey,
-            "Engine glow fade",
-            "throttle changes fade the glow instead of jumping",
+            "Engine glow fades",
+            "the glow changes smoothly instead of jumping",
             VisualFlagKind.Toggle,
             Hotkey: 'I'),
         new VisualFlag(
             EngineNozzleGlowKey,
-            "Calm nozzle glow",
-            "evenly lit nozzles with a soft halo",
+            "Calm engine glow",
+            "evenly lit engines with a soft halo",
             VisualFlagKind.Toggle,
             Hotkey: 'Z'),
         // FX1 — native explosions throw nothing outward.
         new VisualFlag(
             ExplosionEjectaKey,
-            "Explosion ejecta",
-            "sparks, smoke and debris (Volumetric effects only)",
+            "Explosion sparks and debris",
+            "explosions throw out sparks, smoke and debris (needs the new explosions)",
             VisualFlagKind.Toggle,
             Hotkey: 'J'),
         // DW1 — native hulls do not change with damage.
         new VisualFlag(
             ShipDamageWearKey,
-            "Ship damage wear",
-            "damage wears remodelled hulls (HD lighting only)",
+            "Visible ship damage",
+            "damage shows on remodelled hulls (needs Detailed lighting)",
             VisualFlagKind.Toggle),
         new VisualFlag(
             StationDamageWearKey,
-            "Station damage wear",
-            "damage wears remodelled stations (HD lighting only)",
+            "Visible station damage",
+            "damage shows on remodelled stations (needs Detailed lighting)",
             VisualFlagKind.Toggle),
         // AS2 — native rocks.
         new VisualFlag(
@@ -580,8 +580,8 @@ public static class VisualFlags
         // SI1 — native shows a new contact's marker at once.
         new VisualFlag(
             ContactMarkerFadeKey,
-            "Contact marker fade",
-            "a new ship's HUD marker fades in (model, sound and targeting do not wait)",
+            "New markers fade in",
+            "the marker of a new ship appears softly; nothing else waits for it",
             VisualFlagKind.Toggle),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(

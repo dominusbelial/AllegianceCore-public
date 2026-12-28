@@ -5,12 +5,13 @@ namespace Allegiance.ClientCore.MonoGame.StartWindow;
 
 public enum WindowMode { Window, Borderless, FullScreen }
 
-/// <summary>LA1 — the window the player chose, in <c>player.json</c> under <c>Window</c>. Absent: 1280x720 in a window, as it always was.
+/// <summary>LA1 — the window the player chose, in <c>player.json</c> under <c>Window</c>. Absent: <see cref="WindowRules.Default"/>.
 /// The mode is text there, so that an unknown one cannot make the whole file unreadable.</summary>
 public sealed record WindowChoice
 {
     public const int DefaultWidth = 1280, DefaultHeight = 720;
-    public static readonly WindowChoice Default = new();
+    /// <summary>1280x720 in a window: works everywhere. The safe settings, and every start that is not a player's plain one.</summary>
+    public static readonly WindowChoice Safe = new();
 
     [JsonPropertyName("Mode")]
     public string ModeName { get; init; } = nameof(WindowMode.Window);
@@ -44,6 +45,13 @@ public sealed record MonitorInfo(string Name, int X, int Y, ScreenSize Desktop, 
 public static class WindowRules
 {
     public static readonly ScreenSize Smallest = new(800, 600);
+
+    /// <summary>What Play uses for somebody who never chose a window (owner, 2026-12-28).</summary>
+    public const WindowMode DefaultMode = WindowMode.Borderless;
+
+    /// <summary><see cref="DefaultMode"/> at the size of the monitor the launcher is on; the safe window when no monitor is known.</summary>
+    public static WindowChoice Default(IReadOnlyList<MonitorInfo> monitors, int monitor)
+        => MonitorOf(new() { Monitor = monitor }, monitors).Known ? Fit(new() { Mode = DefaultMode, Monitor = monitor }, monitors) : WindowChoice.Safe;
 
     private static readonly ScreenSize[] Common =
     [
@@ -133,12 +141,44 @@ public static class Monitors
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int BoundsOf(int display, out Bounds bounds);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ModeOf(int display, int mode, out DisplayMode found);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr NameOf(int display);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DisplayOf(IntPtr window);
+    private static readonly string[] Libraries = ["libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib"];
+
+    /// <summary>The monitor most of the window lies on, counted as in <see cref="Read"/>; 0 when nothing tells.</summary>
+    public static int Under(IntPtr window)
+    {
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser() || window == IntPtr.Zero) return 0;
+        foreach (string name in Libraries)
+            if (NativeLibrary.TryLoad(name, typeof(Microsoft.Xna.Framework.Game).Assembly, null, out var sdl))
+                return NativeLibrary.TryGetExport(sdl, "SDL_GetWindowDisplayIndex", out var at) ? Math.Max(0, Marshal.GetDelegateForFunctionPointer<DisplayOf>(at)(window)) : 0;
+        return 0;
+    }
+
+    [DllImport("user32.dll")] private static extern bool SetProcessDpiAwarenessContext(IntPtr context);
+    [DllImport("user32.dll")] private static extern uint GetDpiForSystem();
+
+    /// <summary>Windows tells a program that never said it knows about scaling smaller sizes than the monitor has, and stretches its
+    /// picture. Before the first window. Without effect elsewhere and on Windows before 10.</summary>
+    public static void UseRealPixels()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        try { SetProcessDpiAwarenessContext(-4); }   // per monitor, version 2
+        catch (Exception e) when (e is EntryPointNotFoundException or DllNotFoundException) { }
+    }
+
+    /// <summary>The scaling set in Windows, 1 elsewhere.</summary>
+    public static float WindowsScale()
+    {
+        if (!OperatingSystem.IsWindows()) return 1f;
+        try { return GetDpiForSystem() / 96f; }
+        catch (Exception e) when (e is EntryPointNotFoundException or DllNotFoundException) { return 1f; }
+    }
 
     /// <summary>After the game window exists. Empty when nothing tells them (Android, no SDL).</summary>
     public static IReadOnlyList<MonitorInfo> Read()
     {
         if (OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser()) return [];
-        foreach (string name in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
+        foreach (string name in Libraries)
         {
             if (!NativeLibrary.TryLoad(name, typeof(Microsoft.Xna.Framework.Game).Assembly, null, out var sdl)) continue;
             T? Get<T>(string function) where T : Delegate

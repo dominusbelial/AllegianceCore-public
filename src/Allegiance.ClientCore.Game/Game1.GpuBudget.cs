@@ -528,12 +528,12 @@ public sealed partial class Game1
     private List<string> GraphicsPanelRows()
     {
         var rows = new List<string>(PanelRowCount) {
-            $"Upscaling: {_upscaling.Upscaling}",
-            $"Preset: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
-            $"RCAS sharpness: {_upscaling.Sharpness:P0}",
-            $"Dynamic resolution: {(_upscaling.DynamicResolution ? "On" : "Off")}",
-            $"Target frame time: {_upscaling.TargetFrameMs:F1} ms",
-            $"HD textures: {(_upscaling.HdTextures ? "On" : "Off")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F1} MiB resident)",
+            $"Draw smaller, then enlarge: {(_upscaling.Upscaling == UpscalingMode.Off ? "Off" : "On")}",
+            $"Drawing size: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
+            $"Sharpness after enlarging: {_upscaling.Sharpness:P0}",
+            $"Drawing size follows speed: {(_upscaling.DynamicResolution ? "On" : "Off")}",
+            $"Wanted time per picture: {_upscaling.TargetFrameMs:F1} ms",
+            $"Detailed textures: {(_upscaling.HdTextures ? "On" : "Off")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F0} MB in use)",
             HudStyleRowLabel(_hudSkins!.Active.Definition.Name),
         };
         // P1041 — the Jet variant selector sits directly under the skin row and
@@ -545,22 +545,22 @@ public sealed partial class Game1
             $"HUD size: {_hudSettings.Size:P0}",
             $"Colour-blind safe palette: {(_hudSettings.ColorBlindSafe ? "On" : "Off")}",
             $"Effects quality: {_upscaling.Effects}",
-            $"HD lighting (PBR, experimental): {(_upscaling.HdPbr ? "On" : "Off")}",
+            $"Detailed lighting (experimental): {(_upscaling.HdPbr ? "On" : "Off")}",
             $"Round radar border: {(_hudSettings.RoundRadar ? "On" : "Off")}",
-            $"Joystick indicator: {(_hudSettings.ShowJoystickIndicator ? "On" : "Off")}",
-            $"Center HUD: {(_hudSettings.ShowCenterHud ? "On" : "Off")}",
-            $"Target HUD: {(_hudSettings.ShowTargetHud ? "On" : "Off")}",
+            $"Joystick marker: {(_hudSettings.ShowJoystickIndicator ? "On" : "Off")}",
+            $"HUD in the middle: {(_hudSettings.ShowCenterHud ? "On" : "Off")}",
+            $"Target display: {(_hudSettings.ShowTargetHud ? "On" : "Off")}",
             $"Chat history: {(_chatHistoryVisible ? "On" : "Off")}",
             // P828 (Modern-HUD visual option; Classic stays exactly native).
-            $"Radar label declutter: {(_hudSettings.RadarDeclutterOn ? "On" : "Off")} (Modern default)",
-            $"Radar labels kept: {_hudSettings.RadarLabelMax} (nearest, after priority)",
-            $"Radar label telemetry: {(_hudSettings.RadarLabelTelemetry ? "On" : "Off")}",
+            $"Fewer radar labels: {(_hudSettings.RadarDeclutterOn ? "On" : "Off")} (Modern default)",
+            $"Radar labels shown: {_hudSettings.RadarLabelMax} (nearest, after priority)",
+            $"Radar label counters: {(_hudSettings.RadarLabelTelemetry ? "On" : "Off")}",
             // P836 — the Modern-HUD density level (Full/Tactical/Combat/
             // Cinematic/Auto; Classic ignores it). Shows the resolved level
             // too when Auto is active.
-            $"HUD level: {_hudSettings.Level}{( _hudSettings.Level == Rendering.HudLevel.Auto ? $" → {_hudSettings.ActiveLevel}" : "")}",
-            Rendering.DebrisGeo.MenuLabel(_debrisGeo.Density),
-            $"Multiplayer transport: {_hudSettings.Transport} (next connection); active: {_session.ActiveTransportProtocol.ToUpperInvariant()}",
+            $"HUD detail: {_hudSettings.Level}{( _hudSettings.Level == Rendering.HudLevel.Auto ? $" → {_hudSettings.ActiveLevel}" : "")}",
+            "Space dust: " + Rendering.DebrisGeo.MenuLabel(_debrisGeo.Density).Replace("Debris ", ""),
+            $"Network connection: {_hudSettings.Transport} (next connection); active: {_session.ActiveTransportProtocol.ToUpperInvariant()}",
             // P948 — persisted mouse options (player.json): the invert-Y toggle
             // and the sensitivity row native's Game Options carry.
             $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",

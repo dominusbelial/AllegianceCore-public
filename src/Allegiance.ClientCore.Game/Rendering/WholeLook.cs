@@ -42,6 +42,8 @@ public static class WholeLooks
 
     private static readonly VisualFlag[] Covered = [.. OriginalVisuals.Split(',').Select(pair => VisualFlags.Find(pair.Split('=')[0])).OfType<VisualFlag>()];
 
+    public static bool Covers(string flag) => Covered.Any(f => f.Key == flag);
+
     public static string Name(WholeLook look) => look switch
     {
         WholeLook.New => "New", WholeLook.Best => "Best looking", WholeLook.Original => "Original", _ => "Your own",

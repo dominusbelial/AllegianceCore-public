@@ -95,9 +95,9 @@ public sealed class P1018LoadoutIntegrationTests
             var menu = new OptionsMenuModel();
             menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
             menu.Activate(state);
-            int row = menu.Rows(state).ToList().FindIndex(r => r.Label.StartsWith("Loadout V2: on - "));
+            int row = menu.Rows(state).ToList().FindIndex(r => r.Label.StartsWith("New loadout screen: on - "));
             Assert.True(row >= 0);
-            Assert.Contains("inline equipment", menu.Rows(state)[row].Label);
+            Assert.Contains("side by side", menu.Rows(state)[row].Label);
             menu.Row0 = row;
             Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleVisualFlag, menu.Activate(state));
             Assert.Equal(VisualFlags.LoadoutV2Key, menu.VisualKeyAt(row, state));

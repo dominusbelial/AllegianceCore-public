@@ -24,6 +24,7 @@ public sealed partial class Game1
     private void DrawMenuPicture()
     {
         if (_state is not (ClientState.Intro or ClientState.Lobby or ClientState.Connecting or ClientState.ConnectFailed)) return;
+        if (_state == ClientState.Intro && _introView == IntroView.Start) return;   // LA1
         if (!_menuPictureRead)
         {
             _menuPictureRead = true;

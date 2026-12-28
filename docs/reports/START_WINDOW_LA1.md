@@ -1,25 +1,46 @@
 # LA1: the start window
 
-The desktop game now opens with one window for the choices a player wants before playing. It has no settings of its own: every row changes a value that the
-options menu, the Ctrl+F6 panel or Alt+L already change, through the same functions.
+The desktop game opens with a launcher: a normal window of moderate size with the Mars pod, a large Play and a Settings button. Play works at once with the
+defaults. It has no settings of its own except its colours and whether it is shown: every other row changes a value that the options menu, the Ctrl+F6 panel or
+Alt+L already change, through the same functions.
 
 ## What it holds
 
-- **Normal:** Play, Experience (Modern or Classic), Quality (Best, High, Medium, Low, Your own), Window (in a window, borderless, full screen), Resolution,
-  Monitor (with more than one), five volumes, mouse sensitivity and inversion, "Do not show this window again", safe settings, Quit.
-- **Advanced:** four lists (pictures and effects, graphics and HUD, sound, game and chat). The lines come from the options menu and the Ctrl+F6 panel, so a new
-  flag appears by itself. Screens of their own (keys, remodelled ships) stay in the options.
-- **Experience** is the whole-look switch. Without a remodel pack it works too, for everything but the hulls; Alt+L still needs a pack.
-- **A new window** asks "Keep this window?" and goes back by itself after 15 seconds. Only an accepted window is saved.
-- Keys, mouse and gamepad work. Below 1280x720 a list scrolls; above it the window grows with the picture.
+- **First page:** Play (focused, Enter starts), Settings, Modern or Classic, and one line with what will start, for example "Modern, Best, borderless 5120 x 2160".
+  The line says "own settings" when something else differs from the defaults. Escape or closing the window quits.
+- **The pod** (`p1_pod`, one constant in `LauncherShip`) is drawn by the game's own ship renderer: the remodelled one for Modern, the original one for Classic and
+  without a remodel pack. It turns 9 degrees a second at 30 pictures a second and stands still when the desktop asks for less motion. The window never waits for it.
+- **Settings, Normal:** quality, how the game is shown, resolution, monitor (with more than one), five volumes, mouse, colours.
+- **Settings, Advanced:** nine sections. The lines come from the options menu and the Ctrl+F6 panel, so a new flag appears by itself, in the section "More" when no
+  rule knows it. "Do not show this window again" is in the last section, away from everything else. Keys and remodelled ships keep their own screens in the options.
+- **Back to default settings** asks once. Pilot name, servers, passwords, keys, progress, recordings and look packs stay.
+- **Safe settings:** 1280x720 in a window, quality Low.
+- **Theme:** System, Light or Dark. System asks the desktop in the background (Linux: portal, then gsettings; Windows: `AppsUseLightTheme`; macOS:
+  `AppleInterfaceStyle`), gives up after 1.5 seconds and is dark until there is an answer. A change is followed within seconds.
+- Mouse, keys and gamepad work. Text has fonts of its own for 100 to 300 % (made from the bundled DejaVu, 7.9 MB built), so it is never enlarged.
+
+## The game's window
+
+The launcher itself is never full screen. The game's window is made after Play.
+
+| Start | Window |
+| --- | --- |
+| Without arguments, nothing saved | borderless at the size of the monitor the launcher is on, in real pixels; also with the launcher switched off |
+| Without arguments, a saved choice | the saved choice |
+| `--window`, `--borderless` | the argument |
+| Any other argument, a join link, tools and tests | 1280x720 in a window, as before |
+
+A newly chosen borderless or full screen asks "Keep this window?" after Play and returns to the launcher after 15 seconds without an answer. The default and an
+accepted choice do not ask.
 
 ## When it is shown
 
 At every start without arguments, until "Do not show this window again". Any argument, a join link, and any `ALLEGIANCE_*` variable that does not just name a path, a
 settings file or a player's preference skip it, as do VR, benchmarks and captures. An unknown variable counts as a test. Programs that create `Game1` themselves
-do not get it unless they ask. `--start-window` always shows it; `--safe-settings` goes back to 1280x720 and quality Low and shows it.
+do not get it unless they ask. `--start-window` always shows it; `--safe-settings` shows it with the plainest settings.
 
-An existing profile is not changed by the first start: the three new keys (`Window`, `OwnQuality`, `SkipStartWindow`) appear in `player.json` only once used.
+The first start changes nothing in an existing profile: the new keys (`Window`, `OwnQuality`, `SkipStartWindow`, `LauncherTheme`) appear in `player.json` only once
+used. A player who had no saved window does get the borderless default.
 
 ## The presets
 
@@ -56,23 +77,41 @@ more than the automatic limit under Best on a small card.
 "Your own" is any other mix. It is kept while the presets are tried. A benchmark result the player took over is applied again at every start, so a preset is
 written there too; otherwise it would be gone at the next start.
 
+## The cost of a borderless default
+
+Best, the same scene and method, Intel Arc Pro B50, two runs per size in turn, 18 medians of 90 frames each:
+
+| Size | Best, median | Lowest to highest |
+| --- | --- | --- |
+| 1280x720 | 2.27 ms | 2.08 to 2.58 ms |
+| 5120x2160 (12 times the pixels) | 2.81 ms | 2.71 to 2.96 ms |
+
+So 0.54 ms more on this card, where pixels are not the limit. On a card where they are, it can be far more; that was not measured.
+
+## Left out: drawing smaller for Medium and Low
+
+Medium, drawn smaller and enlarged, against Medium at its own size: 1920x1080 +0.12 ms (67 %) and +0.05 ms (50 %), 3840x2160 +0.78 ms (67 %) and +0.95 ms (50 %). It was
+slower each time, because the enlarging costs more than the smaller picture saves here. No preset uses it; the option stays in the options. Measured with
+`ma019-look-proof ... cost upscale`. It may pay on a slower card.
+
 ## Proof
 
-- `LA1StartWindowTests`: Modern and Best against the definitions, preset contents, old profiles, which starts show the window, window sizes and
-  monitors, scrolling and pointer, the 15 seconds.
+- `LA1StartWindowTests`: Modern and Best against the definitions, preset contents, old profiles, which starts show the launcher, the default window, launcher sizes and
+  scalings, nothing overlapping, contrast in both themes, desktop answers and a desktop that hangs, what the reset keeps, the 15 seconds.
 - `tools/la1-start-proof check` drives the real client: every row by keys, pointer and pad, every advanced line, values against the options and the files,
-  the question (kept, refused, unanswered), the next start, a benchmark result, safe settings. It passes with and without a remodel pack.
-- The desktop program itself, started hidden in seven ways: plain, `--window`, an unknown `ALLEGIANCE_*` variable, switched off, `--start-window`, `--safe-settings` and
-  the plain start after it. The window came where it should, and a plain start wrote none of the new keys.
-- Full MonoGame suite: 9,656 passed, 4 skipped, 0 failed. Browser tests 1,035 and 69, updater tests 103, packaging tests 25, all passed.
-- `tools/la1-start-proof pictures OUT 1280x720,1920x1080,5120x2160`: pictures of both tabs, the Classic side and the question.
-
-The hidden screen driver keeps its first 800x480 surface, so the picture tool draws the frame into a texture and the cost tool makes the first surface large.
+  the questions, the next start, the reset, safe settings. It passes with a remodel pack (291 checks) and without (288).
+- `tools/la1-start-proof pictures OUT 1280x720@100,1920x1080@125,5120x2160@200`: seven views, light and dark. The hidden screen driver has one made-up monitor of
+  1024x768, so the first page's line and the "Keep this window?" picture show sizes that no real screen has.
+- Full MonoGame suite on a build machine that draws in software: 9,675 passed, 5 failed, 7 skipped of 9,687. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
+  two cases at 1920 wide; `P1098SkyTests`, three skies) and pass on an Intel Arc Pro B50. The skipped ones need files that machine does not have.
+- Browser tests 1,035 and 69, updater tests 103, packaging tests 25: all passed. One of the 69 needs node, which the build machine lacks; it passed elsewhere.
+- The desktop program itself, started hidden in five ways: plain and `--start-window` show the launcher, `--safe-settings` too, `--window` does not, and with the launcher
+  switched off the game opens borderless. The plain start wrote no `player.json`.
 
 ## Not verified
 
-- **A visible window.** Everything ran on SDL's hidden driver with one made-up monitor. Real full screen, a changed screen mode, borderless placement and the desktop's
-  own rules (Wayland does not let a program place its window) need a try by hand.
-- **Windows and macOS**, including the names and sizes of monitors there.
-- **Several monitors:** the rules are tested with two described ones, not with real ones.
+- **This version in a visible window.** The first version's borderless and full screen were tried on a real 5120x2160 Linux desktop and worked; the launcher as it is now
+  ran only on SDL's hidden driver.
+- **Windows and macOS**, including the theme, desktop scaling (`SetProcessDpiAwarenessContext`) and monitor names there.
+- **Several monitors** and **desktop scaling on KDE:** tested with described monitors, not with real ones.
 - **A real gamepad:** the check hands the pad's state to the window; no device was used.

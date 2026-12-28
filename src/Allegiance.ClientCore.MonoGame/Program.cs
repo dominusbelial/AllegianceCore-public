@@ -764,7 +764,13 @@ if (startRules.HarmlessEnvironment && benchmark is null && calibration is null &
     var saved = IntroPreferences.Load();
     opts.SafeSettings = startRules.SafeSettings;
     opts.StartWindow = opts.Intro && startRules.Shows(saved.SkipStartWindow);
-    if (windowWidth is null && !borderless && !startRules.SafeSettings) opts.Window = saved.Window;
+    if (windowWidth is null && !borderless && !startRules.SafeSettings)
+    {
+        opts.Window = saved.Window;
+        // The new default is for the player's plain start, with or without the start window; a join link and the like keep theirs.
+        opts.DefaultWindow = opts.StartWindow || opts.Intro && startRules.Plain;
+    }
+    if (opts.StartWindow || opts.DefaultWindow || opts.Window is not null) Allegiance.ClientCore.MonoGame.StartWindow.Monitors.UseRealPixels();
 }
 
 // P749 — record the launch mode so a crash report says what the client was
