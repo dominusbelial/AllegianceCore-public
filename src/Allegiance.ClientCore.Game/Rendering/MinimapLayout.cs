@@ -51,6 +51,7 @@ public sealed class MinimapLayout
         string name = currentSectorId is { } id
             ? sites.FirstOrDefault(s => s.Id == id).Name ?? "?" : "?";
         if (name.Length == 0) name = "?";
+        if (HudInk.NativePlaces) return Native(sites, edges, currentSectorId, new(px, py, pw, ph), name, measure, expandKey);
         string footer = $"MINIMAP  YOU: {name}   [{expandKey}] EXPAND";
         if (measure(footer).X > textWidth) footer = $"YOU: {name}   [{expandKey}] EXPAND";
         string[] lines = measure(footer).X <= textWidth
@@ -70,6 +71,43 @@ public sealed class MinimapLayout
             footerY += size.Y + lineGap;
         }
 
+        var (map, labels) = Names(sites, edges, currentSectorId, mapArea, textWidth, measure);
+        return new()
+        {
+            Panel = new(px, py, pw, ph), MapArea = mapArea, FooterArea = footerArea,
+            Map = map, SectorLabels = labels, FooterLabels = footerLabels,
+        };
+    }
+
+    /// <summary>CH1 — inside the original's panel: the picture of the map at its <c>Point(9,20)</c>, 120x96, and above it, in the panel's head,
+    /// the sector and the key that opens the large map beside the original's own arrow for it.</summary>
+    private static MinimapLayout Native(IReadOnlyList<StarmapLayout.ClusterSite> sites, IReadOnlyList<ClusterInfo.WarpEdge> edges,
+        short? currentSectorId, Bounds panel, string name, Func<string, Vector2> measure, string expandKey)
+    {
+        float s = panel.Width / MinimapGeometry.NativeWidth;
+        var map = new Bounds(panel.X + 9f * s, panel.Bottom - (20f + 96f) * s, 120f * s, 96f * s);
+        var head = new Bounds(panel.X + 9f * s, panel.Y + 3f * s, 120f * s, map.Y - panel.Y - 4f * s);
+        var key = measure(expandKey);
+        float right = panel.X + 119f * s, middle = head.Y + head.Height / 2f;   // the arrow begins at 122
+        string sector = FitText(name, right - key.X - 6f * s - head.X, measure);
+        var size = measure(sector);
+        var (fitted, labels) = Names(sites, edges, currentSectorId, map, map.Width - 2f * Border, measure, native: true);
+        return new()
+        {
+            Panel = panel, MapArea = map, FooterArea = head, Map = fitted,
+            // The head says where the player is; the map only has to name the ways out.
+            SectorLabels = labels,
+            FooterLabels =
+            [
+                new(sector, new(head.X + 2f * s, middle - size.Y / 2f, size.X, size.Y), IsCurrent: true),
+                new(expandKey, new(right - key.X, middle - key.Y / 2f, key.X, key.Y)),
+            ],
+        };
+    }
+
+    private static (StarmapLayout Map, List<Label> Labels) Names(IReadOnlyList<StarmapLayout.ClusterSite> sites,
+        IReadOnlyList<ClusterInfo.WarpEdge> edges, short? currentSectorId, Bounds mapArea, float textWidth, Func<string, Vector2> measure, bool native = false)
+    {
         var neighbours = new HashSet<short>();
         foreach (var edge in edges)
         {
@@ -83,16 +121,17 @@ public sealed class MinimapLayout
         // Deterministic ORDER: the current sector first (it has priority), then
         // neighbours by ascending id, so placement is stable frame to frame.
         var namedSites = sites
-            .Where(s => s.Id == currentSectorId || neighbours.Contains(s.Id))
+            .Where(s => (s.Id == currentSectorId && !native) || neighbours.Contains(s.Id))
             .Where(s => !string.IsNullOrEmpty(s.Name))
             .OrderByDescending(s => s.Id == currentSectorId)
             .ThenBy(s => s.Id)
             .ToArray();
         float labelHeight = namedSites.Select(s => measure(s.Name).Y).DefaultIfEmpty(0f).Max();
-        float nameReserve = MathF.Min(labelHeight + 8f,
+        // CH1 — the original gives the sectors the whole picture; names go beside them.
+        float nameReserve = native ? 0f : MathF.Min(labelHeight + 8f,
             MathF.Max(0f, (mapArea.Height - 2f * Border - 1f) / 2f));
-        var map = StarmapLayout.Fit(sites, px, py + nameReserve,
-            pw, mapArea.Height - 2f * nameReserve, Border);
+        var map = StarmapLayout.Fit(sites, mapArea.X, mapArea.Y + nameReserve,
+            mapArea.Width, mapArea.Height - 2f * nameReserve, Border);
 
         // Higher-priority label rectangles already accepted, in placement order.
         var placed = new List<Bounds>();
@@ -103,17 +142,14 @@ public sealed class MinimapLayout
             if (!map.TryGetPoint(site.Id, out var point)) continue;
             string text = FitText(site.Name, textWidth, measure);
             var size = measure(text);
-            if (PickLabelSlot(point, size, site.Id, isCurrent, mapArea, placed, sites, map) is { } rect)
+            int[]? order = !native ? null : point.X < mapArea.X + mapArea.Width / 2f ? [2, 1, 0, 3] : [3, 1, 0, 2];   // outward
+            if (PickLabelSlot(point, size, site.Id, isCurrent, mapArea, placed, sites, map, order) is { } rect)
             {
                 labels.Add(new(text, rect, isCurrent));
                 placed.Add(rect);
             }
         }
-        return new()
-        {
-            Panel = new(px, py, pw, ph), MapArea = mapArea, FooterArea = footerArea,
-            Map = map, SectorLabels = labels, FooterLabels = footerLabels,
-        };
+        return (map, labels);
     }
 
     /// <summary>
@@ -130,7 +166,7 @@ public sealed class MinimapLayout
     private static Bounds? PickLabelSlot(
         System.Numerics.Vector2 point, System.Numerics.Vector2 size, short ownId, bool isCurrent,
         Bounds mapArea, IReadOnlyList<Bounds> placed,
-        IReadOnlyList<StarmapLayout.ClusterSite> sites, StarmapLayout map)
+        IReadOnlyList<StarmapLayout.ClusterSite> sites, StarmapLayout map, int[]? order = null)
     {
         const float gap = 8f;          // distance from the dot to the label edge
         const float dotClearance = 7f; // keep-clear half-extent around a dot/ring
@@ -146,7 +182,7 @@ public sealed class MinimapLayout
         ];
         // Preferred slot first: current above, neighbours below; the others are
         // only tried when the preferred side is blocked.
-        int[] order = isCurrent ? [0, 1, 2, 3] : [1, 0, 2, 3];
+        order ??= isCurrent ? [0, 1, 2, 3] : [1, 0, 2, 3];
 
         foreach (int i in order)
         {

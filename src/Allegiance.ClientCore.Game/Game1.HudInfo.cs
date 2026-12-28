@@ -162,6 +162,7 @@ public sealed partial class Game1
         lock (_session.Gate)
             if (world.MySideId is { } mySide && world.TryGetSideColor(mySide, out var sr, out var sg, out var sb))
                 sideColor = new HudColor(sr, sg, sb);
+        HudInk.ShowSide(sideColor);   // CH1
         // Retain immutable text snapshots until a real input changes. In particular,
         // an unchanged RAF must not allocate arrays for the native retained tips.
         int ordinaryCount = 0;
@@ -289,6 +290,7 @@ public sealed partial class Game1
 
     private void DrawCargoHud(Rendering.HudModel model)
     {
+        if (HudInk.NativePlaces) { DrawClassicFootLines(model); return; }   // CH1 — both lines
         if (!model.Visible || !model.Context.FootLinesVisible || model.Context.CargoLine is not { } line) return;
         float h = GraphicsDevice.Viewport.Height;
         float x = 20f, y = h - CargoLineFromFoot;
@@ -308,13 +310,13 @@ public sealed partial class Game1
         try
         {
             _spriteBatch.Draw(_whitePixel, new Microsoft.Xna.Framework.Rectangle((int)x - 6, (int)y - 4, (int)(width + 12), (int)(height + 8)),
-                new Microsoft.Xna.Framework.Color(0.008f, 0.025f, 0.028f, 0.6f));
+                HudInk.Of(new Microsoft.Xna.Framework.Color(0.008f, 0.025f, 0.028f, 0.6f)));
             if (lines is null)
-                _spriteBatch.DrawString(_hudSmall, line, new Vector2(x, y), new Color(0.78f, 0.88f, 0.85f));
+                _spriteBatch.DrawString(_hudSmall, line, new Vector2(x, y), HudInk.Of(new Color(0.78f, 0.88f, 0.85f)));
             else foreach (var l in lines)
             {
                 _spriteBatch.DrawString(_hudSmall, l, new Microsoft.Xna.Framework.Vector2(x, y),
-                    new Microsoft.Xna.Framework.Color(0.78f, 0.88f, 0.85f));
+                    HudInk.Of(new Microsoft.Xna.Framework.Color(0.78f, 0.88f, 0.85f)));
                 y += _hudSmall.LineSpacing;
             }
         }
@@ -521,7 +523,7 @@ public sealed partial class Game1
 
     private void DrawFlightPartsHud(Rendering.HudModel model)
     {
-        if (!model.Visible || !model.Context.FootLinesVisible || model.Context.FlightPartsLine is not { } text) return;
+        if (HudInk.NativePlaces || !model.Visible || !model.Context.FootLinesVisible || model.Context.FlightPartsLine is not { } text) return;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
@@ -530,13 +532,13 @@ public sealed partial class Game1
                 float y = Vr.VrHudGeometry.PortTextTop(GraphicsDevice.Viewport.Height);
                 foreach (var line in VrPortTextLines(text))
                 {
-                    _spriteBatch.DrawString(_hudSmall, line, new Vector2(20, y), Color.LightCyan);
+                    _spriteBatch.DrawString(_hudSmall, line, new Vector2(20, y), HudInk.LightCyan);
                     y += _hudSmall.LineSpacing;
                 }
             }
             else
                 _spriteBatch.DrawString(_hudSmall, text, new Vector2(20, GraphicsDevice.Viewport.Height - FlightPartsLineFromFoot),
-                    Color.LightCyan);
+                    HudInk.LightCyan);
         }
         finally { _spriteBatch.End(); }
     }

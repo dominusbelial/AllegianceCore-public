@@ -42,6 +42,8 @@ public static class HudStringCache
     [ThreadStatic] private static Dictionary<(int Mps, string Unit), string>? _speed;
     [ThreadStatic] private static Dictionary<int, string>? _speedNumber;
     [ThreadStatic] private static Dictionary<(int Mps, string Unit), string>? _speedBlock;
+    [ThreadStatic] private static Dictionary<(int Mps, string Unit), string>? _speedLine;
+    [ThreadStatic] private static Dictionary<(short Ammo, string Tag), string>? _weaponAmmo;
     [ThreadStatic] private static Dictionary<string, string>? _shipSummary;
     [ThreadStatic] private static Dictionary<string, string>? _targetSummary;
     [ThreadStatic] private static Dictionary<int, string>? _targetRange;
@@ -56,6 +58,10 @@ public static class HudStringCache
     public static string WeaponStatus(short ammo, short capacity, bool consumes, string tag) =>
         Get(ref _weaponStatus, (Ammo: ammo, Capacity: capacity, Consumes: consumes, Tag: tag), static k =>
             $"{(k.Consumes ? $"{k.Ammo}/{k.Capacity}" : "--")}  |  {k.Tag}");
+
+    /// <summary>CH1 — the short form of <see cref="WeaponStatus"/> for the Classic HUD's narrow rows.</summary>
+    public static string WeaponAmmo(short ammo, string tag) =>
+        Get(ref _weaponAmmo, (Ammo: ammo, Tag: tag), static k => $"{k.Ammo} | {k.Tag}");
 
     public static string TargetNativeSafe(string value) => Get(ref _targetNativeSafe, value, ScoreboardLayout.AsciiSafe);
     public static string TargetShipName(short id) => Get(ref _targetShipName, id, static value => $"ship {value}");
@@ -138,6 +144,11 @@ public static class HudStringCache
     public static string SpeedBlock(float unitsPerSecond, string unit) =>
         Get(ref _speedBlock, (Mps: (int)MathF.Round(MathF.Max(0f, unitsPerSecond)), Unit: unit),
             static k => k.Mps.ToString(CultureInfo.InvariantCulture) + "\n" + k.Unit);
+
+    /// <summary>CH1 — the original's speed line, <c>NumberString(speed) + " mps"</c> (dialog.mdl:2546-2551).</summary>
+    public static string SpeedLine(float unitsPerSecond, string unit) =>
+        Get(ref _speedLine, (Mps: (int)MathF.Round(MathF.Max(0f, unitsPerSecond)), Unit: unit),
+            static k => k.Mps.ToString(CultureInfo.InvariantCulture) + " " + k.Unit);
 
     /// <summary>Command-summary speed row; <paramref name="unit"/> is the port's
     /// "mps" (model.SpeedUnit).</summary>

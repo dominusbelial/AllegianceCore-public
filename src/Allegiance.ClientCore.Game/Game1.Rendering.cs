@@ -286,6 +286,7 @@ public sealed partial class Game1
         if (_state != ClientState.Flying || _dockedActive) ResetEjectBlasts();
         unchecked { _hudFrame++; }   // P786B — frame stamp for the side-scanner cache
         BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)
+        ShowHudInk();   // CH1
         if (_benchReplay is { } replay)
             gameTime = new(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
         else if (Rewatching) gameTime = new(TimeSpan.FromSeconds(_rewatchMicroseconds / 1e6), _rewatchFrameTime);
@@ -2434,16 +2435,16 @@ public sealed partial class Game1
         // (e.g. "Ceto secured") and h−70 across the nav-target distance readout;
         // h−120 sits in the clear band between the WEAPONS/BOOST status line and
         // the nav readout so the slider never covers a chat/HUD line.
-        int y = vp.Height - 120;
+        int y = HudInk.NativePlaces ? (int)ClassicFootTop(vp) - 24 : vp.Height - 120;   // CH1
         var track = new Rectangle(x, y, barW, barH);
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
-            _spriteBatch.Draw(_whitePixel, track, new Color(8, 18, 26));
+            _spriteBatch.Draw(_whitePixel, track, HudInk.Of(new Color(8, 18, 26)));
             int thumb = (int)MathF.Round(barW * _lodControl.Value / (float)Rendering.LodControl.MaxValue);
-            _spriteBatch.Draw(_whitePixel, new Rectangle(x + Math.Clamp(thumb - 2, 0, barW - 4), y + 2, 4, barH - 4), new Color(0.40f, 0.88f, 0.84f));
+            _spriteBatch.Draw(_whitePixel, new Rectangle(x + Math.Clamp(thumb - 2, 0, barW - 4), y + 2, 4, barH - 4), HudInk.Of(new Color(0.40f, 0.88f, 0.84f)));
             _spriteBatch.DrawString(_hudSmall, $"LOD {(int)MathF.Round(_lodControl.Bias * 100f)}%",
-                new Vector2(x + barW + 8, y - 2), new Color(0.88f, 0.96f, 0.95f));
+                new Vector2(x + barW + 8, y - 2), HudInk.Of(new Color(0.88f, 0.96f, 0.95f)));
         }
         finally
         {

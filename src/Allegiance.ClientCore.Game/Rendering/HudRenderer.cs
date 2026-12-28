@@ -15,18 +15,19 @@ public partial class HudRenderer
     // ── Palette ───────────────────────────────────────────────────────────
     /// <summary>MA-048 — the colours of a player's skin; null (every built-in skin) keeps the ones below.</summary>
     public HudSkinInk? SkinInk { get; set; }
-    private static readonly Color DefaultAccent = From(HudColor.TealAccent);
-    private static readonly Color DefaultPanelBg = new(0.020f, 0.055f, 0.060f, 0.55f);
-    private static readonly Color DefaultBorderDim = new(0.14f, 0.34f, 0.32f);
-    private Color Accent => SkinInk?.Primary ?? DefaultAccent;
+    private static readonly HudInk DefaultAccent = new(From(HudColor.TealAccent));
+    private static readonly HudInk DefaultPanelBg = new(0.020f, 0.055f, 0.060f, 0.55f);
+    private static readonly HudInk DefaultBorderDim = new(0.14f, 0.34f, 0.32f);
+    // CH1 — the original writes its instruments in the own side's colour (hudColor, WinTrek.cpp:8674-8682).
+    private Color Accent => SkinInk?.Primary ?? (HudInk.Classic ? HudInk.Side : DefaultAccent.Now);
     private Color PanelBg => SkinInk?.Plate is { } plate ? new Color(plate, DefaultPanelBg.A) : DefaultPanelBg;
     private Color BorderDim => SkinInk?.Keyline ?? DefaultBorderDim;
-    private static readonly Color TextMain = new(0.88f, 0.96f, 0.95f);
-    private static readonly Color DefaultTextDim = new(0.48f, 0.64f, 0.62f);
+    private static readonly HudInk TextMain = new(0.88f, 0.96f, 0.95f);
+    private static readonly HudInk DefaultTextDim = new(new Color(0.48f, 0.64f, 0.62f), HudInk.CortText);
     private Color TextDim => SkinInk?.Dim ?? DefaultTextDim;
     // P221 — weapons-hot warning colour for the firing indicator (kept apart
     // from the teal accent so a live reticle reads unmistakably as "engaged").
-    private static readonly Color DefaultWarning = new(0.95f, 0.30f, 0.22f);
+    private static readonly HudInk DefaultWarning = new(new Color(0.95f, 0.30f, 0.22f), Color.Red);   // the original's critical red
     private Color Warning => SkinInk?.Hot ?? DefaultWarning;
     // P228 — damage-flash overlay tint: translucent red over the whole viewport
     // while the local ship is mid flash-window. Moderate alpha on purpose — a
@@ -542,6 +543,7 @@ public partial class HudRenderer
             if (f.WeaponSystems is { Count: > 0 } ws
                 && !(model.Context.InventoryVisible && model.Context.InventoryPane is { Rows.Count: > 0 }))
                 {
+                    if (!DrawNativeSystems(ws, viewport))   // CH1
                     DrawWeaponStatusList(ws, viewport);
                     ElementDrawn("Equipment part identity and key", "Equipment quantity and empty warning");
                 }
@@ -810,6 +812,7 @@ public partial class HudRenderer
         Layout.Reserve(new((int)mx, (int)my, (int)mw, (int)mh));
         if (model.FlightVisible && model.Context.InventoryVisible && model.Context.InventoryPane is { Rows.Count: > 0 } pane)
             Layout.Reserve(InventoryPaneLayout.ReserveRect(pane.Rows.Count, viewport.Width, viewport.Height));
+        ReserveNativeSystems(model, viewport);   // CH1
         float spread = Math.Clamp(viewport.Height / 680f, 1.15f, 2.1f);
         foreach (var gauge in model.Gauges.Where(g => g.Visible))
         {
@@ -1275,7 +1278,7 @@ public partial class HudRenderer
     {
         if (contact.ThreatFlash) return new Color(1f, 0f, 0f);
         if (contact.SideColor is { } side) return new Color(side.R, side.G, side.B, side.A);
-        return new Color(0.88f, 0.96f, 0.95f);
+        return TextMain;
     }
 
     public Rectangle DrawMeasuredText(SpriteFont font, string text, Vector2 position, Color color, bool instrument = false, bool centerAtScale = true, float? maxWidth = null, bool background = true, bool fixedAnchor = false, float? drawScale = null)
@@ -1632,7 +1635,7 @@ public partial class HudRenderer
     protected virtual void DrawBar(float fraction, float x, float y, float w, float h)
     {
         float frac = HudFormat.Clamp01(fraction);
-        var fill = From(HudFormat.StatusColor(frac));
+        var fill = HudInk.Classic && frac > 0.75f ? HudInk.Side : From(HudFormat.StatusColor(frac));   // CH1 — full is the side's colour, not teal
 
         FillRect(x, y, w, h, new Color(0f, 0f, 0f, 0.45f));                 // recessed track
         float inset = 2f;
@@ -1923,7 +1926,7 @@ public partial class HudRenderer
             // TranslateImage anchor is the box's top-left (dialog.mdl:2595-2602,
             // :2621), so the text centres inside the 80-point box.
             var (sigFont, sigFs) = HudFont(NativeFont.MedVerdana, spread);   // native medVerdana (dialog.mdl:2595)
-            DrawCenteredInNativeBox(sigFont, text, pos, viewport.Height, TextMain, sigFs);
+            DrawCenteredInNativeBox(sigFont, text, pos, viewport.Height, HudInk.Classic ? Accent : TextMain, sigFs);   // CH1 — native hudColor
             ElementDrawn("Signature percentage");
         }
 
@@ -2203,6 +2206,13 @@ public partial class HudRenderer
             RenderText(unitFont, unit, unitPos, TextDim, scale);
             return;
         }
+        if (HudInk.Classic)
+        {
+            // CH1 — the original's one line, NumberString(speed) + " mps" in lgBoldVerdana and hudColor (dialog.mdl:2546-2551).
+            string line = HudStringCache.SpeedLine(speed, unit);
+            DrawText(bigFont, line, new Vector2(cx - bigFont.MeasureString(line).X / 2f, cy), Accent);
+            return;
+        }
         DrawText(bigFont, txt, new Vector2(cx - sz.X / 2f, cy), Accent);
         DrawText(unitFont, unit, new Vector2(cx - usz.X / 2f, cy + sz.Y + 2f), TextDim);
     }
@@ -2347,7 +2357,7 @@ public partial class HudRenderer
         var cmdFont = NativeFontAt(NativeFont.MedVerdana);
         var sz = cmdFont.MeasureString(label);
         float cx = w / 2f;
-        var mint = new Color(0.55f, 0.95f, 0.65f);   // mint — distinct from the leader cyan accent
+        Color mint = HudInk.Of(new Color(0.55f, 0.95f, 0.65f));   // mint — distinct from the leader cyan accent
         DrawText(cmdFont, label, new Vector2(cx - sz.X / 2f, cy), mint);
     }
 
@@ -2878,7 +2888,7 @@ public partial class HudRenderer
         // pre-MA012 pick (real side colour, else the P376 friend/foe/neutral
         // tone); ON routes through HudPalette like the Modern bracket.
         Color col = HudPalette.SelectionBracket(ColorBlindSafe, v.SideColor, v.IsEnemy,
-            v.SideColor is { } side ? new(side.R, side.G, side.B, side.A) : TargetSelectionStyle.ColorFor(v.Engaged, v.IsEnemy));
+            v.SideColor is { } side ? new(side.R, side.G, side.B, side.A) : HudInk.Classic && v.IsEnemy is null ? HudInk.CortBright : TargetSelectionStyle.ColorFor(v.Engaged, v.IsEnemy));
 
         var c = v.Center;
         // Top / right / bottom / left — a full continuous border (no open corners).
@@ -3222,7 +3232,7 @@ public partial class HudRenderer
         var side = new Vector2(-dir.Y, dir.X) * spread;
         var back = anchor - dir * len;
 
-        var col = TargetSelectionStyle.Engaged;   // icy-cyan, matches the bracket
+        var col = HudInk.Classic ? HudInk.Side : TargetSelectionStyle.Engaged;   // icy-cyan, matches the bracket
 
         // Arrowhead: two fins from the spread base corners to the tip.
         DrawLine(back + side, tip, 2.6f, col);
@@ -3673,7 +3683,7 @@ public partial class HudRenderer
         // Name (native Point(35,5)); white when selected, dim grey otherwise.
         // Fit to the gap before the stats column (a small margin keeps the two
         // columns from colliding).
-        Color nameColor = row.Selected ? white : row.IsEmpty ? grey : new Color(0.88f, 0.96f, 0.95f);
+        Color nameColor = row.Selected ? white : row.IsEmpty ? grey : TextMain;
         if (row.Name.Length > 0)
         {
             // HUD-11 — a row with no ammo/stats has no right-hand columns, so its
