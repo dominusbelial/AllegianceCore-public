@@ -542,7 +542,8 @@ public partial class HudRenderer
             if (f.WeaponSystems is { Count: > 0 } ws
                 && !(model.Context.InventoryVisible && model.Context.InventoryPane is { Rows.Count: > 0 }))
                 {
-                    DrawWeaponStatusList(ws, viewport);
+                    if (_systemsSlot.IsEmpty) DrawWeaponStatusList(ws, viewport);
+                    else DrawSystemsSlot(ws);
                     ElementDrawn("Equipment part identity and key", "Equipment quantity and empty warning");
                 }
 
@@ -820,6 +821,7 @@ public partial class HudRenderer
         ReserveTargetPane(model, viewport);
         ReserveCommandSummary(model, viewport);
         ReserveConsoleAnchors(model, viewport);
+        ReserveSystemsSlot(model, viewport);
         PlaceInfection(model, viewport);
     }
 

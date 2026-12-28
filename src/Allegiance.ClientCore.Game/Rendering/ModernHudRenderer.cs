@@ -157,6 +157,7 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         PrepareTarget(model, viewport);
         ReserveCommandSummary(model, viewport);
         ReserveConsoleAnchors(model, viewport);
+        ReserveSystemsSlot(model, viewport);
         PlaceInfection(model, viewport);
     }
     protected override (float Right, float Middle, float Floor) InfectionRoom(Viewport viewport)

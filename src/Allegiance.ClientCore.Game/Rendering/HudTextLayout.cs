@@ -90,6 +90,9 @@ public sealed class HudTextLayout
         return best;
     }
 
+    /// <summary>Nothing claimed so far touches this place.</summary>
+    internal bool IsFree(Rectangle box) => !_obstacles.BlockingBottom(box, instrument: false).HasValue;
+
     public void Reserve(Rectangle zone)
     {
         _zones.Add(zone);

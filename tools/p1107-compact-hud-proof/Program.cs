@@ -13,7 +13,8 @@
 //     50 / 100 / 200 % for both flag states, and exits non-zero on a NEW overlap.
 //
 // Usage (offscreen SDL, see docs/reports/COMPACT_MODERN_HUD_P1107.md):
-//   SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null dotnet p1107-compact-hud-proof.dll <outDir> [--no-png]
+//   SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null dotnet p1107-compact-hud-proof.dll <outDir> [--no-png] [--systems]
+//   --systems (BR1): only the SYSTEMS list, a crowded flight with moving contacts; see SystemsProof.cs.
 
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
@@ -27,7 +28,7 @@ using Microsoft.Xna.Framework.Graphics;
 
 string outDir = args.FirstOrDefault(a => !a.StartsWith("--", StringComparison.Ordinal)) ?? ".scratch/p1107/proof";
 bool png = !args.Contains("--no-png");
-using var proof = new Proof(Path.GetFullPath(outDir), png);
+using var proof = new Proof(Path.GetFullPath(outDir), png) { SystemsOnly = args.Contains("--systems") };
 proof.Run();
 return proof.Failures == 0 ? 0 : 1;
 
@@ -42,7 +43,7 @@ internal sealed record ArcDraw(Vector2 Center, float Radius, float Width);
 /// <summary>One recorded compact target bar (hull or shield).</summary>
 internal sealed record BarDraw(string Id, Rectangle Bounds, float Fill);
 
-internal sealed class Proof : Game
+internal sealed partial class Proof : Game
 {
     private static readonly (int Width, int Height)[] Resolutions = [(1280, 720), (1920, 1080), (5120, 2160)];
     private static readonly float[] Sizes = [.5f, 1f, 2f];
@@ -82,8 +83,8 @@ internal sealed class Proof : Game
 
         try
         {
-            MeasureAndCapture();
-            Audit();
+            if (SystemsOnly) SystemsProof();
+            else { MeasureAndCapture(); Audit(); }
         }
         catch (Exception exception)
         {
