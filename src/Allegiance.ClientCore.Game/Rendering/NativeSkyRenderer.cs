@@ -370,9 +370,9 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
                 return null;
             }
             var mdlTex = MdlTextureDecoder.Decode(AssetSources.ReadAllBytes(_assets, stem + ".mdl"), flipVertical: false);
-            // Colour-key the near-black surround (the nebula art sits on a
+            // Colour-key the black surround (the nebula art sits on a
             // black backing; native keys it transparent via the surface colorkey).
-            var rgba = MdlTextureDecoder.ToPremultipliedRgba(mdlTex, 10);
+            var rgba = MdlTextureDecoder.ToSkyRgba(mdlTex);
             var surf = new Texture2D(_gd, mdlTex.Width, mdlTex.Height, false, SurfaceFormat.Color);
             // P862 — upload the premultiplied RGBA bytes straight (RGBA8 surface).
             surf.SetData(rgba);

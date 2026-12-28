@@ -128,7 +128,7 @@ internal sealed class SectorTexturePreparation(IAssetSource assets) : IDisposabl
             }
             else return null;
             long decoded = Stopwatch.GetTimestamp();
-            if (colourKey) MdlTextureDecoder.WritePremultipliedRgba(pixels.Rgba, pixels.Rgba, 10);
+            if (colourKey) MdlTextureDecoder.WriteSkyRgba(pixels.Rgba, pixels.Rgba, pixels.Width, pixels.Height);
             return new(pixels, sourceBytes, Stopwatch.GetElapsedTime(start, decoded).TotalMilliseconds,
                 colourKey ? Stopwatch.GetElapsedTime(decoded).TotalMilliseconds : 0);
         }

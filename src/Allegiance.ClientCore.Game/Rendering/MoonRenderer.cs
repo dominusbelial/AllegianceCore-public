@@ -59,7 +59,7 @@ public sealed class MoonRenderer : IDisposable
         _gd = gd;
         _billboard = new(gd);
         _revision = new(assets);
-        _mdl = new MdlTexture2D(gd, assets, keyBelow: 10);
+        _mdl = new MdlTexture2D(gd, assets, keyBelow: 0);   // CH1 — exact black, as the planets
     }
 
     /// <summary>Recompute the moons for a cluster (called on sector change).</summary>
