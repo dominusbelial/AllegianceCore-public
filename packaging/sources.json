@@ -2,5 +2,9 @@
   "artwork": {
     "url": "https://github.com/FreeAllegiance/Artwork.git",
     "commit": "4a60aa636405de66bca6bf48bff99c25a16a2ca3"
+  },
+  "planets": {
+    "url": "https://github.com/dominusbelial/AllegianceCore-public/releases/download/remodel-packs/allegiance-planets-1.0.0.zip",
+    "sha256": "7b35537ecb4ebc09f358f6f5c3c89e9ae702e51cc18e850cbe69f382cd91a50e"
   }
 }
