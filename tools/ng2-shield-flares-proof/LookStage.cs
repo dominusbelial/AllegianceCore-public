@@ -59,7 +59,7 @@ static class LookStage
         using var game = new Game1(new Game1.LaunchOptions
         {
             DirectHost = System.Net.IPAddress.Loopback.ToString(), DirectPort = server.BoundPort, PlayerName = "FX3 proof",
-            WindowWidth = size[0], WindowHeight = size[1], OwnShipPrediction = false, SkyTier = sky == "black" ? "black" : "procedural", SkyLowRes = true,   // a quarter of the pictures' work, the same clouds
+            WindowWidth = size[0], WindowHeight = size[1], OwnShipPrediction = false, SkyTier = sky == "black" ? "black" : "procedural", SkyTierGiven = true, SkyLowRes = true,   // a quarter of the pictures' work, the same clouds
             EffectsDetail = Enum.Parse<EffectsDetail>(Option("detail", "High"), true),
             BloomOverride = Option("bloom", "") switch { "on" => true, "off" => false, _ => null },
             EffectsRequested = Option("fx", "") is { Length: > 0 } fx ? Enum.Parse<EffectsQuality>(fx, true) : null,

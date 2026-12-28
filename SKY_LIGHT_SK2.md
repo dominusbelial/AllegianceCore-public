@@ -6,7 +6,7 @@ Left off, right on, in every picture of this report. The real client in a real w
 
 ## What a player sees
 
-- **How to turn it on:** options menu, Visuals page, **Sky light**, or start with `--visuals space.skyLight=on`. It needs the new sky (`--sky procedural`) and HD lighting. **It is off by default.** With it off, nothing changes.
+- **How to turn it on:** options menu, Visuals page, **Sky light**, or start with `--visuals space.skyLight=on`. It needs the new sky (`--sky procedural`) and HD lighting. **On by default since 2026-12-27.**
 - **The strong blue on shaded sides is gone.** In a red sector the dark side of a station is a dim grey-red, in a green one it is greenish.
 - **The side towards the clouds takes a little of their colour.** The key light from the sun is as before.
 - **Paint looks more like its own colour.** A red fighter stays red on its shaded side instead of turning violet.
@@ -137,7 +137,7 @@ So no difference on hulls was found, but the pictures cannot be compared bit by 
 
 ## What still needs a person
 
-1. **Judge the look and decide about the default.** It stays off until then.
+1. **Judge the look and decide about the default.** Done: on since 2026-12-27.
 2. **The red sector at 800 m and beyond:** play a few fights and decide whether the smaller colour difference is acceptable.
 3. **Frame times on a real graphics card.** The shader was never run on one.
 4. **Android and a VR headset** were not looked at.

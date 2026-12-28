@@ -6,7 +6,7 @@ The real client at 1920x1080 with a remodelled fighter, station and rocks, on so
 
 ## What a player sees
 
-- **How to turn it on:** options menu, Visuals page, **New sun**, or start with `--visuals space.sun=on`. It works with the new sky (`--sky procedural`) and the black sky. **It is off by default.** With it off, nothing changes.
+- **How to turn it on:** options menu, Visuals page, **New sun**, or start with `--visuals space.sun=on`. It works with the new sky (`--sky procedural`) and the black sky. **On by default since 2026-12-27.**
 - **A real sun.** It has a burning core and a wide, soft glow in the colour of the sector's light, instead of a small white dot.
 - **Things can hide it.** When a station, a rock, another ship or your own ship moves in front, the glow shrinks with the covered part and comes back at the edge.
 - **Bright edges.** Ships, stations and rocks between you and the sun get a thin bright rim. This needs HD lighting; the classic models do not get it.
@@ -141,7 +141,7 @@ One quarantined test (`CrossSideCombatVisibilityLiveTests`) failed and passed on
 
 ## What still needs a person
 
-1. **Judge the look and decide about the default.** It stays off until then.
+1. **Judge the look and decide about the default.** Done: on since 2026-12-27.
 2. **Frame times on a real graphics card,** at 3840x2160 and with bloom and antialiasing.
 3. **12° to 25° from the sun:** play a few fights and decide whether the small disadvantage is acceptable.
 4. **Android, the browser and a VR headset** were not looked at. The browser code compiles and has its boundary test; VR draws no dark spots behind the marks.

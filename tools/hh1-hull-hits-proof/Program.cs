@@ -47,7 +47,7 @@ server.Missions[0].Stage = MissionStage.Started;
 using var game = new Game1(new Game1.LaunchOptions
 {
     DirectHost = System.Net.IPAddress.Loopback.ToString(), DirectPort = server.BoundPort, PlayerName = "HH1 proof",
-    WindowWidth = size[0], WindowHeight = size[1], OwnShipPrediction = false, SkyTier = Option("sky", "red") == "black" ? "black" : "procedural", SkyLowRes = true,
+    WindowWidth = size[0], WindowHeight = size[1], OwnShipPrediction = false, SkyTier = Option("sky", "red") == "black" ? "black" : "procedural", SkyTierGiven = true, SkyLowRes = true,
     EffectsDetail = Enum.Parse<EffectsDetail>(Option("detail", "High"), true),
     BloomOverride = Option("bloom", "") switch { "on" => true, "off" => false, _ => null },
     VisualsOverride = Option("visuals", "").Replace('+', ','),

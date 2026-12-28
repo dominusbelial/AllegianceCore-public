@@ -135,6 +135,32 @@ class PackagingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'Content/Sounds/payday.xnb'):
                 package.validate_content(bundle)
 
+    def test_planets_come_from_a_folder_or_the_pinned_archive(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            folder = root / 'half'
+            for name in package.planet_files():
+                (folder / name).parent.mkdir(parents=True, exist_ok=True)
+                (folder / name).write_text(name)
+            self.assertIsNone(package.planets(None, root / 'cache', {}))
+            self.assertEqual(folder, package.planets(folder, root / 'cache', {}))
+            archive = root / 'planets.zip'
+            with zipfile.ZipFile(archive, 'w') as z:
+                for name in package.planet_files():
+                    z.write(folder / name, name)
+            pin = {'url': archive.as_uri(), 'sha256': package.checksum(archive)}
+            fetched = package.planets(None, root / 'cache', {'planets': pin})
+            self.assertEqual('shatter/ring.dds', (fetched / 'shatter/ring.dds').read_text())
+            with self.assertRaisesRegex(ValueError, 'checksum'):
+                package.planets(None, root / 'other', {'planets': dict(pin, sha256='0' * 64)})
+            with zipfile.ZipFile(archive, 'a') as z:
+                z.writestr('../outside', 'x')
+            with self.assertRaisesRegex(ValueError, 'other files'):
+                package.planets(None, root / 'cache', {'planets': dict(pin, sha256=package.checksum(archive))})
+            (folder / 'LICENSE').unlink()
+            with self.assertRaisesRegex(ValueError, 'LICENSE'):
+                package.planets(folder, root / 'cache', {})
+
     def mac_fixture(self, root):
         bundle = root / 'Allegiance-osx-arm64'
         bundle.mkdir()

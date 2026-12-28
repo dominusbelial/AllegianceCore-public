@@ -8,7 +8,7 @@ The real client at 1920x1080 on software rendering, with the brightness the game
 
 ## What a player sees
 
-- **How to turn it on:** options menu, Visuals page, **Planets**, or start with `--visuals space.planets=on`. It works only with the new sky (`--sky procedural`). **It is off by default**, and with it off nothing changes.
+- **How to turn it on:** options menu, Visuals page, **Planets**, or start with `--visuals space.planets=on` or `=off`. It works only with the new sky (`--sky procedural`). **On by default since 2026-12-27**, together with that sky.
 - **A real globe** stands where the map puts its planet. It has ground, clouds and air, a day side, a dusk line and a night side. Seen against the light it is a thin crescent.
 - **Three worlds.** Haven has seas, clouds and city lights. Tempest is a gas world with drifting bands and lightning on its night side. Ember is dark rock with glowing cracks that show at night.
 - **It turns slowly**, once in 40 minutes, and the clouds a little faster. Everybody in a game sees the same side.

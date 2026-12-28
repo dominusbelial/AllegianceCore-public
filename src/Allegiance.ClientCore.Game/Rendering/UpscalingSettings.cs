@@ -11,8 +11,9 @@ public enum FsrPreset { UltraQuality, Quality, Balanced, Performance }
 public sealed class UpscalingSettings
 {
     public Antialiasing Antialiasing { get; set; }
-    /// <summary>SK1 — the sky: black, native, hd or procedural. <c>--sky</c> wins for one start.</summary>
-    public string Sky { get; set; } = "black";
+    /// <summary>SK1 — the sky: black, native, hd or procedural. <c>--sky</c> wins for one start. SK3F — the computed sky is
+    /// what a player gets who never chose one (owner, 2026-12-27); a saved choice stays.</summary>
+    public string Sky { get; set; } = "procedural";
     /// <summary>SU1 — how strong the glow of the new sun is: Off, Low or Normal.</summary>
     public SunGlareLevel SunGlare { get; set; } = SunGlareLevel.Normal;
     public UpscalingMode Upscaling { get; set; }
@@ -74,6 +75,10 @@ public sealed class UpscalingSettings
             // else gets the new experimental default (off).
             if (!ContainsJsonProperty(raw, "HdPbr"))
                 s.HdPbr = LegacyAppliedHdPbr();
+            // SK3F — every setting is saved whenever one changes, so in a file older than TM2 "black" is the old default
+            // rather than a choice: such a player gets the computed sky once. Files written since then keep what they say.
+            if (!ContainsJsonProperty(raw, nameof(TextureMemoryMib)) && string.Equals(s.Sky, "black", StringComparison.OrdinalIgnoreCase))
+                s.Sky = new UpscalingSettings().Sky;
             s.Normalize();
             return s;
         }

@@ -85,6 +85,30 @@ public class SkyLaunchOptionDefaultsTests
         Assert.Equal("procedural", Game1.LaunchOptions.EffectiveSkyTier("Procedural"));   // SK1
     }
 
+    /// <summary>SK3F — the computed sky for new players, and once for a settings file older than TM2, where "black" was only the
+    /// old default. Any later choice stays, and so do the other skies in an old file.</summary>
+    [Theory]
+    [InlineData(null, "procedural")]
+    [InlineData("{}", "procedural")]
+    [InlineData("{\"Sky\": \"black\", \"HdPbr\": false}", "procedural")]
+    [InlineData("{\"Sky\": \"native\", \"HdPbr\": false}", "native")]
+    [InlineData("{\"Sky\": \"hd\", \"HdPbr\": false}", "hd")]
+    [InlineData("{\"Sky\": \"black\", \"HdPbr\": false, \"TextureMemoryMib\": 0}", "black")]
+    public void Saved_sky_or_the_computed_one(string? file, string expected)
+    {
+        string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "sk3f-" + System.Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            if (file is not null) System.IO.File.WriteAllText(path, file);
+            var settings = Rendering.UpscalingSettings.Load(path);
+            Assert.Equal(expected, settings.Sky);
+            settings.Sky = "black";   // the player's choice, saved
+            settings.Save(path);
+            Assert.Equal("black", Rendering.UpscalingSettings.Load(path).Sky);
+        }
+        finally { System.IO.File.Delete(path); }
+    }
+
     [Fact]
     public void BlackSky_DrawsNoDome()
     {

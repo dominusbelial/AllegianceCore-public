@@ -33,6 +33,9 @@ python3 packaging/smoke.py dist/Allegiance-osx-arm64.zip
 The packer fetches exact `sources.json` commits, verifies them and copies only
 tracked files. For offline builds use `--artwork-path /path/to/Artwork
 --sky-path /path/to/AllegianceCore-sky --nuget-source /path/to/.nuget/packages`.
+The half-size planets (`tools/planet-pack/half_size.py`) come from `--planets-path`, or from the
+release archive that a `planets` entry (`url`, `sha256`) in `sources.json` pins. Without either the
+bundle has no planets, the packer says so, and players see the maps' own planet pictures.
 Overrides must have the pinned HEAD and no tracked modifications; untracked
 files are ignored. No copy silently skips a missing file. Generated archives,
 checksums and byte-count metadata live in ignored `dist/`. Archives at or above

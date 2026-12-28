@@ -54,7 +54,7 @@ public sealed class HullLightTests
         Assert.Equal(new Microsoft.Xna.Framework.Vector3(0f, 0.5f, 1f), settings.AltColor);
         Assert.Equal(ShipRenderer.ShipAmbientFloor, HullLight.ShipAmbient(Native));
         Assert.Equal(ShipRenderer.ShipAmbientFloor, HullLight.ShipAmbient(null));
-        Assert.False(new VisualOptions().IsOn(VisualFlags.SkyLightKey));
+        Assert.True(new VisualOptions().IsOn(VisualFlags.SkyLightKey));   // SK3F
     }
 
     [Fact]

@@ -223,7 +223,8 @@ internal static class PlanetProof
         string shots = Path.Combine(work, "shots");
         int done = Views.Run(art, Agreed.Map, shots, 640, 360,
         [
-            At("never", "nebplnt45bmp", null), At("on", "nebplnt45bmp", true), At("off", "nebplnt45bmp", false),
+            // The two that must be equal wait for the full sky: beside a busy desktop the first was taken over the small one.
+            At("never", "nebplnt45bmp", null) with { SmallSkyIsEnough = false }, At("on", "nebplnt45bmp", true), At("off", "nebplnt45bmp", false) with { SmallSkyIsEnough = false },
             At("damaged", "nebplnt09bmp", true), At("off-2", "nebplnt45bmp", false), At("missing", "nebplnt45bmp", true),
         ], after: (game, shot) =>
         {

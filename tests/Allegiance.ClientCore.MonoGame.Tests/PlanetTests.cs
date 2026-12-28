@@ -19,9 +19,12 @@ public class PlanetTests
         => new(1, light ?? [1f, 0f, 0f], 0x00FFFFFF, 0, 0, 7, 0, 0, "Test", "globe1bmp", planet, latitude, longitude, radius, false, false);
 
     [Fact]
-    public void Off_unless_asked_for()
+    public void On_until_switched_off()
     {
-        Assert.False(new VisualOptions().IsOn(VisualFlags.PlanetsKey));
+        var visuals = new VisualOptions();
+        Assert.True(visuals.IsOn(VisualFlags.PlanetsKey));
+        visuals.SetToggle(VisualFlags.PlanetsKey, false);
+        Assert.False(visuals.IsOn(VisualFlags.PlanetsKey));
         Assert.Equal(1f, new SkyDraw(default, default, default, null).SunSeen);
     }
 
@@ -297,6 +300,7 @@ public class PlanetTests
         string repo = Repo();
         var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = repo };
         foreach (string arg in new[] { Path.Combine(repo, "tools/sk1-sky-proof/bin/Debug/net10.0/sk1-sky-proof.dll"), "planet", "check", what }) start.ArgumentList.Add(arg);
+        start.Environment["SK1_VISUALS"] = "space.planets=off";   // the client check begins with a client that never had them on
         start.Environment["SDL_VIDEODRIVER"] = "offscreen"; start.Environment["ALSOFT_DRIVERS"] = "null";
         start.Environment["ALLEGIANCE_ARTWORK_PATH"] = art;
         using var process = Process.Start(start)!;

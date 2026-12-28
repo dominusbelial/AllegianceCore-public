@@ -229,6 +229,8 @@ public sealed partial class Game1
         /// real telescope data (NASA star map + Hubble nebula domes + native
         /// planets). <b>Procedural</b> (SK1) computes a sky per sector from the map data and uses no art.
         /// Client-only launch setting; never sent on the wire.</summary>
+        /// <remarks>SK3F — without <c>--sky</c> the saved graphics setting counts, and that is the computed sky unless the player
+        /// chose another (<see cref="Rendering.UpscalingSettings.Sky"/>). "black" is what an unknown name means.</remarks>
         public string SkyTier = "black";
 
         /// <summary>SK1 — <c>--sky</c> was on the command line, so it wins over the saved graphics setting even when it

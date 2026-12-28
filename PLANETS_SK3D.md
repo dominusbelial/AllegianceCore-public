@@ -8,7 +8,7 @@ The real client at 1920x1080 on software rendering, at the brightness the game u
 
 ## What a player sees
 
-- **How to turn it on:** as before, Visuals page, **Planets**, or `--visuals space.planets=on`, together with `--sky procedural`. **Off by default**; off, nothing changes.
+- **How to turn it on:** as before, Visuals page, **Planets**, or `--visuals space.planets=on`, together with `--sky procedural`. **On by default since 2026-12-27.**
 - **Rust** is a sea that dried out: white salt with old shore lines, brown and violet rock, canyons, thin dusty air. One dust storm stands on it like a wall and throws a shadow. On the night side a few of its clouds light up from inside. The salt shines a little toward the sun.
 - **Shatter** has no air. Every ridge throws a hard black shadow, and the night side is black. A blow left a deep basin with a dark glass floor that mirrors the sun. Basin and cracks show in the outline.
 - **Shatter's ring** of rubble passes behind the planet and in front of it, and turns slowly. The planet's shadow cuts a dark piece out of the ring, and the ring throws a thin shadow on the ground.

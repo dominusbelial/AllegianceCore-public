@@ -348,9 +348,9 @@ public sealed class ProceduralSkyTests
         string path = Path.Combine(Path.GetTempPath(), "sk1-" + Guid.NewGuid().ToString("N") + ".json");
         try
         {
-            Assert.Equal("black", UpscalingSettings.Load(path).Sky);
-            new UpscalingSettings { Sky = "procedural" }.Save(path);
-            Assert.Equal("procedural", UpscalingSettings.Load(path).Sky);
+            Assert.Equal("procedural", UpscalingSettings.Load(path).Sky);   // SK3F — the default
+            new UpscalingSettings { Sky = "native" }.Save(path);
+            Assert.Equal("native", UpscalingSettings.Load(path).Sky);
             File.WriteAllText(path, "{\"Sky\":\"nonsense\"}");
             Assert.Equal("black", UpscalingSettings.Load(path).Sky);
         }

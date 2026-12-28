@@ -7,7 +7,7 @@ The second map is in [02-contact-sheet-XXV_simple.jpg](docs/reports/SK1_assets/0
 
 ## What a player sees
 
-- **How to turn it on:** options menu, Visuals page, row **Sky** (key Y), or start with `--sky procedural`. The choice is saved. **Black is still the default.**
+- **How to turn it on:** options menu, Visuals page, row **Sky** (key Y), or start with `--sky procedural`. The choice is saved. **It is the default since 2026-12-27.** A settings file from before that, where black was only the old default, changes over once.
 - **One cloud per sector.** It stands in one part of the sky; the rest is dark with fine stars. Each sector has one main colour, taken from the picture the original game used there, and a second colour only near the middle of the cloud.
 - **Three kinds of cloud:** a bright core with filaments, thin wind-swept wisps, or dark dust banks in front of a dense star field.
 - **A simple sun** stands where the light on the ships comes from. The dust near the ship is tinted to match the sector.

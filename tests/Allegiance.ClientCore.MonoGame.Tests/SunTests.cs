@@ -210,12 +210,12 @@ public sealed class SunTests
     // ── the settings ────────────────────────────────────────────────────
 
     [Fact]
-    public void The_flag_is_off_by_default_and_the_glare_setting_is_saved()
+    public void The_flag_is_on_by_default_and_the_glare_setting_is_saved()
     {
         var visuals = new VisualOptions();
-        Assert.False(visuals.IsOn(VisualFlags.SunKey));
-        visuals.SetToggle(VisualFlags.SunKey, true);
         Assert.True(visuals.IsOn(VisualFlags.SunKey));
+        visuals.SetToggle(VisualFlags.SunKey, false);
+        Assert.False(visuals.IsOn(VisualFlags.SunKey));
 
         string path = Path.Combine(Path.GetTempPath(), "su1-" + Guid.NewGuid().ToString("N") + ".json");
         try

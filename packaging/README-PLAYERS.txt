@@ -73,18 +73,17 @@ Explicit arguments take precedence over player.json.
 
 Pick a team and press Y to ready up. F1: help/keys. F6: rebind keys.
 keymap.json is saved in the same per-user config directory. To use HD sky,
-add --sky hd to a direct-connect command. The default black sky also uses the
+add --sky hd to a direct-connect command. The black sky also uses the
 included moon/galaxy/giant layers. Artwork and sky must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).
 About 30 optional visual effects (main menu Options -> Visuals, or --visuals) are
 described in docs/VISUAL_OPTIONS.md in the source distribution.
-A new computed sky for each sector: Options, Visuals, Sky (key Y), or
---sky procedural. It needs no sky files.
-A new, glowing sun for that sky and the black one: Options, Visuals, New sun.
+Each sector has its own computed sky with a glowing sun and a planet you can fly past.
+If the game is too slow, switch them off one by one under Options, Visuals: Planets,
+New sun, and Sky (key Y; black is the lightest). --sky black does it for one start.
 Sun glare on the same page makes it weaker (off, low, normal).
-Sky light on the same page lets that new sky colour ships, stations and rocks (HD lighting).
-Planets on the same page turns a sector's planet into a real globe in that sky (needs the planet pack;
-without it you see the map's own picture).
+Sky light on the same page lets that sky colour ships, stations and rocks (HD lighting).
+Planets need the computed sky; in the others you see the map's own picture.
 Music stays silent when real flight/station beds are absent; no generated tones.
 
 Troubleshooting:

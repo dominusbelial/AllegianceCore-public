@@ -45,7 +45,7 @@ internal static class Program
                 {
                     Intro = true, WindowWidth = 480, WindowHeight = 320,
                     EffectsRequested = EffectsQuality.Native, AssetSource = new DirectoryAssetSource(work),
-                    SkyTier = scenario is "hd" or "native" ? scenario : "black",
+                    SkyTier = scenario is "hd" or "native" ? scenario : "black", SkyTierGiven = true,
                 });
                 game.Content.RootDirectory = work;
                 game.RunOneFrame();

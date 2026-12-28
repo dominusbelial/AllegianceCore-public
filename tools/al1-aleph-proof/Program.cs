@@ -59,7 +59,7 @@ server.Missions[0].Stage = MissionStage.Started;
 using var game = new Game1(new Game1.LaunchOptions
 {
     DirectHost = System.Net.IPAddress.Loopback.ToString(), DirectPort = server.BoundPort, PlayerName = "AL1 proof",
-    WindowWidth = size[0], WindowHeight = size[1], OwnShipPrediction = false, SkyTier = Option("sky", "black"),
+    WindowWidth = size[0], WindowHeight = size[1], OwnShipPrediction = false, SkyTier = Option("sky", "black"), SkyTierGiven = true,
     EffectsDetail = Enum.Parse<EffectsDetail>(Option("detail", "Medium"), true),
     VisualsOverride = Option("visuals", "").Replace('+', ','),
     AutoProof = new AutoProofPlan { AutoSide = 0, AutoReady = true, AutoLaunchRequested = true },

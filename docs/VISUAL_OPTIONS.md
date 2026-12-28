@@ -137,9 +137,9 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Effect (key) | What you see | Default | Heavy? | Needs |
 | --- | --- | --- | --- | --- |
 | Sim stars (`simStars`) | Sparse, neutral stars at infinity behind everything. | on | not measured | — |
-| New sun (`space.sun`) | A bright sun with a wide glow, different in each sector. Ships, stations and rocks in front of it hide it, and with HD lighting their edges light up. **Sun glare** on the same page sets the glow: off (disc only), low or normal. | off | software rendering: +2 to +9 ms at 1920x1080, +31 to +45 ms at 3840x2160 | `--sky procedural` or `black`; Effects detail Low draws a cheaper form |
-| Sky light (`space.skyLight`) | Ships, stations and rocks take on a little of the colour of their sector's sky. The strong blue on their shaded sides is gone. | off | software rendering: see `SKY_LIGHT_SK2.md` | `--sky procedural` and HD lighting |
-| Planets (`space.planets`) | The sector's planet is a real globe: lit by the sector's sun, with clouds, a dark night side, city lights, lava or lightning. It covers the sun. Without the private planet pack you see the map's own planet picture. The planet of the sector you will probably see next is loaded ahead (about 30 MB more), so it is there in the first picture after a launch or a jump; not with low effects. | off | the shader costs most where the planet fills the view: see `PLANETS_SK3B.md` and `PLANETS_SK3D.md` | `--sky procedural`; the planet pack; Effects detail Low draws a cheaper form |
+| New sun (`space.sun`) | A bright sun with a wide glow, different in each sector. Ships, stations and rocks in front of it hide it, and with HD lighting their edges light up. **Sun glare** on the same page sets the glow: off (disc only), low or normal. | on | software rendering: +2 to +9 ms at 1920x1080, +31 to +45 ms at 3840x2160 | `--sky procedural` or `black`; Effects detail Low draws a cheaper form |
+| Sky light (`space.skyLight`) | Ships, stations and rocks take on a little of the colour of their sector's sky. The strong blue on their shaded sides is gone. | on | software rendering: see `SKY_LIGHT_SK2.md` | `--sky procedural` and HD lighting |
+| Planets (`space.planets`) | The sector's planet is a real globe: lit by the sector's sun, with clouds, a dark night side, city lights, lava or lightning. It covers the sun. Half-size planets come with the game, full-size ones with the remodel pack. Without either you see the map's own planet picture. The planet of the sector you will probably see next is loaded ahead (about 30 MB more), so it is there in the first picture after a launch or a jump; not with low effects. | on | the shader costs most where the planet fills the view: see `PLANETS_SK3B.md` and `PLANETS_SK3D.md` | `--sky procedural`; Effects detail Low draws a cheaper form |
 | Star streaks (`starStreaks`) | Short tails on the stars while you turn the view. | on | not measured | — |
 | Subtle dust (`subtleDust`) | Faint dust grains drifting ahead of the eye; density follows the Debris setting. | on | not measured | — |
 
@@ -215,7 +215,7 @@ in the in-flight Ctrl+F6 panel.
 | Option | Values | Default | What it does |
 | --- | --- | --- | --- |
 | `--fx` | `native`, `enhanced`, `volumetric`, `displaced` | Volumetric on desktop, Enhanced on Android | Explosion and smoke budget. Damaged ships, stations and missiles smoke as much as in the original on every tier (DS1); the tiers differ in how the puffs look. The heavier tiers put more smoke on screen; a player with smoke on can see less of a fight than one with it off. Measured: the raymarched tier costs about +1.5 ms scene time over native on software rendering. |
-| `--sky` | `black`, `native`, `hd`, `procedural` | `black` | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. `procedural` replaces all of that with one computed cloud, stars and a sun per sector; it can also be chosen in the menu (Visuals → Sky, key Y) and is then saved. |
+| `--sky` | `black`, `native`, `hd`, `procedural` | the saved choice; `procedural` for new players | Backdrop only: point stars and the planet poster, plus per-sector or telescope-data domes. `procedural` replaces all of that with one computed cloud, stars and a sun per sector; it can also be chosen in the menu (Visuals → Sky, key Y) and is then saved. |
 | `--sky-intensity` | 0–2 | 1.0 | Brightness of the whole HD backdrop. |
 | `--bloom` | `on`, `off` | `off` | Thresholded glow over bright areas; never adds detail. |
 | `--soft` | `on`, `off` | `on` | Smoke fades where it meets opaque geometry instead of hard edges; Enhanced tiers only. |
@@ -259,8 +259,8 @@ Notes:
 - In very large battles, `ships.fullDetail=off` draws distant ships in a
   simpler way.
 - `space.skyLight` acts only with `--sky procedural` and HD lighting.
-- `space.planets` acts only with `--sky procedural`, and shows its globes only with the planet pack.
-- Add `--sky procedural` for the computed sky, or `--sky hd` if you have the HD sky.
+- `space.planets` acts only with `--sky procedural`.
+- The computed sky is the default. Add `--sky procedural` if you chose another one, or `--sky hd` if you have the HD sky.
 
 ### Slower computer
 

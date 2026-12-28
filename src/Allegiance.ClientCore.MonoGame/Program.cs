@@ -136,7 +136,7 @@ Allegiance.ClientCore.State.EffectsDetail? effectsDetail = null;
 bool shipsNative = true;
 // P567 — asteroid renderer: --asteroids native (default) | imported. See LaunchOptions.AsteroidsNative.
 bool asteroidsNative = true;
-// P576 — sky tier: --sky black (default, P588) | native | hd + the aleph
+// P576 — sky tier: --sky black | native | hd | procedural (without it: the saved setting, new players procedural) + the aleph
 // Compatibility override for visuals.aleph.glimpse (default off).
 string skyTier = "black";
 bool skyTierGiven = false;   // SK1 — wins over the saved graphics setting
@@ -387,7 +387,7 @@ for (int i = 0; i < args.Length; i++)
     }
     else if (a == "--sky" || a.StartsWith("--sky=", StringComparison.Ordinal))
     {
-        // P576/P588 — sky tier: --sky black (default) | native | hd | procedural (SK1).
+        // P576/P588 — sky tier: --sky black | native | hd | procedural (SK1).
         string? v = a == "--sky" ? (i + 1 < args.Length ? args[++i] : null)
                                  : a.Substring("--sky=".Length);
         skyTierGiven = true;
@@ -400,7 +400,7 @@ for (int i = 0; i < args.Length; i++)
         else if (string.Equals(v, "procedural", StringComparison.OrdinalIgnoreCase))
             skyTier = "procedural";
         else
-            Console.Error.WriteLine($"[monogame] --sky: expected 'black', 'native', 'hd' or 'procedural', got '{v}' - using the default (black)");
+            Console.Error.WriteLine($"[monogame] --sky: expected 'black', 'native', 'hd' or 'procedural', got '{v}' - using black");
     }
     else if (a == "--aleph-glimpse" || a.StartsWith("--aleph-glimpse=", StringComparison.Ordinal))
     {
@@ -686,7 +686,7 @@ var opts = new Game1.LaunchOptions
     ShipsNative = shipsNative,
     // P567 — asteroid renderer (default native; --asteroids native|imported).
     AsteroidsNative = asteroidsNative,
-    // P576/P588 — sky tier (default black; --sky black|native|hd) + aleph glimpse override (default off, P1123).
+    // P576/P588 — sky tier (--sky black|native|hd|procedural) + aleph glimpse override (default off, P1123).
     SkyTier = skyTier,
     SkyTierGiven = skyTierGiven,
     AlephGlimpse = alephGlimpse,

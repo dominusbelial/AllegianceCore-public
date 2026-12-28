@@ -24,6 +24,8 @@ internal static class Check
     public static int Run(string art, IReadOnlyList<DataClusterIGC> sectors, string output)
     {
         var problems = new List<string>();
+        // SK3F — planets are on by default, and without planet files they show the map's own picture: one of the old layers looked for here.
+        Environment.SetEnvironmentVariable("SK1_VISUALS", "space.planets=off");
         void Must(bool good, string what) { Console.WriteLine($"[check] {(good ? "ok  " : "FAIL")} {what}"); if (!good) problems.Add(what); }
 
         // The pictures of the old layers: every planet, environment and moon of the map, the deep field, distant and giant things.

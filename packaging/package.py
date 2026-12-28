@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import urllib.request
 import zipfile
 
 REPO = Path(__file__).resolve().parents[1]
@@ -226,6 +227,46 @@ def source(name, override, cache, pins):
     return root, set(filter(None, tracked))
 
 
+# The planets that come with the game: which maps each world has (PlanetPack.Has in the client).
+PLANET_MAPS = {'haven': 'color height mask cloud thin', 'tempest': 'color height mask cloud thin flow',
+               'ember': 'color height mask cloud', 'rust': 'color height mask cloud thin rough',
+               'shatter': 'color height rough ring'}
+
+
+def planet_files():
+    return ['LICENSE'] + [f'{world}/{name}.dds' for world, names in PLANET_MAPS.items() for name in names.split()]
+
+
+def planets(override, cache, pins):
+    """The half-size planets: a folder, or the pinned release archive. None as long as nothing is pinned."""
+    root = override
+    if root is None:
+        pin = pins.get('planets')
+        if pin is None:
+            print('WARNING: no planets in this bundle: sources.json pins none and --planets-path is not given')
+            return None
+        cache.mkdir(parents=True, exist_ok=True)
+        archive = cache / f'planets-{pin["sha256"]}.zip'
+        if not archive.is_file() or checksum(archive) != pin['sha256']:
+            partial = archive.with_suffix('.part')
+            with urllib.request.urlopen(pin['url'], timeout=120) as reply, partial.open('wb') as stream:
+                shutil.copyfileobj(reply, stream)
+            if checksum(partial) != pin['sha256']:
+                partial.unlink()
+                raise ValueError('Planet archive checksum mismatch')
+            partial.replace(archive)
+        root = cache / 'planets'
+        shutil.rmtree(root, ignore_errors=True)
+        with zipfile.ZipFile(archive) as z:
+            if sorted(z.namelist()) != sorted(planet_files()):
+                raise ValueError('Planet archive holds other files than expected')
+            z.extractall(root)
+    missing = [name for name in planet_files() if not (root / name).is_file()]
+    if missing:
+        raise ValueError(f'Planet files missing: {", ".join(missing)}')
+    return root
+
+
 def copy(root, name, dest, tracked):
     if name not in tracked or not (root / name).is_file() or (root / name).is_symlink():
         raise ValueError(f'Missing or untracked pinned asset: {name}')
@@ -291,6 +332,7 @@ def build(args):
     pins = json.loads((REPO / 'packaging/sources.json').read_text())
     art, art_files = source('artwork', args.artwork_path, output / 'sources', pins)
     sky, sky_files = source('sky', args.sky_path, output / 'sources', pins)
+    planet_root = planets(args.planets_path, output / 'sources', pins)
     run(sys.executable, REPO / 'packaging/generate-manifest.py', '--artwork', art, '--check')
     manifest = paths(REPO / 'packaging/artwork-manifest.txt')
     with tempfile.TemporaryDirectory(prefix='player-bundle-', dir=output) as staging:
@@ -334,6 +376,10 @@ def build(args):
         copy(art, 'LICENSE', bundle / 'artwork', art_files)
         for name in sorted(sky_files):
             copy(sky, name, bundle / 'sky', sky_files)
+        for name in planet_files() if planet_root else ():
+            target = bundle / 'planets' / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(planet_root / name, target)
         for name in ('LICENSE', 'NOTICE', 'CREDITS.md'):
             shutil.copyfile(REPO / name, bundle / name)
         for name in ('README-PLAYERS.txt', 'artwork-manifest.txt', 'artwork-roots.txt'):
@@ -355,7 +401,7 @@ def build(args):
         # Validate that compiled content actually made it through dotnet publish.
         validate_content(bundle)
         inventory = []
-        for folder in ('artwork', 'sky', 'Content', 'bot-driver', 'showcase-plans'):
+        for folder in ('artwork', 'sky', 'planets', 'Content', 'bot-driver', 'showcase-plans'):
             for p in sorted((bundle / folder).rglob('*')):
                 if p.is_file():
                     inventory.append(f'{checksum(p)}  {p.relative_to(bundle).as_posix()}\n')
@@ -384,5 +430,6 @@ if __name__ == '__main__':
     parser.add_argument('--appimage-runtime', type=Path, help='Pinned type2-runtime runtime-x86_64')
     parser.add_argument('--artwork-path', type=Path)
     parser.add_argument('--sky-path', type=Path)
+    parser.add_argument('--planets-path', type=Path, help='Folder with the half-size planets and their LICENSE')
     parser.add_argument('--nuget-source', help='Offline NuGet source, e.g. ~/.nuget/packages')
     build(parser.parse_args())

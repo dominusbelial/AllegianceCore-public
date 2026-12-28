@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """half_size.py <planets folder> <new folder>: the same planets at half the width and height. Only drops the largest level of each picture,
-so nothing is compressed a second time."""
-import struct, sys
+so nothing is compressed a second time. Adds the project's LICENSE, which the packer asks for."""
+import shutil, struct, sys
 from pathlib import Path
 
 src, out = map(Path, sys.argv[1:3])
@@ -23,4 +23,5 @@ for path in sorted(src.glob("*/*.dds")):
     to.parent.mkdir(parents=True, exist_ok=True)
     to.write_bytes(head + body)
     total += len(head) + len(body)
+shutil.copyfile(Path(__file__).resolve().parents[2] / "LICENSE", out / "LICENSE")
 print(f"{total / 1048576:.0f} MiB in {out}")

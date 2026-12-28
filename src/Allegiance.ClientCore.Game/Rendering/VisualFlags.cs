@@ -380,24 +380,27 @@ public static class VisualFlags
             VisualFlagKind.Toggle,
             Hotkey: 'P',
             RequiresKey: HdrPipelineKey),
-        // SU1 — off until the owner has judged it.
+        // SU1 — on since SK3F: the owner chose it for everyone on 2026-12-27.
         new VisualFlag(
             SunKey,
             "New sun",
             "a glowing sun per sector that ships and rocks can hide (new and black sky)",
-            VisualFlagKind.Toggle),
-        // SK2 — off until the owner has judged it.
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
+        // SK2 — on since SK3F.
         new VisualFlag(
             SkyLightKey,
             "Sky light",
             "the sky colours ships, stations and rocks (new sky and HD lighting only)",
-            VisualFlagKind.Toggle),
-        // SK3B — off until the owner has judged it.
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
+        // SK3B — on since SK3F.
         new VisualFlag(
             PlanetsKey,
             "Planets",
             "the sector's planet as a real globe with a night side (new sky only)",
-            VisualFlagKind.Toggle),
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
         // P997 review — native keeps the 10 s shrink tail around the new station.
         new VisualFlag(
             ConstructionHandoffKey,
