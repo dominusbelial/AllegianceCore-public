@@ -2256,6 +2256,11 @@ public sealed partial class Game1
             mouseManualInput ||
             joystickTurnActive ||  // P380 — a real stick deflection past deadzone is manual input too
             joystickStrafeActive);
+        if (_podHands.StillThere(manualFlightInput, Environment.TickCount64))
+        {   // the keys that flew the lost ship do not switch off the ride home
+            manualFlightInput = throttleChanged = false;
+            _autoPilotMouseBaseline = _mouseFlight.Current;
+        }
         if (_autoPilotEngaged && manualFlightInput)
         {
             if (throttleChanged) _autopilotThrottle = null;   // the hand on the throttle wins

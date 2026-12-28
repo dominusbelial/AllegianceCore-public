@@ -14,6 +14,10 @@ internal static class HostPlatform
     /// <summary>Other machines can be reached by their address and can reach this one. A page only opens web connections.</summary>
     public static bool HasSockets => !OperatingSystem.IsBrowser();
 
+    /// <summary>The pod flies home although the lost ship's keys are still held (<see cref="Flight.PodHands"/>).
+    /// The desktop keeps the original's rule: a held trigger or thruster ends the autopilot.</summary>
+    public static bool PodIgnoresHeldKeys => OperatingSystem.IsBrowser();
+
     /// <summary>The desktop's SDL, OpenGL and OpenAL can be called beside the framework.</summary>
     public static bool HasDesktopLibraries => !OperatingSystem.IsAndroid() && !OperatingSystem.IsBrowser();
 }

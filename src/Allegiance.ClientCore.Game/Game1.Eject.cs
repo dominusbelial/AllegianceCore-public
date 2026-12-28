@@ -182,6 +182,8 @@ public sealed partial class Game1
         return dx * dx + dy * dy + dz * dz;
     }
 
+    private Flight.PodHands _podHands;
+
     /// <summary>P540 — the own-ship reaction to an incoming <c>FM_S_EJECT</c>:
     /// snap the local simulation to the pod pose (so the renderer shows the
     /// pod immediately, with its native roll spin), then choose the nearest
@@ -210,6 +212,7 @@ public sealed partial class Game1
         if (target is { } t)
         {
             EngageAutopilotToward(t, "eject: autopilot home");
+            if (HostPlatform.PodIgnoresHeldKeys) _podHands.Ejected(Environment.TickCount64);
             Console.WriteLine($"[eject] autopilot target chosen: {t.Name} ({t.Kind}#{t.Id}) in sector {SectorNameFor(world, t)}");
         }
         else
