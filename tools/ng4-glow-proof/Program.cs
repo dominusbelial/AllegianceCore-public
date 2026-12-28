@@ -123,6 +123,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
     private uint _serverTime;
     private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
     private void Set(string name, object value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
+    /// <summary>The game's own switch: it also loads what the sky needs.</summary>
+    private void Sky(string tier) => typeof(Game1).GetMethod("SelectSkyTier", Hidden)!.Invoke(game, [tier]);
     private static void Property(object target, string name, object value) => target.GetType().GetProperty(name)!.SetValue(target, value);
 
     public override void Update(GameTime time)
@@ -158,7 +160,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
     private void Place(ClientWorld world, ShipEntity own, Scene scene)
     {
         Set("_briefingDismissed", true); Set("_hideHud", true);
-        Set("_skyTier", scene.Sky == "" ? "black" : scene.Sky);
+        Sky(scene.Sky == "" ? "black" : scene.Sky);
         if (scene.Sky != "" && world.Clusters[own.SectorId] is var cluster && cluster.PosterName != "globe10")
             world.Apply(new ExportCluster { Cluster = cluster with { PosterName = "globe10", PlanetName = "" } });
         var visuals = Get<VisualOptions>("_visuals");

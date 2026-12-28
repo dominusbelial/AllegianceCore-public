@@ -338,6 +338,7 @@ public partial class Game1
         var layout = CockpitHudLayout()!;
         foreach (var text in layout.PlacedText) into.AddBox(text.Bounds, 16f);
         foreach (var zone in layout.ClaimedZones) into.AddBox(zone, 10f);
+        if ((ActiveHud.Id == HudSkinIds.Modern ? _modernHudRenderer : _hudRenderer).RollGauge is { } roll) into.AddBox(roll, 10f);
         CaptionHud?.ProtectCaptions(into);
     }
 

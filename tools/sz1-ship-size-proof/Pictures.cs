@@ -82,6 +82,8 @@ static class Pictures
 
         private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
         private void Set(string name, object value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
+        /// <summary>The game's own switch: it also loads what the sky needs.</summary>
+        private void Sky(string tier) => typeof(Game1).GetMethod("SelectSkyTier", Hidden)!.Invoke(game, [tier]);
 
         public override void Update(GameTime time)
         {
@@ -100,7 +102,7 @@ static class Pictures
 
         private void Place(ClientWorld world, ShipEntity own, Scene scene)
         {
-            Set("_briefingDismissed", true); Set("_hideHud", true); Set("_skyTier", "black");
+            Set("_briefingDismissed", true); Set("_hideHud", true); Sky("black");
             var ahead = new Orientation(); ahead.Set(new SimVec(0, 0, 1), new SimVec(0, 1, 0));
             if (scene.Name.StartsWith("own", StringComparison.Ordinal))
             {

@@ -525,6 +525,7 @@ public partial class HudRenderer
             // autopilot, vector lock, carried flag/artifact).
             if (centreHere) DrawOwnStatus(model, viewport);
             if (!context.FlightReferenceInWorld) DrawInfection(model);   // P1170
+            RollGauge = null;
             if (RollOnMainPass(model)) DrawRoll(f.RollDegrees, w, h);
             // HUD-10 — native has no in-flight money readout: moneyPane lives only
             // inside MergedInvestmentsPaneImage under ofInvestment
@@ -2405,6 +2406,9 @@ public partial class HudRenderer
         FillRect(a.X - 3f, a.Y - 3f, 6f, 6f, color);
     }
 
+    /// <summary>Where the roll gauge was drawn in the last frame; null without one. Its bar is no text, so <see cref="Layout"/> does not have it.</summary>
+    public Rectangle? RollGauge { get; private set; }
+
     /// <summary>
     /// P298 — the Roll gauge (top-right): the ship's real current roll angle in
     /// degrees about its forward axis (client-derived from the orientation this
@@ -2433,6 +2437,7 @@ public partial class HudRenderer
 
         // Horizontal dial track with a centre tick (0° = level).
         float barY = top + sz.Y + 8f;
+        RollGauge = new((int)(cx - halfW), (int)(barY - 3f), (int)(2f * halfW), (int)barH + 7);
         FillRect(cx - halfW, barY, 2f * halfW, barH, new Color(0f, 0f, 0f, 0.5f));   // track
         OutlineRect(cx - halfW, barY, 2f * halfW, barH, BorderDim);
         FillRect(cx - 1f, barY - 3f, 2f, barH + 6f, TextDim);                          // centre tick

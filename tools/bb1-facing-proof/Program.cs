@@ -65,6 +65,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, string tier, (str
     private int _scene, _frames, _updates;
     private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
     private void Set(string name, object value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
+    /// <summary>The game's own switch: it also loads what the sky needs.</summary>
+    private void Sky(string tier) => typeof(Game1).GetMethod("SelectSkyTier", Hidden)!.Invoke(game, [tier]);
     private static SimVec S(Vector3 v) => new(v.X, v.Y, v.Z);
 
     // Dust and smoke need time to build up; the rest hold one pose.
@@ -118,7 +120,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, string tier, (str
 
     private void Hold(ClientWorld world, ShipEntity own, string effect, Vector3 forward, Vector3 right)
     {
-        Set("_briefingDismissed", true); Set("_hideHud", true); Set("_skyTier", "black");
+        Set("_briefingDismissed", true); Set("_hideHud", true); Sky("black");
         Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SubtleDustKey, effect == "subtledust");
         float seconds = (float)(_watch.Elapsed.TotalSeconds - _sceneAt);
         long now = Environment.TickCount64;

@@ -24,9 +24,9 @@ internal sealed class Compare(string work)
     private LookComparison View => _client.Field<LookComparison>("_lookComparison");
     private Dictionary<short, DataHullTypeIGC> Hulls => _client.Field<Dictionary<short, DataHullTypeIGC>>("_hullById");
 
-    private void Open(int[] window, string hud, string mode)
+    private void Open(int[] window, string hud, string mode, string? visuals = null)
     {
-        _client = new HangarClient(work, window, hud);
+        _client = new HangarClient(work, window, hud, visuals: visuals);
         _client.OpenLoadout();
         var upscaling = _client.Field<UpscalingSettings>("_upscaling");
         upscaling.HdTextures = mode != "off"; upscaling.HdPbr = mode == "pbr";
@@ -122,7 +122,8 @@ internal sealed class Compare(string work)
         foreach (string stem in new[] { twin, miner }) File.WriteAllBytes(Path.Combine(pack, stem + ".mdl"), AssetSources.ReadAllBytes(art, stem + ".mdl"));
         string profile = Environment.GetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS")!;
 
-        Open([1280, 720], "classic", "off");
+        // Black behind the ships: the faction's picture (FA1) is not the same on the left and on the right.
+        Open([1280, 720], "classic", "off", "factionArt.look=off");
         using var client = _client;
         Console.WriteLine("MA022 models: " + string.Join(' ', Shop.Catalog.Hulls.Select(h => $"{h.HullId}:{Model(h)}")));
         string before = File.Exists(profile) ? File.ReadAllText(profile) : "";

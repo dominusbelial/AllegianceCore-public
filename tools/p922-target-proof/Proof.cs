@@ -179,6 +179,15 @@ sealed class Proof(Game1 game, StaticCore core, string output, bool noPack, Acti
         oldCallDifferentPixels = expected.Zip(actual).Count(pair => pair.First != pair.Second);
         if (Mode == HdDrawMode.Off || noPack)
             Check(oldCallDifferentPixels == 0, "Native fallback differs from pre-fix draw");
+        // A mesh that is drawn twice in a row, with an upload in between, stays that mesh (LA1).
+        if (Mode == HdDrawMode.Off)
+        {
+            Pane();
+            typeof(HdMaterialRenderer).GetMethod("AddUpload", Hidden)!.Invoke(hd, [new IndexUpload(gd)]);
+            hd.PumpUploads(5);
+            Pane(); renderer.Target!.GetData(actual);
+            Check(expected.SequenceEqual(actual), "An upload changed the next draw of " + Kind);
+        }
         // Parameter cases: identical native mesh/atlas with per-part identity
         // versus identity inherited only from the file row. Each renderer must
         // give identical pixels for these two representations. Omitting the
@@ -215,5 +224,18 @@ sealed class Proof(Game1 game, StaticCore core, string output, bool noPack, Acti
         for (int i=0; i<12; i++) { Pane(); renderer.Target!.GetData(actual); }
         completedMs = Stopwatch.GetElapsedTime(start).TotalMilliseconds / 12;
         Check(hd.Mode == Mode, "Preview changed shared HD mode");
+    }
+}
+
+/// <summary>What the game uploads in the background for any new model: an index buffer.</summary>
+sealed class IndexUpload(GraphicsDevice gd) : IHdUploadJob
+{
+    public HdUploadPriority Priority => HdUploadPriority.Visible;
+    public bool Drawable => false;
+    public HdUploadStep Step()
+    {
+        using var indices = new IndexBuffer(gd, IndexElementSize.ThirtyTwoBits, 30000, BufferUsage.WriteOnly);
+        indices.SetData(new int[30000]);
+        return HdUploadStep.Finished;
     }
 }

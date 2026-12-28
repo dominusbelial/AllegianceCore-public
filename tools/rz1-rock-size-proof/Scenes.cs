@@ -27,6 +27,8 @@ static class Scenes
     private static FieldInfo Info(string name) => typeof(Game1).GetField(name, Hidden) ?? throw new MissingFieldException(name);
     private static T Get<T>(string name) => (T)Info(name).GetValue(_game)!;
     private static void Set(string name, object? value) => Info(name).SetValue(_game, value);
+    /// <summary>The game's own switch: it also loads what the sky needs.</summary>
+    private static void Sky(string tier) => typeof(Game1).GetMethod("SelectSkyTier", Hidden)!.Invoke(_game, [tier]);
     private static ConnectionSession Session => Get<ConnectionSession>("_session");
     private static Dictionary<short, DataHullTypeIGC> Hulls => Get<Dictionary<short, DataHullTypeIGC>>("_hullById");
 
@@ -137,7 +139,7 @@ static class Scenes
     {
         Directory.CreateDirectory(folder);
         Start(work, size);
-        Set("_skyTier", "black");
+        Sky("black");
         FreeCamera();
         var cam = Camera();
         bool pack = Info("_rockRemodel").GetValue(_game) is not null;
@@ -220,7 +222,7 @@ static class Scenes
     public static int Cost(string work, string size, double seconds)
     {
         Start(work, size);
-        Set("_skyTier", "black");
+        Sky("black");
         FreeCamera();
         var pixels = new Color[_game.GraphicsDevice.PresentationParameters.BackBufferWidth * _game.GraphicsDevice.PresentationParameters.BackBufferHeight];
         Color[] Grab() { _game.GraphicsDevice.GetBackBufferData(pixels); return (Color[])pixels.Clone(); }

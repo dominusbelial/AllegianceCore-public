@@ -23,6 +23,8 @@ if (args[0] == "--audit") { MaterialAudit.Run(args[1]); return; }
 string output = Path.GetFullPath(args[0]);
 bool noPack = args.Contains("--no-pack");
 if (noPack) Environment.SetEnvironmentVariable(ExternalPaths.HdPackEnvVar, Path.Combine(output, "absent-pack"));
+// The native meshes are the subject. A remodel of the rock would arrive from its pack in the middle of a comparison.
+Environment.SetEnvironmentVariable(ExternalPaths.RemodelPackEnvVar, Path.Combine(output, "absent-remodels"));
 Directory.CreateDirectory(output);
 string content = Path.GetFullPath("src/Allegiance.ClientCore.MonoGame/bin/Debug/net10.0/Content");
 string localContent = Path.Combine(AppContext.BaseDirectory, "Content");
