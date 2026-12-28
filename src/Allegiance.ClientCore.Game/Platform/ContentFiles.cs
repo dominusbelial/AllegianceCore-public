@@ -13,4 +13,10 @@ public static class ContentFiles
     public static Func<string, Task<bool>>? Stage { get; set; }
 
     public static bool ComesInPacks => Stage is not null;
+
+    /// <summary>For large files that have a stand-in: is it here? On a page the first "no" sends for the file, and the caller
+    /// asks again in a later frame. Opening it instead would stop the game until it has come. The path is below Content/.</summary>
+    public static Func<string, bool> Here { get; set; } = static _ => true;
+
+    public static bool ArtworkHere(string stem) => !ComesInPacks || Here("Artwork/" + stem + ".mdl");
 }

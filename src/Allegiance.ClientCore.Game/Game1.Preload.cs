@@ -25,6 +25,7 @@ public sealed partial class Game1
             Console.WriteLine("[monogame] preload: no static core — nothing to preload");
             return;
         }
+        if (ContentFiles.ComesInPacks) return;   // BR1 — it warms the disk's cache; nobody asks it for a file
         _preloader = new Rendering.AssetPreloader(_assets, GraphicsDevice);
         foreach (var hull in catalog.Hulls) _preloader.Preload(hull.ModelName, hull.TextureName);
         if (catalog.StationTypes is { } stations)

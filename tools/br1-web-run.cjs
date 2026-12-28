@@ -12,7 +12,13 @@ if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw Error('On
   const page = await context.newPage(), log = [], result = { sent: 0, files: 0 }, began = Date.now();
   const network = await context.newCDPSession(page);
   await network.send('Network.enable');
-  network.on('Network.loadingFinished', e => { result.sent += e.encodedDataLength; result.files++; });
+  const names = new Map(); result.large = [];   // [seconds, bytes, file] from 200 KB on
+  network.on('Network.requestWillBeSent', e => names.set(e.requestId, e.request.url));
+  network.on('Network.loadingFinished', e => {
+    result.sent += e.encodedDataLength; result.files++;
+    if (e.encodedDataLength > 200000) result.large.push([(Date.now() - began) / 1000, e.encodedDataLength, new URL(names.get(e.requestId)).pathname.split('/').pop()]);
+  });
+  if (process.env.MBIT) await network.send('Network.emulateNetworkConditions', { offline: false, latency: 30, downloadThroughput: process.env.MBIT * 125000, uploadThroughput: 1250000 });
   page.on('console', c => log.push(((Date.now() - began) / 1000).toFixed(1) + ' ' + c.type() + ': ' + c.text()));
   page.on('pageerror', e => log.push('PAGEERROR ' + e));
   const say = (name, value) => { result[name] = value; console.log(name, JSON.stringify(value)); };
@@ -48,8 +54,8 @@ if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw Error('On
     else await page.waitForFunction(() => !document.getElementById('monogame-loading') || !document.getElementById('monogame-error').hidden, null, { timeout: +(process.env.START_MS ?? 240000) });
     say('firstFrameMs', Date.now() - began); say('firstLoad', { sent: result.sent, files: result.files });
     if (!process.env.READY && await failed()) throw Error(await failed());
-    if (!process.env.READY) await page.locator('#canvas').click({ position: { x: 5, y: 5 } });
-    await require(path.resolve(steps))({ page, shot, key, hold, say, until, frames, wait, log });
+    if (!process.env.READY) await page.locator('#canvas').click({ position: { x: 1270, y: 5 } });
+    await require(path.resolve(steps))({ page, shot, key, hold, say, until, frames, wait, log, net: result });
   } catch (e) { result.error = String(e); console.log('FAILED', String(e).slice(0, 600)); await shot('failed').catch(() => {}); }
   clearInterval(watch);
   result.late = await page.evaluate(() => globalThis.allegianceContent?.late).catch(() => null);

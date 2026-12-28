@@ -157,6 +157,7 @@ public sealed class ProjectileModelRenderer : IDisposable
             LogMissing(stem, "not present");
             return null;
         }
+        if (!ContentFiles.ArtworkHere(exact)) return null;
         try
         {
             var mdlTex = NativeStationTexture.Decode(_gd, _assets, exact);
@@ -280,6 +281,7 @@ public sealed class ProjectileModelRenderer : IDisposable
     {
         if (_textures.TryGetValue(stem, out var texture)) return texture;
         if (!_diskStems.TryGetValue(stem, out var exact)) return null;
+        if (!ContentFiles.ArtworkHere(exact)) return null;
         try
         {
             var decoded = NativeStationTexture.Decode(_gd, _assets, exact);

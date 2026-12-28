@@ -599,7 +599,7 @@ public sealed partial class Game1
         // (bgrndNNbmp.mdl, 2048×2048), decoded via the same MdlTextureDecoder
         // pipeline GaugeTextures uses. Types with no real asset (gold) — or whose
         // file is missing — fall back to the procedural RockTextureFactory below.
-        _rockTextures = Rendering.RockTextures.Load(
+        _rockTextures = ContentFiles.ComesInPacks ? new() : Rendering.RockTextures.Load(   // BR1 — 40 MB for a stand-in that has one itself
             GraphicsDevice, _assets);
 
         // P567 — the native per-asteroid renderer: parses each rock's OWN .mdl
@@ -679,7 +679,7 @@ public sealed partial class Game1
         // P593 — startup self-check: every distinct 3D-model projectile round must
         // resolve its mesh + native texture (0 lit-solid-white fallbacks — the
         // "white popcorn" defect this task closes). Mirrors P586b's SelfCheck.
-        if (_shopCatalog is { ProjectileTypes: { } pts })
+        if (!ContentFiles.ComesInPacks && _shopCatalog is { ProjectileTypes: { } pts })   // BR1 — it would load every surface
         {
             var modelNames = pts.Values
                 .Where(p => !string.IsNullOrWhiteSpace(p.ModelName)
@@ -838,7 +838,7 @@ public sealed partial class Game1
         // missileigc.cpp:49-51). Startup audit resolves mesh + texture for every
         // distinct missile model in the core and reports lit-solid fallbacks.
         _nativeMissileRenderer = new Rendering.NativeMissileRenderer(GraphicsDevice, _assets, _hdMaterials) { Remodels = _nativeShipRenderer };
-        if (_shopCatalog is { MissileTypes: { } mts })
+        if (!ContentFiles.ComesInPacks && _shopCatalog is { MissileTypes: { } mts })   // BR1 — the same
         {
             var missileModels = mts.Values
                 .Where(p => p.ModelName is { Length: > 0 } mn && char.IsLetter(mn[0]))

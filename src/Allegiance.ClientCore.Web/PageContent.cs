@@ -40,6 +40,9 @@ internal static partial class PageContent
     [JSImport("copy", "content")]
     private static partial void Copy(JSObject sound, [JSMarshalAs<JSType.MemoryView>] Span<byte> to);
 
+    [JSImport("here", "content")]
+    public static partial bool Here(string path);
+
     [JSImport("stage", "content")]
     public static partial Task<bool> Stage(string pack);
 }

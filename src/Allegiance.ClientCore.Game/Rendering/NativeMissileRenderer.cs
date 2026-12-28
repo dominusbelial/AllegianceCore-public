@@ -228,6 +228,7 @@ public sealed class NativeMissileRenderer : IDisposable
         if (_textures.TryGetValue(stem, out var t)) return t;
         var exact = ExactStem(stem);
         if (exact is null) { LogMissing(stem, "not present"); return null; }
+        if (!ContentFiles.ArtworkHere(exact)) return null;
         try
         {
             var mdlTex = NativeStationTexture.Decode(_gd, _assets, exact);

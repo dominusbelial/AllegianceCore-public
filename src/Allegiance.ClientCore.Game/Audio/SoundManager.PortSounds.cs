@@ -49,7 +49,18 @@ public sealed partial class SoundManager
     private async Task LoadPortSoundsLater()
     {
         await ContentFiles.Stage!("beds");
+        try { LoadLargeSounds(); PlaceBeds(); } catch (Exception e) { WarnOnce($"no cockpit hum and no ambience: {e.Message}"); }
         LoadPortSounds();
+    }
+
+    /// <summary>The original's largest: a flight can begin without them.</summary>
+    private void LoadLargeSounds()
+    {
+        _engineCapital = Loop($"Sounds/{ShipLoopBeds.CapitalMainThruster}");       // P721 — capital main-thruster bed
+        _cockpitHum = Loop($"Sounds/{ShipLoopBeds.FighterInterior}");
+        _cockpitHumCapital = Loop($"Sounds/{ShipLoopBeds.CapitalInterior}");       // P721 — capital interior bed
+        _sideThrustCapital = Loop($"Sounds/{ShipLoopBeds.CapitalSideThrust}"); // P721 — capital sidethrust loop (SIM-0377/0383)
+        _ambienceVariants = AmbienceStems.Select(s => LoadSound($"Sounds/{s}")).ToArray();
     }
 
     private void LoadPortSounds()

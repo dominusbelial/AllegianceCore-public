@@ -1041,9 +1041,6 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         try
         {
             _engine = Loop($"Sounds/{ShipLoopBeds.FighterMainThruster}");
-            _engineCapital = Loop($"Sounds/{ShipLoopBeds.CapitalMainThruster}");       // P721 — capital main-thruster bed
-            _cockpitHum = Loop($"Sounds/{ShipLoopBeds.FighterInterior}");
-            _cockpitHumCapital = Loop($"Sounds/{ShipLoopBeds.CapitalInterior}");       // P721 — capital interior bed
             // P1003 — no fixed afterburner bed any more: both beds are started on
             // demand from the mounted part's own SoundID (AfterburnerLoop).
             _missileTone = Loop("Sounds/missilelock");   // P230 — lock-acquired beep (missileToneSound = ImportWave("missilelock"), sounddef.mdl:365; sound id missileTone, sounds.h:135)
@@ -1052,8 +1049,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _boundsVoice = LoadSound($"Sounds/{ShipWarningState.BoundsVoice}");
             _crowdingVoice = LoadSound($"Sounds/{ShipWarningState.CrowdingVoice}");
             _bombVoice = LoadSound($"Sounds/{BombWarning.Voice}");
-            _ambienceVariants = AmbienceStems.Select(s => LoadSound($"Sounds/{s}")).ToArray();
-            if (ContentFiles.ComesInPacks) _ = LoadPortSoundsLater(); else LoadPortSounds();
+            if (ContentFiles.ComesInPacks) _ = LoadPortSoundsLater(); else { LoadLargeSounds(); LoadPortSounds(); }
             _apEngage = LoadSound("Sounds/vo_sal_autopilotengage");
             _apDisengage = LoadSound("Sounds/vo_sal_autopilotdisengage");
             _countdownStart = LoadSound("Sounds/countdownstart");
@@ -1113,7 +1109,6 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             _turnThrusterExterior = Loop($"Sounds/{ShipLoopBeds.FighterTurn}");
             _turnThrusterExteriorCapital = Loop($"Sounds/{ShipLoopBeds.CapitalTurn}");
             _sideThrustSmall = Loop($"Sounds/{ShipLoopBeds.FighterSideThrust}"); // P721 — fighter sidethrust loop (SIM-0376/0382)
-            _sideThrustCapital = Loop($"Sounds/{ShipLoopBeds.CapitalSideThrust}"); // P721 — capital sidethrust loop (SIM-0377/0383)
             _shipExterior = Loop("Sounds/shipout");
             _stationAmbient = LoadSound("Sounds/shipout");
             _devComplete = LoadSound("Sounds/vo_sal_researchcomplete");

@@ -43,7 +43,7 @@ public sealed class NativeAsteroidRenderer : IDisposable
     internal SectorTexturePreparation? Preparation { get; set; }
 
     internal SectorTexture? ColdTexture(string stem) =>
-        _textures.ContainsKey(stem) || _missingTextureLogged.Contains(stem) ? null : new(stem, false, _textures);
+        _textures.ContainsKey(stem) || _missingTextureLogged.Contains(stem) || !ContentFiles.ArtworkHere(stem) ? null : new(stem, false, _textures);
 #endif
     private readonly GraphicsDevice _gd;
     private readonly Assets.IAssetSource _assets;
@@ -151,7 +151,7 @@ public sealed class NativeAsteroidRenderer : IDisposable
         if (string.IsNullOrEmpty(textureStem)) return null;
         if (_assets is IResidentTextureSource resident && resident.TryGetTexture(textureStem, false, out var prepared)) return prepared;
         if (_textures.TryGetValue(textureStem, out var t)) return t;
-        if (_missingTextureLogged.Contains(textureStem)) return null;
+        if (_missingTextureLogged.Contains(textureStem) || !ContentFiles.ArtworkHere(textureStem)) return null;
 #if !SMALLGAME
         if (Preparation?.Upload(_gd, new(textureStem, false, _textures), required: true) == WarmTextureResult.Created)
             return _textures[textureStem];

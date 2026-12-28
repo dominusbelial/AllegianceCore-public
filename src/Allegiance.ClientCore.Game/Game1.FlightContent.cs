@@ -7,9 +7,12 @@ namespace Allegiance.ClientCore.MonoGame;
 /// them and shows how far they are. Elsewhere everything is loaded before the first frame, and nothing here waits.</summary>
 public sealed partial class Game1
 {
+    /// <summary>A battle would be lost with the window or page.</summary>
+    internal bool InBattle => _state == ClientState.Flying;
+
     private IEnumerator<string>? _flightContent;   // null = all loaded
     private string _flightContentStep = "ships";
-    private Task<bool>? _flightPack;
+    private Task<bool>? _flightPack, _soundPack;
     private Action? _afterFlightContent;
     private bool _flightContentDrawn;
 
@@ -41,11 +44,19 @@ public sealed partial class Game1
         _flightContentDrawn = false;
         // Without the pack every file still comes one by one, when it is opened.
         if (_flightPack.Exception is { } error) { Console.WriteLine($"[content] flight pack: {error.GetBaseException().Message}"); _flightPack = Task.FromResult(false); }
+        _soundPack ??= ContentFiles.Stage!("sounds");
         if (AdvanceFlightContent()) return true;
-        _sound?.Load();
+        if (_soundPack.IsCompleted) _sound?.Load(); else _ = LoadSoundsLater();
         _afterFlightContent = null;
         then();
         return true;
+    }
+
+    /// <summary>On a slow line the first seconds of the first flight are silent instead of late.</summary>
+    private async Task LoadSoundsLater()
+    {
+        try { await _soundPack!; } catch (Exception e) { Console.WriteLine($"[content] sound pack: {e.Message}"); }
+        _sound?.Load();
     }
 
     private bool DrawFlightContent()

@@ -33,6 +33,20 @@ export async function stage(name) {
     return true;
 }
 
+const coming = new Set();
+
+/** Has the file come? The first question about one that has not sends for it. */
+export function here(path) {
+    const file = nodes.get(path);
+    if (!file) return true;
+    if (!coming.has(path)) {
+        coming.add(path);
+        fetched("packs/" + file.hash).then(async r => put(path, new Uint8Array(await r.arrayBuffer())))
+            .catch(error => { console.warn(`[content] ${path}: ${error.message}`); setTimeout(() => coming.delete(path), 5000); });
+    }
+    return false;
+}
+
 function put(path, bytes) {
     const file = nodes.get(path);
     if (!file) return;
