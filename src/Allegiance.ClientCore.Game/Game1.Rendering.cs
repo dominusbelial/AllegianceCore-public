@@ -542,7 +542,7 @@ public sealed partial class Game1
                 {
                     // VX1 — the raymarched volumes are occluded by this target alone, so
                     // on their tier it must hold real view depth.
-                    bool trueDepth = _effectsQuality == EffectsQuality.Volumetric;
+                    bool trueDepth = ShownEffects == EffectsQuality.Volumetric;
                     _softContext = _post!.Context(Rendering.LinearDepth.DefaultNear, _flightDepthFar) with { TrueDepth = trueDepth };
                     // P862b — the flare occlusion probe tests LAST frame's linear
                     // depth HERE, before this frame's pass re-renders that target:
@@ -1463,7 +1463,7 @@ public sealed partial class Game1
                 var ejecta = GatherExplosionEjecta(ownSectorId, cameraEye, view, nowLocalMs);
                 // BB3 — the native shock ring for the volumes below (the two older tiers draw their own).
                 bool raymarched = _volumetricTech == VolumetricTechnique.RaymarchA;
-                var rings = _effectsQuality == EffectsQuality.Volumetric ? _shockRings : null;
+                var rings = ShownEffects == EffectsQuality.Volumetric ? _shockRings : null;
                 if (rings is not null) rings.HeavyStations = _visuals.Choice(Rendering.VisualFlags.StationRingLookKey) == 1;
                 rings?.Gather(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view);
                 // The near-quality volumes and the smoke hide what is behind them without writing depth, so part of
@@ -1476,15 +1476,15 @@ public sealed partial class Game1
                     // P573 — the Volumetric tier replaces the fireball/smoke ball
                     // with raymarched (A) or displaced-sphere (B) volumes; the
                     // native shock ring around them is drawn here (BB3).
-                    if (_effectsQuality == EffectsQuality.Volumetric
+                    if (ShownEffects == EffectsQuality.Volumetric
                         && _volumetricTech == VolumetricTechnique.RaymarchA && RaymarchedVolumes(ejecta is not null) is { } vol)
                         vol.Draw(_drawExplosions, ownSectorId, cameraEye, view, proj,
                             (float)_gameSeconds, _softContext ?? Rendering.SoftParticleContext.Off, nowLocalMs);
-                    else if (_effectsQuality == EffectsQuality.Volumetric
+                    else if (ShownEffects == EffectsQuality.Volumetric
                         && _volumetricTech == VolumetricTechnique.DisplacedSphereB && _displacedRenderer is { } disp)
                         disp.Draw(_drawExplosions, ownSectorId, cameraEye, view, proj,
                             (float)_gameSeconds, _softContext ?? Rendering.SoftParticleContext.Off, nowLocalMs);
-                    else if (_enhancedExplosionRenderer is { } enhExp)
+                    else if (!_classicEffects && _enhancedExplosionRenderer is { } enhExp)
                         enhExp.Draw(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view, proj,
                             _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
                     else

@@ -252,11 +252,6 @@ public sealed partial class Game1
         public static string AvailableSkyTier(string? requested, bool skyPack)
             => EffectiveSkyTier(requested) is var tier && tier == "hd" && !skyPack ? "procedural" : tier;
 
-        /// <summary>SK5 — the sky that goes with a ship look: the original nebulas with the classic ships, the new sky with the
-        /// remodels. A player on the black or the telescope sky keeps it.</summary>
-        public static string SkyTierFor(bool remodelled, string tier)
-            => EffectiveSkyTier(tier) is var now && now is "native" or "procedural" ? remodelled ? "procedural" : "native" : now;
-
         /// <summary>P588 — resolve a requested sky-tier string to the canonical
         /// tier name: <c>black</c> (default) | <c>native</c> | <c>hd</c> | <c>procedural</c>.
         /// Unknown/empty values fall back to the default (black). Pure and

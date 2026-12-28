@@ -179,6 +179,16 @@ public sealed class IntroPreferences
         set => ShipLook = value ? "remodelled" : null;
     }
 
+    /// <summary>WL1 — the original's explosions, smoke and light (<see cref="Rendering.LookState.ClassicEffects"/>).</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ClassicEffects { get; set; }
+
+    /// <summary>WL1 — how the side stood that the look key left, and the player's own mix. Absent until there is one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Rendering.LookState? OtherLook { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Rendering.LookState? OwnLook { get; set; }
+
     /// <summary>RP1 — the player does not want the main menu to offer the remodelled ships. The options still have them.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RemodelOfferDismissed { get; set; }

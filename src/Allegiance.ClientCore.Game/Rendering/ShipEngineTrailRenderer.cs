@@ -34,6 +34,11 @@ public sealed class ShipEngineTrailRenderer : IDisposable
     private readonly List<EnhancedSmokeField.Puff> _smokePuffs = [];
     private readonly EnhancedSmokeField? _enhancedSmoke;
 
+    /// <summary>WL1 — draw the original's picture smoke even where the enhanced smoke is there.</summary>
+    public bool Classic { get; set; }
+
+    private EnhancedSmokeField? EnhancedSmoke => Classic ? null : _enhancedSmoke;
+
     public ShipEngineTrailRenderer(GraphicsDevice gd, NativeEffectTextures native,
         EnhancedSmokeField? enhancedSmoke = null)
     {
@@ -55,7 +60,7 @@ public sealed class ShipEngineTrailRenderer : IDisposable
 
         var fire = ParticleStaging.Begin(_fire, particles.Count);
         var smoke = ParticleStaging.Begin(_smoke, particles.Count);
-        var smokePuffs = _enhancedSmoke is null ? null : ParticleStaging.Begin(_smokePuffs, particles.Count, EnhancedSmokeSizing.TrailSubPuffs);
+        var smokePuffs = EnhancedSmoke is null ? null : ParticleStaging.Begin(_smokePuffs, particles.Count, EnhancedSmokeSizing.TrailSubPuffs);
 
         for (int i = 0; i < particles.Count; i++)
         {
@@ -69,7 +74,7 @@ public sealed class ShipEngineTrailRenderer : IDisposable
                 fire.Add(new ParticleBillboard(centre, p.Size * 0.5f * f.SizeScale,
                     new Color(f.R, f.G, f.B, f.A), angle));
             }
-            else if (_enhancedSmoke is not null)
+            else if (EnhancedSmoke is not null)
             {
                 // Enhanced: P561 native-derived size (≤1.5× native) split into
                 // overlapping sub-puffs for a continuous plume.
@@ -89,7 +94,7 @@ public sealed class ShipEngineTrailRenderer : IDisposable
 
         if (fire.Count > 0)
             _batcher.Draw(fire, _native.TextureFor(NativeEffectTextures.FireStem) ?? _native.SoftFallback, view, projection);
-        if (_enhancedSmoke is { } es && smokePuffs!.Count > 0)
+        if (EnhancedSmoke is { } es && smokePuffs!.Count > 0)
             es.Draw(smokePuffs, cameraEye, view, projection, sectorLight, near, far, occ, soft);
         else if (smoke.Count > 0)
             _batcher.Draw(smoke, _native.TextureFor(NativeEffectTextures.SmokeStem) ?? _native.SoftFallback, view, projection);

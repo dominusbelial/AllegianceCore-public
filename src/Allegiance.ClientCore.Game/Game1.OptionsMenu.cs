@@ -196,6 +196,7 @@ public sealed partial class Game1
                     break;
                 case OptionsMenuModel.OptionsCommand.OpenRemodels: EnterRemodels(fromOptions: true); break;   // RP1
                 case OptionsMenuModel.OptionsCommand.CycleSkyTier: CycleSkyTier(); break;
+                case OptionsMenuModel.OptionsCommand.CycleWholeLook: NextWholeLook(); break;
                 case OptionsMenuModel.OptionsCommand.CycleSunGlare: CycleSunGlare(); break;
                 case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
                 case OptionsMenuModel.OptionsCommand.CycleRecordingLimit: CycleRecordingLimit(); break;
@@ -285,6 +286,7 @@ public sealed partial class Game1
 #if !BROWSER
             , Antialiasing: _upscaling.Antialiasing
             , SkyTier: _skyTier
+            , Look: WhichLook()
             , SunGlare: _upscaling.SunGlare
             , HasRockRemodels: _nativeAsteroidRenderer?.Remodel is { HasRocks: true }
             , RecordMatches: MatchRecordingAvailable ? _optionsPrefs.RecordMatches : null

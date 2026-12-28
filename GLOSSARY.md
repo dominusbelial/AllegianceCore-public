@@ -3888,7 +3888,7 @@ list in **reverse**.
   profile and `--visuals` for the session. Report:
   `docs/reports/ALEPH_NATIVE_AND_FLAGS_P1123.md`.
 - **Procedural sky (SK1)** — the fourth sky tier, `--sky procedural` or the **Sky** row on the Visuals page; the
-  default since SK3F. With a remodel pack it goes with the ship look: classic ships, original sky (SK5). A sky is a function of direction, computed once per sector on a background thread from the map's data alone and drawn
+  default since SK3F. It belongs to the look of the whole game: the original look has the original sky (WL1). A sky is a function of direction, computed once per sector on a background thread from the map's data alone and drawn
   as six bordered pictures plus separate stars. It uses no art, and with it on the three older tiers, their planets, moons and
   galaxies and the old star shells are not created.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SectorLook.cs`: **sector look**, the one description of how a sector looks

@@ -1,0 +1,94 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
+
+namespace Allegiance.ClientCore.MonoGame.Tests;
+
+/// <summary>WL1 — the look of the whole game in one choice.</summary>
+public sealed class WholeLookTests
+{
+    private static readonly WholeLook[] Ready = [WholeLook.New, WholeLook.Best, WholeLook.Original];
+
+    [Fact]
+    public void A_new_player_has_the_new_look()
+    {
+        var fresh = new IntroPreferences();
+        Assert.False(fresh.ClassicEffects);
+        var now = new LookState { Visuals = fresh.Visuals, Sky = new UpscalingSettings().Sky, NewSoundMix = fresh.NewSoundMix, NewEffects = fresh.NewEffects, Remodelled = false };
+        Assert.Equal(WholeLook.New, WholeLooks.Which(now, remodels: false, newMix: true));
+    }
+
+    [Fact]
+    public void Every_ready_look_is_recognised_and_none_is_another()
+    {
+        foreach (var look in Ready) Assert.Equal(look, WholeLooks.Which(WholeLooks.Of(look), remodels: true, newMix: true));
+        var own = WholeLooks.Of(WholeLook.Original); own.NewEffects = true;
+        Assert.Equal(WholeLook.Own, WholeLooks.Which(own, true, true));
+        var black = WholeLooks.Of(WholeLook.New); black.Sky = "black";   // the light sky fits every look
+        Assert.Equal(WholeLook.New, WholeLooks.Which(black, true, true));
+    }
+
+    [Theory]
+    [InlineData(WholeLooks.OriginalVisuals)]
+    [InlineData(WholeLooks.BestVisuals)]
+    public void The_lists_name_only_switches_that_exist(string list)
+    {
+        VisualOptions.Parse(list, out var warnings);
+        Assert.Empty(warnings);
+        var original = WholeLooks.OriginalVisuals.Split(',').Select(pair => pair.Split('=')[0]).ToHashSet();
+        Assert.All(list.Split(','), pair => Assert.Contains(pair.Split('=')[0], original));   // or going back would leave it on
+    }
+
+    [Fact]
+    public void Nothing_that_decides_a_fight_is_in_a_look()
+    {
+        string[] covered = [.. WholeLooks.OriginalVisuals.Split(',').Select(pair => pair.Split('=')[0])];
+        foreach (string key in new[] { VisualFlags.RadialVisibilityKey, VisualFlags.ViewRangeKey, VisualFlags.RemoteTimelineKey, VisualFlags.ShipFullDetailKey,
+            VisualFlags.CompactHudKey, VisualFlags.PreLockKey, VisualFlags.BombWarningKey, VisualFlags.HdrPipelineKey, VisualFlags.SectorMapLookKey })
+            Assert.DoesNotContain(key, covered);
+
+        var player = new VisualOptions();
+        player.SetToggle(VisualFlags.CompactHudKey, true); player.SetToggle(VisualFlags.RadialVisibilityKey, false);
+        WholeLooks.Copy(WholeLooks.Of(WholeLook.Original).Visuals, player);
+        Assert.True(player.IsOn(VisualFlags.CompactHudKey)); Assert.False(player.IsOn(VisualFlags.RadialVisibilityKey));
+        Assert.False(player.IsOn(VisualFlags.SunKey));
+        WholeLooks.Copy(WholeLooks.Of(WholeLook.New).Visuals, player);
+        Assert.True(player.IsOn(VisualFlags.SunKey));
+    }
+
+    [Fact]
+    public void The_menu_goes_round_and_offers_an_own_mix_while_it_is_kept()
+    {
+        WholeLook[] Round(bool own) { var l = WholeLook.New; return [.. Enumerable.Range(0, 4).Select(_ => l = WholeLooks.Next(l, own))]; }
+        Assert.Equal([WholeLook.Best, WholeLook.Original, WholeLook.New, WholeLook.Best], Round(false));
+        Assert.Equal([WholeLook.Best, WholeLook.Original, WholeLook.Own, WholeLook.New], Round(true));
+    }
+
+    [Fact]
+    public void A_kept_mix_survives_the_profile()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "wl1-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var prefs = IntroPreferences.Load(path); prefs.Save(path);
+            Assert.DoesNotContain("Look", File.ReadAllText(path).Replace("LookPacks", ""));   // a profile that never switched stays as it is
+            var mix = WholeLooks.Of(WholeLook.Best); mix.Visuals!.SetToggle(VisualFlags.SunKey, false); mix.NewSoundMix = false;
+            prefs.OtherLook = mix; prefs.OwnLook = WholeLooks.Of(WholeLook.Original); prefs.Save(path);
+            var back = IntroPreferences.Load(path);
+            Assert.Equal(WholeLook.Original, WholeLooks.Which(back.OwnLook!, true, true));
+            Assert.False(back.OtherLook!.Visuals!.IsOn(VisualFlags.SunKey)); Assert.False(back.OtherLook.NewSoundMix);
+            Assert.True(back.OtherLook.Visuals.IsOn(VisualFlags.AlephGlimpseKey));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void The_options_start_with_the_look_where_there_is_one()
+    {
+        var state = new OptionsMenuModel.OptionsState(MusicOn: true, FilterChatsToAll: true, LinearControls: false, FlipY: false, false, 0);
+        Assert.DoesNotContain(new OptionsMenuModel().Rows(state), r => r.Command == OptionsMenuModel.OptionsCommand.CycleWholeLook);   // the browser
+        foreach (var look in Ready)
+            Assert.StartsWith("Look: " + WholeLooks.Name(look), new OptionsMenuModel().Rows(state with { Look = look })[0].Label);
+        var rows = new OptionsMenuModel().Rows(state with { Look = WholeLook.New, Remodels = "installed" });
+        Assert.Equal(OptionsMenuModel.OptionsCommand.OpenRemodels, rows[2].Command);
+        Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
+    }
+}

@@ -132,7 +132,7 @@ public sealed class MA020LiveLookTests : IDisposable
         for (int i = 0; i < 5; i++) Input(AltL);        // held
         Assert.Equal(ShipLook.Remodelled, ships.Look);
         Assert.True(IntroPreferences.Load(Profile).Remodelled);
-        Assert.Equal("SHIPS: Remodelled", Get<string>(game, "_hudSkinNotice"));
+        Assert.StartsWith("LOOK: ", Get<string>(game, "_hudSkinNotice"));   // WL1
 
         // A restart reads it back.
         var (second, restarted) = NewGame(hud, pack: true);
@@ -151,6 +151,17 @@ public sealed class MA020LiveLookTests : IDisposable
         Input(new()); Input(AltL);
         Assert.Equal(ShipLook.Classic, ships.Look);
         Assert.False(IntroPreferences.Load(Profile).Remodelled);
+
+        // WL1 — the whole look went back to 2000, and the next press brings the new one.
+        Assert.True(Get<bool>(game, "_classicEffects"));
+        var saved = IntroPreferences.Load(Profile);
+        Assert.True(saved.ClassicEffects); Assert.False(saved.NewSoundMix); Assert.False(saved.NewEffects);
+        Assert.False(saved.Visuals!.IsOn(VisualFlags.SunKey));
+        Input(new()); Input(AltL);
+        saved = IntroPreferences.Load(Profile);
+        Assert.False(Get<bool>(game, "_classicEffects"));
+        Assert.False(saved.ClassicEffects); Assert.True(saved.NewSoundMix); Assert.True(saved.NewEffects); Assert.True(saved.Remodelled);
+        Assert.True(saved.Visuals!.IsOn(VisualFlags.SunKey));
     }
 
     [Theory]

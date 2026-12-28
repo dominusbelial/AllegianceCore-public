@@ -271,6 +271,8 @@ public sealed class OptionsMenuModel
         CycleAntialiasing,
         /// <summary>SK1 — the next sky tier.</summary>
         CycleSkyTier,
+        /// <summary>WL1 — the look of the whole game.</summary>
+        CycleWholeLook,
         /// <summary>SU1 — the next glare strength of the new sun.</summary>
         CycleSunGlare,
         /// <summary>MA-039 — port additions: record my matches, and how much the folder may hold.</summary>
@@ -342,6 +344,8 @@ public sealed class OptionsMenuModel
         // null where the client keeps no sound settings (browser): no row.
         bool? BotChatterOn = null,
         bool? NewEffectsOn = null,
+        // WL1 — null where the client has only one look (browser): no row.
+        Rendering.WholeLook? Look = null,
         // AP1 — the key of the AI pilot; null where the client has none (browser): no row.
         string? AiPilotKey = null,
         string? AiCommanderKey = null,
@@ -490,8 +494,14 @@ public sealed class OptionsMenuModel
                     new Row("Visuals >", OptionsCommand.OpenVisualsMenu, 'V'),
                     new Row("Map Keys and Controls", OptionsCommand.MapKeysAndControls, 'C'),
                 ];
+                if (state.Look is { } look)   // WL1 — the first thing a returning player looks for
+                {
+                    string about = Rendering.WholeLooks.Describe(look);
+                    root = [new Row($"Look: {Rendering.WholeLooks.Name(look)} - {about}", OptionsCommand.CycleWholeLook, 'L', about), .. root];
+                }
+                int below = state.Look is null ? 1 : 2;
                 return state.Remodels is { } remodels   // RP1 — right below the graphics
-                    ? [root[0], new Row("Remodelled Ships: " + remodels, OptionsCommand.OpenRemodels, 'R'), .. root[1..]] : root;
+                    ? [.. root[..below], new Row("Remodelled Ships: " + remodels, OptionsCommand.OpenRemodels, 'R'), .. root[below..]] : root;
         }
     }
 

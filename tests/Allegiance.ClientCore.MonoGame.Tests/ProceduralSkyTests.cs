@@ -363,17 +363,6 @@ public sealed class ProceduralSkyTests
         finally { File.Delete(path); }
     }
 
-    [Theory]
-    [InlineData("procedural", false, "native")]
-    [InlineData("native", true, "procedural")]
-    [InlineData("procedural", true, "procedural")]
-    [InlineData("native", false, "native")]
-    [InlineData("black", false, "black")]
-    [InlineData("black", true, "black")]
-    [InlineData("hd", true, "hd")]
-    public void The_sky_goes_with_the_ship_look(string now, bool remodelled, string then)
-        => Assert.Equal(then, Game1.LaunchOptions.SkyTierFor(remodelled, now));
-
     [Fact]
     public void The_menu_has_one_row_for_it_or_none()
     {

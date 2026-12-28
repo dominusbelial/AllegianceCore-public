@@ -35,6 +35,11 @@ public sealed class DamageDebrisRenderer : IDisposable
     private readonly List<ParticleBillboard> _items = [];
     private readonly EnhancedSmokeField? _enhancedSmoke;
 
+    /// <summary>WL1 — draw the original's picture smoke even where the enhanced smoke is there.</summary>
+    public bool Classic { get; set; }
+
+    private EnhancedSmokeField? EnhancedSmoke => Classic ? null : _enhancedSmoke;
+
     public DamageDebrisRenderer(GraphicsDevice gd, NativeEffectTextures native,
         EnhancedSmokeField? enhancedSmoke = null)
     {
@@ -54,7 +59,7 @@ public sealed class DamageDebrisRenderer : IDisposable
     {
         if (puffs.Count == 0) return;
 
-        if (_enhancedSmoke is { } enh)
+        if (EnhancedSmoke is { } enh)
         {
             var smokePuffs = ParticleStaging.Begin(_smokePuffs, puffs.Count);
             for (int i = 0; i < puffs.Count; i++)

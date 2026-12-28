@@ -17,12 +17,15 @@ public sealed partial class Game1
     {
         bool on = !(_sound?.NewEffects ?? _optionsPrefs.NewEffects);
         ChangeSoundPreferences(p => p.NewEffects = on);
-        if (_sound is { } sound)
-        {
-            sound.NewEffects = on;
-            foreach (var cmd in _warpSoundPlanner.Plan([])) sound.StopWarpAmbient(cmd.WarpId);   // the next frame starts the other one
-        }
+        if (_sound is { } sound) UseNewEffects(sound, on);
         Console.WriteLine($"[sound] new effects and backgrounds -> {(on ? "on" : "off")} (saved)");
+    }
+
+    private void UseNewEffects(SoundManager sound, bool on)
+    {
+        if (sound.NewEffects == on) return;
+        sound.NewEffects = on;
+        foreach (var cmd in _warpSoundPlanner.Plan([])) sound.StopWarpAmbient(cmd.WarpId);   // the next frame starts the other one
     }
 
     private void UpdateBackground() => _sound?.SetBackground(_benchmark is not null || _worldAmbientMuted || _state != ClientState.Flying

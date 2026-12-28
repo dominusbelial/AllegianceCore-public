@@ -45,6 +45,11 @@ public sealed class MissileTrailRenderer : IDisposable
     private readonly List<EnhancedSmokeField.Puff> _smokePuffs = [];
     private readonly EnhancedSmokeField? _enhancedSmoke;
 
+    /// <summary>WL1 — draw the original's picture smoke even where the enhanced smoke is there.</summary>
+    public bool Classic { get; set; }
+
+    private EnhancedSmokeField? EnhancedSmoke => Classic ? null : _enhancedSmoke;
+
     public MissileTrailRenderer(GraphicsDevice gd, NativeEffectTextures native,
         EnhancedSmokeField? enhancedSmoke = null)
     {
@@ -70,7 +75,7 @@ public sealed class MissileTrailRenderer : IDisposable
 
         var fire = ParticleStaging.Begin(_fire, particles.Count);
         var smoke = ParticleStaging.Begin(_smoke, particles.Count);
-        var smokePuffs = _enhancedSmoke is null ? null : ParticleStaging.Begin(_smokePuffs, particles.Count);
+        var smokePuffs = EnhancedSmoke is null ? null : ParticleStaging.Begin(_smokePuffs, particles.Count);
 
         for (int i = 0; i < particles.Count; i++)
         {
@@ -84,7 +89,7 @@ public sealed class MissileTrailRenderer : IDisposable
                 fire.Add(new ParticleBillboard(centre, p.Size * f.SizeScale,
                     new Color(f.R, f.G, f.B, f.A), angle));
             }
-            else if (_enhancedSmoke is not null)
+            else if (EnhancedSmoke is not null)
             {
                 // Enhanced: animated CC0 smoke, premultiplied, sector-lit, near/far faded, own-ship occluded. DS1: one puff
                 // for each native particle; at native's density they overlap without P561's split into three.
@@ -99,7 +104,7 @@ public sealed class MissileTrailRenderer : IDisposable
         }
 
         // The enhanced smoke covers what is behind it; the fire goes on top, as native's smoke never dims it (both only add light).
-        if (_enhancedSmoke is { } es && smokePuffs!.Count > 0)
+        if (EnhancedSmoke is { } es && smokePuffs!.Count > 0)
             es.Draw(smokePuffs, cameraEye, view, projection, sectorLight, near, far, occ, soft);
         else if (smoke.Count > 0)
             _batcher.Draw(smoke, _native.TextureFor(NativeEffectTextures.SmokeStem) ?? _native.SoftFallback, view, projection);

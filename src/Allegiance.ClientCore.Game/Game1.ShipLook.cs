@@ -38,27 +38,30 @@ public sealed partial class Game1
     {
         var map = KeyBindingStore.Instance.Map;
         bool down = map.IsDown(keys, InputActionCatalog.SwitchShipLook);
-        if (down && !_shipLookKeyHeld && !AppearanceKeyBlocked(map, keys, InputActionCatalog.SwitchShipLook, focused)) SwitchShipLook();
+        if (down && !_shipLookKeyHeld && !AppearanceKeyBlocked(map, keys, InputActionCatalog.SwitchShipLook, focused)) SwitchWholeLook();
         _shipLookKeyHeld = down;
     }
 
-    /// <summary>The one path for the key and the graphics row. Applies at once and saves for this player.</summary>
+    /// <summary>The graphics row: only the ships and stations. The key changes everything (WL1). Applies at once and saves for this player.</summary>
     private void SwitchShipLook()
     {
         if (!HasShipLooks) return;
         var look = _nativeShipRenderer.Look == ShipLook.Classic ? ShipLook.Remodelled : ShipLook.Classic;
-        _nativeShipRenderer.Look = look;
-        _lookPrewarmAgainAt = Environment.TickCount64 + 3000;
+        ShowShipLook(look);
         var prefs = IntroPreferences.Load(_playerPrefsPath);
         prefs.Remodelled = look == ShipLook.Remodelled;
         prefs.Save(_playerPrefsPath);
         if (_optionsPrefsLoaded) _optionsPrefs.Remodelled = prefs.Remodelled;   // its next save must not undo this one
-        // SK5 — one switch for the whole look: the sky goes with the ships.
-        string sky = LaunchOptions.SkyTierFor(look == ShipLook.Remodelled, _skyTier);
-        if (sky != LaunchOptions.EffectiveSkyTier(_skyTier)) SaveSkyTier(sky);
         _hudSkinNotice = "SHIPS: " + ShipLookName(look);
         _hudSkinNoticeUntil = _nowSeconds + 2;
         Console.WriteLine($"[look] ships -> {ShipLookName(look).ToLowerInvariant()} (saved)");
+    }
+
+    private void ShowShipLook(ShipLook look)
+    {
+        if (_nativeShipRenderer.Look == look) return;
+        _nativeShipRenderer.Look = look;
+        _lookPrewarmAgainAt = Environment.TickCount64 + 3000;
     }
 
     /// <summary>Load the remodels of every ship the match can contain, whichever look is active: that is what makes a

@@ -18,11 +18,12 @@ public sealed partial class Game1
     {
         if (!Enum.IsDefined(detail)) detail = Allegiance.ClientCore.State.EffectsDetail.Medium;
         _upscaling.Effects = detail;
-        _effectLights.Detail = _enhancedVfx ? detail : Allegiance.ClientCore.State.EffectsDetail.Low;
+        bool enhanced = _enhancedVfx && !_classicEffects;   // WL1
+        _effectLights.Detail = enhanced ? detail : Allegiance.ClientCore.State.EffectsDetail.Low;
         _effectLights.Clear();
         _lightImpacts.Clear();
-        _softEnabled = _enhancedVfx && _allowSoft && detail != Allegiance.ClientCore.State.EffectsDetail.Low;
-        _bloomEnabled = _enhancedVfx && detail != Allegiance.ClientCore.State.EffectsDetail.Low &&
+        _softEnabled = enhanced && _allowSoft && detail != Allegiance.ClientCore.State.EffectsDetail.Low;
+        _bloomEnabled = enhanced && detail != Allegiance.ClientCore.State.EffectsDetail.Low &&
             (_bloomOverride ?? detail == Allegiance.ClientCore.State.EffectsDetail.High);
         if (_post?.Bloom is { } bloom) bloom.Polished = detail != Allegiance.ClientCore.State.EffectsDetail.Low;
     }
