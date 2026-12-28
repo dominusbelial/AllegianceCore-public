@@ -51,6 +51,8 @@
                ../Allegiance.ClientCore.Game/Audio/SoundMixer.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundMixStats.cs;
                ../Allegiance.ClientCore.Game/LookPacks/**;
+               ../Allegiance.ClientCore.Game/StartWindow/**;
+               ../Allegiance.ClientCore.Game/Rendering/QualityPresets.cs;
                ../Allegiance.ClientCore.Game/RemodelPackScreenModel.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/Procedural*.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs;

@@ -338,10 +338,36 @@ public sealed partial class Game1
         if (Press(Keys.Down)) _graphicsRow = (_graphicsRow + 1) % PanelRowCount;
         if (Press(Keys.Up)) _graphicsRow = (_graphicsRow + PanelRowCount - 1) % PanelRowCount;
         int direction = Press(Keys.Right) ? 1 : Press(Keys.Left) ? -1 : 0;
+        bool changed = ChangeGraphicsRow(_graphicsRow, direction);
+        UpdateRemodelRow(ks);   // RP1
+        var mouse = HudMouse();
+        var slider = new Rectangle(52, 198, 300, 14);
+        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && slider.Contains(mouse.Position))
+        {
+            _graphicsRow = 2;
+            float sharpness = Math.Clamp((mouse.X - slider.X) / (float)slider.Width, 0, 1);
+            changed |= sharpness != _upscaling.Sharpness;
+            _upscaling.Sharpness = sharpness;
+        }
+        // P1041 — the HUD-size slider follows the size row when the Jet variant
+        // row shifts it down one slot.
+        var hudSlider = HudSizeSliderRect();
+        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && hudSlider.Contains(mouse.Position))
+        {
+            _graphicsRow = GraphicsRowFor(7); changed = true;
+            _hudSettings.Size = .75f + .75f * Math.Clamp((mouse.X - hudSlider.X) / (float)hudSlider.Width, 0, 1);
+        }
+        if (changed) SaveGraphicsPanel();
+        _graphicsPrevious = ks;
+        return true;
+    }
+    /// <summary>One step of a panel row, for the panel and (LA1) the start window. True when the two files below have to be saved.</summary>
+    private bool ChangeGraphicsRow(int row, int direction)
+    {
         bool changed = direction != 0;
         bool paletteRow = JetPaletteRowVisible();
-        int semanticRow = paletteRow && _graphicsRow > GraphicsRowPalette ? _graphicsRow - 1 : _graphicsRow;
-        if (changed && paletteRow && _graphicsRow == GraphicsRowPalette)
+        int semanticRow = paletteRow && row > GraphicsRowPalette ? row - 1 : row;
+        if (changed && paletteRow && row == GraphicsRowPalette)
         {
             // P1041 — the variant selector, next to the HUD style row and with the
             // same Left/Right behaviour the skin row uses. The request is queued
@@ -432,33 +458,14 @@ public sealed partial class Game1
                 case 4: _upscaling.TargetFrameMs = Math.Clamp(_upscaling.TargetFrameMs + direction, 8, 100); break;
             }
         }
-        UpdateRemodelRow(ks);   // RP1
-        var mouse = HudMouse();
-        var slider = new Rectangle(52, 198, 300, 14);
-        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && slider.Contains(mouse.Position))
-        {
-            _graphicsRow = 2;
-            float sharpness = Math.Clamp((mouse.X - slider.X) / (float)slider.Width, 0, 1);
-            changed |= sharpness != _upscaling.Sharpness;
-            _upscaling.Sharpness = sharpness;
-        }
-        // P1041 — the HUD-size slider follows the size row when the Jet variant
-        // row shifts it down one slot.
-        var hudSlider = HudSizeSliderRect();
-        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && hudSlider.Contains(mouse.Position))
-        {
-            _graphicsRow = GraphicsRowFor(7); changed = true;
-            _hudSettings.Size = .75f + .75f * Math.Clamp((mouse.X - hudSlider.X) / (float)hudSlider.Width, 0, 1);
-        }
-        if (changed)
-        {
-            if (_upscaling.DynamicResolution) EnableFrameTelemetry();
-            _resolutionController.Reset(UpscalingSettings.Scale(_upscaling.Preset));
-            try { _hudSettings.Save(HudSettings.DefaultPath); _upscaling.Save(UpscalingSettings.DefaultPath); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[p643] cannot save graphics settings: {e.Message}"); }
-        }
-        _graphicsPrevious = ks;
-        return true;
+        return changed;
+    }
+    private void SaveGraphicsPanel()
+    {
+        if (_upscaling.DynamicResolution) EnableFrameTelemetry();
+        _resolutionController.Reset(UpscalingSettings.Scale(_upscaling.Preset));
+        try { _hudSettings.Save(HudSettings.DefaultPath); _upscaling.Save(UpscalingSettings.DefaultPath); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[p643] cannot save graphics settings: {e.Message}"); }
     }
     /// <summary>P1041 proof — the panel row list is logged once per open (only under
     /// the proof env), so the "Options unchanged" check compares TEXT.</summary>
@@ -517,6 +524,57 @@ public sealed partial class Game1
         }
         return lines;
     }
+    /// <summary>What the panel says, for itself and (LA1) the start window.</summary>
+    private List<string> GraphicsPanelRows()
+    {
+        var rows = new List<string>(PanelRowCount) {
+            $"Upscaling: {_upscaling.Upscaling}",
+            $"Preset: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
+            $"RCAS sharpness: {_upscaling.Sharpness:P0}",
+            $"Dynamic resolution: {(_upscaling.DynamicResolution ? "On" : "Off")}",
+            $"Target frame time: {_upscaling.TargetFrameMs:F1} ms",
+            $"HD textures: {(_upscaling.HdTextures ? "On" : "Off")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F1} MiB resident)",
+            HudStyleRowLabel(_hudSkins!.Active.Definition.Name),
+        };
+        // P1041 — the Jet variant selector sits directly under the skin row and
+        // exists only while Jet is active with hud.jetSkin on (hidden, not
+        // disabled, on Classic/Modern or with the gate off; the stored palette
+        // is kept either way).
+        if (JetPaletteRowVisible()) rows.Add(JetPaletteRow.Label(_jetPalettes?.Active.Id));
+        rows.AddRange(new[] {
+            $"HUD size: {_hudSettings.Size:P0}",
+            $"Colour-blind safe palette: {(_hudSettings.ColorBlindSafe ? "On" : "Off")}",
+            $"Effects quality: {_upscaling.Effects}",
+            $"HD lighting (PBR, experimental): {(_upscaling.HdPbr ? "On" : "Off")}",
+            $"Round radar border: {(_hudSettings.RoundRadar ? "On" : "Off")}",
+            $"Joystick indicator: {(_hudSettings.ShowJoystickIndicator ? "On" : "Off")}",
+            $"Center HUD: {(_hudSettings.ShowCenterHud ? "On" : "Off")}",
+            $"Target HUD: {(_hudSettings.ShowTargetHud ? "On" : "Off")}",
+            $"Chat history: {(_chatHistoryVisible ? "On" : "Off")}",
+            // P828 (Modern-HUD visual option; Classic stays exactly native).
+            $"Radar label declutter: {(_hudSettings.RadarDeclutterOn ? "On" : "Off")} (Modern default)",
+            $"Radar labels kept: {_hudSettings.RadarLabelMax} (nearest, after priority)",
+            $"Radar label telemetry: {(_hudSettings.RadarLabelTelemetry ? "On" : "Off")}",
+            // P836 — the Modern-HUD density level (Full/Tactical/Combat/
+            // Cinematic/Auto; Classic ignores it). Shows the resolved level
+            // too when Auto is active.
+            $"HUD level: {_hudSettings.Level}{( _hudSettings.Level == Rendering.HudLevel.Auto ? $" → {_hudSettings.ActiveLevel}" : "")}",
+            Rendering.DebrisGeo.MenuLabel(_debrisGeo.Density),
+            $"Multiplayer transport: {_hudSettings.Transport} (next connection); active: {_session.ActiveTransportProtocol.ToUpperInvariant()}",
+            // P948 — persisted mouse options (player.json): the invert-Y toggle
+            // and the sensitivity row native's Game Options carry.
+            $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
+            $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
+        if (HasShipLooks)
+        {
+            rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
+            rows.Add(TextureMemory.Label(_textureMemoryAsked, _upscaling.TextureMemoryMib, _hdMaterials.BudgetBytes, _hdMaterials.ResidentBytes));
+        }
+        AddVrSettingsRows(rows);
+        for (int i = 0; i < LookPackRowCount; i++) rows.Add(_lookPacks!.Row(i).Label);   // MA-047
+        if (RemodelRowCount > 0) rows.Add(RemodelRowLabel());   // RP1
+        return rows;
+    }
     private void DrawGpuBudgetOverlay()
     {
         // P989 — an evidence capture (ALLEGIANCE_BENCHMARK_FRAME, or the wall-clock
@@ -529,52 +587,7 @@ public sealed partial class Game1
         if (_graphicsSettingsVisible)
         {
             (int Top, int Width)? skinNotes = null;
-            var rows = new List<string>(PanelRowCount) {
-                $"Upscaling: {_upscaling.Upscaling}",
-                $"Preset: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
-                $"RCAS sharpness: {_upscaling.Sharpness:P0}",
-                $"Dynamic resolution: {(_upscaling.DynamicResolution ? "On" : "Off")}",
-                $"Target frame time: {_upscaling.TargetFrameMs:F1} ms",
-                $"HD textures: {(_upscaling.HdTextures ? "On" : "Off")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F1} MiB resident)",
-                HudStyleRowLabel(_hudSkins!.Active.Definition.Name),
-            };
-            // P1041 — the Jet variant selector sits directly under the skin row and
-            // exists only while Jet is active with hud.jetSkin on (hidden, not
-            // disabled, on Classic/Modern or with the gate off; the stored palette
-            // is kept either way).
-            if (JetPaletteRowVisible()) rows.Add(JetPaletteRow.Label(_jetPalettes?.Active.Id));
-            rows.AddRange(new[] {
-                $"HUD size: {_hudSettings.Size:P0}",
-                $"Colour-blind safe palette: {(_hudSettings.ColorBlindSafe ? "On" : "Off")}",
-                $"Effects quality: {_upscaling.Effects}",
-                $"HD lighting (PBR, experimental): {(_upscaling.HdPbr ? "On" : "Off")}",
-                $"Round radar border: {(_hudSettings.RoundRadar ? "On" : "Off")}",
-                $"Joystick indicator: {(_hudSettings.ShowJoystickIndicator ? "On" : "Off")}",
-                $"Center HUD: {(_hudSettings.ShowCenterHud ? "On" : "Off")}",
-                $"Target HUD: {(_hudSettings.ShowTargetHud ? "On" : "Off")}",
-                $"Chat history: {(_chatHistoryVisible ? "On" : "Off")}",
-                // P828 (Modern-HUD visual option; Classic stays exactly native).
-                $"Radar label declutter: {(_hudSettings.RadarDeclutterOn ? "On" : "Off")} (Modern default)",
-                $"Radar labels kept: {_hudSettings.RadarLabelMax} (nearest, after priority)",
-                $"Radar label telemetry: {(_hudSettings.RadarLabelTelemetry ? "On" : "Off")}",
-                // P836 — the Modern-HUD density level (Full/Tactical/Combat/
-                // Cinematic/Auto; Classic ignores it). Shows the resolved level
-                // too when Auto is active.
-                $"HUD level: {_hudSettings.Level}{( _hudSettings.Level == Rendering.HudLevel.Auto ? $" → {_hudSettings.ActiveLevel}" : "")}",
-                Rendering.DebrisGeo.MenuLabel(_debrisGeo.Density),
-                $"Multiplayer transport: {_hudSettings.Transport} (next connection); active: {_session.ActiveTransportProtocol.ToUpperInvariant()}",
-                // P948 — persisted mouse options (player.json): the invert-Y toggle
-                // and the sensitivity row native's Game Options carry.
-                $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
-                $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
-            if (HasShipLooks)
-            {
-                rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
-                rows.Add(TextureMemory.Label(_textureMemoryAsked, _upscaling.TextureMemoryMib, _hdMaterials.BudgetBytes, _hdMaterials.ResidentBytes));
-            }
-            AddVrSettingsRows(rows);
-            for (int i = 0; i < LookPackRowCount; i++) rows.Add(_lookPacks!.Row(i).Label);   // MA-047
-            if (RemodelRowCount > 0) rows.Add(RemodelRowLabel());   // RP1
+            var rows = GraphicsPanelRows();
             // P1041 proof — log the exact row list once per open so the "options screen
             // unchanged with hud.jetSkin off" check compares TEXT, not a translucent
             // panel's live-scene bleed. Never printed outside the proof env.

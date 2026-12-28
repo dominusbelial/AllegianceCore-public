@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish, Remodels }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish, Remodels, Start }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -185,6 +185,7 @@ public sealed partial class Game1
             _introView = IntroView.TrainingSuggest;
             Console.WriteLine("[intro] first-run training suggestion shown (Ui.ShowStartupTrainingSuggestion)");
         }
+        if (_startWindowWanted) OpenStartWindow(then: _introView);   // LA1
         StartPendingJoinLink();
         Console.WriteLine($"[intro] remembered pilot '{_playerName}', server '{prefs.Server}:{prefs.Port}'");
     }
@@ -306,7 +307,7 @@ public sealed partial class Game1
         bool enter = ks.IsKeyDown(XnaKeys.Enter), esc = ks.IsKeyDown(XnaKeys.Escape);
         bool tab = ks.IsKeyDown(XnaKeys.Tab);
         // MA-037 — the pad's cross, A and B on the main menu, the challenge screens, (SS2) Quick Skirmish and (SD1) the options. The other views stay as they were.
-        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings or IntroView.Remodels)
+        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings or IntroView.Remodels or IntroView.Start)
         {
             var pad = GamePadNavNow();
             up |= pad.Up; down |= pad.Down; enter |= pad.Accept; esc |= pad.Back;
@@ -423,6 +424,9 @@ public sealed partial class Game1
                 break;
             case IntroView.QuickSkirmish:
                 UpdateQuickSkirmish(enter, esc);
+                break;
+            case IntroView.Start:   // LA1
+                UpdateStartWindow(ks, up, down, enter, esc, tab, GamePadNavNow());
                 break;
         }
 
@@ -831,7 +835,8 @@ public sealed partial class Game1
             return;
         }
         _spriteBatch.Begin(_introView is IntroView.Benchmark or IntroView.BenchmarkOffer ? SpriteSortMode.Immediate : SpriteSortMode.Deferred,
-            BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
+            BlendState.AlphaBlend, _introView == IntroView.Start ? SamplerState.LinearClamp : SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone,
+            transformMatrix: _introView == IntroView.Start ? Matrix.CreateScale(StartWindow.StartWindowModel.Scale(w, h)) : null);   // LA1
         try
         {
             var titleCol = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
@@ -863,6 +868,7 @@ public sealed partial class Game1
                 case IntroView.Challenge: DrawChallenges(w, h, titleCol, dimCol, textCol); break;
                 case IntroView.Remodels: DrawRemodels(w, h, titleCol, dimCol, textCol); break;   // RP1
                 case IntroView.QuickSkirmish: DrawQuickSkirmish(w, h, titleCol, dimCol, textCol); break;
+                case IntroView.Start: DrawStartWindow(w, h, titleCol, dimCol, textCol); break;   // LA1
             }
         }
         finally

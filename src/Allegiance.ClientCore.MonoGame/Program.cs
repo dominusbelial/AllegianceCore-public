@@ -7,6 +7,8 @@ using Allegiance.ClientCore.MonoGame.LiveProof;
 // exception handler BEFORE anything that can throw, so a crash always leaves a
 // report even when launched from Finder / a .desktop shortcut with no console.
 CrashLog.Install();
+// LA1 — first, while the arguments still say how the program was started.
+var startRules = Allegiance.ClientCore.MonoGame.StartWindow.StartRules.Take(ref args, Environment.GetEnvironmentVariables().Keys.Cast<string>());
 // P944: isolate the untrusted OS argument BEFORE any parser or updater runs.
 var joinLaunch = Allegiance.ClientCore.Session.JoinLinkLaunch.Take(ref args);
 bool startTraining = Game1.LaunchOptions.TakeTrainingSwitch(ref args);
@@ -754,6 +756,15 @@ else
     // [port] [name], capture, inspect) still bypass the intro entirely.
     opts.Intro = true;
     Console.WriteLine("[monogame] intro mode: no positional args (choose Single Player or Multiplayer at start)");
+}
+
+// LA1 — the start window and the saved window are for somebody who plays; a measurement, a proof or VR brings its own window.
+if (startRules.HarmlessEnvironment && benchmark is null && calibration is null && capture is null && !inspectRequested && !autoPlan.AnyActive && !vrOptions.Enabled)
+{
+    var saved = IntroPreferences.Load();
+    opts.SafeSettings = startRules.SafeSettings;
+    opts.StartWindow = opts.Intro && startRules.Shows(saved.SkipStartWindow);
+    if (windowWidth is null && !borderless && !startRules.SafeSettings) opts.Window = saved.Window;
 }
 
 // P749 — record the launch mode so a crash report says what the client was

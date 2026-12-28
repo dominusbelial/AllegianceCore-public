@@ -1622,10 +1622,11 @@ public sealed partial class Game1 : Game
         _trainingLaunchRequested = opts.StartTraining;
         _calibrationCommand = opts.Calibration;
         _launchBorderless = opts.Borderless;
+        PrepareStartWindow(opts);   // LA1
         _graphics = new GraphicsDeviceManager(this)
         {
-            PreferredBackBufferWidth = opts.WindowWidth ?? 1280,
-            PreferredBackBufferHeight = opts.WindowHeight ?? 720,
+            PreferredBackBufferWidth = _shownWindow.Width,
+            PreferredBackBufferHeight = _shownWindow.Height,
             GraphicsProfile = GraphicsProfile.HiDef,
         };
         // P582b — keep the backbuffer's contents when a pass switches render
@@ -1976,6 +1977,7 @@ public sealed partial class Game1 : Game
 
     protected override void Initialize()
     {
+        ShowSavedWindow();   // LA1
         base.Initialize();
         // P948 — apply the persisted mouse options (native FlipY + MouseSensitivity)
         // before the first flight frame, exactly where native reads them in

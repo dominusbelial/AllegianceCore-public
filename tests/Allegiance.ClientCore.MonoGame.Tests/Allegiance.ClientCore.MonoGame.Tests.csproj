@@ -107,6 +107,7 @@
     <Compile Include="../../tools/sm1-sector-map-proof/Scene.cs" Link="SectorMapScene.cs" />
     <ProjectReference Include="../../tools/ma019-look-proof/ma019-look-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/ma047-pack-proof/ma047-pack-proof.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="../../tools/la1-start-proof/la1-start-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/as2-rock-proof/as2-rock-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/fsr-proof/fsr-proof.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="../../tools/sk1-sky-proof/sk1-sky-proof.csproj" ReferenceOutputAssembly="false" />

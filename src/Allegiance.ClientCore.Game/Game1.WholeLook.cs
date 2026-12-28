@@ -34,11 +34,15 @@ public sealed partial class Game1
         ShowClassicEffects();
     }
 
-    /// <summary>The look key: the other side, with whatever the player had changed there.</summary>
+    /// <summary>The look key: the other side, told by the ships.</summary>
     private void SwitchWholeLook()
     {
-        if (!HasShipLooks) return;
-        bool toOriginal = _nativeShipRenderer.Look == ShipLook.Remodelled;
+        if (HasShipLooks) ShowSide(toOriginal: _nativeShipRenderer.Look == ShipLook.Remodelled);
+    }
+
+    /// <summary>One side, with whatever the player had changed there. LA1's start window asks for it by name, also without a remodel pack.</summary>
+    private void ShowSide(bool toOriginal)
+    {
         var left = LookNow();
         var next = IntroPreferences.Load(_playerPrefsPath).OtherLook ?? WholeLooks.Of(toOriginal ? WholeLook.Original : WholeLook.New);
         next.Remodelled = !toOriginal;   // the side is told by the ships

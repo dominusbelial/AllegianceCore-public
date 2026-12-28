@@ -71,6 +71,9 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
 - **Two looks, one game**: the new look is the default, with a computed sky, a sun and a planet that turns in each
   sector, and new shots, shields, engines, alephs, explosions and sounds. **Options → Look** goes through New, Best looking and
   Original, which has the ships, sky, effects, sounds and HUD of 2000. Rules, sizes and collisions are the original's in both.
+- **A start window** comes first: Modern or Classic, quality from Best to Low, window, resolution, monitor, volumes and mouse, and an
+  Advanced tab with the other switches. It can be turned off; `--start-window` brings it back, and `--safe-settings` helps when a
+  setting does not work on your computer.
 - **Remodelled ships, stations, missiles, probes and asteroids** come as a free pack that the game downloads itself
   (main menu, Options): a standard pack for 4 GB graphics cards and a full pack for 6 GB and more. With a pack, **Alt+L**
   changes the whole look at any moment, also in a battle.

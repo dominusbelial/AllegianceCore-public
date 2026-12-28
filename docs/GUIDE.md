@@ -119,7 +119,9 @@ Args: `<host> <port> <player name> [flags...]`.
 
 | Flag | Effect |
 |---|---|
-| `--window WxH` | Fixed initial window size (e.g. `2560x1440`); default 1280×720. |
+| `--start-window` | Shows the start window even after "Do not show this window again", and together with other flags. It holds the experience (Modern or Classic), quality, window, resolution, monitor, volumes and mouse, with an Advanced tab for the rest. A start without any flag shows it by itself; every other flag, a join link and every `ALLEGIANCE_*` variable of a test or measurement skip it. |
+| `--safe-settings` | For when the picture does not work: forgets the saved window (back to 1280×720), sets quality Low and shows the start window. A quality mix of your own is kept and stays selectable as "Your own". |
+| `--window WxH` | Fixed initial window size (e.g. `2560x1440`); default 1280×720, or the window saved in the start window. |
 | `--borderless` | No window frame, placed at the screen's top-left — for full-height recordings (e.g. `--window 3840x2160` on a 2160-px screen). |
 | `--fx native` / `--fx volumetric` / `--fx displaced` | VFX renderer: default **enhanced**; `native` forces the native P545/P263 pipeline; `volumetric`/`displaced` choose the volumetric technique (P573). |
 | `--sky black` / `--sky native` / `--sky hd` / `--sky procedural` | Sky tier: `black` (default, P588), `native`, `hd`, or `procedural` (SK1: a computed sky per sector, no art). The same choice is on the Visuals page of the options menu (**Sky**, key Y) and is saved; `--sky` wins for one start. `--sky-intensity F` sets global intensity (default 1.0); `--sky-lowres` picks the low-res asset set (Android). |

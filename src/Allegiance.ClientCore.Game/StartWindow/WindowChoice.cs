@@ -1,0 +1,162 @@
+using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
+
+namespace Allegiance.ClientCore.MonoGame.StartWindow;
+
+public enum WindowMode { Window, Borderless, FullScreen }
+
+/// <summary>LA1 — the window the player chose, in <c>player.json</c> under <c>Window</c>. Absent: 1280x720 in a window, as it always was.
+/// The mode is text there, so that an unknown one cannot make the whole file unreadable.</summary>
+public sealed record WindowChoice
+{
+    public const int DefaultWidth = 1280, DefaultHeight = 720;
+    public static readonly WindowChoice Default = new();
+
+    [JsonPropertyName("Mode")]
+    public string ModeName { get; init; } = nameof(WindowMode.Window);
+    public int Width { get; init; } = DefaultWidth;
+    public int Height { get; init; } = DefaultHeight;
+    /// <summary>Counted from 0, as the system lists them.</summary>
+    public int Monitor { get; init; }
+
+    [JsonIgnore]
+    public WindowMode Mode
+    {
+        get => Enum.TryParse<WindowMode>(ModeName, true, out var mode) && Enum.IsDefined(mode) ? mode : WindowMode.Window;
+        init => ModeName = value.ToString();
+    }
+}
+
+public readonly record struct ScreenSize(int Width, int Height)
+{
+    public override string ToString() => $"{Width} x {Height}";
+}
+
+/// <summary>One monitor: where it lies on the desktop, how large the desktop is there, and the sizes it can switch to.</summary>
+public sealed record MonitorInfo(string Name, int X, int Y, ScreenSize Desktop, IReadOnlyList<ScreenSize> Modes)
+{
+    /// <summary>The system told nothing: one monitor of unknown size.</summary>
+    public static readonly MonitorInfo Unknown = new("", 0, 0, new(0, 0), []);
+    public bool Known => Desktop.Width > 0 && Desktop.Height > 0;
+}
+
+/// <summary>LA1 — which sizes are offered, and what a choice means on the monitors that are there now.</summary>
+public static class WindowRules
+{
+    public static readonly ScreenSize Smallest = new(800, 600);
+
+    private static readonly ScreenSize[] Common =
+    [
+        new(1280, 720), new(1366, 768), new(1600, 900), new(1920, 1080), new(1920, 1200), new(2560, 1080), new(2560, 1440), new(2560, 1600),
+        new(3440, 1440), new(3840, 1600), new(3840, 2160), new(5120, 1440), new(5120, 2160),
+    ];
+
+    public static MonitorInfo MonitorOf(WindowChoice choice, IReadOnlyList<MonitorInfo> monitors)
+        => choice.Monitor >= 0 && choice.Monitor < monitors.Count ? monitors[choice.Monitor] : monitors.Count > 0 ? monitors[0] : MonitorInfo.Unknown;
+
+    public static IReadOnlyList<ScreenSize> Sizes(WindowMode mode, MonitorInfo monitor)
+    {
+        if (!monitor.Known) return Common;
+        IEnumerable<ScreenSize> sizes = mode switch
+        {
+            WindowMode.Borderless => [monitor.Desktop],
+            WindowMode.FullScreen => monitor.Modes.Where(m => m.Width >= Smallest.Width && m.Height >= Smallest.Height).Append(monitor.Desktop),
+            _ => Common.Where(s => s.Width <= monitor.Desktop.Width && s.Height <= monitor.Desktop.Height),
+        };
+        var list = sizes.Distinct().OrderBy(s => s.Width).ThenBy(s => s.Height).ToArray();
+        return list.Length > 0 ? list : [monitor.Desktop];
+    }
+
+    /// <summary>The choice as it can be shown now: a monitor that is gone, a size that does not fit or cannot be switched to, and
+    /// nonsense from the file all end at something that works.</summary>
+    public static WindowChoice Fit(WindowChoice choice, IReadOnlyList<MonitorInfo> monitors)
+    {
+        var monitor = MonitorOf(choice, monitors);
+        int index = Math.Max(0, monitors.ToList().IndexOf(monitor));
+        var size = new ScreenSize(choice.Width, choice.Height);
+        if (size.Width < Smallest.Width || size.Height < Smallest.Height || size.Width > 16384 || size.Height > 16384)
+            size = new(WindowChoice.DefaultWidth, WindowChoice.DefaultHeight);
+        if (monitor.Known)
+            size = choice.Mode switch
+            {
+                WindowMode.Window => new(Math.Min(size.Width, monitor.Desktop.Width), Math.Min(size.Height, monitor.Desktop.Height)),
+                WindowMode.FullScreen when Sizes(WindowMode.FullScreen, monitor).Contains(size) => size,
+                _ => monitor.Desktop,
+            };
+        return new() { Mode = choice.Mode, Width = size.Width, Height = size.Height, Monitor = index };
+    }
+
+    public static WindowChoice StepMode(WindowChoice now, int direction, IReadOnlyList<MonitorInfo> monitors)
+    {
+        var mode = (WindowMode)((((int)now.Mode + Math.Sign(direction)) % 3 + 3) % 3);
+        var desktop = MonitorOf(now, monitors).Desktop;
+        // A window as large as the whole screen has its title bar outside it.
+        bool shrink = mode == WindowMode.Window && now.Width >= desktop.Width && desktop.Width > WindowChoice.DefaultWidth;
+        return Fit(shrink ? now with { Mode = mode, Width = WindowChoice.DefaultWidth, Height = WindowChoice.DefaultHeight }
+            : mode == WindowMode.FullScreen && desktop.Width > 0 ? now with { Mode = mode, Width = desktop.Width, Height = desktop.Height }
+            : now with { Mode = mode }, monitors);
+    }
+
+    public static WindowChoice StepSize(WindowChoice now, int direction, IReadOnlyList<MonitorInfo> monitors)
+    {
+        var sizes = Sizes(now.Mode, MonitorOf(now, monitors));
+        var size = new ScreenSize(now.Width, now.Height);
+        int at = sizes.ToList().IndexOf(size);
+        // A size of the player's own (dragged with the mouse) lies between two of the list.
+        if (at < 0) at = sizes.Count(s => (s.Width, s.Height).CompareTo((size.Width, size.Height)) < 0) - (direction > 0 ? 1 : 0);
+        var next = sizes[((at + Math.Sign(direction)) % sizes.Count + sizes.Count) % sizes.Count];
+        return now with { Width = next.Width, Height = next.Height };
+    }
+
+    public static WindowChoice StepMonitor(WindowChoice now, int direction, IReadOnlyList<MonitorInfo> monitors)
+    {
+        if (monitors.Count < 2) return now;
+        int next = ((now.Monitor + Math.Sign(direction)) % monitors.Count + monitors.Count) % monitors.Count;
+        var desktop = monitors[next].Desktop;
+        return Fit(now.Mode == WindowMode.Window ? now with { Monitor = next }
+            : now with { Monitor = next, Width = desktop.Width, Height = desktop.Height }, monitors);
+    }
+
+    public static string Name(WindowMode mode) => mode switch
+    {
+        WindowMode.Borderless => "Borderless", WindowMode.FullScreen => "Full screen", _ => "In a window",
+    };
+}
+
+/// <summary>LA1 — the monitors as SDL sees them, the library MonoGame's desktop version runs on. It has no public way to ask.</summary>
+public static class Monitors
+{
+    [StructLayout(LayoutKind.Sequential)] private struct Bounds { public int X, Y, W, H; }
+    [StructLayout(LayoutKind.Sequential)] private struct DisplayMode { public uint Format; public int W, H, Refresh; public IntPtr Driver; }
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int Count();
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int CountOf(int display);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int BoundsOf(int display, out Bounds bounds);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ModeOf(int display, int mode, out DisplayMode found);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr NameOf(int display);
+
+    /// <summary>After the game window exists. Empty when nothing tells them (Android, no SDL).</summary>
+    public static IReadOnlyList<MonitorInfo> Read()
+    {
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser()) return [];
+        foreach (string name in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
+        {
+            if (!NativeLibrary.TryLoad(name, typeof(Microsoft.Xna.Framework.Game).Assembly, null, out var sdl)) continue;
+            T? Get<T>(string function) where T : Delegate
+                => NativeLibrary.TryGetExport(sdl, function, out var at) ? Marshal.GetDelegateForFunctionPointer<T>(at) : null;
+            if (Get<Count>("SDL_GetNumVideoDisplays") is not { } count || Get<BoundsOf>("SDL_GetDisplayBounds") is not { } bounds
+                || Get<CountOf>("SDL_GetNumDisplayModes") is not { } modes || Get<ModeOf>("SDL_GetDisplayMode") is not { } mode
+                || Get<NameOf>("SDL_GetDisplayName") is not { } title) return [];
+            var found = new List<MonitorInfo>();
+            for (int i = 0; i < count(); i++)
+            {
+                if (bounds(i, out var at) != 0) return found;
+                var sizes = new List<ScreenSize>();
+                for (int m = 0; m < modes(i); m++)
+                    if (mode(i, m, out var one) == 0) sizes.Add(new(one.W, one.H));
+                found.Add(new(Marshal.PtrToStringUTF8(title(i)) ?? "", at.X, at.Y, new(at.W, at.H), sizes.Distinct().ToArray()));
+            }
+            return found;
+        }
+        return [];
+    }
+}

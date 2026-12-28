@@ -374,6 +374,14 @@ public sealed class OptionsMenuModel
     private const string BombProposalsDetail = "while you command a skirmish, a popup asks who leads the next one";
     private const string AiPilotDetail = "a bot flies your ship until you touch the controls (offline skirmish and servers that allow it, off in every new battle)";
 
+    /// <summary>LA1 — a menu that shows <paramref name="page"/>, for the start window's lists.</summary>
+    public static OptionsMenuModel At(Page page) => new() { Current = page };
+
+    /// <summary>LA1 — rows that leave the list they are in.</summary>
+    public static bool OpensAnotherScreen(OptionsCommand command) => command is OptionsCommand.GraphicsSettings or OptionsCommand.MapKeysAndControls
+        or OptionsCommand.OpenRemodels or OptionsCommand.OpenSoundMenu or OptionsCommand.OpenGameMenu or OptionsCommand.OpenChatMenu
+        or OptionsCommand.OpenMouseMenu or OptionsCommand.OpenVisualsMenu or OptionsCommand.OpenVolumesMenu;
+
     /// <summary>Move the highlight inside the current page, wrapping.</summary>
     public void Move(int delta, OptionsState state)
     {

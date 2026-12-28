@@ -224,6 +224,21 @@ in the in-flight Ctrl+F6 panel.
 | `--asteroids` | `native`, `imported` | `native` | Art source only: same rocks, positions, sizes. |
 | Effects detail (Ctrl+F6 panel) | Low / Medium / High | platform default | Low drops soft particles and bloom. |
 
+## The start window
+
+It shows the same settings as the options menu and the Ctrl+F6 panel, before the main menu. **Experience** is the look switch below.
+**Quality** sets eight graphics settings at once and never touches the look:
+
+| Quality | What differs from Best |
+| --- | --- |
+| Best | nothing: the defaults of this page |
+| High | distant ships as sprites or simpler meshes (`ships.fullDetail` off) |
+| Medium | as High, with effects detail Low and at most 512 MB for detailed textures |
+| Low | as Medium, without detailed textures |
+
+Best keeps antialiasing and HD lighting off, as they are for a new player. Any other mix is shown as "Your own" and is kept while you try the presets.
+Measured costs: [`docs/reports/START_WINDOW_LA1.md`](reports/START_WINDOW_LA1.md).
+
 ## Three ready sets
 
 In the game: **Options → Look** goes through New (the default), Best looking and Original, sounds and HUD included. With a remodel pack

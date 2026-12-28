@@ -193,6 +193,18 @@ public sealed class IntroPreferences
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RemodelOfferDismissed { get; set; }
 
+#if !BROWSER
+    /// <summary>LA1 — the window the player chose in the start window. Absent: 1280x720 in a window.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StartWindow.WindowChoice? Window { get; set; }
+    /// <summary>LA1 — the graphics settings the player had made before choosing a preset, offered again beside the presets.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Rendering.QualityState? OwnQuality { get; set; }
+#endif
+    /// <summary>LA1 — "do not show again" in the start window.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SkipStartWindow { get; set; }
+
     /// <summary>MA-047 — the look packs that are on, by folder name, in the order they were turned on: the last one wins.
     /// Absent when there are none. A pack that is away for now stays listed.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

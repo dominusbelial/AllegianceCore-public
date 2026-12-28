@@ -61,7 +61,10 @@ Connection: edit player.json in your per-user AllegianceCore config directory:
   macOS: ~/Library/Application Support/AllegianceCore/player.json
 Example (replace the public example hostname with your server operator's address):
   {"Server":"game.example.org","Port":6073,"Pilot":"My Pilot","Lobby":"http://127.0.0.1:5000"}
-The launcher creates the file on first run. The client opens the main menu.
+The launcher creates the file on first run. The client opens the start window
+(experience, quality, window, volumes, mouse), and Play leads to the main menu.
+"Do not show this window again" skips it; --start-window shows it again.
+If the picture does not work after a change, start once with --safe-settings.
 Single Player -> Skirmish runs entirely on your machine with the bundled host.
 Server/Port remember a Direct Connect destination; Lobby sets the multiplayer
 directory URL supplied by your operator (the default is local). No public server

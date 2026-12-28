@@ -72,138 +72,7 @@ public sealed partial class Game1
             if (changed != volumes) ChangeOptionsVolumes(changed);
         }
 
-        void Run(OptionsMenuModel.OptionsCommand cmd)
-        {
-            bool handled = false;
-            HandlePlatformOptionsCommand(cmd, ref handled);
-            if (handled) return;
-            // P871 / SIM-0412 — every MDL button click starts its cue and forces
-            // the audio update NOW (native SoundIDEventSink, trekmdl.cpp:452-478;
-            // the click must not wait behind the button's own work).
-            if (OptionsSound is { } buttonAudio)
-                Audio.SoundIdEventSink.Fire(buttonAudio, Allegiance.Core.Audio.NativeSoundCatalog.IdOf("mouseclickSound"));
-            switch (cmd)
-            {
-                case OptionsMenuModel.OptionsCommand.GraphicsSettings:   // native idmOptions
-                    _graphicsSettingsVisible = true;
-                    _introView = IntroView.Main;
-                    break;
-                case OptionsMenuModel.OptionsCommand.OpenSoundMenu:
-                case OptionsMenuModel.OptionsCommand.OpenGameMenu:
-                case OptionsMenuModel.OptionsCommand.OpenChatMenu:
-                case OptionsMenuModel.OptionsCommand.OpenMouseMenu:
-                case OptionsMenuModel.OptionsCommand.OpenVisualsMenu:   // P979 — port extension
-                case OptionsMenuModel.OptionsCommand.OpenVolumesMenu:   // SD1 — port extension
-                    _optionsMenu.Activate(state);          // descend one level
-                    break;
-                case OptionsMenuModel.OptionsCommand.MapKeysAndControls: // native idmConfigure 'C'
-                    ToggleKeyBindings();
-                    _introView = IntroView.Main;
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleMusic:         // native idmToggleMusic
-                    OptionsMusic?.Toggle();
-                    break;
-                case OptionsMenuModel.OptionsCommand.CycleAudioQuality:
-                    CycleOptionsAudioQuality();
-                    break;
-                case OptionsMenuModel.OptionsCommand.Toggle3DSound:       // P893 — port addition (no native counterpart)
-                    ToggleOptions3DSound();
-                    break;
-#if !BROWSER
-                case OptionsMenuModel.OptionsCommand.ToggleVoiceCaptions:   // MA-016 — port addition
-                    ToggleOptionsVoiceCaptions();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleOnlineMusic:   // GM3 — port addition
-                    ToggleOnlineMusic();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleBotChatter:   // port addition
-                    ToggleBotChatter();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleBombProposals:   // BM1 — port addition
-                    ToggleBombProposals();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleNewEffects:   // port addition
-                    ToggleNewEffects();
-                    break;
-#endif
-                case OptionsMenuModel.OptionsCommand.MusicVolumeUp:       // native idmMusicVolumeUp
-                    OptionsMusic?.VolumeUp();
-                    break;
-                case OptionsMenuModel.OptionsCommand.MusicVolumeDown:     // native idmMusicVolumeDown
-                    OptionsMusic?.VolumeDown();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleFilterChatsToAll: // native idmFilterChatsToAll
-                    ToggleOptionsChatFilter();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleMuteChatSender:    // native idmContextMutePlayer 'M'
-                    ToggleOptionsChatMute();
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleLinearControls:   // native idmToggleLinearControls 'L'
-                    _mouseFlight.LinearControls = !_mouseFlight.LinearControls;
-                    Console.WriteLine($"[intro] game options: linear controls -> {(_mouseFlight.LinearControls ? "on" : "off")}");
-                    break;
-                case OptionsMenuModel.OptionsCommand.CycleDeadzone:          // native idmToggleLargeDeadZone 'Z'
-                {
-                    var presets = Flight.MouseFlightController.DeadzonePresets;
-                    int i = System.Array.FindIndex(presets, d => MathF.Abs(d - _mouseFlight.Deadzone) < 0.0005f);
-                    i = i < 0 ? 0 : (i + 1) % presets.Length;
-                    _mouseFlight.Deadzone = presets[i];
-                    Console.WriteLine($"[intro] game options: mouse dead zone -> {presets[i]:0.00}");
-                    break;
-                }
-                case OptionsMenuModel.OptionsCommand.ToggleFlipY:            // native idmToggleFlipY 'Y'
-                    // P948 — persist it (native ToggleFlipY saves FlipY,
-                    // WinTrek.cpp:5297-5305) through the same setter the in-flight
-                    // key uses, so both paths write one value.
-                    SetInvertMouseY(!_mouseFlight.InvertPitch);
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleVirtualJoystick:  // native idmToggleVirtualJoystick 'J'
-                    _mouseFlightEnabled = !_mouseFlightEnabled;
-                    if (_mouseFlightEnabled) _mouseFlight.Enable(); else _mouseFlight.Reset();
-                    Console.WriteLine($"[intro] game options: virtual joystick -> {(_mouseFlightEnabled ? "on" : "off")}");
-                    break;
-                case OptionsMenuModel.OptionsCommand.ToggleForceFeedback:     // native idmToggleEnableFeedback 'E'
-                    ToggleForceFeedback();
-                    break;
-                // P948 — native's Mouse Options items (idmMouseSensUp/Down,
-                // WinTrek.cpp:4612-4613 → AdjustMouseSens :5512-5531): one 0.01
-                // step, clamped to [0.1, 2.0], SAVED.
-                case OptionsMenuModel.OptionsCommand.MouseSensitivityUp:
-                    StepMouseSensitivity(+1);
-                    break;
-                case OptionsMenuModel.OptionsCommand.MouseSensitivityDown:
-                    StepMouseSensitivity(-1);
-                    break;
-                // P979 — the Visuals page: the command is generic and acts on the
-                // flag whose row was activated. The live object is updated in place
-                // (the flight render reads it every frame) and the profile copy is
-                // saved, so the choice survives a restart.
-                case OptionsMenuModel.OptionsCommand.ToggleVisualFlag:
-                    ToggleVisualFlag(_optionsMenu.VisualKeyAt(_optionsMenu.Row0, state));
-                    break;
-                case OptionsMenuModel.OptionsCommand.RaiseVisualRange:
-                    StepVisualRange(_optionsMenu.VisualKeyAt(_optionsMenu.Row0, state), +1);
-                    break;
-                case OptionsMenuModel.OptionsCommand.LowerVisualRange:
-                    StepVisualRange(_optionsMenu.VisualKeyAt(_optionsMenu.Row0, state), -1);
-                    break;
-#if !BROWSER
-                case OptionsMenuModel.OptionsCommand.CycleAntialiasing:
-                    _upscaling.Antialiasing = Rendering.AntialiasingOptions.Next(_upscaling.Antialiasing);
-                    try { _upscaling.Save(Rendering.UpscalingSettings.DefaultPath); }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                    { Console.WriteLine($"[antialiasing] cannot save graphics preferences: {e.Message}"); }
-                    break;
-                case OptionsMenuModel.OptionsCommand.OpenRemodels: EnterRemodels(fromOptions: true); break;   // RP1
-                case OptionsMenuModel.OptionsCommand.CycleSkyTier: CycleSkyTier(); break;
-                case OptionsMenuModel.OptionsCommand.CycleWholeLook: NextWholeLook(); break;
-                case OptionsMenuModel.OptionsCommand.CycleSunGlare: CycleSunGlare(); break;
-                case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
-                case OptionsMenuModel.OptionsCommand.CycleRecordingLimit: CycleRecordingLimit(); break;
-                case OptionsMenuModel.OptionsCommand.ToggleSoundMix: SwitchSoundMix(); break;
-#endif
-            }
-        }
+        void Run(OptionsMenuModel.OptionsCommand cmd) => RunOptionsCommand(cmd, _optionsMenu, state);
 
         // ESC leaves a submenu; at the root it closes the menu (native OnCancel).
         bool hotkeyRan = false;
@@ -242,6 +111,140 @@ public sealed partial class Game1
         if (Press(Keys.OemPlus) && OptionsMusic is not null) OptionsMusic.VolumeUp();
         if (Press(Keys.OemMinus) && OptionsMusic is not null) OptionsMusic.VolumeDown();
         _iPrivacyKeys = keys;
+    }
+
+    /// <summary>What a row of <paramref name="menu"/> does: the options menu's own, or (LA1) one of the start window's lists.</summary>
+    private void RunOptionsCommand(OptionsMenuModel.OptionsCommand cmd, OptionsMenuModel menu, OptionsMenuModel.OptionsState state)
+    {
+        bool handled = false;
+        HandlePlatformOptionsCommand(cmd, ref handled);
+        if (handled) return;
+        // P871 / SIM-0412 — every MDL button click starts its cue and forces
+        // the audio update NOW (native SoundIDEventSink, trekmdl.cpp:452-478;
+        // the click must not wait behind the button's own work).
+        if (OptionsSound is { } buttonAudio)
+            Audio.SoundIdEventSink.Fire(buttonAudio, Allegiance.Core.Audio.NativeSoundCatalog.IdOf("mouseclickSound"));
+        switch (cmd)
+        {
+            case OptionsMenuModel.OptionsCommand.GraphicsSettings:   // native idmOptions
+                _graphicsSettingsVisible = true;
+                _introView = IntroView.Main;
+                break;
+            case OptionsMenuModel.OptionsCommand.OpenSoundMenu:
+            case OptionsMenuModel.OptionsCommand.OpenGameMenu:
+            case OptionsMenuModel.OptionsCommand.OpenChatMenu:
+            case OptionsMenuModel.OptionsCommand.OpenMouseMenu:
+            case OptionsMenuModel.OptionsCommand.OpenVisualsMenu:   // P979 — port extension
+            case OptionsMenuModel.OptionsCommand.OpenVolumesMenu:   // SD1 — port extension
+                menu.Activate(state);          // descend one level
+                break;
+            case OptionsMenuModel.OptionsCommand.MapKeysAndControls: // native idmConfigure 'C'
+                ToggleKeyBindings();
+                _introView = IntroView.Main;
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleMusic:         // native idmToggleMusic
+                OptionsMusic?.Toggle();
+                break;
+            case OptionsMenuModel.OptionsCommand.CycleAudioQuality:
+                CycleOptionsAudioQuality();
+                break;
+            case OptionsMenuModel.OptionsCommand.Toggle3DSound:       // P893 — port addition (no native counterpart)
+                ToggleOptions3DSound();
+                break;
+#if !BROWSER
+            case OptionsMenuModel.OptionsCommand.ToggleVoiceCaptions:   // MA-016 — port addition
+                ToggleOptionsVoiceCaptions();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleOnlineMusic:   // GM3 — port addition
+                ToggleOnlineMusic();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleBotChatter:   // port addition
+                ToggleBotChatter();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleBombProposals:   // BM1 — port addition
+                ToggleBombProposals();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleNewEffects:   // port addition
+                ToggleNewEffects();
+                break;
+#endif
+            case OptionsMenuModel.OptionsCommand.MusicVolumeUp:       // native idmMusicVolumeUp
+                OptionsMusic?.VolumeUp();
+                break;
+            case OptionsMenuModel.OptionsCommand.MusicVolumeDown:     // native idmMusicVolumeDown
+                OptionsMusic?.VolumeDown();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleFilterChatsToAll: // native idmFilterChatsToAll
+                ToggleOptionsChatFilter();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleMuteChatSender:    // native idmContextMutePlayer 'M'
+                ToggleOptionsChatMute();
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleLinearControls:   // native idmToggleLinearControls 'L'
+                _mouseFlight.LinearControls = !_mouseFlight.LinearControls;
+                Console.WriteLine($"[intro] game options: linear controls -> {(_mouseFlight.LinearControls ? "on" : "off")}");
+                break;
+            case OptionsMenuModel.OptionsCommand.CycleDeadzone:          // native idmToggleLargeDeadZone 'Z'
+            {
+                var presets = Flight.MouseFlightController.DeadzonePresets;
+                int i = System.Array.FindIndex(presets, d => MathF.Abs(d - _mouseFlight.Deadzone) < 0.0005f);
+                i = i < 0 ? 0 : (i + 1) % presets.Length;
+                _mouseFlight.Deadzone = presets[i];
+                Console.WriteLine($"[intro] game options: mouse dead zone -> {presets[i]:0.00}");
+                break;
+            }
+            case OptionsMenuModel.OptionsCommand.ToggleFlipY:            // native idmToggleFlipY 'Y'
+                // P948 — persist it (native ToggleFlipY saves FlipY,
+                // WinTrek.cpp:5297-5305) through the same setter the in-flight
+                // key uses, so both paths write one value.
+                SetInvertMouseY(!_mouseFlight.InvertPitch);
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleVirtualJoystick:  // native idmToggleVirtualJoystick 'J'
+                _mouseFlightEnabled = !_mouseFlightEnabled;
+                if (_mouseFlightEnabled) _mouseFlight.Enable(); else _mouseFlight.Reset();
+                Console.WriteLine($"[intro] game options: virtual joystick -> {(_mouseFlightEnabled ? "on" : "off")}");
+                break;
+            case OptionsMenuModel.OptionsCommand.ToggleForceFeedback:     // native idmToggleEnableFeedback 'E'
+                ToggleForceFeedback();
+                break;
+            // P948 — native's Mouse Options items (idmMouseSensUp/Down,
+            // WinTrek.cpp:4612-4613 → AdjustMouseSens :5512-5531): one 0.01
+            // step, clamped to [0.1, 2.0], SAVED.
+            case OptionsMenuModel.OptionsCommand.MouseSensitivityUp:
+                StepMouseSensitivity(+1);
+                break;
+            case OptionsMenuModel.OptionsCommand.MouseSensitivityDown:
+                StepMouseSensitivity(-1);
+                break;
+            // P979 — the Visuals page: the command is generic and acts on the
+            // flag whose row was activated. The live object is updated in place
+            // (the flight render reads it every frame) and the profile copy is
+            // saved, so the choice survives a restart.
+            case OptionsMenuModel.OptionsCommand.ToggleVisualFlag:
+                ToggleVisualFlag(menu.VisualKeyAt(menu.Row0, state));
+                break;
+            case OptionsMenuModel.OptionsCommand.RaiseVisualRange:
+                StepVisualRange(menu.VisualKeyAt(menu.Row0, state), +1);
+                break;
+            case OptionsMenuModel.OptionsCommand.LowerVisualRange:
+                StepVisualRange(menu.VisualKeyAt(menu.Row0, state), -1);
+                break;
+#if !BROWSER
+            case OptionsMenuModel.OptionsCommand.CycleAntialiasing:
+                _upscaling.Antialiasing = Rendering.AntialiasingOptions.Next(_upscaling.Antialiasing);
+                try { _upscaling.Save(Rendering.UpscalingSettings.DefaultPath); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                { Console.WriteLine($"[antialiasing] cannot save graphics preferences: {e.Message}"); }
+                break;
+            case OptionsMenuModel.OptionsCommand.OpenRemodels: EnterRemodels(fromOptions: true); break;   // RP1
+            case OptionsMenuModel.OptionsCommand.CycleSkyTier: CycleSkyTier(); break;
+            case OptionsMenuModel.OptionsCommand.CycleWholeLook: NextWholeLook(); break;
+            case OptionsMenuModel.OptionsCommand.CycleSunGlare: CycleSunGlare(); break;
+            case OptionsMenuModel.OptionsCommand.ToggleRecordMatches: ToggleRecordMatches(); break;
+            case OptionsMenuModel.OptionsCommand.CycleRecordingLimit: CycleRecordingLimit(); break;
+            case OptionsMenuModel.OptionsCommand.ToggleSoundMix: SwitchSoundMix(); break;
+#endif
+        }
     }
 
     /// <summary>P806 — the live switch state the options menu labels render.</summary>
