@@ -370,10 +370,13 @@ public sealed partial class NativeShipRenderer
                 yield return true;
             }
             VertexBuffer? vertices = null, pbr = null, legacyPbr = null, legacyClassic = null;
-            foreach (bool _ in Fill(mesh.Vertices, b => vertices = b)) yield return true;
             foreach (bool _ in Fill(mesh.Pbr, b => pbr = b)) yield return true;
+            // A PbrVertex begins with the plain vertex, so the plain draws can read the same buffers: 400 MiB less for two factions.
+            if (pbr is not null) vertices = pbr;
+            else foreach (bool _ in Fill(mesh.Vertices, b => vertices = b)) yield return true;
             foreach (bool _ in Fill(mesh.LegacyPbr, b => legacyPbr = b)) yield return true;
-            foreach (bool _ in Fill(mesh.LegacyClassic, b => legacyClassic = b)) yield return true;
+            if (legacyPbr is not null) legacyClassic = legacyPbr;
+            else foreach (bool _ in Fill(mesh.LegacyClassic, b => legacyClassic = b)) yield return true;
             var remodel = owner._remodel!;
             string name = stem;
             done(NativeShipGeometry.Uploaded(vertices!, indices, new(mesh.Parts, pbr, legacyPbr, legacyClassic, () =>

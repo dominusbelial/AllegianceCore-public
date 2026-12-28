@@ -413,6 +413,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         _look = _looks.Length - 1; _shot = Math.Min(_shot, _shots.Length - 1);
         if (option("sheet", "") is { Length: > 0 } sheet) Sheet(sheet);
         Done = true;
+        if (option("resources", "off") == "on") OnTheCard.Print(GraphicsDevice);
         Console.WriteLine($"NL1_PROOF_DONE {_watch.Elapsed.TotalSeconds:0} s");
         game.Exit();
     }

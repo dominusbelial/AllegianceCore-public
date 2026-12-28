@@ -53,8 +53,10 @@ public sealed class NativeMaterialParts : IDisposable
     private VertexBuffer? _pbr, _legacyPbr, _legacyClassic;
     private VertexPositionNormalTexture[]? _legacyVertices;
     private readonly float _radius;
+    /// <summary>The plain draw reads this HD buffer too, so it is counted once.</summary>
+    internal bool Shares(VertexBuffer vertices) => ReferenceEquals(vertices, _pbr);
     public long GpuBytes => NativeShipRenderer.NativeShipGeometry.Size(_pbr) + NativeShipRenderer.NativeShipGeometry.Size(_legacyPbr)
-        + NativeShipRenderer.NativeShipGeometry.Size(_legacyClassic);
+        + (ReferenceEquals(_legacyClassic, _legacyPbr) ? 0 : NativeShipRenderer.NativeShipGeometry.Size(_legacyClassic));
 
     public NativeMaterialParts(IReadOnlyList<MdlMesh> meshes, VertexPositionNormalTexture[] vertices, uint[] indices)
     {

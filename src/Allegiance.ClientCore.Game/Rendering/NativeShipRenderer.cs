@@ -550,7 +550,7 @@ public sealed partial class NativeShipRenderer : IDisposable
         private VertexBuffer? _pbrVertices;
         private IReadOnlyList<MdlMesh> _source = [];
         /// <summary>Every buffer made so far, the HD ones included.</summary>
-        public long GpuBytes => Size(Vertices) + Size(_pbrVertices) + Materials.GpuBytes + (long)Indices.IndexCount * sizeof(uint);
+        public long GpuBytes => (Materials.Shares(Vertices) ? 0 : Size(Vertices)) + Size(_pbrVertices) + Materials.GpuBytes + (long)Indices.IndexCount * sizeof(uint);
         internal static long Size(VertexBuffer? buffer) => buffer is null ? 0 : (long)buffer.VertexCount * buffer.VertexDeclaration.VertexStride;
         public VertexBuffer PbrVertices(GraphicsDevice gd)
         {
