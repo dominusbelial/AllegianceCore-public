@@ -208,6 +208,16 @@ internal sealed class Client : IDisposable
     public void Dispose() { Set("_quickPlayMouse", null); Game.Dispose(); }
 }
 
+/// <summary>What SDL itself says about the window.</summary>
+internal static class Sdl
+{
+    [System.Runtime.InteropServices.DllImport("libSDL2-2.0.so.0")] private static extern uint SDL_GetWindowFlags(IntPtr window);
+    [System.Runtime.InteropServices.DllImport("libSDL2-2.0.so.0")] private static extern IntPtr SDL_GetHint(string name);
+    public static bool CoversDesktop(IntPtr window) => (SDL_GetWindowFlags(window) & 0x1001) == 0x1001;   // SDL_WINDOW_FULLSCREEN_DESKTOP
+    public static bool FullScreen(IntPtr window) => (SDL_GetWindowFlags(window) & 1) != 0;
+    public static string? Hint(string name) => System.Runtime.InteropServices.Marshal.PtrToStringUTF8(SDL_GetHint(name));
+}
+
 internal static class Check
 {
     private static int _checks;
@@ -235,11 +245,17 @@ internal static class Check
             client.Press(Keys.Enter);
             Is(client.View == "Main" && client.Model.Question == StartQuestion.None, "Enter plays at once, without a question");
             Is(client.Game.Window.IsBorderless && client.Size == (desktop.Width, desktop.Height), $"borderless at the monitor's size, {client.Size}");
+            Is(device.IsFullScreen && !device.HardwareModeSwitch && Sdl.CoversDesktop(client.Game.Window.Handle), "SDL is asked for a full screen without a mode switch, so that no dock lies over the game");
+            Is(Sdl.Hint("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS") == "0", "it stays in sight when another program gets the keys");
             Is(client.Get<LauncherShip?>("_launcherShip") is null, "the ship's picture is freed");
             Is(File.ReadAllText(IntroPreferences.FilePath) == before && !File.Exists(UpscalingSettings.DefaultPath), "looking and Play change no settings");
         }
         using (var client = new Client(new() { Intro = true, PlayerName = "Pilot" })) Is(client.View == "Main" && client.Size == (1280, 720), $"a start that did not ask for it has the main menu in 1280x720, {client.View} {client.Size}");
         using (var client = new Client(new() { Intro = true, DefaultWindow = true, PlayerName = "Pilot" })) Is(client.View == "Main" && client.Game.Window.IsBorderless && client.Size == (desktop.Width, desktop.Height), "do not show again: straight to the menu, borderless");
+        using (var client = new Client(new() { Intro = true, Borderless = true, WindowWidth = desktop.Width, WindowHeight = desktop.Height, PlayerName = "Pilot" }))
+            Is(Sdl.CoversDesktop(client.Game.Window.Handle) && client.Size == (desktop.Width, desktop.Height), "--borderless as large as the monitor covers the desktop");
+        using (var client = new Client(new() { Intro = true, Borderless = true, WindowWidth = 800, WindowHeight = desktop.Height, PlayerName = "Pilot" }))
+            Is(!Sdl.FullScreen(client.Game.Window.Handle) && client.Game.Window.IsBorderless && client.Size == (800, desktop.Height), "--borderless for a recording is a frameless window as before");
         var both = new WindowChoice { Mode = WindowMode.Borderless, Width = desktop.Width, Height = desktop.Height };
         using (var client = new Client(Start(both))) Is(!client.Game.Window.IsBorderless && client.Size != (desktop.Width, desktop.Height), "the launcher is a plain window also after a borderless game");
 
@@ -508,11 +524,11 @@ internal static class Check
             client.Set("_chosenWindow", new WindowChoice { Mode = mode, Width = width, Height = height });
             client.Model.Show(StartPage.First); client.Press(Keys.Enter);
         }
-        void Launcher(string why) => Is(client.View == "Start" && client.Size == launcher && !device.IsFullScreen && !client.Game.Window.IsBorderless && client.Model.Question == StartQuestion.None && Saved.Window is null, $"{why}: the launcher is back, {client.Size}");
+        void Launcher(string why) => Is(!Sdl.FullScreen(client.Game.Window.Handle) && client.View == "Start" && client.Size == launcher && !device.IsFullScreen && !client.Game.Window.IsBorderless && client.Model.Question == StartQuestion.None && Saved.Window is null, $"{why}: the launcher is back, {client.Size}");
         foreach (var mode in new[] { WindowMode.Borderless, WindowMode.FullScreen })
         {
             Play(desktop.Width, desktop.Height, mode);
-            Is(client.Model.Question == StartQuestion.KeepWindow && client.Size == (desktop.Width, desktop.Height) && device.IsFullScreen == (mode == WindowMode.FullScreen)
+            Is(client.Model.Question == StartQuestion.KeepWindow && client.Size == (desktop.Width, desktop.Height) && device.IsFullScreen && Sdl.CoversDesktop(client.Game.Window.Handle)
                 && client.Game.Window.IsBorderless == (mode == WindowMode.Borderless), $"{mode} fills the monitor and asks, {client.Size}");
             Is(Saved.Window is null, "nothing is saved before the answer");
             client.Press(Keys.Escape);

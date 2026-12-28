@@ -1983,11 +1983,7 @@ public sealed partial class Game1 : Game
         // before the first flight frame, exactly where native reads them in
         // TrekResources::Initialize (WinTrek.cpp:2809-2811,3048).
         LoadMouseOptions();
-        if (_launchBorderless)
-        {
-            Window.IsBorderless = true;
-            Window.Position = Point.Zero;
-        }
+        if (_launchBorderless) ShowBorderlessArgument();
 
         // Real text input for the chat line (MonoGame Window.TextInput — NOT a
         // manual Keyboard.GetState() scan, which misses shift/caps/punctuation).

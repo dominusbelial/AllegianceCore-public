@@ -94,6 +94,14 @@ public static class WindowRules
         return new() { Mode = choice.Mode, Width = size.Width, Height = size.Height, Monitor = index };
     }
 
+    /// <summary>A frameless window at the desktop's top left that is exactly as large as the monitor there, as a choice; null when it is not.</summary>
+    public static WindowChoice? Covers(WindowChoice window, IReadOnlyList<MonitorInfo> monitors)
+    {
+        for (int i = 0; i < monitors.Count; i++)
+            if (monitors[i] is { Known: true, X: 0, Y: 0 } at && at.Desktop == new ScreenSize(window.Width, window.Height)) return window with { Mode = WindowMode.Borderless, Monitor = i };
+        return null;
+    }
+
     public static WindowChoice StepMode(WindowChoice now, int direction, IReadOnlyList<MonitorInfo> monitors)
     {
         var mode = (WindowMode)((((int)now.Mode + Math.Sign(direction)) % 3 + 3) % 3);
@@ -142,7 +150,21 @@ public static class Monitors
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int ModeOf(int display, int mode, out DisplayMode found);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr NameOf(int display);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DisplayOf(IntPtr window);
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int HintOf([MarshalAs(UnmanagedType.LPUTF8Str)] string name, [MarshalAs(UnmanagedType.LPUTF8Str)] string value);
     private static readonly string[] Libraries = ["libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib"];
+
+    /// <summary>Whether a full screen disappears when another program gets the keys. Only where the monitor's mode was switched for it: a
+    /// borderless game stays in sight on its monitor while the player works on another one.</summary>
+    public static void MinimiseWhenLeft(bool on)
+    {
+        if (OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser()) return;
+        foreach (string name in Libraries)
+            if (NativeLibrary.TryLoad(name, typeof(Microsoft.Xna.Framework.Game).Assembly, null, out var sdl))
+            {
+                if (NativeLibrary.TryGetExport(sdl, "SDL_SetHint", out var at)) Marshal.GetDelegateForFunctionPointer<HintOf>(at)("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS", on ? "1" : "0");
+                return;
+            }
+    }
 
     /// <summary>The monitor most of the window lies on, counted as in <see cref="Read"/>; 0 when nothing tells.</summary>
     public static int Under(IntPtr window)

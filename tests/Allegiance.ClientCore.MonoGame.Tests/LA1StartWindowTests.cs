@@ -167,6 +167,16 @@ public sealed class LA1StartWindowTests : IDisposable
     }
 
     [Fact]
+    public void Only_a_frameless_window_of_the_monitors_size_covers_the_desktop()
+    {
+        MonitorInfo[] both = [new("side", 5120, 0, new(1366, 768), []), new("main", 0, 0, new(5120, 2160), [])];
+        Assert.Equal(new WindowChoice { Mode = WindowMode.Borderless, Width = 5120, Height = 2160, Monitor = 1 }, WindowRules.Covers(new() { Width = 5120, Height = 2160 }, both));
+        Assert.Null(WindowRules.Covers(new() { Width = 3840, Height = 2160 }, both));   // a recording as high as the screen
+        Assert.Null(WindowRules.Covers(new() { Width = 1366, Height = 768 }, both));
+        Assert.Null(WindowRules.Covers(new() { Width = 5120, Height = 2160 }, []));
+    }
+
+    [Fact]
     public void Stepping_goes_through_every_size_and_comes_back()
     {
         MonitorInfo[] both = [Wide, Small];

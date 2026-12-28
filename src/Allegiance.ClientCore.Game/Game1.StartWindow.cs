@@ -98,11 +98,13 @@ public sealed partial class Game1
             Window.IsBorderless = choice.Mode == WindowMode.Borderless;
             if (choice.Mode != WindowMode.Window) Window.Position = new Point(monitor.X, monitor.Y);
             (_graphics.PreferredBackBufferWidth, _graphics.PreferredBackBufferHeight) = (choice.Width, choice.Height);
+            // Without a mode switch the desktop knows the window as a full screen and keeps its docks and panels below. A window that only has
+            // the monitor's size and no frame stays under them.
             _graphics.HardwareModeSwitch = choice.Mode == WindowMode.FullScreen && new ScreenSize(choice.Width, choice.Height) != monitor.Desktop;
-            _graphics.IsFullScreen = choice.Mode == WindowMode.FullScreen;
+            Monitors.MinimiseWhenLeft(_graphics.HardwareModeSwitch);
+            _graphics.IsFullScreen = choice.Mode != WindowMode.Window;
             _graphics.ApplyChanges();
-            if (choice.Mode == WindowMode.Borderless) Window.Position = new Point(monitor.X, monitor.Y);
-            else if (choice.Mode == WindowMode.Window && monitor.Known && (centre || before.Mode != WindowMode.Window || before.Monitor != choice.Monitor))
+            if (choice.Mode == WindowMode.Window && monitor.Known && (centre || before.Mode != WindowMode.Window || before.Monitor != choice.Monitor))
                 Window.Position = new Point(monitor.X + (monitor.Desktop.Width - choice.Width) / 2, monitor.Y + Math.Max(32, (monitor.Desktop.Height - choice.Height) / 2));
         }
         catch (Exception e) when (e is InvalidOperationException or NoSuitableGraphicsDeviceException or ArgumentException)
@@ -111,6 +113,16 @@ public sealed partial class Game1
         }
         _shownWindow = choice;
         Console.WriteLine($"[window] {(_launcherShown ? "launcher" : choice.Mode)} {choice.Width}x{choice.Height} on monitor {choice.Monitor + 1} of {Math.Max(1, _monitors.Count)}");
+    }
+
+    /// <summary><c>--borderless</c>: at the top left, for recordings a part of the screen wide. As large as the monitor it covers the desktop.</summary>
+    private void ShowBorderlessArgument()
+    {
+        if (_launcherShown) return;   // --start-window beside it
+        if (_monitors.Count == 0) _monitors = Monitors.Read();
+        if (WindowRules.Covers(_shownWindow, _monitors) is { } whole) { ShowWindow(whole); return; }
+        Window.IsBorderless = true;
+        Window.Position = Point.Zero;
     }
 
     private void SaveWindow(WindowChoice? choice)

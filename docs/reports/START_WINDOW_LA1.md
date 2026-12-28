@@ -30,6 +30,11 @@ The launcher itself is never full screen. The game's window is made after Play.
 | `--window`, `--borderless` | the argument |
 | Any other argument, a join link, tools and tests | 1280x720 in a window, as before |
 
+Borderless is a full screen without a change of the monitor's mode (SDL's desktop full screen), so docks and panels of the desktop stay below the game, and it does
+not disappear when another program gets the keys. A window that only has the monitor's size and no frame stayed under the dock of GNOME. "Full screen" differs from it
+only at sizes other than the monitor's own: there the mode is switched, and the game is minimised while another program has the keys. `--borderless` stays a frameless
+window for recordings a part of the screen wide; as large as the monitor it is the same as Borderless.
+
 A newly chosen borderless or full screen asks "Keep this window?" after Play and returns to the launcher after 15 seconds without an answer. The default and an
 accepted choice do not ask.
 
