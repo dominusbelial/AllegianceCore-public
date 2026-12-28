@@ -48,7 +48,7 @@ public partial class Game1
         _cockpitDisplayContent.Read(hud.Telemetry, hud.Turret, gaugesShown: _hudSettings.ShowCenterHud,
             weaponListShown: !(hud.Info.InventoryVisible && hud.Info.Inventory is { Rows.Count: > 0 }),
             modern: ActiveHud.Id == HudSkinIds.Modern, _hudSettings.ColorBlindSafe, CaptionHud?.SkinInk);
-        _cockpitDisplay ??= new CockpitDisplay(GraphicsDevice, _hudBig);
+        _cockpitDisplay ??= new CockpitDisplay(GraphicsDevice, _portBig ?? _hudBig);
         _cockpitDisplay.Update(_cockpitDisplayContent, _nowSeconds);
     }
 

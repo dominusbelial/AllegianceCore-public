@@ -16,8 +16,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Screens;
 /// </summary>
 public static partial class PanelScreenFrames
 {
-    private static readonly Color JoyTrack = new(0.10f, 0.20f, 0.21f, 0.90f);
-    private static readonly Color JoyFill = new(0.24f, 0.70f, 0.62f, 0.95f);
+    private static readonly HudInk JoyTrack = new(0.10f, 0.20f, 0.21f, 0.90f);
+    private static readonly HudInk JoyFill = new(0.24f, 0.70f, 0.62f, 0.95f);
 
     public static ScreenPanelFrame JoystickFrame(JoystickBindingPage page, Viewport viewport, SpriteFont small)
     {

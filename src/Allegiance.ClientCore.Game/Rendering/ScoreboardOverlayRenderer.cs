@@ -31,24 +31,26 @@ public sealed class ScoreboardOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
-    private static readonly Color PanelBg = new(0.018f, 0.026f, 0.036f, 0.92f);
-    private static readonly Color PanelBorder = new(0.90f, 0.62f, 0.22f);
-    private static readonly Color HeaderColor = new(1.00f, 0.85f, 0.45f);
-    private static readonly Color NameColor = new(0.95f, 0.97f, 0.98f);
-    private static readonly Color StatColor = new(0.88f, 0.93f, 0.92f);
-    private static readonly Color SelfColor = new(0.62f, 1.00f, 0.80f);
-    private static readonly Color RankColor = new(0.75f, 0.80f, 0.95f);
+    private static readonly HudInk PanelBg = new(0.018f, 0.026f, 0.036f, 0.92f);
+    private static readonly HudInk PanelBorder = new(0.90f, 0.62f, 0.22f);
+    private static readonly HudInk HeaderColor = new(1.00f, 0.85f, 0.45f);
+    private static readonly HudInk NameColor = new(0.95f, 0.97f, 0.98f);
+    private static readonly HudInk StatColor = new(0.88f, 0.93f, 0.92f);
+    private static readonly HudInk SelfColor = new(0.62f, 1.00f, 0.80f);
+    private static readonly HudInk RankColor = new(0.75f, 0.80f, 0.95f);
 
     public ScoreboardOverlayRenderer(SpriteBatch spriteBatch, Texture2D whitePixel,
         SpriteFont small, SpriteFont big)
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the leaderboard for the given roster snapshot. <paramref name="rows"/>

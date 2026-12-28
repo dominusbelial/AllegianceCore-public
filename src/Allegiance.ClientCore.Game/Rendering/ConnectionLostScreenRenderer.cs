@@ -21,27 +21,29 @@ public sealed class ConnectionLostScreenRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
     // Alarm palette on the teal HUD-accent family: a near-black backdrop panel
     // edged in bright alert red-orange (deliberately different from the
     // green/gold victory tones of the game-over screen) so "connection lost"
     // reads instantly as trouble, not as a mission conclusion.
-    private static readonly Color PanelBg = new(0.06f, 0.012f, 0.010f, 0.965f);
-    private static readonly Color PanelBorder = new(0.98f, 0.34f, 0.20f);
-    private static readonly Color TopAccent = new(1.00f, 0.55f, 0.24f);
-    private static readonly Color TitleColor = new(1.00f, 0.38f, 0.30f);
-    private static readonly Color BodyColor = new(0.94f, 0.97f, 0.96f);
-    private static readonly Color SubColor = new(0.72f, 0.78f, 0.76f);
+    private static readonly HudInk PanelBg = new(0.06f, 0.012f, 0.010f, 0.965f);
+    private static readonly HudInk PanelBorder = new(0.98f, 0.34f, 0.20f);
+    private static readonly HudInk TopAccent = new(1.00f, 0.55f, 0.24f);
+    private static readonly HudInk TitleColor = new(1.00f, 0.38f, 0.30f);
+    private static readonly HudInk BodyColor = new(0.94f, 0.97f, 0.96f);
+    private static readonly HudInk SubColor = new(0.72f, 0.78f, 0.76f);
 
     public ConnectionLostScreenRenderer(SpriteBatch spriteBatch, Texture2D whitePixel,
         SpriteFont small, SpriteFont big)
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the connection-lost panel for the current viewport.</summary>

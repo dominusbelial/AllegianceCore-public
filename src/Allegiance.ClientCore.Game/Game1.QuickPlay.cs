@@ -232,7 +232,7 @@ public sealed partial class Game1
         float y = 36f;
         _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         _quickPlayNoticeBox = new Rectangle(16, (int)y - 6, vp.Width - 32, lines.Count * 22 + 12);
-        _spriteBatch.Draw(_whitePixel, _quickPlayNoticeBox, new Color(12, 30, 40, 235));
+        _spriteBatch.Draw(_whitePixel, _quickPlayNoticeBox, HudInk.Of(new Color(12, 30, 40, 235)));
         foreach (string line in lines)
         {
             string safe = FontText.Safe(_hudSmall, line);
@@ -276,7 +276,7 @@ public sealed partial class Game1
             var size = _hudSmall.MeasureString(label);
             rows.Add(new(label, label, new Vector2((w - size.X) / 2f, band.Y + (band.Height - size.Y) / 2f), band, 1f, selected,
                 selected ? ScreenInkRole.Title : ScreenInkRole.Body, selected ? titleCol : textCol));
-            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
         }
         Centred(failed ? _quickPlayPending is null ? "UP/DOWN choose   ENTER select   ESC main menu" : "Leaving the server..."
             : "ESC cancel", h - 40f, ScreenInkRole.Dim, dimCol);

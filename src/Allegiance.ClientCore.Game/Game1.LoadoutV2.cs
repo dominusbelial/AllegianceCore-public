@@ -103,7 +103,7 @@ public partial class Game1
             camera = DrawDockedHullPreview(gameTime, shop, _loadoutV2Frame.Comparing ? _loadoutV2Layout.CompareArea : null, (viewport, preview));
         }
         finally { GraphicsDevice.Viewport = viewport; }
-        _loadoutV2Renderer ??= new LoadoutV2Renderer(_spriteBatch, _whitePixel, _hudSmall, _hudBig);
+        _loadoutV2Renderer ??= new LoadoutV2Renderer(_spriteBatch, _whitePixel, _portSmall ?? _hudSmall, _portBig ?? _hudBig);
         // P1015: hover comes from the gated router (none under a popup/chat).
         var hover = LoadoutV2InputRouter.HoverIn(_loadoutV2Layout);
         int selectedSlot = LoadoutV2Hardpoints.SelectedSlot(_loadoutV2Frame, hover);
@@ -141,9 +141,9 @@ public partial class Game1
     /// <summary>P1042 — the loadout frame's semantic inks for the legacy docked shop (the
     /// V2 composition carries its own per-row inks). Classic/Modern pass the values their
     /// renderer already holds; Jet maps its palette.</summary>
-    private static readonly ScreenInks LoadoutScreenInks =
-        new(new Color(1.00f, 0.85f, 0.45f), new Color(0.95f, 0.97f, 0.98f),
-            new Color(0.45f, 0.48f, 0.52f), new Color(1.00f, 0.45f, 0.42f));
+    private static ScreenInks LoadoutScreenInks =>
+        new(new Color(1.00f, 0.85f, 0.45f), HudInk.Of(new Color(0.95f, 0.97f, 0.98f)),
+            HudInk.Of(new Color(0.45f, 0.48f, 0.52f)), new Color(1.00f, 0.45f, 0.42f));
 
     /// <summary>No legacy rows in a V2 frame (a shared empty array: no per-frame alloc).</summary>
     private static readonly ShopLayout.Row[] NoShopRows = [];

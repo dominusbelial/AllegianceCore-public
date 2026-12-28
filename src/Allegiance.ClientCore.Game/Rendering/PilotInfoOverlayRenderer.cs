@@ -29,20 +29,22 @@ public sealed class PilotInfoOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
     // P761c — native's character sheet is an opaque full screen; the port draws
     // it over the flight HUD, so anything below ~0.99 lets the gauges/labels
     // print through the sheet's text. Near-opaque keeps the blue cast only.
     internal const float PanelAlpha = 0.995f;
-    private static readonly Color PanelBg = new(0.014f, 0.020f, 0.029f, PanelAlpha);
-    private static readonly Color PanelBorder = new(0.42f, 0.72f, 0.95f);
-    private static readonly Color HeaderColor = new(1.00f, 0.90f, 0.55f);
-    private static readonly Color NameColor = new(0.95f, 0.97f, 0.98f);
-    private static readonly Color RankColor = new(0.65f, 0.92f, 1.00f);
-    private static readonly Color LabelColor = new(0.68f, 0.75f, 0.80f);
-    private static readonly Color ValueColor = new(0.88f, 0.93f, 0.92f);
+    private static readonly HudInk PanelBg = new(0.014f, 0.020f, 0.029f, PanelAlpha);
+    private static readonly HudInk PanelBorder = new(0.42f, 0.72f, 0.95f);
+    private static readonly HudInk HeaderColor = new(1.00f, 0.90f, 0.55f);
+    private static readonly HudInk NameColor = new(0.95f, 0.97f, 0.98f);
+    private static readonly HudInk RankColor = new(0.65f, 0.92f, 1.00f);
+    private static readonly HudInk LabelColor = new(0.68f, 0.75f, 0.80f);
+    private static readonly HudInk ValueColor = new(0.88f, 0.93f, 0.92f);
 
     private const float Padding = 16f;
     private const float RowHeight = 20f;
@@ -53,8 +55,8 @@ public sealed class PilotInfoOverlayRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the character sheet for the local player's extracted stats

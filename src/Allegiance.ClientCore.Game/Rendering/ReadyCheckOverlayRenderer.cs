@@ -19,21 +19,23 @@ public sealed class ReadyCheckOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
-    private static readonly Color Backdrop = new(0.005f, 0.008f, 0.014f, 0.968f);
-    private static readonly Color PanelBg = new(0.020f, 0.032f, 0.052f, 0.952f);
-    private static readonly Color PanelBorder = new(0.55f, 0.75f, 0.90f);
-    private static readonly Color TitleColor = new(0.90f, 0.95f, 0.98f);
-    private static readonly Color ItemColor = new(0.86f, 0.90f, 0.92f);
-    private static readonly Color HighlightColor = new(0.55f, 1.00f, 0.75f);
-    private static readonly Color MutedColor = new(0.50f, 0.56f, 0.58f);
-    private static readonly Color HintColor = new(0.60f, 0.72f, 0.70f);
-    private static readonly Color InfoColor = new(0.92f, 0.85f, 0.55f);
+    private static readonly HudInk Backdrop = new(0.005f, 0.008f, 0.014f, 0.968f);
+    private static readonly HudInk PanelBg = new(0.020f, 0.032f, 0.052f, 0.952f);
+    private static readonly HudInk PanelBorder = new(0.55f, 0.75f, 0.90f);
+    private static readonly HudInk TitleColor = new(0.90f, 0.95f, 0.98f);
+    private static readonly HudInk ItemColor = new(0.86f, 0.90f, 0.92f);
+    private static readonly HudInk HighlightColor = new(0.55f, 1.00f, 0.75f);
+    private static readonly HudInk MutedColor = new(0.50f, 0.56f, 0.58f);
+    private static readonly HudInk HintColor = new(0.60f, 0.72f, 0.70f);
+    private static readonly HudInk InfoColor = new(0.92f, 0.85f, 0.55f);
     // P853b — a refused host edit (native raises a message box carrying the
     // validation string: newgamescreen.cpp:1117-1119).
-    private static readonly Color ErrorColor = new(1.00f, 0.52f, 0.42f);
+    private static readonly HudInk ErrorColor = new(1.00f, 0.52f, 0.42f);
 
     private const float Padding = 24f;
     private const float LineGap = 3f;
@@ -43,8 +45,8 @@ public sealed class ReadyCheckOverlayRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the ready-check panel for the given

@@ -941,10 +941,10 @@ public sealed partial class Game1
         _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
-            var titleCol = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
-            var dimCol = new Color(0.48f, 0.64f, 0.62f);
-            var textCol = new Color(0.88f, 0.96f, 0.95f);
-            var savedCol = new Color(0.70f, 0.95f, 0.75f);
+            var titleCol = HudInk.Of(new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B));
+            var dimCol = HudInk.Of(new Color(0.48f, 0.64f, 0.62f));
+            var textCol = HudInk.Of(new Color(0.88f, 0.96f, 0.95f));
+            var savedCol = HudInk.Of(new Color(0.70f, 0.95f, 0.75f));
 
             // P761b — a fixed one-line-each band above the list, so nothing
             // overprints: title (20) / polling state (52) / player line (74,
@@ -968,7 +968,7 @@ public sealed partial class Game1
                 coreText = Rendering.TeamPaneRenderer.Fit(coreText, _hudSmall, w - 120f);
                 var csz = _hudSmall.MeasureString(coreText);
                 _spriteBatch.Text(_hudSmall, coreText, new Vector2((w - csz.X) / 2f, 74f),
-                    new Color(0.62f, 0.80f, 0.72f));
+                    HudInk.Of(new Color(0.62f, 0.80f, 0.72f)));
             }
 
             if (connect)
@@ -1022,7 +1022,7 @@ public sealed partial class Game1
                     allowSecondLine: !(_filterActive || _findPlayerActive));
                 for (int i = 0; i < headerLines.Count; i++)
                     _spriteBatch.Text(_hudSmall, headerLines[i], new Vector2(56f, 98f + i * lineSpacing),
-                        new Color(0.55f, 0.85f, 0.82f));
+                        HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
             }
 
             // P761 — the find-player popup line (native's FindDialogPopup edit
@@ -1113,7 +1113,7 @@ public sealed partial class Game1
                 bool sel = i == _selectedIndex;
                 bool isSaved = di < _savedServers.Count;
                 _spriteBatch.Draw(_whitePixel, new Rectangle(50, (int)y, (int)(rowRight - 50f), (int)(ConnectScreenLayout.RowH - 6f)),
-                    sel ? new Color(0.08f, 0.35f, 0.33f, 0.55f) : new Color(0f, 0f, 0f, 0f));
+                    sel ? HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f)) : new Color(0f, 0f, 0f, 0f));
 
                 string prefix = isSaved ? "[S] " : "";
                 string suffix = "";
@@ -1127,7 +1127,7 @@ public sealed partial class Game1
                 if (note is not null && i == _listWindow.First + _listWindow.Rows - 1)
                 {
                     float noteX = rowRight - 6f - _hudSmall.MeasureString(note).X;
-                    _spriteBatch.Text(_hudSmall, note, new Vector2(noteX, y + 2f), new Color(0.55f, 0.85f, 0.82f));
+                    _spriteBatch.Text(_hudSmall, note, new Vector2(noteX, y + 2f), HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
                     textRight = noteX - 6f;
                 }
                 line = Rendering.TeamPaneRenderer.Fit(line, _hudSmall, textRight - 56f);
@@ -1141,9 +1141,9 @@ public sealed partial class Game1
             if (detailsPanel != default && !_filterDialog.Active)
             {
                 var lines = detailsLines;
-                _spriteBatch.Draw(_whitePixel, detailsPanel, new Color(0.014f, 0.020f, 0.029f, 0.96f));
+                _spriteBatch.Draw(_whitePixel, detailsPanel, HudInk.Of(new Color(0.014f, 0.020f, 0.029f, 0.96f)));
                 _spriteBatch.Draw(_whitePixel, new Rectangle(detailsPanel.X, detailsPanel.Y, detailsPanel.Width, 2),
-                    new Color(0.42f, 0.72f, 0.95f));
+                    HudInk.Of(new Color(0.42f, 0.72f, 0.95f)));
                 _spriteBatch.Text(_hudSmall, "GAME DETAILS  (I close)",
                     new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 8f), titleCol);
                 for (int li = 0; li < detailsLayout.VisibleLines; li++)
@@ -1157,7 +1157,7 @@ public sealed partial class Game1
                         + KeyOf(detailsLayout.MoreBelow ? "LobbyDetailsDown" : "LobbyDetailsUp").Label;
                     _spriteBatch.Text(_hudSmall, more,
                         new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + detailsLayout.VisibleLines * _hudSmall.LineSpacing),
-                        new Color(0.55f, 0.85f, 0.82f));
+                        HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
                 }
             }
 
@@ -1173,9 +1173,9 @@ public sealed partial class Game1
                 float bx = (w - bw) / 2f;
                 float by = MathF.Max(40f, (h - bh) / 2f);
                 _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, (int)bh),
-                    new Color(0.014f, 0.020f, 0.029f, 0.97f));
+                    HudInk.Of(new Color(0.014f, 0.020f, 0.029f, 0.97f)));
                 _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, 2),
-                    new Color(0.42f, 0.72f, 0.95f));
+                    HudInk.Of(new Color(0.42f, 0.72f, 0.95f)));
                 for (int li = 0; li < lines.Length; li++)
                     _spriteBatch.Text(_hudSmall, lines[li],
                         new Vector2(bx + 14f, by + 10f + li * lh),
@@ -1189,7 +1189,7 @@ public sealed partial class Game1
                 {
                     bool primary = kind == ConnectScreenLayout.Button.Connect;
                     _spriteBatch.Draw(_whitePixel, new Rectangle((int)rect.X, (int)rect.Y, (int)rect.W, (int)rect.H),
-                        primary ? new Color(0.10f, 0.40f, 0.38f, 0.85f) : new Color(0.045f, 0.095f, 0.10f, 0.82f));
+                        primary ? HudInk.Of(new Color(0.10f, 0.40f, 0.38f, 0.85f)) : HudInk.Of(new Color(0.045f, 0.095f, 0.10f, 0.82f)));
                     string label = ConnectScreenLayout.ButtonDefs[(int)kind].Label;
                     var lsz = _hudSmall.MeasureString(label);
                     _spriteBatch.Text(_hudSmall, label,
@@ -1210,7 +1210,7 @@ public sealed partial class Game1
             if (sentence.Count > 0)
             {
                 _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)(sentenceTop - LobbyBandLayout.TermsPadding), (int)(sentenceRight - 30f),
-                    (int)(sentence.Count * lineSpacing + 2f * LobbyBandLayout.TermsPadding)), new Color(0.014f, 0.020f, 0.029f, 0.92f));
+                    (int)(sentence.Count * lineSpacing + 2f * LobbyBandLayout.TermsPadding)), HudInk.Of(new Color(0.014f, 0.020f, 0.029f, 0.92f)));
                 for (int i = 0; i < sentence.Count; i++)
                     _spriteBatch.Text(_hudSmall, sentence[i], new Vector2(40, sentenceTop + i * lineSpacing), new Color(1f, 0.62f, 0.35f));
             }
@@ -1263,11 +1263,11 @@ public sealed partial class Game1
             var sz = _hudSmall.MeasureString(msg);
             float scale = Math.Min(1.35f, (w - 40f) / Math.Max(1f, sz.X));
             _spriteBatch.Text(_hudSmall, msg, new Vector2((w - sz.X * scale) / 2f, (h - sz.Y * scale) / 2f),
-                new Color(0.88f, 0.96f, 0.95f), 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+                HudInk.Of(new Color(0.88f, 0.96f, 0.95f)), 0, Vector2.Zero, scale, SpriteEffects.None, 0);
             string hint = _connectCancelled ? "Waiting for connection cleanup..." : "ESC - cancel";
             var hintSize = _hudSmall.MeasureString(hint);
             _spriteBatch.Text(_hudSmall, hint, new Vector2((w - hintSize.X) / 2f, (h + sz.Y * scale) / 2f + 16f),
-                new Color(0.72f, 0.80f, 0.80f));
+                HudInk.Of(new Color(0.72f, 0.80f, 0.80f)));
         }
         finally
         {
@@ -1301,7 +1301,7 @@ public sealed partial class Game1
                 var rsz = _hudSmall.MeasureString(reasonLines[i]);
                 float reasonScale = Math.Min(1f, (w - 64f) / Math.Max(1f, rsz.X));
                 _spriteBatch.Text(_hudSmall, reasonLines[i], new Vector2((w - rsz.X * reasonScale) / 2f, h / 2f - 18f + i * _hudSmall.LineSpacing),
-                    new Color(0.88f, 0.96f, 0.95f), 0, Vector2.Zero, reasonScale, SpriteEffects.None, 0);
+                    HudInk.Of(new Color(0.88f, 0.96f, 0.95f)), 0, Vector2.Zero, reasonScale, SpriteEffects.None, 0);
             }
             // P894 — a refused old client is told how to fix it, not just why it
             // failed (native sent AUTO_UPDATE_INFO and dropped the connection,
@@ -1316,7 +1316,7 @@ public sealed partial class Game1
             string hint = $"{KeyOf("LobbyRefresh").Label} retry    {KeyOf("MainMenu").Label} abort";
             var hsz = _hudSmall.MeasureString(hint);
             _spriteBatch.Text(_hudSmall, hint, new Vector2((w - hsz.X) / 2f, h / 2f + 22f + below),
-                new Color(0.62f, 0.74f, 0.74f));
+                HudInk.Of(new Color(0.62f, 0.74f, 0.74f)));
         }
         finally
         {

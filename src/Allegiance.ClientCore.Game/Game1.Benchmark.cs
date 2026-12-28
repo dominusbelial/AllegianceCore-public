@@ -548,7 +548,7 @@ public sealed partial class Game1
         _spriteBatch.BeginPage();
         if (_benchResult is { } result)
         {
-            _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, PageViewport.Width, PageViewport.Height), new Color(4, 12, 20, 250));
+            _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, PageViewport.Width, PageViewport.Height), HudInk.Of(new Color(4, 12, 20, 250)));
             string serverText = result.Mode == "replay" ? "Server / bots: not used (client-only replay)" :
                 $"Server mean/p95/worst {result.Median.ServerTickMs?.Mean:F2}/{result.Median.ServerTickMs?.P95:F2}/{result.Median.ServerTickMs?.Worst:F2} ms; workers {result.Median.WorkerCount}\n" +
                 $"Bot CPU {result.Median.AmortizedCpuMsPerBotSecond:F2} ms/bot/s (worker share); individual decision CPU in JSON";
@@ -563,14 +563,14 @@ public sealed partial class Game1
             if (_benchmarkSharing?.Available == true)
                 _spriteBatch.Text(_hudSmall, "Share these results to help improve the recommendations?\n" +
                     _benchmarkSharing.Status + " - S: sharing settings / View what\'s sent",
-                    new Vector2(380, PageViewport.Height - 78), Color.Cyan);
+                    new Vector2(380, PageViewport.Height - 78), HudInk.Cyan);
             _benchApplyButton = new(18, PageViewport.Height - 68, 340, 42);
-            _spriteBatch.Draw(_whitePixel, _benchApplyButton, new Color(25, 95, 110));
+            _spriteBatch.Draw(_whitePixel, _benchApplyButton, HudInk.Of(new Color(25, 95, 110)));
             _spriteBatch.Text(_hudSmall, "Apply recommended settings", new Vector2(26, _benchApplyButton.Y + 10), Color.White);
         }
         else _spriteBatch.Draw(_whitePixel, new Rectangle(0, 34, PageViewport.Width, 36), new Color(0, 0, 0, 220));
         _spriteBatch.Text(_hudSmall, _benchmark is not null ? _benchStatus + " - Escape cancels" : _benchStatus,
-            new Vector2(18, _benchResult is null ? 42 : PageViewport.Height - 22), Color.Cyan);
+            new Vector2(18, _benchResult is null ? 42 : PageViewport.Height - 22), HudInk.Cyan);
         _spriteBatch.End();
         DrawBenchmarkSharingPanel();
     }

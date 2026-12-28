@@ -616,7 +616,7 @@ public sealed partial class Game1 : Game
     // widgets read the local ship's live ServerShipUpdate (see HudFrame).
     private SpriteBatch _spriteBatch = null!;
     private Texture2D _whitePixel = null!;
-    private SpriteFont _hudSmall = null!;
+    private SpriteFont _hudSmall = null!;   // CH1 — with _hudBig: the port's font or the classic one, as the skin says (ShowHudInk)
     private SpriteFont _hudBig = null!;
     /// <summary>FONT-1 — the native-classic font bakes (also used by P945's
     /// native hangar hover text at the <c>hugeFont</c> cell height).</summary>

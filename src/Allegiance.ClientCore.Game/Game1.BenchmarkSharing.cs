@@ -113,10 +113,10 @@ public sealed partial class Game1
         if (!_sharePanel || _benchmarkSharing?.Available != true) return;
         using var page = PageScale();
         _spriteBatch.BeginPage();
-        _spriteBatch.Draw(_whitePixel, PageViewport.Bounds, new Color(4, 12, 20, 255));
+        _spriteBatch.Draw(_whitePixel, PageViewport.Bounds, HudInk.Of(new Color(4, 12, 20, 255)));
         string heading = "Share these results to help improve the recommendations?\n" + _benchmarkSharing.Status +
             "\nY: Yes (remember)   N: No (remember)   V: View what's sent\nD: Delete my shared data / reset install ID   Escape: Back";
-        _spriteBatch.Text(_hudSmall, heading, new Vector2(18, 20), Color.Cyan);
+        _spriteBatch.Text(_hudSmall, heading, new Vector2(18, 20), HudInk.Cyan);
         if (_shareView)
         {
             var outgoing = _benchmarkSharing.Outgoing;

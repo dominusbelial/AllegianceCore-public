@@ -70,7 +70,7 @@ public sealed partial class Game1
         {
             var panel = frame.Panel;
             _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-            _spriteBatch.Draw(_whitePixel, new Rectangle((int)panel.X - 3, (int)panel.Y - 3, (int)panel.Width + 6, (int)panel.Height + 6), new Color(5, 8, 13, 243));
+            _spriteBatch.Draw(_whitePixel, new Rectangle((int)panel.X - 3, (int)panel.Y - 3, (int)panel.Width + 6, (int)panel.Height + 6), HudInk.Of(new Color(5, 8, 13, 243)));
             _spriteBatch.End();
         }
         ActiveScreen.DrawPanel(frame);

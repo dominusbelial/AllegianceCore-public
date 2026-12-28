@@ -21,14 +21,15 @@ public sealed class CreditsOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
 
-    private static readonly Color PanelBg = new(0.015f, 0.026f, 0.052f, 0.95f);
-    private static readonly Color PanelBorder = new(0.30f, 0.50f, 0.88f);
-    private static readonly Color HeaderColor = new(0.62f, 0.82f, 1.00f);
-    private static readonly Color BodyColor = new(0.86f, 0.92f, 0.97f);
-    private static readonly Color AccentColor = new(1.00f, 0.85f, 0.45f);
-    private static readonly Color NoteColor = new(0.58f, 0.68f, 0.80f);
+    private static readonly HudInk PanelBg = new(0.015f, 0.026f, 0.052f, 0.95f);
+    private static readonly HudInk PanelBorder = new(0.30f, 0.50f, 0.88f);
+    private static readonly HudInk HeaderColor = new(0.62f, 0.82f, 1.00f);
+    private static readonly HudInk BodyColor = new(0.86f, 0.92f, 0.97f);
+    private static readonly HudInk AccentColor = new(1.00f, 0.85f, 0.45f);
+    private static readonly HudInk NoteColor = new(0.58f, 0.68f, 0.80f);
 
     private const float LineHeight = 20f;
     private float _scroll = 0f;
@@ -44,7 +45,7 @@ public sealed class CreditsOverlayRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
+        _smallPort = small;
     }
     private static readonly string[] Body =
     [

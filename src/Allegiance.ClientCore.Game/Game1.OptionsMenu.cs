@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.MonoGame.Rendering.Jet;
 using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Microsoft.Xna.Framework;
@@ -508,16 +509,16 @@ public sealed partial class Game1
             var at = OptionsMenuModel.Band(y, width);
             var band = new RectangleF(at.X, at.Y, at.Width, at.Height);
             if (sel)
-                plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+                plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
             if (_optionsMenu.Current == OptionsMenuModel.Page.Volumes && state.Volumes is { } volumes)
             {
                 // SD1 — the bar: its whole length, and as much of it as the volume has.
                 var bar = OptionsMenuModel.Slider(width);
                 float middle = band.Y + band.Height / 2;
-                plates.Add(new(new RectangleF(bar.X, middle - 1, bar.Width, 2), ScreenPlateRole.UnderlineIdle, new Color(0.2f, 0.45f, 0.45f)));
+                plates.Add(new(new RectangleF(bar.X, middle - 1, bar.Width, 2), ScreenPlateRole.UnderlineIdle, HudInk.Of(new Color(0.2f, 0.45f, 0.45f))));
                 if (volumes[i] > 0)
                     plates.Add(new(new RectangleF(bar.X, middle - bar.Height / 2, bar.Width * volumes[i] / 100f, bar.Height),
-                        sel ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle, sel ? title : new Color(0.2f, 0.55f, 0.55f)));
+                        sel ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle, sel ? title : HudInk.Of(new Color(0.2f, 0.55f, 0.55f))));
             }
             // VP2 — the drawn line, cut when it ran out of the window: the name
             // and the state whole, the explanation cut at a word and ended in

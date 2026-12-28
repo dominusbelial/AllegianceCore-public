@@ -50,7 +50,7 @@ public partial class Game1
             Rendering.KeyBindingStore.Instance.Map,
             onCommit: () => Rendering.KeyBindingStore.Instance.Save(),
             onDiscard: () => Rendering.KeyBindingStore.Instance.Reload());
-        _keyBindRenderer = new KeyBindingRenderer(sb, _whitePixel, _hudSmall, _keyBindController);
+        _keyBindRenderer = new KeyBindingRenderer(sb, _whitePixel, _portSmall ?? _hudSmall, _keyBindController);
         _keyBindPrevKs = Keyboard.GetState();
 
         // P941/P949 — the virtual-joystick default follows the LAYOUT: native's

@@ -283,7 +283,7 @@ public sealed partial class Game1
 
         if (screen.Bar is { } share)
         {
-            plates.Add(new(new RectangleF(bar.X, bar.Bottom, bar.Width, 2), ScreenPlateRole.UnderlineIdle, new Color(0.2f, 0.45f, 0.45f)));
+            plates.Add(new(new RectangleF(bar.X, bar.Bottom, bar.Width, 2), ScreenPlateRole.UnderlineIdle, HudInk.Of(new Color(0.2f, 0.45f, 0.45f))));
             if (share > 0) plates.Add(new(new RectangleF(bar.X, bar.Y, bar.Width * share, bar.Height), ScreenPlateRole.UnderlineActive, title));
         }
         for (int i = 0; i < screen.Buttons.Count; i++)
@@ -291,7 +291,7 @@ public sealed partial class Game1
             bool selected = i == screen.Selected;
             var place = screen.Row(i, w, h);
             var band = new RectangleF(place.X, place.Y, place.Width, place.Height);
-            plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f) * (selected ? 1f : 0.35f)));
+            plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f)) * (selected ? 1f : 0.35f)));
             string label = screen.Buttons[i].Label;
             rows.Add(BandedRow(label, label, band.X + (band.Width - _hudSmall.MeasureString(label).X) / 2f, band.Y + 4f, band, selected,
                 selected ? ScreenInkRole.Title : ScreenInkRole.Body, selected ? title : text));

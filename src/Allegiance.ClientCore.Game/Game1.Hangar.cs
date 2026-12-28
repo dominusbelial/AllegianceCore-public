@@ -266,10 +266,10 @@ public sealed partial class Game1
         var vp = PageViewport;
         var panel = new Rectangle(vp.Width / 2 - 280, vp.Height / 2 - 70, 560, 140);
         _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, panel, new Color(12, 30, 40));
+        _spriteBatch.Draw(_whitePixel, panel, HudInk.Of(new Color(12, 30, 40)));
         string question = _trainingQuitConfirm ? "Quit the Current Training Mission?" : "QUIT CURRENT MISSION?";
         float scale = MathF.Min(1f, (panel.Width - 40f) / _hudBig.MeasureString(question).X);
-        _spriteBatch.Text(_hudBig, question, new Vector2(panel.X + 20, panel.Y + 20), Color.LightCyan,
+        _spriteBatch.Text(_hudBig, question, new Vector2(panel.X + 20, panel.Y + 20), HudInk.LightCyan,
             0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         _spriteBatch.Text(_hudSmall, $"{KeyOf("MenuConfirm").Label} confirm    {KeyOf("MainMenu").Label} cancel",
             new Vector2(panel.X + 20, panel.Y + 88), Color.White);
@@ -318,15 +318,15 @@ public sealed partial class Game1
         foreach (var action in HangarControls.Actions(_frameDevelopments))
         {
             var rect = HangarControls.Bounds(vp.Width, vp.Height, action);
-            _spriteBatch.Draw(_whitePixel, rect, action == _hangarHover ? new Color(30, 100, 105) : new Color(12, 30, 40));
+            _spriteBatch.Draw(_whitePixel, rect, action == _hangarHover ? HudInk.Of(new Color(30, 100, 105)) : HudInk.Of(new Color(12, 30, 40)));
             string text = action == HangarAction.Exit ? "Quit mission" : action.ToString();
             float scale = MathF.Min(1f, (rect.Width - 8) / _hudSmall.MeasureString(text).X);
             _spriteBatch.DrawString(_hudSmall, text, new Vector2(rect.X + 4, rect.Y + 5), Color.White,
                 0, Vector2.Zero, scale, SpriteEffects.None, 0);
         }
         string feedback = _hangarQuitConfirm ? $"Leave this mission? {KeyOf("MenuConfirm").Label} confirm / {KeyOf("MainMenu").Label} cancel" : HangarControls.Feedback(_hangarHover);
-        _spriteBatch.Draw(_whitePixel, new Rectangle(16, vp.Height - 38, vp.Width - 32, 26), new Color(8, 18, 26));
-        _spriteBatch.DrawString(_hudSmall, feedback, new Vector2(22, vp.Height - 34), Color.LightCyan);
+        _spriteBatch.Draw(_whitePixel, new Rectangle(16, vp.Height - 38, vp.Width - 32, 26), HudInk.Of(new Color(8, 18, 26)));
+        _spriteBatch.DrawString(_hudSmall, feedback, new Vector2(22, vp.Height - 34), HudInk.LightCyan);
         _spriteBatch.End();
     }
 }
