@@ -152,7 +152,10 @@ public sealed class BB1CameraFacingTests
             .SelectMany(d => Directory.EnumerateFiles(Path.Combine(root.FullName, d), "*.cs", SearchOption.AllDirectories))
             .Where(f => !f.Contains($"{sep}obj{sep}") && !f.Contains($"{sep}bin{sep}")).ToArray();
         Assert.True(files.Length > 500);
-        var hits = files.SelectMany(f => { var text = File.ReadAllText(f); return RowRead.Matches(text)
+        // Every match holds "iew" and one of these; only the files that do go through the slow expression.
+        string[] parts = [".M", "iew.Right", "iew.Left", "iew.Up", "iew.Down", "iew.Forward", "iew.Backward"];
+        var hits = files.AsParallel().AsOrdered().SelectMany(f => { var text = File.ReadAllText(f);
+            return (text.Contains("iew", StringComparison.Ordinal) && parts.Any(p => text.Contains(p, StringComparison.Ordinal)) ? RowRead.Matches(text) : Enumerable.Empty<Match>())
             .Select(m => $"{Path.GetRelativePath(root.FullName, f)}:{text.AsSpan(0, m.Index).Count('\n') + 1}: {m.Value}"); }).ToArray();
         Assert.True(hits.Length == 0, "Use CameraAxes.From(view); the rows are not the camera's axes:\n" + string.Join('\n', hits));
     }

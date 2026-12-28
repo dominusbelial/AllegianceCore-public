@@ -177,7 +177,7 @@ class Runner:
             idle_check(directory)
         self.calibrate(directory)
         rows_by_project = {name: [] for name in PROJECTS}
-        errors, flakes, offenders = [], [], []
+        errors, flakes, offenders, stalled = [], [], [], []
         # The existing LiveNetwork collection still controls intra-project scheduling.
         workers = self.args.parallel if tier == "fast" else 1
         with ThreadPoolExecutor(workers) as pool:
@@ -215,7 +215,19 @@ class Runner:
             try:
                 check_coverage([r["name"] for r in self.expected[name] if r["tier"].lower() == tier],
                                [r["name"] for r in rows])
-                offenders.extend(timing_offenders(rows, self.inventory[name], self.calibration["fastLimitSeconds"]))
+                # A shared machine can stall any test for a while, so the slow ones run once more on their own: only a
+                # test that is slow by itself fails the tier. The limit is the same, and a failure there is a failure.
+                slow = timing_offenders(rows, self.inventory[name], self.calibration["fastLimitSeconds"])
+                for index, method in enumerate(sorted({r["method"] for r in slow})):
+                    alone_dir = directory / f"alone-{name}-{index}"
+                    alone_dir.mkdir()
+                    alone, code = self.run_project(name, tier, "main", alone_dir, self.filter("FullyQualifiedName=" + method))
+                    still = timing_offenders(alone, self.inventory[name], self.calibration["fastLimitSeconds"])
+                    offenders.extend(still)
+                    if code or not alone:
+                        errors.append(f"{method}: failed when timed on its own")
+                    elif not still:
+                        stalled.extend(r for r in slow if r["method"] == method)
             except Exception as error:
                 errors.append(str(error))
         if offenders:
@@ -223,12 +235,13 @@ class Runner:
         summary = dict(tier=tier, seconds=time.monotonic()-start, projects={
             name: dict(count=len(rows), outcomes=dict(Counter(r["outcome"] for r in rows)))
             for name, rows in rows_by_project.items()}, calibration=self.calibration,
-            timingOffenders=offenders, errors=errors, quarantineFlakes=flakes)
+            timingOffenders=offenders, slowUnderLoad=stalled, errors=errors, quarantineFlakes=flakes)
         self.summaries[tier] = summary
         (directory / "summary.json").write_text(json.dumps(summary, indent=2))
         text = f"{tier}: {sum(len(r) for r in rows_by_project.values())} tests, {summary['seconds']:.1f}s, {'FAIL' if errors else 'PASS'}\n"
         text += "".join(f"  ERROR: {e}\n" for e in errors)
         text += "".join(f"  SLOW FAST: {r['seconds']:.3f}s {r['name']}\n" for r in offenders)
+        text += "".join(f"  SLOW UNDER LOAD, in time alone: {r['seconds']:.3f}s {r['name']}\n" for r in stalled)
         text += "".join(f"  QUARANTINE FLAKE: {f}\n" for f in flakes)
         (directory / "summary.txt").write_text(text)
         print(text, flush=True)

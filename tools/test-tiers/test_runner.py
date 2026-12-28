@@ -55,12 +55,36 @@ class GuardTests(unittest.TestCase):
             runner.inventory = {name: [case] if name == PROJECTS[0] else [] for name in PROJECTS}
             runner.expected = runner.inventory
             runner.calibrate = lambda path: setattr(runner, "calibration", dict(fastLimitSeconds=10))
-            runner.run_project = lambda name, tier, lane, path: ([result] if name == PROJECTS[0] and lane == "main" else [], 0)
+            runner.run_project = lambda name, tier, lane, path, selection=None: ([result] if name == PROJECTS[0] and lane == "main" else [], 0)
             with redirect_stdout(io.StringIO()):
                 self.assertFalse(runner.run_tier("fast"))
             summary = (runner.output / "fast/summary.txt").read_text()
             self.assertIn("SLOW FAST: 11.000s slow", summary)
             self.assertIn("FAIL", summary)
+
+    def test_a_test_slow_only_under_load_is_listed_and_one_that_fails_alone_still_fails(self):
+        for alone, passes in (([dict(seconds=2, outcome="Passed")], True), ([dict(seconds=2, outcome="Failed")], False), ([], False)):
+            with self.subTest(alone=alone), tempfile.TemporaryDirectory() as directory:
+                runner = Runner(argparse.Namespace(results_dir=str(Path(directory) / "results"), parallel=4))
+                case = dict(name="slow", tier="Fast", traits={})
+                row = dict(name="slow", method="Fixture.Slow")
+                runner.inventory = {name: [case] if name == PROJECTS[0] else [] for name in PROJECTS}
+                runner.expected = runner.inventory
+                runner.calibrate = lambda path: setattr(runner, "calibration", dict(fastLimitSeconds=10))
+                asked = []
+                def project(name, tier, lane, path, selection=None):
+                    if name != PROJECTS[0] or lane != "main":
+                        return [], 0
+                    if not selection:
+                        return [dict(row, seconds=11, outcome="Passed")], 0
+                    asked.append(selection)
+                    return [dict(row, **r) for r in alone], int(any(r["outcome"] == "Failed" for r in alone))
+                runner.run_project = project
+                with redirect_stdout(io.StringIO()):
+                    self.assertEqual(runner.run_tier("fast"), passes)
+                self.assertEqual(asked, [runner.filter("FullyQualifiedName=Fixture.Slow")])  # with TEST_FILTER, as on GitHub
+                text = (runner.output / "fast/summary.txt").read_text()
+                self.assertEqual("SLOW UNDER LOAD, in time alone: 11.000s slow" in text, passes)
 
     def test_quarantine_retry_cannot_bypass_the_timing_guard(self):
         with tempfile.TemporaryDirectory() as directory:
