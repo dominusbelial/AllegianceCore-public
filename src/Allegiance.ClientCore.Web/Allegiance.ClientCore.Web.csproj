@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <!-- BR1 trial: the desktop game as a page, drawn by MonoGame's own web platform. A preview: needs the wasm-tools workload, so it
+       is not in the solution. The desktop stays on its stable MonoGame. -->
+  <Import Project="../Allegiance.ClientCore.Game.Web/SharedGame.props" />
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>browser-wasm</RuntimeIdentifier>
+    <AssemblyName>Allegiance.ClientCore.Web</AssemblyName>
+    <RootNamespace>Allegiance.ClientCore.Web</RootNamespace>
+    <WasmBuildNative>true</WasmBuildNative>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <MonoGamePlatform>WebGL2</MonoGamePlatform>
+    <DefineConstants>$(DefineConstants);BROWSER</DefineConstants>
+    <!-- CA1416 lists every thread, socket and process call that a page does not have, whether it is reached or not. HostPlatform keeps
+         the game away from them. IL20xx: this assembly is kept whole, so JSON by reflection finds its members;
+         MonoGame.Framework itself has such warnings (IL2104). -->
+    <NoWarn>$(NoWarn);CA1416;IL2026;IL2075;IL2104</NoWarn>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+    <TrimMode>partial</TrimMode>
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Allegiance.ClientCore.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.Native" Version="3.8.7-preview.1" />
+    <PackageReference Include="MonoGame.Runtime.Browser.WebGL2" Version="3.8.7-preview.1" />
+    <!-- Only the result types of the bot tool; nothing here runs that tool. -->
+    <PackageReference Include="ModelContextProtocol.Core" Version="2.2.0" />
+    <PackageReference Include="NVorbis" Version="0.10.4" />
+  </ItemGroup>
+</Project>

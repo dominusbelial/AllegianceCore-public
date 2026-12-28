@@ -78,3 +78,4 @@ PCrys*.igc
 # P1191: a crystal pack holds original game data; never commit one.
 /docker/crystal-pack/*
 !/docker/crystal-pack/README.txt
+/src/Allegiance.ClientCore.Web/wwwroot/Content/
