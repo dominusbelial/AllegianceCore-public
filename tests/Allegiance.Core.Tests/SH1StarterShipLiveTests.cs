@@ -16,7 +16,7 @@ namespace Allegiance.Core.Tests;
 /// their home station sells. Before SH1 every faction got hull 13, another
 /// faction's Adv Scout, and the loadout screen drew that ship until the player
 /// picked their own.</summary>
-[Collection("LiveNetwork")]
+[Collection("LiveNetwork"), Trait("Requires", "Artwork")]
 public sealed class SH1StarterShipLiveTests
 {
     private static Srv Boot(short civA, short civB)
@@ -43,6 +43,7 @@ public sealed class SH1StarterShipLiveTests
     [InlineData(201, 2)]
     public void Every_faction_starts_in_a_scout_its_own_station_sells(short civA, short civB)
     {
+        Require.Artwork();
         using var server = Boot(civA, civB);
         var m = server.Missions.First();
         foreach (var side in m.Sides.Take(2))
@@ -61,6 +62,7 @@ public sealed class SH1StarterShipLiveTests
     [SkippableFact]
     public void Gigacorp_and_Iron_Coalition_players_are_seated_in_their_own_scouts()
     {
+        Require.Artwork();
         using var server = Boot(18, 25);
         using var bot = new FltBot();
         bot.Connect(server.BoundPort, "sh1");

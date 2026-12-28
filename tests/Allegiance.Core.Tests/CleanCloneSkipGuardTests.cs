@@ -140,9 +140,9 @@ public sealed class CleanCloneSkipGuardTests
     {
         string source = File.ReadAllText(path);
         // P1049b — none of Walk's facts can arise without these spellings.
-        // A backslash always falls back to Roslyn: an escaped string literal
+        // A character escape (\u, \U, \x) always falls back to Roslyn: a literal
         // such as "\u0053DL_VIDEODRIVER" must still be decoded and checked.
-        if (!source.Contains('\\') && !source.Contains("TestArtRoot", StringComparison.Ordinal)
+        if (!source.Contains("\\u", StringComparison.OrdinalIgnoreCase) && !source.Contains("\\x", StringComparison.Ordinal) && !source.Contains("TestArtRoot", StringComparison.Ordinal)
             && !source.Contains("Require", StringComparison.Ordinal)
             && !source.Contains("Skip", StringComparison.Ordinal)
             && !source.Contains("SDL_VIDEODRIVER", StringComparison.Ordinal)

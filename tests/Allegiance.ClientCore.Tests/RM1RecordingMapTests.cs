@@ -1,3 +1,4 @@
+using Allegiance.TestInfra;
 using System.Buffers.Binary;
 using System.IO.Compression;
 using Allegiance.ClientCore.Replay;
@@ -165,9 +166,10 @@ public sealed class RM1RecordingMapTests : IDisposable
         Assert.Equal(_folder, Path.GetDirectoryName(hintRow.Path));
     }
 
-    [Fact]
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void The_late_named_recording_still_plays_to_its_end()
     {
+        Require.Artwork();
         using var recorder = Recorder();
         recorder.Write(Pack(Started.Encode()));
         recorder.Write(Play(100));

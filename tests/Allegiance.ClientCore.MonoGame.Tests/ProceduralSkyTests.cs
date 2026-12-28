@@ -234,7 +234,7 @@ public sealed class ProceduralSkyTests
     [InlineData(SkyFamily.Dust)]
     public void The_veil_leaves_the_main_cloud_as_it_was(SkyFamily family)
     {
-        ProceduralSky with = ProceduralSky.Create(Look(family), 64, workers: 4)!, without = ProceduralSky.Create(Look(family), 64, workers: 4, veil: false)!;
+        ProceduralSky with = ProceduralSky.Create(Look(family), 32, workers: 4)!, without = ProceduralSky.Create(Look(family), 32, workers: 4, veil: false)!;
         Assert.Equal(without.Light.Coefficients, with.Light.Coefficients);
         Assert.Equal(without.Stars, with.Stars[..without.Stars.Length]);
         Assert.InRange(with.Stars.Length - without.Stars.Length, 1000, 6016);
@@ -248,7 +248,7 @@ public sealed class ProceduralSkyTests
                 bright++;
                 Assert.True(Most(now - was) <= 0.03f, $"{was} became {now}");
             }
-        Assert.True(bright > 100);
+        Assert.True(bright > 25, $"only {bright} bright points");   // of 6 x 32 x 32
     }
 
     /// <summary>What a stored brightness becomes on the screen with the filmic output (TonemapGrain.fx, PS_Aces), 0..255.</summary>

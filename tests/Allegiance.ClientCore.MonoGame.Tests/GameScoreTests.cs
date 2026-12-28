@@ -62,6 +62,18 @@ public class GameScoreTests
         finally { Directory.Delete(folder, true); }
     }
 
+    private static string Track(string folder, ScorePlace place) => Path.Combine(folder, place.ToString().ToLowerInvariant() + ".ogg");
+
+    /// <summary>One case per track: decoding all four in one test went over the 10 s limit on GitHub's machines.</summary>
+    [Theory]
+    [InlineData(ScorePlace.Menu)] [InlineData(ScorePlace.Hangar)] [InlineData(ScorePlace.Patrol)] [InlineData(ScorePlace.Battle)]
+    public void Every_track_that_comes_with_the_game_can_be_played(ScorePlace place)
+    {
+        Assert.Equal(4, ScoreMix.Tracks.Count());
+        Assert.Contains(place, ScoreMix.Tracks);
+        Assert.True(TrainingVoicePcm.Read(Track(Path.Combine(AppContext.BaseDirectory, "Content", "Music"), place)).Data.Length > 1_000_000);
+    }
+
     [Fact]
     public void The_game_comes_with_all_four_tracks_and_the_players_own_win()
     {
@@ -69,9 +81,8 @@ public class GameScoreTests
         try
         {
             string shipped = GameScore.FolderFor(player, AppContext.BaseDirectory);
-            var tracks = ScoreMix.Tracks.ToDictionary(t => t, t => TrainingVoicePcm.Read(Path.Combine(shipped, t.ToString().ToLowerInvariant() + ".ogg")));
-            Assert.All(tracks.Values, t => Assert.True(t.Data.Length > 1_000_000));
-            Assert.Equal(tracks[ScorePlace.Patrol].Data.Length, tracks[ScorePlace.Battle].Data.Length);   // they run in step
+            var length = ScoreMix.Tracks.ToDictionary(t => t, t => { using var ogg = new NVorbis.VorbisReader(Track(shipped, t)); return ogg.TotalSamples; });
+            Assert.Equal(length[ScorePlace.Patrol], length[ScorePlace.Battle]);   // they run in step
             string own = Directory.CreateDirectory(Path.Combine(player, "music")).FullName;
             Assert.Equal(shipped, GameScore.FolderFor(player, AppContext.BaseDirectory));   // empty
             File.WriteAllText(Path.Combine(own, "menu.ogg"), "");

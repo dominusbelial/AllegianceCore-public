@@ -29,9 +29,10 @@ public sealed class AP1EPlayerShipTests
         Assert.Equal("the base is under attack, launching", BotManager.LeavingText(1, 2, 3, false));
     }
 
-    [Fact]
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void A_pod_and_an_empty_hull_are_no_choice()
     {
+        Require.Artwork();
         var core = Catalog.RepresentativeCore();
         short pod = core.HullTypes.Values.First(h => Catalog.IsLifepodHull(h.HullId)).HullId, ship = core.HullTypes.Values.First(h => !Catalog.IsLifepodHull(h.HullId)).HullId;
         var gun = new ExpandedPartData(1, 1, 0, 0);

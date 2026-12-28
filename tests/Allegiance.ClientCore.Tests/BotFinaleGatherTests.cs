@@ -82,9 +82,10 @@ public sealed class BotFinaleGatherTests
         Assert.Same(fit, BotManager.WithResonator(core, civ, all, dock, 0, fit));   // no money: the old loadout
     }
 
-    [Fact]
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void A_scout_swaps_its_probes_for_one_nova_bomb()
     {
+        Require.Artwork();
         var core = Catalog.RepresentativeCore();
         const short civ = 3, dock = 44;
         var all = TechTreeBitMask.FromBytes(Enumerable.Repeat((byte)0xff, 50).ToArray());

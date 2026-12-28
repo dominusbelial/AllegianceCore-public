@@ -1,3 +1,4 @@
+using Allegiance.TestInfra;
 using System.Text.Json;
 using Allegiance.Tools.McpSpawner;
 using Vector3 = Allegiance.Core.Collision.Vector3;
@@ -32,10 +33,11 @@ public sealed class HeroBomberTests
         Assert.All(members, m => Assert.Equal(total / bombers, m));
     }
 
-    [Theory]
+    [SkippableTheory, Trait("Requires", "Artwork")]
     [InlineData(4, 4)] [InlineData(200, 27)]
     public void The_bomber_seats_above_the_limit_go_to_fighters(int limit, int bombers)
     {
+        Require.Artwork();
         var core = Catalog.RepresentativeCore();
         var before = Showcase.ComposeShowcaseFleetCount(core, 195);
         var after = Showcase.LimitBombers(core, before, limit);

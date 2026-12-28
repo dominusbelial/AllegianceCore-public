@@ -1,3 +1,4 @@
+using Allegiance.TestInfra;
 using System.Reflection;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
@@ -218,7 +219,8 @@ public sealed class AP1BKeyMomentTests
     // ---- what it knows ----
 
     private const short Me = 1, Mate = 3, Foe = 2;
-    private static readonly short Fighter = Catalog.RepresentativeCore().HullTypes.Values
+    private static short? _fighter;
+    private static short Fighter => _fighter ??= Catalog.RepresentativeCore().HullTypes.Values
         .Where(h => Showcase.ClassifyHull(h) == Showcase.HullRole.Fighter && CombatTargetSelector.ClassifyTargetId(h.HullId) != BotTargetClass.MinerDrone && !Catalog.IsLifepodHull(h.HullId))
         .Min(h => h.HullId);
     private static ServerShipUpdate Pose(short id, Vector3 at) => ServerShipUpdate.FromValues(id, 0, new ControlData(0, 0, 0, 0), 1, at,
@@ -241,9 +243,10 @@ public sealed class AP1BKeyMomentTests
 
     /// <summary>The client's memory holds more than its screen may show: a ship the side lost from sight, one that left, one that died. The
     /// pilot counts none of them.</summary>
-    [Fact]
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void It_knows_no_enemy_that_the_screen_does_not_show()
     {
+        Require.Artwork();
         using var session = new ConnectionSession();
         var world = session.World;
         typeof(ClientWorld).GetProperty("MySideId")!.SetValue(world, (short?)0);
@@ -276,9 +279,10 @@ public sealed class AP1BKeyMomentTests
         Assert.Equal(0, Look(session)!.Value.Foes);
     }
 
-    [Fact]
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void Without_a_ship_it_waits()
     {
+        Require.Artwork();
         using var session = new ConnectionSession();
         Assert.Null(Look(session));
     }
