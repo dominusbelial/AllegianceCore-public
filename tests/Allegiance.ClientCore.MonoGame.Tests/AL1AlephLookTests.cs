@@ -33,7 +33,7 @@ public sealed class AL1AlephLookTests
     {
         // AL2 — the owner chose look A on 2026-12-24.
         Assert.Equal(AlephLook.Well, AlephLookShape.Of(null));
-        Assert.Equal("a", VisualOptions.DescribeValue(VisualFlags.Find(VisualFlags.AlephLookKey)!, null));
+        Assert.Equal("New", VisualOptions.DescribeValue(VisualFlags.Find(VisualFlags.AlephLookKey)!, null));
         var options = new VisualOptions();
         Assert.Equal(AlephLook.Well, AlephLookShape.Of(options));
         foreach (int index in new[] { -1, 4, 99 })
@@ -117,10 +117,10 @@ public sealed class AL1AlephLookTests
         var menu = new OptionsMenuModel();
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
-        Assert.Contains(menu.Rows(state), r => r.Label.StartsWith("Aleph look: a - "));   // nothing chosen yet
-        foreach (string name in new[] { "classic", "a", "b", "c" })
+        Assert.Contains(menu.Rows(state), r => r.Label.StartsWith("Aleph look: New - "));   // nothing chosen yet
+        foreach (string name in new[] { "Original", "New", "Gas spiral", "Bent space" })
         {
-            options.SetChoice(VisualFlags.AlephLookKey, Array.IndexOf(["classic", "a", "b", "c"], name));
+            options.SetChoice(VisualFlags.AlephLookKey, Array.IndexOf(["Original", "New", "Gas spiral", "Bent space"], name));
             Assert.Contains(menu.Rows(state), r => r.Label.StartsWith("Aleph look: " + name + " - "));
         }
         Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleVisualFlag, menu.CommandForHotkey('Y', state));

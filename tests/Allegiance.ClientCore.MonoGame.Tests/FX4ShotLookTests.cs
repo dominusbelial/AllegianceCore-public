@@ -92,9 +92,9 @@ public sealed class FX4ShotLookTests
         var menu = new OptionsMenuModel();
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
-        foreach (string name in new[] { "classic", "a", "b" })
+        foreach (string name in new[] { "Original", "New", "Flowing plasma" })
         {
-            options.SetChoice(VisualFlags.ShotLookKey, Array.IndexOf(["classic", "a", "b"], name));
+            options.SetChoice(VisualFlags.ShotLookKey, Array.IndexOf(["Original", "New", "Flowing plasma"], name));
             Assert.Contains(menu.Rows(state), r => r.Label.StartsWith("Weapon shots: " + name + " - "));
         }
     }

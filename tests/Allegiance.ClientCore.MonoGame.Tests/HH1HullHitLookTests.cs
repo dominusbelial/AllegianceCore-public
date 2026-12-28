@@ -92,7 +92,7 @@ public sealed class HH1HullHitLookTests
         var menu = new OptionsMenuModel();
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
-        foreach (var (look, word) in new[] { (0, "classic"), (1, "a") })
+        foreach (var (look, word) in new[] { (0, "Original - "), (1, "New - ") })
         {
             options.SetChoice(Key, look);
             Assert.Contains(menu.Rows(state), r => r.Label.StartsWith("Hull hits: " + word));

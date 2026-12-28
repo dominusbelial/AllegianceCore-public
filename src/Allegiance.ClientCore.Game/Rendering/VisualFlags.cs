@@ -49,6 +49,8 @@ public enum VisualFlagKind
 /// options row says so. Table data, so no per-flag plumbing.</param>
 /// <param name="Choices">AL1 — the names of a <see cref="VisualFlagKind.Choice"/>, in the order the options row and the flight
 /// key step through.</param>
+/// <param name="ChoiceNames">What a player reads for each of <paramref name="Choices"/>, which stay the keys of files and launch options:
+/// "Original" for the look of 2000, "New" for the one that was chosen, and what a further one looks like.</param>
 /// <param name="DefaultChoice">AL2 — the name a player gets who never chose one; null means the first.</param>
 /// <param name="NeedsRockPack">AS2 — the options row is hidden unless a remodel pack with rocks is installed.</param>
 public sealed record VisualFlag(
@@ -65,7 +67,8 @@ public sealed record VisualFlag(
     string? RequiresKey = null,
     bool NeedsRockPack = false,
     string[]? Choices = null,
-    string? DefaultChoice = null)
+    string? DefaultChoice = null,
+    string[]? ChoiceNames = null)
 {
     /// <summary>AL2 — the place of <see cref="DefaultChoice"/> in <see cref="Choices"/>.</summary>
     public int DefaultChoiceIndex { get; } = DefaultChoice is null ? 0 : Array.IndexOf(Choices!, DefaultChoice);
@@ -459,51 +462,51 @@ public static class VisualFlags
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
         // AL1 — native has one aleph (effect/alephgeo.cpp); the classic choice is the port's P562 picture of it.
         // AL2 — a is the default. The order stays: it is the order of AlephLook, of the options row and of Alt+Y.
-        new VisualFlag(AlephLookKey, "Aleph look", "a deep well, b spiral, c bent space; Alt+Y in flight",
-            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a"),
+        new VisualFlag(AlephLookKey, "Aleph look", "a deep funnel, a gas spiral or bent space; Alt+Y in flight",
+            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Gas spiral", "Bent space"]),
 #if !BROWSER
         // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
-        new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(ShotLookKey, "Weapon shots", "new: electric; or flowing plasma; Alt+O in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Flowing plasma"]),
         // FX5 — a is the default: the owner chose it on 2026-12-24. The order is that of LaserCannonLook. No key: the help page has no room for one more line.
-        new VisualFlag(LaserCannonLookKey, "Laser cannon", "bolts of big ships: a electric, b plasma",
-            VisualFlagKind.Choice, Choices: ["standard", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(LaserCannonLookKey, "Laser cannon", "bolts of big ships; new: electric; or boiling plasma",
+            VisualFlagKind.Choice, Choices: ["standard", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Like weapon shots", "New", "Boiling plasma"]),
         // FX3 — a is the default: the owner chose both on 2026-12-24. The order is that of ShieldHitLook and MiningBeamLook, and of Alt+H and Alt+D.
-        new VisualFlag(ShieldHitsLookKey, "Shield hits", "a cells, b ripples; Alt+H in flight",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
-        new VisualFlag(MiningBeamLookKey, "Mining beam", "a blue arc, b golden drill; Alt+D in flight",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(ShieldHitsLookKey, "Shield hits", "new: glowing cells; or ripples; Alt+H in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Ripples"]),
+        new VisualFlag(MiningBeamLookKey, "Mining beam", "new: a blue arc; or a golden drill; Alt+D in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Golden drill"]),
         // DF1 — the owner asked for a better one on 2026-12-24. The order is that of DamageFlashLook.
-        new VisualFlag(DamageFlashLookKey, "Damage flash", "full red view, edge light, off as in the original",
-            VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge"),
+        new VisualFlag(DamageFlashLookKey, "Damage flash", "when your ship is hit; the original showed nothing",
+            VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge", ChoiceNames: ["Whole view red", "Red edges", "Off"]),
         // BP1 — a is the default: the owner chose it on 2026-12-24. The order is that of BoosterLook.
-        new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
-            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(BoosterLookKey, "Booster exhaust", "original: none on some ships; new: a clean jet",
+            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["One plume", "Original", "New", "Wild flames"]),
         // HH1 — the order is that of HullHitLook. No key: the help page has no room for one more line.
-        new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down: a sparks and electric arcs",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down; new: sparks and electric arcs",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // Asked for by the owner on 2026-12-26.
-        new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base: a thick and larger",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base; new: larger",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
-        new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "Aleph Resonator, anti-base missiles, Nova Bomb: a glow",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "new: Resonators, anti-base missiles, Nova Bombs glow",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // NL1 — a is the default: the owner chose it on 2026-12-25. The order is that of ModelLightsLook.
-        new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(ModelLightsLookKey, "Ship lights", "new: small lamps on ships, probes and bases",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "New, stronger"]),
         // FA1 — a is the default: the owner chose it on 2026-12-25. The order is that of FactionArtLook.
-        new VisualFlag(FactionArtLookKey, "Faction art", "behind loadout and lobby: classic, a dim, b bright",
-            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(FactionArtLookKey, "Faction art", "your faction's emblem behind loadout and lobby",
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Off", "Original", "New", "New, brighter"]),
         // LV1 — a is the default: the owner chose it on 2026-12-25; classic is the original's. The order is that of LaunchViewLook.
-        new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
-            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(LaunchViewKey, "Launch view", "leaving a base, seen from outside; new: a swing round",
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Off", "Original", "New", "Fly-by"]),
         // FS1 — asked for by the owner on 2026-12-26.
         new VisualFlag(FinalShotKey, "Final shot", "a replay of what decided the match, before the result",
             VisualFlagKind.Toggle),
 #endif
         // SM1 — a: the owner chose it on 2026-12-25. The order is that of SectorMapLook.
-        new VisualFlag(SectorMapLookKey, "Sector map", "ships and targets: classic dots, a plates with numbers",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "a"),
+        new VisualFlag(SectorMapLookKey, "Sector map", "new: plates with the number of ships instead of dots",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "a", ChoiceNames: ["Original", "New"]),
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,
@@ -606,8 +609,8 @@ public static class VisualFlags
             DefaultOn: true),
 #if !BROWSER
         // CS1 — classic is the default: the owner chose it on 2026-12-25. The order is that of ChaffLook.
-        new VisualFlag(ChaffLookKey, "Chaff", "classic as in the original, a bright foil glints",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(ChaffLookKey, "Chaff", "new: a cloud of bright foil glints",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
 #endif
     };
 
@@ -705,8 +708,8 @@ public sealed class VisualOptions
         else _numbers.Remove(definition.Key);
     }
 
-    /// <summary>AL1 — the name of a live choice.</summary>
-    private static string ChoiceName(VisualFlag definition, VisualOptions? options)
+    /// <summary>AL1 — the key of a live choice, as files and launch options have it; <see cref="DescribeValue"/> is what a player reads.</summary>
+    internal static string ChoiceName(VisualFlag definition, VisualOptions? options)
         => definition.Choices![options?.Choice(definition.Key) ?? definition.DefaultChoiceIndex];
 
     private static int ChoiceIndex(VisualFlag definition, string? name)
@@ -825,13 +828,12 @@ public sealed class VisualOptions
         return string.Join(' ', parts);
     }
 
-    /// <summary>How a value of this flag reads on the options page ("on"/"off"
-    /// or "10000 m").</summary>
+    /// <summary>How a value of this flag reads on the options page and in the launcher ("on"/"off", "New" or "10000 m").</summary>
     public static string DescribeValue(VisualFlag definition, VisualOptions? options)
     {
         if (definition.Kind == VisualFlagKind.Toggle)
             return (options?.IsOn(definition.Key) ?? definition.DefaultOn) ? "on" : "off";
-        if (definition.Kind == VisualFlagKind.Choice) return ChoiceName(definition, options);
+        if (definition.Kind == VisualFlagKind.Choice) return definition.ChoiceNames![options?.Choice(definition.Key) ?? definition.DefaultChoiceIndex];
         return Format(options?.Value(definition.Key) ?? definition.DefaultValue) + " m";
     }
 
@@ -913,7 +915,7 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
             else if (definition.Kind == VisualFlagKind.Choice)
             {
                 if (value.HasChoice(definition.Key))
-                    writer.WriteString(definition.Key, VisualOptions.DescribeValue(definition, value));
+                    writer.WriteString(definition.Key, VisualOptions.ChoiceName(definition, value));
             }
             else
                 writer.WriteNumber(definition.Key, value.Value(definition.Key));

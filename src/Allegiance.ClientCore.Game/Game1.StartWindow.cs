@@ -287,6 +287,9 @@ public sealed partial class Game1
                 if (lines[i].Command is not { } it || OptionsMenuModel.OpensAnotherScreen(it) || it == OptionsMenuModel.OptionsCommand.MusicVolumeDown) continue;
                 if (it == OptionsMenuModel.OptionsCommand.MusicVolumeUp)
                     sections[section].Add(new("Music level", $"{(_music?.Volume ?? _optionsPrefs.MusicLevel) * 100:F0} %", "before the volumes on the Normal tab", d => { if (d < 0) OptionsMusic?.VolumeDown(); else OptionsMusic?.VolumeUp(); }));
+                else if (it == OptionsMenuModel.OptionsCommand.ToggleFilterChatsToAll)   // the menu names what the line does, as the original's
+                    sections[section].Add(new("Hide chat sent to everyone", OptionsMenuModel.OnOff(state.FilterChatsToAll), "messages to all players of the server are not shown while you are in a match", _ => Run(at)));
+                else if (it == OptionsMenuModel.OptionsCommand.ToggleMuteChatSender) continue;   // about somebody who wrote just now: nobody has
                 else sections[section].Add(StartRow.FromMenu(lines[i].Label, lines[i].Detail, _ => Run(at)));
             }
         }

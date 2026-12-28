@@ -207,6 +207,26 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Remodelled asteroids (`asteroids.remodel`) | Detailed rocks from the remodel pack wherever it has one; position, size, collision and spin stay as the original. The menu row only appears when a rock pack is installed. | on (with a pack) | not measured | rock remodel pack |
 | Crystal Lance beam (`crystalLance`) | Crystal-race laser projectiles draw as a red beam with a white-hot core; no stock weapon uses that look, so a normal game never shows it. | off | not measured | — |
 
+The looks with several choices have names in the start window and on the options page. The keys in brackets are what `player.json` and `--visuals` use:
+
+| Setting | Choices |
+| --- | --- |
+| Aleph look | Original (`classic`), New (`a`), Gas spiral (`b`), Bent space (`c`) |
+| Weapon shots | Original (`classic`), New (`a`), Flowing plasma (`b`) |
+| Laser cannon | Like weapon shots (`standard`), New (`a`), Boiling plasma (`b`) |
+| Shield hits | Original (`classic`), New (`a`), Ripples (`b`) |
+| Mining beam | Original (`classic`), New (`a`), Golden drill (`b`) |
+| Damage flash | Whole view red (`full`), Red edges (`edge`), Off (`off`) |
+| Booster exhaust | One plume (`standard`), Original (`classic`), New (`a`), Wild flames (`b`) |
+| Hull hits | Original (`classic`), New (`a`) |
+| Base blast ring | Original (`classic`), New (`a`) |
+| Big weapons | Original (`classic`), New (`a`) |
+| Ship lights | Original (`classic`), New (`a`), New, stronger (`b`) |
+| Faction art | Off (`off`), Original (`classic`), New (`a`), New, brighter (`b`) |
+| Launch view | Off (`off`), Original (`classic`), New (`a`), Fly-by (`b`) |
+| Sector map | Original (`classic`), New (`a`) |
+| Chaff | Original (`classic`), New (`a`) |
+
 ## Related start options (not in the Visuals page)
 
 These are client-only start options; they are not `visuals.*` switches and the

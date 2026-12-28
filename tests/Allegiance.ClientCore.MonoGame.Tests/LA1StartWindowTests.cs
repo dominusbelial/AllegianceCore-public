@@ -354,6 +354,8 @@ public sealed class LA1StartWindowTests : IDisposable
         var row = StartRow.FromMenu("New sun: on - a sun with a corona", "a sun with a corona", _ => { });
         Assert.Equal(("New sun", "on", "a sun with a corona", false), (row.Label, row.Value, row.Detail, row.Button));
         Assert.True(StartRow.FromMenu("Music Volume Up", null, _ => { }).Button);
+        var remark = StartRow.FromMenu("Radar labels shown: 10 (nearest, after priority)", null, _ => { });
+        Assert.Equal(("Radar labels shown", "10", "nearest, after priority"), (remark.Label, remark.Value, remark.Detail));
         Assert.True(StartRow.FromMenu("Muted colours: on (inactive: needs HDR) - x", "x", _ => { }).On);
         Assert.Null(StartRow.FromMenu("Faction art: off", null, _ => { }, choice: true).On);   // one of several names
         Assert.Null(StartRow.FromMenu("HUD style: one", null, _ => { }).On);

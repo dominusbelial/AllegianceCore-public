@@ -13,6 +13,31 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// </summary>
 public sealed class VisualFlagsTests
 {
+    /// <summary>A player cannot know what "a" is.</summary>
+    [Fact]
+    public void Every_choice_has_a_name_a_player_understands_and_keeps_its_key_in_the_file()
+    {
+        foreach (var flag in VisualFlags.Definitions)
+        {
+            if (flag.Kind != VisualFlagKind.Choice) { Assert.Null(flag.ChoiceNames); continue; }
+            Assert.Equal(flag.Choices!.Length, flag.ChoiceNames!.Length);
+            Assert.Equal(flag.ChoiceNames.Length, flag.ChoiceNames.Distinct().Count());
+            for (int i = 0; i < flag.Choices.Length; i++)
+            {
+                var (key, name) = (flag.Choices[i], flag.ChoiceNames[i]);
+                Assert.True(name.Length > 2 && char.IsUpper(name[0]) && name != key, $"{flag.Key}: '{name}'");
+                if (key == "classic") Assert.Equal("Original", name);
+                if (key == "a") Assert.Equal("New", name);
+                var options = new VisualOptions();
+                options.SetChoice(flag.Key, i);
+                Assert.Equal(name, VisualOptions.DescribeValue(flag, options));
+                Assert.Contains($"\"{flag.Key}\":\"{key}\"", System.Text.Json.JsonSerializer.Serialize(options));
+                Assert.Contains($"{flag.Key}={key}", options.Describe());
+                Assert.Equal(i, VisualOptions.Parse($"{flag.Key}={key}", out _).Choice(flag.Key));
+            }
+        }
+    }
+
     [Fact]
     public void Defaults_follow_the_table_and_the_table_is_well_formed()
     {

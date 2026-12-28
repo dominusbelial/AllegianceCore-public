@@ -372,6 +372,7 @@ public sealed class OptionsMenuModel
 
     private const string AiCommanderDetail = "the AI commands your side, or you again (offline skirmish, each battle starts as its menu says)";
     private const string BombProposalsDetail = "while you command a skirmish, a popup asks who leads the next one";
+    private const string RecordingLimitDetail = "then the oldest is deleted";
     private const string AiPilotDetail = "a bot flies your ship until you touch the controls (offline skirmish and servers that allow it, off in every new battle)";
 
     /// <summary>LA1 — a menu that shows <paramref name="page"/>, for the start window's lists.</summary>
@@ -454,7 +455,7 @@ public sealed class OptionsMenuModel
                 [
                     .. game,
                     new Row("Record my matches: " + OnOff(record) + " (chat is not included)", OptionsCommand.ToggleRecordMatches, 'R'),
-                    new Row($"Recordings may use: {state.RecordingLimitMb} MB, then the oldest is deleted", OptionsCommand.CycleRecordingLimit, 'S'),
+                    new Row($"Recordings may use: {state.RecordingLimitMb} MB - {RecordingLimitDetail}", OptionsCommand.CycleRecordingLimit, 'S', RecordingLimitDetail),
                 ];
             case Page.Chat:
                 return new[]
@@ -556,7 +557,7 @@ public sealed class OptionsMenuModel
             // VP2 — the name and the explanation stay separable: the label keeps
             // the whole "name - explanation" wording, Detail carries the part a
             // too-long line may cut.
-            string skyName = sky switch { "native" => "original", "hd" => "hd", "procedural" => "new", _ => "black" };
+            string skyName = sky switch { "native" => "Original", "hd" => "Photos", "procedural" => "New", _ => "Black" };
             string skyNote = sky switch
             {
                 "native" => "the original nebula pictures",
@@ -574,9 +575,9 @@ public sealed class OptionsMenuModel
                 ? "the sun's disc only" + glareNote : null;
             rows.Add((new Row("Sun glare: " + glare switch
             {
-                Rendering.Sky.SunGlare.Off => "off - the sun's disc only" + glareNote,
-                Rendering.Sky.SunGlare.Low => "low" + glareNote,
-                _ => "normal" + glareNote,
+                Rendering.Sky.SunGlare.Off => "Off - the sun's disc only" + glareNote,
+                Rendering.Sky.SunGlare.Low => "Low" + glareNote,
+                _ => "Normal" + glareNote,
             }, OptionsCommand.CycleSunGlare, '\0', glareDetail), null));
         }
         if (state.Antialiasing is { } aa)

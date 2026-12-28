@@ -18,7 +18,15 @@ public sealed record StartRow(string Label, string? Value, string? Detail, Actio
     {
         if (detail is { Length: > 0 } && text.EndsWith(" - " + detail, StringComparison.Ordinal)) text = text[..^(detail.Length + 3)];
         int colon = text.IndexOf(": ", StringComparison.Ordinal);
-        return colon < 0 ? new(text, null, detail, change, Button: true) : new(text[..colon], text[(colon + 2)..], detail, change, Choice: choice);
+        if (colon < 0) return new(text, null, detail, change, Button: true);
+        string value = text[(colon + 2)..];
+        // A remark behind the value, "10 (nearest first)", has more room in the line below the page.
+        int remark = value.IndexOf(" (", StringComparison.Ordinal);
+        if (remark > 0 && (choice || value[..remark] is not ("on" or "off") || !value.AsSpan(remark).StartsWith(" (inactive")))
+            (value, detail) = (value[..remark], detail ?? value[(remark + 2)..].Replace(")", ""));
+        int now = value.IndexOf(" → ", StringComparison.Ordinal);   // "Auto → Combat"
+        if (now > 0) (value, detail) = (value[..now], detail ?? "now " + value[(now + 3)..]);
+        return new(text[..colon], value, detail, change, Choice: choice);
     }
 }
 

@@ -552,7 +552,6 @@ internal static class Check
     /// <summary>Every line of the advanced lists changes something its own text shows.</summary>
     private static void Advanced(Client client)
     {
-        string[] silent = ["Mute (no directory chat yet)"];   // the text never says a value
         client.Model.Show(StartPage.Advanced);
         for (int part = 0; part < LauncherSections.Names.Length; part++)
         {
@@ -563,9 +562,22 @@ internal static class Check
             {
                 string Text() => string.Join('|', client.Content.Groups[0].Rows.Select(r => r.Label + r.Value));
                 string old = Text();
+                var paint = client.Get<LauncherPainter?>("_launcherPainter")!;
+                var values = new HashSet<string>();
+                void Fits()
+                {
+                    var row = client.Content.Groups[0].Rows.FirstOrDefault(r => r.Label == label);
+                    if (row?.Value is not { } value || row.On is not null || !values.Add(value)) return;
+                    Is(paint.Fit(paint.Text, value, 162) == value, $"'{label}' says '{value}', which is cut off");
+                    Is(value.Length > 1 || char.IsDigit(value[0]), $"'{label}' says '{value}'");
+                    if (Environment.GetEnvironmentVariable("LA1_LIST") is not null) Console.WriteLine($"LIST {label}: {value} | {row.Detail}");
+                }
+                Fits();
+                for (int i = 0; i < 6; i++) { client.Content.Groups[0].Rows.FirstOrDefault(r => r.Label == label)?.Change(1); Fits(); }
+                old = Text();
                 void Step(int direction) { client.Content.Groups[0].Rows.FirstOrDefault(r => r.Label == label)?.Change(direction); client.Frames(2); }   // the HUD style is shown a frame later
                 Step(1);
-                if (old == Text() && !silent.Contains(label)) { Step(-1); Is(old != Text(), $"'{label}' changes"); }
+                if (old == Text()) { Step(-1); Is(old != Text(), $"'{label}' changes"); }
             }
         }
         Is(client.View == "Start", "no line leaves the start window");
