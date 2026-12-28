@@ -128,12 +128,12 @@ rock: travelled 0.0". The miner had chosen its rock and then stood still for 6,0
 
 `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster`, 5 failures in 480 runs. **Cause found,
 test fixed:** its bots joined at the same time; when Bee was seated first, the test itself emptied side 1 and the match ended.
-Details at the top of [REJOIN_DROP_TF18.md](../REJOIN_DROP_TF18.md). TF18's "connection drops" below is wrong.
+Details at the top of [REJOIN_DROP_TF18.md](reports/REJOIN_DROP_TF18.md). TF18's "connection drops" below is wrong.
 New in the same batch, once: a `MissileBroadcastTests` missile position check; not looked into.
 
 ## TF18 — the rejoin test's missing ship: Bee's connection drops right after she seats (2026-12-24)
 
-Report: [REJOIN_DROP_TF18.md](../REJOIN_DROP_TF18.md). No sweep (the brief replaces the gate): only
+Report: [REJOIN_DROP_TF18.md](reports/REJOIN_DROP_TF18.md). No sweep (the brief replaces the gate): only
 `Allegiance.Core.Tests` and `Allegiance.ClientCore.MonoGame.Tests` built (0 warnings, 0 errors); the
 named rejoin test 3× alone; the company batch (`GameOverPlayers + MissileCombat + MissileBroadcast +
 ProjectileBroadcast + MissileLifetimeQueue`) run 480 times unpatched and ~420 times with a temporary
@@ -188,7 +188,7 @@ FX4's own, `FX4ShotLookTests.Every_look_keeps_the_rules_when_drawn`, 22.7 s, 4 t
 
 ## TF17 — the mounted-shield missile that died 1.25 m from the launcher (2026-12-24)
 
-Report: [FLAKY_TESTS_TF17.md](../FLAKY_TESTS_TF17.md). No sweep (the brief replaces the gate): only
+Report: [FLAKY_TESTS_TF17.md](reports/FLAKY_TESTS_TF17.md). No sweep (the brief replaces the gate): only
 `Allegiance.Core.Tests` built (0 warnings, 0 errors); the named tests 3 times alone, plus the company
 batch (`MissileCombat + MissileBroadcast + ProjectileBroadcast + MissileLifetimeQueue +
 GameOverPlayers`) run 240 times before and 240 times after the change, four copies side by side.
@@ -214,7 +214,7 @@ cannot change. Details in the report.
 
 ## TF15 — a missile ended by a drawn asteroid, and reads of a table the server had not filled (2026-12-24)
 
-Report: [FLAKY_TESTS_TF15.md](../FLAKY_TESTS_TF15.md). No sweep (the brief replaces the gate): only
+Report: [FLAKY_TESTS_TF15.md](reports/FLAKY_TESTS_TF15.md). No sweep (the brief replaces the gate): only
 `Allegiance.Core.Tests` built (0 warnings, 0 errors); the named tests 3 times alone, plus one company batch
 (`MissileBroadcast + ProjectileBroadcast + MissileLifetimeQueue + MissileCombat + GameOverPlayers`) run 80 times
 before and 80 times after the change, four copies side by side, load average 3.9-5.7.
@@ -253,7 +253,7 @@ One Fast sweep, 21,037 cases, 23 min, factor 1.760, load 37 to 112 around it: 6 
 
 ## TF13 — the chased bot that sometimes drops no mine (2026-12-24)
 
-Report: [FLAKY_TESTS_TF13.md](../FLAKY_TESTS_TF13.md). No sweep (the brief replaces the gate): only the named test, 60
+Report: [FLAKY_TESTS_TF13.md](reports/FLAKY_TESTS_TF13.md). No sweep (the brief replaces the gate): only the named test, 60
 runs before and 40 after, four copies side by side, then 3 runs alone; only `Allegiance.ClientCore.Tests` built
 (0 warnings, 0 errors).
 
@@ -283,7 +283,7 @@ log: the server's single publishing thread (`BroadcastSnapshot.cs:117-119`) coal
 still pending and sheds superseded keyed streams (`:132-187`, `:294-312`), so the packet set depends on how
 much CPU that thread got. Journal records and the world digest were equal in every pair. Fixed in the test
 harness, not `src/`: `StateHashScenario.Options.DrainPerTick` waits for the publisher after each tick and the
-comparison turns it on for both runs. Details in `FLAKY_TESTS_TF14.md`.
+comparison turns it on for both runs. Details in `docs/reports/FLAKY_TESTS_TF14.md`.
 
 | Method | Before | After |
 | --- | --- | --- |
@@ -709,7 +709,7 @@ The other 380 cases without a result passed in separate processes. Six Fast exec
 
 ## TF1 — causes and fixes for load-only failures (2026-12-23)
 
-The tests of the TF1 brief, each with its cause. Report: [FLAKY_TESTS_TF1.md](../FLAKY_TESTS_TF1.md). "Provoked" means the suspected delay was
+The tests of the TF1 brief, each with its cause. Report: [FLAKY_TESTS_TF1.md](reports/FLAKY_TESTS_TF1.md). "Provoked" means the suspected delay was
 put in on purpose in a scratch copy, 40 runs, four at a time. No time limit, retry, sleep or weaker check was used.
 
 **The client had not read it yet.** Fix: `tests/_shared/ClientReceipt.cs`, wait until the client has read all that was sent.
@@ -1081,7 +1081,7 @@ Reproduced with 145 classes in 79 s; these three classes now read a core of thei
 Seven were the batch's own: `P1189ModeOffPinTests` (2), `P1168bReturnPinTests` (4) and `MA042RecordedTrafficTests`. RM1 puts the map's name in a fixed-width field of the match settings. With only that name switched off all seven old
 values match, so they were taken again; 3 of 3. `BB1CameraFacingTests.No_source_reads_camera_axes_from_view_rows` took a variable called `view` in the sky proof tool for a camera; renamed. Alone:
 `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` and `NaniteThreatBonusLiveTests.Threat_target_earns_2x_repair_credit_over_wire` 3 of 3; `SideEliminationLiveTests.Destroying_last_restart_station_eliminates_side_and_declares_winner`
-failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in the test: an accelerating missile can pass through a station between two checks (`FLAKY_TESTS_TF12.md`). **Cured by OS3**, see its section at the top.
+failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in the test: an accelerating missile can pass through a station between two checks (`docs/reports/FLAKY_TESTS_TF12.md`). **Cured by OS3**, see its section at the top.
 
 **Forty-sixth sweep (2026-12-24, `cda35ba52`, MA037, AL2, HM1):** 20,693 tests in 827 s, 3 failures; 19 over the 10 s limit on a busy machine, two of them `MA037ChallengeStartTests` (11 to 12 s); all 310 tool projects built.
 `PackagingManifestTests.Artwork_manifest_matches…` was the batch's own: MA037's `_introPointer.X` ends like the artwork file `pointer.x`, and the list tool matches word ends; field renamed. `CrossSideCombatVisibilityLiveTests.Fire_is_not_relayed_to_peers_in_other_sectors`:
@@ -1089,7 +1089,7 @@ failed 2 of 3 alone too, listed before; the cause is a bug in the game, not in t
 
 **Forty-fifth sweep (2026-12-24, `5b6c0520c`, MA044B, TF9, MA018, MP1, MA003, MA010):** 20,614 tests in 846 s, 2 failures, both listed before; 15 over the 10 s limit on a busy machine; all 307 tool
 projects built. `P877MineDamageLiveTests.Chased_bot_wake_mine_damages_pursuer` ("never dropped a wake mine") passes 17 of 18 alone; the one failure alone says "the pursuer never took wake-mine damage (hull=1)", cause not
-looked for (hull=1: TF11's lowest-hull fix, `FLAKY_TESTS_TF11.md`; "never dropped": TF13 — the two logons raced for the seat, `FLAKY_TESTS_TF13.md`). `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element", line 471) passes 3 of 3 alone. TF9's two Live sky sweeps pass.
+looked for (hull=1: TF11's lowest-hull fix, `docs/reports/FLAKY_TESTS_TF11.md`; "never dropped": TF13 — the two logons raced for the seat, `docs/reports/FLAKY_TESTS_TF13.md`). `GameOverPlayersWireTests.Rejoined_player_accumulates_time_across_stints_in_roster` ("no matching element", line 471) passes 3 of 3 alone. TF9's two Live sky sweeps pass.
 
 **Forty-fourth sweep (2026-12-24, `efe3e21d2`, P1156B2, TF10, SC1):** 20,562 tests in 791 s, 2 failures, both listed before and 3 of 3 alone; 14 over the 10 s limit on a busy machine; all 303 tool
 projects built. `P467E2eGunDamageDevLiveTests.Completing_dev_143…` (its only round missed; the test does not clear the random rocks, a suspect) and `P817NativeMinerDecisionCycleLiveTests.Idle_npc_autonomously_mines…` (ore 0 after 35 s).
@@ -1118,7 +1118,7 @@ limit. All 299 tool project builds pass.
 **Thirty-seventh sweep (2026-12-24, `271bce663`, AL1 aleph looks, TF4, MT1):** 20,253 tests in 770 s, no failures. 9 executions passed the time limit. All 299 tool
 project builds pass.
 
-**TF4 (2026-12-24), two combat tests that sometimes saw no damage** (`COMBAT_TESTS_TF4.md`). **Fixed:** the map adds rocks at random places at each start, and in 1 of 8
+**TF4 (2026-12-24), two combat tests that sometimes saw no damage** (`docs/reports/COMBAT_TESTS_TF4.md`). **Fixed:** the map adds rocks at random places at each start, and in 1 of 8
 starts one jammed the Wingman at its own starting point. `NpcWingmanAttackLiveTests.Wingman_engages…` and `LiveCombatWireTests.Moving_target_streams…` now remove
 those rocks first; the first takes 333 ticks every time (20 of 20 each, 5 of 5 together). For the second the cause is likely, not seen.
 
@@ -1128,7 +1128,7 @@ call by name got one more parameter with a default. **Fixed:** the call fills in
 **Thirty-sixth sweep (2026-12-24, `4b32dbc26`, TC1 core table check, GD1 page keys, SK1 computed sky):** 20,233 tests in 770 s, no failures.
 8 executions passed the time limit. All 298 tool project builds pass.
 
-**MT1 (2026-12-24), the mining family** (`MINER_TEST_MT1.md`): `…Idle_npc_autonomously_mines…` passed 20 of 20 alone and 40 of 40 with four copies at once. Its
+**MT1 (2026-12-24), the mining family** (`docs/reports/MINER_TEST_MT1.md`): `…Idle_npc_autonomously_mines…` passed 20 of 20 alone and 40 of 40 with four copies at once. Its
 neighbour `P817NativeMinerDecisionCycleLiveTests.Idle_npc_repeats_mine_sell_cycle…` failed 2 of 12 when four copies of the whole file ran at once ("miner should
 have docked and sold"). Likely cause, seen in a good run only: the full miner flies to a landing point about 400 from the station's centre, stops, and docks when it
 drifts inside about 320. Task MT2 follows this up. "Got ore 0" is still unexplained.
@@ -1140,7 +1140,7 @@ was repeated: 20,201 tests in 778 s, three failures. `MissileBroadcastTests.Dire
 `P625bActionMapGuardTests.NoRawKeyLiterals…` was right: GD1 read Page Up and Page Down directly. **Fixed:** they are now two actions of the key list.
 All 297 tool project builds pass.
 
-**TF3 (2026-12-24), four ledgered tests, 20 runs each alone before and after** (`TEST_ORDER_TF3.md`). **Fixed:** `ChaffTests.Live_firing_mounted_probe_launcher…`
+**TF3 (2026-12-24), four ledgered tests, 20 runs each alone before and after** (`docs/reports/TEST_ORDER_TF3.md`). **Fixed:** `ChaffTests.Live_firing_mounted_probe_launcher…`
 and its mine twin read the launch message as soon as the object's export had arrived, one frame too early; `ThreePeerSeededSessionTests.SeedThreePeers…` (6 of 20
 failed) logged three peers on at once and read a side label before it was final; `LivePositionRequestTests.Empty_side_request_auto_accepts` (3 of 20 failed) was
 right: the bot asked for a side twice, from two threads (`Bot.MaybeAutoSelectSide`). `BallotVotingLiveTests.Draw_end_to_end…` could not be made to fail.
@@ -14265,7 +14265,7 @@ twice (`TestResults/tiers-20261213T192031.389976Z/`: 17,808 cases in 732.9 s;
 `TestResults/tiers-20261213T194028.088335Z/`: 17,808 cases in 789.6 s). The
 first sweep's P652/P817 mining-equality and InitialMinerSpawn-control failures
 were genuine consequences of the lane's C-09/C-03 fixes and their test
-expectations were updated accordingly (reported in P1140_REPORT.md). The
+expectations were updated accordingly (reported in docs/reports/P1140_REPORT.md). The
 remaining failures below are sweep-context flakes: each passes **3× alone**
 under the shared lock and touches no code this lane changed (client texture
 cache, transport measurement jitter, NPC wingman/miner decision timing); no

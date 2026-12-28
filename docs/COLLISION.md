@@ -76,12 +76,12 @@ c_htsConvexHullMax=127`, `Utility.h:691-701`). So for a hull-bodied model,
 `ShapeTrue == nHulls` and each concrete test shape `0…nHulls-1` names one sub-hull.
 `HitTest::Load` negates x of every hull centre (`HitTest.cpp:715`) and vertex (`:735-737`)
 as it reads them. The port keeps file values in `CvhFile` and does this once, in
-`Collider`'s support geometry (P1171, `COLLISION_MIRROR_P1171.md`).
+`Collider`'s support geometry (P1171, `docs/reports/COLLISION_MIRROR_P1171.md`).
 
 The hit test has the model's attitude for every body, static ones too: stations (`stationIGC.cpp:58-62`) and rocks
 (`asteroidigc.cpp:41-45`), and a spinning rock turns in the models loop, before the contacts of the same tick
 (`modelIGC.cpp:85-99`, `clusterIGC.cpp:233-321`). The port passed none for these two until HS1
-(`TURNED_HIT_SHAPES_HS1.md`).
+(`docs/reports/TURNED_HIT_SHAPES_HS1.md`).
 
 `radius`, `ee`, `erm` (`CvhFile.Radius/EllipseEquation/EllipseRadiusMultiplier`):
 

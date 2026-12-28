@@ -6,11 +6,11 @@ Status: approved for publication by Domingo on 2026-12-23. The pillars in sectio
 **Finished since the plan was written (2026-12-23)**
 
 - MA-004, MA-005, MA-006, MA-012, MA-013, MA-014, MA-015 and MA-016: 8 of the 54 tasks.
-- Confirmed finished since, in the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): MA-007, MA-008, MA-019, MA-020, MA-021,
+- Confirmed finished since, in the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): MA-007, MA-008, MA-019, MA-020, MA-021,
   MA-022, MA-024, MA-027, MA-028, MA-030, MA-031, MA-033, MA-038, MA-039, MA-041, MA-042, MA-043, MA-047, MA-048,
   MA-049, MA-050, MA-051 and MA-052: 23 more. MA-007, MA-008, MA-027, MA-028, MA-030, MA-031, MA-038 and MA-051 are
   done but still need a person to look, play or try; MA-036 is partly done.
-- After that review: MA-044 (`HULL_PARTS_MA044B.md`); MA-037, weekly challenge (`WEEKLY_CHALLENGE_MA037.md`), where a person still has to say whether the three are fun.
+- After that review: MA-044 (`docs/reports/HULL_PARTS_MA044B.md`); MA-037, weekly challenge (`docs/reports/WEEKLY_CHALLENGE_MA037.md`), where a person still has to say whether the three are fun.
 - Visual work beside the plan: explosion sparks, smoke and debris (flag, off by default), the native mining bolt, station
   damage smoke, shield flares on every hit, engine glow at every nozzle, and damage wear on remodelled hulls (flag, off by default).
 
@@ -243,10 +243,10 @@ Many native systems assume one hull value. A prototype must answer for each of t
 | Port messages, bots, replay checks | `src/Allegiance.Core/Wire/ServerShipUpdate.cs:76`; `src/Allegiance.Core/Determinism/StateCanon.cs:329` | Where does part state travel? |
 
 - **Most hulls have only one collision part** (measured by MA-043: 371 of the 447 hull types in the core, nearly all fighters, scouts and interceptors). For those the part index says nothing about the place; only the contact point does.
-- **Collision hulls were mirrored left to right until P1171.** Native negates x when it loads a `.cvh` (`Allegiance/src/_Utility/HitTest.cpp:715`, `:735-737`); `src/Allegiance.Core/Collision/Collider.cs` now does the same, so a part that is "left" in native is "left" in the port. Hit logs made before P1171 have left and right swapped. Evidence: `COLLISION_MIRROR_P1171.md`.
-- **Stations and rocks collided unturned until HS1.** Native gives both hit tests the object's attitude (`Allegiance/src/Igc/stationIGC.cpp:58-62`, `asteroidigc.cpp:41-45`); the port now does too, and client and server agree on a spinning rock. Evidence: `TURNED_HIT_SHAPES_HS1.md`.
+- **Collision hulls were mirrored left to right until P1171.** Native negates x when it loads a `.cvh` (`Allegiance/src/_Utility/HitTest.cpp:715`, `:735-737`); `src/Allegiance.Core/Collision/Collider.cs` now does the same, so a part that is "left" in native is "left" in the port. Hit logs made before P1171 have left and right swapped. Evidence: `docs/reports/COLLISION_MIRROR_P1171.md`.
+- **Stations and rocks collided unturned until HS1.** Native gives both hit tests the object's attitude (`Allegiance/src/Igc/stationIGC.cpp:58-62`, `asteroidigc.cpp:41-45`); the port now does too, and client and server agree on a spinning rock. Evidence: `docs/reports/TURNED_HIT_SHAPES_HS1.md`.
 - **A sub-hull index is geometry, not a part.** Weapon mounts have named frames (`src/Allegiance.Core/Collision/HullWeaponPositions.cs:41-53`). Engines have none in the collision file, though the visual models carry thrust frames (`Allegiance/src/effect/thinggeo.cpp:1428`).
-- **Collision parts cannot carry engine and weapon damage for the whole game** (measured by MA-044 on the 295 flyable hulls): 253 have one part, 23 have a clear engine part, 18 a clear weapon part and 12 both. Engine points and weapon mounts are both known for 261 hulls, so the contact point is the wider basis. Evidence: `HULL_PARTS_MA044B.md`.
+- **Collision parts cannot carry engine and weapon damage for the whole game** (measured by MA-044 on the 295 flyable hulls): 253 have one part, 23 have a clear engine part, 18 a clear weapon part and 12 both. Engine points and weapon mounts are both known for 261 hulls, so the contact point is the wider basis. Evidence: `docs/reports/HULL_PARTS_MA044B.md`.
 - **While the shield is up, native tests hits against an ellipse** (`Allegiance/src/Igc/shieldIGC.h:135`, `:143`), so there is no part to name. The port skips that shape switch (`src/Allegiance.Core/Sim/Ship.cs:6151-6154`). Part damage must apply only to hits that reach the hull.
 - **A "you hit the engine" message only in the Modern HUD would break the equal-looks rule.** Hit location starts as a developer log.
 
@@ -262,14 +262,14 @@ Many native systems assume one hull value. A prototype must answer for each of t
 
 **Port today**
 
-- The visual flags live in one table (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:62-66`): 30 at the MA-024 audit (`VISUAL_FLAGS_AUDIT_MA024.md`). HDR is on by default (`:251-255`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:258-312`).
+- The visual flags live in one table (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:62-66`): 30 at the MA-024 audit (`docs/reports/VISUAL_FLAGS_AUDIT_MA024.md`). HDR is on by default (`:251-255`), and bloom turns on with the High effects setting (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:25-26`). In the same flag table, ACES, sim palette, aleph transitions and per-engine trails are off (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:258-312`).
 - HD textures and PBR switch live (`src/Allegiance.ClientCore.Game/Game1.GpuBudget.cs:414-415`). HD textures with classic lighting are the default when the pack is installed *(reported, `docs/reports/HD5_CLASSIC_HD_DEFAULT.md`)*. PBR is experimental.
-- 3-D sound with rolloff and Doppler (`src/Allegiance.ClientCore.Game/Audio/Sound3D.cs:39`), layered ship sounds (`src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:23`) and a limit on simultaneous voices (`src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs:234`). That limit acts one frame after a sound has started; a second mix for large battles decides before, off by default (`SOUND_LARGE_BATTLES_SD1.md`).
+- 3-D sound with rolloff and Doppler (`src/Allegiance.ClientCore.Game/Audio/Sound3D.cs:39`), layered ship sounds (`src/Allegiance.ClientCore.Game/Audio/ShipLoopBeds.cs:23`) and a limit on simultaneous voices (`src/Allegiance.ClientCore.Game/Audio/VoiceBudget.cs:234`). That limit acts one frame after a sound has started; a second mix for large battles decides before, off by default (`docs/reports/SOUND_LARGE_BATTLES_SD1.md`).
 - The Hull Inspector already orbits a ship and compares native with replacement art: M swaps, S shows both, H compares HD (`src/Allegiance.ClientCore.Game/Game1.Inspector.cs:594-602`; `docs/HULL_INSPECTOR.md`).
 
 **Gap**
 
-- **Ship meshes swap live since MA-020.** The renderer keeps one cache per look (`src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs:69-74`), and Alt+L or the graphics menu swaps every ship mid-match (`LIVE_LOOK_SWITCH_MA020.md`). The classic art folder is still fixed at launch (`src/Allegiance.ClientCore.Game/Assets/AssetSources.cs:31`); the second look comes from the remodel pack named in `local.env` (`TWO_ART_SOURCES_MA019.md`).
+- **Ship meshes swap live since MA-020.** The renderer keeps one cache per look (`src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs:69-74`), and Alt+L or the graphics menu swaps every ship mid-match (`docs/reports/LIVE_LOOK_SWITCH_MA020.md`). The classic art folder is still fixed at launch (`src/Allegiance.ClientCore.Game/Assets/AssetSources.cs:31`); the second look comes from the remodel pack named in `local.env` (`docs/reports/TWO_ART_SOURCES_MA019.md`).
 - No shadow maps were found, and no light from the sky. PBR only has a small two-colour sheen (`src/Allegiance.ClientCore.Game/Shaders/NativePbr.fx:114-118`).
 - Music is a generated stand-in (`src/Allegiance.ClientCore.Game/Audio/PlaceholderMusicFactory.cs:14`). Two voice-overs are missing (`src/Allegiance.ClientCore.MonoGame/Content/voice-over-missing.txt`).
 - The remodel pack is outside this repository. Its coverage could not be checked.
@@ -304,9 +304,9 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 **Gap**
 
-- Bots seldom finish a conquest. `docs/reports/BOT_REVIEW_R1.md:11-21` names five causes: travel time, reserves, salvo range, recovery, and regrouping after the first wave. MA-033 fixed the starting point: 0 of 24 matches finished by conquest (`CONQUEST_BASELINE_MA033.md`).
+- Bots seldom finish a conquest. `docs/reports/BOT_REVIEW_R1.md:11-21` names five causes: travel time, reserves, salvo range, recovery, and regrouping after the first wave. MA-033 fixed the starting point: 0 of 24 matches finished by conquest (`docs/reports/CONQUEST_BASELINE_MA033.md`).
 - Difficulty changes aim and pace, not decisions.
-- Humans against AI exists on the server since P1156 (`games[].humansVsAi`, off by default; `src/Allegiance.Server/HumansVsAiConfig.cs:6`; `HUMANS_VS_AI_P1156.md`), and the AI side grows with the humans (P1156B1). Difficulty levels and an AI commander that steps aside for a human are done (P1156B2, `HUMANS_VS_AI_LEVELS_P1156B2.md`). One real session is open, and orders to humans are P1156c.
+- Humans against AI exists on the server since P1156 (`games[].humansVsAi`, off by default; `src/Allegiance.Server/HumansVsAiConfig.cs:6`; `docs/reports/HUMANS_VS_AI_P1156.md`), and the AI side grows with the humans (P1156B1). Difficulty levels and an AI commander that steps aside for a human are done (P1156B2, `docs/reports/HUMANS_VS_AI_LEVELS_P1156B2.md`). One real session is open, and orders to humans are P1156c.
 - Three weekly challenges ship (MA-037, `docs/CHALLENGES.md`); there is no campaign.
 
 **Options**
@@ -330,17 +330,17 @@ Two rules protect fairness. A look may replace models and textures, but **never 
 
 **Port today**
 
-- The same model, with the native 20 m tolerance plus an allowance for delayed updates (`src/Allegiance.Server/Server.Dispatch.cs:2676-2738`). It also refuses a speed above the hull's limit and more travel than time allows; native checks distance only. MA-041 counts these corrections (`MOVEMENT_REPORT_MA041.md`).
+- The same model, with the native 20 m tolerance plus an allowance for delayed updates (`src/Allegiance.Server/Server.Dispatch.cs:2676-2738`). It also refuses a speed above the hull's limit and more travel than time allows; native checks distance only. MA-041 counts these corrections (`docs/reports/MOVEMENT_REPORT_MA041.md`).
 - TCP by default, with an optional UDP listener and automatic choice in the client (`docs/UDP_TRANSPORT.md`).
 - Smoother remote ships using server time, off by default (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:229-233`; `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs:22`).
 - A free camera (`src/Allegiance.ClientCore.Game/Game1.Spectator.cs`) and a director camera (`src/Allegiance.ClientCore.Game/Game1.Director.cs`). Watching from no ship works in local skirmish (`src/Allegiance.ClientCore.Game/Game1.SkirmishObserver.cs:14`). Online, viewing any sector is for administrators only (`src/Allegiance.Server/Server.Spectate.cs:52`).
-- A versioned match recorder and a player for it (`src/Allegiance.ClientCore/Replay/WireRecording.cs:8-47`). Since MA-039 the player records their own matches and watches them from the menu (`src/Allegiance.ClientCore.Game/Game1.MatchRecording.cs:7`, `Game1.Rewatch.cs:14`), and since MA-039B newer versions play older recordings when their messages still fit (`OLDER_RECORDINGS_MA039B.md`). The benchmark still records too (`src/Allegiance.ClientCore.Game/Game1.Benchmark.cs:252`).
+- A versioned match recorder and a player for it (`src/Allegiance.ClientCore/Replay/WireRecording.cs:8-47`). Since MA-039 the player records their own matches and watches them from the menu (`src/Allegiance.ClientCore.Game/Game1.MatchRecording.cs:7`, `Game1.Rewatch.cs:14`), and since MA-039B newer versions play older recordings when their messages still fit (`docs/reports/OLDER_RECORDINGS_MA039B.md`). The benchmark still records too (`src/Allegiance.ClientCore.Game/Game1.Benchmark.cs:252`).
 
 **Gap**
 
 - No spectator seat for ordinary online players, and no delay or fog rule for one (MA-040 is open).
 - The replay menu exists (MA-039), newer versions play older recordings with a note (MA-039B), and chat is not recorded — the playback screen says so (`src/Allegiance.ClientCore.Game/Game1.Rewatch.cs:326`). What is missing is a standing promise that old recordings will keep opening, not a menu.
-- The smoother timeline was measured under delay and loss and the report keeps the flag off (`DELAY_COMPARISON_MA038.md`); three pilots have not yet given their blind preference, and no long-distance test decides the UDP default.
+- The smoother timeline was measured under delay and loss and the report keeps the flag off (`docs/reports/DELAY_COMPARISON_MA038.md`); three pilots have not yet given their blind preference, and no long-distance test decides the UDP default.
 - No anti-cheat system was found beyond position checks, ordinary server validation, and an optional operator report of unusual movement corrections (MA-041; `src/Allegiance.Server/MovementReport.cs:14`), which is log only.
 
 **Options**
@@ -414,7 +414,7 @@ Tasks MA-001 to MA-006. Exit when:
 - A person who did not write the kit has finished one starter issue using only public documents.
 - Every open task shows whether it is free, taken or reserved.
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — the plan is published and MA-004 to MA-006 are done. Open — no starter issue finished by an outsider is recorded, and the free/taken/reserved board lives on the hosting service, so the repository cannot confirm it.
+Status after the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): met — the plan is published and MA-004 to MA-006 are done. Open — no starter issue finished by an outsider is recorded, and the free/taken/reserved board lives on the hosting service, so the repository cannot confirm it.
 
 **Phase 1: The first hour**
 
@@ -425,7 +425,7 @@ Tasks MA-007 to MA-018. Exit when:
 - At least five new or returning players have tried it, and their reports are filed as issues.
 - Reconnect has an A/B result and a recorded decision, whichever way it goes.
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — desktop quick play (MA-007) and First Flight (MA-008) are built. Open — no first-hour playtest reports (MA-009), no reconnect A/B or decision (MA-017, MA-018), and both built tasks still wait for a person.
+Status after the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): met — desktop quick play (MA-007) and First Flight (MA-008) are built. Open — no first-hour playtest reports (MA-009), no reconnect A/B or decision (MA-017, MA-018), and both built tasks still wait for a person.
 
 **Phase 2: Two looks, one match**
 
@@ -436,7 +436,7 @@ Tasks MA-019 to MA-032. Exit when:
 - The cockpit interior passes its contact-protection test, or is shelved with the reason written down.
 - The VR HUD passes its size tests, and one Quest run is recorded.
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — looks swap live and compare in the hangar (MA-020 to MA-022), and the information audit is done (MA-024). Open — the cockpit interior has not been flown (MA-027, MA-028), the VR HUD has not been looked at in a headset (MA-030), and no Quest run is recorded (MA-032).
+Status after the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): met — looks swap live and compare in the hangar (MA-020 to MA-022), and the information audit is done (MA-024). Open — the cockpit interior has not been flown (MA-027, MA-028), the VR HUD has not been looked at in a headset (MA-030), and no Quest run is recorded (MA-032).
 
 **Phase 3: Play and watch**
 
@@ -447,7 +447,7 @@ Tasks MA-033 to MA-041. Exit when:
 - A player can record and rewatch their own match from the menu.
 - Spectating has an agreed information rule before any code for a live seat is merged.
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — a player can record and rewatch from the menu (MA-039), and the conquest baseline is recorded (MA-033). Open — no conquest fix yet (MA-034), no reviewed humans-against-AI session (MA-036), and no fair-spectating rule (MA-040).
+Status after the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): met — a player can record and rewatch from the menu (MA-039), and the conquest baseline is recorded (MA-033). Open — no conquest fix yet (MA-034), no reviewed humans-against-AI session (MA-036), and no fair-spectating rule (MA-040).
 
 **Phase 4: The Modern ruleset**
 
@@ -457,7 +457,7 @@ Tasks MA-042 to MA-046. Exit when:
 - The prototype has a bot comparison, a two-match 200v200 A/B and a written veteran verdict.
 - Domingo has decided to continue, change or drop it. **Dropping it is a valid result.**
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — with no ruleset chosen, behaviour and traffic are unchanged (MA-042). Open — the two-part prototype and its judgement are not started (MA-045, MA-046). The parts of three ships were named after that review (MA-044, `HULL_PARTS_MA044B.md`).
+Status after the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): met — with no ruleset chosen, behaviour and traffic are unchanged (MA-042). Open — the two-part prototype and its judgement are not started (MA-045, MA-046). The parts of three ships were named after that review (MA-044, `docs/reports/HULL_PARTS_MA044B.md`).
 
 **Phase 5: Made by the community**
 
@@ -466,7 +466,7 @@ Tasks MA-047 to MA-054. Exit when:
 - Someone outside the core team has published a look pack and a core that others can install from written instructions.
 - Every item in the library has a recorded author and licence.
 
-Status after the review of 2026-12-24 (`PLAN_STATUS_PL1.md`): met — look packs, the core checker, core compare, the core guide and the map viewer exist (MA-047 to MA-052). Open — no outsider has published a pack or core from written instructions, and no content library with authors and licences exists.
+Status after the review of 2026-12-24 (`docs/reports/PLAN_STATUS_PL1.md`): met — look packs, the core checker, core compare, the core guide and the map viewer exist (MA-047 to MA-052). Open — no outsider has published a pack or core from written instructions, and no content library with authors and licences exists.
 
 ## 5. Task backlog
 
@@ -511,7 +511,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 | MA-033 | **Done.** Conquest baseline for bots | P8 | infra | S | none |
 | MA-034 | Conquest fix: launch strikes earlier | P8 | infra | M | MA-033 |
 | MA-035 ★ | Watch bots and describe what looks wrong | P8 | infra | S | none |
-| MA-036 | **Server side done** (P1156, `HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `HUMANS_VS_AI_BOTS_P1156B1.md`), also after conversions in a zombie game (P1172, `FAIR_SIDES_P1172.md`); **difficulty and an AI commander for the humans** (P1156B2, `HUMANS_VS_AI_LEVELS_P1156B2.md`); open: a real session, orders to humans (P1156c). Humans against AI mode | P8 | ruleset | M | MA-034 |
+| MA-036 | **Server side done** (P1156, `docs/reports/HUMANS_VS_AI_P1156.md`) and **AI side sized by the humans** (P1156B1, `docs/reports/HUMANS_VS_AI_BOTS_P1156B1.md`), also after conversions in a zombie game (P1172, `docs/reports/FAIR_SIDES_P1172.md`); **difficulty and an AI commander for the humans** (P1156B2, `docs/reports/HUMANS_VS_AI_LEVELS_P1156B2.md`); open: a real session, orders to humans (P1156c). Humans against AI mode | P8 | ruleset | M | MA-034 |
 | MA-037 | **Done, needs a person: are the three fun?** Weekly challenge | P8 | presentation | M | MA-033 |
 | MA-038 | **Done, needs a person: blind ratings from three pilots.** Delay and loss comparison | P9 | infra | M | none |
 | MA-039 | **Done.** Record and rewatch my match | P9 | presentation | M | none |
@@ -759,7 +759,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Depends on:** MA-024
 - **Good for:** developer, look review by artist
 - **Scope:** Derive a small ambient light from each sector's sky and use it in the PBR path only, behind a flag.
-- **Out of scope:** Classic lighting, shadows. The owner's brief SK2 (2026-12-23) added a small reflection on metal and the same light for models without HD maps. See `SKY_LIGHT_SK2.md`.
+- **Out of scope:** Classic lighting, shadows. The owner's brief SK2 (2026-12-23) added a small reflection on metal and the same light for models without HD maps. See `docs/reports/SKY_LIGHT_SK2.md`.
 - **Verification:** Flag off is identical. Captures in a bright, a dark and a coloured sector, with ship contrast measured against Classic.
 
 #### MA-026 Real music for one state
@@ -942,7 +942,7 @@ Tasks that change code also pass the gates in `AGENTS.md`: a build with 0 warnin
 - **Pillar / layer / effort:** P6 / ruleset / L
 - **Depends on:** MA-042, MA-043, MA-044
 - **Good for:** developer, rules by veteran + Claude Code
-- **Status:** Rules (`docs/PART_DAMAGE_RULES.md`), server, message and the client's flight and fire are done (MA045A, `PART_DAMAGE_MA045A.md`). The display in both HUD styles and the bots' reaction are open (MA045B).
+- **Status:** Rules (`docs/PART_DAMAGE_RULES.md`), server, message and the client's flight and fire are done (MA045A, `docs/reports/PART_DAMAGE_MA045A.md`). The display in both HUD styles and the bots' reaction are open (MA045B).
 - **Scope:** In `modern-1`, engines lose thrust and one weapon mount can go offline. Hull damage and death stay native. Repair rules are written down before coding. Skirmish only.
 - **Out of scope:** Sensors, shield generator, cockpit, public servers.
 - **Verification:** Without the ruleset, all damage tests are unchanged. With it, both HUD styles show the same part state, bots react to it, and repair works.

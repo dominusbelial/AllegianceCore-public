@@ -43,6 +43,7 @@ Many contributors know the game deeply and write no C#. With them:
   ("what does native do?") are theirs to answer or research.
 - Run the checks yourself and report what passed and what you did not run.
   Never claim a test passed that you did not run.
+- Put work reports in `docs/reports/`, not at the repository root.
 
 ## Never do these
 

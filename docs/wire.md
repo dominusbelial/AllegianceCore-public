@@ -57,7 +57,7 @@ DirectPlay, no async/DI/reflection, no new NuGet packages):
 - **Tagged blocks after the message** (port only): `u32 tag`, `u32 length`, bytes. A reader skips a tag it does not know.
   The last one is `MA42` (`src/Allegiance.Core/Wire/GameTerms.cs`), at most 2,048 bytes: the rulesets and content a game
   needs, on a refusing `LOGONACK`, and what the client has, on the `LOGONREQ` that answers it. See
-  [RULESET_HANDSHAKE_MA042.md](../RULESET_HANDSHAKE_MA042.md).
+  [RULESET_HANDSHAKE_MA042.md](reports/RULESET_HANDSHAKE_MA042.md).
 
 ### What a bot connection still needs (NOT done)
 

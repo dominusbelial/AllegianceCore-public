@@ -315,7 +315,7 @@ When a match ends, the server destroys the losing side's ships in the last tick.
 without a killer, all at the same moment.
 
 **Time and size.** The samples go through a temporary file (`samples.tmp`) in the output folder. For 45 minutes with 400
-ships it grows to about 1.7 GB or more and is removed at the end. Measured numbers: `BATTLE_LOG_SB1.md`.
+ships it grows to about 1.7 GB or more and is removed at the end. Measured numbers: `docs/reports/BATTLE_LOG_SB1.md`.
 
 **A recording and a log of the same match.** `battle-export --pair match.albl match.alrec` prints what to add to a time in
 the recording to get the time in the log, for every five seconds, and how well the two agree. Every ship update carries

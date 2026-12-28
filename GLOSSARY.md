@@ -1666,13 +1666,13 @@ list in **reverse**.
   shield flare; a remodel uses its classic model's. Probes work the same way
   (`src/Allegiance.ClientCore.Game/Rendering/ProbeRenderer.cs`). Guns and collision use the `.cvh` radius instead
   (`Igc/hullTypeIGC.cpp:62`), as in native. Tests: `tests/_shared/SZ1ShipSizeTests.cs`; table and captures:
-  `tools/sz1-ship-size-proof/Program.cs`; report: `SHIP_SIZE_SZ1.md`. One exception, on purpose: the miner `utl19` is drawn at
+  `tools/sz1-ship-size-proof/Program.cs`; report: `docs/reports/SHIP_SIZE_SZ1.md`. One exception, on purpose: the miner `utl19` is drawn at
   the size of its hit shape (`LevelsForRadius` in `src/Allegiance.ClientCore.Game/Rendering/NativeShipResolver.cs`).
 - **Rock size (RZ1)** — the same rule for asteroids: the farthest vertex, levels of detail included, lies at the rock's radius
   (`effect/thinggeo.cpp:1053,1187`, `Igc/asteroidigc.cpp:39`). Both clients and both passes take it from `ScaleForRadius` in
   `src/Allegiance.ClientCore.Game/Rendering/NativeShipRenderer.cs`; a remodelled rock uses its classic model's. Tests:
   `tests/_shared/RZ1RockSizeTests.cs`; table, map count and captures: `tools/rz1-rock-size-proof/Program.cs`; report:
-  `ROCK_SIZE_RZ1.md`.
+  `docs/reports/ROCK_SIZE_RZ1.md`.
 - **Engine glow per nozzle (NG4)** — always on. Native `RenderGlow` draws one decal at every
   frame whose name contains `"thrust"` (`effect/thinggeo.cpp:1419-1443`).
   `src/Allegiance.ClientCore.Game/Rendering/NativeScene.cs` does the same for both clients:
@@ -1688,8 +1688,8 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.MonoGame.Tests/NG4EngineGlowTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/NG4BEngineGlowSizeTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4EngineGlowBrowserTests.cs`; captures and
-  timing: `tools/ng4-glow-proof/Program.cs`; reports: `ENGINE_GLOW_NG4.md`,
-  `ENGINE_GLOW_SIZE_NG4B.md`.
+  timing: `tools/ng4-glow-proof/Program.cs`; reports: `docs/reports/ENGINE_GLOW_NG4.md`,
+  `docs/reports/ENGINE_GLOW_SIZE_NG4B.md`.
 - **Engine glow ramp and calm nozzles (NG4C)** — both default off, no native equivalent. The *glow ramp*
   `src/Allegiance.ClientCore.Game/Rendering/EngineGlowRamp.cs` holds the glow level each visible ship shows, for
   `visuals.engine.glowFromThrust` (0.5 s) and `visuals.engine.glowFade` (0.3 s); the afterburner bypasses it. The
@@ -1698,13 +1698,13 @@ list in **reverse**.
   around each `"thrust"` frame, once per model: `src/Allegiance.ClientCore.Game/Rendering/EngineNozzles.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/NG4CEngineGlowTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4CEngineGlowBrowserTests.cs`; report:
-  `ENGINE_GLOW_OPTIONS_NG4C.md`.
+  `docs/reports/ENGINE_GLOW_OPTIONS_NG4C.md`.
 - **Camera axes (BB1)** — `src/Allegiance.ClientCore.Game/Rendering/CameraAxes.cs`: the one way to read the camera's
   right, up and forward from a view matrix. `Matrix.CreateLookAt` keeps them in the COLUMNS; the rows (and the matrix's
   `Right`/`Up`/`Forward` properties) mix them, so quads turned edge-on at 45° and sounds panned to the wrong ear. Used by
   every camera-facing quad, the 3D sound listener and the native dust spawn. Native builds decal corners in eye space
   (`engine/context.cpp:211-224`). `tests/Allegiance.ClientCore.MonoGame.Tests/BB1CameraFacingTests.cs` includes a guard
-  against new row reads; captures and size sweep: `tools/bb1-facing-proof/Program.cs`; report: `CAMERA_FACING_BB1.md`.
+  against new row reads; captures and size sweep: `tools/bb1-facing-proof/Program.cs`; report: `docs/reports/CAMERA_FACING_BB1.md`.
 - **Shock ring axes (BB2)** — `src/Allegiance.ClientCore/State/ShockRingAxes.cs`: the forward and right an explosion's
   ring lies along, as native (`WinTrek/trekigc.cpp:180-210`, `effect/explosion.cpp:149-202`). EXPLOSION_EVENT(207) names
   no object, so `src/Allegiance.ClientCore/State/ClientWorld.ShockRing.cs` finds it from the messages around the blast;
@@ -1713,8 +1713,8 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/ShockRing.cs` builds the quad for every tier and the cockpit protection.
   **Ring shares (BB3)** — `src/Allegiance.ClientCore.Game/Rendering/ShockRingRenderer.cs` draws it around the Volumetric
   fireballs. With the ejecta look it is drawn as two shares that add up to one ring, one before and one after the fire
-  and smoke (`tools/bb3-volumetric-ring-proof/Program.cs`; report `VOLUMETRIC_RING_BB3.md`). Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/BB2ShockRingTests.cs`; captures and
-  match count: `tools/bb2-shock-ring-proof/Program.cs`; report: `SHOCK_RING_BB2.md`.
+  and smoke (`tools/bb3-volumetric-ring-proof/Program.cs`; report `docs/reports/VOLUMETRIC_RING_BB3.md`). Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/BB2ShockRingTests.cs`; captures and
+  match count: `tools/bb2-shock-ring-proof/Program.cs`; report: `docs/reports/SHOCK_RING_BB2.md`.
 - **Browser Watch camera (P1067)** — `src/Allegiance.ClientCore.Game.Browser/DirectorWatch.cs`
   builds the browser `DirectorSnapshot` from the P1065 sector index
   (`ClientWorld.ShipsInSector`, `ShipEntity.CanDrawInSector`) and feeds the
@@ -1770,7 +1770,7 @@ list in **reverse**.
   `ConnectionSession.LeaveAsync` in
   `src/Allegiance.ClientCore/Session/ConnectionSession.Leave.cs` (native LOGOFF, then close,
   so no seat is parked; `FedSrv/FedSrv.CPP:5787-5802`). Proof: `tools/ma007-quick-play-proof`;
-  report: `DESKTOP_QUICK_PLAY_MA007.md`; parity: `docs/parity/ma007-desktop-quick-play.csv`.
+  report: `docs/reports/DESKTOP_QUICK_PLAY_MA007.md`; parity: `docs/parity/ma007-desktop-quick-play.csv`.
 
 - **Browser hangar and ship loadout (P1070)** — the native docked screens inside the
   browser game window. `src/Allegiance.ClientCore.Game.Browser/HangarLoadout.cs`
@@ -1800,7 +1800,7 @@ list in **reverse**.
   + `LoadoutV2Model.cs` with live seating from `src/Allegiance.ClientCore.Game/Rendering/HudInventoryPane.cs`
   (`SourceShipOccupants`); `src/Allegiance.ClientCore.Game.Browser/HangarLoadout.cs` shares
   the same model/store per core. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/P1149LoadoutClientParityTests.cs`
-  and `P1149DefaultLoadoutCargoLiveTests.cs`; report: `P1149_REPORT.md`.
+  and `P1149DefaultLoadoutCargoLiveTests.cs`; report: `docs/reports/P1149_REPORT.md`.
 - **Custom-loadout digit keys (P1150)** — native `LoadoutImpl::OnKey`'s digit half
   (`WinTrek/load.cpp:2219-2250`) is one pure rule,
   `src/Allegiance.ClientCore.Game/Rendering/CustomLoadoutDigits.cs`: top-row digits only,
@@ -1816,7 +1816,7 @@ list in **reverse**.
   (`BrowserHangarChords`). Tests:
   `tests/Allegiance.ClientCore.Game.Browser.Tests/P1150HangarLoadoutKeysTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1150CustomLoadoutDigitsTests.cs`;
-  report: `P1150_REPORT.md`.
+  report: `docs/reports/P1150_REPORT.md`.
 - **Browser keyboard parity (P1074)** — physical DOM codes in
   `src/Allegiance.ClientCore.Game.Browser/BrowserKeyboard.cs` cover the shared action
   catalog (OEM punctuation, numpad, both modifier sides and backslashes). Browser-only
@@ -2154,7 +2154,7 @@ list in **reverse**.
   Tools: `tools/si1-sight-delay/Program.cs` (delay from "in range" to "drawn"),
   `tools/si1-sight-proof/Program.cs` (real client frames). Tests:
   `tests/Allegiance.Core.Tests/SI1ShipScannerRuleTests.cs`,
-  `tests/Allegiance.ClientCore.Tests/SI1OwnSightTests.cs`. Report: `SHIP_SIGHT_SI1.md`.
+  `tests/Allegiance.ClientCore.Tests/SI1OwnSightTests.cs`. Report: `docs/reports/SHIP_SIGHT_SI1.md`.
 - **Spotting side effects (P851)** — what native books on the false→true edge of
   a side's own scanner: the first-sight score credits (`AddTargetSpot` for a
   high-value hull with its 50 s `RecentlySpotted` latch, `SpotWarp` /
@@ -2189,7 +2189,7 @@ list in **reverse**.
   (first shot one burst after the press, one owed shot after a release, no catching up), and drops the server's copies.
   `src/Allegiance.ClientCore.Game/Flight/OwnShotEcho.cs`, fed every flight frame by `EmitOwnShots` in
   `Game1.FlightInput.cs`. *Native:* `Igc/weaponIGC.h:103-115`, `Igc/weaponIGC.cpp:142-348`. Timing proof:
-  `tools/p1162-own-shot-proof/Program.cs`; ledger `docs/parity/p1162-own-shot.csv`; report `OWN_SHOT_PREDICTION_P1162.md`.
+  `tools/p1162-own-shot-proof/Program.cs`; ledger `docs/parity/p1162-own-shot.csv`; report `docs/reports/OWN_SHOT_PREDICTION_P1162.md`.
 - **Lead solve** — the shared ballistic lead/intercept solve
   (`solveForLead` → `solveForImpact`), used by the AI *and* the client HUD.
   `src/Allegiance.Core/Sim/LeadSolver.cs` (pure), `ShipDodgeLaw.cs`
@@ -2222,7 +2222,7 @@ list in **reverse**.
   (`src/Allegiance.ClientCore/State/ClientWorld.RockSpin.cs`). Anything new that builds a collider for a station
   or a rock must pass `Orientation`. Tests: `tests/Allegiance.Core.Tests/HS1TurnedHitShapeTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/HS1RockAttitudeTests.cs`; speed: `tools/hs1-turn-perf/Program.cs`.
-  Report: `TURNED_HIT_SHAPES_HS1.md`.
+  Report: `docs/reports/TURNED_HIT_SHAPES_HS1.md`.
 - **Station / construction** — bases and their build queue.
   `src/Allegiance.Core/Sim/Station.cs`, `ConstructionPhase.cs`,
   `BuildingEffect.cs`. *Native:* `stationigc.cpp`, `construction.cpp`.
@@ -2250,26 +2250,26 @@ list in **reverse**.
   bay, station rescue, otherwise bounce; friends are not hurt while friendly fire is off
   (`Igc/shipIGC.cpp:719-1012`). One method for both collision paths: `ResolveShipStationContact` in
   `src/Allegiance.Core/Model/Sector.cs`. The per-tick dock and rescue passes only stand in for stations without a
-  loaded shape or bay planes. Tests: `tests/Allegiance.Core.Tests/OS1StationContactTests.cs`. Report: `OWN_STATION_OS1.md`.
+  loaded shape or bay planes. Tests: `tests/Allegiance.Core.Tests/OS1StationContactTests.cs`. Report: `docs/reports/OWN_STATION_OS1.md`.
 - **Own-ship bounce (OS2)** — the client bounces its own ship off stations and rocks at the contact, as native's client
   does (`Igc/shipIGC.cpp:719-1012`), with the server's shapes and code: `src/Allegiance.ClientCore/Flight/OwnShipContacts.cs`
   (what is solid, one step), `src/Allegiance.ClientCore/State/ClientWorld.Contacts.cs` (what the client knows is there),
   `src/Allegiance.ClientCore/Flight/CollisionShapes.cs` (the shapes) and `src/Allegiance.ClientCore/Flight/BounceFeedback.cs`
   (one noise for each bounce). The server leaves out a pose sent before the bounce: `Ship.PredatesBounce` in
   `src/Allegiance.Core/Sim/Ship.cs`. Measuring: `tools/os2-bounce-lab/`, real window `tools/os2-window-proof/`.
-  Tests: `tests/Allegiance.Core.Tests/OS2OwnShipBounceTests.cs`. Report: `CLIENT_BOUNCE_OS2.md`.
+  Tests: `tests/Allegiance.Core.Tests/OS2OwnShipBounceTests.cs`. Report: `docs/reports/CLIENT_BOUNCE_OS2.md`.
 - **Rounds that start a step inside a station (OS3)** — the ordinary combat pass sweeps the next step at today's speed, so an
   accelerating missile can start a step just inside a station it flew into; that is a hit. Only a round launched inside the
   station and never outside it since passes (P125): `InsideSinceLaunch` in `src/Allegiance.Core/Model/Sector.cs`. Native
   sweeps the stretch it then flies (`Igc/clusterIGC.cpp:239-346`). Measuring: `tools/os3-missile-lab/`, real window
   `tools/os3-window-proof/`. Tests: `tests/Allegiance.Core.Tests/OS3MissileThroughStationTests.cs`. Report:
-  `MISSILE_THROUGH_STATION_OS3.md`.
+  `docs/reports/MISSILE_THROUGH_STATION_OS3.md`.
 - **Bounce glide (OS4)** — the push out of a rock or station (`Igc/shipIGC.cpp:514-616`) moves the ship tens of metres at
   once; the picture follows in 0.2 s. `src/Allegiance.ClientCore/Flight/BounceGlide.cs` (the fade), `DrawnBehind` in
   `src/Allegiance.ClientCore/Flight/OwnShipContacts.cs` (never into a wall). `_poses[me]` is the drawn ship, `_ownSim` and
   `OwnRealPose` (`src/Allegiance.ClientCore.Game/Game1.Prediction.cs`) the real one: shots, aim and sight use that.
   Measuring: `os2-bounce-lab glide`. Tests: `tests/Allegiance.Core.Tests/OS4BounceGlideTests.cs`,
-  `tests/Allegiance.ClientCore.MonoGame.Tests/OS4DrawnShipTests.cs`. Report: `BOUNCE_PICTURE_OS4.md`.
+  `tests/Allegiance.ClientCore.MonoGame.Tests/OS4DrawnShipTests.cs`. Report: `docs/reports/BOUNCE_PICTURE_OS4.md`.
 - **Treasure / loot** — dropped items and pod rescue.
   `src/Allegiance.Core/Sim/Treasure.cs`,
   `src/Allegiance.Core/TreasureMountPicker.cs`. *Native:* `treasureigc.cpp`.
@@ -2447,14 +2447,14 @@ list in **reverse**.
   `src/Allegiance.Core/Collision/HitContactPoint.cs` (contact point), and
   `src/Allegiance.Server/HitLocationLog.cs` (background writer). `tools/hit-location-table.py` makes
   the table per hull; `tools/ma043-hit-location-proof/Program.cs` runs a local match and draws the
-  coloured parts. Report: `HIT_LOCATION_LOG_MA043.md`.
+  coloured parts. Report: `docs/reports/HIT_LOCATION_LOG_MA043.md`.
 
 - **Battle log (SB1)** — a server option, off by default (`battleLog` in server.json or `ALLEGIANCE_BATTLE_LOG`): one
   `.albl` file per match with every ship, shot, missile, mine, probe, explosion, station, rock and aleph of every sector,
   each tick, and no names. `src/Allegiance.Server/BattleRecorder.cs` copies after the tick
   (`src/Allegiance.Server/Server.BattleLog.cs` opens and closes the files), `src/Allegiance.Core/Recording/` holds the
   format, the writer thread and the reader. `tools/battle-export` reads it
-  (`src/Allegiance.ClientCore/Replay/BattleLogExport.cs`). Format: `docs/BATTLE_LOG.md`; report: `BATTLE_LOG_SB1.md`;
+  (`src/Allegiance.ClientCore/Replay/BattleLogExport.cs`). Format: `docs/BATTLE_LOG.md`; report: `docs/reports/BATTLE_LOG_SB1.md`;
   cost and proof: `tools/sb1-battle-log-proof/Program.cs`. Tests: `tests/Allegiance.Core.Tests/SB1BattleLogTests.cs`,
   `tests/Allegiance.ClientCore.Tests/SB1BattleLogExportTests.cs`.
 
@@ -2462,7 +2462,7 @@ list in **reverse**.
   model frame with `thrust` in its name, "weapon mount" a core hardpoint with a frame in the `.cvh`. The rule is
   `tools/hull-parts/HullPartRule.cs`, the agreed list for three ships `data/hull-parts/ma044-parts.json`; nothing in
   the game reads either. `tools/hull-parts/Program.cs` names any hull or surveys all of them. Report:
-  `HULL_PARTS_MA044B.md`.
+  `docs/reports/HULL_PARTS_MA044B.md`.
 
 - **Movement report (MA041)** — operator log, off unless `movementReport` is true in server.json: position
   corrections (`SHIP_RESET`) per player and match, and one `[movement]` line at the end of the match for each player
@@ -2471,7 +2471,7 @@ list in **reverse**.
   `src/Allegiance.Server/Server.MovementReport.cs` (hooks). It watches the port of native
   `Igc/shipIGC.cpp:3139-3213` and `FedSrv/fsship.cpp:1173-1202` in `src/Allegiance.Server/Server.Dispatch.cs`.
   `tools/ma041-movement-proof/MovementLab.cs` flies simulated pilots, honest and not, against the real server.
-  Report: `MOVEMENT_REPORT_MA041.md`.
+  Report: `docs/reports/MOVEMENT_REPORT_MA041.md`.
 
 - **File space and model space of a `.cvh` (P1171)** — native negates x of every hull centre and vertex as it
   loads the file (`_Utility/HitTest.cpp:715,735-737`). `src/Allegiance.Core/Collision/CvhReader.cs` keeps the
@@ -2479,7 +2479,7 @@ list in **reverse**.
   `src/Allegiance.Core/Collision/Collider.cs` flips once, for everything the simulation collides ("model
   space"). Named frames flip in `src/Allegiance.Core/Collision/HullLandingBay.cs`. Do not flip again in a
   caller. Tests: `tests/Allegiance.Core.Tests/P1171CollisionMirrorTests.cs`; measurement:
-  `tools/ma043-hit-location-proof/PartsPicture.cs` (`mirror`). Report: `COLLISION_MIRROR_P1171.md`.
+  `tools/ma043-hit-location-proof/PartsPicture.cs` (`mirror`). Report: `docs/reports/COLLISION_MIRROR_P1171.md`.
 
 - **Perpetual public battle and play log (P1071)** — default-off bounded asynchronous
   monthly JSONL logging in `src/Allegiance.Server/PlayLog.cs`, wired to accepted joins,
@@ -2695,7 +2695,7 @@ list in **reverse**.
   `Igc/shipIGC.cpp:2795-2822`, `Igc/common.cpp:1844-1922`. Tests:
   `tests/Allegiance.Core.Tests/P1032BuildOrderOracleTests.cs`,
   `tests/Allegiance.Core.Tests/P1151CrossSectorConstructorBuildTests.cs`; parity `docs/parity/p1032-build-order-oracle.csv`;
-  reports `docs/reports/R1B_BUILD_ORDER_ORACLE_P1032.md`, `P1151_REPORT.md`.
+  reports `docs/reports/R1B_BUILD_ORDER_ORACLE_P1032.md`, `docs/reports/P1151_REPORT.md`.
 - **Ship commands** — client intent handlers (flight, firing, docking, buying).
   `Server.ShipCommands.cs`, `Server.Docking.cs`, `Server.Combat.cs`.
 - **Running side departure / last side (P1026)** — `LeaveSideForSwitch` in
@@ -3010,7 +3010,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.Reconnect.cs` and
   `src/Allegiance.ClientCore.Game/Rendering/Screens/ReconnectScreenFrames.cs`;
   browser page: `src/Allegiance.ClientCore.Browser/Pages/Menu.Reconnect.cs`.
-  Pictures: `tools/ma018-reconnect-proof/`; report: `RECONNECT_MA018.md`.
+  Pictures: `tools/ma018-reconnect-proof/`; report: `docs/reports/RECONNECT_MA018.md`.
 - **Reconnect offer (MA-018B)** — with `reconnect.enabled` the logon answer ends
   with the milliseconds the server holds a lost ship (`LogonAck.ReconnectGraceMs`,
   block `MA18`, `src/Allegiance.Core/Wire/LogonAck.cs`; who gets it:
@@ -3020,7 +3020,7 @@ list in **reverse**.
   once. The seconds left count from the drop (`LineDroppedTick`,
   `src/Allegiance.ClientCore/Session/ConnectionSession.Reconnect.cs`). Tests:
   `tests/Allegiance.Core.Tests/MA018BReconnectOfferTests.cs`; report:
-  `RECONNECT_OFFER_MA018B.md`. The Rust server does not send it.
+  `docs/reports/RECONNECT_OFFER_MA018B.md`. The Rust server does not send it.
 
 - **Client connection ownership (P974)** — explicit connect, initial join and
   reconnect share a cancellable owner in
@@ -3056,7 +3056,7 @@ list in **reverse**.
   (`tools/allegiance-mcp/BotLogonSecret.cs`). Tests: `tests/Allegiance.Core.Tests/P1156HumansVsAiTests.cs`,
   `tests/Allegiance.ClientCore.Tests/P1156BotLogonTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1156FirstPickRefusalTests.cs` (a player without a seat reads the reason
-  too: `ClientWorld.OwnRequestShipId`); report: `HUMANS_VS_AI_P1156.md`.
+  too: `ClientWorld.OwnRequestShipId`); report: `docs/reports/HUMANS_VS_AI_P1156.md`.
 - **Humans vs AI, bot side (P1156b)** — driver mode `--humans-vs-ai H:A` (`tools/allegiance-mcp/HumansVsAiMode.cs`,
   `tools/allegiance-mcp/BackfillDriver.cs`): the AI side has `max(minAi, ceil(humans x ratio))` seats up to
   `maxPlayersPerTeam`, the human side a **filler** of bots up to `minHumanSide`. `SteadyHumanCount` delays rises by 5 s and
@@ -3064,14 +3064,14 @@ list in **reverse**.
   ships of logged-in bots, which `src/Allegiance.Server/Server.HumansVsAi.cs` sends only to such bots, before SIDE_ROSTER at
   logon and on every change. The finale is one-sided (`ShowcaseFinale.Settings.OneSided`). Tests:
   `tests/Allegiance.Core.Tests/P1156BBotLoginsTests.cs`, `tests/Allegiance.ClientCore.Tests/P1156BHumansVsAiDriverTests.cs`;
-  scripted human for an unattended match: `tools/p1156b-human-pilot/Program.cs`; report: `HUMANS_VS_AI_BOTS_P1156B1.md`.
+  scripted human for an unattended match: `tools/p1156b-human-pilot/Program.cs`; report: `docs/reports/HUMANS_VS_AI_BOTS_P1156B1.md`.
 - **Humans vs AI, levels and commander (P1156b2)** — `BotLevel` in `tools/allegiance-mcp/BotDifficulty.cs` is the one table of
   easy, normal and hard for the driver (`--difficulty`) and the skirmish (`src/Allegiance.SinglePlayer/SkirmishOptions.cs`);
   only the AI side gets the level. The server's `games[].humansVsAi.difficulty` is a **label** in `GameConfig.ListedName`.
   **`HumanSideCommand`** (`tools/allegiance-mcp/HumanSideCommand.cs`, `tools/allegiance-mcp/BotManager.HumanSide.cs`) decides
   whether the bot commander may spend beside the humans (`--ai-commander auto|on|off`; log lines `[ai-commander]`). A small AI
   side strikes in **repeated runs** (`ShowcaseFinale.Settings.RepeatedRuns`) on top of MA-034's early strikes. Tests:
-  `tests/Allegiance.ClientCore.Tests/P1156B2LevelsTests.cs`; report: `HUMANS_VS_AI_LEVELS_P1156B2.md`.
+  `tests/Allegiance.ClientCore.Tests/P1156B2LevelsTests.cs`; report: `docs/reports/HUMANS_VS_AI_LEVELS_P1156B2.md`.
 - **Infection meter / zombie mode (P1166)** — port-only ruleset, off by default
   (`games[].zombieMode`, `src/Allegiance.Server/ZombieModeConfig.cs`). `Ship.ReceiveDamage` raises
   `IIgcSite.HullDamagedEvent` (`src/Allegiance.Core/Sim/IIgcSite.cs`) with the gun part id and the share of
@@ -3079,21 +3079,21 @@ list in **reverse**.
   `src/Allegiance.Server/Server.Infection.cs` decides which hits count, clears it on dock, death, hull change
   and mission end, and raises `InfectionFilled` once after the mission tick. `InfectionOf(ship)` reads the
   level. Tests: `tests/Allegiance.Core.Tests/P1166InfectionMeterTests.cs`; report:
-  `INFECTION_METER_P1166.md`.
+  `docs/reports/INFECTION_METER_P1166.md`.
 - **Conversion (P1168)** — port-only, zombie games only. `EndInfectedShip` in
   `src/Allegiance.Server/Server.Conversion.cs` runs after the mission tick for each full meter: the ordinary
   `KillShipEvent` and pod, then `TryJoinSideCore(converting: true)` seats a human pilot at the hive
   (`src/Allegiance.Server/Server.Lobby.cs`; keeps the match score, checks the empty old side last). No seat in
   the hive, or a computer pilot: the pod stays on its own side. Gunners aboard get their own pod, as native
   does (`FedSrv.CPP:11678-11684`). Tests: `tests/Allegiance.Core.Tests/P1168ConversionTests.cs`; report:
-  `CONVERSION_P1168.md`.
+  `docs/reports/CONVERSION_P1168.md`.
 - **Returning pilots (P1168b)** — port-only, zombie games only. `src/Allegiance.Server/Server.InfectionReturn.cs` remembers
   per match who was converted (`HiveSeatOf`: the only side that takes them back, whatever its size or locks) and how
   infected a pilot was when they left (**carried infection**: it goes on every ship they fly until it fades or that ship
   is lost; docking does not cure it, and the HUD says so). A pilot is known by account, or by name without one.
   `SideAfterInfection` puts everybody back on the human side in the next match. Tests:
   `tests/Allegiance.Core.Tests/P1168bReturnTests.cs`, `tests/Allegiance.Core.Tests/P1168bReturnPinTests.cs` (mode off:
-  same packets); report: `ZOMBIE_RECONNECT_P1168B.md`.
+  same packets); report: `docs/reports/ZOMBIE_RECONNECT_P1168B.md`.
 - **Cure / Cure Lance (P1189)** — port-only, zombie games only: the infection the other way round.
   `src/Allegiance.Server/Server.Cure.cs` says who can be cured (`ConvertedPilot`, from P1168b's memory) and gives the human
   side the gun's tech bit 398 (`OfferCure`; P1190 replaces it with research). A ship has one meter, marked as infection or
@@ -3101,13 +3101,13 @@ list in **reverse**.
   and its blue shot are part and projectile 1011 in `expansions/crystal/rows/`; the beam is P1164's in another colour. Same
   message and gauge as below, with a flag bit (ruleset `zombie-2`). Tests: `tests/Allegiance.Core.Tests/P1189CureTests.cs`,
   `tests/Allegiance.Core.Tests/P1189ModeOffPinTests.cs` (mode off: same packets); captures:
-  `tools/p1170-infection-proof/Cure.cs`; report: `CURE_LANCE_P1189.md`.
+  `tools/p1170-infection-proof/Cure.cs`; report: `docs/reports/CURE_LANCE_P1189.md`.
 - **Fair sides (P1172)** — the bot driver in a zombie game (`BotManager.ZombieGame`, from the server's `zombie` ruleset,
   `ConnectionSession.RequiredTerms`). The AI target counts the humans of both sides, so a conversion changes no size: a
   bot of the hive gives its seat to the converted pilot, one on a strike last (`IsStriking` in
   `tools/allegiance-mcp/BotManager.Backfill.cs`), commander and economy never. A seat left by a change of side is filled
   without the grace, one hive seat stays free (`HiveSeats` in `tools/allegiance-mcp/HumansVsAiMode.cs`). Tests:
-  `tests/Allegiance.ClientCore.Tests/P1172FairSidesTests.cs`; report: `FAIR_SIDES_P1172.md`.
+  `tests/Allegiance.ClientCore.Tests/P1172FairSidesTests.cs`; report: `docs/reports/FAIR_SIDES_P1172.md`.
 - **Infection bots (P1171b)** — the bot driver in a zombie game: a bot at half infection breaks off, docks and launches
   again; a hive bot finishes a pilot whom its side began to infect, with Lances alone. Rules without a game around them in
   `tools/allegiance-mcp/InfectionPolicy.cs` (`InfectionRetreat`, `InfectionSight`: the **estimate** a hive bot works out from the
@@ -3115,7 +3115,7 @@ list in **reverse**.
   `tools/allegiance-mcp/BotManager.Infection.cs` (`ActiveBot.Zombie`, null in any other game). Off with
   `ALLEGIANCE_BOT_INFECTION=0`; log lines `[infection-bot]`. Tests: `tests/Allegiance.ClientCore.Tests/P1171BInfectionPolicyTests.cs`,
   `tests/Allegiance.ClientCore.Tests/P1171BInfectionBotTests.cs`; matches: `tools/p1171b-infection-match/`; report:
-  `INFECTION_BOTS_P1171B.md`.
+  `docs/reports/INFECTION_BOTS_P1171B.md`.
 - **Infection gauge (P1170)** — `src/Allegiance.Server/Server.InfectionGauge.cs` sends the port-only
   `INFECTION_UPDATE(223)` (`src/Allegiance.Core/Wire/InfectionUpdate.cs`: level, hold point, hive side, why it ended) to the
   infected pilot alone, at most five times a second while it changes; nothing outside zombie games. The client keeps
@@ -3123,7 +3123,7 @@ list in **reverse**.
   one-time "You are now with the hive". `src/Allegiance.ClientCore.Game/Rendering/HudInfection.cs` is the shared
   model, `src/Allegiance.ClientCore.Game/Rendering/HudRenderer.Infection.cs` draws it left of the hull gauge in every
   layout, and `src/Allegiance.ClientCore.Game/Game1.InfectionNotice.cs` draws the hive and cured lines over any screen.
-  Proofs: `tools/hud2-proof/` (`--infection`), `tools/p1170-infection-proof/`; report: `INFECTION_GAUGE_P1170.md`.
+  Proofs: `tools/hud2-proof/` (`--infection`), `tools/p1170-infection-proof/`; report: `docs/reports/INFECTION_GAUGE_P1170.md`.
 - **Game terms: ruleset and required content (MA-042)** — what a game needs from a client: rulesets by name and version
   (`zombie-1`, `modern-0`, `modern-1`) and content by SHA-256 (an expansion core, its models). One optional tagged block, `MA42`, on
   `LOGONREQ` and `LOGONACK` (`src/Allegiance.Core/Wire/GameTerms.cs`). A server that needs something refuses a logon
@@ -3134,7 +3134,7 @@ list in **reverse**.
   `src/Allegiance.Core/Content/InstalledContent.cs`. The game lists carry the same as `rulesets` and `content`;
   `src/Allegiance.ClientCore.Game/TermsStatus.cs` turns them into the warning shown before joining. **A new ruleset is a
   new line in `KnownRulesets`.** Tests: `tests/Allegiance.Core.Tests/MA042GameTermsTests.cs`; proof:
-  `tools/ma042-terms-proof/`; report: `RULESET_HANDSHAKE_MA042.md`.
+  `tools/ma042-terms-proof/`; report: `docs/reports/RULESET_HANDSHAKE_MA042.md`.
 - **Part damage: ruleset `modern-1` (MA-045)** — a port-only prototype for skirmish: a direct hit that reaches the hull near
   an engine or a gun also counts against that part. Rules in plain words: `docs/PART_DAMAGE_RULES.md`; their numbers:
   `src/Allegiance.Core/Sim/PartDamage.cs`. `src/Allegiance.Core/Collision/HullPartPoints.cs` holds the points (**engine
@@ -3145,7 +3145,7 @@ list in **reverse**.
   `src/Allegiance.Server/Server.PartDamage.cs` reads the models at boot and tells the crew with `PART_DAMAGE_UPDATE` (225);
   `src/Allegiance.ClientCore/State/PartDamageState.cs` keeps it for flight and fire. Without the ruleset nothing is read,
   sent or hashed. Tests: `tests/Allegiance.Core.Tests/MA045PartDamageTests.cs`; shooting range and bot match:
-  `tools/ma045-part-damage-lab/`; report: `PART_DAMAGE_MA045A.md`.
+  `tools/ma045-part-damage-lab/`; report: `docs/reports/PART_DAMAGE_MA045A.md`.
 - **AI pilot, hand-over, take-over, pilot lease (AP1)** — in an offline skirmish a bot flies the player's own ship until the
   player touches the controls. **Hand-over** is the key (`ToggleAiPilot`), **take-over** is any flight key, the flight mouse or the
   stick. The **pilot lease** (`src/Allegiance.ClientCore/Session/ConnectionSession.PilotLease.cs`) is the player's session lent to a
@@ -3154,14 +3154,14 @@ list in **reverse**.
   made by `src/Allegiance.SinglePlayer/SkirmishHost.AiPilot.cs`. The game's part is
   `src/Allegiance.ClientCore.Game/Game1.AiPilot.cs`; what counts as a take-over is decided in
   `src/Allegiance.ClientCore.Game/Flight/AiPilotTakeover.cs`. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/AP1AiPilotTests.cs`,
-  `tests/Allegiance.ClientCore.Tests/AP1AiPilotLiveTests.cs`; proof: `tools/ap1-pilot-proof/`; report: `AI_PILOT_AP1A.md`.
+  `tests/Allegiance.ClientCore.Tests/AP1AiPilotLiveTests.cs`; proof: `tools/ap1-pilot-proof/`; report: `docs/reports/AI_PILOT_AP1A.md`.
 - **Key moment, hungry, call pace (AP1B)** — what the AI pilot does that is worth watching, one at a time: a duel, an escort, the bomb
   run, the flight home. Each has a priority, a shortest and a longest time; the choice sees only what the player's client may show.
   A pilot that has had no moment for 25 s is *hungry* and takes a smaller one. The *call pace* limits its quick chat and orders to what a
   person would send. Code: `tools/allegiance-mcp/KeyMoments.cs` (the choice), `tools/allegiance-mcp/BotManager.KeyMoments.cs` (the
   flying), `src/Allegiance.ClientCore.Game/Game1.AiPilotWatch.cs` (key, view, line),
   `src/Allegiance.ClientCore.Game/Rendering/Director.Pilot.cs` (camera). Tests: `tests/Allegiance.ClientCore.Tests/AP1BKeyMomentTests.cs`,
-  `tests/Allegiance.ClientCore.MonoGame.Tests/AP1BAiPilotWatchTests.cs`; report: `AI_PILOT_AP1B.md`.
+  `tests/Allegiance.ClientCore.MonoGame.Tests/AP1BAiPilotWatchTests.cs`; report: `docs/reports/AI_PILOT_AP1B.md`.
 - **`allowAiPilot`, `AI_PILOTS(226)`, pilot order, open order (AP1D)** — the AI pilot online, on servers whose operator sets
   `allowAiPilot` (off by default). The client asks, the server decides and tells everybody whose ship the AI flies
   (`src/Allegiance.Core/Wire/AiPilots.cs`, `src/Allegiance.Server/Server.AiPilot.cs`); the client puts `_bot` behind those names
@@ -3170,7 +3170,7 @@ list in **reverse**.
   `tools/allegiance-mcp/BotManager.PilotOrders.cs` the flying); one that is not done when the player takes over is the *open order*:
   shown, not carried out (`src/Allegiance.ClientCore.Game/Game1.AiPilotOnline.cs`). Tests:
   `tests/Allegiance.Core.Tests/AP1DAiPilotServerTests.cs`, `tests/Allegiance.ClientCore.Tests/AP1DPilotOrdersTests.cs`,
-  `tests/Allegiance.ClientCore.MonoGame.Tests/AP1DAiPilotOnlineTests.cs`; proof: `tools/ap1d-online-proof/`; report: `AI_PILOT_AP1D.md`.
+  `tests/Allegiance.ClientCore.MonoGame.Tests/AP1DAiPilotOnlineTests.cs`; proof: `tools/ap1d-online-proof/`; report: `docs/reports/AI_PILOT_AP1D.md`.
 - **Final event, final tape, watched sectors, closing moment (FS1, FS2)** — the *final event* is the one thing that ended the match
   and can be seen: which kind (ship destroyed, base destroyed, captured or built, flag or artifact home), who did it, to what, where.
   `FINAL_EVENT(228)` carries it directly before the result; a clock, a vote, an empty side or a technology has none. The *final
@@ -3185,7 +3185,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/FinalKillCamera.cs`. Tests: `tests/Allegiance.Core.Tests/FS2MatchEndTests.cs`,
   `tests/Allegiance.ClientCore.Tests/FS2FinalEventTests.cs`, `tests/Allegiance.ClientCore.Tests/FS2FinalTapeCostTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/FS2FinalKillCameraTests.cs`; proof: `tools/fs1-final-shot-proof/`; report:
-  `FINAL_SHOT_FS2.md`.
+  `docs/reports/FINAL_SHOT_FS2.md`.
 - **AI commander switch, command seat, parked commander (AC1)** — in an offline skirmish the player hands the side's command (money,
   research, builders, miners) to the bots and takes it back during the battle. The **command seat** is the one answer to "who
   commands", kept by the battle in `src/Allegiance.SinglePlayer/SkirmishHost.Command.cs` and told to the bot workers in one message.
@@ -3193,7 +3193,7 @@ list in **reverse**.
   resumes the same one (`tools/allegiance-mcp/BotManager.PlayerCommand.cs`, `tools/allegiance-mcp/ResearchCommander.Handover.cs`).
   Key, HUD line and what counts as commanding: `src/Allegiance.ClientCore.Game/Game1.AiCommander.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/AC1AiCommanderTests.cs`, `tests/Allegiance.ClientCore.Tests/AC1CommandSeatTests.cs`,
-  `tests/Allegiance.ClientCore.Tests/AC1CommandSeatLiveTests.cs`; proof: `tools/ac1-commander-proof/`; report: `AI_COMMANDER_AC1.md`.
+  `tests/Allegiance.ClientCore.Tests/AC1CommandSeatLiveTests.cs`; proof: `tools/ac1-commander-proof/`; report: `docs/reports/AI_COMMANDER_AC1.md`.
 - **Bomb mission, leader, bomb run popup (BM1)** — a commander's order to one pilot, the **leader**, to attack one enemy base with a
   bomber; the leader has the first choice of gunners, escorts, nanite pilots and wing. It is native's attack order plus one team chat
   line that names base and leader; every client reads the mission from those two (`tools/allegiance-mcp/BombMissions.cs`: the mission,
@@ -3201,7 +3201,7 @@ list in **reverse**.
   skirmish is asked in a small popup who leads and has ten seconds: `src/Allegiance.ClientCore.Game/Game1.BombRun.cs`,
   `src/Allegiance.ClientCore.Game/Rendering/BombRunPopup.cs`. Tests: `tests/Allegiance.ClientCore.Tests/BM1BombMissionTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/BM1BombRunPopupTests.cs`; proof: `tools/bm1-bomb-missions-proof/`; report:
-  `BOMB_MISSIONS_BM1.md`.
+  `docs/reports/BOMB_MISSIONS_BM1.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 
@@ -3232,7 +3232,7 @@ list in **reverse**.
   (`src/Allegiance.Core/Model/Sector.cs`) with the native value in
   `src/Allegiance.Core/Sim/ShipControlState.cs` (`MiningMask` = 0x2000, `igc.h:822`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MiningBoltTests.cs`; real-window proof:
-  `tools/mining-bolt-proof/Program.cs`; report `MINING_BOLT_MB1.md`.
+  `tools/mining-bolt-proof/Program.cs`; report `docs/reports/MINING_BOLT_MB1.md`.
 - **Headless session** — the world-state tracker driving prediction/replay.
   `src/Allegiance.ClientCore/Session/`, `Replay/`, `State/`.
 - **UI skins (P981)** — canonical skin ids (`classic`, `modern`) replace the
@@ -3384,7 +3384,7 @@ list in **reverse**.
   A skin shows what its base shows; `Defaults.SelectionBracket` true is refused. Ask a skin's *definition* for its id and name, and
   its *renderer* for Classic or Modern. Problems are in `HudSkinCatalog.Problems`, shown under the HUD style row.
   Guide: `docs/HUD_SKINS.md`; example: `docs/skins/ember.skin.json`; proof: `tools/ma048-skin-proof/`; tests:
-  `tests/Allegiance.ClientCore.MonoGame.Tests/Skins/HudSkinFolderMa048Tests.cs`; report: `USER_HUD_SKINS_MA048.md`.
+  `tests/Allegiance.ClientCore.MonoGame.Tests/Skins/HudSkinFolderMa048Tests.cs`; report: `docs/reports/USER_HUD_SKINS_MA048.md`.
 
 - **Jet skin (P1035, skin story 1/9)** — the military vector HUD designed in P972 §4, built behind the
   **`hud.jetSkin`** visual flag (`src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs`, label "Jet HUD",
@@ -3869,7 +3869,7 @@ list in **reverse**.
   stations each civilization can reach in the tech tree and fits them into three quarters of the
   512 MiB budget. `src/Allegiance.ClientCore.Game/Game1.HdPrewarm.cs` drives both; replays and
   offscreen captures keep whole uploads. Log: `[hd] prewarm`, `[hd] uploads`. Report
-  `HD_PREWARM_PW1.md`.
+  `docs/reports/HD_PREWARM_PW1.md`.
 - **Sky draw state and lifetime (P1098)** — each painter owns its device-local
   effect in `src/Allegiance.ClientCore.Game/Rendering/SkyEffect.cs`; planets,
   moons and distant objects reuse the quad in `src/Allegiance.ClientCore.Game/Rendering/SkyBillboard.cs`.
@@ -3895,14 +3895,14 @@ list in **reverse**.
     (sun direction and colour, cloud colours, brightness, family). SU1, SK2 and SK3B read it.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs`: the clouds in three **sky families** (emission, wisps, dust).
     `SkyNoise.cs` and `SkyMath.cs` keep the arithmetic the same on every processor.
-    The **veil** (SK4, `Veil`) is faint, even gas behind the cloud, all around. Report: `SKY_VEIL_SK4.md`.
+    The **veil** (SK4, `Veil`) is faint, even gas behind the cloud, all around. Report: `docs/reports/SKY_VEIL_SK4.md`.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSky.cs`: the finished sky, its stars, **SkyLight** (average light per
     direction, without the sun; `SkyLight.cs`) and **SkyLimits** (the **readability budget**; `SkyLimits.cs`).
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/ProceduralSkyRenderer.cs`: worker, upload in slices, cross-fade and the draw
     slots `SunDisc`, `Planet`, `SunGlow`. `src/Allegiance.ClientCore.Game/Game1.Sky.cs`: which tier exists, live switching, dust tint.
   - Grain at the output, the only place that adds any: `src/Allegiance.ClientCore.Game/Shaders/TonemapGrain.fx`.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/ProceduralSkyTests.cs`. Measuring and captures (`measure`, `four`,
-    `views`, `turn`, `battle`, `check`, `cost`, and SK4's `six`, `away`, `dark`): `tools/sk1-sky-proof/Program.cs`. Report: `PROCEDURAL_SKY_SK1.md`.
+    `views`, `turn`, `battle`, `check`, `cost`, and SK4's `six`, `away`, `dark`): `tools/sk1-sky-proof/Program.cs`. Report: `docs/reports/PROCEDURAL_SKY_SK1.md`.
 - **Aleph looks (AL1)** — `visuals.aleph.look`: `a` deep well (default since AL2), `classic` (the picture of native's funnel), `b` spiral,
   `c` bent space; Alt+Y switches in flight. Shapes, palette and flow: `src/Allegiance.ClientCore.Game/Rendering/AlephLook.cs`;
   shader form: `src/Allegiance.ClientCore.Game/Rendering/AlephLookRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/AlephLook.fx`;
@@ -3912,18 +3912,18 @@ list in **reverse**.
   (native `Igc/modelIGC.cpp:127-130`). Star and bomb countdown are the classic ones (`effect/alephgeo.cpp:157-208`).
   Beyond 1,000 units the well's light is held near classic's average (`AlephLookRenderer.Light`). A *named default*
   (`VisualFlag.DefaultChoice`) is not written to the profile until the player chooses. What compares with native asks for `aleph.look=classic`.
-  Proof: `tools/al1-aleph-proof/Program.cs`. Reports `ALEPH_LOOK_AL1.md`, `ALEPH_DEFAULT_AL2.md`.
+  Proof: `tools/al1-aleph-proof/Program.cs`. Reports `docs/reports/ALEPH_LOOK_AL1.md`, `docs/reports/ALEPH_DEFAULT_AL2.md`.
 - **Shot looks (FX4)** — `visuals.shots.look`: `classic` (native's own pictures), `a` electric (default since 2026-12-24), `b` plasma; Alt+O switches in flight.
   *Streak*, *ring* and *ball* are the three forms; colours and size are read from each type's native picture at first sight:
   `src/Allegiance.ClientCore.Game/Rendering/ShotLook.cs`. Batched drawing: `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs` with
   `src/Allegiance.ClientCore.Game/Shaders/ShotLook.fx`; key, cache of styles and muzzle flash: `src/Allegiance.ClientCore.Game/Game1.ShotLooks.cs`.
   A *repair ring* (Nanite) is a ring of three turning pieces without a heart. Desktop only. Native: `Igc/projectileIGC.cpp:50-80`.
-  Proof, cost and rules: `tools/fx4-shot-proof/Program.cs`. Report `SHOT_LOOKS_FX4.md`.
+  Proof, cost and rules: `tools/fx4-shot-proof/Program.cs`. Report `docs/reports/SHOT_LOOKS_FX4.md`.
 - **Laser cannon looks (FX5)** — `visuals.laserCannon.look`: `standard` (follows the shot looks), `a` electric (default), `b` dense plasma. No key.
   Only the four types with the native models `dn_ptlascan1` and `dn_ptlascan2` (Lsr Can 1 and 2, Mini-LC 1 and 2). A fourth form of the
   shot looks, the *cannon bolt*: it covers the drawn model from the shot's position to its front end. The *burning part* is the bright
   share of that length: all of it on a cannon, 60 % on a Mini-LC. Sizes and fall-off: `src/Allegiance.ClientCore.Game/Rendering/ShotLook.cs`;
-  drawing in `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs`. Native: `Igc/projectileIGC.cpp:50-56`. Report `LASER_CANNON_FX5.md`.
+  drawing in `src/Allegiance.ClientCore.Game/Rendering/ShotLookRenderer.cs`. Native: `Igc/projectileIGC.cpp:50-56`. Report `docs/reports/LASER_CANNON_FX5.md`.
 - **Booster exhaust looks (BP1)** — `visuals.booster.look`: `standard` (one fire and smoke pair behind the hull's centre, P358),
   `classic` (native, exact), `a` *jet* (default), `b` *blaze*. No key. Numbers: `src/Allegiance.ClientCore.Game/Rendering/BoosterLook.cs`; drawing order:
   `src/Allegiance.ClientCore.Game/Game1.BoosterLook.cs`. An *exhaust port* is a place where exhaust leaves the drawn model, measured from its
@@ -3931,12 +3931,12 @@ list in **reverse**.
   a *trail* is one ship's memory of its puffs: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumes.cs`. The *kick* is the first 0.6 s after lighting.
   *Shock diamonds* are the bright knots in a jet. Batched drawing: `src/Allegiance.ClientCore.Game/Rendering/BoosterPlumeRenderer.cs` with
   `src/Allegiance.ClientCore.Game/Shaders/BoosterPlume.fx`. Native's own pool: `src/Allegiance.ClientCore.Game/Rendering/BoosterClassicParticles.cs`, after
-  `effect/thinggeo.cpp:758-917`. Desktop only. Proof, cost and rules: `tools/bp1-booster-proof/Program.cs`. Report `BOOSTER_EXHAUST_BP1.md`.
+  `effect/thinggeo.cpp:758-917`. Desktop only. Proof, cost and rules: `tools/bp1-booster-proof/Program.cs`. Report `docs/reports/BOOSTER_EXHAUST_BP1.md`.
 - **Native decal size (CS1)** — how far a flat picture reaches from its middle: a *round decal* `radius / √2` to each side, a *beam*
   `radius` along its flight and `width × radius` across. One place for shots, chaff and the flag:
   `src/Allegiance.ClientCore.Game/Rendering/NativeDecalSize.cs`. Native: `WinTrek/trekigc.cpp:1707-1716`, `engine/context.cpp:211-224,2322-2336`.
 - **Chaff look (CS1)** — `visuals.chaff.look`: `classic` (native, default), `a` *foil glints*, small bright flakes that tumble and fade:
-  `src/Allegiance.ClientCore.Game/Rendering/ChaffGlints.cs`. Desktop only. Report `SIZES_AND_SOUNDS_CS1.md`.
+  `src/Allegiance.ClientCore.Game/Rendering/ChaffGlints.cs`. Desktop only. Report `docs/reports/SIZES_AND_SOUNDS_CS1.md`.
 - **Construction hum (CS1)** — the sound around a station being built, from the build effect's start to its end:
   `src/Allegiance.ClientCore.Game/Audio/ConstructionSoundPlanner.cs`. Native `buildSound`, `WinTrek/trekigc.cpp:1440-1442`.
 - **Lost drone voice (CS1)** — what is said when a drone of the own side is destroyed:
@@ -3949,13 +3949,13 @@ list in **reverse**.
   fade after a flash: `src/Allegiance.ClientCore.Game/Rendering/ModelLamp.cs`, drawn by
   `src/Allegiance.ClientCore.Game/Rendering/ModelLampRenderer.cs` with `src/Allegiance.ClientCore.Game/Shaders/ModelLamp.fx`; draw order:
   `src/Allegiance.ClientCore.Game/Game1.ModelLights.cs`. Smoke of a damaged probe: `src/Allegiance.ClientCore.Game/Rendering/ProbeDamageSmoke.cs`.
-  Proof: `tools/nl1-lights-proof/Program.cs`. Report `MODEL_LIGHTS_NL1.md`.
+  Proof: `tools/nl1-lights-proof/Program.cs`. Report `docs/reports/MODEL_LIGHTS_NL1.md`.
 - **Sector map marks (SM1)** — ships per team, ripcord targets, teleport targets, build sites and orders on the small and the expanded
   sector map, by native's rules (`WinTrek/sectormap.cpp:51-76,835-1033,1101-1265`). `src/Allegiance.ClientCore.Game/Rendering/SectorMapMarks.cs`
   finds them five times a second; `Rendering/SectorMapMarkPainter.cs` draws them in the look `visuals.sectorMap.look`
   (`classic`, `a`); `Rendering/SectorMapLook.cs` has the looks and the team colours, `Rendering/SectorMapShapes.cs` the drawn shapes,
   `src/Allegiance.ClientCore.Game/Game1.SectorMap.cs` what the game hands in. Also in the browser. Proof:
-  `tools/sm1-sector-map-proof/Program.cs`. Report `SECTOR_MAP_SM1.md`.
+  `tools/sm1-sector-map-proof/Program.cs`. Report `docs/reports/SECTOR_MAP_SM1.md`.
 - **Current sighting (SM1)** — `ShipEntity.StatusIsCurrent` and `LastSeenSectorId`: native's `StatusIsCurrent()` and `LastSeenSector()`
   (`clintlib/clintlib.h:432-437`). The last status says where the ship is and was not withdrawn; the own scanner does not matter.
   `ShipEntity.Seen` is the wider question, which includes the scanner.
@@ -3964,23 +3964,23 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/FactionArt.cs`. The *wall* is the metal plate all lobby pictures share (`defaultwatermarkbmp`), the
   *emblem* what a faction's picture adds to it: `src/Allegiance.ClientCore.Game/Rendering/FactionArtPictures.cs` divides one by the other.
   Drawing and upload: `src/Allegiance.ClientCore.Game/Rendering/FactionArtRenderer.cs`; the game's side:
-  `src/Allegiance.ClientCore.Game/Game1.FactionArt.cs`. Desktop only. Proof: `tools/fa1-faction-art-proof/Program.cs`. Report `FACTION_ART_FA1.md`.
+  `src/Allegiance.ClientCore.Game/Game1.FactionArt.cs`. Desktop only. Proof: `tools/fa1-faction-art-proof/Program.cs`. Report `docs/reports/FACTION_ART_FA1.md`.
 - **Pre-lock (PF1)** — the target flower in a neutral colour with "IN RANGE": no lock yet, but a missile fired now would reach the
   target, because it keeps its ship's speed. Port addition, `visuals.hud.preLock`, picture only. How far a missile gets:
   `src/Allegiance.Core/Sim/MissileReach.cs`; when it is shown, its margin and its tone: `src/Allegiance.ClientCore/State/MissilePreLock.cs`;
-  what it reads from the world: `src/Allegiance.ClientCore.Game/Game1.PreLock.cs`. Report: `PRE_LOCK_PF1.md`.
+  what it reads from the world: `src/Allegiance.ClientCore.Game/Game1.PreLock.cs`. Report: `docs/reports/PRE_LOCK_PF1.md`.
 - **Launch view (LV1)** — the camera outside the ship in the first seconds after a launch (native `OverrideCamera`, `WinTrek/trekigc.cpp:2917-2925`).
   Option `visuals.launchView`: `off`, `classic` (native), `a` *orbit* (default since 2026-12-25), `b` *fly-by*. The *shot* is its 3 s outside, the *way home* the glide into
   the player's own view (1 s, 2 s to the chase view), *taking over* what ends the shot early in A and B. Camera path:
   `src/Allegiance.ClientCore.Game/Rendering/LaunchView.cs`; when it starts and ends and which keys wait: `src/Allegiance.ClientCore.Game/Game1.LaunchView.cs`.
   *Camera walls* are the stations, rocks and the carrier it must not enter: `src/Allegiance.ClientCore/Flight/CameraWalls.cs`. Not in the browser.
-  Proof: `tools/lv1-launch-proof/Program.cs`. Report `LAUNCH_VIEW_LV1.md`.
+  Proof: `tools/lv1-launch-proof/Program.cs`. Report `docs/reports/LAUNCH_VIEW_LV1.md`.
 - **Important contact (RD1)** — a radar contact that every radar mode keeps, with icon and label: the target, the accepted or queued order's target, who
   damaged you in the last 40 s, a carrier of a flag or an artifact, a flag lying in space (native `maskBrackets`, `WinTrek/radarimage.cpp:704-711`).
   The rule: `src/Allegiance.ClientCore.Game/Rendering/RadarImportance.cs`; the reasons are gathered in `src/Allegiance.ClientCore.Game/Game1.RadarRoster.cs`.
   A *stand-in* is what gets the mark for an order: the ship a gunner sits in, or the first aleph on the way to another sector
   (`src/Allegiance.ClientCore.Game/Rendering/FlightRenderSnapshot.cs`). The *order arrow*: `src/Allegiance.ClientCore.Game/Game1.OrderArrows.cs`.
-  Proof: `tests/_shared/RD1RadarImportanceTests.cs`, `tools/rd1-radar-proof/Program.cs`. Report `RADAR_IMPORTANT_RD1.md`.
+  Proof: `tests/_shared/RD1RadarImportanceTests.cs`, `tools/rd1-radar-proof/Program.cs`. Report `docs/reports/RADAR_IMPORTANT_RD1.md`.
 - **Effect looks (FX3)** — `visuals.shieldHits.look` (Alt+H) and `visuals.miningBeam.look` (Alt+D): `classic`, `a` (default since 2026-12-24), `b`. Names and
   choices: `src/Allegiance.ClientCore.Game/Rendering/EffectLooks.cs`; keys and draw order: `src/Allegiance.ClientCore.Game/Game1.EffectLooks.cs`.
   Which hits and which beams there are is decided before, by the pools of the classic effects. A shield *patch* lies on the ellipsoid of
@@ -3990,14 +3990,14 @@ list in **reverse**.
   The *contact* is where the line first enters the drawn rock (`src/Allegiance.ClientCore.Game/Rendering/RayMesh.cs`); the beam
   leaves the hull at the *drawn nose* (`src/Allegiance.ClientCore.Game/Rendering/ShipNose.cs`), not native's quarter of the length ahead of the
   middle (`WinTrek/trekigc.cpp:2272-2276`). Low effects: classic hits, simple beam. Browser: classic only.
-  Proof: `tools/ng2-shield-flares-proof/LookStage.cs`, `tools/ng2-shield-flares-proof/LooksCheck.cs`. Report `EFFECT_LOOKS_FX3.md`.
+  Proof: `tools/ng2-shield-flares-proof/LookStage.cs`, `tools/ng2-shield-flares-proof/LooksCheck.cs`. Report `docs/reports/EFFECT_LOOKS_FX3.md`.
 - **Hull hit looks (HH1)** — `visuals.hullHits.look`: `classic` (default, native's flash and two bits, `effect/thinggeo.cpp:1324-1345`) and `a`.
   Names and numbers: `src/Allegiance.ClientCore.Game/Rendering/HullHitLook.cs`. A *spot* is a place on a hull that was hit: it stores a
   *hull patch*, a small height map of the drawn model in the ship's own axes (`src/Allegiance.ClientCore.Game/Rendering/HullPatch.cs`),
   so that light and arcs follow the ship. What is alive: `src/Allegiance.ClientCore.Game/Rendering/HullHitBursts.cs`; the quads:
   `src/Allegiance.ClientCore.Game/Rendering/HullHitQuads.cs`; which hull a hit belongs to and how strong it was:
   `src/Allegiance.ClientCore.Game/Game1.HullHitLook.cs`. Low effects: sparks alone. Browser, Android and rocks: classic.
-  Proof: `tools/hh1-hull-hits-proof/Program.cs`. Report `HULL_HITS_HH1.md`.
+  Proof: `tools/hh1-hull-hits-proof/Program.cs`. Report `docs/reports/HULL_HITS_HH1.md`.
 - **New sun (SU1)** — `visuals.space.sun`, default OFF, for the procedural and the black sky. Replaces SK1's simple sun and, on the
   black sky, the native flare (native `effect/efimage.cpp:600-613,704-749`). Drawing only.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/SunLook.cs`: **sun look** (kind, size and glow, from the sector look alone), its
@@ -4010,7 +4010,7 @@ list in **reverse**.
     `src/Allegiance.ClientCore.Game/Shaders/NativePbrSun.fx`, made by `tools/su1-rim-shader/derive.py`.
   - `src/Allegiance.ClientCore.Game/Game1.Sun.cs`: frame hooks, and **Sun glare** (off, low, normal), saved in the graphics settings.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/SunTests.cs`. Captures, contrast, cost and the check on a graphics card:
-    `tools/sk1-sky-proof/Sun.cs` (`sun ...`). Report: `SUN_SU1.md`.
+    `tools/sk1-sky-proof/Sun.cs` (`sun ...`). Report: `docs/reports/SUN_SU1.md`.
 - **Sky light (SK2)** — `visuals.space.skyLight`, default OFF; acts only with the procedural sky and HD lighting. Drawing only.
   - `src/Allegiance.ClientCore.Game/Rendering/Sky/HullLight.cs`: **hull light**, from the sector look's `SkyLight`: tinted ambient,
     a soft light from the sky's brightest side (`SkyFill` in `src/Allegiance.Core/Rendering/SectorLighting.cs`) and native's second light
@@ -4021,7 +4021,7 @@ list in **reverse**.
   - `src/Allegiance.ClientCore.Game/Game1.SkyLight.cs`: when it is on, and its fade-in. Hangar, target pane, cabin and particles
     keep the plain sector light.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/HullLightTests.cs`. Captures, contrast, cost and the check on a graphics card:
-    `tools/sk1-sky-proof/SkyLit.cs` (`light ...`). Report: `SKY_LIGHT_SK2.md`.
+    `tools/sk1-sky-proof/SkyLit.cs` (`light ...`). Report: `docs/reports/SKY_LIGHT_SK2.md`.
   - TF9: `tests/Allegiance.ClientCore.MonoGame.Tests/ShippedSkyCache.cs` computes each shipped sector's small sky once
     (64 a side, up to 4 threads) and shares it between the SU1 and SK2 sector tests; the quick set (every sky family plus
     the most extreme sectors) runs in the fast tier, the full 38-sector sweep in the Live tier.
@@ -4039,12 +4039,12 @@ list in **reverse**.
   - `src/Allegiance.ClientCore.Game/Game1.Planet.cs`: frame hook, fallback, and how much of the sun the planet leaves uncovered
     (`SkyDraw.SunSeen`), which the glow, the veil and the rims follow.
   - Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/PlanetTests.cs`. Captures, contrast, cost and the checks on a graphics card:
-    `tools/sk1-sky-proof/Planet.cs` (`planet ...`). Report: `PLANETS_SK3B.md`.
+    `tools/sk1-sky-proof/Planet.cs` (`planet ...`). Report: `docs/reports/PLANETS_SK3B.md`.
   - **Shatter (SK3D)**, the world without air: `src/Allegiance.ClientCore.Game/Rendering/Sky/ShatterRenderer.cs` draws the far part of its
     **ring**, the globe, the near part; `src/Allegiance.ClientCore.Game/Rendering/Sky/ShatterMesh.cs` makes a globe that lies on the height
     map; shader `src/Allegiance.ClientCore.Game/Shaders/PlanetShatter.fx`. **Rust (SK3D)** is `Planet.fx` built with `RUST`
     (`src/Allegiance.ClientCore.Game/Shaders/PlanetRust.fx`). `tools/sk1-sky-proof/PlanetSame.cs`: checksums of the first three worlds.
-    Report: `PLANETS_SK3D.md`.
+    Report: `docs/reports/PLANETS_SK3D.md`.
 - **Aleph destination glimpse (P576-B/P585/P862b/P1123)** — the opt-in (default OFF
   under `aleph.glimpse` since P1123) view of an aleph's DESTINATION sector sky composited inside its funnel
   (`Rendering/AlephGlimpseRenderer.cs` + the `WarpPulseController` transit pulse
@@ -4063,7 +4063,7 @@ list in **reverse**.
   **Async (FO1, default)** does it on the GPU with polled occlusion queries
   (`Rendering/FlareDepthQueries.cs`) and never waits; any single call over 20 ms turns the
   test off for the session. Real-GL proof: `tools/fo1-flare-occlusion-proof/Program.cs`.
-  Reports `docs/reports/P862B_REPORT.md`, `FLARE_OCCLUSION_ASYNC_FO1.md`.
+  Reports `docs/reports/P862B_REPORT.md`, `docs/reports/FLARE_OCCLUSION_ASYNC_FO1.md`.
 - **Flight prediction / dead reckoning** — `src/Allegiance.ClientCore/Flight/`
   (`KinematicsDeadReckoner` etc.), reports `P447*/P448*`.
 - **Server clock (SC1)** — other ships are flown forward from the moment the *server* took their pose, not from its
@@ -4072,7 +4072,7 @@ list in **reverse**.
   *measured* means an echo of our own PING has set it. `src/Allegiance.ClientCore/Flight/ServerTickClock.cs` gives the
   time of a server *tick*, because this port stamps poses with the tick number. *When true* is
   `ShipDeadReckoner.ArrivalTime` (client simulation time), *when it came* is `ShipEntity.LatestArrivalTime` (staleness).
-  Tests `tests/Allegiance.ClientCore.Tests/SC1ServerClockTests.cs`; report `SERVER_CLOCK_SC1.md`.
+  Tests `tests/Allegiance.ClientCore.Tests/SC1ServerClockTests.cs`; report `docs/reports/SERVER_CLOCK_SC1.md`.
 - **Own-ship pose authority (P890)** — `src/Allegiance.ClientCore/Flight/OwnShipSimulator.cs`
   supplies the camera and timed client poses; `src/Allegiance.Server/Server.Dispatch.cs`
   validates those poses and retains their replayed turn rates. Time-zero commands
@@ -4101,7 +4101,7 @@ list in **reverse**.
   (`StationDamageSmoke.SizeScale`), since native never scales (constant 1.5-2.5 puff,
   `thinggeo.cpp:739`; `m_sizeSmoke` is thrust-only). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/SS1StationDamageSmokeTests.cs`; proof:
-  `tools/ss1-station-smoke-proof/Program.cs`; report `STATION_DAMAGE_SMOKE_SS1.md`.
+  `tools/ss1-station-smoke-proof/Program.cs`; report `docs/reports/STATION_DAMAGE_SMOKE_SS1.md`.
 - **Cockpit interior (MA027)** — flag `visuals.cockpit-interior`, default off, no native equivalent (native hides the own
   hull in the internal view and draws nothing: `WinTrek/WinTrek.cpp:7297-7300`). A plain cabin drawn after the scene and
   before the HUD by `src/Allegiance.ClientCore.Game/Game1.CockpitInterior.cs`; geometry
@@ -4113,7 +4113,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/CockpitInteriorGate.cs`. **A new scene object or HUD element must be added to
   `ProtectScene` or `ProtectHud`** unless it is already in one of the lists or in `HudTextLayout`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA027CockpitInteriorTests.cs`; pixel comparison, captures and cost:
-  `tools/ma027-cockpit-proof/Program.cs`; report: `COCKPIT_INTERIOR_MA027.md`.
+  `tools/ma027-cockpit-proof/Program.cs`; report: `docs/reports/COCKPIT_INTERIOR_MA027.md`.
 - **Cockpit display (MA028)** — flag `visuals.cockpit-displays`, default off, only while the cabin above is drawn. One
   panel on the console with a copy of the six gauges and the active weapon. *Content* (what it says, from the HUD's own
   `HudModel.Shown` and `HudModel.Gauge`): `src/Allegiance.ClientCore.Game/Rendering/CockpitDisplayContent.cs`. *Panel*
@@ -4123,7 +4123,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/CockpitDisplay.cs` (desktop only). **A changed gauge rule goes into
   `HudModel.Gauge`**, so that HUD and display stay equal. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA028CockpitDisplayTests.cs`; checks in the real game:
-  `tools/ma027-cockpit-proof/Display.cs`; report: `COCKPIT_DISPLAY_MA028.md`.
+  `tools/ma027-cockpit-proof/Display.cs`; report: `docs/reports/COCKPIT_DISPLAY_MA028.md`.
 - **Damage wear (DW1)** — remodelled hulls show their damage: panel seams, then worn edges, then
   *molten* cracks at the ninth smoke vent. Flags `visuals.ships.damageWear` and
   `visuals.stations.damageWear`, default off; a presentation addition, since native hulls never
@@ -4136,7 +4136,7 @@ list in **reverse**.
   alpha 1, so Classic HD never takes a mask for opacity. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/DW1HullWearTests.cs`; captures and GL check:
   `tools/dw1-wear-proof/Program.cs`; test pack: `tools/dw1-wear-proof/make_pack.py`; report:
-  `DAMAGE_WEAR_DW1.md`.
+  `docs/reports/DAMAGE_WEAR_DW1.md`.
 - **Ship look / remodel pack (MA-019)** — a *look* is the art a ship is drawn with: classic or
   remodelled. The *remodel pack* is an optional folder (`ALLEGIANCE_REMODEL_PACK_PATH`,
   `src/Allegiance.Core/ExternalPaths.cs`) with replacement `.mdl` models and textures, plus an HD
@@ -4153,7 +4153,7 @@ list in **reverse**.
   (`_Utility/HitTest.cpp:671`, `_Utility/Utility.cpp:105-128`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA019ShipLookTests.cs`; GL check, captures and
   measurements: `tools/ma019-look-proof/Program.cs`; test pack:
-  `tools/ma019-look-proof/make_pack.py`; report: `TWO_ART_SOURCES_MA019.md`.
+  `tools/ma019-look-proof/make_pack.py`; report: `docs/reports/TWO_ART_SOURCES_MA019.md`.
 - **Remodel pack download (RP1)** — the player gets the remodel pack from the menu: the *standard pack* (all models, smaller textures) or the
   *full pack* (largest textures); one replaces the other. A pack is published as Brotli-packed tar *parts* under 2 GiB, a file list and a signed
   *pack manifest* (`remodel-pack-<kind>.json`): `src/Allegiance.Update/Remodel/RemodelPackFormat.cs`, written by
@@ -4164,7 +4164,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.RemodelPacks.cs`. `ALLEGIANCE_REMODEL_PACK_PATH` always wins (`src/Allegiance.Core/ExternalPaths.cs`).
   Tool: `tools/remodel-pack/Program.cs`; proof: `tools/rp1-remodel-pack-proof/Program.cs`; tests:
   `tests/Allegiance.Update.Tests/RemodelPackServiceTests.cs`, `tests/Allegiance.ClientCore.MonoGame.Tests/RP1RemodelMenuTests.cs`; report:
-  `REMODEL_DOWNLOAD_RP1.md`. Not native: its AutoDownload fetches single changed files (`clintlib/AutoDownload.cpp`).
+  `docs/reports/REMODEL_DOWNLOAD_RP1.md`. Not native: its AutoDownload fetches single changed files (`clintlib/AutoDownload.cpp`).
 - **Live look switch (MA-020)** — `Alt+L` (`SwitchShipLook`, only with a remodel pack) or the last row of the graphics
   menu draws every ship in the other look; saved as `ShipLook` in `player.json`, classic when absent. `Look` is what
   the player asked for, the *shown look* what a ship type is drawn with now: it changes over only when model, textures
@@ -4174,7 +4174,7 @@ list in **reverse**.
   the HD maps of the active look only (`src/Allegiance.ClientCore.Game/Game1.HdPrewarm.cs`). Game side:
   `src/Allegiance.ClientCore.Game/Game1.ShipLook.cs`. Not native. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA020LiveLookTests.cs`; battle comparison, timing, test pack and
-  captures: `tools/ma019-look-proof/Program.cs`; report: `LIVE_LOOK_SWITCH_MA020.md`.
+  captures: `tools/ma019-look-proof/Program.cs`; report: `docs/reports/LIVE_LOOK_SWITCH_MA020.md`.
 - **Look comparison (MA-022)** — the button "Compare looks" on the ship preview of the loadout screen (Loadout V2, only with
   a remodel pack) draws the ship in the pane twice, classic left and remodelled right: one world matrix, one camera, one
   light, the classic model's scale. State and framing, without graphics:
@@ -4182,7 +4182,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.LookComparison.cs`. Both looks load through the MA-020 queue. It never changes the
   saved look and closes at launch. Not native: its pane shows one model (`WinTrek/load.cpp:860-935`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA022LookComparisonTests.cs`; GL check and captures (`compare-check`,
-  `compare`): `tools/ma019-look-proof/Compare.cs`; report: `HANGAR_COMPARE_MA022.md`.
+  `compare`): `tools/ma019-look-proof/Compare.cs`; report: `docs/reports/HANGAR_COMPARE_MA022.md`.
 - **Look packs (MA-047)** — a player's own models, textures and sounds: folders in `look-packs` beside `player.json`, each with a
   `pack.json`. `src/Allegiance.ClientCore.Game/LookPacks/LookPack.cs` reads the manifest and refuses any file that is not allowed;
   `src/Allegiance.ClientCore.Game/LookPacks/LookPackCheck.cs` decodes every file on a worker before use;
@@ -4194,7 +4194,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.LookPacks.cs`. Desktop only. Native reads `Mods/*` at start, without a manifest or a list
   (`WinTrek/WinTrek.cpp:2755-2784`). Guide: `docs/LOOK_PACKS.md`; tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA047LookPackTests.cs`; GL check, test packs and captures:
-  `tools/ma047-pack-proof/Program.cs`; report: `LOOK_PACKS_MA047.md`.
+  `tools/ma047-pack-proof/Program.cs`; report: `docs/reports/LOOK_PACKS_MA047.md`.
 - **Crystal Lance (P1164)** — the crystal race's laser; not native. Flag `visuals.crystalLance`, default off.
   A projectile type whose texture is named `laserstreak` (*Laser streak*,
   `src/Allegiance.Core/Visual/ProjectileVisual.cs`; no stock type uses it) is drawn as one red beam with a
@@ -4205,7 +4205,7 @@ list in **reverse**.
   armed native weapon fires once even after the trigger is up (`Igc/weaponIGC.h:103-115`,
   `Igc/weaponIGC.cpp:149`, `:326-327`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1164CrystalLanceTests.cs`; captures and pixel comparison:
-  `tools/p1164-lance-proof/Program.cs`; report: `CRYSTAL_LANCE_LOOK_P1164.md`.
+  `tools/p1164-lance-proof/Program.cs`; report: `docs/reports/CRYSTAL_LANCE_LOOK_P1164.md`.
 - **Remodelled asteroids (AS2)** — flag `visuals.asteroids.remodel`, default off; its options row only shows when the
   remodel pack has rocks (`bgrnd*.mdl` with `bgrnd*_lod.mdl`). Looks only: native loads a rock's own model and scales it
   to its radius (`Igc/asteroidigc.cpp:32-39`, `effect/thinggeo.cpp:1185-1187`), and position, radius, spin, collision,
@@ -4215,7 +4215,7 @@ list in **reverse**.
   from its pixels, with a margin; `src/Allegiance.ClientCore.Game/Game1.RockRemodel.cs` joins them to the scene.
   Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/AS2RemodelledRockTests.cs`; GL check, captures, recorded battle
   and cost: `tools/as2-rock-proof/Program.cs`; test pack: `tools/as2-rock-proof/make_pack.py`; report:
-  `REMODELLED_ASTEROIDS_AS2.md`.
+  `docs/reports/REMODELLED_ASTEROIDS_AS2.md`.
 - **Probe, aleph-bomb and blast-round explosions (NG1)** — always on. A *blast round* is a
   gun projectile with blast power. The client explodes a probe it knows on `PROBE_DESTROYED`
   (`src/Allegiance.ClientCore/State/ClientWorld.cs`; native `Igc/probeigc.cpp:242`). The other
@@ -4225,14 +4225,14 @@ list in **reverse**.
   aleph, blast rounds to the viewers who were sent the round. Tests:
   `tests/Allegiance.Core.Tests/NG1BlastVisualTests.cs`,
   `tests/Allegiance.ClientCore.Tests/NG1ProbeExplosionTests.cs`; captures:
-  `tools/ng1-explosions-proof/Program.cs`; report: `NATIVE_EXPLOSIONS_NG1.md`.
+  `tools/ng1-explosions-proof/Program.cs`; report: `docs/reports/NATIVE_EXPLOSIONS_NG1.md`.
 - **Smoke density (DS1)** — how many puffs a damaged hull and a missile let go.
   `src/Allegiance.ClientCore.Game/Rendering/NativeSmoke.cs`: `NativeSmoke` is native's count per
   picture at 60 a second (`effect/thinggeo.cpp:704-716,763-775`), the same at every frame rate;
   `SmokeShare` serves the nearest first when a pool is full; `MissileExhaust` holds a missile
   model's "rocket" frames and size (`Igc/missileigc.cpp:53-55`). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/DS1SmokeDensityTests.cs`; proof and `perf`:
-  `tools/ds1-smoke-proof/`; report `SMOKE_DENSITY_DS1.md`.
+  `tools/ds1-smoke-proof/`; report `docs/reports/SMOKE_DENSITY_DS1.md`.
 - **Damage vent spread (SV1)** — where a ship's or station's smoke vents sit. Native
   records a hit position per damage frame (`effect/thinggeo.cpp:1358-1382`); the wire
   carries none, so `DamageDebrisParticles.VentDirection` in
@@ -4240,7 +4240,7 @@ list in **reverse**.
   vent index into a stable unit direction with exact 24-bit fractions. Ships place it at
   native's `0.33 × radius`, stations just outside the hull (SS1). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/SV1ShipVentSpreadTests.cs`; capture:
-  `tools/p915-smoke-proof/Program.cs` (`damaged`); report `SHIP_VENT_SPREAD_SV1.md`.
+  `tools/p915-smoke-proof/Program.cs` (`damaged`); report `docs/reports/SHIP_VENT_SPREAD_SV1.md`.
 - **Shield flares (NG2)** — always on. Every hit on a ship's working shield raises one flare: guns, missiles, blast
   splash and mines, including hits that break through; not collisions (`c_dmgidNoFlare`) and never stations.
   `Ship.ReceiveDamage` (`src/Allegiance.Core/Sim/Ship.cs`; native `Igc/shieldIGC.cpp:170-171`) raises
@@ -4252,14 +4252,14 @@ list in **reverse**.
   (`engine/xfile.cpp:448`), so the flare is on the side that was hit; `WorldShape` in
   `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareCapMath.cs` scales it with the ship model
   (`effect/thinggeo.cpp:1187`) for Desktop and Browser. Tests: `tests/_shared/NG2BFlareShapeTests.cs` (run by both
-  clients' projects); report: `SHIELD_FLARE_SHAPE_NG2B.md`. **Drawing (NG2C):**
+  clients' projects); report: `docs/reports/SHIELD_FLARE_SHAPE_NG2B.md`. **Drawing (NG2C):**
   `src/Allegiance.ClientCore.Game/Rendering/ShieldFlareRenderer.cs` tests depth without writing it, so the hull hides
   flares behind it (`engine/context.cpp:1026-1027`, `engine/geometry.cpp:2018-2023`), and culls one of the cap's two
   windings, so each triangle adds its light once (`engine/context.cpp:345`). Tests:
   `tests/_shared/NG2CFlareStateTests.cs`, `tests/Allegiance.ClientCore.MonoGame.Tests/NG2CFlarePixelTests.cs`; report:
-  `SHIELD_FLARE_DEPTH_NG2C.md`. NG2 tests:
+  `docs/reports/SHIELD_FLARE_DEPTH_NG2C.md`. NG2 tests:
   `tests/Allegiance.Core.Tests/NG2ShieldFlareTests.cs`, `tests/Allegiance.ClientCore.Tests/NG2ShieldFlareWorldTests.cs`;
-  captures: `tools/ng2-shield-flares-proof/Program.cs`; report: `SHIELD_FLARES_NG2.md`.
+  captures: `tools/ng2-shield-flares-proof/Program.cs`; report: `docs/reports/SHIELD_FLARES_NG2.md`.
 - **Explosion ejecta (FX1)** — sparks, smoke streamers and tumbling debris thrown out
   by Volumetric-tier explosions, both techniques; `visuals.explosions.ejecta`, default
   off. A presentation addition: native draws only decals and the shock ring
@@ -4270,7 +4270,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.ExplosionEjecta.cs` applies the flag and tier rule.
   Proof and perf harness: `tools/fx1-ejecta-proof/Program.cs`; tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/ExplosionEjectaTests.cs`; reports:
-  `EXPLOSION_EJECTA_FX1.md`, `EXPLOSION_TUNING_FX2.md`. **FX2** — sparks are two
+  `docs/reports/EXPLOSION_EJECTA_FX1.md`, `docs/reports/EXPLOSION_TUNING_FX2.md`. **FX2** — sparks are two
   populations, *streaks* (long, fast, white-hot) and *embers* (small, slow, 1–3 s), under
   one cap; smoke puffs take generated ragged masks and are lit warm on the blast side.
 - **Near-quality raymarch (FX2)** — the raymarched fireball while the ejecta flag is on.
@@ -4297,7 +4297,7 @@ list in **reverse**.
   **True view depth** — `LinearDepth.DepthWorldView` works around MojoShader's register
   packing, which made the "linear depth" target hold sideways position; Volumetric tier
   only, Native and Enhanced still upload the raw matrix. Proof:
-  `tools/fx1-ejecta-proof/Program.cs` (`occlude`); report `VOLUMETRIC_DEPTH_VX1.md`. Key:
+  `tools/fx1-ejecta-proof/Program.cs` (`occlude`); report `docs/reports/VOLUMETRIC_DEPTH_VX1.md`. Key:
   `src/Allegiance.ClientCore/State/VolumetricQuality.cs`,
   `State/VolumetricExplosionSampler.cs`, `State/VolumetricGeometry.cs`,
   `src/Allegiance.ClientCore.Game/Rendering/VolumetricRenderer.cs`,
@@ -4354,7 +4354,7 @@ list in **reverse**.
   between draw, keys, pad, wheel and click; a page that fits keeps the P982
   `LayoutRows` pixels. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/VP1OptionsMenuScrollTests.cs`; report:
-  `OPTIONS_SCROLL_VP1.md`.
+  `docs/reports/OPTIONS_SCROLL_VP1.md`.
 - **Find Server list window (VP3)** — the intro's Find Server list
   (`src/Allegiance.ClientCore.Game/Game1.IntroScreen.cs` `DrawIntroFindServer`) draws only
   the rows that fit above the bottom block (password edit line h - 74, F8 checkbox
@@ -4368,7 +4368,7 @@ list in **reverse**.
   matched items by session GUID, `WinTrek/introscreen.cpp:935-967`). A list that fits keeps
   the pre-VP3 pixels. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/VP3FindServerListTests.cs`; report:
-  `SERVER_LIST_VP3.md`.
+  `docs/reports/SERVER_LIST_VP3.md`.
 - **Options-line cut (VP2)** — an options-menu row whose line runs out of the window is
   cut by `OptionsMenuModel.ClipLine` (`src/Allegiance.ClientCore.Game/OptionsMenuModel.cs`):
   the name and state stay whole, the row's `Detail` (the explanation after the " - ") is
@@ -4380,7 +4380,7 @@ list in **reverse**.
   change makes the Sound page's 'M' act once (the row hotkey wins over the global music
   toggle, SD1). Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/VP2OptionsMenuLinesTests.cs`; report:
-  `OPTIONS_LINES_VP2.md`.
+  `docs/reports/OPTIONS_LINES_VP2.md`.
 - **Remote-ship server-time timeline (P985, experiment, default OFF)** —
   `visuals.remoteTimeline` selects `src/Allegiance.ClientCore/Flight/RemoteShipTimeline.cs`,
   an eight-sample ring ordered by the server loop tick (mapped onto the local clock by
@@ -4396,7 +4396,7 @@ list in **reverse**.
   under fixed delay and loss: `tools/ma038-delay-comparison/` (`compare`, `cadence`, and `clips` for the blind A/B
   clips). A *flight tape* is what the real server sent one player, with where every ship really was; the *line* is
   MA041's `LabLink` in simulated time. Tests `tests/Allegiance.Core.Tests/MA038DelayComparisonTests.cs`;
-  report `DELAY_COMPARISON_MA038.md`.
+  report `docs/reports/DELAY_COMPARISON_MA038.md`.
 
 - **Desktop scene MSAA (P1057, default Off)** — `src/Allegiance.ClientCore.Game/Rendering/Antialiasing.cs`
   defines Off/2×/4×/8× and tolerant saved-value/device clamping;
@@ -4632,7 +4632,7 @@ list in **reverse**.
   checks them against the loaded core, and an unsupported sentence is not shown. `tools/shop-texts/` writes the check
   table `docs/shop-texts/iron-coalition.tsv`; how to edit: `docs/shop-texts/README.md`. Technologies and stations have
   sentences too, but no screen shows them yet. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/MA010ShopTextTests.cs`;
-  proof: `tools/ma010-shop-text-proof/`; report: `SHOP_TEXTS_MA010.md`.
+  proof: `tools/ma010-shop-text-proof/`; report: `docs/reports/SHOP_TEXTS_MA010.md`.
 - **Loadout V2 hardpoint highlight (P1016)** — pure CVH frame projection and
   convex-hull occlusion in `src/Allegiance.ClientCore.Game/Rendering/LoadoutV2Hardpoints.cs`,
   using the preview's returned matrices and existing slot hover/focus. Both HUD
@@ -4786,7 +4786,7 @@ list in **reverse**.
   may show, and `src/Allegiance.ClientCore.Game/Rendering/HudRenderer.VoiceCaptions.cs` draws them in both styles in
   room `HudTextLayout` finds free. The text ships as `src/Allegiance.ClientCore.MonoGame/Content/voice-captions.json`,
   generated from `docs/VOICE_LINES.md` by `scripts/generate-voice-captions.py`. Proof: `tools/ma016-caption-proof/`;
-  report: `VOICE_CAPTIONS_MA016.md`.
+  report: `docs/reports/VOICE_CAPTIONS_MA016.md`.
 - **Force feedback (P871)** — native `PlayFFEffect` producers and their gates:
   own-ship/gunner weapon fire, own collisions, credited damage with the impact
   direction, plus expiry/focus/disconnect stop and the settings toggle. Key:
@@ -4819,7 +4819,7 @@ list in **reverse**.
   advance width; the 14 px DejaVu Sans Mono HUD face bakes 8.43 px/glyph),
   wired in `Game1.Session.cs` (`DrawLobby`) with
   `Connect/ConnectScreenLayout.cs` (`DetailsBandTop`/`DetailsPanel` grown-band
-  parameter); report: `BROWSER_LINES_BR1.md`.
+  parameter); report: `docs/reports/BROWSER_LINES_BR1.md`.
 - **Connect screen lift and panel line wrap (BR2)** — on the connect screen
   the password block lifts to end directly above the action-button row (the
   row never moves; at 1920x1080 the pre-BR2 line sits below the row, so the
@@ -4830,7 +4830,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Connect/LobbyBandLayout.cs` (`Layout` block
   lift, `TermsBlockBottom`, `WrapDetailsLines`) and
   `Connect/ConnectScreenLayout.cs` (`ButtonsTop`/`ButtonRowHeight`); report:
-  `CONNECT_SCREEN_BR2.md`.
+  `docs/reports/CONNECT_SCREEN_BR2.md`.
 - **Lobby availability and enrollment retry (P1004)** — native running-game
   joiner default, server aggregate/per-mission capacity, advisory team-slot status
   and truthful HTTP/transport/empty/filter messages in
@@ -4998,7 +4998,7 @@ list in **reverse**.
   installed. The host names the core to its bots (`ALLEGIANCE_BOT_STATIC_CORE`), and `Catalog.RepresentativeCore` /
   `Catalog.ExpansionOf` in `tools/allegiance-mcp/Catalog.cs` follow it for the run. An expansion race prefers its own
   fighter and guns (`tools/allegiance-mcp/TechLoadoutSelector.cs`); stock choices are pinned by
-  `tests/Allegiance.ClientCore.Tests/P1160BLoadoutChoiceTests.cs`. Report: `EXPANSION_CORE_SKIRMISH_P1160B.md`.
+  `tests/Allegiance.ClientCore.Tests/P1160BLoadoutChoiceTests.cs`. Report: `docs/reports/EXPANSION_CORE_SKIRMISH_P1160B.md`.
 - **Crystal pack (P1191)** — one folder with an expansion core, its models and `pack.json` (name, size and SHA-256 of each
   file), installed in `packs/crystal` beside `player.json` or named by `ALLEGIANCE_CRYSTAL_PACK_PATH`.
   `src/Allegiance.Core/Content/ExpansionPack.cs` is the only reader: it checks everything, loads all or nothing, and refuses a
@@ -5006,7 +5006,7 @@ list in **reverse**.
   find a file; `src/Allegiance.ClientCore.Game/Assets/ExpansionPackAssetSource.cs` is the drawing layer, **under** the
   artwork. The server uses the pack's `.cvh` only when its core came from the pack. Players see core and models as one item
   (`GameTermsCheck.Items`); the wire keeps two. Builder: `tools/build-crystal-pack.sh`. Player guide: `docs/CRYSTAL_PACK.md`;
-  tests: `tests/Allegiance.ClientCore.Tests/P1191PackTests.cs`; report: `CRYSTAL_PACK_P1191.md`.
+  tests: `tests/Allegiance.ClientCore.Tests/P1191PackTests.cs`; report: `docs/reports/CRYSTAL_PACK_P1191.md`.
 - **Skirmish (offline single player)** — `src/Allegiance.SinglePlayer/`
   (`SkirmishHost.cs`, `SkirmishOptions.cs`), hosted from `Game1.Skirmish.cs`.
   All local start paths await the previous stop owner. Run-file retention and
@@ -5022,7 +5022,7 @@ list in **reverse**.
   `SkirmishBotsHost.AnswerLimit`) shows a message that ends with the next good answer;
   *Recovering* shows a notice; only *Stopped* is final and fails pending commands. A late
   question stays open, so its answer still counts. Proof tools: `tools/sw1-bot-health-proof/`
-  (timings), `tools/sw1-message-proof/` (window). Report: `BOT_WORKER_MESSAGE_SW1.md`.
+  (timings), `tools/sw1-message-proof/` (window). Report: `docs/reports/BOT_WORKER_MESSAGE_SW1.md`.
 - **Skirmish bots in-process (P1114)** — `SkirmishOptions.InProcessBots` (default off,
   `ALLEGIANCE_SKIRMISH_INPROC=1` for tests) hosts the bot driver on threads in the game
   process instead of launching the `allegiance-mcp` child. The library entry point is
@@ -5055,7 +5055,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.SkirmishStart.cs`; `IntroScreenModel.MainLayout` is the menu's geometry with that
   row's width and arrows. The bots learn the player's side through `--player-side` and
   `SkirmishDriverOptions.CommanderSide` (`tools/allegiance-mcp/SkirmishDriverOptions.cs`). Proof:
-  `tools/ss2-start-proof/`; report: `SKIRMISH_START_SS2.md`.
+  `tools/ss2-start-proof/`; report: `docs/reports/SKIRMISH_START_SS2.md`.
 - **Skirmish spectator observation (P1099)** — `src/Allegiance.SinglePlayer/SkirmishObservationSampler.cs`
   captures a coherent local sample under the embedded tick gate and assembles the ordered
   frame after release. Warp/rock membership uses the sector's terrain revision. Station
@@ -5075,7 +5075,7 @@ list in **reverse**.
   fixed matches of `tools/conquest-baseline-set.json` without a window on the Skirmish host
   (`tools/p1007-skirmish-proof/MatchRun.cs` observes one whole match), writes a CSV, and compares two runs against the
   measured spread. *Conquest* = a side lost its last restart base; *strike* = a `[strike] … commit` line of the bots;
-  *failed* = the server did not see that base fall to that side within 300 s. Report: `CONQUEST_BASELINE_MA033.md`.
+  *failed* = the server did not see that base fall to that side within 300 s. Report: `docs/reports/CONQUEST_BASELINE_MA033.md`.
 - **Training** — the native training missions. `src/Allegiance.SinglePlayer/Training/`.
   P785 completion: the client joins its embedded host over loopback
   (`Game1.Training.cs`), the mission clock is `TrainingClock` (port of
@@ -5099,7 +5099,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Game1.FirstFlight.cs` draws the full instruction (`DrawFirstFlightPrompt`) and owns the
   **hand-off** screen (`TrainingHandoffModel`: Easy skirmish / back), which never saves the skirmish options.
   `TrainingController.NativeKeys` is false for it: the player keeps the bound keys, where native lessons use native keys.
-  Window proof: `tools/p912-training-proof/FirstFlightWindow.cs`. Report: `FIRST_FLIGHT_MA008.md`.
+  Window proof: `tools/p912-training-proof/FirstFlightWindow.cs`. Report: `docs/reports/FIRST_FLIGHT_MA008.md`.
 - **Training test isolation (P1049b)** — shared process-global input/keymap state
   is isolated by `tests/Allegiance.ClientCore.Tests/TrainingTestCollection.cs`;
   `tests/Allegiance.ClientCore.MonoGame.Tests/Allegiance.ClientCore.MonoGame.Tests.csproj`
@@ -5257,7 +5257,7 @@ list in **reverse**.
 - **Order steps with a dead target (P1173)** — a lesson step that waits for an order about a ship uses
   `CreateOrderOrTargetDeadCondition` in `src/Allegiance.ClientCore/Training/TrainingMission.cs`, so it also passes once
   that ship is dead. Port addition: native waits for ever (`training/mission5.cpp:556`, `training/mission4.cpp:928,1004`).
-  Test: `tests/Allegiance.ClientCore.Tests/P1173DeadOrderTargetTests.cs`; report `MISSION5_STALL_P1173.md`.
+  Test: `tests/Allegiance.ClientCore.Tests/P1173DeadOrderTargetTests.cs`; report `docs/reports/MISSION5_STALL_P1173.md`.
 - **Lesson universes and window completion (P912)** — M2 bounds use a private
   constants copy through `src/Allegiance.Core/Model/Mission.cs`; M8 cargo/tech
   and native M5 drone placement live in
@@ -5364,7 +5364,7 @@ list in **reverse**.
   Game side: `src/Allegiance.ClientCore.Game/Game1.MatchRecording.cs` (option, sign), `Game1.Rewatch.cs` (list and
   playback, with its own update like the local spectator) and `MatchRecordingScreens.cs` (words, layout, controls).
   `WireRecording`/`BattleReplay` stay the benchmark's own format. Native has no recorder. Real-window proof and cost
-  measurement: `tools/ma039-recording-proof`. Report: `RECORD_AND_REWATCH_MA039.md`.
+  measurement: `tools/ma039-recording-proof`. Report: `docs/reports/RECORD_AND_REWATCH_MA039.md`.
 - **Sound mix for large battles (SD1)** — a second mix beside today's, off by default, switched live with Alt+M.
   `src/Allegiance.ClientCore.Game/Audio/BattleMix.cs` holds every number (`BattleMixRules`), the "distant battle" layer
   that gathers what gets no voice of its own (`DistantBattle`) and the pause between "new enemy" cues (`ContactCueGate`).
@@ -5375,7 +5375,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Audio/SoundVolumes.cs`, page and keys in
   `src/Allegiance.ClientCore.Game/Game1.SoundOptions.cs`. Counts per kind of sound:
   `src/Allegiance.ClientCore.Game/Audio/SoundMixStats.cs`. Measuring tool: `tools/sd1-sound-lab`. Tests:
-  `tests/Allegiance.ClientCore.MonoGame.Tests/SD1LargeBattleSoundTests.cs`. Report: `SOUND_LARGE_BATTLES_SD1.md`.
+  `tests/Allegiance.ClientCore.MonoGame.Tests/SD1LargeBattleSoundTests.cs`. Report: `docs/reports/SOUND_LARGE_BATTLES_SD1.md`.
 - **Battle export (TR4A + TR4B)** — a recorded match written as plain data for a trailer and for the music's events:
   `tools/battle-export` plays the file into an offline `ConnectionSession` like the rewatch and writes `battle.json`
   (sectors, stations, rocks, alephs, sides), `ships.ndjson.gz` (one line per ship and life, a pose at a fixed rate),
@@ -5398,7 +5398,7 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.Tests/Fixtures/recordings/message-layouts.txt`, beside two committed matches that every
   build must play (`tests/Allegiance.ClientCore.Tests/MA039BOlderRecordingsTests.cs`). Unknown messages are skipped.
   `src/Allegiance.ClientCore/Replay/MatchRecordingCore.cs` sums up what a static core's numbers stand for, so a changed core
-  is refused; the map needs no check, it is in the file. Report: `OLDER_RECORDINGS_MA039B.md`.
+  is refused; the map needs no check, it is in the file. Report: `docs/reports/OLDER_RECORDINGS_MA039B.md`.
 
 - **Weekly challenge (MA-037)** — a local match with a fixed start and a goal. The file format and its messages:
   `src/Allegiance.SinglePlayer/Challenges/ChallengeFile.cs`; the only list of goals, and the judge, which reads the match and
@@ -5411,7 +5411,7 @@ list in **reverse**.
   (`tools/allegiance-mcp/BotStartRandom.cs`); without it nothing changes. Screens:
   `src/Allegiance.ClientCore.Game/ChallengeScreenModel.cs` (words, rows, match line) and
   `src/Allegiance.ClientCore.Game/Game1.Challenges.cs`. Tool: `tools/challenge`; real-window proof:
-  `tools/ma037-challenge-proof`. Guide: `docs/CHALLENGES.md`. Report: `WEEKLY_CHALLENGE_MA037.md`.
+  `tools/ma037-challenge-proof`. Guide: `docs/CHALLENGES.md`. Report: `docs/reports/WEEKLY_CHALLENGE_MA037.md`.
 
 ## 5. Bots / MCP (`src/Allegiance.Bot`, `tools/allegiance-mcp`)
 
@@ -5537,7 +5537,7 @@ list in **reverse**.
   armed, and *ends* the strike after one wave. One pilot always stays home. The final phase then starts on time even without
   recent kills, so the match always ends. The option also caps every wing demand at what the side can field and gives
   the bots the server's own finale timeout. Rules: `tools/allegiance-mcp/EarlyStrikePolicy.cs`; flow:
-  `tools/allegiance-mcp/BotManager.EarlyStrike.cs`; log lines start with `[early-strike]`. Report: `EARLIER_STRIKES_MA034.md`.
+  `tools/allegiance-mcp/BotManager.EarlyStrike.cs`; log lines start with `[early-strike]`. Report: `docs/reports/EARLIER_STRIKES_MA034.md`.
 - **Strike weapon envelope (P1105)** — `finale_weapon_envelope` defaults off. A
   qualified mass can release pilots whose granted weapon can fire on the observed
   station. A guided magazine needs the owner's station lock, a dumbfire round
@@ -5631,7 +5631,7 @@ list in **reverse**.
   goal AND the mission settings say the map was made with no helium-3 rocks
   (`src/Allegiance.Server/Server.MissionParams.cs`, native `Igc/igc.h:1205-1206`).
   What a side has seen so far is not evidence. Match runner for comparing two
-  trees: `tools/lm1-bot-match/Program.cs`. Report: `LONG_MATCH_LM1.md`.
+  trees: `tools/lm1-bot-match/Program.cs`. Report: `docs/reports/LONG_MATCH_LM1.md`.
 - **Fleet-scaled opening (P837)** — the opening's numbers are rig values and are
   scaled down for a small fleet: the clash fallback delay and the commit delay
   scale with the side's combat bots, a side's own home is never the clash
@@ -5668,7 +5668,7 @@ list in **reverse**.
   address is a secret that never reaches a log. Key:
   `src/Allegiance.Lobby/Events/EventMessageSender.cs`, `EventMessage.cs`,
   `EventMessageSettings.cs`. Operator text: `docker/README.md`. Report:
-  `EVENT_MESSAGE_MA054.md`.
+  `docs/reports/EVENT_MESSAGE_MA054.md`.
 - **Directory chat (P871, port extension)** — authenticated directory-wide chat
   relay with sequences, own-echo suppression and per-account mute. **Native has
   no lobby/directory chat** (every native chat target is in-mission,
@@ -5951,9 +5951,9 @@ list in **reverse**.
   (`missionigc.cpp:2358`), starting techs (`missionigc.cpp:3869-3883`). Tests:
   `tests/Allegiance.Core.Tests/P1157ExpansionBuilderTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/P1158CrystalFighterLiveTests.cs`;
-  captures: `tools/p1158-crystal-proof/`. Report: `CRYSTAL_CORE_P1157.md`.
+  captures: `tools/p1158-crystal-proof/`. Report: `docs/reports/CRYSTAL_CORE_P1157.md`.
   The playtest hull `cryfig01` (P1181a) is private art, never committed; it goes in
-  with `--overlay --art`. Report: `CRYSTAL_PLAYTEST_HULL_P1181A.md`.
+  with `--overlay --art`. Report: `docs/reports/CRYSTAL_PLAYTEST_HULL_P1181A.md`.
 
 ## 8. Parity matrices (`docs/parity`)
 
@@ -6008,12 +6008,12 @@ list in **reverse**.
 - **Client receipt / empty space (TF1)** — two helpers for live tests. `tests/_shared/ClientReceipt.cs` waits until the
   client has read all the server sent so far: a marker behind the last message, no extra tick, no sleep.
   `tests/Allegiance.Core.Tests/EmptySpace.cs` removes the rocks the server adds at random to a file map's empty sectors
-  (`src/Allegiance.Core/Model/Mission.FileMap.cs`). Causes and numbers: `FLAKY_TESTS_TF1.md`.
+  (`src/Allegiance.Core/Model/Mission.FileMap.cs`). Causes and numbers: `docs/reports/FLAKY_TESTS_TF1.md`.
 - **Private core per test class (TF16)** — `StaticCoreCache.Shared` keeps one core per path, so every server a test
   started with the plain artwork path read the same instance; a test that put its own hull, part or station type into
   it changed what later tests in that process saw. `tests/_shared/OwnCoreArtRoot.cs` names the same folder under its own
   name for `ServerConfig.ArtPath`; `tests/Allegiance.Core.Tests/SharedCoreWriteGuardTests.cs` compares the shared stock
-  core with a fresh parse. Table of every writing test: `SHARED_CORE_TF16.md`.
+  core with a fresh parse. Table of every writing test: `docs/reports/SHARED_CORE_TF16.md`.
 - **Allocation and wire observation boundaries (P1060)** —
   `tests/Allegiance.ClientCore.MonoGame.Tests/NoGcAllocationWindow.cs` protects
   strict per-thread zero-byte measurements from GC allocation-context retirement;
@@ -6044,7 +6044,7 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game.Browser` pins the KNI-transitive `Microsoft.Extensions.Validation`
   to 10.0.16, so a restore with the NuGet audit on reports no `NU1901`–`NU1904`. The Native AOT
   server image still ends on `runtime-deps:10.0` (no managed runtime there). Receipt:
-  `P1136_REPORT.md`.
+  `docs/reports/P1136_REPORT.md`.
 - **`.github/workflows/ci.yml`** — CI: build solution, build tools, Fast tier,
   replay benchmark. `.github/workflows/guard.yml` — the publish guard.
 - **`docs/reports/P597_PRIVATE_PATHS_AND_CLEAN_CLONE.md`** — how the private
@@ -6096,7 +6096,7 @@ list in **reverse**.
   `*` = fixed warp, `+` with `:number` = mass limit (`Igc/warpIGC.cpp:59-79`).
   Tests: `tests/Allegiance.Core.Tests/WP1MovingWarpsTests.cs`,
   `tests/Allegiance.Core.Tests/WP1WarpServerTests.cs`; bot matches:
-  `tools/p1007-skirmish-proof/WarpWatch.cs`; report: `MOVING_WARPS_WP1.md`.
+  `tools/p1007-skirmish-proof/WarpWatch.cs`; report: `docs/reports/MOVING_WARPS_WP1.md`.
 - **`MissionMapGenerator.cs`** — the procedural map generator (port of native
   `mapmakerigc.cpp`), producing `MissionMap` records. Its special-asteroid
   classes are the direct port of `Igc/asteroidigc.cpp` `NumberSpecialAsteroids`
@@ -6341,7 +6341,7 @@ No native analogue: native Allegiance has no VR, so there is no parity matrix.
   `src/Allegiance.ClientCore.Game/Vr/VrSnapTurn.cs`,
   `src/Allegiance.ClientCore.Game/Vr/VrFallbackNotice.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/MA031VrComfortTests.cs`, which runs the real game with a fake headset
-  (`tools/ma031-vr-comfort-proof/Checks.cs`). Report: `VR_COMFORT_MA031.md`.
+  (`tools/ma031-vr-comfort-proof/Checks.cs`). Report: `docs/reports/VR_COMFORT_MA031.md`.
 - **OpenXR presenter** — an OpenXR session over the platform's own GL binding
   (`GlContextBinding`): `XR_KHR_opengl_enable` with WGL on Windows and GLX on X11,
   `XR_MNDX_egl_enable` for Wayland's EGL, and `XR_KHR_opengl_es_enable` with the

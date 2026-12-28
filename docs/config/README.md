@@ -18,12 +18,12 @@ with every ship, shot and explosion and no names; `ALLEGIANCE_BATTLE_LOG` overri
 Absent `movementReport` is false (MA041). With `"movementReport": true` the server counts position corrections per
 player and writes, at the end of each match, one `[movement]` console line per player whose movement was unusual. It
 holds the player name and no address. It punishes nobody; a bad connection can look unusual too. How to read it:
-`MOVEMENT_REPORT_MA041.md`.
+`docs/reports/MOVEMENT_REPORT_MA041.md`.
 
 Absent `allowAiPilot` is false (AP1D). With `"allowAiPilot": true` a player may hand the own ship to the AI pilot (Alt+P)
 and take it back at any time. The others then read `_bot` behind the name, and what the AI does is not counted as the
 person's in the play log and the career. When it is false the server refuses every request, and the key says that this
-server does not allow it. See `AI_PILOT_AP1D.md`.
+server does not allow it. See `docs/reports/AI_PILOT_AP1D.md`.
 
 Absent `finalTape` is false (FS1, FS2). With `"finalTape": true` the server keeps in memory the last 12 seconds of the sectors
 where the match can end now: around a side's last base, near the last kills of a deathmatch, where a deciding flag or artifact is

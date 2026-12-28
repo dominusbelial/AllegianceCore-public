@@ -103,4 +103,4 @@ has events but no poses: the server clears the match in the middle of it.
 `src/Allegiance.Server/BattleRecorder.cs` copies plain values into reused frames after the tick
 (`Server.BattleLog.cs`, `RecordBattles`); a few moments known only inside the tick come through one null-tested hook
 (`IBattleObserver`: a model added or removed, a contact). `BattleLogWriter` compares, packs and writes on its own thread.
-`BattleLogReader` reads. Measurements: `BATTLE_LOG_SB1.md`; proof tool: `tools/sb1-battle-log-proof`.
+`BattleLogReader` reads. Measurements: `docs/reports/BATTLE_LOG_SB1.md`; proof tool: `tools/sb1-battle-log-proof`.

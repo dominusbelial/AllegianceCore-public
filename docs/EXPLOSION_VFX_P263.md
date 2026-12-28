@@ -112,7 +112,7 @@ pins the declared frame counts to the real asset output.
 The shock-wave ring lies in the exploding object's plane, as native
 (`effect/explosion.cpp:160-169`). It was camera-facing until BB2. The wire still
 omits forward/right; the client uses the orientation it last drew the object
-with (see `SHOCK_RING_BB2.md`).
+with (see `docs/reports/SHOCK_RING_BB2.md`).
 
 ## Verification
 

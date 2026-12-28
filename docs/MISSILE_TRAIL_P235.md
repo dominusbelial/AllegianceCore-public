@@ -1,6 +1,6 @@
 # P235 — Missile smoke/fire trail particle effect
 
-> DS1 (2026-12-25) changed the number, size and origin of the puffs of the missile trail: see `SMOKE_DENSITY_DS1.md`.
+> DS1 (2026-12-25) changed the number, size and origin of the puffs of the missile trail: see `docs/reports/SMOKE_DENSITY_DS1.md`.
 
 Landing stage: the classic "rocket effect with smoke trail" behind in-flight
 missiles in the MonoGame client, reusing native's own exhaust-particle system
