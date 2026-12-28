@@ -175,6 +175,10 @@ internal sealed class TeamPaneControls
             return new Result(SelectionChanged: true, SortAdvanced: true);
         }
 
+        // Nobody selected and no key: nothing below looks at the roster, which takes
+        // milliseconds to build and sort in a large match (BR1).
+        if (!next && _selection < 0) return default;
+
         var rows = BuildRoster(world, hullName);
         _selection = ClampSelection(_selection, rows.Count);
         if (next)

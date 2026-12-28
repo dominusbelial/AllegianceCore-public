@@ -81,6 +81,7 @@ var hostConfig = QuickPlayProof.Configure(options, new ServerConfig
     // P1061 production admission: one trusted TLS proxy hop, exact public Origin,
     // no plaintext loopback exception, enforced minimum client version.
     MinimumClientVersion = ClientVersion,
+    AllowAiPilot = options.AiPilot,
     Discovery = new() { Enabled = false },
     WebSocket = new() { Enabled = true, Port = 0, BindAddress = "127.0.0.1", AllowedOrigins = [origin],
         KnownProxies = ["127.0.0.1"], AllowLoopbackDevelopment = false, PublicUrl = $"wss://localhost:{options.HttpsPort}/game" },

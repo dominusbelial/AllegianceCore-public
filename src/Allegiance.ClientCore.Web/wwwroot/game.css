@@ -157,3 +157,53 @@ body {
         transform: translateX(75%);
     }
 }
+
+#page-bar {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    font: 13px sans-serif;
+}
+
+#page-bar[hidden],
+#page-panel[hidden] {
+    display: none;
+}
+
+#page-panel {
+    display: grid;
+    width: 9rem;
+    padding: 4px;
+    background: #17161de6;
+}
+
+#page-panel hr {
+    width: 100%;
+    margin: 4px 0;
+    border: 0;
+    border-top: 1px solid #ffffff40;
+}
+
+#page-bar button {
+    padding: 4px 8px;
+    border: 0;
+    background: none;
+    color: #f7f5f5;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#page-bar button:hover,
+#page-bar button:focus-visible {
+    background: #ffffff30;
+}
+
+#page-open {
+    opacity: .45;
+}
+
+#page-open:hover {
+    opacity: 1;
+}

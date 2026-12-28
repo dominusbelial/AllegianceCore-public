@@ -24,6 +24,7 @@ try {
         },
         onFirstFrame: () => {
             loadingScreen.remove();
+            void import("./keys.js").then(keys => keys.show());
         },
         onError: ({ stage, code, message }) => {
             showError(`${stage}: ${code} - ${message}`);

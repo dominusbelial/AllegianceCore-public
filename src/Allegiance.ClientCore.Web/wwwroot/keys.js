@@ -1,0 +1,60 @@
+// Fullscreen with every key for the game, and buttons for the keys a browser may keep to itself.
+// A button presses the key its action has in the game's own controls, so everything behind it is the game's.
+const root = document.getElementById("monogame-host");
+const canvas = document.getElementById("canvas");
+const bar = document.getElementById("page-bar");
+const panel = document.getElementById("page-panel");
+
+let game;
+const exported = async () => game ??= (await globalThis.getDotnetRuntime(0).getAssemblyExports("Allegiance.ClientCore.Web")).Allegiance.ClientCore.Web.PageKeys;
+
+const NAMES = { OemComma: "Comma", OemPeriod: "Period", OemQuestion: "Slash", OemMinus: "Minus", OemPlus: "Equal", OemTilde: "Backquote", OemSemicolon: "Semicolon",
+    OemQuotes: "Quote", OemOpenBrackets: "BracketLeft", OemCloseBrackets: "BracketRight", OemPipe: "Backslash", Up: "ArrowUp", Down: "ArrowDown", Left: "ArrowLeft", Right: "ArrowRight",
+    Back: "Backspace", Add: "NumpadAdd", Subtract: "NumpadSubtract", Multiply: "NumpadMultiply", Divide: "NumpadDivide", Decimal: "NumpadDecimal" };
+const codeOf = key => NAMES[key] ?? (/^[A-Z]$/.test(key) ? "Key" + key : /^D\d$/.test(key) ? "Digit" + key[1] : /^NumPad\d$/.test(key) ? "Numpad" + key[6] : key);
+const MODIFIERS = { Control: ["ControlLeft", "Control"], Shift: ["ShiftLeft", "Shift"], Alt: ["AltLeft", "Alt"] };
+
+/** Presses and lets go of the key that the action has now. */
+export async function press(action) {
+    const keys = (await exported()).KeyOf(action).split("+").filter(k => k);
+    if (keys.length === 0) return false;
+    const held = { ctrlKey: keys.includes("Control"), shiftKey: keys.includes("Shift"), altKey: keys.includes("Alt") };
+    const send = (type, name) => {
+        const [code, key] = MODIFIERS[name] ?? [codeOf(name), name.length === 1 ? name.toLowerCase() : name];
+        canvas.dispatchEvent(new KeyboardEvent(type, { code, key, bubbles: true, cancelable: true, ...held }));
+    };
+    canvas.focus();
+    keys.forEach(k => send("keydown", k));
+    // Long enough for one frame of a slow machine.
+    await new Promise(done => setTimeout(done, 150));
+    keys.reverse().forEach(k => send("keyup", k));
+    return true;
+}
+
+/** Fullscreen, and in browsers that can do it Escape, F11 and Ctrl+W then belong to the game too (hold Escape to leave). */
+export async function fullscreen() {
+    if (document.fullscreenElement) { await document.exitFullscreen(); return; }
+    await root.requestFullscreen({ navigationUI: "hide" });
+    canvas.focus();
+}
+document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement) navigator.keyboard?.lock?.().catch(() => { });
+    else navigator.keyboard?.unlock?.();
+});
+
+bar.addEventListener("click", async event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (button.id === "page-open") panel.hidden = !panel.hidden;
+    else if (button.id === "page-full") await fullscreen();
+    else await press(button.dataset.action);
+    if (button.id !== "page-open") canvas.focus();
+});
+
+addEventListener("beforeunload", event => { if (game?.MayNotClose()) event.preventDefault(); });
+
+/** After the first picture: the game can be asked now. */
+export async function show() {
+    await exported();
+    bar.hidden = false;
+}

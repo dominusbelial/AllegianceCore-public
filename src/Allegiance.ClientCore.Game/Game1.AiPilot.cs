@@ -229,7 +229,7 @@ public sealed partial class Game1
         if (_dockedActive || _ownSim.Frozen || !_ownSim.HaveHull || _session.World.MyShipId is not { } me) lease.HidePose();
         else lease.ShowPose(me, _ownSim.Position, _ownSim.Velocity, _ownSim.Orientation);
         KeepAiPilotView();   // AP1B
-        lease.ShowTurret(_turretSeeded && IsTurretGunner() ? _turretOrientation : null);
+        lease.ShowTurret(_turretSeeded && IsTurretGunner() ? _turretOrientation : null);        if (!HostPlatform.HasThreads) (_skirmish?.AiPilot ?? _onlinePilot)?.Think();   // BR1
     }
 
     /// <summary>The one place where the two hands meet. The player's own command is complete: either it takes the ship back, and then it

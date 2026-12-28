@@ -26,10 +26,18 @@ try
     Directory.CreateDirectory("/Profile/.config");
     await PageContent.Stage("menu");
     ContentFiles.Stage = PageContent.Stage;
+    ContentFiles.Here = PageContent.Here;
     Allegiance.ClientCore.MonoGame.Audio.GameScore.DecodeMusic = PageContent.DecodeMusic;
-    await BrowserGame.RunAsync(new Game1(new Game1.LaunchOptions
+    var game = new Game1(new Game1.LaunchOptions
     {
         Intro = true, PlayerName = "pilot", LobbyUrl = origin, LobbyUrlExplicit = true,   // the page's own lobby, and no other
-    }));
+    })
+    {
+        // The page asks for pictures at the screen's own rate: one update for each, as in VR. With a fixed step a
+        // slow picture is followed by several updates, which make the next one slower still.
+        IsFixedTimeStep = false,
+    };
+    PageKeys.InBattle = () => game.InBattle;
+    await BrowserGame.RunAsync(game);
 }
 catch (Exception e) { Console.Error.WriteLine(e); throw; }   // the host page shows only the message

@@ -10,6 +10,27 @@
 <body>
     <main id="monogame-host">
         <canvas id="canvas" aria-label="Allegiance game canvas"></canvas>
+        <nav id="page-bar" hidden aria-label="Page controls">
+            <button id="page-open" type="button" title="Views, AI pilot, full screen" aria-controls="page-panel">&#9776;</button>
+            <div id="page-panel" hidden>
+                <button id="page-full" type="button" title="All keys go to the game; hold Escape to leave">Full screen</button>
+                <button type="button" data-action="MainMenu">Menu</button>
+                <button type="button" data-action="Help">Help</button>
+                <button type="button" data-action="ToggleAiPilot">AI pilot</button>
+                <hr>
+                <button type="button" data-action="CycleView">Next view</button>
+                <button type="button" data-action="ViewCommand">Command</button>
+                <button type="button" data-action="ViewExternalOrbit">Outside, orbit</button>
+                <button type="button" data-action="ViewFlyby">Fly-by</button>
+                <button type="button" data-action="ViewTarget">Target</button>
+                <button type="button" data-action="ViewBase">Base</button>
+                <button type="button" data-action="ViewExternalStation">Hold target</button>
+                <button type="button" data-action="FreeCam">Free camera</button>
+                <button type="button" data-action="OrbitCam">Watch a ship</button>
+                <button type="button" data-action="Director">Director</button>
+                <button type="button" data-action="ViewTurret">Turrets</button>
+            </div>
+        </nav>
         <section id="monogame-loading" aria-label="Allegiance loading">
             <div class="monogame-startup-panel">
                 <img class="monogame-brand-logo" src="./mglogo.svg" alt="MonoGame">

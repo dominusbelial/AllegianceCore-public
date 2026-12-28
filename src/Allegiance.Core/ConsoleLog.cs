@@ -143,7 +143,7 @@ public static class ConsoleLog
     private static Thread StartDrain(Gen gen)
     {
         var t = new Thread(() => Drain(gen)) { IsBackground = true, Name = "console-log-drain" };
-        t.Start();
+        if (!OperatingSystem.IsBrowser()) t.Start();   // BR1 — one thread there: Write writes at once
         return t;
     }
 
@@ -189,6 +189,7 @@ public static class ConsoleLog
         var probe = Volatile.Read(ref _probeScopes) > 0 ? _threadProbe : null;
         if (probe is not null) probe.Attempts++;
         if (!enabled) return;
+        if (OperatingSystem.IsBrowser()) { Console.WriteLine(line); return; }
         if (TryEnqueue(line))
         {
             if (probe is not null) probe.Emitted++;

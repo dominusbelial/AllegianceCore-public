@@ -44,9 +44,13 @@ internal sealed partial class BotManager
         ProbeSide = session.World.MySideId ?? -1;
         ConfigureMeetingEngagement(true);   // one ship is no wing: it fights what it meets
         _loopThread = new Thread(AdoptedLoop) { IsBackground = true, Name = "ai-pilot", Priority = ThreadPriority.BelowNormal };
+        if (!HasThreads) return;
         _startedLoop = true;
         _loopThread.Start();
     }
+
+    /// <summary>BR1 — a web page has one thread: there the game calls <see cref="ThinkAdopted"/> between its frames.</summary>
+    internal static bool HasThreads => !OperatingSystem.IsBrowser();
 
     internal static BotManager ForPlayer(ConnectionSession session) => new(session);
 
@@ -62,7 +66,8 @@ internal sealed partial class BotManager
         Volatile.Read(ref _lent)?.Revoke();
         _loopCts.Cancel();
         _adoptWake.Set();
-        if (_loopThread != Thread.CurrentThread) _loopThread.Join(2000);
+        if (!_startedLoop) DropAdopted();
+        else if (_loopThread != Thread.CurrentThread) _loopThread.Join(2000);
         _stallTelemetry.Dispose();
     }
 
@@ -74,42 +79,62 @@ internal sealed partial class BotManager
 
     private void AdoptedLoop()
     {
-        PilotLease? mine = null;
         while (!_loopCts.IsCancellationRequested)
         {
-            var lease = Volatile.Read(ref _lent);
-            if (lease is not { Valid: true })
-            {
-                if (mine is not null) { DropAdopted(); mine.Session.World.CancelDecisionRefresh(); mine = null; }
-                _adoptWake.WaitOne();
-                continue;
-            }
-            long began = Stopwatch.GetTimestamp();
-            try
-            {
-                using var scope = lease.Enter();
-                if (!ReferenceEquals(mine, lease))
-                {
-                    DropAdopted();
-                    _ = Catalog.RepresentativeCore().HullTypes.Count;   // read the game's data now, not under the session's gate
-                    if (!TryAdopt(lease)) { Thread.Sleep(50); continue; }
-                    mine = lease;
-                }
-                bool paused;
-                lock (_pauseGate) paused = _paused;
-                if (!paused) RunDecisionPass();
-                short? target = null;
-                PilotMoment doing = PilotMoment.Nothing;
-                ActiveBot? me = null;
-                lock (_gate) if (_bots.Count > 0) (target, doing, me) = (_bots[0].TargetId, ShownMoment(_bots[0]), _bots[0]);
-                lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session));
-            }
-            catch (Exception ex) { RecordDecisionFailure(ex, null); }
-            double ms = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
-            lock (_adoptPassMs) _adoptPassMs[_adoptPasses++ % _adoptPassMs.Length] = ms;
-            _loopCts.Token.WaitHandle.WaitOne((int)Math.Max(5, TargetDecisionIntervalMs - ms));
+            double rest = AdoptedTurn();
+            if (rest < 0) _adoptWake.WaitOne();
+            else _loopCts.Token.WaitHandle.WaitOne((int)rest);
         }
         DropAdopted();
+    }
+
+    private PilotLease? _adoptMine;
+    private long _nextTurnAt;
+
+    /// <summary>One turn of the brain on the caller's thread, when it is due. It takes a fifth of the time at most, so that a slow
+    /// machine flies with fewer decisions and not with fewer pictures.</summary>
+    internal void ThinkAdopted()
+    {
+        long now = Environment.TickCount64;
+        if (_startedLoop || now < _nextTurnAt || _loopCts.IsCancellationRequested) return;
+        double rest = AdoptedTurn();
+        long after = Environment.TickCount64;
+        _nextTurnAt = after + (long)Math.Max(rest, Math.Min((after - now) * 4, 400));
+    }
+
+    /// <summary>One look at the world and one decision. Returns the pause after it in ms, or -1 when nobody has lent a ship.</summary>
+    private double AdoptedTurn()
+    {
+        var lease = Volatile.Read(ref _lent);
+        if (lease is not { Valid: true })
+        {
+            if (_adoptMine is { } old) { DropAdopted(); old.Session.World.CancelDecisionRefresh(); _adoptMine = null; }
+            return -1;
+        }
+        long began = Stopwatch.GetTimestamp();
+        try
+        {
+            using var scope = lease.Enter();
+            if (!ReferenceEquals(_adoptMine, lease))
+            {
+                DropAdopted();
+                _ = Catalog.RepresentativeCore().HullTypes.Count;   // read the game's data now, not under the session's gate
+                if (!TryAdopt(lease)) return 50;
+                _adoptMine = lease;
+            }
+            bool paused;
+            lock (_pauseGate) paused = _paused;
+            if (!paused) RunDecisionPass();
+            short? target = null;
+            PilotMoment doing = PilotMoment.Nothing;
+            ActiveBot? me = null;
+            lock (_gate) if (_bots.Count > 0) (target, doing, me) = (_bots[0].TargetId, ShownMoment(_bots[0]), _bots[0]);
+            lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session));
+        }
+        catch (Exception ex) { RecordDecisionFailure(ex, null); }
+        double ms = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+        lock (_adoptPassMs) _adoptPassMs[_adoptPasses++ % _adoptPassMs.Length] = ms;
+        return Math.Max(5, TargetDecisionIntervalMs - ms);
     }
 
     private void DropAdopted() { lock (_gate) _bots.Clear(); }
@@ -302,6 +327,9 @@ public sealed class AiPilot : IDisposable
 
     /// <summary>The skirmish stands still, and so does the brain.</summary>
     public void SetPaused(bool paused) { lock (_gate) _brain?.SetPaused(paused); }
+
+    /// <summary>BR1 — for a machine without threads: call it once a frame. Elsewhere the brain has its own thread and this does nothing.</summary>
+    public void Think() { lock (_gate) _brain?.ThinkAdopted(); }
 
     public double[] PassTimes() { lock (_gate) return _brain?.AdoptedPassTimes() ?? []; }
 

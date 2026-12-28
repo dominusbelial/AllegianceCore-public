@@ -238,6 +238,7 @@ internal sealed class StallWatchdog : IDisposable
         private readonly long[] _indices = new long[4];
         internal StallMetrics.RuntimeSample Sample()
         {
+            if (OperatingSystem.IsBrowser()) return default;   // BR1 — a page cannot be asked
             double max = 0;
             for (int k = 0; k < _indices.Length; k++)
             {
