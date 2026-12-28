@@ -34,8 +34,9 @@ public sealed partial class Game1
     {
         if (_flightContent is null) return false;
         _flightPack ??= ContentFiles.Stage!("flight");   // behind the menu
+        if (_graphicsSettingsVisible) _afterFlightContent ??= () => { };   // the panel switches parts that only a flight loads
         if (_afterFlightContent is not { } then) return false;
-        if (Keyboard.GetState().IsKeyDown(Keys.Escape)) { _afterFlightContent = null; _iEsc = true; return true; }
+        if (Keyboard.GetState().IsKeyDown(Keys.Escape)) { _afterFlightContent = null; _graphicsSettingsVisible = false; _iEsc = true; return true; }
         if (!_flightPack.IsCompleted || !_flightContentDrawn) return true;
         _flightContentDrawn = false;
         // Without the pack every file still comes one by one, when it is opened.

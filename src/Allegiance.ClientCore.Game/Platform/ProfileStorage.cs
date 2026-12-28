@@ -1,6 +1,6 @@
 namespace Allegiance.ClientCore.MonoGame.Platform;
 
-/// <summary>Synchronous reads are resident in the browser; persistence is flushed asynchronously by its head.</summary>
+/// <summary>Synchronous reads are resident in the old browser client; its head flushes them asynchronously.</summary>
 public interface IProfileStorage
 {
     bool Exists(string path);
@@ -12,15 +12,15 @@ public interface IProfileStorage
 
 public static class ProfileStorage
 {
-#if BROWSER
+#if SMALLGAME
     public static IProfileStorage Default { get; set; } = new ResidentProfileStorage();
 #else
     public static IProfileStorage Default { get; } = new FileProfileStorage();
 #endif
 }
 
-#if !BROWSER
-/// <summary>Direct desktop/Android System.IO calls, preserving existing encoding and atomic-save order.</summary>
+#if !SMALLGAME
+/// <summary>Direct desktop/Android/web page System.IO calls, preserving existing encoding and atomic-save order.</summary>
 public sealed class FileProfileStorage : IProfileStorage
 {
     public bool Exists(string path) => File.Exists(path);

@@ -45,7 +45,7 @@ if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw Error('On
   try {
     await page.goto(url);
     if (process.env.READY) for (const end = Date.now() + 240000; Date.now() < end && !await page.evaluate(process.env.READY);) await wait(200);   // the old client
-    else await page.waitForFunction(() => !document.getElementById('monogame-loading') || !document.getElementById('monogame-error').hidden, null, { timeout: 240000 });
+    else await page.waitForFunction(() => !document.getElementById('monogame-loading') || !document.getElementById('monogame-error').hidden, null, { timeout: +(process.env.START_MS ?? 240000) });
     say('firstFrameMs', Date.now() - began); say('firstLoad', { sent: result.sent, files: result.files });
     if (!process.env.READY && await failed()) throw Error(await failed());
     if (!process.env.READY) await page.locator('#canvas').click({ position: { x: 5, y: 5 } });

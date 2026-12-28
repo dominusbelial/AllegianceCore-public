@@ -519,6 +519,7 @@ public sealed partial class Game1
     }
     private void DrawGpuBudgetOverlay()
     {
+        if (_flightContent is not null) return;   // Game1.FlightContent.cs
         // P989 — an evidence capture (ALLEGIANCE_BENCHMARK_FRAME, or the wall-clock
         // ALLEGIANCE_CLIENT_PERF_CAPTURE) must be the real frame, not the benchmark's
         // own telemetry overlay drawn over it.

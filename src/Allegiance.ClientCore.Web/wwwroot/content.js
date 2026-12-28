@@ -81,6 +81,7 @@ export const copy = (sound, to) => to.set(sound.samples);
 
 // ---- the player's settings: the game writes files, the browser keeps them for the next visit ----
 const profileKey = "allegiance-profile", largestProfileFile = 256 * 1024;
+const notKept = ["game-passwords.json", "session-performance.json"];   // no password in the browser's storage
 let kept;
 
 /** Puts the kept files back under the folder and keeps every later change. */
@@ -100,7 +101,7 @@ export function openProfile(folder) {
                 if (name === "." || name === "..") continue;
                 const path = at + "/" + name, { mode, size } = fileSystem.stat(folder + path);
                 if (fileSystem.isDir(mode)) walk(path);
-                else if (name.endsWith(".json") && size <= largestProfileFile) files[path] = fileSystem.readFile(folder + path, { encoding: "utf8" });
+                else if (name.endsWith(".json") && !notKept.includes(name) && size <= largestProfileFile) files[path] = fileSystem.readFile(folder + path, { encoding: "utf8" });
             }
         };
         try {
