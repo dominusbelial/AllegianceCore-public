@@ -36,6 +36,24 @@ public partial class ModernHudRenderer
         _ownBounds.Add(Rectangle.Union(bounds, _smallSdf.InkBounds(text, position, drawScale)));
     }
 
+    /// <summary>HM3 — where the target pane begins, and where the own-ship readouts above it end, in the column that the bottom tip
+    /// lines take. Null without a pane (or when nothing of it is in that column): the lines then keep their native place.</summary>
+    private (float PaneTop, float OwnBottom)? TargetPaneSpan(HudModel model, IReadOnlyList<string> tips, float width)
+    {
+        if (!model.TargetPaneVisible || model.Context.TargetPane is null) return null;
+        float half = 0;
+        for (int i = 0; i < Math.Min(tips.Count, HudConsoleFormat.OrdinaryTipSlots); i++)
+            half = MathF.Max(half, _small.MeasureString(tips[i]).X * _scale / 2 + 3);
+        bool InColumn(Rectangle r) => r.Right > width / 2 - half && r.Left < width / 2 + half;
+        float paneTop = float.MaxValue, ownBottom = 0;
+        foreach (var part in _targetBounds)
+            if (InColumn(part)) paneTop = MathF.Min(paneTop, part.Top + MathF.Round(_slideY));
+        if (paneTop == float.MaxValue) return null;
+        foreach (var part in _ownBounds)
+            if (InColumn(part) && part.Bottom <= paneTop) ownBottom = MathF.Max(ownBottom, part.Bottom);
+        return (paneTop, ownBottom);
+    }
+
     private void PrepareTarget(HudModel model, Viewport v)
     {
         if (!model.TargetPaneVisible || model.Context.TargetPane is not { } tp) return;

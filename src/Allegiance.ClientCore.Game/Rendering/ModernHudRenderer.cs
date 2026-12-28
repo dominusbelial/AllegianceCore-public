@@ -841,7 +841,10 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
         // cluster (crosshair at screen centre, gauge rings around it) — the
         // at-most-three-line block stays below all of them at every tested
         // window size.
-        var ordinaryTops = HudConsoleFormat.OrdinaryTipLineTops(console.OrdinaryTips.Count, _small.LineSpacing * _scale, _scale, h);
+        // HM3 — with a target pane up the block sits above the pane instead.
+        var ordinaryTops = TargetPaneSpan(model, console.OrdinaryTips, w) is { } span
+            ? HudConsoleFormat.OrdinaryTipLineTopsAbovePane(console.OrdinaryTips.Count, _small.LineSpacing * _scale, _scale, h, span.PaneTop, span.OwnBottom)
+            : HudConsoleFormat.OrdinaryTipLineTops(console.OrdinaryTips.Count, _small.LineSpacing * _scale, _scale, h);
         for (int slot = 0; slot < ordinaryTops.Count; slot++)
         {
             var tip = console.OrdinaryTips[slot];

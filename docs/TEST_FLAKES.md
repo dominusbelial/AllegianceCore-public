@@ -14645,3 +14645,9 @@ packs could read a picture in which the planet was still fading in. It now draws
 runs with more than a thousand other tests: its picture program ended early, without `errors=0`. The identical build then passed the
 same group, 4 of 4 runs of the class alone and 5 of 5 of the program side by side. The cause is not known; the test prints only the
 start of the program's output. A likely place to look: other test classes change environment variables that the program inherits.
+
+## HM3 (2026-12-27)
+
+Four load flakes in one full run beside a large upload, none near the HUD change: `P871bCreateGameClientTests.Ready_joins_the_created_mission…(fail: False)`,
+`GhostShipSectorMembershipTests.Respawned_player_lands…` and `LiveCombatScoringTests.Real_two_peer_kill…` passed 5/5 alone;
+`ConsoleVerbosityLiveTests.Default_gate_off…` passed 3/3 as exact method (the class together still fails at times, as before P1102).

@@ -124,6 +124,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Radar label cap | presentation | `hud.radarLabelMax` | 12 | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:130` | `docs/reports/P828_LABEL_DECLUTTER.md` |
 | Radar label telemetry | presentation | `hud.radarLabelTelemetry` | off | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:133` | `docs/reports/P828_LABEL_DECLUTTER.md` |
 | Modern HUD density level | presentation | `hud.level` | Tactical | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:138` | `docs/reports/P836_HUD_LEVELS.md` |
+| Bottom message lines above the target pane (Modern HUD) | presentation | — (Classic and Jet keep their place) | on | `src/Allegiance.ClientCore.Game/Rendering/ModernHudRenderer.TargetPane.cs:39` | `docs/reports/MESSAGES_HM2.md` |
 | One-time controls hint | presentation | `hud.controlHintSeen` | false | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:167` | `docs/reports/PORT_DEFAULT_LAYOUT_P949.md` |
 | Client transport preference | infra | `hud.transport` | Auto | `src/Allegiance.ClientCore.Game/Rendering/HudSettings.cs:169` | `docs/reports/P897_REPORT.md` |
 | Graphics settings file | presentation | `graphics.json` or `ALLEGIANCE_GRAPHICS_SETTINGS` | user config path | `src/Allegiance.ClientCore.Game/Rendering/UpscalingSettings.cs:55` | `docs/reports/DESKTOP_ANTIALIAS_P1057.md` |

@@ -37,6 +37,25 @@ public sealed class HM2TipStackTests
     private static float ScaleFor(string style, int height)
         => style == "Modern" ? ModernHudScale.Core(1f, 1f, height) : 1f;
 
+    /// <summary>HM3 — with a target pane up the lines end above it and start below the own-ship readouts; the newest line always shows,
+    /// and a pane that is still below the native place changes nothing.</summary>
+    [Theory]
+    [InlineData(3, 640f, 560f, 3)]
+    [InlineData(3, 640f, 590f, 2)]
+    [InlineData(3, 640f, 630f, 1)]
+    [InlineData(1, 640f, 560f, 1)]
+    [InlineData(3, 715f, 560f, 3)]
+    public void Ordinary_tip_lines_stay_clear_of_the_target_pane(int tips, float paneTop, float ownBottom, int shown)
+    {
+        const float line = 21f, height = 720f;
+        var tops = HudConsoleFormat.OrdinaryTipLineTopsAbovePane(tips, line, 1f, height, paneTop, ownBottom);
+        Assert.Equal(shown, tops.Count);
+        Assert.True(tops[0] + line <= paneTop);
+        Assert.True(tops[0] + line <= height - HudConsoleFormat.OrdinaryTipAnchorFromBottom);
+        for (int i = 1; i < tops.Count; i++) Assert.Equal(line, tops[i - 1] - tops[i], 3);
+        if (shown > 1) Assert.True(tops[^1] >= ownBottom);
+    }
+
     [Theory]
     [MemberData(nameof(Matrix))]
     public void Ordinary_tip_lines_never_overlap_and_keep_the_native_bottom_anchor(

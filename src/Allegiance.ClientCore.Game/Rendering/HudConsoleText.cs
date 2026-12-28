@@ -280,6 +280,20 @@ public static class HudConsoleFormat
         return tops;
     }
 
+    /// <summary>HM3 — the same block while the Modern target pane is up. Native hangs both on the bottom edge and lets the tips run
+    /// through the pane; with the port's larger text neither could be read. The block moves up until its newest line ends just above
+    /// <paramref name="paneTop"/>. It may not climb above <paramref name="ownBottom"/>, the end of the own-ship readouts: the oldest
+    /// lines give way, the newest always stays.</summary>
+    public static IReadOnlyList<float> OrdinaryTipLineTopsAbovePane(int count, float lineHeight, float scale, float viewportHeight, float paneTop, float ownBottom)
+    {
+        float bottom = MathF.Min(viewportHeight - OrdinaryTipAnchorFromBottom * scale, paneTop - VoteClearsCriticalBlockGap * scale);
+        int lines = Math.Min(Math.Max(count, 0), OrdinaryTipSlots);
+        lines = Math.Min(lines, Math.Max(1, (int)MathF.Floor((bottom - ownBottom) / lineHeight)));
+        var tops = new float[lines];
+        for (int i = 0; i < lines; i++) tops[i] = bottom - (i + 1) * lineHeight;
+        return tops;
+    }
+
     /// <summary>HM2 — the vote line's top (px from the viewport top). With no
     /// critical block up, native hangs VoteTextImage at 85 + 12·NumChatLines
     /// (dialog.mdl:5174, :5352) and that anchor is kept. While a critical

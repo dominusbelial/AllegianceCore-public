@@ -14,6 +14,7 @@ using Microsoft.Xna.Framework.Graphics;
 // HM2 — --normal-tips N adds N ordinary (bottom, side-coloured) tip lines and
 // --vote TEXT adds the vote banner, so the ordinary-tip stack and the vote
 // line vs. the critical block can be captured too.
+// HM3 — --target 1 shows a target pane, which the ordinary tip lines must stay clear of.
 
 string outDir = Path.GetFullPath(Arg(args, "--out", ".scratch/hm1"));
 Directory.CreateDirectory(outDir);
@@ -26,6 +27,7 @@ string vote = Arg(args, "--vote", "");
 float density = float.Parse(Arg(args, "--density", "1"));
 float size = float.Parse(Arg(args, "--size", "1"));
 string tag = Arg(args, "--tag", "capture");
+Harness.Target = Arg(args, "--target", "0") == "1";
 
 using var game = new Harness(outDir, style, width, height, tips, normalTips, vote, density, size, tag);
 game.Run();
@@ -57,6 +59,7 @@ sealed class Harness : Game
         Content.RootDirectory = "Content";
     }
 
+    public static bool Target;
     public int Failures { get; private set; }
 
     protected override void LoadContent()
@@ -97,11 +100,15 @@ sealed class Harness : Game
              "Aditi: scanning the belt", "Marek: stay sharp"],
             Offset: 0, Input: "", Composing: false, NowSeconds: 0, Recipient: "",
             PaneLines: 7);
-        var context = new HudContext { Console = console, Chat = chat };
+        var context = new HudContext
+        {
+            Console = console, Chat = chat, TargetPaneSlide = 1f,
+            TargetPane = Target ? new HudTargetPane(true, "Hammer_bot", "Scout", "Red", new HudColor(0f, .47f, 1f), .8f, .6f, 1481f, 137f, null, 10f, false, true, TimeToIntercept: "2:57") : null,
+        };
         var model = HudModel.Create(new HudFrame
         {
             WeaponSystems = [], HullFraction = .83f, ShieldFraction = .61f, FuelFraction = .72f,
-            EnergyFraction = .86f, AmmoFraction = .5f, Speed = 260,
+            EnergyFraction = .86f, AmmoFraction = .5f, Speed = 260, KillBonusPercent = Target ? 10f : 0f, SignaturePercent = Target ? 175f : null,
         }, context);
 
         HudRenderer renderer = _style == "Modern"

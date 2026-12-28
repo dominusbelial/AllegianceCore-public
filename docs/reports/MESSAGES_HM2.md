@@ -110,3 +110,13 @@ pictures.
 The first pictures showed the bottom lines twice as far apart as intended: the label placement moved each one away from its
 neighbour. They are now fixed in place like the red ones (`fixedAnchor`). Checked by eye at 960x540 and 1920x1080 in both styles.
 Left as it was: at 960x540 the Classic gauge panel covers the left part of the red, white and blue lines.
+
+## HM3 (2026-12-27): the bottom lines and the target pane
+
+Native draws the three bottom tip lines and the target pane at the same bottom edge. With the port's larger text the Modern HUD
+showed them on top of each other: "Hammer_bot ejected" lay over the target's name, its armour and shield, and the speed row, in
+the default 1280x720 window. While a target pane is up, the Modern HUD now ends the lines just above the pane
+(`HudConsoleFormat.OrdinaryTipLineTopsAbovePane`). Where the own-ship readouts leave too little room, the oldest lines give way and
+the newest stays. Without a target nothing changes. The Classic HUD keeps the native place.
+
+Checked with `tools/hm1-proof --target 1` at 800x600, 1280x720, 1920x1080 and 3840x2160.
