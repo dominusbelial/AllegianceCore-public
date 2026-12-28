@@ -72,12 +72,13 @@ public partial class Game1
     {
         if (_keyBindVisible)
         {
+            using var zoom = PageScale();
             // P1042c — the rebind popup's chrome goes through the boundary; the capture /
             // conflict / reset flow is the controller's and is untouched.
             ActiveScreen.DrawPanel(_joystickPage is { } page
-                ? Rendering.Screens.PanelScreenFrames.JoystickFrame(page, GraphicsDevice.Viewport, _hudSmall)
+                ? Rendering.Screens.PanelScreenFrames.JoystickFrame(page, PageViewport, _hudSmall)
                 : Rendering.Screens.PanelScreenFrames.KeyBindFrame(
-                    _keyBindController, GraphicsDevice.Viewport, _hudSmall, JoystickLine));
+                    _keyBindController, PageViewport, _hudSmall, JoystickLine));
         }
     }
 

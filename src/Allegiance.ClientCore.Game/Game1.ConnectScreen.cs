@@ -230,13 +230,14 @@ public sealed partial class Game1
     {
         if (_connectStore is null || _connectPromptActive)
             return;
-        var vp = GraphicsDevice.Viewport;
+        var vp = PageViewport;
+        float zoom = PageZoom;
         var touches = TouchPanel.GetState();
         foreach (var t in touches)
         {
             if (t.State != TouchLocationState.Released)
                 continue;
-            var p = t.Position;
+            var p = t.Position / zoom;
 
             int row = _listWindow.RowAt(p.X, p.Y);
             if (row >= 0 && row < _visibleRows.Count)

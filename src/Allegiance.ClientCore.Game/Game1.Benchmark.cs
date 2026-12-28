@@ -292,7 +292,7 @@ public sealed partial class Game1
             if (_benchResult is not null)
             {
                 if (_benchmarkSharing?.Available == true && keys.IsKeyDown(Keys.S)) { _sharePanel = true; return true; }
-                if ((enter && !_benchEnter) || (!_benchMouseDown && Mouse.GetState().LeftButton == ButtonState.Pressed && _benchApplyButton.Contains(Mouse.GetState().Position)))
+                if ((enter && !_benchEnter) || (!_benchMouseDown && Mouse.GetState().LeftButton == ButtonState.Pressed && _benchApplyButton.Contains(PageMouse(Mouse.GetState()).Position)))
                 {
                     ApplyBenchmarkSettings(_benchResult.Recommendation);
                     _skirmishScreen.ApplyDefaults(_benchResult.Recommendation);
@@ -544,10 +544,11 @@ public sealed partial class Game1
     private void DrawBenchmark()
     {
         if (_benchmark is null && _benchResult is null && _benchStatus.Length == 0) { DrawBenchmarkSharingPanel(); return; }
-        _spriteBatch.Begin();
+        using var page = PageScale();
+        _spriteBatch.BeginPage();
         if (_benchResult is { } result)
         {
-            _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height), new Color(4, 12, 20, 250));
+            _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, PageViewport.Width, PageViewport.Height), new Color(4, 12, 20, 250));
             string serverText = result.Mode == "replay" ? "Server / bots: not used (client-only replay)" :
                 $"Server mean/p95/worst {result.Median.ServerTickMs?.Mean:F2}/{result.Median.ServerTickMs?.P95:F2}/{result.Median.ServerTickMs?.Worst:F2} ms; workers {result.Median.WorkerCount}\n" +
                 $"Bot CPU {result.Median.AmortizedCpuMsPerBotSecond:F2} ms/bot/s (worker share); individual decision CPU in JSON";
@@ -558,18 +559,18 @@ public sealed partial class Game1
                 serverText + "\n" +
                 $"Memory {result.Median.WorkingSetBytes / 1048576d:F0} MiB RSS / {result.Median.ManagedBytes / 1048576d:F0} MiB heap; GC {string.Join("/", result.Median.GcCollections)}, pause {result.Median.GcPauseMs:F2} ms\n{result.TargetStatus}\n" +
                 string.Join("\n", result.Recommendation.Reasons.Select(r => $"{r.Setting}: {r.Value} - {r.Reason}"));
-            _spriteBatch.DrawString(_hudSmall, text, new Vector2(18, 30), Color.White);
+            _spriteBatch.Text(_hudSmall, text, new Vector2(18, 30), Color.White);
             if (_benchmarkSharing?.Available == true)
-                _spriteBatch.DrawString(_hudSmall, "Share these results to help improve the recommendations?\n" +
+                _spriteBatch.Text(_hudSmall, "Share these results to help improve the recommendations?\n" +
                     _benchmarkSharing.Status + " - S: sharing settings / View what\'s sent",
-                    new Vector2(380, GraphicsDevice.Viewport.Height - 78), Color.Cyan);
-            _benchApplyButton = new(18, GraphicsDevice.Viewport.Height - 68, 340, 42);
+                    new Vector2(380, PageViewport.Height - 78), Color.Cyan);
+            _benchApplyButton = new(18, PageViewport.Height - 68, 340, 42);
             _spriteBatch.Draw(_whitePixel, _benchApplyButton, new Color(25, 95, 110));
-            _spriteBatch.DrawString(_hudSmall, "Apply recommended settings", new Vector2(26, _benchApplyButton.Y + 10), Color.White);
+            _spriteBatch.Text(_hudSmall, "Apply recommended settings", new Vector2(26, _benchApplyButton.Y + 10), Color.White);
         }
-        else _spriteBatch.Draw(_whitePixel, new Rectangle(0, 34, GraphicsDevice.Viewport.Width, 36), new Color(0, 0, 0, 220));
-        _spriteBatch.DrawString(_hudSmall, _benchmark is not null ? _benchStatus + " - Escape cancels" : _benchStatus,
-            new Vector2(18, _benchResult is null ? 42 : GraphicsDevice.Viewport.Height - 22), Color.Cyan);
+        else _spriteBatch.Draw(_whitePixel, new Rectangle(0, 34, PageViewport.Width, 36), new Color(0, 0, 0, 220));
+        _spriteBatch.Text(_hudSmall, _benchmark is not null ? _benchStatus + " - Escape cancels" : _benchStatus,
+            new Vector2(18, _benchResult is null ? 42 : PageViewport.Height - 22), Color.Cyan);
         _spriteBatch.End();
         DrawBenchmarkSharingPanel();
     }

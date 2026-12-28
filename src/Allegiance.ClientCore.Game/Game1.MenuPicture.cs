@@ -4,7 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 namespace Allegiance.ClientCore.MonoGame;
 
 /// <summary>GM2 — a picture behind the main menu, its pages and the server list, from the player's own folder. Without the
-/// file they stay black, as they always were.</summary>
+/// file the sky is there (LA1, <c>visuals.menu.sky</c>), or black.</summary>
 public sealed partial class Game1
 {
     private Texture2D? _menuPicture;
@@ -23,7 +23,7 @@ public sealed partial class Game1
 
     private void DrawMenuPicture()
     {
-        if (_state is not (ClientState.Intro or ClientState.Lobby or ClientState.Connecting or ClientState.ConnectFailed)) return;
+        if (_state is not (ClientState.Intro or ClientState.Lobby or ClientState.Connecting or ClientState.ConnectFailed)) { LeaveMenuSky(); return; }
         if (_state == ClientState.Intro && _introView == IntroView.Start) return;   // LA1
         if (!_menuPictureRead)
         {
@@ -39,9 +39,9 @@ public sealed partial class Game1
             }
             catch (Exception e) { Console.WriteLine($"[menu] the picture cannot be shown: {e.Message}"); }
         }
-        if (_menuPicture is not { } picture) return;
         // Full of text everywhere but on the first page: darker there, so that it stays easy to read.
         float light = _state == ClientState.Intro && _introView == IntroView.Main ? .85f : .35f;
+        if (_menuPicture is not { } picture) { DrawMenuSky(light); return; }
         var view = GraphicsDevice.Viewport;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone);
         _spriteBatch.Draw(picture, MenuPictureCover(view.Width, view.Height, picture.Width, picture.Height), new Color(light, light, light));

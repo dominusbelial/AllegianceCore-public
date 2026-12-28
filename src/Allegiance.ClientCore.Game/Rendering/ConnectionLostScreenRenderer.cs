@@ -67,7 +67,7 @@ public sealed class ConnectionLostScreenRenderer
         float cursorY = panelY + 26f;
         float bigRow = _big.MeasureString("Mg").Y * titleScale;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -113,11 +113,11 @@ public sealed class ConnectionLostScreenRenderer
     }
 
     private void DrawSmall(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_small, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_small, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void DrawBig(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_big, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_big, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void FillRect(float x, float y, float w, float h, Color color) =>

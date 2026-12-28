@@ -129,15 +129,16 @@ public sealed partial class Game1
 
     private void DrawSplash()
     {
-        var vp = GraphicsDevice.Viewport;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        using var page = PageScale();
+        var vp = PageViewport;
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             var title = _hudBig.MeasureString("ALLEGIANCE");
-            _spriteBatch.DrawString(_hudBig, "ALLEGIANCE", new Vector2((vp.Width - title.X) / 2f, vp.Height * 0.42f),
+            _spriteBatch.Text(_hudBig, "ALLEGIANCE", new Vector2((vp.Width - title.X) / 2f, vp.Height * 0.42f),
                 new Color(0.38f, 0.90f, 0.84f));
             var sub = _hudSmall.MeasureString("loading...");
-            _spriteBatch.DrawString(_hudSmall, "loading...", new Vector2((vp.Width - sub.X) / 2f, vp.Height * 0.42f + 70f),
+            _spriteBatch.Text(_hudSmall, "loading...", new Vector2((vp.Width - sub.X) / 2f, vp.Height * 0.42f + 70f),
                 new Color(0.58f, 0.74f, 0.72f));
         }
         finally { _spriteBatch.End(); }
@@ -827,7 +828,8 @@ public sealed partial class Game1
     private void DrawIntro()
     {
         if (_introView == IntroView.Start) { DrawStartWindow(); return; }   // LA1 — a look of its own
-        var vp = GraphicsDevice.Viewport;
+        using var page = PageScale();
+        var vp = PageViewport;
         float w = vp.Width, h = vp.Height;
         if (_introView == IntroView.Help && Rendering.HelpManualModel.IsControlsTopic(_helpManual.CurrentTopic))
         {
@@ -835,7 +837,7 @@ public sealed partial class Game1
             DrawHangarQuitConfirmation();
             return;
         }
-        _spriteBatch.Begin(_introView is IntroView.Benchmark or IntroView.BenchmarkOffer ? SpriteSortMode.Immediate : SpriteSortMode.Deferred,
+        _spriteBatch.BeginPage(_introView is IntroView.Benchmark or IntroView.BenchmarkOffer ? SpriteSortMode.Immediate : SpriteSortMode.Deferred,
             BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
         try
         {
@@ -1144,7 +1146,7 @@ public sealed partial class Game1
         // P1042b — the career/squads/events screen goes through the screen-chrome
         // boundary: Classic/Modern forward the untouched P808c composition, Jet re-inks
         // it and frames the tabs/panel. No model, cursor or command is in the frame.
-        ActiveScreen.DrawCareer(new CareerScreenFrame(GraphicsDevice.Viewport,
+        ActiveScreen.DrawCareer(new CareerScreenFrame(PageViewport,
             _characterInfo, _leaderboard, _squads, _events,
             _careerMode == CareerMode.Leaderboard, _careerMode == CareerMode.Squads,
             _careerMode == CareerMode.Events, _careerCursor, _careerEditingDesc,

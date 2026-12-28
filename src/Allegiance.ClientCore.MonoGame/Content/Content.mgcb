@@ -4187,6 +4187,34 @@
 /processorParam:Quality=Best
 /build:Sounds/port_warpblast3.ogg
 
+#begin Fonts/Menu/Small133.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Small133.spritefont
+
+#begin Fonts/Menu/Small200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Small200.spritefont
+
+#begin Fonts/Menu/Big133.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Big133.spritefont
+
+#begin Fonts/Menu/Big200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Big200.spritefont
+
 #begin Fonts/Launcher/Text100.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor

@@ -1857,7 +1857,7 @@ public sealed partial class Game1 : Game
         if (_captureSpec is { Chase: true })
             _cameraMode = CameraMode.Chase;
         IsMouseVisible = true;
-        _windowTitleBase = $"Allegiance ClientCore MonoGame ({opts.PlayerName})";
+        _windowTitleBase = "Allegiance";
         Window.Title = _windowTitleBase;
         Content.RootDirectory = "Content";
 

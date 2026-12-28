@@ -121,14 +121,14 @@ public sealed partial class Game1
     /// <summary>ENTER or a click on the row in the panel. Left and right come with the panel's other rows.</summary>
     private void UpdateRemodelRow(KeyboardState keys)
     {
-        var mouse = HudMouse();
+        var mouse = PageMouse(HudMouse());
         bool click = mouse.LeftButton == ButtonState.Pressed && !_panelMouseDown;
         _panelMouseDown = mouse.LeftButton == ButtonState.Pressed;
         if (_remodels is null) return;
         int row = GraphicsRowFor(RemodelRow), place = row - _graphicsFirstRow;
-        int panel = Math.Min(GraphicsPanelHeight(PanelRowCount), GraphicsDevice.Viewport.Height - 64);
+        int panel = Math.Min(GraphicsPanelHeight(PanelRowCount), PageViewport.Height - 64);
         bool hit = click && place >= 0 && place < Math.Max(1, (panel - 105) / 46)
-            && new Rectangle(44, 74 + place * 46, Math.Min(760, GraphicsDevice.Viewport.Width - 48) - 24, 28).Contains(mouse.Position);
+            && new Rectangle(44, 74 + place * 46, Math.Min(760, PageViewport.Width - 48) - 24, 28).Contains(mouse.Position);
         if (hit) _graphicsRow = row;
         if (hit || _graphicsRow == row && keys.IsKeyDown(Keys.Enter) && !_graphicsPrevious.IsKeyDown(Keys.Enter)) UseRemodelRow();
     }

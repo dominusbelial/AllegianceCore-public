@@ -249,11 +249,12 @@ public sealed partial class Game1
     private void DrawMainMenu()
     {
         if (!_mainMenuVisible) return;
+        using var page = PageScale();
         var lines = new List<TeamPaneLayout.Line> { new(TeamPaneLayout.LineKind.Title, "MAIN MENU") };
         for (int i = 0; i < CurrentMainMenuItems.Length; i++) lines.Add(new(TeamPaneLayout.LineKind.Pilot,
             (i == _mainMenuCursor ? "> " : "  ") + CurrentMainMenuItems[i], i == _mainMenuCursor));
         lines.Add(new(TeamPaneLayout.LineKind.Hint, $"{KeyOf("MenuUp").Label}/{KeyOf("MenuDown").Label} select | {KeyOf("MenuConfirm").Label} open | {KeyOf("MainMenu").Label} resume"));
         ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.TeamPaneFrame(
-            lines, GraphicsDevice.Viewport, _hudSmall, _hudBig));
+            lines, PageViewport, _hudSmall, _hudBig));
     }
 }

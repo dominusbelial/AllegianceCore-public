@@ -295,6 +295,7 @@ public sealed partial class Game1
         _whitePixel.SetData(new[] { Color.White });
         _hudSmall = Content.Load<SpriteFont>("HUD");
         _hudBig = Content.Load<SpriteFont>("HUDLarge");
+        LoadPageFonts();   // LA1
         // P241 — decode the six real original-game *Gaugebmp.mdl gauges from the
         // artwork tree at startup (same runtime .mdl convention as the missile
         // model). Graceful: any missing gauge falls back to procedural bars.

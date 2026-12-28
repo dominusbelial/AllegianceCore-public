@@ -262,15 +262,16 @@ public sealed partial class Game1
     private void DrawHangarQuitConfirmation()
     {
         if (!_trainingQuitConfirm && (!_hangarQuitConfirm || !_dockedActive || _state != ClientState.Flying)) return;
-        var vp = GraphicsDevice.Viewport;
+        using var page = PageScale();
+        var vp = PageViewport;
         var panel = new Rectangle(vp.Width / 2 - 280, vp.Height / 2 - 70, 560, 140);
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         _spriteBatch.Draw(_whitePixel, panel, new Color(12, 30, 40));
         string question = _trainingQuitConfirm ? "Quit the Current Training Mission?" : "QUIT CURRENT MISSION?";
         float scale = MathF.Min(1f, (panel.Width - 40f) / _hudBig.MeasureString(question).X);
-        _spriteBatch.DrawString(_hudBig, question, new Vector2(panel.X + 20, panel.Y + 20), Color.LightCyan,
+        _spriteBatch.Text(_hudBig, question, new Vector2(panel.X + 20, panel.Y + 20), Color.LightCyan,
             0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
-        _spriteBatch.DrawString(_hudSmall, $"{KeyOf("MenuConfirm").Label} confirm    {KeyOf("MainMenu").Label} cancel",
+        _spriteBatch.Text(_hudSmall, $"{KeyOf("MenuConfirm").Label} confirm    {KeyOf("MainMenu").Label} cancel",
             new Vector2(panel.X + 20, panel.Y + 88), Color.White);
         _spriteBatch.End();
     }

@@ -1568,8 +1568,8 @@ public sealed partial class Game1
         // without a keyboard or pad.
         if (TouchAvailable() && count > 0)
         {
-            var vp = HudViewport;
-            foreach (var (tx, ty) in TouchReleasedPointsNow())
+            var vp = PageViewport;
+            foreach (var (tx, ty) in PageTaps())
             {
                 int idx = Rendering.PreFlightTaps.SideBand(vp.Width, vp.Height, count, tx, ty);
                 if (idx < 0) continue;
@@ -1614,6 +1614,7 @@ public sealed partial class Game1
     /// SIDE_ROSTER snapshot (P864b).</para></summary>
     private void DrawSideSelect()
     {
+        using var page = PageScale();
         IReadOnlyList<Rendering.SideSelectLayout.Row> rows;
         lock (_session.Gate)
         {
@@ -1645,7 +1646,7 @@ public sealed partial class Game1
         // P1042c — the side-select panel goes through the screen-chrome boundary; the
         // frame carries the resolved panel/row boxes and every run at its own anchor.
         DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.SideSelectFrame(
-            rows, GraphicsDevice.Viewport, _hudSmall, _hudBig, backdrop: !DrawFactionLobby()));
+            rows, PageViewport, _hudSmall, _hudBig, backdrop: !DrawFactionLobby()));
     }
 
     /// <summary>P802 — a side's civilization name for the side-select roster
@@ -1990,10 +1991,10 @@ public sealed partial class Game1
         // FORCE READY to toggle their team-ready flag.
         if (TouchAvailable())
         {
-            var vp = HudViewport;
+            var vp = PageViewport;
             var toggle = Rendering.PreFlightTaps.ReadyToggleRect(vp.Width, vp.Height);
             var force = Rendering.PreFlightTaps.ForceReadyRect(vp.Width, vp.Height);
-            foreach (var (tx, ty) in TouchReleasedPointsNow())
+            foreach (var (tx, ty) in PageTaps())
             {
                 if (toggle.Contains(tx, ty))
                 {
@@ -2274,13 +2275,14 @@ public sealed partial class Game1
 
     private void DrawReadyCheck()
     {
+        using var page = PageScale();
         // P1042c — the ready-check panel (roster, civ picker, team-name edit, chat hint all
         // arrive as rows) goes through the boundary with its native civ icon as content.
         bool art = DrawFactionLobby();   // FA1
         // Under the result of the last match only the background: two lists over each other cannot be read.
         bool result = _frame.Result is not null && !ResultWaitsForFinalShot;
         DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.ReadyCheckFrame(
-            result ? [] : _readyRows, GraphicsDevice.Viewport, _hudSmall, _hudBig, result ? null : CivIconFor(_readyCiv), backdrop: !art));
+            result ? [] : _readyRows, PageViewport, _hudSmall, _hudBig, result ? null : CivIconFor(_readyCiv), backdrop: !art));
         DrawReadyCheckChat(art);
     }
 
@@ -2293,7 +2295,7 @@ public sealed partial class Game1
     private void DrawReadyCheckChat(bool overArt)
     {
         var lines = _readyChat;
-        var vp = GraphicsDevice.Viewport;
+        var vp = PageViewport;
         const int MaxLines = 8;
         int first = Math.Max(0, lines.Count - MaxLines);
         int shown = lines.Count - first;
@@ -2302,7 +2304,7 @@ public sealed partial class Game1
         float bh = 24f + Math.Max(1, shown) * lh;
         float bx = 16f;
         float by = vp.Height - bh - 16f;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, (int)bh),
@@ -2311,11 +2313,11 @@ public sealed partial class Game1
                 new Color(0.42f, 0.72f, 0.95f));
             string head = "TEAM CHAT  TAB: " + _lobbyChatTarget.ToString().ToUpperInvariant()
                 + "  (" + (_chatPlayerChatsOnly ? "PLAYERS" : "ALL") + ")";
-            _spriteBatch.DrawString(_hudSmall, Rendering.TeamPaneRenderer.Fit(head, _hudSmall, bw - 16f),
+            _spriteBatch.Text(_hudSmall, Rendering.TeamPaneRenderer.Fit(head, _hudSmall, bw - 16f),
                 new Vector2(bx + 8f, by + 4f), new Color(0.55f, 0.85f, 0.82f));
             if (shown == 0)
             {
-                _spriteBatch.DrawString(_hudSmall, "(no chat yet)",
+                _spriteBatch.Text(_hudSmall, "(no chat yet)",
                     new Vector2(bx + 8f, by + 6f + lh), new Color(0.48f, 0.64f, 0.62f));
             }
             else
@@ -2323,7 +2325,7 @@ public sealed partial class Game1
                 for (int i = 0; i < shown; i++)
                 {
                     string line = Rendering.TeamPaneRenderer.Fit(lines[first + i], _hudSmall, bw - 16f);
-                    _spriteBatch.DrawString(_hudSmall, line,
+                    _spriteBatch.Text(_hudSmall, line,
                         new Vector2(bx + 8f, by + 6f + lh + i * lh), new Color(0.88f, 0.96f, 0.95f));
                 }
             }

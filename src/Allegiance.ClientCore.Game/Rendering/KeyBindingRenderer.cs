@@ -58,7 +58,7 @@ public sealed class KeyBindingRenderer
         float innerTop = panelY + 52f;
         float innerBottom = panelY + panelH - 46f;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -150,7 +150,7 @@ public sealed class KeyBindingRenderer
     }
 
     private void Draw(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_small, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_small, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void FillRect(float x, float y, float w, float h, Color color) =>

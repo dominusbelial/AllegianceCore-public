@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.SinglePlayer.Benchmark;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
@@ -110,28 +111,29 @@ public sealed partial class Game1
     private void DrawBenchmarkSharingPanel()
     {
         if (!_sharePanel || _benchmarkSharing?.Available != true) return;
-        _spriteBatch.Begin();
-        _spriteBatch.Draw(_whitePixel, GraphicsDevice.Viewport.Bounds, new Color(4, 12, 20, 255));
+        using var page = PageScale();
+        _spriteBatch.BeginPage();
+        _spriteBatch.Draw(_whitePixel, PageViewport.Bounds, new Color(4, 12, 20, 255));
         string heading = "Share these results to help improve the recommendations?\n" + _benchmarkSharing.Status +
             "\nY: Yes (remember)   N: No (remember)   V: View what's sent\nD: Delete my shared data / reset install ID   Escape: Back";
-        _spriteBatch.DrawString(_hudSmall, heading, new Vector2(18, 20), Color.Cyan);
+        _spriteBatch.Text(_hudSmall, heading, new Vector2(18, 20), Color.Cyan);
         if (_shareView)
         {
             var outgoing = _benchmarkSharing.Outgoing;
             _sharePayloadIndex = Math.Clamp(_sharePayloadIndex, 0, Math.Max(0, outgoing.Count - 1));
             string[] lines = (outgoing.Count > 0 ? outgoing[_sharePayloadIndex] : _benchmarkSharing.Preview).Split('\n');
-            int columns = Math.Max(1, (GraphicsDevice.Viewport.Width - 36) / Math.Max(1, (int)_hudSmall.MeasureString("M").X));
+            int columns = Math.Max(1, (PageViewport.Width - 36) / Math.Max(1, (int)_hudSmall.MeasureString("M").X));
             // Soft-wrap the display only. The inspected/uploaded JSON string is unchanged.
             lines = lines.SelectMany(line => Enumerable.Range(0, Math.Max(1, (line.Length + columns - 1) / columns))
                 .Select(i => line.Substring(i * columns, Math.Min(columns, line.Length - i * columns)))).ToArray();
-            int count = Math.Max(1, (GraphicsDevice.Viewport.Height - 190) / Math.Max(1, _hudSmall.LineSpacing));
+            int count = Math.Max(1, (PageViewport.Height - 190) / Math.Max(1, _hudSmall.LineSpacing));
             _shareScroll = Math.Min(_shareScroll, Math.Max(0, lines.Length - count));
             string visible = string.Join('\n', lines.Skip(_shareScroll).Take(count));
-            _spriteBatch.DrawString(_hudSmall, visible, new Vector2(18, 140), Color.White);
-            _spriteBatch.DrawString(_hudSmall, $"Payload {_sharePayloadIndex + 1}/{Math.Max(1, outgoing.Count)} (Left/Right); JSON rows {_shareScroll + 1}-{Math.Min(lines.Length, _shareScroll + count)}/{lines.Length}; arrows / PageUp / PageDown\nBefore first opt-in, installId is null. Yes creates the random ID; V then shows the exact queued JSON.",
-                new Vector2(18, GraphicsDevice.Viewport.Height - 46), Color.Yellow);
+            _spriteBatch.Text(_hudSmall, visible, new Vector2(18, 140), Color.White);
+            _spriteBatch.Text(_hudSmall, $"Payload {_sharePayloadIndex + 1}/{Math.Max(1, outgoing.Count)} (Left/Right); JSON rows {_shareScroll + 1}-{Math.Min(lines.Length, _shareScroll + count)}/{lines.Length}; arrows / PageUp / PageDown\nBefore first opt-in, installId is null. Yes creates the random ID; V then shows the exact queued JSON.",
+                new Vector2(18, PageViewport.Height - 46), Color.Yellow);
         }
-        else _spriteBatch.DrawString(_hudSmall,
+        else _spriteBatch.Text(_hudSmall,
             "Default: No. Results are always saved on this device.\nSharing sends hardware, timings and settings using a random, resettable ID.\nNo pilot names, machine names, paths or IP addresses are stored.\nRaw shared data: 24 months. Anonymous aggregates: indefinitely.\nDelete is queued if offline. Turning sharing off cancels pending uploads.\nDeletion also resets the ID and turns sharing off.\nSee docs/benchmark/PRIVACY.md for details.",
             new Vector2(18, 160), Color.White);
         _spriteBatch.End();

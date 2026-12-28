@@ -123,6 +123,10 @@ public static class VisualFlags
     /// pack for more than native's picture. See <see cref="Sky.PlanetLook"/>.</summary>
     public const string PlanetsKey = "space.planets";
 
+    /// <summary>LA1 — the sky the player flies in also stands behind the main menu, its pages and the server list, darker under pages of text.
+    /// Native draws the artwork of its intro screen there (<c>WinTrek/introscreen.cpp:1184</c>). The player's own <c>menu.jpg</c> comes first. Not in the browser.</summary>
+    public const string MenuSkyKey = "menu.sky";
+
     /// <summary>P989 — the FS2-Open-flavoured "sim" colour grade: the filmic
     /// (ACES-approximate) curve at exposure 0.9 with world saturation 0.75 and a
     /// restrained bloom (threshold 1.2 linear, contribution 0.08). It DRIVES the
@@ -399,6 +403,13 @@ public static class VisualFlags
             PlanetsKey,
             "Planets",
             "the sector's planet as a real globe with a night side (new sky only)",
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
+        // LA1 — on: the owner asked for a sky there on 2026-12-28.
+        new VisualFlag(
+            MenuSkyKey,
+            "Sky behind the menu",
+            "the main menu and its pages stand before the sky, not before black",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // P997 review — native keeps the 10 s shrink tail around the new station.

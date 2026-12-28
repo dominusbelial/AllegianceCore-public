@@ -118,9 +118,9 @@ public sealed partial class Game1
     /// </summary>
     private bool HandleIntroTaps()
     {
-        var taps = TouchReleasedPointsNow();
+        var taps = PageTaps();
         if (taps.Count == 0) return false;
-        var vp = HudViewport;
+        var vp = PageViewport;
         foreach (var (x, y) in taps)
         {
             switch (_introView)

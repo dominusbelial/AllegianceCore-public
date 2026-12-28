@@ -34,6 +34,8 @@ public sealed partial class Game1
     private static bool CommandBarIsJet => false;   // the browser has Classic and Modern
     private float CommandOwnRadius => HullLength(_session.World.Ships.GetValueOrDefault(_session.World.MyShipId ?? -1)?.HullId ?? -1) / 2;
     // The browser has no VR: its HUD is always laid out in the canvas.
+    /// <summary>LA1 — the desktop's menus grow with the window; here they keep their size, for which the browser has fonts.</summary>
+    private Microsoft.Xna.Framework.Graphics.Viewport PageViewport => GraphicsDevice.Viewport;
     private Microsoft.Xna.Framework.Graphics.Viewport HudViewport => GraphicsDevice.Viewport;
     private NativeFonts? _nativeFonts;
     private Microsoft.Xna.Framework.Audio.SoundEffect? _commandOverSound;

@@ -137,7 +137,7 @@ public sealed class CreditsOverlayRenderer
         float maxScroll = Math.Max(0f, totalBody - avail);
         if (_scroll > maxScroll) _scroll = maxScroll;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -147,7 +147,7 @@ public sealed class CreditsOverlayRenderer
             // Header
             string header = "CREDITS / LICENCES  (F12 TOGGLE)";
             var hs = _small.MeasureString(header);
-            _sb.DrawString(_small, header,
+            _sb.Text(_small, header,
                 new Vector2((w - hs.X) / 2f, panelY + 8f), HeaderColor);
 
             // Body (scrolled)
@@ -161,7 +161,7 @@ public sealed class CreditsOverlayRenderer
                         ? AccentColor
                         : line.StartsWith("--") ? HeaderColor : BodyColor;
                     if (y + lineH > panelY + 8f)
-                        _sb.DrawString(_small, FontSafe(_small, line), new Vector2(panelX + pad, y), c);
+                        _sb.Text(_small, FontSafe(_small, line), new Vector2(panelX + pad, y), c);
                 }
                 y += lineH;
             }
@@ -171,7 +171,7 @@ public sealed class CreditsOverlayRenderer
                 ? "Wheel / PageUp / PageDown to scroll. Esc or F12 to close."
                 : "Esc or F12 to close.";
             var nsz = _small.MeasureString(note);
-            _sb.DrawString(_small, note,
+            _sb.Text(_small, note,
                 new Vector2((w - nsz.X) / 2f, panelY + panelH - 24f), NoteColor);
         }
         finally

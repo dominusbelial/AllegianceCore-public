@@ -340,7 +340,7 @@ public sealed partial class Game1
         int direction = Press(Keys.Right) ? 1 : Press(Keys.Left) ? -1 : 0;
         bool changed = ChangeGraphicsRow(_graphicsRow, direction);
         UpdateRemodelRow(ks);   // RP1
-        var mouse = HudMouse();
+        var mouse = PageMouse(HudMouse());
         var slider = new Rectangle(52, 198, 300, 14);
         if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && slider.Contains(mouse.Position))
         {
@@ -487,7 +487,7 @@ public sealed partial class Game1
         if (selected)
             _spriteBatch.Draw(_whitePixel, new Rectangle(44, top, width - 24, lines.Count * line + 8), new Color(38, 24, 10));
         for (int i = 0; i < lines.Count; i++)
-            _spriteBatch.DrawString(_hudSmall, lines[i], new Vector2(60, top + (selected ? 4 : 0) + i * line), Color.Orange);
+            _spriteBatch.Text(_hudSmall, lines[i], new Vector2(60, top + (selected ? 4 : 0) + i * line), Color.Orange);
     }
 
     /// <summary>The text of <see cref="DrawSkinProblems"/>, wrapped, never more than <paramref name="room"/> lines.</summary>
@@ -583,7 +583,8 @@ public sealed partial class Game1
         if (_budgetCapture is not null) return;
         if (Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_FRAME") is { Length: > 0 }) return;
         if (!_graphicsSettingsVisible && _frameTelemetry is null) return;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+        using var page = PageScale();
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
         if (_graphicsSettingsVisible)
         {
             (int Top, int Width)? skinNotes = null;
@@ -596,17 +597,17 @@ public sealed partial class Game1
                 _panelRowsLogged = true;
                 Console.WriteLine("[hud.panel] " + string.Join(" | ", rows));
             }
-            int panelHeight = Math.Min(GraphicsPanelHeight(rows.Count), GraphicsDevice.Viewport.Height - 64);
-            _spriteBatch.Draw(_whitePixel, new Rectangle(32, 32, Math.Min(760, GraphicsDevice.Viewport.Width - 48), panelHeight), new Color(5, 15, 22, 245));
-            _spriteBatch.DrawString(_hudSmall, "Settings - Graphics / HUD / Mouse (Ctrl+F6); arrows change, Esc closes", new Vector2(48, 44), Color.White);
+            int panelHeight = Math.Min(GraphicsPanelHeight(rows.Count), PageViewport.Height - 64);
+            _spriteBatch.Draw(_whitePixel, new Rectangle(32, 32, Math.Min(760, PageViewport.Width - 48), panelHeight), new Color(5, 15, 22, 245));
+            _spriteBatch.Text(_hudSmall, "Settings - Graphics / HUD / Mouse (Ctrl+F6); arrows change, Esc closes", new Vector2(48, 44), Color.White);
             int visibleRows = Math.Max(1, (panelHeight - 105) / 46);
             int firstRow = Math.Clamp(_graphicsRow - visibleRows + 1, 0, Math.Max(0, rows.Count - visibleRows));
             _graphicsFirstRow = firstRow;
             for (int i = firstRow; i < Math.Min(rows.Count, firstRow + visibleRows); i++)
-                _spriteBatch.DrawString(_hudSmall, (_graphicsRow == i ? "> " : "  ") + rows[i], new Vector2(48, 78 + (i - firstRow) * 46), _graphicsRow == i ? Color.Yellow : Color.White);
+                _spriteBatch.Text(_hudSmall, (_graphicsRow == i ? "> " : "  ") + rows[i], new Vector2(48, 78 + (i - firstRow) * 46), _graphicsRow == i ? Color.Yellow : Color.White);
             int skinRow = 6 - firstRow;
             if (skinRow >= 0 && skinRow < visibleRows)
-                skinNotes = (78 + skinRow * 46 + _hudSmall.LineSpacing, Math.Min(760, GraphicsDevice.Viewport.Width - 48));
+                skinNotes = (78 + skinRow * 46 + _hudSmall.LineSpacing, Math.Min(760, PageViewport.Width - 48));
             if (firstRow == 0)
             {
                 _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, 300, 8), Color.Gray);
@@ -615,15 +616,15 @@ public sealed partial class Game1
                 _spriteBatch.Draw(_whitePixel, hudSlider, Color.Gray);
                 _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), Color.Cyan);
             }
-            _spriteBatch.DrawString(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
-            DrawLookPackNotes(firstRow, visibleRows, Math.Min(760, GraphicsDevice.Viewport.Width - 48), 32 + panelHeight - 34);
+            _spriteBatch.Text(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
+            DrawLookPackNotes(firstRow, visibleRows, Math.Min(760, PageViewport.Width - 48), 32 + panelHeight - 34);
             if (skinNotes is { } notes) DrawSkinProblems(notes.Top, notes.Width, 32 + panelHeight - 34);
         }
         if (_frameTelemetry is not null)
         {
-            int y = Math.Max(0, GraphicsDevice.Viewport.Height - 92);
-            _spriteBatch.Draw(_whitePixel, new Rectangle(0, y, GraphicsDevice.Viewport.Width, 92), new Color(0, 0, 0, 205));
-            _spriteBatch.DrawString(_hudSmall, _frameTelemetry.Overlay, new Vector2(8, y), Color.White);
+            int y = Math.Max(0, PageViewport.Height - 92);
+            _spriteBatch.Draw(_whitePixel, new Rectangle(0, y, PageViewport.Width, 92), new Color(0, 0, 0, 205));
+            _spriteBatch.Text(_hudSmall, _frameTelemetry.Overlay, new Vector2(8, y), Color.White);
         }
         _spriteBatch.End();
     }

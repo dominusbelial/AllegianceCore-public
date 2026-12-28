@@ -42,6 +42,18 @@ do not get it unless they ask. `--start-window` always shows it; `--safe-setting
 The first start changes nothing in an existing profile: the new keys (`Window`, `OwnQuality`, `SkipStartWindow`, `LauncherTheme`) appear in `player.json` only once
 used. A player who had no saved window does get the borderless default.
 
+## The menus after Play
+
+- **Size:** the main menu and its pages, Options, key bindings, help, credits, career, recordings, connecting, side select, ready check and the quit question grow with
+  the window: 1.0 at 1080 lines and below (pixel for pixel as before), 1.33 at 1440, 2.0 at 2160 and above, and never so large that less than 1280 units of width are left.
+  Drawing and pointer use the same size. Text comes from fonts built at 1.33 and 2 times the size (417 KB, desktop only). The flight HUD, chat, radar and hangar still
+  follow the desktop scale and "HUD size". The Escape menu, help, key bindings, credits, the Ctrl+F6 panel, the reconnect panel and the quit question share their code
+  with the menus, so they grow in flight too. In a headset and in the browser the size stays 1.0.
+- **Sky** (`visuals.menu.sky`, on): the sky chosen for the flight. Modern has the computed one, made in the background; it fades in. Classic has the original's
+  fire-coloured cloud. It sways 12 degrees to each side in five minutes, is darker behind pages of text, and is freed on leaving the menus. `menu.jpg` comes first.
+- **Cost**, main menu at 5120x2160 on an Intel Arc Pro B50, two runs: 0.14 and 0.15 ms without the sky, 0.48 and 0.49 ms with it.
+- **Window title:** "Allegiance".
+
 ## The presets
 
 | Quality | What differs from Best | 1920x1080 | 3840x2160 |
@@ -99,19 +111,23 @@ slower each time, because the enlarging costs more than the smaller picture save
 - `LA1StartWindowTests`: Modern and Best against the definitions, preset contents, old profiles, which starts show the launcher, the default window, launcher sizes and
   scalings, nothing overlapping, contrast in both themes, desktop answers and a desktop that hangs, what the reset keeps, the 15 seconds.
 - `tools/la1-start-proof check` drives the real client: every row by keys, pointer and pad, every advanced line, values against the options and the files,
-  the questions, the next start, the reset, safe settings. It passes with a remodel pack (291 checks) and without (288).
+  the questions, the next start, the reset, safe settings. It passes with a remodel pack (432 checks) and without (429).
+  It also opens the menus at six sizes from 1024x768 to 5120x2160: nothing runs over the edge, and a click finds what is drawn there.
+- `tools/la1-start-proof menus OUT SIZES` and `sides OUT SIZES` make pictures of the menus, side select and ready check; `cost SIZE` measures the menu's sky.
+- `MenuZoomTests`: the size rule, rows inside the window and under the pointer at six sizes, and that the pages draw only through the helpers.
 - `tools/la1-start-proof pictures OUT 1280x720@100,1920x1080@125,5120x2160@200`: seven views, light and dark. The hidden screen driver has one made-up monitor of
   1024x768, so the first page's line and the "Keep this window?" picture show sizes that no real screen has.
-- Full MonoGame suite on a build machine that draws in software: 9,675 passed, 5 failed, 7 skipped of 9,687. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
+- Full MonoGame suite on a build machine that draws in software: 9,696 passed, 5 failed, 7 skipped of 9,708. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
   two cases at 1920 wide; `P1098SkyTests`, three skies) and pass on an Intel Arc Pro B50. The skipped ones need files that machine does not have.
 - Browser tests 1,035 and 69, updater tests 103, packaging tests 25: all passed. One of the 69 needs node, which the build machine lacks; it passed elsewhere.
 - The desktop program itself, started hidden in five ways: plain and `--start-window` show the launcher, `--safe-settings` too, `--window` does not, and with the launcher
-  switched off the game opens borderless. The plain start wrote no `player.json`.
+  switched off the game opens borderless. The plain start wrote no `player.json`. `--safe-settings` with a used profile kept the pilot's name, the volumes and the
+  player's own quality, and made a saved full screen window and a custom quality safe.
 
 ## Not verified
 
-- **This version in a visible window.** The first version's borderless and full screen were tried on a real 5120x2160 Linux desktop and worked; the launcher as it is now
-  ran only on SDL's hidden driver.
+- **The menus' new size, sky and title in a visible window:** hidden pictures and checks only. The launcher, borderless and a skirmish before this change were tried on
+  a real 5120x2160 Linux desktop and worked.
 - **Windows and macOS**, including the theme, desktop scaling (`SetProcessDpiAwarenessContext`) and monitor names there.
 - **Several monitors** and **desktop scaling on KDE:** tested with described monitors, not with real ones.
 - **A real gamepad:** the check hands the pad's state to the window; no device was used.

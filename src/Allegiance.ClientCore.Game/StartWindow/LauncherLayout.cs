@@ -174,7 +174,7 @@ public static class LauncherSections
 
     private static readonly (string Start, int Section)[] Keys =
     [
-        ("space.", Sky), ("sim", Sky), ("starStreaks", Sky), ("subtleDust", Sky), ("viewRange", Sky), ("radialVisibility", Sky), ("asteroids.", Sky),
+        ("menu.", Sky), ("space.", Sky), ("sim", Sky), ("starStreaks", Sky), ("subtleDust", Sky), ("viewRange", Sky), ("radialVisibility", Sky), ("asteroids.", Sky),
         ("ships.", Ships), ("engine.", Ships), ("trail.", Ships), ("booster.", Ships), ("modelLights.", Ships), ("remoteTimeline", Ships), ("launchView", Ships),
         ("shots.", Weapons), ("laserCannon.", Weapons), ("shieldHits.", Weapons), ("miningBeam.", Weapons), ("damageFlash.", Weapons), ("hullHits.", Weapons), ("heavyWeapons.", Weapons),
         ("explosions.", Weapons), ("chaff.", Weapons), ("crystalLance", Weapons),

@@ -31,7 +31,7 @@ public sealed class PanelScreenPainter
     /// (the pre-boundary overlays each opened one).</summary>
     public void Draw(in ScreenPanelFrame frame)
     {
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try { DrawInside(frame); }
         finally { _sb.End(); }
     }
@@ -51,7 +51,7 @@ public sealed class PanelScreenPainter
         {
             var row = rows[i];
             if (row.Text.Length == 0) continue;
-            _sb.DrawString(row.Large ? _big : _small, row.Text, row.Position, row.ClassicInk, 0f,
+            _sb.Text(row.Large ? _big : _small, row.Text, row.Position, row.ClassicInk, 0f,
                 Vector2.Zero, row.Scale, SpriteEffects.None, 0f);
         }
 

@@ -288,6 +288,15 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
         return TextureFor(stem) is null ? -1 : 1;
     }
 
+    /// <summary>LA1 — give back the pictures and domes; the next <see cref="SetCluster"/> reads what it needs again.</summary>
+    public void ReleasePictures()
+    {
+        foreach (var picture in _textures.Values) picture.Dispose();
+        _textures.Clear();
+        _domes.Clear();
+        (_activeDome, _activePoster, _activeEnvTexture) = (null, null, null);
+    }
+
     /// <summary>P862 — how many native sky textures are resident.</summary>
     public int LoadedTextureCount => _textures.Count;
 

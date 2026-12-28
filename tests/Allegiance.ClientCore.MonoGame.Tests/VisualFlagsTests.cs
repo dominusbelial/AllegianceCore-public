@@ -45,6 +45,7 @@ public sealed class VisualFlagsTests
         // MA028 — `cockpit-displays` is default OFF: it needs that cabin.
         // WL1 — `asteroids.remodel` is default ON since 2026-12-27: the rocks belong to the new look (AS2 had it off).
         // SK3F — `space.sun`, `space.skyLight` and `space.planets` are default ON: the owner chose them for everyone on 2026-12-27.
+        // LA1 — `menu.sky` is default ON: the menus stood before a black screen.
         // AL1 — `aleph.look` has four names. AL2 — `a` is the default: the owner chose it on 2026-12-24.
         // FX4, FX3 — `shots.look`, `shieldHits.look` and `miningBeam.look` are `a`: the owner chose them on 2026-12-24.
         // FX5 — `laserCannon.look` is `a`: the owner chose it on 2026-12-24.
@@ -55,7 +56,7 @@ public sealed class VisualFlagsTests
         // FA1 — `factionArt.look` is `a`: the owner chose it on 2026-12-25.
         // LV1 — `launchView` is `a`: the owner chose it on 2026-12-25.
         // SM1 — `sectorMap.look` is `a`: the owner chose it on 2026-12-25.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=on space.skyLight=on space.planets=on constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on hud.preLock=off aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a hullHits.look=classic stationRing.look=classic heavyWeapons.look=classic modelLights.look=a factionArt.look=a launchView=a finalShot=off sectorMap.look=a trail.perEngine=off trail.softEnd=on engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=on cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=on space.skyLight=on space.planets=on menu.sky=on constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on hud.preLock=off aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a hullHits.look=classic stationRing.look=classic heavyWeapons.look=classic modelLights.look=a factionArt.look=a launchView=a finalShot=off sectorMap.look=a trail.perEngine=off trail.softEnd=on engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=on cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be
@@ -71,6 +72,7 @@ public sealed class VisualFlagsTests
                         VisualFlags.BombWarningKey,    // Nova Bomb warning asked for 2026-12-25
                         VisualFlags.TrailSoftEndKey,   // asked for 2026-12-26
                         VisualFlags.SunKey, VisualFlags.SkyLightKey, VisualFlags.PlanetsKey,   // for everyone since 2026-12-27
+                        VisualFlags.MenuSkyKey,        // asked for 2026-12-28
                         VisualFlags.AsteroidRemodelKey,   // part of the new look since 2026-12-27
                         VisualFlags.EngineFactionTintKey,  // faction tint approved 2026-12-22
                         VisualFlags.CompactHudKey };       // compact Modern HUD approved 2026-11-28

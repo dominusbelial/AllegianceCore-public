@@ -73,7 +73,7 @@ public sealed class TeamPaneRenderer
         float panelX = MathF.Max(8f, compact ? w - panelW - 8 : (w - panelW) / 2f);
         float panelY = MathF.Max(8f, compact ? 80 : (h - panelH) / 2f);
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -90,7 +90,7 @@ public sealed class TeamPaneRenderer
                 // P761b — never draw past the panel: a long line (the controls
                 // hint is the widest) used to run off the right edge of both the
                 // panel and the screen. Fitted to the panel's inner width.
-                _sb.DrawString(f, Fit(ln.Text, f, panelW - 2f * Padding), new Vector2(panelX + Padding, y), c, 0f,
+                _sb.Text(f, Fit(ln.Text, f, panelW - 2f * Padding), new Vector2(panelX + Padding, y), c, 0f,
                     Vector2.Zero, 1f, SpriteEffects.None, 0f);
                 y += f.LineSpacing + LineGap;
             }

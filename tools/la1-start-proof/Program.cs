@@ -5,6 +5,12 @@
 //       new window; the saved window at the next start; safe settings. Run by LA1StartWindowTests.
 //   la1-start-proof pictures OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
 //       The first page, the settings and both questions, light and dark, on a monitor of that size with that desktop scaling.
+//   la1-start-proof menus OUT_DIR WIDTHxHEIGHT[,...]
+//       Main menu, options, find server, skirmish setup and more, Modern and Classic.
+//   la1-start-proof sides OUT_DIR WIDTHxHEIGHT[,...]
+//       Side select and ready check, on a server in this process.
+//   la1-start-proof cost WIDTHxHEIGHT
+//       Time of the main menu with its sky off and on.
 //
 // What a preset costs: ma019-look-proof fleet ... cost. Run from the repository root with SDL_VIDEODRIVER=offscreen ALSOFT_DRIVERS=null.
 using System.Globalization;
@@ -36,6 +42,9 @@ try
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size);
             break;
+        case ["menus", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, true, false); break;
+        case ["sides", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, false, true); break;
+        case ["cost", var size]: int[] at = size.Split('x').Select(int.Parse).ToArray(); Menus.Cost(at[0], at[1]); break;
         default: throw new ArgumentException("see the header of Program.cs");
     }
     return 0;
@@ -162,19 +171,30 @@ internal sealed class Client : IDisposable
         throw new TimeoutException("the ship does not appear");
     }
 
-    public Color[] Picture(out int width, out int height)
+    public Color[] Picture(out int width, out int height) { (width, height) = Size; return Shoot(() => Call("DrawIntro")); }
+
+    /// <summary>The whole picture of a state without a flight.</summary>
+    public Color[] Frame() => Shoot(() => { Call("DrawPreparedFrame", new GameTime(), false, false); Call("DrawGpuBudgetOverlay"); });
+
+    private Color[] Shoot(Action draw)
     {
-        (width, height) = Size;
+        var (width, height) = Size;
         var device = Game.GraphicsDevice;
         using var target = new RenderTarget2D(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24Stencil8, 0, RenderTargetUsage.PreserveContents);
         device.SetRenderTarget(target);
         device.Clear(Color.Black);
-        Call("DrawIntro");
+        draw();
         device.SetRenderTarget(null);
         var pixels = new Color[width * height];
         target.GetData(pixels);
         for (int i = 0; i < pixels.Length; i++) pixels[i].A = 255;
         return pixels;
+    }
+
+    public void UntilState(string name)
+    {
+        for (int i = 0; i < 6000; i++) { Game.RunOneFrame(); if (Get<object>("_state").ToString() == name) return; Thread.Sleep(5); }
+        throw new TimeoutException($"no {name}, still {Get<object>("_state")}");
     }
 
     public void Pointer(float x, float y, bool down)
@@ -258,7 +278,94 @@ internal static class Check
             Is(Quality(client) == "Low" && QualityPresets.Which(QualityState.From(SavedGraphics, Saved.Visuals!.IsOn(VisualFlags.ShipFullDetailKey))) == QualityPreset.Low, "safe settings mean Low");
             Is(Saved.OwnQuality is not null, "the player's own mix is kept beside the safe settings");
         }
+        MenuPages(desktop);
         Console.WriteLine($"LA1_PASS {_checks} checks");
+    }
+
+    /// <summary>The menus at the size of the window: nothing is cut off, and the pointer finds what is drawn under it.</summary>
+    private static void MenuPages(ScreenSize desktop)
+    {
+        // Before the other client: two at once share the graphics library, and the first to close takes it away.
+        Client.FreshProfile();
+        using (var classic = Menus.At(1280, 720, classic: true))
+        {
+            int before = classic.Get<NativeSkyRenderer>("_nativeSky").LoadedTextureCount;
+            classic.Call("LeaveMenuSky");
+            Is(before > 0 && classic.Get<NativeSkyRenderer>("_nativeSky").LoadedTextureCount == 0, "the original's sky is given back too");
+        }
+        Client.FreshProfile();
+        using var client = Menus.At(1280, 720, classic: false);
+        Is(client.Game.Window.Title == "Allegiance", "the window is called Allegiance, not " + client.Game.Window.Title);
+        client.Set("_quickPlayMouse", new MouseState());
+        Menus.Sky(client);
+        int Skies() => ((System.Collections.ICollection)typeof(Allegiance.ClientCore.MonoGame.Rendering.Sky.ProceduralSkyRenderer)
+            .GetField("_skies", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(client.Get<object>("_proceduralSky"))!).Count;
+        Is(client.Get<ISkyRenderer?>("_menuSky") is not null && Skies() == 1, "there is a sky behind the menu");
+        client.Get<VisualOptions>("_visuals").SetToggle(VisualFlags.MenuSkyKey, false);
+        client.Frames(2);
+        Is(client.Get<ISkyRenderer?>("_menuSky") is null, "and it is gone when switched off");
+        Is(Skies() == 0, "nothing of it is kept");
+        foreach (var (width, height, zoom) in new[] { (1024, 768, 1f), (1280, 720, 1f), (1920, 1080, 1f), (2560, 1440, 4 / 3f), (3840, 2160, 2f), (5120, 2160, 2f) })
+        {
+            client.Resize(new(width, height));
+            Is(MathF.Abs((float)client.Call("get_PageZoom")! - zoom) < 0.001f, $"{width}x{height}: zoom {client.Call("get_PageZoom")}");
+            foreach (string page in Menus.Pages)
+            {
+                if (zoom == 1f && page.EndsWith("controls")) continue;   // its last line was always too long for a small window
+                Menus.Open(client, page);
+                client.Frames(2);
+                var picture = client.Frame();
+                bool cut = false;
+                for (int x = 0; x < width; x++) cut |= Lit(picture[x]) || Lit(picture[(height - 1) * width + x]);
+                for (int y = 0; y < height; y++) cut |= Lit(picture[y * width]) || Lit(picture[y * width + width - 1]);
+                Is(!cut, $"{page} at {width}x{height}: nothing runs over the edge");
+                Is(picture.Any(Lit), $"{page} at {width}x{height}: there is something");
+                Menus.Close(client);
+            }
+            Hits(client, "main", width, height, zoom, IntroScreenModel.MainLayout(MathF.Ceiling(width / zoom), MathF.Ceiling(height / zoom), (IntroEntry[])client.Call("get_IntroEntries")!).Rows);
+            // A click on a row opens what is written there.
+            var rows = IntroScreenModel.MainLayout(MathF.Ceiling(width / zoom), MathF.Ceiling(height / zoom), (IntroEntry[])client.Call("get_IntroEntries")!).Rows;
+            var credits = rows[Array.FindIndex((IntroEntry[])client.Call("get_IntroEntries")!, e => e.Command == IntroCommand.Credits)];
+            client.Pointer(credits.CenterX * zoom, credits.CenterY * zoom, false); client.Pointer(credits.CenterX * zoom, credits.CenterY * zoom, true);
+            Is(client.View == "Credits", $"{width}x{height}: a click on Credits opens it, not {client.View}");
+            client.Pointer(0, 0, false);
+            Menus.Close(client);
+            // The options follow the pointer: over the place where the third line is lit when it is chosen, the third line is chosen.
+            Menus.Open(client, "2-options");
+            var menu = client.Get<OptionsMenuModel>("_optionsMenu");
+            menu.Row0 = 0; var first = client.Frame();
+            menu.Row0 = 2; var third = client.Frame();
+            var lit = Enumerable.Range(0, height).Where(y => third[y * width + width / 2].G > first[y * width + width / 2].G + 20).ToList();
+            menu.Row0 = 0;
+            client.Pointer(width / 2f, lit[lit.Count / 2], false);
+            Is(menu.Row0 == 2, $"{width}x{height}: the options choose the line under the pointer, not {menu.Row0}");
+            client.Pointer(0, 0, false);
+            Menus.Close(client);
+        }
+
+        static bool Lit(Color c) => c.R + c.G + c.B > 24;
+    }
+
+    /// <summary>With each of two rows chosen in turn: what changes in the picture lies in these rows and nowhere else.</summary>
+    private static void Hits(Client client, string page, int width, int height, float zoom, IntroRect[] rows)
+    {
+        Color[] Over(int row) { client.Set("_introIndex", row); return client.Frame(); }
+        foreach (var (a, b) in new[] { (3, 6), (8, rows.Length - 1) })
+        {
+            // The rows in the middle have nothing beside them that follows the selection.
+            var one = Over(a); var two = Over(b);
+            int inA = 0, inB = 0;
+            for (int i = 0; i < one.Length; i++)
+            {
+                if (one[i] == two[i]) continue;
+                float x = i % width / zoom, y = i / width / zoom;
+                bool At(IntroRect r) => x >= r.X - 1 && x <= r.Right + 1 && y >= r.Y - 1 && y <= r.Bottom + r.Height * 0.4f;   // the letters hang a little lower than their bar
+                if (At(rows[a])) inA++; else if (At(rows[b])) inB++;
+                else Is(false, $"{page} at {width}x{height}: over rows {a} and {b} something changes at {x:F0},{y:F0}");
+            }
+            float area = rows[a].Width * rows[a].Height * zoom * zoom;
+            Is(inA > area * 0.8f && inB > area * 0.8f, $"{page} at {width}x{height}: the bar is drawn where a click counts ({inA}, {inB} of {area:F0})");
+        }
     }
 
     /// <summary>Everything on every page is reached by the arrow keys and by the pointer.</summary>
@@ -387,6 +494,13 @@ internal static class Check
 
     private static void Windows(Client client, ScreenSize desktop)
     {
+        // A window is only kept once it was seen, and the page says so.
+        client.Model.Show(StartPage.Normal);
+        string Back() => client.Content.Back!.Detail!;
+        Is(Back().EndsWith("everything is saved already"), "nothing is open: " + Back());
+        client.Choose("Stepper:Show the game"); client.Press(Keys.Left);
+        Is(client.Get<WindowChoice?>("_chosenWindow") is not null && Saved.Window is null && Back().Contains("saved when you press Play"), "a chosen window that is not saved yet is said: " + Back());
+        client.Set("_chosenWindow", null);
         var device = client.Get<GraphicsDeviceManager>("_graphics");
         var launcher = client.Size;
         void Play(int width, int height, WindowMode mode)

@@ -191,7 +191,7 @@ public sealed partial class Game1
             return new([ExperienceRow(false), ExperienceRow(true)], _classicEffects ? 1 : 0, new("Play", null, null, _ => PlayFromStart(), Button: true), null,
                 [new("Settings", null, null, _ => _start.Show(StartPage.Normal), Button: true)], [], [], 0);
         StartRow Tab(StartPage page) => new(page.ToString(), null, page == StartPage.Normal ? "the settings most players need" : "every setting of the game", _ => _start.Show(page), Button: true);
-        StartRow back = new("Back", null, "to the first page; everything is saved already", _ => { _startSummary = null; _start.Show(StartPage.First); }, Button: true);
+        StartRow back = new("Back", null, WindowUnsaved ? "to the first page; the window is saved when you press Play, everything else already" : "to the first page; everything is saved already", _ => { _startSummary = null; _start.Show(StartPage.First); }, Button: true);
         StartRow[] tabs = [Tab(StartPage.Normal), Tab(StartPage.Advanced)],
             links =
             [
@@ -204,6 +204,9 @@ public sealed partial class Game1
         return new(tabs, 1, null, back, links, [new(LauncherSections.Names[_start.Section], rows[_start.Section])],
             [.. filled.Select(i => new StartRow(LauncherSections.Names[i], null, null, _ => _start.ShowSection(i), Button: true))], Array.IndexOf(filled, _start.Section));
     }
+
+    /// <summary>The window was changed here and not used yet. It is kept once the player has seen it: at Play, and for a full screen after a question.</summary>
+    private bool WindowUnsaved => _chosenWindow is { } chosen && (_savedWindow is not { } saved || WindowRules.Fit(chosen, _monitors) != WindowRules.Fit(saved, _monitors));
 
     private List<LauncherGroup> NormalGroups()
     {
@@ -285,6 +288,11 @@ public sealed partial class Game1
             int at = i;
             var row = StartRow.FromMenu(panel[i], null, d => { if (ChangeGraphicsRow(at, d == 0 ? 1 : d)) SaveGraphicsPanel(); });
             if (row.Label.Contains("ouse")) continue;   // on the Normal tab
+            if (row.Label == "Texture memory")
+            {
+                var (value, detail) = TextureMemory.Row(_textureMemoryAsked, _upscaling.TextureMemoryMib, _hdMaterials.BudgetBytes, _hdMaterials.ResidentBytes);
+                row = row with { Value = value, Detail = detail };
+            }
             sections[LauncherSections.OfPanelLine(row.Label)].Add(row);
         }
         bool skip = _optionsPrefs.SkipStartWindow;

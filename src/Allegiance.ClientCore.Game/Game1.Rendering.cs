@@ -1784,7 +1784,10 @@ public sealed partial class Game1
 
         // P577 — the in-game Credits/Licences screen, drawn top-most (F12).
         if (_creditsVisible)
-            _creditsOverlayRenderer.Draw(GraphicsDevice.Viewport);
+        {
+            using var page = PageScale();   // LA1
+            _creditsOverlayRenderer.Draw(PageViewport);
+        }
 
         // P268/P273 — the docked/hangar screen, drawn top-most as the docked
         // replacement view (a fullscreen dark panel covers the stationary ship's
@@ -1868,7 +1871,11 @@ public sealed partial class Game1
                 _consolePanes.Team == TeamConsoleSize.Mini));
         }
 
-        if (_helpVisible) _helpOverlayRenderer.Draw(GraphicsDevice.Viewport, _helpManual);
+        if (_helpVisible)
+        {
+            using var page = PageScale();   // LA1
+            _helpOverlayRenderer.Draw(PageViewport, _helpManual);
+        }
         if ((_dockedActive || _investActive) && !LocalSpectating && !SpectatorCameraActive && !_hideHud && !_hudHidden && !_directorActive)
         {
             _hudRenderer.DrawDockedObjectives(_frameObjectives, GraphicsDevice.Viewport);

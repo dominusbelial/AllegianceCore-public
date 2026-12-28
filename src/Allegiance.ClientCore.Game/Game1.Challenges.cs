@@ -131,6 +131,7 @@ public sealed partial class Game1
     private void ReadIntroPointer()
     {
         var mouse = _quickPlayMouse ?? PointerMouse;
+        if (_introView != IntroView.Start) mouse = PageMouse(mouse);   // LA1 — the launcher counts in real pixels
         long now = Environment.TickCount64;
         bool fresh = now - _introPointerRead > 1000;
         _introPointerRead = now;

@@ -76,7 +76,7 @@ public sealed class ReadyCheckOverlayRenderer
         float panelX = MathF.Max(12f, (w - panelW) / 2f);
         float panelY = MathF.Max(12f, (h - panelH) / 2f);
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(0, 0, w, h, Backdrop);
@@ -91,7 +91,7 @@ public sealed class ReadyCheckOverlayRenderer
                 bool isTitle = r.Kind == ReadyCheckLayout.Kind.Title;
                 var f = isTitle ? _big : _small;
                 var c = ColorFor(r);
-                _sb.DrawString(f, r.Text, new Vector2(panelX + Padding, y), c, 0f,
+                _sb.Text(f, r.Text, new Vector2(panelX + Padding, y), c, 0f,
                     Vector2.Zero, 1f, SpriteEffects.None, 0f);
                 y += f.LineSpacing + LineGap;
             }

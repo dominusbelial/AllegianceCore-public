@@ -99,7 +99,7 @@ public sealed class HelpOverlayRenderer
             cx += colWidths[c] * scale + scaledGap;
         }
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -229,7 +229,7 @@ public sealed class HelpOverlayRenderer
         => section.FirstEntry == 0 ? group.Title : group.Title + " (cont.)";
 
     private void Draw(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_small, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_small, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void FillRect(float x, float y, float w, float h, Color color) =>

@@ -52,7 +52,7 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
             quick.Focused ? SelectionPlate : SelectionPlate * 0.45f);
         _batch.Draw(_white, new Rectangle((int)quick.Rect.X, (int)quick.Rect.Bottom, (int)quick.Rect.Width, 2),
             quick.Focused ? titleCol : dimCol);
-        _batch.DrawString(_small, label, new Vector2(quick.Rect.CenterX - size.X * scale / 2f, quick.Rect.CenterY - size.Y * scale / 2f),
+        _batch.Text(_small, label, new Vector2(quick.Rect.CenterX - size.X * scale / 2f, quick.Rect.CenterY - size.Y * scale / 2f),
             quick.Focused ? titleCol : textCol, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
     }
 
@@ -60,7 +60,7 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
     {
         var size = _small.MeasureString(sign);
         _batch.Draw(_white, new Rectangle((int)box.X, (int)box.Y, (int)box.Width, (int)box.Height), SelectionPlate * 0.45f);
-        _batch.DrawString(_small, sign, new Vector2(box.CenterX - size.X / 2f, box.CenterY - size.Y / 2f), ink);
+        _batch.Text(_small, sign, new Vector2(box.CenterX - size.X / 2f, box.CenterY - size.Y / 2f), ink);
     }
 
     /// <summary>Draw one intro frame inside the caller's open SpriteBatch session.</summary>
@@ -72,11 +72,11 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         var textCol = frame.Inks.Body;
 
         var tsz = _big.MeasureString(FontText.Safe(_big, frame.Title));
-        _batch.DrawString(_big, FontText.Safe(_big, frame.Title), new Vector2((w - tsz.X) / 2f, 28f), titleCol);
+        _batch.Text(_big, FontText.Safe(_big, frame.Title), new Vector2((w - tsz.X) / 2f, 28f), titleCol);
         if (frame.Subtitle.Length > 0)
         {
             var ssz = _small.MeasureString(FontText.Safe(_small, frame.Subtitle));
-            _batch.DrawString(_small, FontText.Safe(_small, frame.Subtitle), new Vector2((w - ssz.X) / 2f, 82f), dimCol);
+            _batch.Text(_small, FontText.Safe(_small, frame.Subtitle), new Vector2((w - ssz.X) / 2f, 82f), dimCol);
         }
 
         float cx = w / 2f;
@@ -95,7 +95,7 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
                         (int)lay.Rows[i].Width, (int)lay.Rows[i].Height),
                     SelectionPlate);
             }
-            _batch.DrawString(_small, FontText.Safe(_small, label), new Vector2(cx - sz.X * rowScale / 2f, y + 2f),
+            _batch.Text(_small, FontText.Safe(_small, label), new Vector2(cx - sz.X * rowScale / 2f, y + 2f),
                 sel ? titleCol : textCol, 0, Vector2.Zero, rowScale, SpriteEffects.None, 0);
             y += rowH;
         }
@@ -129,7 +129,7 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
                 new Rectangle((int)(cx - fieldW / 2f), (int)field.Bottom, (int)fieldW, 2), titleCol);
         }
         float textX = cx - nsz.X / 2f;
-        _batch.DrawString(_small, FontText.Safe(_small, nameLabel), new Vector2(textX, lay.PilotY),
+        _batch.Text(_small, FontText.Safe(_small, nameLabel), new Vector2(textX, lay.PilotY),
             pilotFocus ? titleCol : dimCol);
         if (pilotFocus)
         {
@@ -143,7 +143,7 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         var identityLine = frame.IdentityLine;
         var identitySize = _small.MeasureString(FontText.Safe(_small, identityLine));
         float identityScale = frame.IdentityScale;
-        _batch.DrawString(_small, FontText.Safe(_small, identityLine), new Vector2((w - identitySize.X * identityScale) / 2f, lay.IdentityY),
+        _batch.Text(_small, FontText.Safe(_small, identityLine), new Vector2((w - identitySize.X * identityScale) / 2f, lay.IdentityY),
             titleCol, 0, Vector2.Zero, identityScale, SpriteEffects.None, 0);
 
         // P946 — one line that says what the screen accepts: the arrows always
@@ -152,7 +152,7 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         // pilot field, so it never enters the button column.
         var fsz = _small.MeasureString(FontText.Safe(_small, frame.Hint));
         float hintScale = frame.HintScale;
-        _batch.DrawString(_small, FontText.Safe(_small, frame.Hint), new Vector2((w - fsz.X * hintScale) / 2f, lay.FooterY),
+        _batch.Text(_small, FontText.Safe(_small, frame.Hint), new Vector2((w - fsz.X * hintScale) / 2f, lay.FooterY),
             dimCol, 0, Vector2.Zero, hintScale, SpriteEffects.None, 0);
     }
 
@@ -168,12 +168,12 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         if (frame.Title.Length > 0)
         {
             var tsz = _big.MeasureString(FontText.Safe(_big, frame.Title));
-            _batch.DrawString(_big, FontText.Safe(_big, frame.Title), new Vector2((frame.Width - tsz.X) / 2f, 28f), inks.Title);
+            _batch.Text(_big, FontText.Safe(_big, frame.Title), new Vector2((frame.Width - tsz.X) / 2f, 28f), inks.Title);
         }
         if (frame.Subtitle.Length > 0)
         {
             var ssz = _small.MeasureString(FontText.Safe(_small, frame.Subtitle));
-            _batch.DrawString(_small, FontText.Safe(_small, frame.Subtitle), new Vector2((frame.Width - ssz.X) / 2f, 82f), inks.Dim);
+            _batch.Text(_small, FontText.Safe(_small, frame.Subtitle), new Vector2((frame.Width - ssz.X) / 2f, 82f), inks.Dim);
         }
 
         // Fill plates first: each one only backs its own row/field. The field UNDERLINE
@@ -187,13 +187,13 @@ public sealed class IntroScreenPainter : IScreenContentRenderer
         for (int i = 0; i < frame.Rows.Count; i++)
         {
             var row = frame.Rows[i];
-            _batch.DrawString(_small, FontText.Safe(_small, row.Text), row.Position, row.ClassicInk, 0, Vector2.Zero,
+            _batch.Text(_small, FontText.Safe(_small, row.Text), row.Position, row.ClassicInk, 0, Vector2.Zero,
                 row.Scale, SpriteEffects.None, 0);
         }
         for (int i = 0; i < frame.Lines.Count; i++)
         {
             var line = frame.Lines[i];
-            _batch.DrawString(_small, FontText.Safe(_small, line.Text), line.Position, line.ClassicInk, 0, Vector2.Zero,
+            _batch.Text(_small, FontText.Safe(_small, line.Text), line.Position, line.ClassicInk, 0, Vector2.Zero,
                 line.Scale, SpriteEffects.None, 0);
         }
         for (int i = 0; i < frame.Plates.Count; i++)
