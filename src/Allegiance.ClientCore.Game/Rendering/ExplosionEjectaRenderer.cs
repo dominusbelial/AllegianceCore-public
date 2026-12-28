@@ -22,9 +22,21 @@ public sealed class ExplosionEjectaRenderer : IDisposable
     private readonly SoftParticleRenderer? _soft;
     private readonly Texture2D _spark, _chunk, _puffs;
 
+    /// <summary>HX1 — puffs at least this many pixels across are drawn at a quarter of the resolution when they fill the picture: one
+    /// texel of their mask is then no smaller than a low pixel, so nothing of it is lost.</summary>
+    public const float LargePuffPixels = 4 * PuffSize;
+    private const int LowScale = 4;
+    private readonly ParticleQuadBuffers _largeQuads = new();
+    private readonly Effect? _upscale;
+    private readonly SpriteBatch _batch;
+    private RenderTarget2D? _low;
+
     /// <param name="soft">Shared; owned by the caller.</param>
-    public ExplosionEjectaRenderer(GraphicsDevice gd, SoftParticleRenderer? soft)
+    /// <param name="upscale">SmokeUpscale.fx; owned by the caller. Without it all smoke has the full resolution.</param>
+    public ExplosionEjectaRenderer(GraphicsDevice gd, SoftParticleRenderer? soft, Effect? upscale = null)
     {
+        _upscale = upscale?.Parameters["LowSize"] is not null && upscale.Parameters["DepthTexture"] is not null && upscale.Parameters["SoftnessInv"] is not null ? upscale : null;
+        _batch = new SpriteBatch(gd);
         _batcher = new ParticleBillboardBatcher(gd);
         _soft = soft;
         _spark = MakeSpark(gd);
@@ -62,12 +74,20 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         ParticleNearFade near, ParticleFarFade far, ChaseOccluder occluder, SoftParticleContext? soft)
     {
         if (puffs.Count == 0) return;
-        _quads.Get(puffs.Count, out var verts, out var indices);
+        var gd = _batch.GraphicsDevice;
+        float pixels = 0.5f * gd.Viewport.Height * projection.M22, screen = (float)gd.Viewport.Width * gd.Viewport.Height;   // of one unit at distance 1
+        bool small = _upscale is not null && soft is not null && _soft is { IsUsable: true } && LargeSmoke(puffs, view, projection, pixels, screen) > screen;
+        VertexPositionColorTexture[] largeVerts = [];
+        short[] largeIndices = [];
+        if (small) _largeQuads.Get(puffs.Count, out largeVerts, out largeIndices);
+        float left = 1f, rightmost = -1f, bottom = 1f, top = -1f;   // what the large ones cover, -1..1
+        int large = 0;
+        _quads.Get(puffs.Count, out var allVerts, out var allIndices);
         var right = new Vector3(view.M11, view.M21, view.M31);
         var up = new Vector3(view.M12, view.M22, view.M32);
         var cool = EnhancedVfx.LitSmokeTint(light);
         var toKey = light is { } l ? new Vector3(l.KeyDirection.X, l.KeyDirection.Y, l.KeyDirection.Z) : Vector3.Up;
-        int n = 0;
+        int plain = 0;
         foreach (var p in puffs)
         {
             float dist = p.CentreEye.Length();
@@ -77,6 +97,9 @@ public sealed class ExplosionEjectaRenderer : IDisposable
                 * ParticleFarFade.AlphaFactor(dist, far.Enabled, far.FadeStart, far.FadeEnd, far.FarAlpha)
                 * ChaseOccluder.AlphaFactor(occluder, p.CentreEye, projection);
             if (alpha <= 0.004f) continue;
+            float depth = -Vector3.TransformNormal(p.CentreEye, view).Z;
+            bool isLarge = small && 2f * half * pixels >= LargePuffPixels * MathF.Max(depth, 1f);
+            var (verts, indices, n) = isLarge ? (largeVerts, largeIndices, large) : (allVerts, allIndices, plain);
             float c = MathF.Cos(p.Angle), s = MathF.Sin(p.Angle);
             var x = right * c + up * s;
             var y = up * c - right * s;
@@ -92,11 +115,74 @@ public sealed class ExplosionEjectaRenderer : IDisposable
             int i = n * 6, first = n * 4;
             indices[i] = (short)first; indices[i + 1] = (short)(first + 1); indices[i + 2] = (short)(first + 2);
             indices[i + 3] = (short)first; indices[i + 4] = (short)(first + 2); indices[i + 5] = (short)(first + 3);
-            n++;
+            if (!isLarge) { plain++; continue; }
+            large++;
+            if (depth <= half * 1.5f) (left, rightmost, bottom, top) = (-1f, 1f, -1f, 1f);
+            else
+            {
+                var at = Vector4.Transform(new Vector4(p.CentreEye, 1f), view * projection);
+                float x1 = at.X / at.W, y1 = at.Y / at.W, wide = half * 1.42f * projection.M11 / (depth - half), high = half * 1.42f * projection.M22 / (depth - half);
+                (left, rightmost, bottom, top) = (MathF.Min(left, x1 - wide), MathF.Max(rightmost, x1 + wide), MathF.Min(bottom, y1 - high), MathF.Max(top, y1 + high));
+            }
         }
-        if (n == 0) return;
-        if (soft is { } depth && _soft is { IsUsable: true } && _soft.TryDraw(verts, indices, n, _puffs, view, projection, depth)) return;
-        _batcher.DrawQuads(verts, indices, n, _puffs, view, projection, _batcher.Premultiplied);
+        // The large ones are the near ones, so they come last.
+        if (plain > 0 && !(soft is { } context && _soft is { IsUsable: true } && _soft.TryDraw(allVerts, allIndices, plain, _puffs, view, projection, context)))
+            _batcher.DrawQuads(allVerts, allIndices, plain, _puffs, view, projection, _batcher.Premultiplied);
+        if (large > 0) DrawLarge(largeVerts, largeIndices, large, view, projection, soft!.Value, new(left, bottom, rightmost, top));
+    }
+
+    /// <summary>The pixels all large puffs together would fill at full resolution.</summary>
+    private static float LargeSmoke(List<ExplosionEjecta.SmokePuff> puffs, in Matrix view, in Matrix projection, float pixels, float screen)
+    {
+        float sum = 0f;
+        foreach (var p in puffs)
+        {
+            var at = Vector3.TransformNormal(p.CentreEye, view);
+            float depth = MathF.Max(-at.Z, 1f), across = 2f * p.Half * pixels / depth;
+            if (across < LargePuffPixels || at.Z > p.Half) continue;
+            if (MathF.Abs(at.X) - p.Half > depth / projection.M11 || MathF.Abs(at.Y) - p.Half > depth / projection.M22) continue;   // beside the picture
+            sum += MathF.Min(across * across, screen);
+        }
+        return sum;
+    }
+
+    private void DrawLarge(VertexPositionColorTexture[] verts, short[] indices, int count, Matrix view, Matrix projection,
+        SoftParticleContext soft, Vector4 covered)
+    {
+        var gd = _batch.GraphicsDevice;
+        var viewport = gd.Viewport;
+        var targets = gd.GetRenderTargets();
+        // As fine as the picture it goes into: dark smoke in many thin layers would show steps.
+        var format = targets.Length > 0 && targets[0].RenderTarget is RenderTarget2D { Format: SurfaceFormat.HalfVector4 } ? SurfaceFormat.HalfVector4 : SurfaceFormat.Color;
+        int width = Math.Max(1, viewport.Width / LowScale), height = Math.Max(1, viewport.Height / LowScale);
+        if (_low is null || _low.Width != width || _low.Height != height || _low.Format != format)
+        {
+            _low?.Dispose();
+            _low = new RenderTarget2D(gd, width, height, false, format, DepthFormat.None);
+        }
+        gd.SetRenderTarget(_low);
+        gd.Clear(Color.Transparent);
+        _soft!.TryDraw(verts, indices, count, _puffs, view, projection, soft);
+        if (targets.Length > 0) gd.SetRenderTargets(targets); else gd.SetRenderTarget(null);
+        RenderTargetGuard.AssertColourTargetRestored(gd, targets, "large smoke");
+        gd.Viewport = viewport;
+
+        int x0 = Math.Clamp((int)MathF.Floor((covered.X + 1f) / 2f * width) - 1, 0, width), x1 = Math.Clamp((int)MathF.Ceiling((covered.Z + 1f) / 2f * width) + 1, 0, width);
+        int y0 = Math.Clamp((int)MathF.Floor((1f - covered.W) / 2f * height) - 1, 0, height), y1 = Math.Clamp((int)MathF.Ceiling((1f - covered.Y) / 2f * height) + 1, 0, height);
+        if (x1 <= x0 || y1 <= y0) return;
+        _upscale!.Parameters["LowSize"].SetValue(new Vector2(width, height));
+        _upscale.Parameters["SoftnessInv"].SetValue(1f / MathF.Max(1e-6f, soft.SoftnessNormalized));
+        _upscale.Parameters["DepthTexture"].SetValue(soft.Depth);
+        _batch.Begin(SpriteSortMode.Immediate, _batcher.Premultiplied, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, _upscale);
+        var part = new Rectangle(x0, y0, x1 - x0, y1 - y0);
+        float sx = viewport.Width / (float)width, sy = viewport.Height / (float)height;
+        _batch.Draw(_low, new Vector2(x0 * sx, y0 * sy), part, Color.White, 0f, Vector2.Zero, new Vector2(sx, sy), SpriteEffects.None, 0f);
+        _batch.End();
+        // As VolumetricRenderer: the depth picture must not stay bound when the next frame draws into it.
+        DepthTextureBinding.UnbindDepth(gd, soft.Depth);
+        gd.BlendState = BlendState.Opaque;
+        gd.DepthStencilState = DepthStencilState.Default;
+        gd.RasterizerState = RasterizerState.CullCounterClockwise;
     }
 
     /// <summary>A streak flying towards +U: white-hot along the core and at the head, orange at
@@ -210,5 +296,7 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         _spark.Dispose();
         _chunk.Dispose();
         _puffs.Dispose();
+        _batch.Dispose();
+        _low?.Dispose();
     }
 }

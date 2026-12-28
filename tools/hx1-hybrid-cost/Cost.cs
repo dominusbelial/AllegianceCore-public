@@ -56,6 +56,7 @@ internal static class Cost
     {
         public readonly double[] Interval = new double[frames], Whole = new double[frames], Gpu = new double[frames], Cpu = new double[frames];
         public readonly long[] Bytes = new long[frames], Draws = new long[frames], AllBytes = new long[frames];
+        public readonly string[] Fire = new string[frames];
         public readonly double[,] PartGpu = new double[frames, Parts], PartCpu = new double[frames, Parts];
     }
 
@@ -105,6 +106,8 @@ internal static class Cost
                 _stamps.Take();
                 _stage.Frame();
                 _stamps.Take();
+                if (f < scene.Frames && _stage.Fire is { } fire)
+                    pass.Fire[f] = FormattableString.Invariant($"{fire.LastVolumeCount},{fire.LastFullResVolumes},{fire.LastHalfResVolumes},{fire.LastQuarterResVolumes},{fire.LastPixelSteps / 1e6f:0.0},{fire.LastBudget / 1e6f:0.0}");
                 _frameOf[_slot] = f < scene.Frames ? f : -1;
                 if (f < scene.Frames && _count > 0)
                 {
@@ -179,8 +182,8 @@ internal static class Cost
                 Console.WriteLine($"HX1_PART {name} [{where}] {_names[part],-15} gpu off {g0.Average():0.000} on mean {g.Average():0.000} p95 {At([.. g.Order()], .95):0.000} worst {g.Max():0.000}   cpu off {c0.Average():0.000} on {c.Average():0.000} worst {c.Max():0.000}");
             }
             using var csv = new StreamWriter(Path.Combine(output, $"{name}-{stage.Width}x{stage.Height}-{stage.Detail}-{stage.Msaa}{(stage.Battle ? "-battle" : "")}{(all ? "-parts" : "")}.csv"));
-            csv.WriteLine("frame,off_ms,on_ms,off_whole,on_whole,off_gpu,on_gpu,off_cpu,on_cpu");
-            for (int i = 0; i < count; i++) csv.WriteLine($"{from + i},{offMs[i]:0.000},{onMs[i]:0.000},{offWhole[i]:0.000},{onWhole[i]:0.000},{offGpu[i]:0.000},{onGpu[i]:0.000},{offCpu[i]:0.000},{onCpu[i]:0.000}");
+            csv.WriteLine("frame,off_ms,on_ms,off_whole,on_whole,off_gpu,on_gpu,off_cpu,on_cpu,on_balls,on_full,on_half,on_quarter,on_msteps,on_budget");
+            for (int i = 0; i < count; i++) csv.WriteLine($"{from + i},{offMs[i]:0.000},{onMs[i]:0.000},{offWhole[i]:0.000},{onWhole[i]:0.000},{offGpu[i]:0.000},{onGpu[i]:0.000},{offCpu[i]:0.000},{onCpu[i]:0.000},{on[0].Fire[from + i]}");
         }
         PassMarks.Reached = null;
     }

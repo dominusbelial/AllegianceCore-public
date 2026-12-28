@@ -12,7 +12,7 @@ public sealed partial class Game1
     {
         bool on = _vfxAssets is not null && VisualFlags.ExplosionEjectaActive(_visuals, ShownEffects, _upscaling.Effects);
         if (_flightEffects.SyncEjecta(on) is not { } ejecta) return null;
-        _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft);
+        _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft, _shaders?.Load("Content/Shaders/SmokeUpscale.ogl.mgfxo"));
         LoadNearVolumes();
         ejecta.Observe(_drawExplosions, nowMs);
         ejecta.Gather(sector, eye, view, _upscaling.Effects,

@@ -94,6 +94,9 @@ public sealed class VolumetricRenderer : IDisposable
     /// <summary>P834b — camera forward axis uniform; null with a pre-P834b
     /// compiled shader (see the constructor).</summary>
     private readonly EffectParameter? _pViewForward;
+    /// <summary>HX1 — only the near-quality shader has it.</summary>
+    private readonly EffectParameter? _pNoise;
+    private readonly Texture3D? _noise;
 
     private readonly XnaVec[] _quadCorners = { new(-1,-1,0), new(1,-1,0), new(-1,1,0), new(1,1,0) };
     private readonly short[] _quadIndices = { 0,1,2, 1,3,2 };
@@ -106,6 +109,11 @@ public sealed class VolumetricRenderer : IDisposable
     /// combat blown-out stays ≪ the ≤20 % P546 budget (0.10 % vs Enhanced's
     /// 1.45 %). Overridable via <c>ALLEGIANCE_VOL_BRIGHTNESS</c>.</summary>
     public const float BrightnessDefault = 30f;
+
+    /// <summary>HX1 — the shader moves a ball's noise by this clock times a rate that falls over its film. With the game's own clock, as
+    /// Volumetric.fx still has it, the fire boils faster the longer the game runs, and after ten minutes every frame shows another
+    /// pattern. This is the clock of a game one minute old.</summary>
+    private const float ChurnSeconds = 60f;
 
     /// <summary>P579 — a volume whose projected diameter (px, at the 1440p
     /// reference height) is at least this is rendered at half resolution (¼ the
@@ -202,6 +210,8 @@ public sealed class VolumetricRenderer : IDisposable
                               + "the near/scene clamp falls back to the shader's own view axis");
         _pLight = Param("LightDir"); _pTime = Param("Time"); _pDepth = Param("DepthTexture");
         _pBrightness = Param("Brightness");
+        _pNoise = Param("NoiseTexture");
+        if (_pNoise is not null) _noise = ExplosionNoise.Make(effect.GraphicsDevice);
     }
 
     private EffectParameter Param(string n) => _effect.Parameters[n];
@@ -440,8 +450,9 @@ public sealed class VolumetricRenderer : IDisposable
             _pViewForward.SetValue(new XnaVec(forward.X, forward.Y, forward.Z));
         }
         _pLight.SetValue(XnaVec.Normalize(new XnaVec(0.35f, 0.6f, -0.72f)));
-        _pTime.SetValue(time);
+        _pTime.SetValue(_nearQuality ? ChurnSeconds : time);
         _pBrightness.SetValue(_brightness);
+        _pNoise?.SetValue(_noise);
         _pDepth.SetValue(soft.Depth ?? (_farDepth ??= _MakeFarDepth(gd)));
 
         // ---- Small/far volumes: full-res into the current target ------------
@@ -645,6 +656,7 @@ public sealed class VolumetricRenderer : IDisposable
         _addOneOne.Dispose();
         _over.Dispose();
         _farDepth?.Dispose();
+        _noise?.Dispose();
         _halfRes?.Dispose();
         _quarterRes?.Dispose();
         _scaleBatch?.Dispose();

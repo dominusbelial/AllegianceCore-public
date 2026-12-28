@@ -13,6 +13,7 @@
 //   hx1-hybrid-cost scan RECORDING.alrec [SECTOR_MIN_SHIPS]       the busiest stretches of a match recording
 //   hx1-hybrid-cost cut RECORDING.alrec START_SECOND SECONDS FILE.alr
 //
+// --clock SECONDS: how long the game has been running already; --detail, --msaa, --size and --visuals go with every command that draws.
 // Run from the repository root after building the game in the same configuration, with ALSOFT_DRIVERS=null SDL_VIDEODRIVER=offscreen.
 // ALLEGIANCE_ARTWORK_PATH must be set. Recordings and cuts contain other people's names: keep them out of the repository.
 using System.Globalization;
@@ -29,7 +30,7 @@ Directory.CreateDirectory(work);
 try
 {
     int[] size = [.. Option("--size", "3840x2160").Split('x').Select(int.Parse)];
-    using var stage = new Stage(work, size[0], size[1], Option("--detail", "Medium"), Option("--msaa", "Off"), Option("--visuals", ""), Option("--battle", ""));
+    using var stage = new Stage(work, size[0], size[1], Option("--detail", "Medium"), Option("--msaa", "Off"), Option("--visuals", ""), Option("--battle", "")) { Clock = Option("--clock", "") is { Length: > 0 } clock ? double.Parse(clock) : null };
     switch (args[0])
     {
         case "cost": Cost.Run(stage, args[1], args[2].Split(','), int.Parse(Option("--passes", "6")), Option("--marks", "block") == "all"); break;

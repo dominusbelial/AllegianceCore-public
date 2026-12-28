@@ -24,10 +24,14 @@ internal sealed class Stage : IDisposable
     public string Msaa { get; }
     public bool Battle { get; }
     private readonly object? _telemetry;
+    /// <summary>How long the game has been running when a scene begins.</summary>
+    public double? Clock { get; init; }
     private Scene? _scene;
     private Random _random = new(1);
 
     public T Field<T>(string name) => (T)(typeof(Game1).GetField(name, Hidden) ?? throw new MissingFieldException(name)).GetValue(Game)!;
+    /// <summary>What the near-quality fire of the last frame consisted of.</summary>
+    public VolumetricRenderer? Fire => (VolumetricRenderer?)typeof(Game1).GetField("_volumetricNearRenderer", Hidden)!.GetValue(Game);
     public void Set(string name, object? value) => (typeof(Game1).GetField(name, Hidden) ?? throw new MissingFieldException(name)).SetValue(Game, value);
     public object? Call(string name, params object?[] args)
         => (typeof(Game1).GetMethods(Hidden).FirstOrDefault(m => m.Name == name && m.GetParameters().Length == args.Length) ?? throw new MissingMethodException(name)).Invoke(Game, args);
@@ -98,6 +102,7 @@ internal sealed class Stage : IDisposable
         Set("_frameTelemetry", null);
         Set("_benchReplayWarmupUntil", int.MaxValue);
         while (At < 0) Frame();
+        if (Clock is { } clock) Set("_gameSeconds", clock);
         _scene = scene; _random = new Random(1);
     }
 
