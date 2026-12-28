@@ -1,9 +1,9 @@
 # AllegianceCore
 
-![In-game screenshot (native FreeAllegiance art)](docs/images/hero-in-game.png)
+![The same flight in the new look and, one key later, in the original look](docs/images/look-switch-1.0.0.jpg)
 
 **AllegianceCore** is a from-scratch C#/.NET 10 port of **Microsoft's
-_Allegiance_** — the 2001 space-combat RTS/team shooter Microsoft released as
+_Allegiance_** — the 2000 space-combat RTS/team shooter Microsoft released as
 open source (MIT, July 2017). It reproduces the game's simulation, wire
 protocol and data formats in modern C#, with no Windows/DirectX/COM machinery
 to lean on.
@@ -68,28 +68,17 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   and controller; the original screen stays one option away.
 - Command view, minimap and starmap, order/command icons, investment,
   loadout and teleport panes, quick chat, and native UI and simulation sounds.
-- **Visuals**: an HDR space look by default — filmic colour grade, simulated
-  stars and glare, star streaks, subtle space dust and full 10 km visibility —
-  each switchable back to the native rendering in Options → Visuals
-  (`--visuals key=off`). Volumetric explosions, bloom and flash lighting, an
-  effects quality setting, desktop MSAA (Off/2×/4×/8×), full ship detail at
-  every distance, an optional HD sky pack, and an optional short fade-in for a
-  new contact's HUD marker (`contacts.markerFade`, default off). Native asteroid models,
-  the native construction shell, aleph exit wobble, the ripcord spark ramp,
-  a motion trail anchored at the model's authored `trail` point (native), and an
-  optional one-ribbon-per-engine trail (`trail.perEngine`, default off).
-  Every engine nozzle and missile motor has its own glow (native), with a
-  side-coloured halo (`engine.factionTint`, default on). Three options, all default off: the
-  thrust keys brighten and darken the engines (`engine.glowFromThrust`), throttle changes fade
-  (`engine.glowFade`), and a calmer, evenly lit nozzle (`engine.nozzleGlow`).
-  Volumetric explosions can also throw out sparks, smoke and burning debris
-  (`explosions.ejecta`, default off), and remodelled hulls can show their damage
-  (`ships.damageWear`, `stations.damageWear`, default off).
-  The cockpit view can have a plain cabin that opens up wherever it would cover a contact or
-  the HUD (`cockpit-interior`, default off), and one display in it with a copy of your gauges
-  (`cockpit-displays`, default off). With a remodel pack, asteroids can be drawn in full detail
-  (`asteroids.remodel`, default off).
-  A core with the crystal race's Crystal Lance can draw it as a red beam (`crystalLance`, default off).
+- **Two looks, one game**: the new look is the default, with a computed sky, a sun and a planet that turns in each
+  sector, and new shots, shields, engines, alephs, explosions and sounds. **Options → Look** goes through New, Best looking and
+  Original, which has the ships, sky, effects, sounds and HUD of 2000. Rules, sizes and collisions are the original's in both.
+- **Remodelled ships, stations, missiles, probes and asteroids** come as a free pack that the game downloads itself
+  (main menu, Options): a standard pack for 4 GB graphics cards and a full pack for 6 GB and more. With a pack, **Alt+L**
+  changes the whole look at any moment, also in a battle.
+- **Every effect has its own switch** in Options → Visuals: volumetric explosions, damage that shows on remodelled hulls,
+  engine glow, a cockpit cabin and many more, with their defaults in [`docs/VISUAL_OPTIONS.md`](docs/VISUAL_OPTIONS.md).
+  The in-flight panel (Ctrl+F6) has effects detail, antialiasing (Off/2×/4×/8×), upscaling and texture memory.
+- **AI pilot and AI commander**: Alt+P lets a bot fly your ship while you watch, Alt+E hands over your side's command in a
+  skirmish. A weekly challenge, match recordings, and your own HUD skins, models and sounds from folders.
 - Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.

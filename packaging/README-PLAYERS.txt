@@ -77,13 +77,24 @@ The folders artwork and planets must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).
 About 30 optional visual effects (main menu Options -> Visuals, or --visuals) are
 described in docs/VISUAL_OPTIONS.md in the source distribution.
+
+The look of the game
+--------------------
+Main menu, Options, Look changes everything at once: New (the default), Best looking
+(every effect, for a strong graphics card) or Original (ships, sky, effects, sounds
+and HUD as in 2000). The rules are the same in all of them.
+Remodelled ships, stations, missiles and asteroids are a free extra download: main
+menu, Options, Remodelled Ships. The standard pack suits a graphics card with 4 GB, the
+full pack one with 6 GB (8 GB for a 4K screen). With 2 GB, stay with the ships that
+come with the game. With a pack, Alt+L changes between the new and the original look
+at any moment, also in a battle. The same page removes the pack again.
 Each sector has its own computed sky with a glowing sun and a planet you can fly past.
 If the game is too slow, switch them off one by one under Options, Visuals: Planets,
 New sun, and Sky (key Y; black is the lightest). --sky black does it for one start.
 Sun glare on the same page makes it weaker (off, low, normal).
 Sky light on the same page lets that sky colour ships, stations and rocks (HD lighting).
 Planets need the computed sky; in the others you see the map's own picture.
-Music stays silent when real flight/station beds are absent; no generated tones.
+Music plays in the menu and in skirmishes; Options, Sound turns it off or on in online matches too.
 
 Troubleshooting:
 - Linux needs an OpenGL 3.3 capable driver, X11/Wayland desktop and audio libraries
@@ -111,7 +122,7 @@ Releases: https://github.com/dominusbelial/AllegianceCore-public/releases
 Single player (offline)
 ----------------------
 Choose Single Player, then Skirmish from the main menu. Select both races,
-size, tech mode and bot difficulty. You fly on side 0; AI commanders run the
+size, tech mode and bot difficulty. You fly your race on a side drawn for each match; AI commanders run the
 teams. Small is 5v5 including you, Medium 15v15, Large 30v30, Epic 60v60.
 Epic needs more CPU and may run in automatic slow motion.
 Use Pause or Ctrl+P to pause/resume. Ctrl+F10 ends the skirmish and returns
