@@ -40,8 +40,11 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         ParticleNearFade near, ParticleFarFade far, ChaseOccluder occluder, SoftParticleContext? soft)
     {
         _batcher.DrawAxisQuads(ejecta.Debris, _chunk, view, projection, _batcher.Premultiplied);
+        PassMarks.Done("debris");
         DrawSmoke(ejecta.SmokeInFront, view, projection, light, near, far, occluder, soft);
+        PassMarks.Done("smoke in front");
         _batcher.DrawAxisQuads(ejecta.Sparks, _spark, view, projection, intensity: SparkIntensity);
+        PassMarks.Done("sparks");
     }
 
     /// <summary>Premultiplied colour of a puff corner lying towards <paramref name="outward"/>

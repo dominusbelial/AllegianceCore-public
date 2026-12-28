@@ -261,6 +261,7 @@ public sealed class VolumetricRenderer : IDisposable
             var vel = new SimVec(e.Velocity.X, e.Velocity.Y, e.Velocity.Z);
             int before = all.Count;
             all.AddRange(VolumetricExplosionSampler.SampleUnits(preset, elapsed, pos, vel));
+            if (_nearQuality) FitPace(all, before, HybridPace.Current.End(preset.TotalDurationSeconds));
             if (all.Count > before) blasts++;
         }
         if (_nearQuality)
@@ -430,10 +431,13 @@ public sealed class VolumetricRenderer : IDisposable
         _pDepth.SetValue(soft.Depth ?? (_farDepth ??= _MakeFarDepth(gd)));
 
         // ---- Small/far volumes: full-res into the current target ------------
+        PassMarks.Done("fire plan");
         RenderBuckets(gd, _fullBuckets, soft.Depth);
+        PassMarks.Done("fire full");
 
         // ---- Near/large volumes: half- and quarter-res + additive upsample --
         RenderScaledPass(gd, _halfBuckets, EnsureHalfRes(gd), soft.Depth, "volumetric half-res pass");
+        PassMarks.Done("fire half");
         RenderScaledPass(gd, _quarterBuckets, EnsureQuarterRes(gd), soft.Depth, "volumetric quarter-res pass");
 
         // ---- Restore pinned state (P568) -----------------------------------
@@ -449,6 +453,15 @@ public sealed class VolumetricRenderer : IDisposable
         // fallback (not a render target) needs no unbind.
         if (soft.Depth is { } depthRt)
             DepthTextureBinding.UnbindDepth(gd, depthRt);
+    }
+
+    /// <summary>HX1 — the fireballs from <paramref name="from"/> on, ending when the pace of the explosions says.</summary>
+    private static void FitPace(List<VolumetricSubUnit> units, int from, float end)
+    {
+        int kept = from;
+        for (int i = from; i < units.Count; i++)
+            if (HybridPace.Current.Fit(units[i], end) is { } unit) units[kept++] = unit;
+        units.RemoveRange(kept, units.Count - kept);
     }
 
     /// <summary>FX2 — the radius the volume has grown to. Volumetric.fx works this out per pixel
