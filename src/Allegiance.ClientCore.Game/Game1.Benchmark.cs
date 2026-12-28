@@ -282,9 +282,8 @@ public sealed partial class Game1
         var keys = Keyboard.GetState();
         UpdateBenchmarkSharing();
         if (UpdateBenchmarkSharingPanel(keys)) return true;
-        // P789 — the session recorder covers exactly the measured benchmark
-        // window (started in StartBenchmarkMeasurement); same O(1) frame path
-        // as every match.
+        // P789 — the always-on session recorder: one O(1) record per frame, in
+        // every match and benchmark. This is its only call: every state passes here.
         UpdateSessionPerformance();
         bool enter = keys.IsKeyDown(Keys.Enter), esc = keys.IsKeyDown(Keys.Escape);
         try

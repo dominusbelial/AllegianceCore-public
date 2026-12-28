@@ -273,6 +273,14 @@ The rules (thresholds chosen from the measurements below, not guessed):
 
 ### Measured on a 24-logical-core workstation
 
+> **Frame columns below: read with care.** From 2026-10-22 to 2026-12-28 the client recorded
+> every frame twice, the second time with nearly zero milliseconds. The frame **means below are
+> half the real ones**, and the "p95" is about the real 90th percentile. All settings were
+> measured alike, so the comparison between them stands; server ticks and bot decisions are
+> unaffected. The same holds for every client `[frameprof]` line, `[perf]` line,
+> `session-performance.json` and game-over frame panel from those dates. Showcase scores and
+> benchmark results use their own per-frame samples and were always right.
+
 Real offscreen spectator skirmishes (offscreen SDL, `--calibrate`, 15 s measured
 window after a 5 s warmup, three runs; median of the three). "frame" is the
 AIX2 per-Update wall frame time (`[frameprof]`); "tick" is the embedded
