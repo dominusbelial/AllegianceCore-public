@@ -30,19 +30,66 @@ gives a message, not a pretended success.
 
 The program fits the old limit of 14,680,064 bytes; the content does not. It has to be split into packs that load when needed.
 
+# Stage 2: join, fly, fight, and the pod home
+
+The page joins a server through the lobby, launches at full throttle, fires, and the pod docks by itself.
+It was tested only against a local server started for each run, with guests. It is not published anywhere.
+
+## What was done
+
+- **Join.** Without sockets the client takes the WebSocket address of the server's listing (`Game1.Session.cs`). The page brings its own
+  Brotli decoder, because .NET does not offer one there (`BrotliInput`).
+- **Pod.** The old browser client fails when the pilot holds fire or steering at the loss: the held keys end the autopilot on its first frame.
+  This was reproduced, and the plan's other guess (a missing own position) was not the cause. On the page the lost ship's keys count
+  again once all were let go, at least 1 s after the loss (`Flight/PodHands.cs`). The desktop keeps the original's rule and has the same
+  weakness; `HostPlatform.PodIgnoresHeldKeys` is the one line that would change it.
+- **Files on demand.** Packs `menu`, `flight` and `beds` (the port's large sounds). Everything else is fetched when the game opens it.
+  The first join shows a loading screen (`Game1.FlightContent.cs`). The graphics panel needs a flight's files and waits for them too.
+- **One missing sound** is one silent sound.
+- **Settings** are kept in the browser's storage. Saved game passwords are not.
+- **Sky without threads**: some rows a frame, at most about 3 ms. The result equals the threaded sky bit for bit (`SkyInStepsTests`).
+- **`ShotLook` and `AlephLook`** need no WebGL2 build: the page takes the desktop's derived GLSL files.
+- **HUD** has the same size at picture scale 1, 0.77 and 0.5; only the scene changes. The page's zoom counts like the desktop's display scale.
+- **The menu** no longer offers single player on a page.
+- **`[frameprof]` counted every frame twice.** Fixed on its own; `docs/PERFORMANCE.md` says which published numbers that affects.
+
+## Measured
+
+Local server with 2 bots, 1280x720, one run each unless noted. Bytes are what the server sends.
+
+| What | Value |
+|---|---|
+| First load (program, index, menu pack; Brotli) | 7,311,933 bytes, 80 files; first frame after 1.9 s |
+| The same with the program in gzip | 9,403,202 bytes of the 14,680,064 allowed |
+| Pack `flight`, starts behind the menu | 42,680,972 bytes, 820 files |
+| Pack `beds`, starts with the first flight | 13,697,276 bytes, 13 files |
+| Quick play to flight | 5.0 s |
+| Files still fetched one by one in a flight | 7 to 34 |
+| Launch | throttle 1, 94 m/s after 5 s |
+| Pod: shot down one sector away, fire and steering held | docked after 51 s and 50 s (2 runs), no key pressed for it |
+
+Frame times in flight:
+
+| Build | Software GL (not a real graphics card) | Intel Arc Pro B50, Chrome headless |
+|---|---|---|
+| Interpreter | median 33 to 50 ms, p95 67 to 83 ms | median 16.7 ms, p95 16.8 ms; about 13 ms of work a frame |
+| AOT | median 33 ms, p95 150 ms, stalls | median 16.7 ms, p95 16.8 ms, but stalls of up to 1 s while the sky is computed |
+
+With the sky off, on the real card: 8.8 ms of work a frame in flight and 6.8 ms while firing with the interpreter, 11.1 ms and 4.4 ms with AOT.
+AOT joins in 3.0 s instead of 5.4 s. **AOT is not used**: its program is 27,987,870 bytes in gzip, twice the limit. It also builds only without
+SIMD, which makes the sky three times slower. With the interpreter, 13 of 16.7 ms leave little room; a large battle is not measured.
+
 ## Build and start
 
-`tools/br1-web-content.py` fills `wwwroot/Content` (ignored by git), `dotnet publish` builds the page, and `tools/br1-web-menu.cjs` walks the
-menu and saves pictures and the log.
+`dotnet publish src/Allegiance.ClientCore.Web -c Release` with the wasm-tools workload, then `tools/br1-web-site.cjs` adds the packs, and
+`tools/br1-web-run.cjs` runs steps against `tools/p1051-browser-host --guests 1 --open 1`. After an AOT build, delete `obj` and `bin`: the
+interpreter build would use the stripped files again and stop at the start.
 
-## Open for stage 2
+## Open
 
-- Content packs and compressed sounds. Sounds are 83 MB and the game goes silent when a single file is missing.
-- The page cannot join a server yet: `WebSocketTransportFactory` throws.
-- Settings are not kept between visits.
-- Briefing pictures use Brotli, which .NET does not have in a browser.
-- `ShotLook` and `AlephLook` have no WebGL2 build yet.
-- The generated sky needs a second thread, so a page shows a black one.
-- MonoGame draws star points as points; their size in WebGL2 is not checked.
-- The menu subtitle still offers single player, and below about 540 lines the menu's texts overlap.
-- Not checked: mouse, typed text, audible sound, a real graphics card, flight, and the same HUD at picture scale 1, 0.75 and 0.5.
+- Joining sends 43 MB after the menu. The old client's whole join was under 14 MB. Rock textures (18 MB) and sounds (15 MB) are the largest parts.
+- Passkey sign-in is offered in the menu but was never tried on the page; only guests were tested.
+- At 640x360 the main menu, server list, options and credits can be read. Help, the key list and the leaderboard run off the right edge.
+- The SYSTEMS panel changes its place in flight and covered the AFTERBURNER lines in one picture. This is shared code, not the page's.
+- One run ended with "Page crashed" after 195 s in software GL. It did not happen again.
+- Not checked: audible sound, mouse, typed text, other browsers, phones, a large battle, a flight longer than about four minutes.
