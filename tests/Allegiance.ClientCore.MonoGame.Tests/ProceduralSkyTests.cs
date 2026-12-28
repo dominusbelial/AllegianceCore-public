@@ -227,17 +227,27 @@ public sealed class ProceduralSkyTests
 
     // ── SK4: the veil ───────────────────────────────────────────────────
 
-    /// <summary>The cloud the owner approved, the light it throws on the hulls and its stars are what they were without the veil.</summary>
+    /// <summary>The veil's own faint stars come after the others. The dust family is left out: its 64,000 stars twice took over 20 s on GitHub's
+    /// machines, and <see cref="The_same_sector_has_the_same_sky_everywhere"/> already compares all of them with a stored sum.</summary>
+    [Theory]
+    [InlineData(SkyFamily.Emission)]
+    [InlineData(SkyFamily.Wisps)]
+    public void The_veil_adds_its_stars_after_the_others(SkyFamily family)
+    {
+        ProceduralSky with = ProceduralSky.Create(Look(family), 8)!, without = ProceduralSky.Create(Look(family), 8, veil: false)!;
+        Assert.Equal(without.Stars, with.Stars[..without.Stars.Length]);
+        Assert.InRange(with.Stars.Length - without.Stars.Length, 1000, 6016);
+    }
+
+    /// <summary>The cloud the owner approved, and the light it throws on the hulls are what they were without the veil.</summary>
     [Theory]
     [InlineData(SkyFamily.Emission)]
     [InlineData(SkyFamily.Wisps)]
     [InlineData(SkyFamily.Dust)]
     public void The_veil_leaves_the_main_cloud_as_it_was(SkyFamily family)
     {
-        ProceduralSky with = ProceduralSky.Create(Look(family), 32, workers: 4)!, without = ProceduralSky.Create(Look(family), 32, workers: 4, veil: false)!;
+        ProceduralSky with = ProceduralSky.Create(Look(family), 32, workers: 4, cloudsOnly: true)!, without = ProceduralSky.Create(Look(family), 32, workers: 4, cloudsOnly: true, veil: false)!;
         Assert.Equal(without.Light.Coefficients, with.Light.Coefficients);
-        Assert.Equal(without.Stars, with.Stars[..without.Stars.Length]);
-        Assert.InRange(with.Stars.Length - without.Stars.Length, 1000, 6016);
         int bright = 0;
         for (int f = 0; f < 6; f++)
             for (int i = 0; i < with.Faces[f].Length; i++)
