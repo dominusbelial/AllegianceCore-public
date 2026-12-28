@@ -9,7 +9,8 @@ never needs a shader compiler.
 |---|---|
 | `Bloom.fx` | Thresholded bloom: bright-pass → separable Gaussian → additive composite. |
 | `SoftParticle.fx` | Depth-fade for the ENHANCED smoke (P546): fade each puff where it meets the scene's linear depth. |
-| `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length. |
+| `VolumetricNear.fx` | Raymarched explosions with the ejecta flag on (FX2): light and extinction by path length; its noise is a texture (HX1). |
+| `SmokeUpscale.fx` | Brings screen-filling explosion smoke, drawn at a quarter of the resolution, back to the full picture along the scene's depth (HX1). |
 | `TonemapGrain.fx` | The output pass `Tonemap.fx` plus still, fine grain against banding; used with `--sky procedural` only (SK1). |
 | `AlephLook.fx` | The aleph looks A, B and C (AL1): one camera-facing quad, the shape traced per pixel. |
 | `ShotLook.fx` | The shot looks A and B (FX4): one quad per shot, the streak, ring or ball traced per pixel in the shot's own space. Also the laser cannon's bolt and flash (FX5). |

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -37,6 +38,52 @@ internal static class Pictures
                     Save(stage, pixels, stage.Width, stage.Height, Path.Combine(output, $"type{type}-{distance}-{flag}-{age:0.0}s.png"));
                 }
             }
+    }
+
+    /// <summary>How much a blast hides: the same moments before a black and before a blue background.</summary>
+    public static void Hide(Stage stage, string types, string flag)
+    {
+        var gd = stage.Game.GraphicsDevice;
+        using var batch = new SpriteBatch(gd);
+        using var pixel = new Texture2D(gd, 1, 1);
+        pixel.SetData([Color.White]);
+        foreach (int type in types.Split(',').Select(int.Parse))
+        {
+            var pictures = new List<Color[]>[] { [], [] };
+            for (int blue = 0; blue < 2; blue++)
+            {
+                PassMarks.Reached = blue == 0 ? null : part =>
+                {
+                    if (part != "before") return;
+                    batch.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
+                    batch.Draw(pixel, new Rectangle(0, 0, stage.Width, stage.Height), new Color(0, 0, 80, 255));
+                    batch.End();
+                };
+                stage.Begin(Scene.Named("calm"), flag == "on");
+                stage.Blast(type, stage.DistanceFor(type, 0.3f), -0.35f, 0.2f);
+                for (int i = 0; i < 16; i++)
+                {
+                    for (int f = 0; f < 30; f++) stage.Frame();
+                    pictures[blue].Add(stage.Grab());
+                }
+            }
+            PassMarks.Reached = null;
+            int open = pictures[1][^1][0].B - pictures[0][^1][0].B;   // an empty corner after the blast
+            double ball = Math.PI / 4 * Math.Pow(0.3 * stage.Height, 2);
+            for (int i = 0; i < 16; i++)
+            {
+                int half = 0, most = 0;
+                for (int p = 0; p < stage.Width * stage.Height; p++)
+                {
+                    Color a = pictures[0][i][p], b = pictures[1][i][p];
+                    if (a.B > 255 - open) continue;   // too bright to tell
+                    int left = b.B - a.B;
+                    if (left < open * 0.5) half++;
+                    if (left < open * 0.25) most++;
+                }
+                Console.WriteLine($"HX1_HIDE type {type} flag {flag} {(i + 1) * 0.5:0.0} s: more than half hidden {half / ball:0.00}, more than three quarters {most / ball:0.00} of the fireball's disc");
+            }
+        }
     }
 
     public static void Series(Stage stage, string output, string name, int from, int count, int step, string crop, string flag)

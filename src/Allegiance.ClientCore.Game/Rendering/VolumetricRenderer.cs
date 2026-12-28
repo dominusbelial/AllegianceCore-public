@@ -112,8 +112,9 @@ public sealed class VolumetricRenderer : IDisposable
 
     /// <summary>HX1 — the shader moves a ball's noise by this clock times a rate that falls over its film. With the game's own clock, as
     /// Volumetric.fx still has it, the fire boils faster the longer the game runs, and after ten minutes every frame shows another
-    /// pattern. This is the clock of a game one minute old.</summary>
-    private const float ChurnSeconds = 60f;
+    /// pattern. This is the clock of a game twenty seconds old: from inside a
+    /// blast one minute already flickers.</summary>
+    private const float ChurnSeconds = 20f;
 
     /// <summary>P579 — a volume whose projected diameter (px, at the 1440p
     /// reference height) is at least this is rendered at half resolution (¼ the
@@ -142,6 +143,11 @@ public sealed class VolumetricRenderer : IDisposable
     // Reused from frame to frame.
     private readonly List<VolumetricSubUnit> _units = [];
     private readonly List<(VolumetricSubUnit Unit, float DistSq)> _kept = [];
+    private VolumeBudget.VolumeCost[] _costs = [];
+    private VolumetricNearQuality.Volume[] _near = [];
+    private VolumetricNearQuality.Choice[] _plan = [];
+    private VolumeLod.Level[] _levels = [];
+    private static T[] Sized<T>(ref T[] kept, int count) => kept.Length == count ? kept : kept = new T[count];
     private VolumeVertex[] _vertices = [];
     private short[] _indices = [];
 
@@ -309,8 +315,8 @@ public sealed class VolumetricRenderer : IDisposable
         // ---- P834: coverage → (render scale, nominal LOD); pixel budget -----
         int viewportW = gd.Viewport.Width, viewportH = gd.Viewport.Height;
         float viewportPixels = Math.Max(1f, (float)viewportW * viewportH);
-        var costs = new VolumeBudget.VolumeCost[kept.Count];
-        var near = _nearQuality ? new VolumetricNearQuality.Volume[kept.Count] : null;
+        var costs = Sized(ref _costs, kept.Count);
+        var near = _nearQuality ? Sized(ref _near, kept.Count) : null;
         if (near is not null) kept.Sort(static (a, b) => b.DistSq.CompareTo(a.DistSq));   // far to near
         for (int i = 0; i < kept.Count; i++)
         {
@@ -339,8 +345,8 @@ public sealed class VolumetricRenderer : IDisposable
         if (near is not null)
         {
             LastBudget = budget = BudgetOverride ?? VolumetricNearQuality.BudgetFor(viewportW, viewportH, blasts) * _budget.Scale;
-            var plan = VolumetricNearQuality.Plan(near, viewportH, budget);
-            levels = new VolumeLod.Level[plan.Length];
+            var plan = VolumetricNearQuality.Plan(near, viewportH, budget, Sized(ref _plan, kept.Count));
+            levels = Sized(ref _levels, plan.Length);
             for (int i = 0; i < plan.Length; i++)
             {
                 levels[i] = plan[i].Level;

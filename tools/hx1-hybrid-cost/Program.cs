@@ -9,6 +9,7 @@
 //       --marks all: time after every part of the explosion pass. That slows the card a little, so take totals from "block".
 //   hx1-hybrid-cost first on|off [--size ...] [--detail ...]     the first blast of a fresh game: is there a hitch?
 //   hx1-hybrid-cost pictures OUT_DIR [--size ...] [--detail ...] [--types 3,4,7] [--dist near,middle,far] [--ages 0.1,0.3,...] [--flag on|off]
+//   hx1-hybrid-cost hide [--types 3,4,7] [--flag on|off]         how much of what lies behind a blast can be seen, every half second
 //   hx1-hybrid-cost series OUT_DIR SCENE FROM COUNT STEP [--crop WxH] [...]    frames FROM, FROM+STEP, ... of a scene
 //   hx1-hybrid-cost scan RECORDING.alrec [SECTOR_MIN_SHIPS]       the busiest stretches of a match recording
 //   hx1-hybrid-cost cut RECORDING.alrec START_SECOND SECONDS FILE.alr
@@ -36,6 +37,7 @@ try
         case "cost": Cost.Run(stage, args[1], args[2].Split(','), int.Parse(Option("--passes", "6")), Option("--marks", "block") == "all"); break;
         case "first": Cost.First(stage, args[1] == "on"); break;
         case "pictures": Pictures.Stills(stage, args[1], Option("--types", "3,4,7"), Option("--dist", "near,middle,far"), Option("--ages", "0.1,0.3,0.8,2,4"), Option("--flag", "on")); break;
+        case "hide": Pictures.Hide(stage, Option("--types", "3,4,7"), Option("--flag", "on")); break;
         case "series": Pictures.Series(stage, args[1], args[2], int.Parse(args[3]), int.Parse(args[4]), int.Parse(args[5]), Option("--crop", ""), Option("--flag", "on")); break;
         default: throw new ArgumentException("see the header of Program.cs");
     }
