@@ -85,6 +85,48 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
         Assert.Equal(0, server.SimPassStageFailures);
     }
 
+    /// <summary>autoNextMatch.singleMatch: with everybody ready, by the timer or by the owner's START_GAME, no second match begins.
+    /// The first one is not held back, and everybody stays connected.</summary>
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_single_match_is_not_followed_by_another(bool enabled)
+    {
+        Require.Artwork();
+        using var server = new Srv();
+        server.SpawnInitialMinersAtBoot = false;
+        var config = Config(enabled, "off", 1);
+        config.LiveSettings!.AutoNextMatch.SingleMatch = true;
+        server.Boot(config);
+        using var a = Connect(server, "single-A", 10571);
+        using var b = Connect(server, "single-B", 10572);
+        void ReadyAll()
+        {
+            var flags = (System.Collections.IDictionary)typeof(Srv).GetField("_playerReady", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+            var peers = (System.Collections.IDictionary)typeof(Srv).GetField("_peerShips", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+            foreach (var key in peers.Keys) flags[key] = true;
+            foreach (var side in server.Missions[0].Sides) side.Ready = true;
+            typeof(Srv).GetMethod("TryAutoStart", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(server, [server.Missions[0]]);
+        }
+        ReadyAll();
+        Assert.Equal(MissionStage.Starting, server.Missions[0].Stage);   // the one match does start
+        Pump(server, () => server.Missions[0].Stage == MissionStage.Started);
+
+        var played = server.Missions[0];
+        End(server);
+        var fresh = server.Missions[0];
+        Assert.NotSame(played, fresh);
+        double ended = server.SimNow;
+        Pump(server, () => server.SimNow > ended + 3);
+        ReadyAll();
+        typeof(Srv).GetMethod("StartCountdown", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(server, [fresh, 15f]);   // what START_GAME ends in
+        Pump(server, () => server.SimNow > ended + 40);
+        Assert.Same(fresh, server.Missions[0]);
+        Assert.Equal(MissionStage.NotStarted, fresh.Stage);
+        Assert.All(new[] { a, b }, peer => Assert.True(Read(peer, () => peer.World.MyShipId is not null)));
+        Assert.Equal(0, server.SimPassStageFailures);
+    }
+
     internal static bool Read(ConnectionSession peer, Func<bool> predicate)
     { lock (peer.Gate) return predicate(); }
 
