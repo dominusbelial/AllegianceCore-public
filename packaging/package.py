@@ -125,6 +125,15 @@ def validate_inventory_path(name):
         raise ValueError(f'Unsafe inventory path: {name}')
 
 
+def drop_foreign_programs(bundle: Path, rid: str) -> None:
+    """A Windows bundle built on Linux gets the bot programs twice (NETSDK1152 above): the .exe and the build machine's own."""
+    if rid != 'win-x64':
+        return
+    for name in ('Allegiance.Bot', 'allegiance-mcp'):
+        if (bundle / f'{name}.exe').is_file():
+            (bundle / name).unlink(missing_ok=True)
+
+
 def mac_app(bundle):
     """Keep runtime and assets together in Resources for executable-relative lookup."""
     contents = bundle / 'AllegianceCore.app/Contents'
@@ -382,6 +391,7 @@ def build(args):
                 raise ValueError(f'Skirmish assembly missing: {name}')
         if not (bundle / 'benchmarks/battle.alr').is_file():
             raise ValueError('Bundled benchmark battle missing')
+        drop_foreign_programs(bundle, args.rid)
         # Rename only the apphost; its embedded managed entry point stays intact.
         original = bundle / ('Allegiance.ClientCore.MonoGame.exe' if args.rid == 'win-x64' else 'Allegiance.ClientCore.MonoGame')
         original.rename(bundle / ('Allegiance.exe' if args.rid == 'win-x64' else 'Allegiance'))

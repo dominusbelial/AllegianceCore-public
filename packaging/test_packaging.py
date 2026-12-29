@@ -97,6 +97,17 @@ class PackagingTests(unittest.TestCase):
         self.assertNotIn('powershell.exe', batch)
         self.assertIn("'Allegiance.exe') @args", (package.REPO / 'packaging/play.ps1').read_text())
 
+    def test_a_windows_bundle_keeps_only_the_windows_bot_programs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder)
+            names = ['Allegiance.Bot', 'Allegiance.Bot.exe', 'allegiance-mcp']
+            for name in names:
+                (bundle / name).write_bytes(b'x')
+            package.drop_foreign_programs(bundle, 'linux-x64')
+            self.assertEqual(sorted(names), sorted(p.name for p in bundle.iterdir()))
+            package.drop_foreign_programs(bundle, 'win-x64')   # never the only copy
+            self.assertEqual(['Allegiance.Bot.exe', 'allegiance-mcp'], sorted(p.name for p in bundle.iterdir()))
+
     def test_manifest_rejects_unsafe_duplicate_and_empty_entries(self):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / 'manifest.txt'
