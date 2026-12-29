@@ -99,10 +99,21 @@ public sealed partial class Game1
         var (x,y,w,h) = MinimapGeometry.CornerPanel(GraphicsDevice.Viewport.Width, GraphicsDevice.Viewport.Height);
         return mouse.X >= x && mouse.X <= x+w && mouse.Y >= y && mouse.Y <= y+h;
     }
-    private bool TryPointerProjection(SimVec position, Orientation orientation, out Func<SimVec,(float Sx,float Sy)?> project)
+    private bool TryPointerProjection(SimVec position, Orientation orientation, out Func<SimVec,(float Sx,float Sy)?> project) =>
+        TryPointerProjection(position, orientation, out project, out _);
+
+    private bool TryPointerProjection(SimVec position, Orientation orientation, out Func<SimVec,(float Sx,float Sy)?> project,
+        out Func<SimVec,float,PickArea?> area)
     {
         var (view,projection,eye) = TargetingCamera(position,orientation);
         var viewProj = view * projection;
+        area = (p, radius) =>
+        {
+            var rel = PoseConverter.ToXna(p) - eye;
+            var clip = Vector4.Transform(new Vector4(rel.X, rel.Y, rel.Z, 1f), viewProj);
+            return clip.W <= 1e-6f || radius <= 0f ? null
+                : new PickArea(clip.X / clip.W, clip.Y / clip.W, radius * MathF.Abs(projection.M11) / clip.W, radius * MathF.Abs(projection.M22) / clip.W);
+        };
         project = p =>
         {
             var rel = PoseConverter.ToXna(p) - eye;
