@@ -14,6 +14,13 @@ public sealed partial class ClassicNativePanesTests
     private static Action Click(NativePane pane, int x, int y) => pane.Hits.Last(h => h.Box.Contains(x, y)).Do;
 
     [Fact]
+    public void A_missing_rock_is_named_and_a_plain_one_only_once()
+    {
+        Assert.Equal("no asteroid available", Game1.NoAsteroid(DataAsteroidIGC.AabmBuildable));
+        Assert.Equal("no Helium 3 asteroid available", Game1.NoAsteroid(DataAsteroidIGC.AabmMineHe3));
+    }
+
+    [Fact]
     public void A_button_shows_its_face_and_only_an_open_one_can_be_clicked()
     {
         int clicks = 0;

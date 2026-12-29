@@ -19,7 +19,7 @@ colours any more. Two panes of the original are still not used: the information 
 | Sector map, large (`TAB`), with the sector information in it | B | the original's sector marks on black glass, grey-violet lines | the original has no large map. Its information panel opens beside the small one (dialog.mdl:1723-1742, WinTrek/sectormap.cpp:136-546); that panel is not built, the large map shows its facts |
 | Inventory pane (`F4`), hangar | A | as before | "Buy" and "Def" stand on black glass, no longer teal |
 | Loadout | A | loadoutpane.mdl, loadout.mdl:38-60, partinfo.mdl, hullinfo.mdl, WinTrek/load.cpp | the port's extras are small: revert, undock, compare, prices, ships the team could still develop |
-| Investments | A | WinTrek/loadout.cpp:276-800, dialog.mdl:5365-5371 | |
+| Investments | A | WinTrek/loadout.cpp:276-800, dialog.mdl:5365-5371 | name and price on the upper edge of each card as there (:291-361). In flight it covers part of the target pane and the weapon list; that is the original's place (dialog.mdl:5368). "no asteroid asteroid available" is said with one "asteroid" |
 | Teleport | A | teleportpane.mdl, WinTrek/teleportpane.cpp:33-140 | |
 | Team, small and large | A | teampane.mdl, WinTrek/teampane.cpp:108-500, :1757-1955 | the vote and the keys stand in a line below |
 | Game state | A | effect/gamestate.cpp:46-255, WinTrek.cpp:1566-1684, :1986-2098 | the progress of a prosperity game is left out: a client knows only its own team's |
@@ -70,6 +70,9 @@ not change.
 - `tools/ch1-classic-hud-proof` draws every part and pane in the real client.
   - Modern, against the code before CH1, at 1280x720 and 1920x1080: 28 of 32 scenes are the same in every pixel. The other four (briefing, command
     view, pod, death) differ in things that also differ between two runs of the old code: the random tip, turning alephs, a blinking mark.
+  - Modern at 5120x2160: 15 of 32 the same. In the others the 3D view was caught a part of a pixel apart (the slow software drawing);
+    seven of them differ nowhere outside the pixels which that step moves, the rest in a few hundred at most. The command view differs
+    over the whole sky and proves nothing at this size.
   - The switch, at 1280x720: 23 scenes, six times there and back, 0 pixels off in the first frame.
 
 ## Limits
