@@ -237,6 +237,16 @@ internal static class Controls
         var frame = PanelScreenFrames.KeyBindFrame(controller, new Viewport(0, 0, (int)width, (int)height), client.Get<SpriteFont>("_hudSmall"), (string?)client.Call("get_JoystickLine"));
         foreach (var row in frame.Rows)
             Is(row.Rect.X >= frame.Panel.X && row.Rect.X + row.Rect.Width <= frame.Panel.X + frame.Panel.Width, $"the key page at {width}x{height}: '{row.Text}' stays in its panel");
+        var small = client.Get<SpriteFont>("_hudSmall");
+        foreach (var line in frame.Rows.GroupBy(row => row.Position.Y))
+        {
+            float end = 0;
+            foreach (var row in line.OrderBy(row => row.Position.X))
+            {
+                Is(row.Position.X >= end, $"the key page at {width}x{height}: '{row.Text}' is on nothing else");
+                end = row.Position.X + small.MeasureString(row.Text).X * row.Scale;
+            }
+        }
     }
 
     public static void Pictures(Client client, Action<string> both)

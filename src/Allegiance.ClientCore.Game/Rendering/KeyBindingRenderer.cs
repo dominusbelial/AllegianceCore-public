@@ -92,6 +92,7 @@ public sealed class KeyBindingRenderer
             for (int i = 0; i < rows.Count; i++)
                 if (!rows[i].Header && rows[i].Action == _ctl.CurrentAction) { selRow = i; break; }
 
+            float column = KeyColumn(_small, _ctl);
             int visRows = Math.Max(1, (int)MathF.Floor((innerBottom - innerTop) / RowHeight));
             int firstRow = Math.Max(0, selRow - visRows / 2);
             for (int i = firstRow; i < Math.Min(firstRow + visRows, rows.Count); i++)
@@ -110,9 +111,9 @@ public sealed class KeyBindingRenderer
                 // (native mouseButtonCommandMap, defaultinputmap.mdl:109-116).
                 var label = _ctl.Map.LabelOf(action);
                 var kl = _small.MeasureString(label);
-                Draw(label, new Vector2(innerX + 330f, ry), KeyColor, 1f);
-                Draw(Description(_small, _ctl.ExplanationOf(action), panelX + panelW - Padding - (innerX + 330f + kl.X + 16f)),
-                    new Vector2(innerX + 330f + kl.X + 16f, ry), NoteColor, 0.82f);
+                Draw(label, new Vector2(innerX + column, ry), KeyColor, 1f);
+                Draw(Description(_small, _ctl.ExplanationOf(action), panelX + panelW - Padding - (innerX + column + kl.X + 16f)),
+                    new Vector2(innerX + column + kl.X + 16f, ry), NoteColor, 0.82f);
             }
 
             // Footer: phase message + nav hint.
@@ -146,6 +147,14 @@ public sealed class KeyBindingRenderer
         ];
         // Both screens centre the line at its full width and draw it at 0.9.
         return Array.Find(lines, line => small.MeasureString(line).X <= room) ?? lines[^1];
+    }
+
+    /// <summary>LA1 — where the keys stand: right of the longest name, so that no name runs into its key.</summary>
+    public static float KeyColumn(SpriteFont small, KeyBindingController ctl)
+    {
+        float column = 330f;
+        foreach (string action in ctl.Actions) column = MathF.Max(column, small.MeasureString(ctl.TitleOf(action)).X + 14f);
+        return column;
     }
 
     /// <summary>An explanation as far as it fits into the panel; it is drawn at <see cref="DescriptionScale"/>.</summary>

@@ -162,7 +162,7 @@ slower each time, because the enlarging costs more than the smaller picture save
 - `LA1StartWindowTests`: Modern and Best against the definitions, preset contents, old profiles, which starts show the launcher, the default window, launcher sizes and
   scalings, nothing overlapping, contrast in both themes, the Controls tab against the key page, search, swap and reset, which starts attach a headset, desktop answers and a desktop that hangs, what the reset keeps, the 15 seconds.
 - `tools/la1-start-proof check` drives the real client: every row by keys, pointer and pad, every advanced line, values against the options and the files,
-  the questions, the next start, the reset, safe settings. It passes with a remodel pack (3,433 checks) and without (3,406).
+  the questions, the next start, the reset, safe settings. It passes with a remodel pack (4,116 checks) and without (4,089).
   Keys: taking, refusing, swapping and resetting them by keyboard, each read back from the file; then a key changed in the launcher works in the main menu and in a
   skirmish, and its old key does not. VR: with a counter in place of a headset, nothing is attached before Play, and a headset that fails leaves the switch on.
   It also opens the menus at six sizes from 1024x768 to 5120x2160: nothing runs over the edge, and a click finds what is drawn there.
@@ -171,7 +171,7 @@ slower each time, because the enlarging costs more than the smaller picture save
 - `tools/la1-start-proof controls OUT SIZES` makes the pictures of Controls and of the VR row.
 - `tools/la1-start-proof pictures OUT 1280x720@100,1920x1080@125,5120x2160@200`: seven views, light and dark. The hidden screen driver has one made-up monitor of
   1024x768, so the first page's line and the "Keep this window?" picture show sizes that no real screen has.
-- Full MonoGame suite on a build machine that draws in software: 9,711 passed, 5 failed, 7 skipped of 9,723. The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
+- Full MonoGame suite on a build machine that draws in software: 9,732 passed, 5 failed, 7 skipped of 9,744 (one of them, `VP1OptionsMenuScrollTests`, after its window was made higher for the longer Visuals page, in a run of its own). The five compare pictures pixel by pixel (`P1091HudOverlapTests`,
   two cases at 1920 wide; `P1098SkyTests`, three skies) and pass on an Intel Arc Pro B50. The skipped ones need files that machine does not have.
 - Browser tests 1,035 and 69, updater tests 103, packaging tests 25: all passed. One of the 69 needs node, which the build machine lacks; it passed elsewhere.
 - The desktop program itself, started hidden in five ways: plain and `--start-window` show the launcher, `--safe-settings` too, `--window` does not, and with the launcher

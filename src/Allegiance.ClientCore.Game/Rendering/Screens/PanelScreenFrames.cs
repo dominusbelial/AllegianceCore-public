@@ -567,7 +567,7 @@ public static partial class PanelScreenFrames
         string title = ctl.Phase switch
         {
             KeyBindPhase.Browse => "CONTROLS - pick a command, press Enter to rebind (Esc closes)",
-            KeyBindPhase.Capture => $"REBIND {ctl.CapturingAction} - press the new key (Esc cancels)",
+            KeyBindPhase.Capture => $"REBIND {ctl.TitleOf(ctl.CapturingAction!)} - press the new key (Esc cancels)",
             KeyBindPhase.Conflict => "CONFLICT - that key is taken",
             KeyBindPhase.ConfirmReset => "RESET KEY BINDINGS",
             _ => "CONTROLS",
@@ -596,6 +596,7 @@ public static partial class PanelScreenFrames
         for (int i = 0; i < list.Count; i++)
             if (!list[i].Header && list[i].Action == ctl.CurrentAction) { selRow = i; break; }
 
+        float column = KeyBindingRenderer.KeyColumn(small, ctl);
         int visRows = Math.Max(1, (int)MathF.Floor((innerBottom - innerTop) / rowHeight));
         int firstRow = Math.Max(0, selRow - visRows / 2);
         for (int i = firstRow; i < Math.Min(firstRow + visRows, list.Count); i++)
@@ -615,21 +616,21 @@ public static partial class PanelScreenFrames
                 fills.Add(new(new RectangleF(innerX - 4f, ry, panelW - 2f * padding + 8f, rowHeight - 2f),
                     BindSel, "selection"));
             var asz = Measure(small, labelText);
-            // The control band is the COMMAND column only (330 px): its corner brackets must
+            // The control band is the COMMAND column only: its corner brackets must
             // not reach the key/description columns of the same line.
             rows.Add(new("keybind.row", labelText, new Vector2(innerX, ry),
-                new RectangleF(innerX, ry, 316f, rowHeight), false, 1f, BindDesc,
-                ScreenInkRole.Body, i == selRow, true, 316f));
+                new RectangleF(innerX, ry, column - 14f, rowHeight), false, 1f, BindDesc,
+                ScreenInkRole.Body, i == selRow, true, column - 14f));
             string label = ctl.Map.LabelOf(action);
             var kl = Measure(small, label);
-            rows.Add(new("", label, new Vector2(innerX + 330f, ry),
-                new RectangleF(innerX + 330f, ry, kl.X, kl.Y), false, 1f, BindKey,
+            rows.Add(new("", label, new Vector2(innerX + column, ry),
+                new RectangleF(innerX + column, ry, kl.X, kl.Y), false, 1f, BindKey,
                 ScreenInkRole.Highlight, false, false, 120f));
-            string desc = KeyBindingRenderer.Description(small, ctl.ExplanationOf(action), panelX + panelW - padding - (innerX + 330f + kl.X + 16f));
+            string desc = KeyBindingRenderer.Description(small, ctl.ExplanationOf(action), panelX + panelW - padding - (innerX + column + kl.X + 16f));
             var dsz = Measure(small, desc) * 0.82f;
-            rows.Add(new("", desc, new Vector2(innerX + 330f + kl.X + 16f, ry),
-                new RectangleF(innerX + 330f + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
-                ScreenInkRole.Dim, false, false, panelX + panelW - padding - (innerX + 330f + kl.X + 16f)));
+            rows.Add(new("", desc, new Vector2(innerX + column + kl.X + 16f, ry),
+                new RectangleF(innerX + column + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
+                ScreenInkRole.Dim, false, false, panelX + panelW - padding - (innerX + column + kl.X + 16f)));
         }
 
         if (joystickLine is not null)
