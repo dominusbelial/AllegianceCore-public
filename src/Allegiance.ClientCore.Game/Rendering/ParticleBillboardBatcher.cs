@@ -343,12 +343,7 @@ public sealed class ParticleBillboardBatcher : IDisposable
     internal void DrawQuads(VertexPositionColorTexture[] verts, short[] indices, int quads, Texture2D tex,
         Matrix view, Matrix projection, BlendState blend) => DrawTriangles(verts, quads * 4, indices, quads * 2, tex, view, projection, blend);
 
-    /// <summary>HX1 — the same for quads that share their corners.</summary>
-    internal void DrawTriangles(VertexPositionColorTexture[] verts, int vertices, short[] indices, int triangles, Texture2D tex,
-        Matrix view, Matrix projection, BlendState blend)
-        => DrawTriangles(verts, quads * 4, indices, quads * 2, tex, view, projection, blend);
-
-    /// <summary>EG1 — the same for any indexed triangles.</summary>
+    /// <summary>EG1, HX1 — the same for any indexed triangles.</summary>
     internal void DrawTriangles(VertexPositionColorTexture[] verts, int vertices, short[] indices, int triangles, Texture2D tex,
         Matrix view, Matrix projection, BlendState blend)
     {

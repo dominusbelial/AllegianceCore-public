@@ -150,9 +150,9 @@ frames over 8.3 ms only because of the flag. Game thread +0.18 ms in the battle.
 | `finalShot` | on | on | on |
 
 - The browser keeps `explosions.ejecta` and its own settings as they were.
-- `finalShot` is no part of a look. With nothing to show the result came 0.2 to 0.3 s after the end of the match, with a replay 17 s. A new match ends the replay, and any key or a click skips it for that player; a line in the picture says so. Every match is now recorded to a temporary file, at most 512 MB, deleted when the game closes.
-- **Players who come from 1.0.0 keep the old setting.** Their profile lists every switch, so `explosions.ejecta: false` looks like a choice,
-  and their look then reads "Your own". Choosing New or Best again in the options sets the new defaults.
+- `finalShot` is no part of a look. With nothing to show the result came 0.2 to 0.3 s after the end of the match, with a replay 17 s. A new match ends the replay, and `Esc` or `Enter` skips it for that player; a line in the picture says so. Every match is now recorded to a temporary file, at most 512 MB, deleted when the game closes.
+- **Players who come from 1.0.0** and had one of its looks get that look's new settings by themselves (`Rendering/SavedLooks.cs`).
+  A mix of their own stays as it is; choosing New or Best again in the options sets the new defaults.
 
 ## Other effects of the battle launcher that no ready look has
 

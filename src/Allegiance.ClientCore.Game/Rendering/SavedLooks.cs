@@ -19,7 +19,13 @@ public static class SavedLooks
         + "shieldHits.look=a,miningBeam.look=a,damageFlash.look=edge,booster.look=a,hullHits.look=classic,"
         + "stationRing.look=classic,heavyWeapons.look=classic,modelLights.look=a,factionArt.look=a,launchView=a,"
         + "chaff.look=classic,trail.perEngine=off,trail.softEnd=on,engine.factionTint=on,engine.glowFromThrust=off,engine.glowFade=off,"
-        + "engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=on";
+        + "engine.nozzleGlow=off,explosions.ejecta=off,hud.preLock=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=on,"
+        + "finalShot=off";
+
+    /// <summary>Off in every look of 1.0.0 and on in <paramref name="look"/> now: whoever had switched it on by hand wanted what the look
+    /// gives today and still has that look.</summary>
+    private static bool CameLater(string key, WholeLook look) => key.Equals(VisualFlags.FinalShotKey, StringComparison.OrdinalIgnoreCase)
+        || look == WholeLook.Best && key.Equals(VisualFlags.PreLockKey, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>The looks of 1.0.0, as what each changed in <see cref="Defaults"/>.</summary>
     private static readonly (WholeLook Look, string Changed)[] Looks =
@@ -57,7 +63,7 @@ public static class SavedLooks
         foreach (var (look, _) in Looks)
         {
             var before = Before(look);
-            if (!before.All(p => (written.GetValueOrDefault(p.Key) ?? defaults[p.Key]).Equals(p.Value, StringComparison.OrdinalIgnoreCase))) continue;
+            if (!before.All(p => CameLater(p.Key, look) || (written.GetValueOrDefault(p.Key) ?? defaults[p.Key]).Equals(p.Value, StringComparison.OrdinalIgnoreCase))) continue;
             var now = WholeLooks.Of(look).Visuals!;
             bool moved = false;
             foreach (var flag in VisualFlags.Definitions)

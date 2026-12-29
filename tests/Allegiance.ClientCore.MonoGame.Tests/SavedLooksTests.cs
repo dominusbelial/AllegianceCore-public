@@ -12,7 +12,7 @@ public sealed class SavedLooksTests
     private static string Json(WholeLook look, params (string Key, object Value)[] changed)
     {
         var all = SavedLooks.Before(look).ToDictionary(p => p.Key, p => VisualFlags.Find(p.Key) is { Kind: VisualFlagKind.Choice } ? p.Value : (object)(p.Value == "on"));
-        all["viewRange"] = 12000; all["hud.preLock"] = true;   // no look decides these
+        all["viewRange"] = 12000;   // no look decides this
         foreach (var (key, value) in changed) all[key] = value;
         return JsonSerializer.Serialize(all);
     }
@@ -42,6 +42,7 @@ public sealed class SavedLooksTests
         foreach (var (key, value) in SavedLooks.Before(look))
         {
             if (VisualFlags.Find(key) is not { } flag) continue;
+            if (key == VisualFlags.FinalShotKey || key == VisualFlags.PreLockKey && look == WholeLook.Best) continue;   // the next test
             object other = flag.Kind == VisualFlagKind.Toggle ? value != "on" : flag.Choices!.Last(c => c != value);
             string json = Json(look, (key, other));
             if (Ready.Any(l => SavedLooks.Before(l).All(p => p.Key == key ? p.Value == (other as string ?? ((bool)other ? "on" : "off")) : p.Value == SavedLooks.Before(look)[p.Key]))) continue;
@@ -50,6 +51,17 @@ public sealed class SavedLooksTests
             foreach (var (k, v) in SavedLooks.Before(look))
                 if (k != key && VisualFlags.Find(k) is { } f) Assert.Equal(v, f.Kind == VisualFlagKind.Toggle ? read.IsOn(k) ? "on" : "off" : VisualOptions.ChoiceName(f, read));
         }
+    }
+
+    [Fact]
+    public void What_a_look_gives_everybody_now_does_not_count_as_a_change()
+    {
+        var read = JsonSerializer.Deserialize<VisualOptions>(Json(WholeLook.Best, ("finalShot", true), ("hud.preLock", true)))!;
+        Assert.Equal(WholeLook.Best, Reads(read, WholeLook.Best));
+        Assert.True(read.IsOn(VisualFlags.FinalShotKey) && read.IsOn(VisualFlags.PreLockKey));
+        read = JsonSerializer.Deserialize<VisualOptions>(Json(WholeLook.New))!;
+        Assert.True(read.IsOn(VisualFlags.FinalShotKey));    // new for everyone
+        Assert.False(read.IsOn(VisualFlags.PreLockKey));
     }
 
     [Fact]
@@ -99,7 +111,7 @@ public sealed class SavedLooksTests
     public void The_table_is_what_1_0_0_wrote()
     {
         var best = SavedLooks.Before(WholeLook.Best); var original = SavedLooks.Before(WholeLook.Original);
-        Assert.Equal((35, 35), (best.Count, original.Count));
+        Assert.Equal((37, 37), (best.Count, original.Count));
         Assert.Equal(("on", "off", "b", "off"), (best["engine.factionTint"], best["engine.glowFromThrust"], best["modelLights.look"], best["explosions.ejecta"]));
         Assert.All(original.Where(p => p.Value is "on"), p => Assert.Fail(p.Key));   // nothing new is on in the original
         Assert.All(original.Where(p => p.Key.EndsWith(".look")), p => Assert.Contains(p.Value, new[] { "classic", "standard", "off" }));

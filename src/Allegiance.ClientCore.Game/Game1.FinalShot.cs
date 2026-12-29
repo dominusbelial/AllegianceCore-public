@@ -207,7 +207,7 @@ public sealed partial class Game1
         _camSmoothInit = false;
         _rewatchKeys = Keyboard.GetState();
         _rewatchMouse = Mouse.GetState();
-        shot.Skip = new(_rewatchKeys, _rewatchMouse.LeftButton == ButtonState.Pressed);
+        shot.Skip = new(_rewatchKeys);
         _finalShot = shot;
         Console.WriteLine($"[final-shot] {shot.Line}{(shot.Tape is null ? "" : ", seen by the server")}");
     }
@@ -277,7 +277,7 @@ public sealed partial class Game1
         _rewatchMouse = mouse;
         if (KeyOf("Quit").Matches(keys)) { Exit(); return; }
         double elapsed = gameTime.ElapsedGameTime.TotalSeconds;
-        bool skip = shot.Skip.Step(keys, mouse.LeftButton == ButtonState.Pressed, IsActive, elapsed);
+        bool skip = shot.Skip.Step(keys, IsActive, elapsed);
         double seconds = elapsed * FinalShotCamera.Rate(shot.Time);
         if (skip || shot.Time >= FinalShotCamera.After || shot.Live.World.GameOverResult is null) { EndFinalShot(); return; }   // over, or a new match has begun
         _rewatchMicroseconds += seconds * 1e6;
