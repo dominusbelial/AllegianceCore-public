@@ -26,33 +26,36 @@ internal static class RefillPolicy
     internal const double SwitchGain = 10;
     internal const double GiveUpSeconds = 120, RestSeconds = 45, RipcordAgainSeconds = 30;
     internal const float Repaired = 0.95f;
-    /// <summary>What every ship ahead costs: a carrier has one launch slot and serves about one ship in this time.</summary>
-    internal const double WaitSeconds = 3;
+    /// <summary>A bot sets off for a carrier only from so near, because it keeps the others away until it has landed.</summary>
+    internal const double CarrierReach = 30;
+    /// <summary>Seconds for which one of the bot programs may send a ship.</summary>
+    internal const double Turn = 10;
 
-    /// <summary>The ships that set off for this carrier before a bot count as waiting time, so that the fleet does not gather round it.</summary>
+    /// <summary>One ship at a time uses a carrier; the next one sets off when it has left. Asked for by the owner on 2026-12-29.</summary>
     internal sealed class Queue
     {
         /// <summary>Who has not been heard of for so long is no longer on its way.</summary>
         internal const double Forgotten = 2;
-        private readonly System.Collections.Concurrent.ConcurrentDictionary<short, (short Carrier, double Since, double Seen)> _coming = new();
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<short, (short Ship, double Seen)> _user = new();
 
-        public void Comes(short ship, short carrier, double since, double now) => _coming[ship] = (carrier, since, now);
-        public void Leaves(short ship) => _coming.TryRemove(ship, out _);
+        public void Comes(short ship, short carrier, double now) => _user[carrier] = (ship, now);
 
-        /// <param name="since">When this ship set off; one that has not yet stands behind all.</param>
-        /// <param name="programs">The bots are spread evenly over so many programs, and each sees only its own.</param>
-        public double Wait(short ship, short carrier, double since, double now, int programs)
+        public void Leaves(short ship)
         {
-            int ahead = 0;
-            foreach (var (other, at) in _coming)
-                if (other != ship && at.Carrier == carrier && now - at.Seen < Forgotten && (at.Since, other).CompareTo((since, ship)) < 0) ahead++;
-            return ahead * programs * WaitSeconds;
+            foreach (var (carrier, user) in _user)
+                if (user.Ship == ship) _user.TryRemove(carrier, out _);
         }
+
+        public bool IsFreeFor(short ship, short carrier, double now) =>
+            !_user.TryGetValue(carrier, out var user) || user.Ship == ship || now - user.Seen >= Forgotten;
     }
+
+    /// <summary>The bots are spread over several programs, and none sees where the others' bots are going: they take turns.</summary>
+    internal static bool MayStart(double clock, int program, int programs) => programs <= 1 || (long)(clock / Turn) % programs == program;
 
     /// <param name="NeedsAmmo">It carries a gun that uses ammunition.</param>
     /// <param name="Bombs">It is on its way to a base with bombs: its load is worth more than the ship.</param>
-    /// <param name="CarrierSeconds">The flight and the wait there. Infinite when there is none it can land on; the same for the others.</param>
+    /// <param name="CarrierSeconds">Infinite when there is none it can land on or another ship is using it; without a way the same for the others.</param>
     /// <param name="RipcordSeconds">Countdown and the flight from the arrival to the dock.</param>
     /// <param name="CalmFor">Seconds since the last hit.</param>
     internal readonly record struct View(float Hull, float Ammo, bool NeedsAmmo, bool Bombs, double CarrierSeconds, double StationSeconds,

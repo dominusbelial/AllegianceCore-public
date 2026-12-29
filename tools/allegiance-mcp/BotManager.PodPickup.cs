@@ -166,7 +166,7 @@ internal sealed partial class BotManager
                         || id != bot.LiftShip && bot.TriedLifts.TryGetValue(id, out var tried) && now - tried < LiftAgain
                         || id == bot.LiftShip && now - bot.LiftSince > PickupGiveUp) continue;
                 }
-                if (d >= nearest) continue;
+                if (d >= nearest || !comes && !carrier && id != bot.LiftShip && NearerPod(cs.World, bot, sector, l.Position, d)) continue;
                 nearest = d; found = true;
                 passing = comes || carrier ? (short)-1 : id;
                 goal = l.Position + MeetingPoint(offset, l.Velocity, pose.Velocity.Length());
@@ -183,6 +183,15 @@ internal sealed partial class BotManager
         if (!found) return false;
         cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
         return true;
+    }
+
+    /// <summary>Another pod is closer to that ship: only the nearest turns to it, or the whole group would swing about together.</summary>
+    private static bool NearerPod(ClientWorld world, ActiveBot bot, short sector, Vector3 at, float mine)
+    {
+        foreach (var ship in world.Ships.Values)
+            if (ship.ShipId != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && ship.Latest is { HullFraction: > 0f } l
+                && HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod) && (l.Position - at).Length() < mine) return true;
+        return false;
     }
 
     /// <summary>Which pilot flies to which pod, so that the pod comes to meet it.</summary>

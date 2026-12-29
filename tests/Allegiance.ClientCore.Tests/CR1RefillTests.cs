@@ -52,19 +52,21 @@ public sealed class CR1RefillPolicyTests
     }
 
     [Fact]
-    public void Ten_hurt_ships_beside_a_carrier_do_not_all_go_and_each_landing_lets_another_come()
+    public void One_ship_at_a_time_uses_a_carrier()
     {
         var queue = new RefillPolicy.Queue();
-        RefillWay Ask(short ship, double now, double since = No, RefillWay way = None) => Go(.5f, carrier: 10 + queue.Wait(ship, 1, since, now, programs: 2), now: way);
-        var coming = new List<short>();
-        for (short ship = 10; ship < 20; ship++)
-            if (Ask(ship, 0) == Carrier) { queue.Comes(ship, 1, 0, 0); coming.Add(ship); }
-        Assert.Equal([10, 11, 12], coming);
-        foreach (short ship in coming) Assert.Equal(Carrier, Ask(ship, 1, 0, Carrier));   // nobody on the way turns round
-        Assert.Equal(0, queue.Wait(19, 2, No, 0, programs: 2));                           // another carrier is free
+        Assert.True(queue.IsFreeFor(10, 1, 0));
+        queue.Comes(10, 1, 0);
+        Assert.True(queue.IsFreeFor(10, 1, 1));      // it goes on
+        Assert.False(queue.IsFreeFor(11, 1, 1));
+        Assert.True(queue.IsFreeFor(11, 2, 1));      // another carrier
         queue.Leaves(10);
-        Assert.Equal(Carrier, Ask(13, 1));
-        Assert.Equal(0, queue.Wait(19, 1, No, 10, programs: 2));                          // the others were shot on the way
+        Assert.True(queue.IsFreeFor(11, 1, 1));
+        queue.Comes(11, 1, 1);
+        Assert.True(queue.IsFreeFor(12, 1, 4));      // shot on the way
+        for (double clock = 0; clock < 100; clock += 3)
+            Assert.Single(new[] { 0, 1 }, program => RefillPolicy.MayStart(clock, program, 2));
+        Assert.True(RefillPolicy.MayStart(15, 0, 1));
     }
 
     [Fact]
@@ -143,6 +145,12 @@ public sealed partial class BotFixRegressionTests
         Assert.True(float.IsFinite(CarrierPolicy.Place(Vector3.Zero, null, [Vector3.Zero]).Length()));
     }
 
+    [Theory]
+    [InlineData(300, 2500, true)]
+    [InlineData(900, 2500, false)]     // nobody about to land: it may aim and move
+    [InlineData(300, 700, false)]      // under attack
+    public void CR1_a_carrier_keeps_steady_for_a_ship_that_lands(float lander, float enemy, bool steady) => Assert.Equal(steady, CarrierPolicy.Steady(lander, enemy));
+
     /// <summary>The nearest friendly carrier; neither an enemy's nor one in the hangar.</summary>
     [Trait("Requires", "Artwork")]
     [SkippableFact]
@@ -165,15 +173,19 @@ public sealed partial class BotFixRegressionTests
         var trip = bot.GetType().GetField("Refill")!.GetValue(bot);
         (short? Id, double Seconds) Nearest()
         {
-            var found = ((Allegiance.ClientCore.State.ShipEntity? Carrier, double Seconds))Call("NearestCarrier", Manager(bot), world, world.Ships[1], trip, 0d)!;
+            var found = ((Allegiance.ClientCore.State.ShipEntity? Carrier, double Seconds))Call("NearestCarrier", Manager(bot), world, world.Ships[1], trip, 0d, 0d)!;
             return (found.Carrier?.ShipId, found.Seconds);
         }
         Carrier(2, 1, 500);
         Carrier(3, 0, 600, station: 7);
         Assert.Null(Nearest().Id);
-        Carrier(4, 0, 4000);
-        Carrier(5, 0, 2000);
+        Carrier(4, 0, 1500);
+        Carrier(5, 0, 900);
         Assert.Equal((short)5, Nearest().Id);
-        Assert.InRange(Nearest().Seconds, 1, 60);
+        Assert.InRange(Nearest().Seconds, 1, RefillPolicy.CarrierReach);
+        cs.World.Apply(new ExportShip { ShipId = 6, SideId = 0, HullId = 15, CharacterName = "landing" });
+        cs.World.Apply(new ShipStatusMessage { ShipId = 6, HullId = 15, SectorId = 1, StationId = -1, ParentId = -1 });
+        cs.World.Apply(new SingleShipUpdate { OidTarget = 6, Ship = KillPose(6, 1, 1000) });
+        Assert.Equal((short)4, Nearest().Id);        // somebody is landing on the nearest one
     }
 }

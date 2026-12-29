@@ -16,6 +16,14 @@ internal static class CarrierPolicy
     internal const float StandOff = 3000f, KeepAway = 2200f;
     /// <summary>It stays where it is until its place has moved so far; then it goes all the way.</summary>
     internal const float Drift = 700f, There = 150f;
+    /// <summary>With a ship so near that may land, it neither turns nor sets off: the way into the bay would swing away from that ship.
+    /// An enemy within <see cref="Pressed"/> ends that.</summary>
+    internal const float Landing = 500f, Pressed = 1000f;
+
+    /// <summary>A ship so near is landing or has just been launched.</summary>
+    internal const float Busy = 300f;
+
+    public static bool Steady(float nearestLander, float nearestEnemy) => nearestLander < Landing && nearestEnemy > Pressed;
 
     /// <summary>Where to wait. <paramref name="home"/> is the base or the aleph towards home; null when there is none in reach.</summary>
     public static Vector3 Place(Vector3 at, Vector3? home, IReadOnlyList<Vector3> enemies)
@@ -48,6 +56,7 @@ internal sealed partial class BotManager
         Vector3 at, aim = default;
         Orientation facing;
         Vector3? home = null;
+        float lander = float.MaxValue;
         lock (cs.Gate)
         {
             var world = cs.World;
@@ -56,6 +65,9 @@ internal sealed partial class BotManager
             float nearest = float.MaxValue;
             foreach (var ship in world.Ships.Values)
             {
+                if (ship.SideId == bot.Side && ship.SectorId == sector && ship.ShipId != bot.ShipId && ship.ParentId < 0 && ship.StationId < 0
+                    && ship.Latest is { HullFraction: > 0f } friend && CanLandOnCarrier(ship.HullId))
+                    lander = Math.Min(lander, (friend.Position - at).Length());
                 if (ship.SideId == bot.Side || ship.SectorId != sector || ship.IsNotVisible || ship.Latest is not { HullFraction: > 0f } l
                     || HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod)) continue;
                 enemies.Add(l.Position);
@@ -96,6 +108,7 @@ internal sealed partial class BotManager
         }
         float ahead = (aim - at).Normalize() * facing.GetForward();
         MaybeFireMissile(bot, cs, now, aimOk: ahead > 0f);
+        if (CarrierPolicy.Steady(lander, (aim - at).Length())) { cs.CommandControls(new ControlData(0f, 0f, 0f, -1f), 0); return true; }
         if (bot.CarrierMoves) { CombatFlyTo(bot, bot.CarrierPlace.Value, 60f, 400f, 0); return true; }
         var turn = AutopilotSteering.Pursue(at, facing, aim);
         bool guns = ahead > 0.998f && bot.WeaponPartId is { } gun && TryWeaponBallistics(gun, out _, out float range, out _, out _) && (aim - at).Length() < range;

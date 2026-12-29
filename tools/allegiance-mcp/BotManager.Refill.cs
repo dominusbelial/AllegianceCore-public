@@ -38,8 +38,8 @@ internal sealed partial class BotManager
 
     private static bool CanLandOnCarrier(short hull) => HullCan(hull, DataHullTypeIGC.HabmLandOnCarrier) && !Catalog.IsLifepodHull(hull);
 
-    /// <summary>The friendly carrier in flight that is quickest to be served by. The caller holds the gate.</summary>
-    private (ShipEntity? Carrier, double Seconds) NearestCarrier(ClientWorld world, ShipEntity me, RefillTrip trip, double now)
+    /// <summary>The friendly carrier in flight that is quickest to reach and that no other ship is using. The caller holds the gate.</summary>
+    private (ShipEntity? Carrier, double Seconds) NearestCarrier(ClientWorld world, ShipEntity me, RefillTrip trip, double now, double clock)
     {
         if (!CanLandOnCarrier(me.HullId)) return (null, double.PositiveInfinity);
         (ShipEntity? Carrier, double Seconds) best = (null, double.PositiveInfinity);
@@ -47,11 +47,23 @@ internal sealed partial class BotManager
             if (ship.ShipId != me.ShipId && ship.SideId == me.SideId && ship.StationId < 0 && ship.ParentId < 0 && !ship.IsDead && !ship.IsGone
                 && ship.Latest is { HullFraction: > 0f } pose && HullCan(ship.HullId, DataHullTypeIGC.HabmCarrier))
             {
-                double seconds = FinaleTravelSeconds(Catalog.RepresentativeCore(), world, me, ship.SectorId, pose.Position, stopShort: 0)
-                    + CarrierQueue.Wait(me.ShipId, ship.ShipId, trip.Way == RefillWay.Carrier ? trip.Since : double.PositiveInfinity, now, Partition?.Count ?? 1);
+                if (!CarrierQueue.IsFreeFor(me.ShipId, ship.ShipId, now)) continue;
+                double seconds = FinaleTravelSeconds(Catalog.RepresentativeCore(), world, me, ship.SectorId, pose.Position, stopShort: 0);
+                if (!(trip.Way == RefillWay.Carrier && trip.Carrier == ship.ShipId)
+                    && (seconds > RefillPolicy.CarrierReach || !RefillPolicy.MayStart(clock, Partition?.Index ?? 0, Partition?.Count ?? 1)
+                        || AnotherLands(world, ship, pose.Position, me))) continue;
                 if (seconds < best.Seconds) best = (ship, seconds);
             }
         return best;
+    }
+
+    /// <summary>A ship of the other bot programs or a player's is close behind it, or has just come out.</summary>
+    private static bool AnotherLands(ClientWorld world, ShipEntity carrier, Vector3 at, ShipEntity me)
+    {
+        foreach (var ship in world.Ships.Values)
+            if (ship.ShipId != me.ShipId && ship.SideId == me.SideId && ship.SectorId == carrier.SectorId && ship.StationId < 0 && ship.ParentId < 0
+                && ship.Latest is { HullFraction: > 0f } pose && CanLandOnCarrier(ship.HullId) && (pose.Position - at).Length() < CarrierPolicy.Busy) return true;
+        return false;
     }
 
     private bool RefillAllowed(ActiveBot bot, ConnectionSession cs) => RefillEnabled && bot.Zombie is null && bot.Lease is null && !bot.IsPod
@@ -87,7 +99,7 @@ internal sealed partial class BotManager
             var type = core.HullTypes[me.HullId];
             bool gun = type.MaxAmmo > 0 && (me.Loadout ?? []).Any(p => core.PartTypes.TryGetValue(p.PartId, out var part)
                 && part.Type is DataPartTypeIGC.Weapon { CAmmoPerShot: > 0 });
-            var (carrier, carrierSeconds) = NearestCarrier(world, me, trip, now);
+            var (carrier, carrierSeconds) = NearestCarrier(world, me, trip, now, DateTime.UtcNow.TimeOfDay.TotalSeconds);
             double stationSeconds = double.PositiveInfinity, ripcordSeconds = double.PositiveInfinity;
             if (hull < RefillPolicy.CriticalHull || before != RefillWay.None)
                 foreach (var station in DockableHomes(bot, cs))
@@ -145,7 +157,7 @@ internal sealed partial class BotManager
             if (way == RefillWay.Ripcord) cs.SendRipcordRequest(trip.Home.ClusterId);
         }
         trip.Way = way;
-        if (way == RefillWay.Carrier) CarrierQueue.Comes(bot.ShipId, trip.Carrier, trip.Since, now); else CarrierQueue.Leaves(bot.ShipId);
+        if (way == RefillWay.Carrier) CarrierQueue.Comes(bot.ShipId, trip.Carrier, now); else CarrierQueue.Leaves(bot.ShipId);
         bot.TargetId = null;
         if (way == RefillWay.Carrier) { FlyToCarrier(bot, cs, trip.Carrier, now); return true; }
         FlyHomeToDock(bot, cs, trip.Home, now);     // in a countdown the server lets the ship only drift
