@@ -279,6 +279,20 @@ public sealed class LA1StartWindowTests : IDisposable
     }
 
     [Theory]
+    [InlineData("1.0.0", "59804c99b0123", null, "Version 1.0.0")]
+    [InlineData("v1.0.0", null, "1.0.0", "Version 1.0.0")]                      // the same one is no news
+    [InlineData("1.0.1", null, "1.0.0", "Version 1.0.1")]
+    [InlineData("1.0.0", null, "1.0.1", "Version 1.0.0 (1.0.1 available)")]
+    [InlineData("1.0.0", null, "soon", "Version 1.0.0")]
+    [InlineData("0.0.0", "59804C99b0123", "1.0.1", "Development build 59804c9")]
+    [InlineData("0.0.0", "unknown", null, "Development build")]                  // no hash: a branch or a path is not shown
+    [InlineData(null, null, null, "Development build")]
+    [InlineData("", "", "", "Development build")]
+    [InlineData("nonsense", null, null, "Development build")]
+    public void The_version_is_the_installed_one_or_a_development_build(string? installed, string? commit, string? staged, string text)
+        => Assert.Equal(text, ClientVersionText.Of(installed, commit, staged));
+
+    [Theory]
     [InlineData(960, 600)] [InlineData(1180, 640)] [InlineData(1248, 640)]
     public void Everything_lies_inside_the_launcher_and_nothing_on_top_of_something_else(float width, float height)
     {
@@ -307,6 +321,10 @@ public sealed class LA1StartWindowTests : IDisposable
                     // The ship stays clear of everything but the buttons below it.
                     if (item.Kind is not ItemKind.Button || page.Play is not null) Assert.True(p.Right <= layout.Ship.X + 8, $"{item.Id} is behind the ship");
                 }
+                // The version: inside, and on nothing that has a text; on the first page the name ends above it.
+                var v = layout.Version;
+                Assert.True(v.X >= 0 && v.Right <= width && v.Width >= 230 && v.Y >= (page.Play is null ? 0 : 96) && v.Bottom <= layout.Note.Y, v.ToString());
+                Assert.All(layout.Items.Select(i => i.Place).Concat(layout.Panels.Select(p => p.Place)), p => Assert.False(p.X < v.Right && v.X < p.Right && p.Y < v.Bottom && v.Y < p.Bottom, $"{p} is on the version"));
                 Assert.All(layout.Panels, p => Assert.True(p.Place.Bottom <= layout.Note.Y && p.Place.Right <= layout.Ship.X, p.ToString()));
             }
     }

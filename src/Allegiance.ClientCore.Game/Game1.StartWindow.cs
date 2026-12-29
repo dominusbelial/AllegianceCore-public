@@ -1,11 +1,13 @@
 using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Audio;
+using Allegiance.ClientCore.MonoGame.Diagnostics;
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.MonoGame.Rendering.Jet;
 using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Allegiance.ClientCore.MonoGame.StartWindow;
 using Allegiance.ClientCore.State;
+using Allegiance.Update;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -44,6 +46,8 @@ public sealed partial class Game1
     private bool _launcherShown;
     private (bool Fixed, TimeSpan Step)? _gamePace;
     private Task<float>? _desktopScale;
+    private string? _startVersion;
+    private double _startVersionAskedAt;
 
     private WindowChoice UntouchedWindow => _launchWindow ?? WindowRules.Default(_monitors, _launcherShown ? Monitors.Under(Window.Handle) : 0);
     private WindowChoice WantedWindow => _chosenWindow ?? UntouchedWindow;
@@ -341,6 +345,18 @@ public sealed partial class Game1
         else if (_systemLook is null && IsActive && ChosenTheme == ThemeChoice.System && _nowSeconds - _systemLookAskedAt > 5) _systemLook = Task.Run(SystemLooks.Read);
     }
 
+    /// <summary>The updater works on its own while the launcher is open, so its file is looked at again now and then.</summary>
+    private string StartVersion()
+    {
+        if (_startVersion is null || _nowSeconds - _startVersionAskedAt > 5)
+        {
+            string root = AppContext.BaseDirectory;
+            string? staged = File.Exists(UpdateState.PendingPath(root)) ? UpdateState.ReadPending(root)?.Version : null;
+            (_startVersion, _startVersionAskedAt) = (ClientVersionText.Of(InstalledClientVersion, CrashLog.Commit, staged), _nowSeconds);
+        }
+        return _startVersion;
+    }
+
     // ── what the rows do ────────────────────────────────────────────────────
 
     private void OpenStartWindow(IntroView then)
@@ -603,6 +619,7 @@ public sealed partial class Game1
     {
         bool first = content.Play is not null;
         if (first) paint.Write(paint.Name, "ALLEGIANCE", new(layout.Items[0].Place.X, 40, 420, 56), ink.Text);
+        paint.Write(paint.Text, StartVersion(), layout.Version, ink.Dim, first ? 0 : 1);
         foreach (var panel in layout.Panels)
         {
             paint.Plate(panel.Place, 10, ink.Panel, ink.Edge);

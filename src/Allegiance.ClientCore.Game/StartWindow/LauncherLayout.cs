@@ -22,7 +22,8 @@ public sealed record LauncherContent(IReadOnlyList<StartRow> Tabs, int Tab, Star
 
 /// <summary>LA1 — where everything in the launcher is, in units of a desktop at 100 %. No drawing.</summary>
 /// <param name="Note">The quiet line: what will start, or what the row under the pointer means.</param>
-public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnlyList<LauncherPanel> Panels, IntroRect Ship, IntroRect Note, IntroRect? Track, IntroRect? Thumb, int RowsShown)
+/// <param name="Version">Below the name on the first page, in the upper right corner on the others.</param>
+public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnlyList<LauncherPanel> Panels, IntroRect Ship, IntroRect Note, IntroRect Version, IntroRect? Track, IntroRect? Thumb, int RowsShown)
 {
     public const float Edge = 24, RowHeight = 34, PanelTitle = 32;
     private const float Head = 72, Gap = 14, FirstLeft = 56, FirstWidth = 300, SideWidth = 230;
@@ -43,7 +44,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
             items.Add(new(ItemKind.Tab, new(FirstLeft + i * FirstWidth / content.Tabs.Count, y, FirstWidth / content.Tabs.Count, 36), content.Tabs[i], i == content.Tab));
         // As large as fits beside the buttons, and a little beyond the edges of the window.
         float clear = FirstLeft + FirstWidth + 20, size = MathF.Min(height * 1.22f, (width - clear) * 1.16f);
-        return new(items, [], new(clear + (width - clear - size) / 2 + size * 0.05f, (height - size) / 2 - 14, size, size), note, null, null, 0);
+        return new(items, [], new(clear + (width - clear - size) / 2 + size * 0.05f, (height - size) / 2 - 14, size, size), note, new(FirstLeft, 98, FirstWidth, 22), null, null, 0);
     }
 
     private static LauncherLayout Settings(LauncherContent content, float width, float height, int firstRow)
@@ -108,7 +109,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
             items.Add(new(ItemKind.Button, new(width - Edge - SideWidth, at -= i == content.Links.Count - 1 ? 36 : 44, SideWidth, 36), content.Links[i]));
         float beside = Edge + left + 14, room = at - Head;
         float size = MathF.Min(room * 1.05f, (width - beside) * 1.35f);
-        return new(items, panels, new(beside, Head + (room - size) / 2 - 10, size, size), new(Edge, height - 34, width - Edge * 2, 22), track, thumb, shown);
+        return new(items, panels, new(beside, Head + (room - size) / 2 - 10, size, size), new(Edge, height - 34, width - Edge * 2, 22), new(beside, 26, width - Edge - beside, 22), track, thumb, shown);
     }
 
     /// <summary>34 where there is room; a little less in a low window.</summary>

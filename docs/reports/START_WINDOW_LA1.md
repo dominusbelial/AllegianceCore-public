@@ -10,6 +10,9 @@ Alt+L already change, through the same functions.
   The line says "own settings" when something else differs from the defaults. Escape or closing the window quits.
 - **The pod** (`p1_pod`, one constant in `LauncherShip`) is drawn by the game's own ship renderer: the remodelled one for Modern, the original one for Classic and
   without a remodel pack. It turns 9 degrees a second at 30 pictures a second and stands still when the desktop asks for less motion. The window never waits for it.
+- **The version**, quiet, under the name; in the settings in the upper right corner. It is the installed version that the game tells a server (`InstalledClientVersion`).
+  A build that was not installed as a release says "Development build" and its commit. When the updater already has a newer version on disk the line adds "(1.0.1
+  available)"; nothing is asked over the network for it.
 - **Settings, Normal:** quality, how the game is shown, resolution, monitor (with more than one), VR headset, five volumes, mouse, colours.
   Borderless has one size only, the monitor's: plain text without arrows, and the line below says how to get another. The log has one line per monitor with the
   number of modes SDL reports.

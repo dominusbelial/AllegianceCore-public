@@ -48,6 +48,10 @@ try
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size, controls: true);
             break;
+        case ["version", var output, var sizes]:
+            Directory.CreateDirectory(output);
+            foreach (string size in sizes.Split(',')) Pictures(output, size, version: true);
+            break;
         case ["menus", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, true, false); break;
         case ["sides", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, false, true); break;
         case ["cost", var size]: int[] at = size.Split('x').Select(int.Parse).ToArray(); Menus.Cost(at[0], at[1]); break;
@@ -58,7 +62,7 @@ try
 catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 finally { Directory.Delete(work, true); }
 
-static void Pictures(string output, string screen, bool controls = false)
+static void Pictures(string output, string screen, bool controls = false, bool version = false)
 {
     int[] at = screen.Split('x', '@').Select(int.Parse).ToArray();
     Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_DISPLAY_SCALE", (at[2] / 100f).ToString());
@@ -78,8 +82,20 @@ static void Pictures(string output, string screen, bool controls = false)
         File.WriteAllBytes(Path.Combine(output, $"{name}-{(dark ? "dark" : "light")}-{screen}.png"), (client.Get<bool>("_keyBindVisible") ? client.Frame(out int width, out int height) : client.Picture(out width, out height)) is var pixels ? CapturePngSaver.Encode(pixels, width, height) : []);
     }
     void Both(string name) { Shot(name, true); Shot(name, false); }
-    client.PodReady();
     if (controls) { Controls.Pictures(client, Both); return; }
+    if (version)
+    {
+        // This tool is no installed release, so the texts of one are set.
+        Both("version-development");
+        client.Set("_startVersionAskedAt", 1e9);
+        client.Set("_startVersion", ClientVersionText.Of("1.0.0", null, null));
+        Both("version-release");
+        client.Set("_startVersion", ClientVersionText.Of("1.0.0", null, "1.0.1"));
+        Both("version-update");
+        client.Click("Button:Settings");
+        Both("version-settings");
+        return;
+    }
     Both("1-first");
     client.Click("Tab:Classic"); client.PodReady();
     Both("2-classic");
@@ -454,6 +470,7 @@ internal static class Check
         }
         client.Press(Keys.Escape);
         Is(client.Model.Page == StartPage.First, "ESC goes back to the first page");
+        Version(client);
         client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new()); client.Pad(new() { Accept = true }); client.Set("_iEnter", false); client.Pad(new());
         Is(client.Model.Page == StartPage.Normal, "the pad opens the settings");
         client.Pad(new() { RightShoulder = true }); client.Pad(new());
@@ -536,9 +553,22 @@ internal static class Check
         Is(Saved.SkipStartWindow, "do not show again is saved");
     }
 
+    /// <summary>The start window shows the version that a server is told, and nothing of it is cut off.</summary>
+    private static void Version(Client client)
+    {
+        var paint = client.Get<LauncherPainter?>("_launcherPainter")!;
+        string shown = client.Get<string?>("_startVersion")!;
+        string told = (string)typeof(Game1).GetField("InstalledClientVersion", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        Is(shown.StartsWith(told == "0.0.0" ? "Development build" : "Version " + told), "the version a server is told: " + shown);
+        foreach (string text in new[] { shown, ClientVersionText.Of("1.10.10", null, "1.10.11"), ClientVersionText.Of(null, "0123456789", null) })
+            foreach (var (width, height) in new[] { (LauncherWindow.LeastWidth, LauncherWindow.LeastHeight), (1248, 640) })
+                Is(LauncherLayout.Of(client.Content, width, height, 0).Version is var place && paint.Fit(paint.Text, text, place.Width) == text, $"{text} has room at {width}x{height}: {paint.Wide(paint.Text, text):F0} of {place.Width:F0}");
+    }
+
     /// <summary>Borderless has the monitor's size only: plain text, and neither a click nor a key changes it.</summary>
     private static void SizeRow(Client client)
     {
+        Version(client);
         var paint = client.Get<LauncherPainter?>("_launcherPainter")!;
         client.Set("_chosenWindow", null); client.Frames(1);
         var item = client.Item("Fixed:Resolution");
