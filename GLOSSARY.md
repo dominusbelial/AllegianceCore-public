@@ -1705,6 +1705,9 @@ list in **reverse**.
   that is drawn, classic or remodelled: middle, two half-axes that follow a slanted rim, measured from behind as a map of depths, in
   the background when the model is loaded. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/EG1EngineBulbTests.cs`; pictures, table
   and cost: `tools/eg1-engine-proof/Program.cs`; report: `docs/reports/ENGINE_GLOW_EG1.md`.
+- **Saved looks (EG1)** — `src/Allegiance.ClientCore.Game/Rendering/SavedLooks.cs`: a profile holds switches, not the name of the whole
+  look. The table has the looks as 1.0.0 saved them; a profile that is exactly one of them gets that look as it is today, once, when it
+  is loaded. An option that joins a look belongs in the table. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/SavedLooksTests.cs`.
 - **Camera axes (BB1)** — `src/Allegiance.ClientCore.Game/Rendering/CameraAxes.cs`: the one way to read the camera's
   right, up and forward from a view matrix. `Matrix.CreateLookAt` keeps them in the COLUMNS; the rows (and the matrix's
   `Right`/`Up`/`Forward` properties) mix them, so quads turned edge-on at 45° and sounds panned to the wrong ear. Used by

@@ -692,6 +692,9 @@ public sealed class VisualOptions
         return VisualFlags.Find(key)?.DefaultOn ?? false;
     }
 
+    /// <summary>EG1 — the look these options were moved to when they were read from an older profile (<c>SavedLooks</c>).</summary>
+    internal WholeLook? MovedTo { get; set; }
+
     /// <summary>A numeric value; an unset/unknown key reads the table default (0).</summary>
     public float Value(string key)
         => _numbers.TryGetValue(key, out float value) ? value : VisualFlags.Find(key)?.DefaultValue ?? 0f;
@@ -906,6 +909,9 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
         using var document = JsonDocument.ParseValue(ref reader);
         foreach (var property in document.RootElement.EnumerateObject())
             result.ApplyJson(property.Name, property.Value);
+#if !BROWSER
+        result.MovedTo = SavedLooks.Move(document.RootElement, result);
+#endif
         return result;
     }
 

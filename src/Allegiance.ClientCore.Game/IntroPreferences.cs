@@ -257,6 +257,14 @@ public sealed class IntroPreferences
             if (string.IsNullOrWhiteSpace(json)) return new IntroPreferences();
             var prefs = JsonSerializer.Deserialize<IntroPreferences>(json, JsonOptions) ?? new IntroPreferences();
             prefs.Normalize();
+#if !BROWSER
+            // EG1 — once: the saved profile then has the new switches.
+            if ((prefs.Visuals?.MovedTo ?? prefs.OtherLook?.Visuals?.MovedTo) is { } look)
+            {
+                Console.WriteLine($"[look] the profile had the look \"{Rendering.WholeLooks.Name(look)}\" of an older version; it now has that look as it is today");
+                prefs.Save(path, storage);
+            }
+#endif
             return prefs;
         }
         catch (Exception)
