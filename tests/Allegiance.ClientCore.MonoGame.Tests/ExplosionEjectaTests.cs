@@ -292,6 +292,13 @@ public sealed class ExplosionEjectaTests
         Assert.True(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric, EffectsDetail.Medium));
         Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Enhanced, EffectsDetail.High));
         Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Native, EffectsDetail.High));
+        // HX1 — Low has the fire alone; the Original look (no Volumetric tier, or the flag off) has neither.
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric, EffectsDetail.Low));
+        Assert.True(VisualFlags.ExplosionFireActive(visuals, EffectsQuality.Volumetric));
+        Assert.False(VisualFlags.ExplosionFireActive(visuals, EffectsQuality.Native));
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, false);
+        Assert.False(VisualFlags.ExplosionFireActive(visuals, EffectsQuality.Volumetric));
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, true);
 
         var live = pools.SyncEjecta(true);
         Assert.Same(live, pools.SyncEjecta(true));

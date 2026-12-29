@@ -297,9 +297,9 @@ public static class VisualFlags
     private const bool EjectaByDefault = true;
 #endif
 
-    /// <summary>FX1 — the ejecta rule: the flag is on and the Volumetric tier is live. HX1 — Low detail keeps the simple explosions.</summary>
+    /// <summary>FX1 — the ejecta rule. HX1 — Low detail has the fire without the sparks, smoke and debris.</summary>
     public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality, EffectsDetail detail) =>
-        quality == EffectsQuality.Volumetric && detail != EffectsDetail.Low && visuals.IsOn(ExplosionEjectaKey);
+        detail != EffectsDetail.Low && ExplosionFireActive(visuals, quality);
 
     /// <summary>DW1 — damaged remodelled ships show panel seams, then edge wear, then molten cracks,
     /// step by step with their native damage smoke. PBR lighting and an HD pack with damage masks
@@ -638,6 +638,10 @@ public static class VisualFlags
         }
         return null;
     }
+
+    /// <summary>HX1 — the fire that belongs to the ejecta: the flag is on and the Volumetric tier is live, at every detail.</summary>
+    public static bool ExplosionFireActive(VisualOptions visuals, EffectsQuality quality) =>
+        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
 }
 
 /// <summary>

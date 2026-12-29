@@ -1464,13 +1464,16 @@ public sealed partial class Game1
                 var ejecta = GatherExplosionEjecta(ownSectorId, cameraEye, view, nowLocalMs);
                 // BB3 — the native shock ring for the volumes below (the two older tiers draw their own).
                 bool raymarched = _volumetricTech == VolumetricTechnique.RaymarchA;
+                // HX1 — Low detail has the same fire, without the ejecta around it.
+                bool newFire = ejecta is not null || raymarched && _upscaling.Effects == EffectsDetail.Low
+                    && VisualFlags.ExplosionFireActive(_visuals, ShownEffects);
                 var rings = ShownEffects == EffectsQuality.Volumetric ? _shockRings : null;
                 if (rings is not null) rings.HeavyStations = _visuals.Choice(Rendering.VisualFlags.StationRingLookKey) == 1;
                 rings?.Gather(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view);
                 PassMarks.Done("gather");
                 // The near-quality volumes and the smoke hide what is behind them without writing depth, so part of
                 // the ring goes first. Displaced spheres do write depth: there it follows them.
-                if (ejecta is not null && raymarched) rings?.DrawFar(view, proj);
+                if (newFire && raymarched) rings?.DrawFar(view, proj);
                 PassMarks.Done("ring far");
                 if (ejecta is not null)
                     _ejectaRenderer!.DrawBehind(ejecta, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
@@ -1481,7 +1484,7 @@ public sealed partial class Game1
                     // with raymarched (A) or displaced-sphere (B) volumes; the
                     // native shock ring around them is drawn here (BB3).
                     if (ShownEffects == EffectsQuality.Volumetric
-                        && _volumetricTech == VolumetricTechnique.RaymarchA && RaymarchedVolumes(ejecta is not null) is { } vol)
+                        && _volumetricTech == VolumetricTechnique.RaymarchA && RaymarchedVolumes(newFire) is { } vol)
                         vol.Draw(_drawExplosions, ownSectorId, cameraEye, view, proj,
                             (float)_gameSeconds, _softContext ?? Rendering.SoftParticleContext.Off, nowLocalMs);
                     else if (ShownEffects == EffectsQuality.Volumetric
@@ -1495,11 +1498,11 @@ public sealed partial class Game1
                         _explosionRenderer.Draw(_drawExplosions, ownSectorId, nowLocalMs, cameraEye, view, proj);
                 }
                 PassMarks.Done("fire");
-                if (ejecta is null) rings?.Draw(view, proj);
+                if (!newFire) rings?.Draw(view, proj);
                 else if (!raymarched) rings?.DrawFar(view, proj);
                 if (ejecta is not null)
                     _ejectaRenderer!.DrawInFront(ejecta, view, proj, _sectorLighting, vfxNear, vfxFar, vfxOccluder, _softContext);
-                if (ejecta is not null) rings?.DrawNear(view, proj);
+                if (newFire) rings?.DrawNear(view, proj);
                 PassMarks.Done("ring near");
 
                 DrawCrystalLance(me, myPose, cameraEye, view, proj, gameTime, hdr);   // P1164

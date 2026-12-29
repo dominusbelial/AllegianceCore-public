@@ -154,7 +154,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Engine glow follows thrust (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off | not measured | — |
 | Engine glow fades (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off | not measured | — |
 | Calm engine glow (`engine.nozzleGlow`) | Evenly lit nozzle openings with a soft halo instead of a bright decal; not while the afterburner fires. | off | not measured | — |
-| Explosion sparks and debris (`explosions.ejecta`) | Sparks, smoke and debris thrown out by blasts. Its smoke can hide other ships behind a blast. It ends when the original's explosion ends. Low effects detail and the browser keep the simple explosions. | on; off in the Original look | less than the plain new explosions in a large battle; one blast that fills the picture up to 1.1 ms more, inside the smoke of a large ship up to 4.3 ms (Arc Pro B50, 3840x2160, Medium) | Volumetric effects tier (`--fx volumetric`), effects detail Medium or High |
+| Explosion sparks and debris (`explosions.ejecta`) | Sparks, smoke and debris thrown out by blasts. Its smoke can hide other ships behind a blast. It ends when the original's explosion ends. Low effects detail has the same fire without sparks, smoke and debris. The browser keeps the simple explosions. | on; off in the Original look | less than the plain new explosions in a large battle; one blast that fills the picture up to 1.1 ms more, inside the smoke of a large ship up to 4.3 ms (Arc Pro B50, 3840x2160, Medium) | Volumetric effects tier (`--fx volumetric`), effects detail Medium or High |
 
 ### Damage
 
@@ -312,7 +312,7 @@ drawing on top of the original:
 ```
 
 Also set **Effects detail** to **Low** in the in-flight Ctrl+F6 panel (drops soft
-particles and bloom), and keep Debris at 0 if you want the dust field gone.
+particles, bloom, and the sparks, smoke and debris of explosions), and keep Debris at 0 if you want the dust field gone.
 
 What is proven: faction engine glow costs about +0.3 ms (software rendering); ejecta costs time only when a blast
 fills the picture (`docs/reports/HYBRID_EXPLOSIONS_HX1.md`); the
