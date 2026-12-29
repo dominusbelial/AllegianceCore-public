@@ -59,6 +59,8 @@ public sealed class CR1RefillPolicyTests
         queue.Comes(10, 1, 0);
         Assert.True(queue.IsFreeFor(10, 1, 1));      // it goes on
         Assert.False(queue.IsFreeFor(11, 1, 1));
+        Assert.True(queue.IsExpected(1, 1));
+        Assert.False(queue.IsExpected(1, 3));
         Assert.True(queue.IsFreeFor(11, 2, 1));      // another carrier
         queue.Leaves(10);
         Assert.True(queue.IsFreeFor(11, 1, 1));
@@ -146,10 +148,12 @@ public sealed partial class BotFixRegressionTests
     }
 
     [Theory]
-    [InlineData(300, 2500, true)]
-    [InlineData(900, 2500, false)]     // nobody about to land: it may aim and move
-    [InlineData(300, 700, false)]      // under attack
-    public void CR1_a_carrier_keeps_steady_for_a_ship_that_lands(float lander, float enemy, bool steady) => Assert.Equal(steady, CarrierPolicy.Steady(lander, enemy));
+    [InlineData(true, 2500, 2500, true)]      // it has set off: from then on
+    [InlineData(false, 300, 2500, true)]
+    [InlineData(false, 900, 2500, false)]     // nobody about to land: it may aim and move
+    [InlineData(true, 300, 700, false)]       // under attack
+    public void CR1_a_carrier_keeps_steady_for_a_ship_that_lands(bool expected, float lander, float enemy, bool steady) =>
+        Assert.Equal(steady, CarrierPolicy.Steady(expected, lander, enemy));
 
     /// <summary>The nearest friendly carrier; neither an enemy's nor one in the hangar.</summary>
     [Trait("Requires", "Artwork")]

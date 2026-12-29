@@ -46,6 +46,9 @@ internal static class RefillPolicy
                 if (user.Ship == ship) _user.TryRemove(carrier, out _);
         }
 
+        /// <summary>A ship is on its way to this carrier.</summary>
+        public bool IsExpected(short carrier, double now) => _user.TryGetValue(carrier, out var user) && now - user.Seen < Forgotten;
+
         public bool IsFreeFor(short ship, short carrier, double now) =>
             !_user.TryGetValue(carrier, out var user) || user.Ship == ship || now - user.Seen >= Forgotten;
     }

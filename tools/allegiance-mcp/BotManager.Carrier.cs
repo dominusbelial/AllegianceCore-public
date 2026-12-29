@@ -16,14 +16,14 @@ internal static class CarrierPolicy
     internal const float StandOff = 3000f, KeepAway = 2200f;
     /// <summary>It stays where it is until its place has moved so far; then it goes all the way.</summary>
     internal const float Drift = 700f, There = 150f;
-    /// <summary>With a ship so near that may land, it neither turns nor sets off: the way into the bay would swing away from that ship.
-    /// An enemy within <see cref="Pressed"/> ends that.</summary>
-    internal const float Landing = 500f, Pressed = 1000f;
+    /// <summary>For a ship that comes to land the pilot neither turns nor flies on: the way into the bay would swing away from it. That is
+    /// one that has set off, or a damaged one of another bot program or a player's so near. An enemy within <see cref="Pressed"/> ends it.</summary>
+    internal const float Landing = 800f, Pressed = 1000f, Damaged = 0.7f;
 
     /// <summary>A ship so near is landing or has just been launched.</summary>
     internal const float Busy = 300f;
 
-    public static bool Steady(float nearestLander, float nearestEnemy) => nearestLander < Landing && nearestEnemy > Pressed;
+    public static bool Steady(bool expected, float nearestLander, float nearestEnemy) => (expected || nearestLander < Landing) && nearestEnemy > Pressed;
 
     /// <summary>Where to wait. <paramref name="home"/> is the base or the aleph towards home; null when there is none in reach.</summary>
     public static Vector3 Place(Vector3 at, Vector3? home, IReadOnlyList<Vector3> enemies)
@@ -49,8 +49,7 @@ internal sealed partial class BotManager
     /// <summary>True when the bot holds its carrier back this tick. A carrier in a base attack flies with its wing as before.</summary>
     private bool TryHoldCarrier(ActiveBot bot, ConnectionSession cs, short sector, double now)
     {
-        if (sector < 0 || bot.FinaleBomberActive || !HullCan(ActualHullId(bot), DataHullTypeIGC.HabmCarrier)
-            || bot.TargetSector is { } goal && goal != sector) { bot.CarrierPlace = null; return false; }
+        if (sector < 0 || bot.FinaleBomberActive || !HullCan(ActualHullId(bot), DataHullTypeIGC.HabmCarrier)) { bot.CarrierPlace = null; return false; }
         var enemies = new List<Vector3>();
         short target = -1;
         Vector3 at, aim = default;
@@ -66,7 +65,7 @@ internal sealed partial class BotManager
             foreach (var ship in world.Ships.Values)
             {
                 if (ship.SideId == bot.Side && ship.SectorId == sector && ship.ShipId != bot.ShipId && ship.ParentId < 0 && ship.StationId < 0
-                    && ship.Latest is { HullFraction: > 0f } friend && CanLandOnCarrier(ship.HullId))
+                    && ship.Latest is { HullFraction: > 0f and < CarrierPolicy.Damaged } friend && CanLandOnCarrier(ship.HullId))
                     lander = Math.Min(lander, (friend.Position - at).Length());
                 if (ship.SideId == bot.Side || ship.SectorId != sector || ship.IsNotVisible || ship.Latest is not { HullFraction: > 0f } l
                     || HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod)) continue;
@@ -87,6 +86,14 @@ internal sealed partial class BotManager
                     }
             }
         }
+        bool steady = CarrierPolicy.Steady(CarrierQueue.IsExpected(bot.ShipId, now), lander, enemies.Count == 0 ? float.MaxValue : (aim - at).Length());
+        if (steady && (enemies.Count == 0 || bot.TargetSector is { } on && on != sector))     // on its way, or nobody to shoot at
+        {
+            bot.LastCluster = sector;
+            cs.CommandControls(new ControlData(0f, 0f, 0f, -1f), 0);
+            return true;
+        }
+        if (bot.TargetSector is { } goal && goal != sector) { bot.CarrierPlace = null; return false; }
         if (enemies.Count == 0) { bot.CarrierPlace = null; bot.TargetId = null; return false; }
         var place = CarrierPolicy.Place(at, home, enemies);
         if (bot.CarrierPlace is not { } old || (old - place).Length() > CarrierPolicy.Drift) (bot.CarrierPlace, bot.CarrierMoves) = (place, true);
@@ -108,7 +115,7 @@ internal sealed partial class BotManager
         }
         float ahead = (aim - at).Normalize() * facing.GetForward();
         MaybeFireMissile(bot, cs, now, aimOk: ahead > 0f);
-        if (CarrierPolicy.Steady(lander, (aim - at).Length())) { cs.CommandControls(new ControlData(0f, 0f, 0f, -1f), 0); return true; }
+        if (steady) { cs.CommandControls(new ControlData(0f, 0f, 0f, -1f), 0); return true; }
         if (bot.CarrierMoves) { CombatFlyTo(bot, bot.CarrierPlace.Value, 60f, 400f, 0); return true; }
         var turn = AutopilotSteering.Pursue(at, facing, aim);
         bool guns = ahead > 0.998f && bot.WeaponPartId is { } gun && TryWeaponBallistics(gun, out _, out float range, out _, out _) && (aim - at).Length() < range;
