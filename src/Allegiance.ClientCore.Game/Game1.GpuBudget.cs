@@ -613,6 +613,7 @@ public sealed partial class Game1
         if (_budgetCapture is not null) return;
         if (Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_FRAME") is { Length: > 0 }) return;
         if (!_graphicsSettingsVisible && _frameTelemetry is null) return;
+        BeginPagesBelowBar();   // CH1
         using var page = PageScale();
         _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
         if (_graphicsSettingsVisible)
@@ -657,6 +658,7 @@ public sealed partial class Game1
             _spriteBatch.Text(_hudSmall, _frameTelemetry.Overlay, new Vector2(8, y), Color.White);
         }
         _spriteBatch.End();
+        EndPagesBelowBar();
     }
     protected override void EndDraw()
     {

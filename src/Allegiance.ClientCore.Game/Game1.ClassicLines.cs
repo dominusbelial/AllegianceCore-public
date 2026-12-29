@@ -73,17 +73,6 @@ public sealed partial class Game1
         if (top < bottom) _classicFootBox = new((int)x - 4, (int)top - 4, (int)width + 8, (int)(bottom - top) + 8);
     }
 
-    /// <summary>In the corner over the orders, beside the chat: the original's top edge is the chat's.</summary>
-    private void DrawClassicSkirmishStatus(string text, bool failed)
-    {
-        var view = GraphicsDevice.Viewport;
-        var (font, scale, line) = ClassicLineFont(view);
-        string[] rows = ClassicWrap(text, ChatPaneLayout.Left(view.Width) - 24f, font, scale);
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        for (int i = 0; i < rows.Length; i++) ClassicText(font, rows[i], new(12f, 4f + i * line), failed ? Color.Red : HudInk.CortText, scale);
-        _spriteBatch.End();
-    }
-
     /// <summary>With a dark edge below it: there is no panel, and the view behind can be bright.</summary>
     private void ClassicText(SpriteFont font, string text, Vector2 at, Color ink, float scale)
     {

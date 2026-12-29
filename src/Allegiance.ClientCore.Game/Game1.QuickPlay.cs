@@ -226,10 +226,11 @@ public sealed partial class Game1
         _quickPlayNoticeBox = Rectangle.Empty;
         if ((_quickPlayNotice ?? _reconnectToast ?? ScoutStartLine ?? RemodelWaitLine()) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
         // In flight it is one of the HUD's lines, which have a size of their own.
+        if (_state == ClientState.ReadyCheck) BeginPagesBelowBar();
         using var page = MenuZoom.Use(_state == ClientState.ReadyCheck ? PageZoom : 1f);
         var vp = _state == ClientState.ReadyCheck ? PageViewport : GraphicsDevice.Viewport;
         var lines = WrapText(text, vp.Width - 72f);
-        float y = 36f;
+        float y = _belowBar ? 36f : MathF.Max(36f, _pageTop + 6f);   // CH1
         _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         _quickPlayNoticeBox = new Rectangle(16, (int)y - 6, vp.Width - 32, lines.Count * 22 + 12);
         _spriteBatch.Draw(_whitePixel, _quickPlayNoticeBox, HudInk.Of(new Color(12, 30, 40, 235)));
@@ -240,6 +241,7 @@ public sealed partial class Game1
             y += 22f;
         }
         _spriteBatch.End();
+        EndPagesBelowBar();
     }
 
     // ── drawing (every screen skin, through the shared sub-view frame) ─────

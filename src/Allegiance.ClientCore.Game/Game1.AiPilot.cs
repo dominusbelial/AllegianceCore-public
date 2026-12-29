@@ -282,7 +282,7 @@ public sealed partial class Game1
     private void DrawAiPilotLine()
     {
         _aiPilotBox = Rectangle.Empty;
-        if (!AiPilotFlies || _state != ClientState.Flying || _hudHidden || _frame.Result is not null) return;
+        if (!AiPilotFlies || _state != ClientState.Flying || _hudHidden || _frame.Result is not null || PageFillsWindow) return;
         bool modern = ActiveHud.Id == HudSkinIds.Modern;
         var ink = modern ? new Color(120, 220, 255) : PortLineInk;
         string text = HudFormat.Printable(AiPilotLine(KeyOf(AiPilotTakeover.Toggle).Label, _aiPilot!.Moment.Doing, _nowSeconds - _aiSince));

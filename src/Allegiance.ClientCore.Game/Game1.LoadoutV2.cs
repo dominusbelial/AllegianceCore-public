@@ -102,7 +102,7 @@ public partial class Game1
         LoadoutV2PreviewCamera camera;
         try
         {
-            GraphicsDevice.Viewport = new Viewport((int)preview.X, (int)preview.Y,
+            GraphicsDevice.Viewport = new Viewport((int)preview.X, viewport.Y + (int)preview.Y,
                 (int)preview.Width, (int)preview.Height);
             camera = DrawDockedHullPreview(gameTime, shop, _loadoutV2Frame.Comparing ? _loadoutV2Layout.CompareArea : null, (viewport, preview));
         }

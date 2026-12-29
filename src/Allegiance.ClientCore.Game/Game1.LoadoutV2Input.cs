@@ -52,7 +52,7 @@ public partial class Game1
                 nav.LeftShoulder, nav.RightShoulder));
         // The scripted hangar pointer (real-window proofs, headless tests) wins,
         // exactly as it does for the hangar screen's own buttons.
-        var mouse = HangarScriptMouse ?? ReadProofMouse();
+        var mouse = BelowBar(HangarScriptMouse ?? ReadProofMouse());
         var pointer = new LoadoutV2Pointer(mouse.X, mouse.Y,
             mouse.LeftButton == ButtonState.Pressed, mouse.ScrollWheelValue);
         var result = LoadoutV2InputRouter.Step(LoadoutV2ModelFor(_shopModel), _loadoutV2Layout, live, keys, pointer);

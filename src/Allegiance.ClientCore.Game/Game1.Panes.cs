@@ -754,8 +754,8 @@ public sealed partial class Game1
     private void HandleInvestmentTouch(Rendering.InvestmentPaneModel model)
     {
         if (NativePaneShown || !TouchAvailable()) return;   // CH1 — the original's pane has its own click places
-        var vp = HudViewport;
-        foreach (var (x, y) in TouchReleasedPointsNow())
+        var vp = PagesWindow;
+        foreach (var (x, y) in TapsBelowBar())
         {
             if (Rendering.DockedTouchZones.InvestRect(vp.Width, vp.Height).Contains(x, y))
             { _investActive = false; return; }
@@ -793,8 +793,8 @@ public sealed partial class Game1
             RunShopHover(null);
             return;
         }
-        var mouse = ReadProofMouse();
-        var vp = HudViewport;
+        var mouse = BelowBar(ReadProofMouse());
+        var vp = PagesWindow;
         int idx = Rendering.DockedTouchZones.RowIndex(vp.Width, vp.Height, _shopModel.RowCount, mouse.X, mouse.Y);
         RunShopHover(idx < 0 ? null : idx);
     }
@@ -827,9 +827,9 @@ public sealed partial class Game1
     private void HandleDockedTouch(ShipEntity mySe)
     {
         if (NativePaneShown || !TouchAvailable()) return;   // CH1
-        var vp = HudViewport;
+        var vp = PagesWindow;
         float w = vp.Width, h = vp.Height;
-        var taps = TouchReleasedPointsNow();
+        var taps = TapsBelowBar();
         if (taps.Count == 0) return;
 
         bool active = !_launchSent && !_chatActive && !_qcMenuOpen;
@@ -1389,7 +1389,7 @@ public sealed partial class Game1
     /// <see cref="Rendering.GameOverScreenRenderer"/>'s last draw.</summary>
     private void HandleGameOverTableClick()
     {
-        var mouse = ReadProofMouse();
+        var mouse = BelowBar(ReadProofMouse());
         bool down = mouse.LeftButton == Microsoft.Xna.Framework.Input.ButtonState.Pressed;
         bool edge = down && !_gameOverHeaderClickWasDown;
         _gameOverHeaderClickWasDown = down;

@@ -203,7 +203,7 @@ public sealed partial class Game1
     private void DrawAiCommanderLine()
     {
         _aiCommanderBox = Rectangle.Empty;
-        if (_state != ClientState.Flying || _hudHidden || _frame.Result is not null || WhyNoAiCommander() is not null) return;
+        if (_state != ClientState.Flying || _hudHidden || _frame.Result is not null || PageFillsWindow || WhyNoAiCommander() is not null) return;
         bool player = _skirmish!.PlayerCommands, modern = ActiveHud.Id == HudSkinIds.Modern;
         var ink = modern ? new Color(120, 220, 255) : PortLineInk;
         string text = HudFormat.Printable(AiCommanderLine(player, KeyOf(AiCommanderKey).Label));
