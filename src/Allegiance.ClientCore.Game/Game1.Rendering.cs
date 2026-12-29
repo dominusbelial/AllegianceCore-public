@@ -288,6 +288,7 @@ public sealed partial class Game1
         BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)
         ShowHudInk();   // CH1
         ForgetNativePanes();
+        (_belowBar, _pageTop) = (false, 0);
         if (_benchReplay is { } replay)
             gameTime = new(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
         else if (Rewatching) gameTime = new(TimeSpan.FromSeconds(_rewatchMicroseconds / 1e6), _rewatchFrameTime);
@@ -388,6 +389,9 @@ public sealed partial class Game1
     private void DrawPreparedFrame(GameTime gameTime, bool renderScene, bool capThis)
     {
         DrawMenuPicture();   // GM2
+        LayOutSkirmishBar();   // CH1
+        _aiLinesDrawn = false;
+        if (_state != ClientState.Flying) BeginPagesBelowBar();
         if (_state == ClientState.Lobby)
         {
             DrawLobby();
@@ -1652,7 +1656,10 @@ public sealed partial class Game1
         // mini-map pane (and the radar above) while it is active. DrawStarmap()
         // internally picks the view from _minimapExpanded.
         if (!_directorActive && !_nativeHangarScreen)
+        {
+            if (!_dockedActive) DrawAiLines();   // CH1 — a part of the view: the large map, the quick chat and the pages lie over them
             _drawFrameMap?.Invoke();
+        }
 
         // Classic's chat/cargo/parts phase stays above the starmap. Modern
         // already composes these groups in its main HUD pass.
@@ -1667,23 +1674,26 @@ public sealed partial class Game1
 
             // P217 — the quick-chat voice-macro menu, on top of the chat log
             // (itself above the HUD). Only drawn while a menu level is open.
+            BeginPagesBelowBar();
             if (_qcMenuOpen && _qcMenuNode is { } qn && _qcMenuPath.Count > 0 && !DrawNativeQuickChat(qn))   // CH1
                 ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.QuickChatFrame(
                     qn, _qcMenuPath, GraphicsDevice.Viewport, _hudSmall));
         }
+        EndPagesBelowBar();
 
         // The hangar is the backdrop; console panes and popups belong above
         // it (native backdrop/console image layers, WinTrek.cpp:3224-3229).
         DrawHangarControls();
         DrawHangarCaptions();   // MA-016
+        DrawAiLines();   // over the hangar
+        BeginPagesBelowBar();
 
         // P752c — the game-over result panel replaces the in-flight UI, so every
         // in-flight pane (scoreboard / pilot info / briefing / team pane) must be
         // hidden while it is up — their translucent panels otherwise show
         // through the game-over panel's edges. The game-over draw below uses the
         // exact same condition.
-        bool gameOverUp = (_state is ClientState.Flying or ClientState.ReadyCheck)
-            && _frame.Result is not null && !ResultWaitsForFinalShot;
+        bool gameOverUp = GameOverUp;
 
         // P265 — B scoreboard overlay: the real in-mission roster (name / side /
         // kills / deaths) from ClientWorld.ScoreRoster. Drawn as a compact panel
@@ -1896,7 +1906,9 @@ public sealed partial class Game1
             _hudRenderer.DrawDockedObjectives(_frameObjectives, GraphicsDevice.Viewport);
         }
         DrawFirstFlightPrompt();
-        DrawWingMenu();   // CB2
+        EndPagesBelowBar();
+        DrawWingMenu();   // CB2 — belongs to the command bar at the foot
+        BeginPagesBelowBar();
         DrawMainMenu();
         DrawHangarQuitConfirmation();
 
@@ -1904,7 +1916,9 @@ public sealed partial class Game1
         // hangar / menu panes so the layout preset is reachable from the hangar
         // as well as in flight (it hides the help overlay on open).
         DrawKeyBindingOverlay();
+        EndPagesBelowBar();
         DrawRecordingSign();
+        BeginPagesBelowBar();
 
         // P262 — game-over result screen, drawn above EVERYTHING (even the help
         // keymap) so it is unmissable: the "why did everything stop" answer.
@@ -1933,6 +1947,7 @@ public sealed partial class Game1
             }
         }
 
+        EndPagesBelowBar();
         DrawRewatchBar();   // MA-039 — over the result too, so it can always be closed
 
         // P306 — end of frame: if this render was a capture frame, restore the
@@ -1968,8 +1983,6 @@ public sealed partial class Game1
         KeepReconnectPicture();   // MA-018
         DrawQuickPlayNotice();
         DrawInfectionNotice();   // P1170
-        DrawAiPilotLine();   // AP1
-        DrawAiCommanderLine();   // AC1
         DrawBombRunPopup();   // BM1
         if (!_vrEyesDrawn) FlushFrameCaptures();
 

@@ -42,16 +42,17 @@ public sealed partial class Game1
     private NativePane OpenNativePane(int width, int height, NativePlace place)
     {
         var mouse = ReadRawMouse();
-        return new(width, height, IsMouseVisible ? place.In(mouse.X, mouse.Y) : null, mouse.LeftButton == ButtonState.Pressed);
+        return new(width, height, IsMouseVisible ? place.In(mouse.X, mouse.Y - PageOrigin) : null, mouse.LeftButton == ButtonState.Pressed);
     }
 
     private void ShowNativePane(NativePanePainter painter, NativePane pane, NativePlace place)
     {
         painter.Draw(pane, place);
         NativePaneShown = true;
-        _paneAreas.Add(place.Out(new Rectangle(0, 0, pane.Width, pane.Height)));
-        foreach (var hit in pane.Hits) _paneClicks.Add((place.Out(hit.Box), hit.Do));
-        foreach (var (box, list) in pane.Wheels) _paneWheels.Add((place.Out(box), list));
+        Rectangle OnScreen(Rectangle box) { box = place.Out(box); box.Y += PageOrigin; return box; }
+        _paneAreas.Add(OnScreen(new Rectangle(0, 0, pane.Width, pane.Height)));
+        foreach (var hit in pane.Hits) _paneClicks.Add((OnScreen(hit.Box), hit.Do));
+        foreach (var (box, list) in pane.Wheels) _paneWheels.Add((OnScreen(box), list));
     }
 
     /// <summary>Before anything is drawn.</summary>
@@ -430,10 +431,10 @@ public sealed partial class Game1
         pane.Wheels.Clear();
         (_gameOverScreenRenderer.PlayerListFirst, _gameOverScreenRenderer.PlayerListVisible) = (_resultList.First, _resultList.Visible);
         _spriteBatch.Begin();
-        _spriteBatch.Draw(_whitePixel, vp.Bounds, Color.Black);
+        _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, vp.Width, vp.Height), Color.Black);
         _spriteBatch.End();
         ShowNativePane(painter, pane, place);
-        if (_perfPanelShown && _perfPanel is { } perf) _gameOverScreenRenderer.DrawPerfBeside(vp, _paneAreas[^1], perf);
+        if (_perfPanelShown && _perfPanel is { } perf) _gameOverScreenRenderer.DrawPerfBeside(vp, place.Out(new Rectangle(0, 0, pane.Width, pane.Height)), perf);
         return true;
     }
 

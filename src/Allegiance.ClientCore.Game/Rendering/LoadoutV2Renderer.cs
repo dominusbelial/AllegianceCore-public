@@ -162,7 +162,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
         var device = batch.GraphicsDevice;
         var savedClip = device.ScissorRectangle;
         var savedRasterizer = device.RasterizerState;
-        device.ScissorRectangle = new Rectangle((int)preview.X + 1, (int)preview.Y + 1,
+        device.ScissorRectangle = new Rectangle(device.Viewport.X + (int)preview.X + 1, device.Viewport.Y + (int)preview.Y + 1,
             (int)preview.Width - 2, (int)preview.Height - 2);
         var accent = InkColor(LoadoutV2Ink.Accent, style) * (marker.Occluded ? .4f : 1f);
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,

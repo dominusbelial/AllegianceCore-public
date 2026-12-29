@@ -526,7 +526,7 @@ public partial class HudRenderer
             // autopilot, vector lock, carried flag/artifact).
             if (centreHere) DrawOwnStatus(model, viewport);
             if (!context.FlightReferenceInWorld) DrawInfection(model);   // P1170
-            RollGauge = null;
+            RollGauge = RollArea = null;
             if (RollOnMainPass(model)) DrawRoll(f.RollDegrees, w, h);
             // HUD-10 — native has no in-flight money readout: moneyPane lives only
             // inside MergedInvestmentsPaneImage under ofInvestment
@@ -2418,6 +2418,10 @@ public partial class HudRenderer
 
     /// <summary>Where the roll gauge was drawn in the last frame; null without one. Its bar is no text, so <see cref="Layout"/> does not have it.</summary>
     public Rectangle? RollGauge { get; private set; }
+    /// <summary>The same with its number above and its name below.</summary>
+    internal Rectangle? RollArea { get; private set; }
+    /// <summary>Where the list of the last frame begins, and how large its first column is.</summary>
+    internal Rectangle SystemsArea { get; private set; }
 
     /// <summary>
     /// P298 — the Roll gauge (top-right): the ship's real current roll angle in
@@ -2463,6 +2467,7 @@ public partial class HudRenderer
         string lbl = "ROLL";
         var lsz = rollFont.MeasureString(lbl);
         DrawText(rollFont, lbl, new Vector2(cx - lsz.X / 2f, barY + barH + 5f), TextDim);
+        RollArea = new((int)(cx - halfW), (int)top, (int)(2f * halfW), (int)MathF.Ceiling(barY + barH + 5f + lsz.Y * (0.3f + Math.Max(1f, TextScale) / 2f) - top));   // capitals alone: nothing below the line of writing
     }
 
     /// <summary>
@@ -2488,6 +2493,7 @@ public partial class HudRenderer
         float panelW = Math.Min(viewport.Width * .34f, 380 * Math.Max(1, scale));
         float x = viewport.Width - panelW - 18;
         float y = Math.Max(150, line * 4);
+        if (RollArea is { } roll && roll.Right > x && roll.Bottom > y) y = roll.Bottom + 6;   // CH1 — in a tall window the gauge stands as low as this
         // Measure before placement. A multiline name can be taller than the
         // standard pitch. All child offsets travel with their mounted system.
         _weaponRows.Clear();
@@ -2548,6 +2554,7 @@ public partial class HudRenderer
         var placed = Layout.PlacePanel(desired, _weaponParts);
         x += placed.X - desired.X;
         y += placed.Y - desired.Y;
+        if (heading) SystemsArea = placed;
         FillRect(x, y, panelW, height, PanelBg);
         if (heading) DrawMeasuredText(wsFont, "SYSTEMS", new(x + 8, y), TextDim, centerAtScale: false, fixedAnchor: true);
         foreach (var row in _weaponRows)

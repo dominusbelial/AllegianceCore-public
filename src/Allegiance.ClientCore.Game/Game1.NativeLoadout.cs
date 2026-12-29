@@ -111,14 +111,14 @@ public sealed partial class Game1
         LoadoutV2PreviewCamera camera;
         try
         {
-            GraphicsDevice.Viewport = new Viewport(ship);
+            GraphicsDevice.Viewport = new Viewport(ship.X, window.Y + ship.Y, ship.Width, ship.Height);
             camera = DrawDockedHullPreview(gameTime, shop, frame.Comparing ? area : null, backdrop: () =>
             {
                 GraphicsDevice.Viewport = window;
                 var wall = new NativePane(NativeLoadoutPane.Width, NativeLoadoutPane.Height);
                 wall.Picture(back, 0, 0, NativeLoadoutPane.Width, NativeLoadoutPane.Height, keyed: false);
                 painter.Draw(wall, place);
-                GraphicsDevice.Viewport = new Viewport(ship);
+                GraphicsDevice.Viewport = new Viewport(ship.X, window.Y + ship.Y, ship.Width, ship.Height);
             });
         }
         finally { GraphicsDevice.Viewport = window; }

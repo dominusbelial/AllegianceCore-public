@@ -61,8 +61,23 @@ black is. This is so in every skin that shows the original's sky, also in the br
 The rocks do switch, in the next frame. What still looks new on them is their surface, the option "Detailed textures", which "Look" does
 not change.
 
+## The lines at the top of an offline battle
+
+The skirmish line lay across the whole window: over the top of the loadout and the other pages, and in Modern over the first line of the
+chat. Now, in both HUDs:
+
+- Over the view and the hangar it stands left of the chat and breaks into rows there. Over a page that fills the window it is one line across.
+- Every page and pane begins below it, and is clicked where it is drawn.
+- The lines of the AI pilot and the AI commander belong to the view: the large map, the quick chat and the panes lie over them, and on a
+  page that fills the window they are not drawn.
+- In windows higher than about 1100 pixels the SYSTEMS list of Modern lay over the ROLL gauge. It begins below it now.
+
+Without a skirmish nothing moves. A spectator keeps the high strip with the numbers of both sides; the pages begin below that too.
+
 ## Tests
 
+- `SkirmishBarTests` fails when the line, the AI lines, SYSTEMS or ROLL lie over each other, the chat or a page, in the real client at four
+  window sizes and in both HUDs.
 - `ClassicHudColourTests` fails, with file and line, when a HUD part has a green, teal or blue that is not a `HudInk`, or when a set of
   colours is made once and kept.
 - `ClassicNativePanesTests`: places, columns and buttons, and that each picture is in the artwork.

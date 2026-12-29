@@ -18,24 +18,25 @@ public sealed partial class Game1
         get
         {
             if (PagesInHeadset || _graphics?.GraphicsDevice is not { } device) return 1f;
-            return MenuZoom.For(device.Viewport.Width, device.Viewport.Height);
+            var window = _pageTop > 0 ? PagesWindow : device.Viewport;   // CH1 — below the skirmish line
+            return MenuZoom.For(window.Width, window.Height);
         }
     }
 
-    private Viewport PageViewport => PagesInHeadset ? HudViewport : MenuZoom.Page(GraphicsDevice.Viewport, PageZoom);
+    private Viewport PageViewport => PagesInHeadset ? HudViewport : MenuZoom.Page(PagesWindow, PageZoom);
 
     private MenuZoom.Scope PageScale() => MenuZoom.Use(PageZoom);
 
-    private MouseState PageMouse(MouseState mouse) => OnPage(mouse, PageZoom);
+    private MouseState PageMouse(MouseState mouse) => OnPage(mouse, PageZoom, _pageTop);
 
-    /// <summary>The mouse where the page thinks it is; buttons and wheels as they were.</summary>
-    internal static MouseState OnPage(MouseState mouse, float zoom) => zoom <= 1f ? mouse
-        : new MouseState((int)MathF.Floor(mouse.X / zoom), (int)MathF.Floor(mouse.Y / zoom), mouse.ScrollWheelValue, mouse.LeftButton,
+    /// <summary>The mouse where the page thinks it is, below the line <paramref name="top"/>; buttons and wheels as they were.</summary>
+    internal static MouseState OnPage(MouseState mouse, float zoom, int top = 0) => zoom <= 1f && top == 0 ? mouse
+        : new MouseState((int)MathF.Floor(mouse.X / zoom), (int)MathF.Floor((mouse.Y - top) / zoom), mouse.ScrollWheelValue, mouse.LeftButton,
             mouse.MiddleButton, mouse.RightButton, mouse.XButton1, mouse.XButton2, mouse.HorizontalScrollWheelValue);
 
     private List<(float X, float Y)> PageTaps()
     {
-        var taps = TouchReleasedPointsNow();
+        var taps = TapsBelowBar();
         float zoom = PageZoom;
         if (zoom > 1f) for (int i = 0; i < taps.Count; i++) taps[i] = (taps[i].X / zoom, taps[i].Y / zoom);
         return taps;

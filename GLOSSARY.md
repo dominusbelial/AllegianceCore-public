@@ -1461,6 +1461,10 @@ list in **reverse**.
   own pixels; `NativePanePainter.cs` draws it with the original's files, `Native*Pane.cs` hold the layouts (loadout, investments, teleport,
   team, game state, message box, menus, keys, credits, briefing, end of a match), `Game1.NativePanes.cs` and `Game1.NativeLoadout.cs` fill
   them. Classic HUD only, not in VR. Tests: `ClassicNativePanesTests`.
+- **Skirmish line and the pages' window (CH1)** — `src/Allegiance.ClientCore.Game/Game1.SkirmishBar.cs`, places in
+  `Rendering/SkirmishBarLayout.cs`: over the view the line keeps to the column left of the chat, over a page that fills the window it is
+  one line across. Every page and pane is laid out, drawn and clicked in the window below it (`PagesWindow`, `BelowBar`, `PageMouse`).
+  A new page is drawn between `BeginPagesBelowBar` and `EndPagesBelowBar`. Tests: `SkirmishBarTests`, `tools/ch1-classic-hud-proof --overlaps`.
 - **Command bar buttons (CB1)** — `src/Allegiance.ClientCore.Game/Rendering/CommandBarButtons.cs` picks
   the one row of a button sheet that shows (native `ImageButtonFacePane::Paint`,
   `engine/button.cpp:244-300`) and the verbs a pilot type accepts (`IshipIGC::LegalCommand`,
