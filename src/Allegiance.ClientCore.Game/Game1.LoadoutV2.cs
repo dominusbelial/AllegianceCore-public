@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Allegiance.Core;
@@ -77,8 +78,10 @@ public partial class Game1
                     mounted.Add(new(type, part.MountId));
             return ShipStatSheet.Build(hull, mounted, ga, lookup);
         }
+        var chosen = Sheet(shop.EffectiveHullId, shop.ChosenParts);
+        _nativeLoadoutSheets = (chosen, HudInk.NativePlaces ? Sheet(shop.EffectiveHullId, shop.FactoryParts) : null);   // CH1
         _loadoutV2Frame = LoadoutV2Presentation.Build(_loadoutV2Model,
-            Sheet(shop.CurrentHullId, shop.CurrentParts), Sheet(shop.EffectiveHullId, shop.ChosenParts),
+            Sheet(shop.CurrentHullId, shop.CurrentParts), chosen,
             LoadoutV2InputRouter, LoadoutV2Input.Hint(action => KeyOf(action).Label), Comparison,
             _visuals.IsOn(VisualFlags.ItemPurposeKey) ? ShopTexts.For(catalog.Core) : null);
     }
@@ -87,6 +90,7 @@ public partial class Game1
     {
         if (_loadoutV2Frame is null || _loadoutV2Model is null) return;
         var viewport = GraphicsDevice.Viewport;
+        if (DrawNativeLoadout(gameTime, shop, viewport)) return;   // CH1
         // P1015: the router's scroll offsets (wheel/focus), clamped by the layout.
         _loadoutV2Layout = _loadoutV2Frame.Layout(viewport.Width, viewport.Height,
             ModernHudScale.Core(_displayScale, _hudSettings.Size, viewport.Height), LoadoutV2InputRouter);
@@ -107,7 +111,21 @@ public partial class Game1
         // P1015: hover comes from the gated router (none under a popup/chat).
         var hover = LoadoutV2InputRouter.HoverIn(_loadoutV2Layout);
         int selectedSlot = LoadoutV2Hardpoints.SelectedSlot(_loadoutV2Frame, hover);
+        MarkHardpoint(selectedSlot, camera, preview);
+        // P1042 — the loadout chrome is drawn by the active screen skin. Classic/Modern
+        // forward the untouched P1014 drawing; Jet re-inks the same presentation through
+        // its palette and frames the same layout rectangles (draw == hit).
+        ActiveScreen.DrawLoadout(new LoadoutScreenFrame(GraphicsDevice.Viewport,
+            NoShopRows, null, null, 0f, 0f, false, null, false,
+            _loadoutV2Frame, _loadoutV2Layout, _hudSettings.Style, hover, _loadoutV2Marker,
+            LoadoutScreenInks));
+    }
+
+    /// <summary>Where the marked weapon or turret sits on the previewed ship.</summary>
+    private void MarkHardpoint(int selectedSlot, LoadoutV2PreviewCamera camera, TouchRect preview)
+    {
         _loadoutV2Marker = null;
+        if (_loadoutV2Frame is null || _loadoutV2Model is null) return;
         var slots = _loadoutV2Frame.HardpointSlots;
         if (selectedSlot >= 0 && selectedSlot < slots.Count && _loadoutV2Model.EffectiveHull is { } previewHull)
         {
@@ -129,13 +147,6 @@ public partial class Game1
             _loadoutV2Marker = hardpoints.Project(slots[selectedSlot], camera, _lookComparisonHalf ?? preview);
             if (_loadoutV2Marker is not null && _lookComparisonHalf is { } half) _loadoutV2Marker = _loadoutV2Marker with { Area = half };
         }
-        // P1042 — the loadout chrome is drawn by the active screen skin. Classic/Modern
-        // forward the untouched P1014 drawing; Jet re-inks the same presentation through
-        // its palette and frames the same layout rectangles (draw == hit).
-        ActiveScreen.DrawLoadout(new LoadoutScreenFrame(GraphicsDevice.Viewport,
-            NoShopRows, null, null, 0f, 0f, false, null, false,
-            _loadoutV2Frame, _loadoutV2Layout, _hudSettings.Style, hover, _loadoutV2Marker,
-            LoadoutScreenInks));
     }
 
     /// <summary>P1042 — the loadout frame's semantic inks for the legacy docked shop (the

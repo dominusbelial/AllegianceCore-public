@@ -136,7 +136,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
             Overflow(layout.SlotList, layout.SlotScroll, layout.SlotCapacity - layout.OfferCapacity, frame.Slots.Count, style, layout.Scale);
         }
         finally { batch.End(); }
-        if (hardpoint is not null) DrawHardpoint(hardpoint, layout, style);
+        if (hardpoint is not null) DrawHardpoint(hardpoint, hardpoint.Area ?? layout.CompareArea, layout.Scale, style);
     }
 
     /// <summary>MA-010: so that <see cref="ShopTexts.MaxLength"/> characters fit from 640x480 up.</summary>
@@ -157,16 +157,14 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
 
     public void Dispose() => _previewClip.Dispose();
 
-    private void DrawHardpoint(LoadoutV2HardpointMarker marker, LoadoutV2Layout layout, HudStyle style)
+    internal void DrawHardpoint(LoadoutV2HardpointMarker marker, TouchRect preview, float scale, HudStyle style)
     {
         var device = batch.GraphicsDevice;
         var savedClip = device.ScissorRectangle;
         var savedRasterizer = device.RasterizerState;
-        var preview = marker.Area ?? layout.CompareArea;
         device.ScissorRectangle = new Rectangle((int)preview.X + 1, (int)preview.Y + 1,
             (int)preview.Width - 2, (int)preview.Height - 2);
         var accent = InkColor(LoadoutV2Ink.Accent, style) * (marker.Occluded ? .4f : 1f);
-        float scale = layout.Scale;
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,
             DepthStencilState.None, _previewClip);
         try
