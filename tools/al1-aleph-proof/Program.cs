@@ -135,7 +135,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
 
     /// <summary>Puts the aleph, the camera and the props in place. A shot is angle:distance[:prop...], where angle is front, 45,
     /// side, behind, back45 or above; props are ship (a fighter flying out), beyond (a fighter 260 u behind the aleph),
-    /// station and rock (behind it), rockfront (before it), cover=radius_sideways_share of the way
+    /// squad=count_near_far (ships flying to it, between two distances from the eye), station and rock (behind it), rockfront (before it), cover=radius_sideways_share of the way
     /// (a rock before the aleph), bomb=share of the countdown, six (six alephs), t=clock in seconds.</summary>
     private void Aim(ClientWorld world, Dictionary<short, DataWarpIGC> warps, ShipEntity own)
     {
@@ -196,13 +196,24 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         _rock ??= rocks.Values.First(r => r.ClusterId == own.SectorId); _station ??= stations.Values.First();
         rocks.Clear(); stations.Clear();
         var ships = (Dictionary<short, ShipEntity>)world.Ships;
-        foreach (var id in world.Ships.Keys.Where(k => k != own.ShipId && k is < 901 or > 903).ToArray()) ships.Remove(id);
+        foreach (var id in world.Ships.Keys.Where(k => k != own.ShipId && k is < 901 or > 1200).ToArray()) ships.Remove(id);
         foreach (var (prop, id) in new[] { ("ship", (short)901), ("beyond", (short)902), ("mid", (short)903) }) if (!parts.Contains(prop)) ships.Remove(id);
         var ownAt = flying && !cockpit ? eye + look * 48f - up * 8f : centre + up * 5000f;
         Pose(own, ownAt, look);
         if (parts.Contains("ship")) Extra(world, own, 901, centre + forward * 60f - up * 42f + right * 30f, forward);
         if (parts.Contains("beyond")) Extra(world, own, 902, centre + look * 300f + right * 20f, right);
         if (parts.Contains("mid")) Extra(world, own, 903, centre + look * 300f + Vector3.Cross(look, up) * 150f, right);
+        // squad=count_near_far: a loose stream of ships on their way to the aleph, between two distances from the eye.
+        if (parts.FirstOrDefault(p => p.StartsWith("squad=", StringComparison.Ordinal)) is { } squad)
+        {
+            float[] c = [.. squad[6..].Split('_').Select(F)];
+            var across = Vector3.Normalize(Vector3.Cross(look, up));
+            for (int i = 0; i < Math.Min((int)c[0], 290); i++)
+            {
+                float d = MathHelper.Lerp(c[1], c[2], i / MathF.Max(1f, c[0] - 1f)), round = i * 2.4f, wide = 95f * (0.25f + 0.75f * (i * 7 % 11) / 10f) * d / distance;
+                Extra(world, own, (short)(910 + i), eye + look * d + across * MathF.Cos(round) * wide + up * MathF.Sin(round) * wide, look + across * 0.3f * MathF.Sin(i));
+            }
+        }
         if (parts.Contains("station"))
         {
             if (_station is { } st) stations[st.StationId] = st with { ClusterId = own.SectorId, Position = Arr(centre + look * 700f + Vector3.Cross(look, up) * 260f) };
@@ -261,6 +272,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
     private short Hull(short own)
     {
         float want = F(option("hull", "0"));
+        // model=wc_gtfig: the first hull with this shape.
+        if (option("model", "") is { Length: > 0 } model) return core.HullTypes.First(h => string.Equals(h.Value.ModelName, model, StringComparison.OrdinalIgnoreCase)).Key;
         return want <= 0f ? own : Get<Dictionary<short, float>>("_hullLengthById").MinBy(h => MathF.Abs(h.Value - want)).Key;
     }
 

@@ -74,6 +74,14 @@ public class ReadyCheckLayoutTests
     }
 
     [Fact]
+    public void After_a_single_match_the_ready_screen_offers_another()
+    {
+        string With(string? key) => string.Join("\n", ReadyCheckLayout.Build("Bios", true, TwoPlayers, true, false, false, newMatchKey: key).Select(r => r.Text));
+        Assert.Contains("M  PLAY ANOTHER MATCH", With("M"));
+        Assert.DoesNotContain("ANOTHER MATCH", With(null));
+    }
+
+    [Fact]
     public void Empty_roster_shows_wait_message()
     {
         var rows = ReadyCheckLayout.Build("Bios", false, new List<ReadyCheckLayout.PlayerRow>(), null, false, false);

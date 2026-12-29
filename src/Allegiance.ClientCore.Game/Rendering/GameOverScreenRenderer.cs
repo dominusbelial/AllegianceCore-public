@@ -423,7 +423,7 @@ public sealed class GameOverScreenRenderer
         {
             // Beside the Back button, in the footer; without the keys where the panel is narrow.
             string count = $"{PlayerListFirst + 1}-{last} OF {total}", note = count + "   WHEEL / PAGE UP / PAGE DOWN";
-            if (_small.MeasureString(note).X > maxWidth / 2f - 120f) note = count;
+            if (_small.MeasureString(note).X > maxWidth / 2f - (OfferNewMatch ? 240f : 120f)) note = count;
             DrawSmall(note, new Vector2(x, bottom + 18f), SubColor, 1f);
             float track = bottom - rowY, thumb = System.MathF.Max(16f, track * PlayerListVisible / total);
             float at = (track - thumb) * PlayerListFirst / (total - PlayerListVisible);

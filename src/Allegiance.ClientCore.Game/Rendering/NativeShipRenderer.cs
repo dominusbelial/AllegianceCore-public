@@ -235,13 +235,15 @@ public sealed partial class NativeShipRenderer : IDisposable
     {
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         var mdlTex = NativeStationTexture.Decode(_gd, assets, textureStem);
-        var surf = new Texture2D(_gd, mdlTex.Width, mdlTex.Height);
+        var surf = new Texture2D(_gd, mdlTex.Width, mdlTex.Height, true, SurfaceFormat.Color);
         // P862 — upload the decoder's RGBA bytes straight (SurfaceFormat.Color IS
         // RGBA8, and the decoder already writes alpha 255 for every texel). The
         // old Color[] staging cost a 16.7 MB array plus a 4.2M-iteration loop per
         // 2048² texture — ~33 MB of garbage per texture, and a cold sector loads
         // several in one frame (the P862 transit hitch).
         surf.SetData(mdlTex.Rgba);
+        var levels = SmallerLevels(mdlTex);
+        for (int i = 0; i < levels.Length; i++) surf.SetData(i + 1, null, levels[i], 0, levels[i].Length);
         AssetLoadLog.Note("ship texture", textureStem, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds,
             $"{mdlTex.Width}x{mdlTex.Height}");
         return surf;

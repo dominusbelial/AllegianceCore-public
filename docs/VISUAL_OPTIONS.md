@@ -171,7 +171,7 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | View distance (`viewRange`) | How far the draw rule reaches, in metres (1000–50000). The original stops drawing at 10000 m. Above that only distant scenery — stations, rocks, alephs — grows; ships stay under a pixel. | 10000 m | not measured | — |
 | Even view distance (`radialVisibility`) | Objects are drawn by true distance from the camera instead of a flat far plane, so nothing pops in at the edge. | on | measured as negligible (~0.01% of a 16.7 ms frame) | — |
 | Smoother ship movement (`remoteTimeline`) | Other ships are smoothed on a server-timestamped timeline; they are drawn slightly behind real time, never ahead. Experimental. | off | not measured | — |
-| Full detail far away (`ships.fullDetail`) | Distant ships keep their full model instead of swapping to sprites or simpler meshes. | on | not measured | — |
+| Full detail far away (`ships.fullDetail`) | Distant ships keep their full model instead of simpler shapes of it. | on | not measured | — |
 | Nova Bomb warning (`hud.bombWarning`) | An enemy Nova Bomb your side has seen in your sector: the text `NOVA BOMB` with its distance, a flashing red marker and one red alert call. The browser client has no voice. | on | not measured | — |
 | Missile pre-lock (`hud.preLock`) | The target flower in white with `IN RANGE` when a missile fired now would already reach your target from beyond the lock range, because it keeps your ship's speed. A quiet tone when it begins on a base. It changes nothing about the lock. The Jet HUD shows it in grey as `MSL IN RANGE`; the browser client has no tone. | off; on in the Best looking look | up to 0.06 ms, 20 times a second, only with an enemy targeted and a missile loaded | — |
 | Cockpit interior (`cockpit-interior`) | A plain cabin around you in cockpit view that gives way to everything in the scene and on the HUD. | off | not measured | — |
@@ -255,7 +255,7 @@ Ctrl+F6 panel, under the same names: Normal holds the common ones, Controls the 
 | Quality | What differs from Best |
 | --- | --- |
 | Best | nothing: the defaults of this page |
-| High | distant ships as sprites or simpler meshes (`ships.fullDetail` off) |
+| High | distant ships in simpler shapes (`ships.fullDetail` off) |
 | Medium | as High, with effects detail Low and at most 512 MB for detailed textures |
 | Low | as Medium, without detailed textures |
 
@@ -320,8 +320,8 @@ particles, bloom, and the sparks, smoke and debris of explosions), and keep Debr
 What is proven: faction engine glow costs about +0.3 ms (software rendering); ejecta costs time only when a blast
 fills the picture (`docs/reports/HYBRID_EXPLOSIONS_HX1.md`); the
 native effects tier and black sky are the original's own path;
-`ships.fullDetail=off` restores the original's distant sprites and simpler
-meshes, which draw less (from the code, not measured). The rest are off
+`ships.fullDetail=off` draws distant ships with their own simpler shapes, as the original
+does, which costs less (from the code, not measured). The rest are off
 because they only add drawing; no report measured them.
 
 ## Where the details live

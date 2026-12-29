@@ -25,7 +25,7 @@ Set `enabled` to `false` to keep the previous ready-up behavior: migrated player
 
 Set `"singleMatch": true` in the same section to play one match and stop there. After the result everybody stays connected, but no
 next match starts by itself: not by the timer and not when everybody is ready (bots always are). The server says so in the chat,
-and the result screen shows "Play another match". Any person on the server can press it; bots cannot. That match is single again.
+and the result screen shows "Play another match"; on the ready screen the key is M. Any person on the server can press it; bots cannot. That match is single again.
 It goes before `enabled` and `autoRestart`. Off by default.
 
 The native basis is `FedSrv/fsmission.cpp:3539-3546` (restart `SET_START_TIME` while NotStarted), `:1926-1976` (briefing and Starting), `:2604-2622` (retain players via reset), and `WinTrek/gameoverscreen.cpp:630-666` (scoreboard timer and automatic team-screen handoff). Default enablement and auto-completing readiness are dedicated-server policy choices. Clock initialization follows `Igc/missionigc.cpp:3055-3059`; the ten-minute guard is preserved.

@@ -127,6 +127,7 @@ public static partial class InputActionNames
         ["LobbyResetFilters"] = "Reset filters and sorting",
         ["LobbyFindPlayer"] = "Find a player",
         ["ReadyToggle"] = "Ready or not ready",
+        ["PlayAnotherMatch"] = "Play another match",
         ["ForceReady"] = "Owner: your side is ready",
         ["AutoAcceptToggle"] = "Commander: accept everyone who asks",
         ["LockLobbyToggle"] = "Owner: lock the lobby",

@@ -1325,6 +1325,8 @@ public sealed partial class Game1
     /// </list>
     /// Reads world state under the session lock; the state-machine transition
     /// happens on the single rendering/input thread.</summary>
+    private bool _rcAnotherWasDown;
+
     private void AskForNewMatch()
     {
         Console.WriteLine("[monogame] game-over: asks for one more match");
@@ -1801,6 +1803,10 @@ public sealed partial class Game1
         }
         _rcYWasDown = y;
 
+        bool another = ActionDown(ks, "PlayAnotherMatch");
+        if (another && !_rcAnotherWasDown && NewMatchOffered()) AskForNewMatch();
+        _rcAnotherWasDown = another;
+
         bool o = ActionDown(ks, "ForceReady") || nav.X;
         if (o && !_rcOWasDown) ToggleTeamReady();
         _rcOWasDown = o;
@@ -2246,7 +2252,7 @@ public sealed partial class Game1
 
         var rows = Rendering.ReadyCheckLayout.Build(
             sideName, _ownReady, players, agg, forced, canForce, launchCountdown,
-            lobby, canAcceptLobbyRequest, amOwner);
+            lobby, canAcceptLobbyRequest, amOwner, NewMatchOffered() ? KeyOf("PlayAnotherMatch").Label : null);
         string civIconStem;
         lock (_session.Gate)
         {

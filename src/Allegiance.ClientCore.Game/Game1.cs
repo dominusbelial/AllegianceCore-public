@@ -930,7 +930,6 @@ public sealed partial class Game1 : Game
     // the before/after draw-call benchmark is measurable on the real client.
     private int _lodDrawCalls;
     private readonly List<Rendering.FarSprite> _drawFarSprites = new();
-    private readonly HashSet<string> _lodRegisteredTextures = new(StringComparer.Ordinal);
 
     // P628 — configurable LOD thresholds (env overridable) and the far-tier
     // sprite batcher (constructed in LoadContent when a GraphicsDevice exists).

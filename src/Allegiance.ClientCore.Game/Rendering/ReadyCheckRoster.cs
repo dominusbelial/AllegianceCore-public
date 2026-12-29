@@ -84,7 +84,8 @@ public static class ReadyCheckRoster
             seen.Add(sid);
             if (sid == me) continue;
             if (sid2 != mySide) continue;   // same-side only (teammate EXPORTs set SideId)
-            bool ready = roster.TryGetValue(sid, out var r) && r;
+            bool relayed = roster.TryGetValue(sid, out bool ready);
+            if (name.Length == 0 && !relayed) continue;   // the own ship of the last match, which never had a name here
             if (name.Length > 0)
             {
                 if (name == myName) continue;

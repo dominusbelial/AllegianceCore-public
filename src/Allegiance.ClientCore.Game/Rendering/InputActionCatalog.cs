@@ -494,6 +494,7 @@ public static class InputActionCatalog
 
         // -- READY CHECK (PRE-FLIGHT) --
         new("ReadyToggle", "READY CHECK (PRE-FLIGHT)", "Toggle your ready (PLAYER_READY)", K(Keys.Y), null),
+        new("PlayAnotherMatch", "READY CHECK (PRE-FLIGHT)", "After a single match: start one more", K(Keys.M), null),
         new("ForceReady", "READY CHECK (PRE-FLIGHT)", "Force your side ready (mission owner)", K(Keys.O), null),
         // P761 — the team lobby's configuration controls (native's button row,
         // teamscreen.cpp:1554-1573, 2773-2815): commander toggle AUTO_ACCEPT,

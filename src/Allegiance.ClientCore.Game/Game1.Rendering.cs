@@ -643,9 +643,13 @@ public sealed partial class Game1
                     px = Rendering.ShipLod.ApplyLodBias(px, _shipLodProfile);
                     // visuals ships.fullDetail: no far sprite, no simpler native mesh.
                     bool fullDetail = _visuals.ShipFullDetail;
-                    float farAmt = fullDetail ? 0f : Rendering.ShipLod.FarAmount(px, _shipLodProfile);
+                    // A ship with its own mesh is drawn with it at every distance, in its simplest form far away, as native does
+                    // (thinggeo.cpp:1618-1624). The soft dot is left to ships without one.
+                    bool ownMesh = ShipsNativeFor(id) && _nativeShipRefById.TryGetValue(id, out var meshRef) && meshRef is not null
+                        && _nativeShipRenderer.MeshFor(meshRef.ModelStem!, meshRef.Look) is not null;
+                    float farAmt = fullDetail || ownMesh ? 0f : Rendering.ShipLod.FarAmount(px, _shipLodProfile);
                     bool wasFar = _shipLodFar.TryGetValue(id, out var wf) && wf;
-                    bool isFar = !fullDetail && Rendering.ShipLod.NextFarState(px, wasFar, _shipLodProfile);
+                    bool isFar = !fullDetail && !ownMesh && Rendering.ShipLod.NextFarState(px, wasFar, _shipLodProfile);
                     _shipLodFar[id] = isFar;
                     if (isFar) _lodFarCount++; else _lodFullCount++;
 
@@ -724,21 +728,8 @@ public sealed partial class Game1
                         float half = dist > 1e-4f && scalePx > 0f ? targetPx * dist / scalePx : worldRadius;
                         half = MathF.Min(half, worldRadius * 3f);
 
-                        string lookKey = "";
-                        if (ShipsNativeFor(id)
-                            && _nativeShipRefById.TryGetValue(id, out var fnref) && fnref is not null
-                            && fnref.TextureStem is { } tstem
-                            && _nativeShipRenderer.TextureFor(tstem, fnref.Look) is { } ftex)
-                        {
-                            // MA-020 — the same texture name is another picture in another look.
-                            lookKey = fnref.Look == Assets.ShipLook.Classic ? tstem : "remodelled/" + tstem;
-                            // MA-047 — a look pack's texture; its texture object can be another one after a switch.
-                            if (fnref.Look == Assets.ShipLook.Classic && _hdMaterials.LookPacks?.Texture(tstem) is { } packTexture)
-                                _shipLodSpriteRenderer?.RegisterTexture(lookKey = "pack/" + tstem, packTexture);
-                            else RegisterLodTexture(lookKey, ftex);   // one draw call per hull type
-                        }
                         var col = new Color(sr2, sg2, sb2, alpha);
-                        _drawFarSprites.Add(new Rendering.FarSprite(lookKey, eyeRel, half, col, 0f));
+                        _drawFarSprites.Add(new Rendering.FarSprite(Rendering.ShipLodSpriteRenderer.SoftLook, eyeRel, half, col, 0f));
                     }
                 }
 
@@ -2138,14 +2129,6 @@ public sealed partial class Game1
             _nativeStationRenderer.DrawDepth(ng, nativeWorld, view, projection, nativeScale, depthEffect, near, far, trueDepth, modelStem);
         else
             _stationRenderer.DrawDepth(world, view, projection, depthEffect, near, far, trueDepth);
-    }
-
-    /// <summary>P628 — register a far-tier sprite livery texture once per hull
-    /// look key so identical hulls share one batched draw call per type.</summary>
-    private void RegisterLodTexture(string lookKey, Texture2D tex)
-    {
-        if (_lodRegisteredTextures.Add(lookKey))
-            _shipLodSpriteRenderer?.RegisterTexture(lookKey, tex);
     }
 
     /// <summary>P628 — is this ship currently in the FAR tier (hysteresis-gated)?

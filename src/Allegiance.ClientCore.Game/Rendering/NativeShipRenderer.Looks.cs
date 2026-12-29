@@ -173,7 +173,25 @@ public sealed partial class NativeShipRenderer
         PbrVertex[]? Pbr, PbrVertex[]? LegacyPbr, VertexPositionNormalTexture[]? LegacyClassic, float MeshRadius, float MaxVertexRadius);
 
     /// <param name="Pixels">Null when only the graphics device can decode the image.</param>
-    private sealed record PreparedTexture(LookKey Key, MdlTexture? Pixels);
+    private sealed record PreparedTexture(LookKey Key, MdlTexture? Pixels)
+    {
+        public Rgba32[][] Smaller { get; } = Pixels is null ? [] : SmallerLevels(Pixels);
+    }
+
+    /// <summary>Every smaller size of a texture. Without them a distant ship takes single texels at random and its paint breaks up into
+    /// bright dots; native makes them too (<c>SetEnableMipMapGeneration(true)</c>, trekigc.cpp:4936).</summary>
+    private static Rgba32[][] SmallerLevels(MdlTexture texture)
+    {
+        int width = texture.Width, height = texture.Height;
+        var levels = new Rgba32[MipmapChain.LevelCount(width, height) - 1][];
+        var from = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, Rgba32>(texture.Rgba.AsSpan(0, texture.ByteCount));
+        for (int i = 0; i < levels.Length; i++)
+        {
+            from = levels[i] = MipmapChain.Downsample(from, width, height);
+            MipmapChain.NextLevelSize(width, height, out width, out height);
+        }
+        return levels;
+    }
 
     private sealed record PreparedShip(MdlFile File, PreparedMesh Mesh, PreparedMesh?[] Levels, PreparedTexture[] Textures, string[] Stems, double Milliseconds,
         IReadOnlyList<EngineSocket>? Sockets = null);
@@ -319,16 +337,29 @@ public sealed partial class NativeShipRenderer
             for (int i = 0; i < ship.Textures.Length; i++)
             {
                 var (key, pixels) = ship.Textures[i];
+                var smaller = ship.Textures[i].Smaller;
                 ship.Textures[i] = null!;   // released as soon as it is uploaded
                 if (owner._textures.ContainsKey(key)) continue;
-                pixels ??= NativeStationTexture.Decode(gd, Classic ? owner._assets : owner._remodel!, key.Stem);
-                var texture = textures[key] = Made(new Texture2D(gd, pixels.Width, pixels.Height));
+                if (pixels is null) smaller = SmallerLevels(pixels = NativeStationTexture.Decode(gd, Classic ? owner._assets : owner._remodel!, key.Stem));
+                var texture = textures[key] = Made(new Texture2D(gd, pixels.Width, pixels.Height, true, SurfaceFormat.Color));
                 int stride = pixels.Width * 4, rows = Math.Max(1, HdSlicePlan.SliceBytes / stride);
                 for (int y = 0; y < pixels.Height; y += rows)
                 {
                     int count = Math.Min(rows, pixels.Height - y);
                     texture.SetData(0, new Rectangle(0, y, pixels.Width, count), pixels.Rgba, y * stride, count * stride);
                     yield return true;
+                }
+                int width = pixels.Width, height = pixels.Height;
+                for (int level = 0; level < smaller.Length; level++)
+                {
+                    MipmapChain.NextLevelSize(width, height, out width, out height);
+                    rows = Math.Max(1, HdSlicePlan.SliceBytes / (width * 4));
+                    for (int y = 0; y < height; y += rows)
+                    {
+                        int count = Math.Min(rows, height - y);
+                        texture.SetData(level + 1, new Rectangle(0, y, width, count), smaller[level], y * width, count * width);
+                        if (width > 256) yield return true;   // the small ones go together
+                    }
                 }
             }
             if (Classic)
