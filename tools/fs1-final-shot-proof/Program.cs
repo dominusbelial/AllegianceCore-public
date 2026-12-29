@@ -10,6 +10,8 @@
 // live --kind clock: the time runs out; FS1_PASS then means that no replay came and says how long the result waited.
 // live --interrupt next|end|key: a new match begins, the replay is ended, or Escape is pressed for a tenth of a second, one second into it.
 // live --tape off: the skirmish keeps no tape, so that only the player's own recording is shown.
+// --wait on: also wait-NN.png, five a second, from just before the result until the replay is on, and result.png two seconds after it.
+// --film off: no film and no sheet, for sizes that cannot be filmed in time; --wait then takes one picture a second.
 // --hud classic: the other HUD style. --hide on: as after Ctrl+F1.
 // All write moment.png, the picture two seconds after the base fell.
 // Writes sheet.png (twelve moments of the replay) and final-shot.mp4, or final-shot.avi where there is no ffmpeg. The offscreen surface is always 800x480; a larger size needs a real display. The recording is only read; settings live in the output directory.
@@ -51,12 +53,12 @@ using var game = new Game1(new Game1.LaunchOptions
 });
 game.Content.RootDirectory = content;
 var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves", Option("--remote", "") == "on",
-    Option("--kind", "base"), Option("--tape", "on") == "on", Option("--hide", "") == "on", Option("--interrupt", ""));
+    Option("--kind", "base"), Option("--tape", "on") == "on", Option("--hide", "") == "on", Option("--interrupt", ""), Option("--wait", "") == "on", Option("--film", "on") == "on");
 game.Components.Add(film);
 game.Run();
 return film.Good ? 0 : 1;
 
-internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote, string kind, bool tape, bool hide, string interrupt) : DrawableGameComponent(game)
+internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote, string kind, bool tape, bool hide, string interrupt, bool wait, bool filmed) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -136,16 +138,20 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
     }
 
     private bool _pictured;
-    private void Picture()
+    private int _waits;
+    private double _nextWait;
+    private bool _result;
+    private void Picture(string name = "moment.png")
     {
-        _pictured = true;
         var pp = GraphicsDevice.PresentationParameters;
         var pixels = new Color[pp.BackBufferWidth * pp.BackBufferHeight];
         GraphicsDevice.GetBackBufferData(pixels);
         using var texture = new Texture2D(GraphicsDevice, pp.BackBufferWidth, pp.BackBufferHeight);
         texture.SetData(pixels);
-        using var file = File.Create(Path.Combine(output, "moment.png"));
+        using var file = File.Create(Path.Combine(output, name));
         texture.SaveAsPng(file, texture.Width, texture.Height);
+        if (_pictured) return;
+        _pictured = true;
         Console.WriteLine($"FS1 notice: {typeof(Game1).GetProperty("LastBaseNotice", Hidden)!.GetValue(game) ?? "none"}");
     }
 
@@ -222,7 +228,12 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
     {
         object? shot = Get("_finalShot");
         if (!_pictured && _asked > 0 && _watch.Elapsed.TotalSeconds > _asked + 2) Picture();
-        if (_began < 0) return;   // the film goes on for three seconds after it, to show the result
+        if (wait && _pictured && _watch.Elapsed.TotalSeconds is var at)
+        {
+            if (at > _asked + 4.5 && (_began < 0 || at < _began + 1.2) && at >= _nextWait && _waits < 60) { Picture($"wait-{_waits++:00}.png"); _nextWait = at + (filmed ? 0.2 : 1); }
+            if (_ended > 0 && !_result && at > _ended + 2) { _result = true; Picture("result.png"); }
+        }
+        if (_began < 0 || !filmed) return;   // the film goes on for three seconds after it, to show the result
         double now = _watch.Elapsed.TotalSeconds;
         _frames.Add(gameTime.ElapsedGameTime.TotalMilliseconds);
         long due = (long)((now - _began) * 30) + 1;

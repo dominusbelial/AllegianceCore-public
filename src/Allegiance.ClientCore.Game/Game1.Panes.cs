@@ -1404,7 +1404,7 @@ public sealed partial class Game1
     /// <see cref="Rendering.GameOverScreenRenderer"/>'s last draw.</summary>
     private void HandleGameOverTableClick()
     {
-        var mouse = BelowBar(ReadProofMouse());
+        var mouse = PageMouse(ReadProofMouse());
         bool down = mouse.LeftButton == Microsoft.Xna.Framework.Input.ButtonState.Pressed;
         bool edge = down && !_gameOverHeaderClickWasDown;
         _gameOverHeaderClickWasDown = down;
