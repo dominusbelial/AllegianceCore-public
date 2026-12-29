@@ -125,19 +125,39 @@ public sealed class HudSdfFont : IDisposable
         if (_sizes.TryGetValue(scale, out var existing)) return existing;
         int width = Math.Max(1, (int)MathF.Ceiling(_width * scale)), height = Math.Max(1, (int)MathF.Ceiling(_height * scale));
         var data = new Color[width * height];
-        float Sample(int x, int y) => _distances[Math.Clamp(y, 0, _height - 1) * _width + Math.Clamp(x, 0, _width - 1)].A / 255f;
+        // Every column's two source columns and the place between them, once. A pixel far outside or far inside every letter needs no
+        // arithmetic: that is most of them, and the largest font held up a web page's first picture for 0.15 s (BR1).
+        var columns = new (int Left, int Right, float Between)[width];
+        for (int x = 0; x < width; x++)
+        {
+            float sx = (x + .5f) / scale - .5f;
+            int ix = (int)MathF.Floor(sx);
+            columns[x] = (Math.Clamp(ix, 0, _width - 1), Math.Clamp(ix + 1, 0, _width - 1), sx - ix);
+        }
+        bool farIsPlain = -.5f * (Radius * 2) * scale + .5f <= 0 && .5f * (Radius * 2) * scale + .5f >= 1;
         for (int y = 0; y < height; y++)
-            for (int x = 0; x < width; x++)
+        {
+            float sy = (y + .5f) / scale - .5f;
+            int iy = (int)MathF.Floor(sy);
+            float ty = sy - iy;
+            int above = Math.Clamp(iy, 0, _height - 1) * _width, below = Math.Clamp(iy + 1, 0, _height - 1) * _width;
+            var row = data.AsSpan(y * width, width);
+            for (int x = 0; x < columns.Length; x++)
             {
-                float sx = (x + .5f) / scale - .5f, sy = (y + .5f) / scale - .5f;
-                int ix = (int)MathF.Floor(sx), iy = (int)MathF.Floor(sy);
-                float tx = sx - ix, ty = sy - iy;
-                float top = MathHelper.Lerp(Sample(ix, iy), Sample(ix + 1, iy), tx);
-                float bottom = MathHelper.Lerp(Sample(ix, iy + 1), Sample(ix + 1, iy + 1), tx);
+                var (l, r, tx) = columns[x];
+                byte a = _distances[above + l].A, b = _distances[above + r].A, c = _distances[below + l].A, d = _distances[below + r].A;
+                if (farIsPlain && a == b && c == d && a == c && (a is 0 or 255))
+                {
+                    if (a == 255) row[x] = Color.White;
+                    continue;
+                }
+                float top = MathHelper.Lerp(a / 255f, b / 255f, tx);
+                float bottom = MathHelper.Lerp(c / 255f, d / 255f, tx);
                 float distance = (MathHelper.Lerp(top, bottom, ty) - .5f) * (Radius * 2) * scale;
                 float alpha = Math.Clamp(distance + .5f, 0, 1);
-                data[y * width + x] = Color.White * alpha;
+                row[x] = Color.White * alpha;
             }
+        }
         var glyphs = new Dictionary<char, RasterGlyph>(_glyphs.Count);
         foreach (var (c, entry) in _glyphs)
         {
