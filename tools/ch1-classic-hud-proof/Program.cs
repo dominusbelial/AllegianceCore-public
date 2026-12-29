@@ -68,8 +68,8 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
     public static readonly string[] All =
     [
         "hangar", "hangar-quit", "loadout", "invest-docked", "teleport",
-        "flight", "ship-target", "chase", "skirmish", "map", "chat", "quickchat", "panes", "score", "pilot", "team", "help", "keys", "credits",
-        "menu", "settings", "briefing", "invest", "command", "lod", "pod", "death", "gameover",
+        "flight", "ship-target", "chase", "skirmish", "map", "chat", "quickchat", "panes", "score", "pilot", "team", "team-small", "gamestate", "pings", "help", "keys", "credits",
+        "menu", "settings", "ready", "briefing", "invest", "command", "lod", "pod", "death", "gameover",
     ];
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private const short Contact = 9000;
@@ -259,6 +259,7 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
         Set("_nowSeconds", 500d);
         if (Docked(scene)) { Set("_hullPreviewSpin", .8f); return; }
         Hold();
+        if (scene == "briefing") Set("_state", Enum.Parse(Info("_state").FieldType, "Flying"));   // over the flight view, not in the ready check
         Set("_subtleDust", new SubtleDust());
         var effects = Get<FlightEffectPools>("_flightEffects");
         effects.BeginView(effects.Generation, effects.SectorId, reset: true);
@@ -303,23 +304,34 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
             case "skirmish": Talk(); Set("_skirmish", Battle()); return () => Set("_skirmish", null);
             case "map": return Flag("_minimapExpanded");
             case "chat":
+                object all = Info("_chatFilterChatsToAll").GetValue(game)!;
+                Set("_chatFilterChatsToAll", false);
+                Set("_nowSeconds", 400d);   // the pane slides up in this time
                 Talk();
                 var compose = Info("_composeState").FieldType;
                 Call("SetComposeState", Enum.Parse(compose, "Chat"));
                 Get<System.Text.StringBuilder>("_chatBuffer").Append("on my way");
-                return () => Call("SetComposeState", Enum.Parse(compose, "NotComposing"));
+                return () => { Call("SetComposeState", Enum.Parse(compose, "NotComposing")); Set("_chatFilterChatsToAll", all); };
             case "quickchat": Call("OpenQuickChat"); return () => Set("_qcMenuOpen", false);
             case "panes": Set("_consolePanes", new ConsolePaneState(true, true, true, TeamConsoleSize.Mini)); Set("_teamPaneVisible", true);
                 return () => { Set("_consolePanes", default(ConsolePaneState)); Set("_teamPaneVisible", false); };
             case "score": return Flag("_scoreboardVisible");
             case "pilot": return Flag("_pilotInfoVisible");
             case "team": return Flag("_teamPaneVisible");
+            case "team-small": Set("_consolePanes", new ConsolePaneState(false, false, false, TeamConsoleSize.Mini)); Set("_teamPaneVisible", true);
+                return () => { Set("_consolePanes", default(ConsolePaneState)); Set("_teamPaneVisible", false); };
+            case "gamestate": Set("_consolePanes", new ConsolePaneState(true, false, false, TeamConsoleSize.Hidden));
+                return () => Set("_consolePanes", default(ConsolePaneState));
+            case "pings":
+                typeof(ClientWorld).GetProperty("PlayerPingLines", Hidden)!.SetValue(Session.World, Enumerable.Range(0, 20)
+                    .Select(i => $"Ping: {40 + 3 * i:000}ms  Packet Loss: 00%  Name: Contact {i}").ToArray());
+                return Flag("_playerPingsVisible");
             case "help": return Flag("_helpVisible");
             case "keys": return Flag("_keyBindVisible");
             case "credits": return Flag("_creditsVisible");
             case "menu": return Flag("_mainMenuVisible");
             case "settings": return Flag("_graphicsSettingsVisible");
-            case "briefing":
+            case "ready": case "briefing":
                 typeof(ClientWorld).GetField("_briefingText", Hidden)!.SetValue(Session.World, "Destroy every enemy base. Keep the miners alive.");
                 var stage = With("Stage", (int)MissionStage.Starting);
                 Set("_briefingDismissed", false); return () => { stage(); Set("_briefingDismissed", true); };
@@ -360,7 +372,8 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
 sealed partial class Proof
 {
     private static readonly string[] SwitchScenes =
-        ["hangar", "loadout", "invest-docked", "flight", "ship-target", "map", "chat", "quickchat", "panes", "score", "pilot", "help", "menu", "settings"];
+        ["hangar", "loadout", "invest-docked", "flight", "ship-target", "map", "chat", "quickchat", "panes", "score", "pilot", "help", "menu", "settings",
+        "team", "team-small", "gamestate", "pings", "keys", "credits", "invest", "briefing", "gameover"];
 
     /// <summary>The frame after the key is the whole other skin: it equals a frame of a client that had this skin all the time. Three times
     /// there and back in every scene, over whatever is open.</summary>
