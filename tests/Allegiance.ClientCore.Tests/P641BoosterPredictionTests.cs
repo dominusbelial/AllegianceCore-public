@@ -48,6 +48,42 @@ public class P641BoosterPredictionTests
         Assert.True((server.Position - client.Position).Length() < .05f);
     }
 
+    /// <summary>200v200 of 2026-12-28: the update always said "full", so each reset filled the empty tank and the next pose was too fast again.</summary>
+    [Fact]
+    public void An_empty_tank_stays_empty_through_a_reset()
+    {
+        var hull = default(DataHullTypeIGC) with { Mass = 100, Speed = 100, Thrust = 1000,
+            MaxFuel = 100, MaxEnergy = 100, HitPoints = 100, MaxTurnRates = [1, 1, 1], TurnTorques = [100, 100, 100],
+            BackMultiplier = 1, SideMultiplier = 1, Hardpoints = [], PmEquipment = [] };
+        var type = new DataPartTypeIGC.Afterburner(.01f, 2000, 3, 2, 0, 0);
+        var server = new Ship(1, hull, default, default, Orientation.Identity);
+        server.MountPart(default(DataPartTypeIGC) with { PartId = 20, Type = type }, 1, 0, 255);
+        var client = new OwnShipSimulator();
+        client.SetHull(ShipDeadReckoner.HullStats.FromHull(hull), type.MaxThrust);
+
+        server.SetFuel(50);
+        Assert.Equal(.5f, Update().FuelFraction, 2);
+        server.SetFuel(0);
+        var reset = Update();
+        client.SetAfterburner(type, 255, reset.FuelFraction * hull.MaxFuel, 1, reset.Power);
+        client.Seed(default, default, Orientation.Identity, [0, 0, 0]);
+        for (int i = 1; i <= 60; i++)
+        {
+            server.Controls = ControlData.Neutral;
+            server.StateM = ShipControlState.AfterburnerButton;
+            server.Update(i * .05);
+            client.Step(.05f, ControlData.Neutral, ShipControlState.AfterburnerButton);
+        }
+        Assert.Equal(0, client.Power);
+        Assert.True(client.Velocity.Length() <= server.MovementSpeedLimit());
+
+        client.Refuel(100);   // a pack from the hold
+        client.Step(.05f, ControlData.Neutral, ShipControlState.AfterburnerButton);
+        Assert.True(client.Power > 0);
+
+        Allegiance.Core.Wire.ServerShipUpdate Update() => Allegiance.Core.Wire.ServerShipUpdate.FromModel(server.Id, server, 1);
+    }
+
     [Theory]
     [InlineData(0f)] [InlineData(0.00001f)]
     public void P666_Loaded_zero_and_small_mount_rates_do_not_become_the_default(float rate)

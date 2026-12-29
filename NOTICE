@@ -89,3 +89,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
+
+
+OpenXR loader (openxr_loader.dll, in the Windows packages only)
+https://github.com/KhronosGroup/OpenXR-SDK
+Copyright (c) 2017-2020 The Khronos Group Inc. Licensed under the Apache License,
+Version 2.0; the full text ships beside it as LICENSE-OpenXR-Loader.txt.

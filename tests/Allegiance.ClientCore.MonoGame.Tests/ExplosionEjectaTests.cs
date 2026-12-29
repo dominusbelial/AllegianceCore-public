@@ -240,13 +240,15 @@ public sealed class ExplosionEjectaTests
     }
 
     [Fact]
-    public void Smoke_outlives_the_fireball_entity_then_the_burst_retires()
+    public void Smoke_ends_with_the_fireball_entity_and_the_burst_retires()
     {
         var blast = Blast(ExplosionType.SmallShip);
         long fireball = (long)(ExplosionPresets.For(blast.Type).TotalDurationSeconds * 1000f) + 1;
         var ejecta = At(100, EffectsDetail.High, blast);
-        Step(ejecta, fireball, EffectsDetail.High);                          // the world has pruned the entity
+        Step(ejecta, fireball - 700, EffectsDetail.High, blast);
         Assert.True(Smoke(ejecta) > 0);
+        Step(ejecta, fireball, EffectsDetail.High);                          // the world has pruned the entity
+        Assert.Equal(0, Smoke(ejecta));
         Step(ejecta, 8_000, EffectsDetail.High);
         Assert.Equal(0, ejecta.BurstCount);
         Assert.Equal(0, Smoke(ejecta));
@@ -278,17 +280,25 @@ public sealed class ExplosionEjectaTests
     [Fact]
     public void Flag_off_creates_no_ejecta_and_only_the_volumetric_tier_uses_it()
     {
-        Assert.False(VisualFlags.Find(VisualFlags.ExplosionEjectaKey)!.DefaultOn);
+        Assert.True(VisualFlags.Find(VisualFlags.ExplosionEjectaKey)!.DefaultOn);
         var visuals = new VisualOptions();
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, false);
         var pools = new FlightEffectPools();
-        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric));
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric, EffectsDetail.Medium));
         Assert.Null(pools.SyncEjecta(false));
         Assert.Null(pools.Ejecta);
 
         visuals.SetToggle(VisualFlags.ExplosionEjectaKey, true);
-        Assert.True(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric));
-        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Enhanced));
-        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Native));
+        Assert.True(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric, EffectsDetail.Medium));
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Enhanced, EffectsDetail.High));
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Native, EffectsDetail.High));
+        // HX1 — Low has the fire alone; the Original look (no Volumetric tier, or the flag off) has neither.
+        Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric, EffectsDetail.Low));
+        Assert.True(VisualFlags.ExplosionFireActive(visuals, EffectsQuality.Volumetric));
+        Assert.False(VisualFlags.ExplosionFireActive(visuals, EffectsQuality.Native));
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, false);
+        Assert.False(VisualFlags.ExplosionFireActive(visuals, EffectsQuality.Volumetric));
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, true);
 
         var live = pools.SyncEjecta(true);
         Assert.Same(live, pools.SyncEjecta(true));

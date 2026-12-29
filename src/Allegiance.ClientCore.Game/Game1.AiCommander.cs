@@ -203,9 +203,9 @@ public sealed partial class Game1
     private void DrawAiCommanderLine()
     {
         _aiCommanderBox = Rectangle.Empty;
-        if (_state != ClientState.Flying || _hudHidden || _frame.Result is not null || WhyNoAiCommander() is not null) return;
+        if (_state != ClientState.Flying || _hudHidden || _frame.Result is not null || PageFillsWindow || WhyNoAiCommander() is not null) return;
         bool player = _skirmish!.PlayerCommands, modern = ActiveHud.Id == HudSkinIds.Modern;
-        var ink = modern ? new Color(120, 220, 255) : new Color(255, 200, 60);
+        var ink = modern ? new Color(120, 220, 255) : PortLineInk;
         string text = HudFormat.Printable(AiCommanderLine(player, KeyOf(AiCommanderKey).Label));
         const float scale = 0.8f;
         // In a deathmatch native's badge for the kills stands under the pilot's line and ends at 177 (HudConsoleFormat.KillsBadgeAnchor).
@@ -213,11 +213,11 @@ public sealed partial class Game1
         var size = _hudSmall.MeasureString(text) * scale;
         _aiCommanderBox = new Rectangle(12, top, (int)size.X + 32, (int)size.Y + 6);
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, _aiCommanderBox, new Color(8, 12, 18, 210));
-        _spriteBatch.Draw(_whitePixel, new Rectangle(_aiCommanderBox.X, _aiCommanderBox.Y, _aiCommanderBox.Width, 1), ink);
+        _spriteBatch.Draw(_whitePixel, _aiCommanderBox, PortLinePlate(new Color(8, 12, 18, 210)));
+        if (!HudInk.Classic) _spriteBatch.Draw(_whitePixel, new Rectangle(_aiCommanderBox.X, _aiCommanderBox.Y, _aiCommanderBox.Width, 1), ink);
         var mark = new Rectangle(_aiCommanderBox.X + 9, _aiCommanderBox.Y + _aiCommanderBox.Height / 2 - 4, 8, 8);
         _spriteBatch.Draw(_whitePixel, mark, ink);
-        if (player) _spriteBatch.Draw(_whitePixel, new Rectangle(mark.X + 2, mark.Y + 2, 4, 4), new Color(8, 12, 18));   // hollow: the bot is off
+        if (player) _spriteBatch.Draw(_whitePixel, new Rectangle(mark.X + 2, mark.Y + 2, 4, 4), PortLinePlate(new Color(8, 12, 18)));   // hollow: the bot is off
         _spriteBatch.DrawString(_hudSmall, text, new Vector2(_aiCommanderBox.X + 24, _aiCommanderBox.Y + 3), modern ? Color.White : ink, 0f,
             Vector2.Zero, scale, SpriteEffects.None, 0f);
         _spriteBatch.End();

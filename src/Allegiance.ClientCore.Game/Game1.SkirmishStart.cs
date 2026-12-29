@@ -135,7 +135,7 @@ public sealed partial class Game1
     /// <summary>The loading screen: one row, which cancels while loading and goes back after a failure.</summary>
     private void UpdateQuickSkirmish(bool enter, bool esc)
     {
-        var vp = HudViewport;
+        var vp = PageViewport;
         bool clicked = _introClick && IntroScreenModel.HitRow(IntroLayout.Compute(vp.Width, vp.Height, 1).Rows, _introMouseAt.X, _introMouseAt.Y) >= 0;
         if (enter && !_iEnter || esc && !_iEsc || clicked) LeaveQuickSkirmish();
     }

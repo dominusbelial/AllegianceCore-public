@@ -29,7 +29,7 @@ public sealed partial class Game1
     /// P785 adds the training slideshow screens (native ScreenIDTrainSlideshow /
     /// ScreenIDPostTrainSlideshow, Treki.h:31-32 — the port uses one view whose
     /// dismiss behaviour follows the slideshow kind).</summary>
-    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish, Remodels }
+    private enum IntroView { Main, FindServer, DirectConnect, SinglePlayer, SkirmishSetup, Training, TrainingSlideshow, TrainingHandoff, TrainingSuggest, Credits, Benchmark, BenchmarkOffer, Settings, Help, Career, CreateGame, HostLan, JoinLink, QuickPlay, Recordings, Challenge, QuickSkirmish, Remodels, Start }
 
     private IntroView _introView = IntroView.Main;
     private int _introIndex;
@@ -119,7 +119,7 @@ public sealed partial class Game1
     {
         bool anyKey = ks.GetPressedKeyCount() > 0;
         bool click = PointerMouse.LeftButton == ButtonState.Pressed;
-        if (_nowSeconds - _splashStartSeconds >= SplashTimeoutSeconds || anyKey || click)
+        if (_startWindowWanted || _nowSeconds - _splashStartSeconds >= SplashTimeoutSeconds || anyKey || click)   // LA1 — the start window comes first
         {
             _state = ClientState.Intro;
             InitIntro();
@@ -129,16 +129,17 @@ public sealed partial class Game1
 
     private void DrawSplash()
     {
-        var vp = GraphicsDevice.Viewport;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        using var page = PageScale();
+        var vp = PageViewport;
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             var title = _hudBig.MeasureString("ALLEGIANCE");
-            _spriteBatch.DrawString(_hudBig, "ALLEGIANCE", new Vector2((vp.Width - title.X) / 2f, vp.Height * 0.42f),
-                new Color(0.38f, 0.90f, 0.84f));
+            _spriteBatch.Text(_hudBig, "ALLEGIANCE", new Vector2((vp.Width - title.X) / 2f, vp.Height * 0.42f),
+                HudInk.Of(new Color(0.38f, 0.90f, 0.84f)));
             var sub = _hudSmall.MeasureString("loading...");
-            _spriteBatch.DrawString(_hudSmall, "loading...", new Vector2((vp.Width - sub.X) / 2f, vp.Height * 0.42f + 70f),
-                new Color(0.58f, 0.74f, 0.72f));
+            _spriteBatch.Text(_hudSmall, "loading...", new Vector2((vp.Width - sub.X) / 2f, vp.Height * 0.42f + 70f),
+                HudInk.Of(new Color(0.58f, 0.74f, 0.72f)));
         }
         finally { _spriteBatch.End(); }
     }
@@ -185,6 +186,7 @@ public sealed partial class Game1
             _introView = IntroView.TrainingSuggest;
             Console.WriteLine("[intro] first-run training suggestion shown (Ui.ShowStartupTrainingSuggestion)");
         }
+        if (_startWindowWanted) OpenStartWindow(then: _introView);   // LA1
         StartPendingJoinLink();
         Console.WriteLine($"[intro] remembered pilot '{_playerName}', server '{prefs.Server}:{prefs.Port}'");
     }
@@ -306,7 +308,7 @@ public sealed partial class Game1
         bool enter = ks.IsKeyDown(XnaKeys.Enter), esc = ks.IsKeyDown(XnaKeys.Escape);
         bool tab = ks.IsKeyDown(XnaKeys.Tab);
         // MA-037 — the pad's cross, A and B on the main menu, the challenge screens, (SS2) Quick Skirmish and (SD1) the options. The other views stay as they were.
-        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings or IntroView.Remodels)
+        if (_introView is IntroView.Main or IntroView.Challenge or IntroView.QuickSkirmish or IntroView.Settings or IntroView.Remodels or IntroView.Start)
         {
             var pad = GamePadNavNow();
             up |= pad.Up; down |= pad.Down; enter |= pad.Accept; esc |= pad.Back;
@@ -424,6 +426,9 @@ public sealed partial class Game1
             case IntroView.QuickSkirmish:
                 UpdateQuickSkirmish(enter, esc);
                 break;
+            case IntroView.Start:   // LA1
+                UpdateStartWindow(ks, up, down, enter, esc, tab, GamePadNavNow());
+                break;
         }
 
         HandleIntroBackspace(ks);
@@ -459,6 +464,8 @@ public sealed partial class Game1
                 _lanJoinPassword.Length--;
             else if (_introEditingDirect && !_editingLanPassword && _introView == IntroView.DirectConnect && _directBuf.Length > 0)
                 _directBuf.Length--;
+            else if (_introView == IntroView.Start)
+                TypeInStartWindow('\b');
         }
     }
     private int _iBackRepeat;
@@ -822,7 +829,9 @@ public sealed partial class Game1
     // ── Drawing ─────────────────────────────────────────────────────────────
     private void DrawIntro()
     {
-        var vp = GraphicsDevice.Viewport;
+        if (_introView == IntroView.Start) { DrawStartWindow(); return; }   // LA1 — a look of its own
+        using var page = PageScale();
+        var vp = PageViewport;
         float w = vp.Width, h = vp.Height;
         if (_introView == IntroView.Help && Rendering.HelpManualModel.IsControlsTopic(_helpManual.CurrentTopic))
         {
@@ -830,13 +839,13 @@ public sealed partial class Game1
             DrawHangarQuitConfirmation();
             return;
         }
-        _spriteBatch.Begin(_introView is IntroView.Benchmark or IntroView.BenchmarkOffer ? SpriteSortMode.Immediate : SpriteSortMode.Deferred,
+        _spriteBatch.BeginPage(_introView is IntroView.Benchmark or IntroView.BenchmarkOffer ? SpriteSortMode.Immediate : SpriteSortMode.Deferred,
             BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
         try
         {
-            var titleCol = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
-            var dimCol = new Color(0.48f, 0.64f, 0.62f);
-            var textCol = new Color(0.88f, 0.96f, 0.95f);
+            var titleCol = HudInk.Of(new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B));
+            var dimCol = HudInk.Of(new Color(0.48f, 0.64f, 0.62f));
+            var textCol = HudInk.Of(new Color(0.88f, 0.96f, 0.95f));
 
             switch (_introView)
             {
@@ -941,7 +950,7 @@ public sealed partial class Game1
                 rows.Add(new(s.FormatRow(), text, new Vector2(50f, y), band, 1f, sel,
                     sel ? ScreenInkRole.Title : ScreenInkRole.Body, sel ? titleCol : textCol));
                 if (sel)
-                    plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+                    plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
                 y += window.RowStep;
             }
             if (window.Scrolls && (window.MoreAbove || window.MoreBelow))
@@ -971,7 +980,7 @@ public sealed partial class Game1
         var pwSize = _hudSmall.MeasureString(passwordLabel);
         if (passwordFocused)
             plates.Add(new(new RectangleF(44, (h - 74) - 4, pwSize.X + 20, 24), ScreenPlateRole.Focus,
-                new Color(0.10f, 0.42f, 0.39f, 0.65f)));
+                HudInk.Of(new Color(0.10f, 0.42f, 0.39f, 0.65f))));
         lines.Add(new(passwordLabel, new Vector2(50, h - 74), 1f,
             passwordFocused ? ScreenInkRole.Title : ScreenInkRole.Dim,
             passwordFocused ? titleCol : dimCol));
@@ -1006,14 +1015,14 @@ public sealed partial class Game1
         {
             float boxW = MathF.Min(w - 40f, MathF.Max(340f, lsz.X + 28f));
             plates.Add(new(new RectangleF(w / 2f - boxW / 2f, h * 0.42f - 4, boxW, 24),
-                ScreenPlateRole.Focus, new Color(0.10f, 0.42f, 0.39f, 0.65f)));
+                ScreenPlateRole.Focus, HudInk.Of(new Color(0.10f, 0.42f, 0.39f, 0.65f))));
         }
         lines.Add(new(label, new Vector2((w - lsz.X) / 2f, h * 0.42f), 1f,
             addressFocused ? ScreenInkRole.Title : ScreenInkRole.Body,
             addressFocused ? titleCol : textCol));
         plates.Add(new(new RectangleF(w / 2f - 170, h * 0.42f + 14, 340, 2),
             addressFocused ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle,
-            addressFocused ? titleCol : new Color(0.25f, 0.5f, 0.5f, 0.8f)));
+            addressFocused ? titleCol : HudInk.Of(new Color(0.25f, 0.5f, 0.5f, 0.8f))));
 
         // P970 — the counted edit line and the opt-in checkbox (Direct Connect
         // cannot know in advance that the target needs a password: the refusal
@@ -1023,7 +1032,7 @@ public sealed partial class Game1
         var pwSize = _hudSmall.MeasureString(passwordLabel);
         if (passwordFocused)
             plates.Add(new(new RectangleF(44, h * 0.53f - 4, pwSize.X + 20, 24),
-                ScreenPlateRole.Focus, new Color(0.10f, 0.42f, 0.39f, 0.65f)));
+                ScreenPlateRole.Focus, HudInk.Of(new Color(0.10f, 0.42f, 0.39f, 0.65f))));
         lines.Add(new(passwordLabel, new Vector2(50, h * 0.53f), 1f,
             passwordFocused ? ScreenInkRole.Title : ScreenInkRole.Dim,
             passwordFocused ? titleCol : dimCol));
@@ -1139,7 +1148,7 @@ public sealed partial class Game1
         // P1042b — the career/squads/events screen goes through the screen-chrome
         // boundary: Classic/Modern forward the untouched P808c composition, Jet re-inks
         // it and frames the tabs/panel. No model, cursor or command is in the frame.
-        ActiveScreen.DrawCareer(new CareerScreenFrame(GraphicsDevice.Viewport,
+        ActiveScreen.DrawCareer(new CareerScreenFrame(PageViewport,
             _characterInfo, _leaderboard, _squads, _events,
             _careerMode == CareerMode.Leaderboard, _careerMode == CareerMode.Squads,
             _careerMode == CareerMode.Events, _careerCursor, _careerEditingDesc,
@@ -1213,6 +1222,12 @@ public sealed partial class Game1
             "Original game: Microsoft Research / Allegiance team.",
             "Community: FreeAllegiance.",
             "This port: AllegianceCore (P-series).",
+            "",
+            "Main menu picture: rendered for this project with a remodelled ship.",
+            "Sky: NGC 6357 / Pismis 24, NASA, ESA and Jesus Maiz Apellaniz",
+            "(Instituto de Astrofisica de Andalucia, Spain).",
+            "Acknowledgement: Davide De Martin (ESA/Hubble), CC BY 4.0, modified,",
+            "https://esahubble.org/images/heic0619a/",
             "",
             "Press ESC to return to the main menu.",
         };

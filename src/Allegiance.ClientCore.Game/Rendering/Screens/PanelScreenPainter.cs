@@ -16,22 +16,24 @@ public sealed class PanelScreenPainter
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
     public PanelScreenPainter(SpriteBatch spriteBatch, Texture2D whitePixel, SpriteFont small, SpriteFont big)
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the frame in the renderers' own self-contained SpriteBatch session
     /// (the pre-boundary overlays each opened one).</summary>
     public void Draw(in ScreenPanelFrame frame)
     {
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try { DrawInside(frame); }
         finally { _sb.End(); }
     }
@@ -51,7 +53,7 @@ public sealed class PanelScreenPainter
         {
             var row = rows[i];
             if (row.Text.Length == 0) continue;
-            _sb.DrawString(row.Large ? _big : _small, row.Text, row.Position, row.ClassicInk, 0f,
+            _sb.Text(row.Large ? _big : _small, row.Text, row.Position, row.ClassicInk, 0f,
                 Vector2.Zero, row.Scale, SpriteEffects.None, 0f);
         }
 

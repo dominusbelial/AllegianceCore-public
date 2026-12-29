@@ -98,20 +98,20 @@ public sealed partial class Game1
 
         _spriteBatch.Begin();
         _spriteBatch.Draw(_whitePixel, new Rectangle((int)x, (int)y, (int)w, (int)h), new Color(0, 0, 0, 215));
-        _spriteBatch.DrawString(_hudSmall, "Sectors - click to go there   Home/End next/previous   Tab close", new Vector2(x + 14f, y + 10f), Color.Cyan);
+        _spriteBatch.DrawString(_hudSmall, "Sectors - click to go there   Home/End next/previous   Tab close", new Vector2(x + 14f, y + 10f), HudInk.Cyan);
         foreach (var (a, b) in links)
             if (layout.TryGetPoint(a, out var pa) && layout.TryGetPoint(b, out var pb))
-                DrawSpectatorMapLine(new Vector2(pa.X, pa.Y), new Vector2(pb.X, pb.Y), new Color(90, 110, 130));
+                DrawSpectatorMapLine(new Vector2(pa.X, pa.Y), new Vector2(pb.X, pb.Y), HudInk.Of(new Color(90, 110, 130)));
         foreach (var site in sites)
         {
             if (!layout.TryGetPoint(site.Id, out var p)) continue;
             bool here = site.Id == _skirmishCamera.SectorId;
             int size = here ? 14 : 10;
-            _spriteBatch.Draw(_whitePixel, new Rectangle((int)p.X - size / 2, (int)p.Y - size / 2, size, size), here ? Color.Cyan : Color.LightGray);
+            _spriteBatch.Draw(_whitePixel, new Rectangle((int)p.X - size / 2, (int)p.Y - size / 2, size, size), here ? HudInk.Cyan : Color.LightGray);
             string label = counts.TryGetValue(site.Id, out int n) && n > 0 ? $"{site.Name} ({n})" : site.Name;
             label = FontText.Safe(_hudSmall, label);
             var sz = _hudSmall.MeasureString(label);
-            _spriteBatch.DrawString(_hudSmall, label, new Vector2(p.X - sz.X / 2f, p.Y + 10f), here ? Color.Cyan : Color.White);
+            _spriteBatch.DrawString(_hudSmall, label, new Vector2(p.X - sz.X / 2f, p.Y + 10f), here ? HudInk.Cyan : Color.White);
         }
         _spriteBatch.End();
     }

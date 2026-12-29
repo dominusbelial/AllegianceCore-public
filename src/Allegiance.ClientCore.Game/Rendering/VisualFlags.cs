@@ -49,6 +49,8 @@ public enum VisualFlagKind
 /// options row says so. Table data, so no per-flag plumbing.</param>
 /// <param name="Choices">AL1 — the names of a <see cref="VisualFlagKind.Choice"/>, in the order the options row and the flight
 /// key step through.</param>
+/// <param name="ChoiceNames">What a player reads for each of <paramref name="Choices"/>, which stay the keys of files and launch options:
+/// "Original" for the look of 2000, "New" for the one that was chosen, and what a further one looks like.</param>
 /// <param name="DefaultChoice">AL2 — the name a player gets who never chose one; null means the first.</param>
 /// <param name="NeedsRockPack">AS2 — the options row is hidden unless a remodel pack with rocks is installed.</param>
 public sealed record VisualFlag(
@@ -65,7 +67,8 @@ public sealed record VisualFlag(
     string? RequiresKey = null,
     bool NeedsRockPack = false,
     string[]? Choices = null,
-    string? DefaultChoice = null)
+    string? DefaultChoice = null,
+    string[]? ChoiceNames = null)
 {
     /// <summary>AL2 — the place of <see cref="DefaultChoice"/> in <see cref="Choices"/>.</summary>
     public int DefaultChoiceIndex { get; } = DefaultChoice is null ? 0 : Array.IndexOf(Choices!, DefaultChoice);
@@ -122,6 +125,14 @@ public static class VisualFlags
     /// flat, unlit picture that faces the camera (<c>effect/efimage.cpp:528-565</c>). Needs the procedural sky, and the private planet
     /// pack for more than native's picture. See <see cref="Sky.PlanetLook"/>.</summary>
     public const string PlanetsKey = "space.planets";
+
+    /// <summary>LA1 — the sky the player flies in also stands behind the main menu, its pages and the server list, darker under pages of text.
+    /// Native draws the artwork of its intro screen there (<c>WinTrek/introscreen.cpp:1184</c>). The player's own <c>menu.jpg</c> comes first. Not in the browser.</summary>
+    public const string MenuSkyKey = "menu.sky";
+
+    /// <summary>LA1 — the painted picture that comes with the game stands behind the main menu, its pages and the server list instead of the
+    /// sky. The player's own <c>menu.jpg</c> comes first. Not in the original's look, a headset or the browser.</summary>
+    public const string MenuPictureKey = "menu.picture";
 
     /// <summary>P989 — the FS2-Open-flavoured "sim" colour grade: the filmic
     /// (ACES-approximate) curve at exposure 0.9 with world saturation 0.75 and a
@@ -275,19 +286,24 @@ public static class VisualFlags
     /// (<c>effect/thinggeo.cpp:469-477</c>). Display only; see <see cref="EngineGlowRamp"/>.</summary>
     public const string EngineGlowFadeKey = "engine.glowFade";
 
-    /// <summary>NG4C — a calmer engine look: an evenly lit nozzle opening with a soft halo instead of native's
-    /// bright decal (<c>effect/thinggeo.cpp:1419-1443</c>). Ships only, and not while the afterburner fires;
-    /// see <see cref="EngineCalmGlow"/>.</summary>
-    public const string EngineNozzleGlowKey = "engine.nozzleGlow";
+    /// <summary>EG1 — a lit half sphere comes out of every engine, under native's star (<c>effect/thinggeo.cpp:1419-1443</c>): see
+    /// <see cref="EngineBulb"/>. Ships only. Desktop only: the browser has no such row. It took the place of NG4C's
+    /// <c>engine.nozzleGlow</c>, under a new name, because every profile saved before has that one as off.</summary>
+    public const string EngineHalfSphereKey = "engine.halfSphere";
 
     /// <summary>FX1 — sparks, smoke and debris thrown out by explosions. Native has no
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
     /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
     public const string ExplosionEjectaKey = "explosions.ejecta";
+#if BROWSER
+    private const bool EjectaByDefault = false;
+#else
+    private const bool EjectaByDefault = true;
+#endif
 
-    /// <summary>FX1 — the ejecta rule: the flag is on and the Volumetric tier is live.</summary>
-    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality) =>
-        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
+    /// <summary>FX1 — the ejecta rule. HX1 — Low detail has the fire without the sparks, smoke and debris.</summary>
+    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality, EffectsDetail detail) =>
+        detail != EffectsDetail.Low && ExplosionFireActive(visuals, quality);
 
     /// <summary>DW1 — damaged remodelled ships show panel seams, then edge wear, then molten cracks,
     /// step by step with their native damage smoke. PBR lighting and an HD pack with damage masks
@@ -329,44 +345,44 @@ public static class VisualFlags
     {
         new VisualFlag(
             RadialVisibilityKey,
-            "Radial visibility",
-            "true distance, no far-plane pop-in",
+            "Even view distance",
+            "ships appear at the same distance in every direction, not suddenly at the edge",
             VisualFlagKind.Toggle,
             DefaultOn: true,
             Hotkey: 'R'),
         new VisualFlag(
             RemoteTimelineKey,
-            "Remote timeline",
-            "server-time remote ship smoothing",
+            "Smoother ship movement",
+            "other ships move by the server's clock",
             VisualFlagKind.Toggle,
             Hotkey: 'M'),
         new VisualFlag(
             ViewRangeKey,
-            "View range",
-            "metres the radial rule draws to",
+            "View distance",
+            "how far away ships are still drawn",
             VisualFlagKind.Range,
             DefaultValue: 10000f,
             MinValue: 1000f,
             MaxValue: 50000f,
             Step: 1000f),
-        new VisualFlag(SubtleDustKey, "Subtle dust", "faint shell; uses Debris level", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'S'),
-        new VisualFlag(SimStarsKey, "Sim stars", "sparse neutral stars at infinity", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'T'),
-        new VisualFlag(SimGlareKey, "Sim glare", "small sun and restrained central flare", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'G'),
+        new VisualFlag(SubtleDustKey, "Faint dust", "fine dust around the ship; needs Space dust", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'S'),
+        new VisualFlag(SimStarsKey, "Realistic stars", "few, white stars, infinitely far away", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'T'),
+        new VisualFlag(SimGlareKey, "Soft sun glare", "a small sun with a gentle flare", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'G'),
         new VisualFlag(StarStreaksKey, "Star streaks", "short star tails while the view turns", VisualFlagKind.Toggle, DefaultOn: true, Hotkey: 'K'),
         // P984 — the HDR foundation (default ON since 2026-11-09; switching it off
         // restores the 8-bit native path). The ACES row is a comparison switch, so it is listed
         // right after the pipeline it belongs to.
         new VisualFlag(
             HdrPipelineKey,
-            "HDR scene",
-            "float scene target + one output transform",
+            "Wide light range (HDR)",
+            "keeps detail in very bright and very dark parts",
             VisualFlagKind.Toggle,
             DefaultOn: true,
             Hotkey: 'H'),
         new VisualFlag(
             HdrAcesKey,
-            "ACES output curve",
-            "compare the filmic curve with neutral",
+            "Film-like contrast",
+            "stronger contrast, as in films",
             VisualFlagKind.Toggle,
             Hotkey: 'A',
             RequiresKey: HdrPipelineKey),
@@ -375,8 +391,8 @@ public static class VisualFlags
         // renderer. 'P' is the one free Visuals-page hotkey left.
         new VisualFlag(
             SimPaletteKey,
-            "Sim palette",
-            "filmic world grade, restrained bloom",
+            "Muted colours",
+            "calmer colours with less glow",
             VisualFlagKind.Toggle,
             Hotkey: 'P',
             RequiresKey: HdrPipelineKey),
@@ -390,8 +406,8 @@ public static class VisualFlags
         // SK2 — on since SK3F.
         new VisualFlag(
             SkyLightKey,
-            "Sky light",
-            "the sky colours ships, stations and rocks (new sky and HD lighting only)",
+            "Light from the sky",
+            "the sky colours ships, stations and rocks (needs the new sky and Detailed lighting)",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // SK3B — on since SK3F.
@@ -401,17 +417,31 @@ public static class VisualFlags
             "the sector's planet as a real globe with a night side (new sky only)",
             VisualFlagKind.Toggle,
             DefaultOn: true),
+        // LA1 — on: the owner chose the picture for everyone on 2026-12-28.
+        new VisualFlag(
+            MenuPictureKey,
+            "Picture behind the menu",
+            "a fighter and an aleph behind the menu; off shows the sky",
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
+        // LA1 — on: the owner asked for a sky there on 2026-12-28.
+        new VisualFlag(
+            MenuSkyKey,
+            "Sky behind the menu",
+            "the main menu and its pages stand before the sky, not before black",
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
         // P997 review — native keeps the 10 s shrink tail around the new station.
         new VisualFlag(
             ConstructionHandoffKey,
-            "Instant build hand-off",
-            "hide the build shell once the station exists",
+            "Quick construction finish",
+            "the building shell disappears as soon as the station is there",
             VisualFlagKind.Toggle,
             Hotkey: 'B'),
         new VisualFlag(
             LoadoutV2Key,
-            "Loadout V2",
-            "hulls, ship and inline equipment offers",
+            "New loadout screen",
+            "ships, parts and equipment side by side",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // MA-010 — shown by the Loadout V2 screen only.
@@ -429,8 +459,8 @@ public static class VisualFlags
             VisualFlagKind.Toggle),
         new VisualFlag(
             ShipFullDetailKey,
-            "Full ship detail",
-            "never swap distant ships for sprites or simpler meshes",
+            "Full detail far away",
+            "distant ships never become simpler shapes",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // NB1 — on by default: the owner asked for it on 2026-12-25. Native gives no warning.
@@ -440,64 +470,64 @@ public static class VisualFlags
         new VisualFlag(PreLockKey, "Missile pre-lock", "the target flower in white when a missile would already reach",
             VisualFlagKind.Toggle),
         // P1123 — independent enhancements, all off by default.
-        new VisualFlag(AlephGlimpseKey, "Aleph glimpse", "destination sky, transit flare and funnel boost",
+        new VisualFlag(AlephGlimpseKey, "View through alephs", "the sky behind, and a flash when you pass",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'L'),
-        new VisualFlag(AlephTransitSwellKey, "Aleph transit swell", "swell the star when a visible ship crosses",
+        new VisualFlag(AlephTransitSwellKey, "Aleph swells on passage", "its star grows when a visible ship passes",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'W'),
-        new VisualFlag(AlephBombPulseKey, "Aleph bomb pulse", "red funnel pulse alongside native bomb star swell",
+        new VisualFlag(AlephBombPulseKey, "Aleph bomb warning", "the funnel pulses red while a bomb counts down",
             VisualFlagKind.Toggle, DefaultOn: false, Hotkey: 'E'),
         // AL1 — native has one aleph (effect/alephgeo.cpp); the classic choice is the port's P562 picture of it.
         // AL2 — a is the default. The order stays: it is the order of AlephLook, of the options row and of Alt+Y.
-        new VisualFlag(AlephLookKey, "Aleph look", "a deep well, b spiral, c bent space; Alt+Y in flight",
-            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a"),
+        new VisualFlag(AlephLookKey, "Aleph look", "a deep funnel, a gas spiral or bent space; Alt+Y in flight",
+            VisualFlagKind.Choice, Hotkey: 'Y', Choices: ["classic", "a", "b", "c"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Gas spiral", "Bent space"]),
 #if !BROWSER
         // FX4 — a is the default: the owner chose it on 2026-12-24. Classic and b stay for the player to choose.
-        new VisualFlag(ShotLookKey, "Weapon shots", "a electric, b plasma; Alt+O in flight",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(ShotLookKey, "Weapon shots", "new: electric; or flowing plasma; Alt+O in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Flowing plasma"]),
         // FX5 — a is the default: the owner chose it on 2026-12-24. The order is that of LaserCannonLook. No key: the help page has no room for one more line.
-        new VisualFlag(LaserCannonLookKey, "Laser cannon", "bolts of big ships: a electric, b plasma",
-            VisualFlagKind.Choice, Choices: ["standard", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(LaserCannonLookKey, "Laser cannon", "bolts of big ships; new: electric; or boiling plasma",
+            VisualFlagKind.Choice, Choices: ["standard", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Like weapon shots", "New", "Boiling plasma"]),
         // FX3 — a is the default: the owner chose both on 2026-12-24. The order is that of ShieldHitLook and MiningBeamLook, and of Alt+H and Alt+D.
-        new VisualFlag(ShieldHitsLookKey, "Shield hits", "a cells, b ripples; Alt+H in flight",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
-        new VisualFlag(MiningBeamLookKey, "Mining beam", "a blue arc, b golden drill; Alt+D in flight",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(ShieldHitsLookKey, "Shield hits", "new: glowing cells; or ripples; Alt+H in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Ripples"]),
+        new VisualFlag(MiningBeamLookKey, "Mining beam", "new: a blue arc; or a golden drill; Alt+D in flight",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "Golden drill"]),
         // DF1 — the owner asked for a better one on 2026-12-24. The order is that of DamageFlashLook.
-        new VisualFlag(DamageFlashLookKey, "Damage flash", "full red view, edge light, off as in the original",
-            VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge"),
+        new VisualFlag(DamageFlashLookKey, "Damage flash", "when your ship is hit; the original showed nothing",
+            VisualFlagKind.Choice, Choices: ["full", "edge", "off"], DefaultChoice: "edge", ChoiceNames: ["Whole view red", "Red edges", "Off"]),
         // BP1 — a is the default: the owner chose it on 2026-12-24. The order is that of BoosterLook.
-        new VisualFlag(BoosterLookKey, "Booster exhaust", "classic (none on some ships), a jet, b blaze",
-            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(BoosterLookKey, "Booster exhaust", "original: none on some ships; new: a clean jet",
+            VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["One plume", "Original", "New", "Wild flames"]),
         // HH1 — the order is that of HullHitLook. No key: the help page has no room for one more line.
-        new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down: a sparks and electric arcs",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down; new: sparks and electric arcs",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // Asked for by the owner on 2026-12-26.
-        new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base: a thick and larger",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base; new: larger",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
-        new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "Aleph Resonator, anti-base missiles, Nova Bomb: a glow",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "new: Resonators, anti-base missiles, Nova Bombs glow",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // NL1 — a is the default: the owner chose it on 2026-12-25. The order is that of ModelLightsLook.
-        new VisualFlag(ModelLightsLookKey, "Ship lights", "a small lamps, b cinematic, on ships, probes and bases",
-            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(ModelLightsLookKey, "Ship lights", "new: small lamps on ships, probes and bases",
+            VisualFlagKind.Choice, Choices: ["classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Original", "New", "New, stronger"]),
         // FA1 — a is the default: the owner chose it on 2026-12-25. The order is that of FactionArtLook.
-        new VisualFlag(FactionArtLookKey, "Faction art", "behind loadout and lobby: classic, a dim, b bright",
-            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
+        new VisualFlag(FactionArtLookKey, "Faction art", "your faction's emblem behind loadout and lobby",
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Off", "Original", "New", "New, brighter"]),
         // LV1 — a is the default: the owner chose it on 2026-12-25; classic is the original's. The order is that of LaunchViewLook.
-        new VisualFlag(LaunchViewKey, "Launch view", "seen from outside: classic, a swing round, b fly-by",
-            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a"),
-        // FS1 — asked for by the owner on 2026-12-26.
+        new VisualFlag(LaunchViewKey, "Launch view", "leaving a base, seen from outside; new: a swing round",
+            VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Off", "Original", "New", "Fly-by"]),
+        // FS1 — asked for by the owner on 2026-12-26; on for everyone, in every look, since 2026-12-28.
         new VisualFlag(FinalShotKey, "Final shot", "a replay of what decided the match, before the result",
-            VisualFlagKind.Toggle),
+            VisualFlagKind.Toggle, DefaultOn: true),
 #endif
         // SM1 — a: the owner chose it on 2026-12-25. The order is that of SectorMapLook.
-        new VisualFlag(SectorMapLookKey, "Sector map", "ships and targets: classic dots, a plates with numbers",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "a"),
+        new VisualFlag(SectorMapLookKey, "Sector map", "new: plates with the number of ships instead of dots",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "a", ChoiceNames: ["Original", "New"]),
         // P1154 — native draws ONE trail ribbon per ship; this draws one per engine.
         new VisualFlag(
             TrailPerEngineKey,
-            "Per-engine trail",
-            "one trail ribbon per engine (native draws one)",
+            "Trail for each engine",
+            "one trail for each engine instead of one for the ship",
             VisualFlagKind.Toggle,
             Hotkey: 'N'),
         // TS1 — on: the owner asked for it on 2026-12-26; off is native's hard end.
@@ -506,8 +536,8 @@ public static class VisualFlags
         // NG4 — native's glow colour depends on thrust only.
         new VisualFlag(
             EngineFactionTintKey,
-            "Faction engine glow",
-            "side-coloured halo around each engine glow",
+            "Engine glow in side colour",
+            "a halo in the colour of the ship's side",
             VisualFlagKind.Toggle,
             // Domingo 2026-12-22 approved it from the NG4 captures.
             DefaultOn: true,
@@ -515,40 +545,46 @@ public static class VisualFlags
         // NG4B — native's glow ignores the thrust keys.
         new VisualFlag(
             EngineGlowFromThrustKey,
-            "Glow from thrust keys",
-            "forward brightens the engines, backward darkens them",
+            "Engine glow follows thrust",
+            "forward makes the engines brighter, backward darker",
             VisualFlagKind.Toggle,
             Hotkey: 'O'),
-        // NG4C — native changes the glow at once, and draws one bright decal per nozzle.
+        // NG4C — native changes the glow at once.
         new VisualFlag(
             EngineGlowFadeKey,
-            "Engine glow fade",
-            "throttle changes fade the glow instead of jumping",
+            "Engine glow fades",
+            "the glow changes smoothly instead of jumping",
             VisualFlagKind.Toggle,
             Hotkey: 'I'),
+#if !BROWSER
+        // EG1 — native lights nothing in the opening of an engine. On: the owner chose it on 2026-12-28.
         new VisualFlag(
-            EngineNozzleGlowKey,
-            "Calm nozzle glow",
-            "evenly lit nozzles with a soft halo",
+            EngineHalfSphereKey,
+            "Engine half spheres",
+            "a half sphere of light comes out of every engine",
             VisualFlagKind.Toggle,
+            DefaultOn: true,
             Hotkey: 'Z'),
-        // FX1 — native explosions throw nothing outward.
+#endif
+        // FX1 — native explosions throw nothing outward. HX1 — on since 2026-12-28: the owner chose it for the new look. The
+        // browser build keeps it off until its cost is measured there.
         new VisualFlag(
             ExplosionEjectaKey,
-            "Explosion ejecta",
-            "sparks, smoke and debris (Volumetric effects only)",
+            "Explosion sparks and debris",
+            "explosions throw out sparks, smoke and debris (needs the new explosions)",
             VisualFlagKind.Toggle,
+            DefaultOn: EjectaByDefault,
             Hotkey: 'J'),
         // DW1 — native hulls do not change with damage.
         new VisualFlag(
             ShipDamageWearKey,
-            "Ship damage wear",
-            "damage wears remodelled hulls (HD lighting only)",
+            "Visible ship damage",
+            "damage shows on remodelled hulls (needs Detailed lighting)",
             VisualFlagKind.Toggle),
         new VisualFlag(
             StationDamageWearKey,
-            "Station damage wear",
-            "damage wears remodelled stations (HD lighting only)",
+            "Visible station damage",
+            "damage shows on remodelled stations (needs Detailed lighting)",
             VisualFlagKind.Toggle),
         // AS2 — native rocks.
         new VisualFlag(
@@ -580,8 +616,8 @@ public static class VisualFlags
         // SI1 — native shows a new contact's marker at once.
         new VisualFlag(
             ContactMarkerFadeKey,
-            "Contact marker fade",
-            "a new ship's HUD marker fades in (model, sound and targeting do not wait)",
+            "New markers fade in",
+            "the marker of a new ship appears softly; nothing else waits for it",
             VisualFlagKind.Toggle),
         // P1107 — a proportion/legibility pass for the Modern HUD. Visual only.
         new VisualFlag(
@@ -595,8 +631,8 @@ public static class VisualFlags
             DefaultOn: true),
 #if !BROWSER
         // CS1 — classic is the default: the owner chose it on 2026-12-25. The order is that of ChaffLook.
-        new VisualFlag(ChaffLookKey, "Chaff", "classic as in the original, a bright foil glints",
-            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic"),
+        new VisualFlag(ChaffLookKey, "Chaff", "new: a cloud of bright foil glints",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
 #endif
     };
 
@@ -617,6 +653,10 @@ public static class VisualFlags
         }
         return null;
     }
+
+    /// <summary>HX1 — the fire that belongs to the ejecta: the flag is on and the Volumetric tier is live, at every detail.</summary>
+    public static bool ExplosionFireActive(VisualOptions visuals, EffectsQuality quality) =>
+        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
 }
 
 /// <summary>
@@ -674,6 +714,9 @@ public sealed class VisualOptions
         return VisualFlags.Find(key)?.DefaultOn ?? false;
     }
 
+    /// <summary>EG1 — the look these options were moved to when they were read from an older profile (<c>SavedLooks</c>).</summary>
+    internal WholeLook? MovedTo { get; set; }
+
     /// <summary>A numeric value; an unset/unknown key reads the table default (0).</summary>
     public float Value(string key)
         => _numbers.TryGetValue(key, out float value) ? value : VisualFlags.Find(key)?.DefaultValue ?? 0f;
@@ -694,8 +737,8 @@ public sealed class VisualOptions
         else _numbers.Remove(definition.Key);
     }
 
-    /// <summary>AL1 — the name of a live choice.</summary>
-    private static string ChoiceName(VisualFlag definition, VisualOptions? options)
+    /// <summary>AL1 — the key of a live choice, as files and launch options have it; <see cref="DescribeValue"/> is what a player reads.</summary>
+    internal static string ChoiceName(VisualFlag definition, VisualOptions? options)
         => definition.Choices![options?.Choice(definition.Key) ?? definition.DefaultChoiceIndex];
 
     private static int ChoiceIndex(VisualFlag definition, string? name)
@@ -814,13 +857,12 @@ public sealed class VisualOptions
         return string.Join(' ', parts);
     }
 
-    /// <summary>How a value of this flag reads on the options page ("on"/"off"
-    /// or "10000 m").</summary>
+    /// <summary>How a value of this flag reads on the options page and in the launcher ("on"/"off", "New" or "10000 m").</summary>
     public static string DescribeValue(VisualFlag definition, VisualOptions? options)
     {
         if (definition.Kind == VisualFlagKind.Toggle)
             return (options?.IsOn(definition.Key) ?? definition.DefaultOn) ? "on" : "off";
-        if (definition.Kind == VisualFlagKind.Choice) return ChoiceName(definition, options);
+        if (definition.Kind == VisualFlagKind.Choice) return definition.ChoiceNames![options?.Choice(definition.Key) ?? definition.DefaultChoiceIndex];
         return Format(options?.Value(definition.Key) ?? definition.DefaultValue) + " m";
     }
 
@@ -889,6 +931,9 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
         using var document = JsonDocument.ParseValue(ref reader);
         foreach (var property in document.RootElement.EnumerateObject())
             result.ApplyJson(property.Name, property.Value);
+#if !BROWSER
+        result.MovedTo = SavedLooks.Move(document.RootElement, result);
+#endif
         return result;
     }
 
@@ -902,7 +947,7 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
             else if (definition.Kind == VisualFlagKind.Choice)
             {
                 if (value.HasChoice(definition.Key))
-                    writer.WriteString(definition.Key, VisualOptions.DescribeValue(definition, value));
+                    writer.WriteString(definition.Key, VisualOptions.ChoiceName(definition, value));
             }
             else
                 writer.WriteNumber(definition.Key, value.Value(definition.Key));

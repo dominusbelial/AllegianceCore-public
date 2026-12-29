@@ -577,6 +577,7 @@ public sealed partial class Server : IDisposable
     // read + removed in SimPass's AdvanceAutoRestarts. Distinct from
     // _startCountdownDeadline (which tracks an ALREADY-counting-down mission).
     private readonly Dictionary<Mission, double> _autoRestartDeadline = new();
+    private readonly HashSet<Mission> _heldAfterSingleMatch = [];   // autoNextMatch.singleMatch: rebuilt after a match, never starts
 
     // P188 — the visible pre-launch countdown length, the port of native's
     // c_fMissionBriefingCountdown constant (src/Igc/igc.h:1005). Verified in

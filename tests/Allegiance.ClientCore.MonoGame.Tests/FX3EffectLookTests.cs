@@ -38,7 +38,7 @@ public sealed class FX3EffectLookTests
         // The owner chose look A of both on 2026-12-24.
         Assert.Equal(1, Look(key, null));
         Assert.Equal(1, Look(key, new VisualOptions()));
-        Assert.Equal("a", VisualOptions.DescribeValue(VisualFlags.Find(key)!, null));
+        Assert.Equal("New", VisualOptions.DescribeValue(VisualFlags.Find(key)!, null));
         Assert.Equal(["classic", "a", "b"], VisualFlags.Find(key)!.Choices!);
         var options = new VisualOptions();
         foreach (int index in new[] { -1, 3, 99 })
@@ -100,7 +100,7 @@ public sealed class FX3EffectLookTests
             for (int look = 0; look < 3; look++)
             {
                 options.SetChoice(key, look);
-                Assert.Contains(menu.Rows(state), r => r.Label.StartsWith(label + VisualFlags.Find(key)!.Choices![look]));
+                Assert.Contains(menu.Rows(state), r => r.Label.StartsWith(label + VisualFlags.Find(key)!.ChoiceNames![look]));
             }
     }
 

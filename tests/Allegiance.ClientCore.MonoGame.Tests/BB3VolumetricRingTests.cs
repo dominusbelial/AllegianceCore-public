@@ -83,11 +83,11 @@ public sealed class BB3VolumetricRingTests
     {
         var turn = Matrix.CreateFromYawPitchRoll(MathHelper.ToRadians(yaw), MathHelper.ToRadians(pitch), 0.3f);
         var ring = new ParticleBillboardBatcher.AxisQuad(new(3, -200, -200), turn.Right * 49, turn.Up * 49, new Color(200, 131, 51, 255));
-        const int quads = ShockRingRenderer.Cells * ShockRingRenderer.Cells;
-        var (far, near) = (new VertexPositionColorTexture[quads * 4], new VertexPositionColorTexture[quads * 4]);
-        var indices = new short[quads * 6];
-        ShockRingRenderer.FillShare(ring, 35, Forward, true, far, indices);
-        ShockRingRenderer.FillShare(ring, 35, Forward, false, near, indices);
+        const int cells = ShockRingRenderer.Cells, corners = (cells + 1) * (cells + 1);
+        var (far, near) = (new VertexPositionColorTexture[corners], new VertexPositionColorTexture[corners]);
+        var indices = new short[cells * cells * 6];
+        ShockRingRenderer.FillShare(ring, 35, Forward, true, cells, far, indices, 0);
+        ShockRingRenderer.FillShare(ring, 35, Forward, false, cells, near, indices, 0);
         for (int i = 0; i < far.Length; i++)
         {
             Assert.Equal(far[i].Position, near[i].Position);

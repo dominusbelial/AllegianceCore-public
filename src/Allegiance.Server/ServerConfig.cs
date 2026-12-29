@@ -521,6 +521,9 @@ public sealed class AutoNextMatchConfig
     public bool Enabled { get; set; } = true;
     /// <summary>Simulation seconds, like the native restart and briefing timers.</summary>
     public double IntermissionSeconds { get; set; } = 30;
+    /// <summary>Port addition: one match, then the server waits. No next match starts by a timer, by everybody being ready
+    /// or by the owner, whatever <see cref="Enabled"/> says. For a single evening's match and for tests.</summary>
+    public bool SingleMatch { get; set; }
 }
 
 /// <summary>The dedicated live/testing settings section. An absent section
@@ -904,11 +907,13 @@ public sealed class BroadcastConfig
     /// ALLEGIANCE_BROADCAST_ENCODE_ONCE=0 turns it off.</summary>
     public bool EncodeOnce { get; set; } = true;
 
-    /// <summary>P968 experiment, default OFF: index the pending snapshot's
-    /// (peer, key) streams for constant-time per-delivery freshness checks and
-    /// bypass checks for ordered key-zero events. Only used by ImmutableSnapshot.
+    /// <summary>P968: index the pending snapshot's (peer, key) streams for
+    /// constant-time per-delivery freshness checks and bypass checks for ordered
+    /// key-zero events. Same bytes, same order. Default ON since the 200v200 of
+    /// 2026-12-28: without it every event searches the whole backlog, and when the
+    /// match ended nobody was sent anything for 27 s. Only used by ImmutableSnapshot.
     /// ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX overrides (0/1 or false/true).</summary>
-    public bool PendingStreamIndex { get; set; }
+    public bool PendingStreamIndex { get; set; } = true;
 
     /// <summary>
     /// P991 — send <c>FM_S_SHIP_STATUS(90)</c> the way native does: only when the

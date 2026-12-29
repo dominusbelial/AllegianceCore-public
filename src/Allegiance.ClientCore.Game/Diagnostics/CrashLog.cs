@@ -205,7 +205,7 @@ public static class CrashLog
     private static string Version =>
         typeof(CrashLog).Assembly.GetName().Version?.ToString() ?? "unknown";
 
-    private static string Commit
+    internal static string Commit
     {
         get
         {

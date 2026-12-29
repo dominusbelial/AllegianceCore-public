@@ -246,7 +246,7 @@ public sealed partial class Game1 : Game
     private Rendering.EngineNozzleGlowRenderer _nozzleGlowRenderer = null!;
     private readonly Dictionary<short, EngineNozzleGlowEmitter> _nozzleGlowEmitters = new();
     private readonly List<Rendering.EngineGlowView> _drawNozzleGlows = new();
-    private readonly List<Rendering.EngineDiscView> _drawNozzleDiscs = new();
+    private readonly List<Rendering.EngineBulbView> _drawEngineBulbs = new();   // EG1
     private readonly Rendering.EngineGlowRamp _engineGlowRamp = new();
     private readonly List<Rendering.EngineHaloView> _drawNozzleHalos = new();
     // P367, NL1 — the blinking lights of models (native LightsGeo, efapp.cpp:99-235);
@@ -616,7 +616,7 @@ public sealed partial class Game1 : Game
     // widgets read the local ship's live ServerShipUpdate (see HudFrame).
     private SpriteBatch _spriteBatch = null!;
     private Texture2D _whitePixel = null!;
-    private SpriteFont _hudSmall = null!;
+    private SpriteFont _hudSmall = null!;   // CH1 — with _hudBig: the port's font or the classic one, as the skin says (ShowHudInk)
     private SpriteFont _hudBig = null!;
     /// <summary>FONT-1 — the native-classic font bakes (also used by P945's
     /// native hangar hover text at the <c>hugeFont</c> cell height).</summary>
@@ -1622,10 +1622,11 @@ public sealed partial class Game1 : Game
         _trainingLaunchRequested = opts.StartTraining;
         _calibrationCommand = opts.Calibration;
         _launchBorderless = opts.Borderless;
+        PrepareStartWindow(opts);   // LA1
         _graphics = new GraphicsDeviceManager(this)
         {
-            PreferredBackBufferWidth = opts.WindowWidth ?? 1280,
-            PreferredBackBufferHeight = opts.WindowHeight ?? 720,
+            PreferredBackBufferWidth = _shownWindow.Width,
+            PreferredBackBufferHeight = _shownWindow.Height,
             GraphicsProfile = GraphicsProfile.HiDef,
         };
         // P582b — keep the backbuffer's contents when a pass switches render
@@ -1856,7 +1857,7 @@ public sealed partial class Game1 : Game
         if (_captureSpec is { Chase: true })
             _cameraMode = CameraMode.Chase;
         IsMouseVisible = true;
-        _windowTitleBase = $"Allegiance ClientCore MonoGame ({opts.PlayerName})";
+        _windowTitleBase = "Allegiance";
         Window.Title = _windowTitleBase;
         Content.RootDirectory = "Content";
 
@@ -1976,16 +1977,13 @@ public sealed partial class Game1 : Game
 
     protected override void Initialize()
     {
+        ShowSavedWindow();   // LA1
         base.Initialize();
         // P948 — apply the persisted mouse options (native FlipY + MouseSensitivity)
         // before the first flight frame, exactly where native reads them in
         // TrekResources::Initialize (WinTrek.cpp:2809-2811,3048).
         LoadMouseOptions();
-        if (_launchBorderless)
-        {
-            Window.IsBorderless = true;
-            Window.Position = Point.Zero;
-        }
+        if (_launchBorderless) ShowBorderlessArgument();
 
         // Real text input for the chat line (MonoGame Window.TextInput — NOT a
         // manual Keyboard.GetState() scan, which misses shift/caps/punctuation).
@@ -2193,6 +2191,7 @@ public sealed partial class Game1 : Game
         _indicatorTextures?.Dispose();   // HUD-8 — release the flight indicator bitmaps
         _targetPaneTextures?.Dispose();   // HUD-3 — release the native target-pane bitmaps
         _feedbackTextures?.Dispose();   // P578 — release the eject-pod panel / death banner art
+        _nativePanes?.Dispose();   // CH1
         _hudNativeTextures?.Dispose();  // HUD-10 — release compose/money/command/endurance art
         _slideshowArt?.Dispose();       // P943 — release the training slideshow bitmaps
         _hangarScreenRenderer?.Dispose();   // P945 — release the native hangar screen art

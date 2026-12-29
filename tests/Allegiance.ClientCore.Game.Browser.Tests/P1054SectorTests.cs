@@ -48,7 +48,7 @@ public sealed class P1054SectorTests
         while (!decoder.Complete)
         { int rows = decoder.DecodeRows(row, 3, key); actual.AddRange(row.Take(rows * 17 * 4)); }
         var reference = MdlTextureDecoder.Decode(bytes, flipVertical: false);
-        Assert.Equal(key ? MdlTextureDecoder.ToPremultipliedRgba(reference, 10) : reference.Rgba, actual.ToArray());
+        Assert.Equal(key ? MdlTextureDecoder.ToSkyRgba(reference) : reference.Rgba, actual.ToArray());
         Assert.Equal(13, decoder.Row);
         Assert.Throws<InvalidDataException>(() => new IncrementalSurface(bytes[..^5]));
     }

@@ -82,10 +82,34 @@ public sealed class KeyBindingController
     public InputActionDef DefinitionOf(string action)
         => _map.Definitions.First(d => d.Name == action);
 
+    /// <summary>What a player calls the action.</summary>
+    public string TitleOf(string action) => DefinitionOf(action).Title;
+
+    /// <summary>What its description says beyond that, or nothing.</summary>
+    public string ExplanationOf(string action)
+        => InputActionNames.Beyond(action, DefinitionOf(action).Description);
+
     // -- navigation ----------------------------------------------------------
 
     public void MoveUp() { if (SelectedIndex > 0) SelectedIndex--; Message = ""; }
     public void MoveDown() { if (SelectedIndex < _actions.Length - 1) SelectedIndex++; Message = ""; }
+
+    /// <summary>Shown again after OK or Cancel: with the list, as at first.</summary>
+    public void Open()
+    {
+        if (Phase == KeyBindPhase.Closed) Phase = KeyBindPhase.Browse;
+        Message = "";
+    }
+
+    /// <summary>Choose a command by its name and wait for its new key; for a page that has its own way to choose.</summary>
+    public bool Pick(string action)
+    {
+        int at = Array.IndexOf(_actions, action);
+        if (at < 0 || Phase != KeyBindPhase.Browse) return false;
+        SelectedIndex = at;
+        SelectCurrent();
+        return true;
+    }
 
     // -- browse actions ------------------------------------------------------
 
@@ -97,7 +121,7 @@ public sealed class KeyBindingController
         CapturingAction = CurrentAction;
         PendingChord = null;
         ConflictOwner = null;
-        Message = $"Press a new key for {CurrentAction} (Esc to cancel)...";
+        Message = $"Press a new key for {TitleOf(CurrentAction)} (Esc to cancel)...";
         Phase = KeyBindPhase.Capture;
     }
 
@@ -169,7 +193,7 @@ public sealed class KeyBindingController
         if (conflict != null)
         {
             ConflictOwner = conflict;
-            Message = $"'{chord.Label}' is used by {conflict}. Swap? (Y = swap, N = cancel)";
+            Message = $"'{chord.Label}' is used by {TitleOf(conflict)}. Swap? (Y = swap, N = cancel)";
             Phase = KeyBindPhase.Conflict;
         }
         else
@@ -177,7 +201,7 @@ public sealed class KeyBindingController
             // P757 — pending until OK: native SaveMap only fires on OnButtonOK
             // (trekinput.cpp:2446-2450); the live map carries the change but the
             // file is untouched until Commit (or rolled back by Close).
-            Message = $"{CapturingAction} -> {chord.Label} (Space = OK, Esc = cancel)";
+            Message = $"{TitleOf(CapturingAction)} -> {chord.Label} (Space = OK, Esc = cancel)";
             CapturingAction = null;
             PendingChord = null;
             Phase = KeyBindPhase.Browse;
@@ -192,7 +216,7 @@ public sealed class KeyBindingController
             if (yes)
             {
                 _map.SwapBindings(CapturingAction, ConflictOwner);
-                Message = $"Swapped {CapturingAction} <-> {ConflictOwner} (Space = OK, Esc = cancel)";
+                Message = $"Swapped with {TitleOf(ConflictOwner)} (Space = OK, Esc = cancel)";
             }
             else
             {

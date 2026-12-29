@@ -24,11 +24,12 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <see cref="SpriteBatch"/> session so it can be invoked over the 3D scene
 /// (or into an offscreen capture target) at any point in the draw order.
 /// </summary>
-public sealed class StarmapRenderer : IDisposable
+public sealed partial class StarmapRenderer : IDisposable
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
 
     private readonly MinimapLayoutCache _miniLayouts = new();
     private Func<string, NumericsVec2>? _miniMeasure;
@@ -44,16 +45,16 @@ public sealed class StarmapRenderer : IDisposable
     // Palette — the teal HUD accent family for consistency with the cockpit
     // gauges; the CURRENT sector jumps to a bright high-contrast gold so the
     // pilot's eye lands on it instantly.
-    private static readonly Color PanelBg = new(0.020f, 0.050f, 0.052f, 0.84f);
-    private static readonly Color PanelBorder = new(0.16f, 0.42f, 0.40f);
-    private static readonly Color TitleDim = new(0.55f, 0.72f, 0.70f);
-    private static readonly Color EdgeColor = new(0.42f, 0.62f, 0.58f, 0.70f);
-    private static readonly Color DotNormal = new(0.32f, 0.55f, 0.52f, 0.95f);
-    private static readonly Color RingNormal = new(0.46f, 0.78f, 0.72f);
-    private static readonly Color NameDim = new(0.66f, 0.80f, 0.78f);
-    private static readonly Color YouFill = new(1.00f, 0.86f, 0.34f);
-    private static readonly Color YouRing = new(1.00f, 0.95f, 0.62f);
-    private static readonly Color YouName = new(1.00f, 0.94f, 0.72f);
+    private static readonly HudInk PanelBg = new(0.020f, 0.050f, 0.052f, 0.84f);
+    private static readonly HudInk PanelBorder = new(new Color(0.16f, 0.42f, 0.40f), HudInk.CortBright);
+    private static readonly HudInk TitleDim = new(0.55f, 0.72f, 0.70f);
+    private static readonly HudInk EdgeColor = new(new Color(0.42f, 0.62f, 0.58f, 0.70f), new Color(0.5f, 0.5f, 0.5f));   // native: half white (sectormap.cpp)
+    private static readonly HudInk DotNormal = new(0.32f, 0.55f, 0.52f, 0.95f);
+    private static readonly HudInk RingNormal = new(0.46f, 0.78f, 0.72f);
+    private static readonly HudInk NameDim = new(0.66f, 0.80f, 0.78f);
+    private static readonly HudInk YouFill = new(1.00f, 0.86f, 0.34f);
+    private static readonly HudInk YouRing = new(new Color(1.00f, 0.95f, 0.62f), Color.Yellow);
+    private static readonly HudInk YouName = new(new Color(1.00f, 0.94f, 0.72f), Color.White);
 
     // P374 — threat-icon palette + the flashing selected-outline cyan. Distinct
     // colours per severity tier (native blits a distinct BMP per tier,
@@ -61,30 +62,32 @@ public sealed class StarmapRenderer : IDisposable
     // sectorminer/sectorcombat); exact icon ART is not available to this port,
     // so each tier gets a distinct colour + primitive shape instead (documented
     // simplification in the P374 report).
-    private static readonly Color ThreatRed = new(1.00f, 0.06f, 0.06f);      // station threatened (>= cw13)
-    private static readonly Color ThreatCapital = new(1.00f, 0.10f, 0.80f);  // capital ship (>= cw10)
-    private static readonly Color ThreatBomber = new(1.00f, 0.62f, 0.08f);    // bomber (>= cw8)
-    private static readonly Color ThreatMiner = new(0.95f, 0.92f, 0.15f);     // miner/builder threatened (>= cw5)
+    private static readonly HudInk ThreatRed = new(1.00f, 0.06f, 0.06f);      // station threatened (>= cw13)
+    private static readonly HudInk ThreatCapital = new(1.00f, 0.10f, 0.80f);  // capital ship (>= cw10)
+    private static readonly HudInk ThreatBomber = new(1.00f, 0.62f, 0.08f);    // bomber (>= cw8)
+    private static readonly HudInk ThreatMiner = new(0.95f, 0.92f, 0.15f);     // miner/builder threatened (>= cw5)
     private static readonly Color ThreatCombat = new(0.30f, 0.82f, 1.00f);    // general combat (>= cw4)
     private static readonly Color HighlightFlash = new(0.03f, 0.98f, 0.98f);  // cyan flashing selected outline
 
     // P493 — the "known enemy here" marker colour: a distinct solid red so it is
     // never confused with the P374 flashing threat tiers or the P460 ownership
     // rings. Drawn as a small offset cross beside the cluster dot.
-    private static readonly Color EnemyKnown = new(0.98f, 0.16f, 0.10f);
+    private static readonly HudInk EnemyKnown = new(0.98f, 0.16f, 0.10f);
 
     public StarmapRenderer(SpriteBatch spriteBatch, Texture2D whitePixel, SpriteFont small,
-        GraphicsDevice? graphicsDevice = null, IAssetSource? assets = null)
+        GraphicsDevice? graphicsDevice = null, IAssetSource? assets = null, NativeFonts? nativeFonts = null)
     {
+        _nativeFonts = nativeFonts;
+        if (graphicsDevice is not null && assets is not null) _panel = MinimapPanelArt.Load(graphicsDevice, assets);
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
+        _smallPort = small;
         if (graphicsDevice is not null && assets is not null)
             _icons = new MdlTexture2D(graphicsDevice, assets);
         _marks = new(spriteBatch, whitePixel, _icons, graphicsDevice);
     }
 
-    public void Dispose() { _marks.Dispose(); _icons?.Dispose(); }
+    public void Dispose() { _marks.Dispose(); _icons?.Dispose(); _panel?.Dispose(); }
 
     /// <summary>
     /// Draw the starmap overlay for the given cluster sites and warp edges.
@@ -111,6 +114,7 @@ public sealed class StarmapRenderer : IDisposable
     {
         if (sites.Count == 0)
             return;   // nothing to draw until the join burst populates the graph
+        marks = NativeMarks(marks);
         if (marks is { } frame) sideColor = _marks.Prepare(frame, sideColor);
 
         float w = viewport.Width;
@@ -152,7 +156,7 @@ public sealed class StarmapRenderer : IDisposable
             {
                 if (layout.TryGetPoint(e.SourceClusterId, out var a)
                     && layout.TryGetPoint(e.DestClusterId, out var b))
-                    DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), 1.6f, EdgeColor);
+                    DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), HudInk.Classic ? 1f : 1.6f, EdgeColor);
             }
 
             if (marks is { } rings) _marks.DrawRings(rings, sites, layout, mini: false);
@@ -187,8 +191,11 @@ public sealed class StarmapRenderer : IDisposable
                 // on top (native draws its owner highlight AFTER the warning
                 // blit, sectormap.cpp:1059-1093 then 1172-1190; the brief asks
                 // the port to keep rings from hiding those).
-                DrawOwnership(pt, site.Id, owners, sideColor, mini: false);
-                DrawClusterIcon(pt, isYou);
+                if (!HudInk.Classic || !DrawNativeSector(pt, site.Id, isYou, owners, sideColor, mini: false, viewport.Height))
+                {
+                    DrawOwnership(pt, site.Id, owners, sideColor, mini: false);
+                    DrawClusterIcon(pt, isYou);
+                }
 
                 // P374 — flashing threat icon, per severity (native
                 // sectormap.cpp:1055-1082), drawn ONLY on the on-flash phase.
@@ -261,14 +268,12 @@ public sealed class StarmapRenderer : IDisposable
     {
         if (sites.Count == 0)
             return;   // nothing to draw until the join burst populates the graph
+        marks = NativeMarks(marks);
         if (marks is { } frame) sideColor = _marks.Prepare(frame, sideColor);
 
+        _miniPanelHeight = MinimapGeometry.CornerPanel(viewport.Width, viewport.Height).Height;
         var mini = _miniLayouts.Get(sites, edges, currentSectorId,
-            viewport.Width, viewport.Height, _miniMeasure ??= text =>
-            {
-                var size = _small.MeasureString(text);
-                return new NumericsVec2(size.X, size.Y);
-            }, expandKey);
+            viewport.Width, viewport.Height, _miniMeasure ??= MeasureMini, expandKey);
         var panel = mini.Panel;
         var layout = mini.Map;
         float px = panel.X, py = panel.Y, pw = panel.Width, ph = panel.Height;
@@ -277,9 +282,12 @@ public sealed class StarmapRenderer : IDisposable
         try
         {
             // Compact translucent panel + outline + top accent edge.
-            FillRect(px, py, pw, ph, PanelBg);
-            OutlineRect(px, py, pw, ph, PanelBorder);
-            FillRect(px, py, pw, 2f, PanelBorder);
+            if (!DrawNativePanel(mini))
+            {
+                FillRect(px, py, pw, ph, PanelBg);
+                OutlineRect(px, py, pw, ph, PanelBorder);
+                FillRect(px, py, pw, 2f, PanelBorder);
+            }
 
             // Warp edges (thinner than the full pane — this is a glance).
             for (int edgeIndex = 0; edgeIndex < edges.Count; edgeIndex++)
@@ -287,7 +295,7 @@ public sealed class StarmapRenderer : IDisposable
                 var e = edges[edgeIndex];
                 if (layout.TryGetPoint(e.SourceClusterId, out var a)
                     && layout.TryGetPoint(e.DestClusterId, out var b))
-                    DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), 1.1f, EdgeColor);
+                    DrawLine(new Vector2(a.X, a.Y), new Vector2(b.X, b.Y), HudInk.Classic ? 1f : 1.1f, EdgeColor);
             }
 
             if (marks is { } rings) _marks.DrawRings(rings, sites, layout, mini: true);
@@ -300,7 +308,8 @@ public sealed class StarmapRenderer : IDisposable
                     continue;
 
                 bool isYou = site.Id == currentSectorId;
-                if (isYou)
+                if (HudInk.Classic && DrawNativeSector(pt, site.Id, isYou, owners, sideColor, mini: true, viewport.Height)) { }
+                else if (isYou)
                 {
                     DrawRing(new Vector2(pt.X, pt.Y), 7f, 2f, YouRing);
                     DrawRing(new Vector2(pt.X, pt.Y), 4f, 1.2f, YouRing);
@@ -339,13 +348,12 @@ public sealed class StarmapRenderer : IDisposable
             for (int labelIndex = 0; labelIndex < mini.SectorLabels.Count; labelIndex++)
             {
                 var label = mini.SectorLabels[labelIndex];
-                _sb.DrawString(_small, label.Text, new Vector2(label.Rectangle.X, label.Rectangle.Y),
-                    label.IsCurrent ? YouName : NameDim);
+                DrawMiniText(label, label.IsCurrent ? YouName : NameDim);
             }
             for (int labelIndex = 0; labelIndex < mini.FooterLabels.Count; labelIndex++)
             {
                 var label = mini.FooterLabels[labelIndex];
-                _sb.DrawString(_small, label.Text, new Vector2(label.Rectangle.X, label.Rectangle.Y), TitleDim);
+                DrawMiniText(label, label.IsCurrent ? HudInk.CortBright : TitleDim);
             }
         }
         finally

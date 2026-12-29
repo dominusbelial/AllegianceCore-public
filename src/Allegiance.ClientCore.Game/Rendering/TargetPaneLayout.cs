@@ -63,6 +63,12 @@ public static class TargetPaneLayout
         float centreX = viewportW / 2f;
         float availableRight = mx - MinimapGeometry.Margin - centreX;
         float availableLeft = centreX;
+        if (HudInk.NativePlaces)   // CH1 — between the small map on the left and the inventory pane on the right
+        {
+            var (x, _, w, _) = MinimapGeometry.CornerPanel(viewportW, viewportH);
+            availableLeft = centreX - x - w - MinimapGeometry.Margin;
+            availableRight = InventoryPaneLayout.LeftX(viewportW, viewportH) - MinimapGeometry.Margin - centreX;
+        }
         float maxByRight = availableRight / (LocalRight - LocalCenterX);
         float maxByLeft = availableLeft / (LocalCenterX - LocalLeft);
         return Math.Clamp(Math.Min(desired, Math.Min(maxByRight, maxByLeft)), 0.9f, 2.1f);

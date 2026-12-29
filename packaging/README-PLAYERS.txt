@@ -61,7 +61,13 @@ Connection: edit player.json in your per-user AllegianceCore config directory:
   macOS: ~/Library/Application Support/AllegianceCore/player.json
 Example (replace the public example hostname with your server operator's address):
   {"Server":"game.example.org","Port":6073,"Pilot":"My Pilot","Lobby":"http://127.0.0.1:5000"}
-The launcher creates the file on first run. The client opens the main menu.
+The launcher creates the file on first run. The client opens the start window:
+Play goes to the main menu, borderless at the size of your monitor; Settings has
+quality, window, resolution, VR, sound and mouse, under Controls every key, and
+under Advanced everything else.
+"Back to default settings" is there, too. Advanced -> This window switches the
+start window off; --start-window shows it again. If the picture does not work
+after a change, start once with --safe-settings (1280x720 in a window).
 Single Player -> Skirmish runs entirely on your machine with the bundled host.
 Server/Port remember a Direct Connect destination; Lobby sets the multiplayer
 directory URL supplied by your operator (the default is local). No public server
@@ -71,7 +77,11 @@ is promised. Command-line overrides:
   macOS: /Applications/AllegianceCore.app/Contents/MacOS/Allegiance game.example.org 6073 "My Pilot"
 Explicit arguments take precedence over player.json.
 
-Pick a team and press Y to ready up. F1: help/keys. F6: rebind keys.
+Pick a team and press Y to ready up. F1: help/keys. F6: rebind keys
+(also in the start window: Settings -> Controls).
+VR: switch on "VR headset" in the start window (or start with --vr). Start your
+headset's software first. On Windows VR also needs the file openxr_loader.dll
+beside the game; it is not in this package.
 keymap.json is saved in the same per-user config directory.
 The folders artwork and planets must stay with the runtime
 (on macOS these live inside AllegianceCore.app/Contents/Resources).
@@ -92,7 +102,7 @@ Each sector has its own computed sky with a glowing sun and a planet you can fly
 If the game is too slow, switch them off one by one under Options, Visuals: Planets,
 New sun, and Sky (key Y; black is the lightest). --sky black does it for one start.
 Sun glare on the same page makes it weaker (off, low, normal).
-Sky light on the same page lets that sky colour ships, stations and rocks (HD lighting).
+"Light from the sky" on the same page lets that sky colour ships, stations and rocks (with Detailed lighting).
 Planets need the computed sky; in the others you see the map's own picture.
 Music plays in the menu and in skirmishes; Options, Sound turns it off or on in online matches too.
 

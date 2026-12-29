@@ -134,6 +134,89 @@ internal sealed class Battle(string work)
         Console.WriteLine($"MA020_BATTLE frames={replay.Frame} switches={switches} framesWithRemodels={remodelledFrames} framesWithPackArt={packFrames} mostShips={mostShips} arrived={arrived} gone={gone} views={sectors} targets={targets} hits={hits} shieldShapes={shapes.Count} remodels={ships.LoadedFor(ShipLook.Remodelled)}");
     }
 
+    /// <summary>LA1 - SDL's hidden driver never resizes its surface, and MonoGame first makes it 800x480: every later pixel outside that is
+    /// not drawn. This makes the first one large enough.</summary>
+    private static void FirstSurface(int width, int height)
+    {
+        foreach (var (name, value) in new[] { ("DefaultBackBufferWidth", width), ("DefaultBackBufferHeight", height) })
+        {
+            var field = typeof(GraphicsDeviceManager).GetField(name, BindingFlags.Static | BindingFlags.Public)!;
+            System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(GraphicsDeviceManager).TypeHandle);
+            var write = new System.Reflection.Emit.DynamicMethod("Write" + name, null, [typeof(int)], typeof(GraphicsDeviceManager), true);
+            var il = write.GetILGenerator();
+            il.Emit(System.Reflection.Emit.OpCodes.Ldarg_0); il.Emit(System.Reflection.Emit.OpCodes.Stsfld, field); il.Emit(System.Reflection.Emit.OpCodes.Ret);
+            write.Invoke(null, [value]);
+        }
+    }
+
+    /// <summary>LA1 - what each graphics setting costs in this scene, with the drawing finished before the clock stops.</summary>
+    private void Cost(string size, bool single, bool upscale, Action settle, Func<Action?, double> frame, Action<string> save)
+    {
+        var finish = Finish();
+        var u = Field<UpscalingSettings>("_upscaling");
+        var ships = Field<NativeShipRenderer>("_nativeShipRenderer");
+        if (ships.Look != ShipLook.Remodelled) Press(Keys.LeftAlt, Keys.L);
+        settle();
+        var materials = Field<HdMaterialRenderer>("_hdMaterials");
+        // Best runs before each of them: a busy machine drifts. A recording lasts ten minutes at most, so the single settings are a run of their own.
+        (string Name, QualityState Quality)[] cases = single
+            ? [("effects low", new() { Effects = EffectsDetail.Low }), ("no detailed textures", new() { HdTextures = false }),
+                ("simple distant ships", new() { FullShipDetail = false }), ("HD lighting", new() { HdLighting = true })]
+            : [.. new[] { QualityPreset.High, QualityPreset.Medium, QualityPreset.Low }.Select(p => (p.ToString(), QualityPresets.Of(p)))];
+        var than = new QualityState();
+        if (upscale)   // the same preset drawn at its own size and at a lower one
+        {
+            than = QualityPresets.Of(QualityPreset.Medium);
+            cases = [("Medium at 67 %", than with { Upscaling = UpscalingMode.FSR1 }), ("Medium at 50 %", than with { Upscaling = UpscalingMode.FSR1 })];
+        }
+        double Measure(QualityState quality, FsrPreset preset = FsrPreset.Quality)
+        {
+            Field<UpscalingSettings>("_upscaling").Preset = preset;
+            Call("ApplyQuality", quality, null);
+            settle();
+            var ms = new List<double>();
+            for (int i = 0; i < 90; i++)
+            {
+                finish();
+                long start = Stopwatch.GetTimestamp();
+                frame(null);
+                finish();
+                ms.Add(Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+            }
+            return ms.Order().ElementAt(45);
+        }
+        Measure(new());   // everything for the first time
+        foreach (var (name, quality) in cases)
+        {
+            var (best, other) = (new List<double>(), new List<double>());
+            long memory = 0, bestMemory = 0;
+            for (int round = 0; round < 3; round++)
+            {
+                best.Add(Measure(than));
+                bestMemory = materials.ResidentBytes;
+                other.Add(Measure(quality, name.Contains("50 %") ? FsrPreset.Performance : FsrPreset.Quality));
+                memory = materials.ResidentBytes;
+            }
+            save("cost-" + name.Replace(' ', '-').Replace("%", ""));
+            if (Field<IDictionary>("_poses").Count < 30) throw new InvalidOperationException("the recording ended before " + name + " was measured");
+            Console.WriteLine($"LA1_COST {size} {name}: {(upscale ? "at its own size" : "Best")} {string.Join(' ', best.Select(m => m.ToString("F2")))} ms, this {string.Join(' ', other.Select(m => m.ToString("F2")))} ms, "
+                + $"median difference {other.Order().ElementAt(1) - best.Order().ElementAt(1):+0.00;-0.00} ms, detailed textures {bestMemory >> 20} -> {memory >> 20} MiB");
+        }
+    }
+
+    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Cdecl)] private delegate IntPtr GetProc(string name);
+    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Winapi)] private delegate void Nothing();
+    [System.Runtime.InteropServices.UnmanagedFunctionPointer(System.Runtime.InteropServices.CallingConvention.Winapi)] private delegate IntPtr Text(uint name);
+    private static Action Finish()
+    {
+        var sdl = System.Runtime.InteropServices.NativeLibrary.Load("libSDL2-2.0.so.0");
+        var proc = System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer<GetProc>(System.Runtime.InteropServices.NativeLibrary.GetExport(sdl, "SDL_GL_GetProcAddress"));
+        var text = System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer<Text>(proc("glGetString"));
+        Console.WriteLine("LA1_COST renderer: " + System.Runtime.InteropServices.Marshal.PtrToStringAnsi(text(0x1F01)));
+        var call = System.Runtime.InteropServices.Marshal.GetDelegateForFunctionPointer<Nothing>(proc("glFinish"));
+        return () => call();
+    }
+
     public void Fleet(string output, string size, string[] options)
     {
         Directory.CreateDirectory(output);
@@ -142,6 +225,7 @@ internal sealed class Battle(string work)
         string hud = options.Contains("modern-hud") ? "modern" : "classic";
         int count = options.Select(o => int.TryParse(o, out int n) ? n : 0).Append(0).Max() is var n and > 0 ? n : 36;
         bool far = options.Contains("far");   // distant sprites instead of models
+        if (options.Contains("cost")) FirstSurface(window[0], window[1]);
         Open(WriteReplay(), window[0], window[1], mode);
         if (far) Field<VisualOptions>("_visuals").SetToggle(VisualFlags.ShipFullDetailKey, false);
         using var game = _game;
@@ -212,6 +296,11 @@ var kinds = typeof(Game1).GetNestedType("TargetKind", BindingFlags.NonPublic | B
         void Print(string what, List<double> ms) => Console.WriteLine($"MA020_TIME {size} {mode} {what}: median {ms.Order().ElementAt(ms.Count / 2):F1} ms, worst {ms.Max():F1} ms (frame {ms.IndexOf(ms.Max()) + 1} of {ms.Count})");
         List<double> Frames(int number) => Enumerable.Range(0, number).Select(_ => Frame()).ToList();
 
+        if (options.Contains("cost"))   // LA1
+        {
+            Cost(size, options.Contains("single"), options.Contains("upscale"), Settle, Frame, Save);
+            return;
+        }
         Settle();
         Print("classic, no switch", Frames(60));
         Console.WriteLine($"MA020_FLEET {InView()} ships in view, {hulls.Length} types, remodels loaded {ships.LoadedFor(ShipLook.Remodelled)}, hd {materials.ResidentBytes / 1048576.0:F0} MiB");

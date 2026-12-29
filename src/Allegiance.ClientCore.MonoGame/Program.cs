@@ -7,11 +7,15 @@ using Allegiance.ClientCore.MonoGame.LiveProof;
 // exception handler BEFORE anything that can throw, so a crash always leaves a
 // report even when launched from Finder / a .desktop shortcut with no console.
 CrashLog.Install();
+// LA1 — first, while the arguments still say how the program was started.
+var startRules = Allegiance.ClientCore.MonoGame.StartWindow.StartRules.Take(ref args, Environment.GetEnvironmentVariables().Keys.Cast<string>());
 // P944: isolate the untrusted OS argument BEFORE any parser or updater runs.
 var joinLaunch = Allegiance.ClientCore.Session.JoinLinkLaunch.Take(ref args);
 bool startTraining = Game1.LaunchOptions.TakeTrainingSwitch(ref args);
 // VR milestone 1: --vr or ALLEGIANCE_VR=1 shows the flat frame in an OpenXR headset.
 var vrOptions = Allegiance.ClientCore.Vr.VrOptions.Take(ref args, Environment.GetEnvironmentVariable);
+
+if (startRules.SafeSettings) vrOptions = vrOptions with { Enabled = false };   // LA1 — also where the variable is always set
 
 // P889 — bounded per-machine sizing calibration. Parsed (and stripped) before
 // the benchmark parser so `--calibrate small` never looks like a benchmark.
@@ -756,6 +760,26 @@ else
     Console.WriteLine("[monogame] intro mode: no positional args (choose Single Player or Multiplayer at start)");
 }
 
+// LA1 — the start window and the saved window are for somebody who plays; a measurement, a proof or --vr brings its own window.
+bool vrHere = !OperatingSystem.IsMacOS();   // GlContextBinding has no macOS form
+bool vrNow = vrOptions.Enabled;
+opts.VrAsked = vrOptions.Enabled;
+opts.VrSoftware = vrHere ? () => Allegiance.ClientCore.Vr.OpenXrProbe.Look(vrOptions) : null;
+if (startRules.HarmlessEnvironment && benchmark is null && calibration is null && capture is null && !inspectRequested && !autoPlan.AnyActive && (!vrOptions.Enabled || startRules.ShowsBefore(vrAsked: true, false)))
+{
+    var saved = IntroPreferences.Load();
+    opts.SafeSettings = startRules.SafeSettings;
+    opts.StartWindow = opts.Intro && startRules.ShowsBefore(vrOptions.Enabled, saved.SkipStartWindow);
+    vrNow = startRules.VrAtOnce(vrOptions.Enabled, saved.VrHeadset, opts.StartWindow, vrHere);
+    if (windowWidth is null && !borderless && !startRules.SafeSettings)
+    {
+        opts.Window = saved.Window;
+        // The new default is for the player's plain start, with or without the start window; a join link and the like keep theirs.
+        opts.DefaultWindow = opts.StartWindow || opts.Intro && startRules.Plain;
+    }
+    if (opts.StartWindow || opts.DefaultWindow || opts.Window is not null) Allegiance.ClientCore.MonoGame.StartWindow.Monitors.UseRealPixels();
+}
+
 // P749 — record the launch mode so a crash report says what the client was
 // doing. Finer-grained modes (training/skirmish/connect) are set by Game1 as
 // the player moves between screens.
@@ -766,11 +790,11 @@ CrashLog.SetMode(opts.DirectHost is { Length: > 0 } ? $"connect:{opts.DirectHost
 var pendingMacLinks = new System.Collections.Concurrent.ConcurrentQueue<string>();
 using var macJoinLinks = MacJoinLinkEvents.Install(pendingMacLinks.Enqueue);
 using var game = new Game1(opts);
-if (vrOptions.Enabled)
+if (vrHere || vrOptions.Enabled) game.VrSinkAgain = () => new Allegiance.ClientCore.Vr.OpenXrPresenter(vrOptions);   // MA-031 — the player's retry; LA1 — and Play
+if (vrNow)
 {
     Console.WriteLine("[vr] VR requested; OpenXR starts on the first frame and falls back to flat if it cannot");
     game.AttachVrFrameSink(new Allegiance.ClientCore.Vr.OpenXrPresenter(vrOptions));
-    game.VrSinkAgain = () => new Allegiance.ClientCore.Vr.OpenXrPresenter(vrOptions);   // MA-031 — the player's retry
 }
 game.Activated += (_, _) => { while (pendingMacLinks.TryDequeue(out var url)) game.ReceiveJoinLink(url); };
 game.Exiting += (_, _) => macJoinLinks?.Dispose();

@@ -283,21 +283,21 @@ public sealed class SimPaletteTests
         // The device decided: no float scene path -> the row says the flag is inactive.
         var inactive = State(visuals, hdrSceneActive: false);
         var rows = VisualsRows(inactive);
-        Assert.Contains(rows, r => r.Label.StartsWith("Sim palette: on - ")
-            && r.Label.EndsWith(" (inactive: needs HDR scene)"));
+        Assert.Contains(rows, r => r.Label.StartsWith("Muted colours: on - ")
+            && r.Label.EndsWith(" (inactive: needs Wide light range (HDR))"));
         // The pipeline really is active -> no note.
         var active = State(visuals, hdrSceneActive: true);
         var activeRows = VisualsRows(active);
-        Assert.Contains(activeRows, r => r.Label.StartsWith("Sim palette: on - ")
+        Assert.Contains(activeRows, r => r.Label.StartsWith("Muted colours: on - ")
             && !r.Label.Contains("inactive"));
         // Before a flight session the state is unknown: the description still names
         // the requirement, but nothing claims to be inactive.
         var unknown = State(visuals, hdrSceneActive: null);
-        Assert.Contains(VisualsRows(unknown), r => r.Label.StartsWith("Sim palette: on - ")
+        Assert.Contains(VisualsRows(unknown), r => r.Label.StartsWith("Muted colours: on - ")
             && !r.Label.Contains("inactive"));
         // The row edits the right key and its hotkey resolves to it.
         var menu = OpenVisualsPage(inactive);
-        int row = menu.Rows(inactive).ToList().FindIndex(r => r.Label.StartsWith("Sim palette: "));
+        int row = menu.Rows(inactive).ToList().FindIndex(r => r.Label.StartsWith("Muted colours: "));
         Assert.True(row >= 0);
         Assert.Equal(VisualFlags.SimPaletteKey, menu.VisualKeyAt(row, inactive));
         menu.Row0 = 0;

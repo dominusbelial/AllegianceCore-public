@@ -45,10 +45,17 @@ models below) are in `docs/meshy_hints/`, and many screenshots in
 | What | Made how | Licence |
 |---|---|---|
 | Music: menu, hangar, patrol, battle (`Content/Music/`) | composed for this game with Tumblefly and an FM-1 synthesizer; the orchestral samples in it are CC0 1.0 | MIT, see [`Content/Music/README.md`](src/Allegiance.ClientCore.MonoGame/Content/Music/README.md) |
+| Main menu picture (`Content/Menu/menu-background.jpg`) | rendered for this project with a remodelled ship; the sky in it is a photograph, see below | ship: MIT, from the remodel packs; sky: CC BY 4.0 |
 | New sounds for the Nova Bomb, the aleph blast and the backgrounds (`Content/Sounds/port_*.ogg`) | computed, no recordings from elsewhere; parts of them with Tumblefly and an FM-1 synthesizer | MIT, like the code |
 | The skies and suns of the sectors | computed by the game | MIT, part of the code |
 | The five planets in the player downloads: Ember, Tempest, Haven, Rust and Shatter | computed maps, no photographs; not in this repository | MIT, the licence is in the `planets` folder |
 | Remodelled ships, stations, missiles, probes and asteroids (the separate remodel packs) | new models based on the original artwork | MIT, FreeAllegiance and the AllegianceCore-remodels contributors; the licence is in the pack |
+
+## The sky in the main menu picture
+
+Main menu picture: rendered for this project with a remodelled ship; sky: NGC 6357 / Pismis 24, NASA, ESA and Jesús Maíz
+Apellániz (Instituto de Astrofísica de Andalucía, Spain). Acknowledgement: Davide De Martin (ESA/Hubble), CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/), modified, https://esahubble.org/images/heic0619a/
 
 ## Meshy-generated ship models
 

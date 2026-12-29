@@ -45,10 +45,10 @@ public sealed partial class Game1
                 else
                 {
                     FillP578Rect(px, py, LifepodPanelLayout.PanelWidth, LifepodPanelLayout.PanelHeight,
-                        new Color(0.020f, 0.055f, 0.060f, 0.72f));
-                    FillP578Rect(px, py, LifepodPanelLayout.PanelWidth, 1f, new Color(0.14f, 0.34f, 0.32f));
+                        HudInk.Of(new Color(0.020f, 0.055f, 0.060f, 0.72f)));
+                    FillP578Rect(px, py, LifepodPanelLayout.PanelWidth, 1f, HudInk.Of(new Color(0.14f, 0.34f, 0.32f)));
                     _spriteBatch.DrawString(_hudSmall, "YOU HAVE EJECTED.",
-                        new Vector2(px + 6f, py + 6f), new Color(0.88f, 0.96f, 0.95f));
+                        new Vector2(px + 6f, py + 6f), HudInk.Of(new Color(0.88f, 0.96f, 0.95f)));
                     _spriteBatch.DrawString(_hudSmall, $"O : {P578Countdown(oxySec)}",
                         new Vector2(px + 6f, py + LifepodPanelLayout.PanelHeight - _hudSmall.LineSpacing),
                         new Color(0.6f, 0.6f, 0.6f));
@@ -70,9 +70,9 @@ public sealed partial class Game1
                 else
                 {
                     FillP578Rect(gx, gy, LifepodPanelLayout.GaugeWidth, LifepodPanelLayout.GaugeHeight,
-                        new Color(0.08f, 0.20f, 0.18f));
+                        HudInk.Of(new Color(0.08f, 0.20f, 0.18f)));
                     FillP578Rect(gx, gy, LifepodPanelLayout.GaugeWidth * Math.Clamp(oxyFraction, 0f, 1f),
-                        LifepodPanelLayout.GaugeHeight, new Color(0.07f, 0.95f, 0.84f));
+                        LifepodPanelLayout.GaugeHeight, HudInk.Of(new Color(0.07f, 0.95f, 0.84f)));
                 }
             }
 

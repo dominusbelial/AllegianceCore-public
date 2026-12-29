@@ -56,7 +56,7 @@ public sealed partial class Game1
         var camera = LookComparison.Camera(hullId, _hullPreviewSpin, radius, left.Width / left.Height);
         void Half(TouchRect at, NativeShipRef ship, NativeShipRenderer.NativeShipGeometry mesh)
         {
-            GraphicsDevice.Viewport = new Viewport((int)at.X, (int)at.Y, (int)at.Width, (int)at.Height);
+            GraphicsDevice.Viewport = new Viewport((int)at.X, PageOrigin + (int)at.Y, (int)at.Width, (int)at.Height);
             _nativeShipRenderer.Draw(mesh, ship.TextureStem is null ? null : _nativeShipRenderer.TextureFor(ship.TextureStem, ship.Look),
                 camera.World, camera.View, camera.Projection, 1f, classic.NativeScale, null, stem, ship.TextureStem, wanted: ship.Look);
         }

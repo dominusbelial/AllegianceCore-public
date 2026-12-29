@@ -77,6 +77,10 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
 - **Two looks, one game**: the new look is the default, with a computed sky, a sun and a planet that turns in each
   sector, and new shots, shields, engines, alephs, explosions and sounds. **Options → Look** goes through New, Best looking and
   Original, which has the ships, sky, effects, sounds and HUD of 2000. Rules, sizes and collisions are the original's in both.
+- **A start window** comes first, light or dark like your desktop: Play starts at once, Modern or Classic is one click, and Settings holds quality, window,
+  resolution, monitor, VR headset, sound and mouse, with a Controls tab for every key, an Advanced tab for every other switch and a way back to the defaults. The game fills your monitor
+  without a border unless you choose otherwise. `--start-window` brings a switched-off start window back; `--safe-settings` helps when a
+  picture does not work.
 - **Remodelled ships, stations, missiles, probes and asteroids** come as a free pack that the game downloads itself
   (main menu, Options): a standard pack for 4 GB graphics cards and a full pack for 6 GB and more. With a pack, **Alt+L**
   changes the whole look at any moment, also in a battle.
@@ -85,7 +89,7 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   The in-flight panel (Ctrl+F6) has effects detail, antialiasing (Off/2×/4×/8×), upscaling and texture memory.
 - **AI pilot and AI commander**: Alt+P lets a bot fly your ship while you watch, Alt+E hands over your side's command in a
   skirmish. A weekly challenge, match recordings, and your own HUD skins, models and sounds from folders.
-- Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
+- Keyboard, mouse, joystick and gamepad, all rebindable (F6, or Controls in the start window). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.
 

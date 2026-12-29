@@ -13,6 +13,31 @@ namespace Allegiance.ClientCore.MonoGame.Tests;
 /// </summary>
 public sealed class VisualFlagsTests
 {
+    /// <summary>A player cannot know what "a" is.</summary>
+    [Fact]
+    public void Every_choice_has_a_name_a_player_understands_and_keeps_its_key_in_the_file()
+    {
+        foreach (var flag in VisualFlags.Definitions)
+        {
+            if (flag.Kind != VisualFlagKind.Choice) { Assert.Null(flag.ChoiceNames); continue; }
+            Assert.Equal(flag.Choices!.Length, flag.ChoiceNames!.Length);
+            Assert.Equal(flag.ChoiceNames.Length, flag.ChoiceNames.Distinct().Count());
+            for (int i = 0; i < flag.Choices.Length; i++)
+            {
+                var (key, name) = (flag.Choices[i], flag.ChoiceNames[i]);
+                Assert.True(name.Length > 2 && char.IsUpper(name[0]) && name != key, $"{flag.Key}: '{name}'");
+                if (key == "classic") Assert.Equal("Original", name);
+                if (key == "a") Assert.Equal("New", name);
+                var options = new VisualOptions();
+                options.SetChoice(flag.Key, i);
+                Assert.Equal(name, VisualOptions.DescribeValue(flag, options));
+                Assert.Contains($"\"{flag.Key}\":\"{key}\"", System.Text.Json.JsonSerializer.Serialize(options));
+                Assert.Contains($"{flag.Key}={key}", options.Describe());
+                Assert.Equal(i, VisualOptions.Parse($"{flag.Key}={key}", out _).Choice(flag.Key));
+            }
+        }
+    }
+
     [Fact]
     public void Defaults_follow_the_table_and_the_table_is_well_formed()
     {
@@ -38,13 +63,16 @@ public sealed class VisualFlagsTests
         // TS1 — `trail.softEnd` is default ON: the owner asked for it on 2026-12-26.
         // NG4 — `engine.factionTint` is default ON since 2026-12-22 (native's glow colour is the same for every side).
         // NG4B — `engine.glowFromThrust` is default OFF: native's glow follows the throttle only.
-        // NG4C — `engine.glowFade` and `engine.nozzleGlow` are default OFF: native changes the glow at once and draws its decal.
-        // FX1 — `explosions.ejecta` is default OFF: native explosions throw nothing out.
+        // NG4C — `engine.glowFade` is default OFF: native changes the glow at once.
+        // EG1 — `engine.halfSphere` is default ON: the owner chose it on 2026-12-28 (native lights nothing in the opening).
+        // FX1, HX1 — `explosions.ejecta` is default ON, and FS1 — `finalShot` too: the owner chose them for everyone on 2026-12-28.
         // MA010 — `hangar.itemPurpose` is default OFF: native shows only its own item description.
         // MA027 — `cockpit-interior` is default OFF: native draws nothing in the internal view.
         // MA028 — `cockpit-displays` is default OFF: it needs that cabin.
         // WL1 — `asteroids.remodel` is default ON since 2026-12-27: the rocks belong to the new look (AS2 had it off).
         // SK3F — `space.sun`, `space.skyLight` and `space.planets` are default ON: the owner chose them for everyone on 2026-12-27.
+        // LA1 — `menu.picture` is default ON: the owner chose it for everyone on 2026-12-28.
+        // LA1 — `menu.sky` is default ON: the menus stood before a black screen.
         // AL1 — `aleph.look` has four names. AL2 — `a` is the default: the owner chose it on 2026-12-24.
         // FX4, FX3 — `shots.look`, `shieldHits.look` and `miningBeam.look` are `a`: the owner chose them on 2026-12-24.
         // FX5 — `laserCannon.look` is `a`: the owner chose it on 2026-12-24.
@@ -55,7 +83,7 @@ public sealed class VisualFlagsTests
         // FA1 — `factionArt.look` is `a`: the owner chose it on 2026-12-25.
         // LV1 — `launchView` is `a`: the owner chose it on 2026-12-25.
         // SM1 — `sectorMap.look` is `a`: the owner chose it on 2026-12-25.
-        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=on space.skyLight=on space.planets=on constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on hud.preLock=off aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a hullHits.look=classic stationRing.look=classic heavyWeapons.look=classic modelLights.look=a factionArt.look=a launchView=a finalShot=off sectorMap.look=a trail.perEngine=off trail.softEnd=on engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.nozzleGlow=off explosions.ejecta=off ships.damageWear=off stations.damageWear=off asteroids.remodel=on cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
+        Assert.Equal("radialVisibility=on remoteTimeline=off viewRange=10000 subtleDust=on simStars=on simGlare=on starStreaks=on space.hdrPipeline=on space.hdrAces=off space.simPalette=off space.sun=on space.skyLight=on space.planets=on menu.picture=on menu.sky=on constructionHandoff=off hangar.loadoutV2=on hangar.itemPurpose=off hud.jetSkin=off ships.fullDetail=on hud.bombWarning=on hud.preLock=off aleph.glimpse=off aleph.transitSwell=off aleph.bombPulse=off aleph.look=a shots.look=a laserCannon.look=a shieldHits.look=a miningBeam.look=a damageFlash.look=edge booster.look=a hullHits.look=classic stationRing.look=classic heavyWeapons.look=classic modelLights.look=a factionArt.look=a launchView=a finalShot=on sectorMap.look=a trail.perEngine=off trail.softEnd=on engine.factionTint=on engine.glowFromThrust=off engine.glowFade=off engine.halfSphere=on explosions.ejecta=on ships.damageWear=off stations.damageWear=off asteroids.remodel=on cockpit-interior=off cockpit-displays=off crystalLance=off contacts.markerFade=off compactHud=on chaff.look=classic", options.Describe());
     }
 
     /// <summary>Domingo 2026-11-09 ("those image settings look amazing, it should be
@@ -71,8 +99,11 @@ public sealed class VisualFlagsTests
                         VisualFlags.BombWarningKey,    // Nova Bomb warning asked for 2026-12-25
                         VisualFlags.TrailSoftEndKey,   // asked for 2026-12-26
                         VisualFlags.SunKey, VisualFlags.SkyLightKey, VisualFlags.PlanetsKey,   // for everyone since 2026-12-27
+                        VisualFlags.MenuPictureKey, VisualFlags.MenuSkyKey,   // asked for 2026-12-28
+                        VisualFlags.ExplosionEjectaKey, VisualFlags.FinalShotKey,   // for everyone since 2026-12-28
                         VisualFlags.AsteroidRemodelKey,   // part of the new look since 2026-12-27
                         VisualFlags.EngineFactionTintKey,  // faction tint approved 2026-12-22
+                        VisualFlags.EngineHalfSphereKey,   // half spheres approved 2026-12-28
                         VisualFlags.CompactHudKey };       // compact Modern HUD approved 2026-11-28
         foreach (var definition in VisualFlags.Definitions)
             if (definition.Kind == VisualFlagKind.Toggle)

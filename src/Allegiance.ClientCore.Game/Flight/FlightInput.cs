@@ -12,7 +12,7 @@ namespace Allegiance.ClientCore.MonoGame.Flight;
 /// <remarks>
 /// Key map (keyboard-only POC, adapted from the MIT-licensed MonoGame
 /// <c>ShipGame</c> sample):
-///   W / S      → throttle forward / backward
+///   W / S      → thrust forward / backward (held)
 ///   Q / E      → strafe left / right
 ///   Up/Down    → pitch up / down
 ///   Left/Right → yaw left / right

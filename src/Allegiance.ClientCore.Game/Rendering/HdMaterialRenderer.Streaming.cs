@@ -145,6 +145,9 @@ public sealed partial class HdMaterialRenderer
         if (_uploads.Count > 0)
         {
             _uploads.Pump(budgetMs);
+            // MonoGame leaves an index buffer bound after its upload, and does not bind the old one again when the next draw uses the same
+            // as the last one did: that mesh would be drawn with the corners of the uploaded one, mostly as nothing (LA1).
+            _gd.Indices = null;
             Uploads.Frame(_uploads.LastFrameMs, ResidentBytes, flying);
         }
         if (_prewarmActive && _prewarmPlanning is null && !_jobs.Values.Any(j => j.Prewarm))

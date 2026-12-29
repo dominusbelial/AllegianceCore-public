@@ -84,6 +84,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, string tier, floa
     private static FieldInfo? Info(string name) => typeof(Game1).GetField(name, Hidden);
     private T Get<T>(string name) => (T)Info(name)!.GetValue(game)!;
     private void Set(string name, object? value) => Info(name)!.SetValue(game, value);
+    /// <summary>The game's own switch: it also loads what the sky needs.</summary>
+    private void Sky(string tier) => typeof(Game1).GetMethod("SelectSkyTier", Hidden)!.Invoke(game, [tier]);
     private static SimVec S(Vector3 v) => new(v.X, v.Y, v.Z);
 
     public override void Update(GameTime time)
@@ -138,7 +140,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, string tier, floa
 
     private void Aim(ShipEntity own, string what, string from)
     {
-        Set("_briefingDismissed", true); Set("_hideHud", true); Set("_skyTier", "black");
+        Set("_briefingDismissed", true); Set("_hideHud", true); Sky("black");
         Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SubtleDustKey, false);
         float pitch = from switch
         {

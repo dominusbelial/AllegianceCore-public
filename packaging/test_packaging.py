@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import os
 import plistlib
+import re
 import struct
 import shutil
 import time
@@ -134,6 +135,13 @@ class PackagingTests(unittest.TestCase):
             (bundle / 'Content/Sounds/payday.xnb').unlink()
             with self.assertRaisesRegex(ValueError, 'Content/Sounds/payday.xnb'):
                 package.validate_content(bundle)
+
+    def test_the_ship_of_the_start_window_is_in_the_artwork(self):
+        source = (package.REPO / 'src/Allegiance.ClientCore.Game/StartWindow/LauncherShip.cs').read_text()
+        model = re.search(r'const string Model = "(\w+)"', source).group(1)
+        manifest = package.paths(package.REPO / 'packaging/artwork-manifest.txt')
+        for name in (f'{model}.cvh', f'{model}.mdl', f'{model}bmp.mdl'):
+            self.assertIn(name, manifest)
 
     def test_planets_come_from_a_folder_or_the_pinned_archive(self):
         with tempfile.TemporaryDirectory() as temp:

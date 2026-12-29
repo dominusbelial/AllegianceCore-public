@@ -44,12 +44,78 @@ public sealed class WholeLookTests
         Assert.False(WholeLooks.Of(WholeLook.Original).Visuals!.IsOn(VisualFlags.AsteroidRemodelKey));
     }
 
+    /// <summary>What the owner approved for each look. A new effect that is approved gets a row here, so that it cannot stay off unnoticed.</summary>
+    [Theory]
+    [InlineData(VisualFlags.ExplosionEjectaKey, true, true, false)]
+    [InlineData(VisualFlags.FinalShotKey, true, true, true)]
+    [InlineData(VisualFlags.PreLockKey, false, true, false)]
+    [InlineData(VisualFlags.SunKey, true, true, false)]
+    [InlineData(VisualFlags.SkyLightKey, true, true, false)]
+    [InlineData(VisualFlags.PlanetsKey, true, true, false)]
+    [InlineData(VisualFlags.AsteroidRemodelKey, true, true, false)]
+    [InlineData(VisualFlags.TrailSoftEndKey, true, true, false)]
+    [InlineData(VisualFlags.EngineFactionTintKey, true, true, false)]
+    [InlineData(VisualFlags.BombWarningKey, true, true, true)]
+    [InlineData(VisualFlags.MenuSkyKey, true, true, true)]
+    public void Each_look_has_what_was_approved_for_it(string flag, bool inNew, bool inBest, bool inOriginal)
+    {
+        foreach (var (look, on) in new[] { (WholeLook.New, inNew), (WholeLook.Best, inBest), (WholeLook.Original, inOriginal) })
+        {
+            var player = new VisualOptions();   // a profile that never chose anything
+            WholeLooks.Copy(WholeLooks.Of(look).Visuals, player);
+            Assert.True(player.IsOn(flag) == on, $"{flag} in {WholeLooks.Name(look)}");
+        }
+    }
+
+    [Fact]
+    public void The_pre_lock_sign_goes_with_the_best_look_and_a_choice_by_hand_is_an_own_mix()
+    {
+        var player = new VisualOptions();
+        foreach (var (look, on) in new[] { (WholeLook.Best, true), (WholeLook.Original, false), (WholeLook.Best, true), (WholeLook.New, false) })
+        {
+            WholeLooks.Copy(WholeLooks.Of(look).Visuals, player);
+            Assert.Equal(on, player.IsOn(VisualFlags.PreLockKey));
+        }
+        var own = WholeLooks.Of(WholeLook.New); own.Visuals!.SetToggle(VisualFlags.PreLockKey, true);
+        Assert.Equal(WholeLook.Own, WholeLooks.Which(own, true, true));
+    }
+
+    [Fact]
+    public void A_saved_choice_wins_over_a_new_default()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "hx1-" + Guid.NewGuid().ToString("N") + ".json");
+        try
+        {
+            var prefs = IntroPreferences.Load(path); prefs.Visuals = new();
+            prefs.Visuals.SetToggle(VisualFlags.PreLockKey, true); prefs.Visuals.SetToggle(VisualFlags.FinalShotKey, false); prefs.Visuals.SetToggle(VisualFlags.ExplosionEjectaKey, false);
+            prefs.Save(path);
+            var back = IntroPreferences.Load(path).Visuals!;
+            Assert.True(back.IsOn(VisualFlags.PreLockKey)); Assert.False(back.IsOn(VisualFlags.FinalShotKey)); Assert.False(back.IsOn(VisualFlags.ExplosionEjectaKey));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void The_menu_picture_belongs_to_the_new_looks_and_the_original_keeps_its_sky()
+    {
+        Assert.True(WholeLooks.Of(WholeLook.New).Visuals!.IsOn(VisualFlags.MenuPictureKey));
+        Assert.True(WholeLooks.Of(WholeLook.Best).Visuals!.IsOn(VisualFlags.MenuPictureKey));
+        Assert.False(WholeLooks.Of(WholeLook.Original).Visuals!.IsOn(VisualFlags.MenuPictureKey));
+        Assert.All(Ready, look => Assert.True(WholeLooks.Of(look).Visuals!.IsOn(VisualFlags.MenuSkyKey)));
+
+        var player = new VisualOptions();
+        WholeLooks.Copy(WholeLooks.Of(WholeLook.Original).Visuals, player);
+        Assert.False(player.IsOn(VisualFlags.MenuPictureKey));
+        WholeLooks.Copy(WholeLooks.Of(WholeLook.New).Visuals, player);
+        Assert.True(player.IsOn(VisualFlags.MenuPictureKey));
+    }
+
     [Fact]
     public void Nothing_that_decides_a_fight_is_in_a_look()
     {
         string[] covered = [.. WholeLooks.OriginalVisuals.Split(',').Select(pair => pair.Split('=')[0])];
         foreach (string key in new[] { VisualFlags.RadialVisibilityKey, VisualFlags.ViewRangeKey, VisualFlags.RemoteTimelineKey, VisualFlags.ShipFullDetailKey,
-            VisualFlags.CompactHudKey, VisualFlags.PreLockKey, VisualFlags.BombWarningKey, VisualFlags.HdrPipelineKey, VisualFlags.SectorMapLookKey })
+            VisualFlags.CompactHudKey, VisualFlags.FinalShotKey, VisualFlags.BombWarningKey, VisualFlags.HdrPipelineKey, VisualFlags.SectorMapLookKey })
             Assert.DoesNotContain(key, covered);
 
         var player = new VisualOptions();
@@ -109,5 +175,14 @@ public sealed class WholeLookTests
         var rows = new OptionsMenuModel().Rows(state with { Look = WholeLook.New, Remodels = "installed" });
         Assert.Equal(OptionsMenuModel.OptionsCommand.OpenRemodels, rows[2].Command);
         Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
+    }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void The_original_look_has_no_detailed_textures(bool lighting)
+    {
+        Assert.Equal(HdDrawMode.Off, HdMaterialRenderer.ModeFor(true, lighting, originalLook: true));
+        Assert.NotEqual(HdDrawMode.Off, HdMaterialRenderer.ModeFor(true, lighting));
+        Assert.Equal(HdDrawMode.Off, HdMaterialRenderer.ModeFor(false, lighting));
     }
 }

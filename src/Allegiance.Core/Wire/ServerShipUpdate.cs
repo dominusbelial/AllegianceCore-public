@@ -102,11 +102,10 @@ public sealed class ServerShipUpdate
 
     /// <summary>
     /// Quantize a live ship's state into the canonical 47 bytes. Hull, shield
-    /// and ammo fractions are real (damage / P362 ammo); fuel/energy stay
-    /// at flat 1.0 where the port has no pool (power is the real native afterburner ramp) — EXCEPT that when
-    /// <paramref name="carryEndurance"/> is set (the OWNING peer's own payload)
-    /// the fuel slot carries the ship's real remaining-lifepod-oxygen fraction
-    /// (P377). <see cref="Ship.Ore"/> is the exception — the P55 cargo slot (<c>byte 45</c>,
+    /// ammo, fuel and energy fractions are real, and so is power (the native
+    /// afterburner ramp). In a drifting pod the fuel slot has the oxygen that is
+    /// left when <paramref name="carryEndurance"/> is set (the OWNING peer's own
+    /// payload, P377). <see cref="Ship.Ore"/> is the exception — the P55 cargo slot (<c>byte 45</c>,
     /// <c>OreFraction = Ore/MineCapacity</c>) is real: it is zero for an idle ship
     /// and rises as the ship mines, so mining is wire-visible without a new message
     /// (the same "rides an existing message" pattern P53 used for docking).
@@ -146,18 +145,10 @@ public sealed class ServerShipUpdate
         // transition and the reload's recovery.
         float ammoFrac = ship.HullType.MaxAmmo > 0 ? ship.Ammo / (float)ship.HullType.MaxAmmo : 0f;
         destination[42] = CompactQuant.Percent(Math.Clamp(ammoFrac, 0f, 1f));   // ammo
-        // P377 — the FUEL slot (a coasting lifepod has no real fuel): the port
-        // keeps fuel at a flat 1.0 for every remote ship (no fuel pool exists),
-        // but the OWNING peer's own payload (`carryEndurance`) instead carries
-        // the real remaining-oxygen fraction (Ship.LifepodEnduranceFraction,
-        // native IshipIGC::GetEndurance) while the pod is adrift — so the
-        // driver's HUD shows the true server-computed countdown and nobody
-        // else's does (self-only, mirroring native's ModelData::GetEndurance
-        // gate). Time base is the sim clock (Mission.LastUpdate == now when the
-        // broadcast step runs), not the wire uint tick slot.
-        destination[43] = CompactQuant.Percent(carryEndurance
-            ? ship.LifepodEnduranceFraction(ship.Mission?.LastUpdate ?? 0.0)
-            : 1.0f);   // fuel (owner-lifepod → oxygen fraction; else flat 1.0)
+        // The tank, as native sends it. It was a flat 1.0 here: a client that had burnt its last fuel got a full tank with
+        // every SHIP_RESET, boosted on and was reset again, several times a second (200v200 of 2026-12-28). P377 — in a
+        // drifting pod the slot has the oxygen instead, for the owner only (carryEndurance).
+        destination[43] = CompactQuant.Percent(ship.FuelSlotFraction(carryEndurance));
         // P461 — energy is now REAL: P461 added the in-flight recharge
         // (Ship.OnUpdate, shipIGC.cpp:295-303), so the pool drains as energy
         // weapons fire / a cloak draws and recovers every tick while flying.

@@ -59,7 +59,7 @@ internal sealed partial class LookCheck : Game
         True(ships.MeshRadius("hull") == before.MeshRadius("hull") && b.MeshRadius > a.MeshRadius, "classic scale");
         True(ships.ShieldEllipse("hull") == before.ShieldEllipse("hull"), "classic shield");
         True(ships.FramesFor("hull")!.Select(Text).SequenceEqual(before.FramesFor("hull")!.Select(Text)) && ships.FramesFor("hull")!.Count == 2, "classic frames");
-        True(ships.NozzlesFor("hull")!.SequenceEqual(before.NozzlesFor("hull")!), "classic nozzles");
+        True(EngineSockets.Measure([], ships.FramesFor("hull")!).SequenceEqual(EngineSockets.Measure([], before.FramesFor("hull")!)), "classic nozzles");
         True(Encoding.UTF8.GetString(AssetSources.ReadAllBytes(look, "hull.cvh")) == "classic hull", "classic collision");
 
         // The picture: each look has its own colour in every material mode, and classic equals a renderer without a pack.

@@ -64,8 +64,15 @@ public static class VolumetricExplosionSampler
         ExplosionPreset preset, float elapsed,
         Vector3 position, Vector3 velocity)
     {
-        if (elapsed < 0f) elapsed = 0f;
         var units = new List<VolumetricSubUnit>(preset.CountDecals);
+        AddUnits(units, preset, elapsed, position, velocity);
+        return units;
+    }
+
+    /// <summary>HX1 — the same into a list the caller keeps.</summary>
+    public static void AddUnits(List<VolumetricSubUnit> units, ExplosionPreset preset, float elapsed, Vector3 position, Vector3 velocity)
+    {
+        if (elapsed < 0f) elapsed = 0f;
         Vector3 tint = TintFor(preset);
 
         for (int i = 0; i < preset.CountDecals; i++)
@@ -95,7 +102,6 @@ public static class VolumetricExplosionSampler
                 tint,
                 filmLife));
         }
-        return units;
     }
 
     /// <summary>The native type tint (the shock-wave colour the preset carries —

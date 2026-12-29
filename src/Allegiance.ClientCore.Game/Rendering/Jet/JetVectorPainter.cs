@@ -120,7 +120,7 @@ public sealed class JetSpriteBatchSurface : IJetVectorSurface
         _large = large;
     }
 
-    public void Begin() => _batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+    public void Begin() => _batch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
     public void End() => _batch.End();
 
     public void Line(Vector2 a, Vector2 b, float width, Color color)
@@ -137,7 +137,7 @@ public sealed class JetSpriteBatchSurface : IJetVectorSurface
             (int)MathF.Round(size.X), (int)MathF.Round(size.Y)), color);
 
     public void Text(string text, Vector2 position, bool large, float scale, Color color)
-        => _batch.DrawString(large ? _large : _small, text, position, color, 0f, Vector2.Zero,
+        => _batch.Text(large ? _large : _small, text, position, color, 0f, Vector2.Zero,
             scale, SpriteEffects.None, 0f);
 
     public Vector2 Measure(string text, bool large, float scale)

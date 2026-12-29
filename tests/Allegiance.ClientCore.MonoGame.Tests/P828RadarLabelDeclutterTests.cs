@@ -470,9 +470,9 @@ public class P828RadarLabelDeclutterTests
 
         // The Ctrl+F6 options panel carries the three rows and toggles them.
         string gpu = SourcePath("Game1.GpuBudget.cs");
-        Assert.Contains("Radar label declutter: ", gpu);
-        Assert.Contains("Radar labels kept: ", gpu);
-        Assert.Contains("Radar label telemetry: ", gpu);
+        Assert.Contains("Fewer radar labels: ", gpu);
+        Assert.Contains("Radar labels shown: ", gpu);
+        Assert.Contains("Radar label counters: ", gpu);
         Assert.Contains("case 16: _hudSettings.RadarDeclutter", gpu);
         Assert.Contains("case 17: _hudSettings.RadarLabelMax", gpu);
         Assert.Contains("case 18: _hudSettings.RadarLabelTelemetry", gpu);

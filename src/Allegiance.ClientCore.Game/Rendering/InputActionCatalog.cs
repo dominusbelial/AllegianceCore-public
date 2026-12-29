@@ -60,8 +60,8 @@ public static class InputActionCatalog
         D = new InputActionDef[]
     {
         // -- MOVEMENT (port scheme; native uses thrust axes + mouse - see report) --
-        new("ThrustForward", "MOVEMENT", "Throttle forward (held thrust) [TK_ThrustForward]", K(Keys.W), K(Keys.Tab)),
-        new("ThrustBackward", "MOVEMENT", "Throttle backward (held thrust) [TK_ThrustBackward]", K(Keys.S), K(Keys.S)),
+        new("ThrustForward", "MOVEMENT", "Thrust forward (hold) [TK_ThrustForward]", K(Keys.W), K(Keys.Tab)),
+        new("ThrustBackward", "MOVEMENT", "Thrust backward (hold) [TK_ThrustBackward]", K(Keys.S), K(Keys.S)),
         new("ThrustLeft", "MOVEMENT", "Strafe left [TK_ThrustLeft]", K(Keys.Q), K(Keys.A)),
         new("ThrustRight", "MOVEMENT", "Strafe right [TK_ThrustRight]", K(Keys.E), K(Keys.D)),
         // P624 — vertical strafe (TK_ThrustUp/Down, igc.h:46/47). Native's

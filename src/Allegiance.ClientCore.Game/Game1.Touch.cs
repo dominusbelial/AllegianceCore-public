@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
 using System;
 using System.Collections.Generic;
 using Allegiance.Core.Sim;
@@ -201,12 +202,12 @@ public sealed partial class Game1
 
     // ── P501 — semi-transparent overlay (sticks + action buttons) ─────────────
 
-    private static readonly Color TouchBaseFill = new(0.10f, 0.12f, 0.18f, 0.45f);
-    private static readonly Color TouchBaseOutline = new(0.55f, 0.62f, 0.72f, 0.55f);
-    private static readonly Color TouchKnobIdle = new(0.55f, 0.62f, 0.75f, 0.55f);
-    private static readonly Color TouchKnobActive = new(0.72f, 0.82f, 0.98f, 0.85f);
-    private static readonly Color TouchButtonBg = new(0.08f, 0.10f, 0.14f, 0.5f);
-    private static readonly Color TouchButtonActive = new(0.34f, 0.48f, 0.74f, 0.78f);
+    private static readonly HudInk TouchBaseFill = new(0.10f, 0.12f, 0.18f, 0.45f);
+    private static readonly HudInk TouchBaseOutline = new(0.55f, 0.62f, 0.72f, 0.55f);
+    private static readonly HudInk TouchKnobIdle = new(0.55f, 0.62f, 0.75f, 0.55f);
+    private static readonly HudInk TouchKnobActive = new(0.72f, 0.82f, 0.98f, 0.85f);
+    private static readonly HudInk TouchButtonBg = new(0.08f, 0.10f, 0.14f, 0.5f);
+    private static readonly HudInk TouchButtonActive = new(0.34f, 0.48f, 0.74f, 0.78f);
 
     /// <summary>Draw the transparent sticks + buttons over the HUD. Hidden when a
     /// gamepad is connected (touch input is inactive then anyway) and skipped on
@@ -269,7 +270,7 @@ public sealed partial class Game1
         var sz = _hudSmall.MeasureString(label);
         _spriteBatch.DrawString(_hudSmall, label,
             new Vector2(rc.CenterX - sz.X / 2f, rc.CenterY - sz.Y / 2f),
-            down ? Color.White : new Color(0.90f, 0.93f, 0.97f, 0.9f));
+            down ? Color.White : HudInk.Of(new Color(0.90f, 0.93f, 0.97f, 0.9f)));
     }
 
     private static string TouchButtonLabel(TouchButton kind) => kind switch

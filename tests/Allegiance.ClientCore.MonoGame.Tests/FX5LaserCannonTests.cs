@@ -65,7 +65,7 @@ public sealed class FX5LaserCannonTests
         var menu = new OptionsMenuModel();
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
-        string[] names = ["standard", "a", "b"];
+        string[] names = ["Like weapon shots", "New", "Boiling plasma"];
         for (int i = 0; i < names.Length; i++)
         {
             options.SetChoice(VisualFlags.LaserCannonLookKey, i);

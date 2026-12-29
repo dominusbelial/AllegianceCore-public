@@ -344,6 +344,12 @@ public sealed partial class Ship : Model, IShipIgc
         return 1.0f;
     }
 
+    /// <summary>The FUEL slot of a ship update: what is left in the tank, as native sends it (<c>SetFuel(GetMaxFuel(), m_fuel)</c>,
+    /// shipIGC.h:1122,1145; igc.h:2381), 0 for a hull without a tank. A pod has no fuel: its owner reads the oxygen here, everyone else 1.</summary>
+    internal float FuelSlotFraction(bool carryEndurance)
+        => HullType.HasCapability(DataHullTypeIGC.HabmLifepod) ? (carryEndurance ? LifepodEnduranceFraction(Mission?.LastUpdate ?? 0.0) : 1f)
+            : HullType.MaxFuel > 0f ? Math.Clamp(Fuel / HullType.MaxFuel, 0f, 1f) : 0f;
+
     /// <summary>
     /// Replace the ship's base hull — the port of
     /// <c>CshipIGC::SetBaseHullType</c> (<c>shipIGC.cpp:1352</c>) used by the

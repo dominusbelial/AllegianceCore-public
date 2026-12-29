@@ -48,7 +48,7 @@ public partial class Game1
         _cockpitDisplayContent.Read(hud.Telemetry, hud.Turret, gaugesShown: _hudSettings.ShowCenterHud,
             weaponListShown: !(hud.Info.InventoryVisible && hud.Info.Inventory is { Rows.Count: > 0 }),
             modern: ActiveHud.Id == HudSkinIds.Modern, _hudSettings.ColorBlindSafe, CaptionHud?.SkinInk);
-        _cockpitDisplay ??= new CockpitDisplay(GraphicsDevice, _hudBig);
+        _cockpitDisplay ??= new CockpitDisplay(GraphicsDevice, _portBig ?? _hudBig);
         _cockpitDisplay.Update(_cockpitDisplayContent, _nowSeconds);
     }
 
@@ -224,8 +224,8 @@ public partial class Game1
         foreach (var lamp in _drawLamps) into.AddSprite(lamp.Position, lamp.Unit * 1.3f);   // NL1
         foreach (var glow in _drawNozzleGlows) into.AddSprite(PoseConverter.ToXna(glow.Position) - eye, glow.HalfExtent);
         foreach (var halo in _drawNozzleHalos) into.AddSprite(PoseConverter.ToXna(halo.Position) - eye, halo.HalfExtent * 1.2f);
-        foreach (var disc in _drawNozzleDiscs)
-            into.AddSphere(PoseConverter.ToXna(disc.Position) - eye, disc.AxisA.Length() + disc.AxisB.Length());
+        foreach (var bulb in _drawEngineBulbs)
+            into.AddSphere(PoseConverter.ToXna(bulb.Base) - eye, bulb.AxisA.Length() + bulb.Out.Length());
 
         ProtectSmoke(into, _drawTrailViews, eye);
         ProtectSmoke(into, _drawEngineTrailViews, eye);
@@ -338,6 +338,7 @@ public partial class Game1
         var layout = CockpitHudLayout()!;
         foreach (var text in layout.PlacedText) into.AddBox(text.Bounds, 16f);
         foreach (var zone in layout.ClaimedZones) into.AddBox(zone, 10f);
+        if ((ActiveHud.Id == HudSkinIds.Modern ? _modernHudRenderer : _hudRenderer).RollGauge is { } roll) into.AddBox(roll, 10f);
         CaptionHud?.ProtectCaptions(into);
     }
 

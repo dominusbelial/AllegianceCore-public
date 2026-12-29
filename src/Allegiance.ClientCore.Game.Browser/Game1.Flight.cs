@@ -773,8 +773,7 @@ public sealed partial class Game1
             bool ownCockpit = (ship.ShipId == id && _cameraMode == CameraMode.Cockpit) || (_cameraMode == CameraMode.DroneCockpit && ship.ShipId == _commandee?.Id);
             var (frames, nativeScale) = EngineFrames(ship.HullId, hull);
             _sceneEffects.GatherEngines(world, ship, p, ship.ShipId == id ? _ownSim.Velocity : pose.Velocity,
-                o, hull, (float)_flightElapsedSeconds, frames, nativeScale, drawGlow: !ownCockpit,
-                nozzles: frames is not null && _visuals.IsOn(VisualFlags.EngineNozzleGlowKey) ? _flightShips!.NozzlesFor(hull!.Value.ModelName) : null);
+                o, hull, (float)_flightElapsedSeconds, frames, nativeScale, drawGlow: !ownCockpit);
             bool standIn = false;
             if (!ownCockpit && _hullUploads.Uploaded(ship.HullId) && hull is { } h && _flightShips!.MeshFor(h.ModelName) is { } mesh)
             {

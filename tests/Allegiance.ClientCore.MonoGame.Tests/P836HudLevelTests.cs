@@ -414,7 +414,7 @@ public class P836HudLevelTests
     public void The_options_panel_carries_the_level_row_and_case()
     {
         string gpu = SourcePath("Game1.GpuBudget.cs");
-        Assert.Contains("HUD level: ", gpu);
+        Assert.Contains("HUD detail: ", gpu);
         Assert.Contains("case 19: _hudSettings.Level", gpu);
         Assert.Contains("GraphicsRowCount = 24", gpu);
         Assert.True(Game1.GraphicsPanelHeight(20) > 920, "20 rows must fit the panel");

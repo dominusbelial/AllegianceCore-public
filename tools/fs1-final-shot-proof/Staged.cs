@@ -8,7 +8,7 @@ using Allegiance.Server;
 
 /// <summary>FS2 — plays one deciding event of each kind in a running skirmish. The actors have no computer pilot, so they fly where they are sent;
 /// the missile, its hit, the explosion, the building and the result are the server's own.</summary>
-/// <param name="kind">kill, death (the player is hit), lastlife (the player is hit and has no life left), capture, built, flag, artifact.</param>
+/// <param name="kind">clock (the time runs out, nothing to show), kill, death (the player is hit), lastlife (the player is hit and has no life left), capture, built, flag, artifact.</param>
 /// <param name="elsewhere">In the enemy's sector, while the player is at home.</param>
 internal sealed class Staged(string kind, bool elsewhere)
 {
@@ -69,6 +69,11 @@ internal sealed class Staged(string kind, bool elsewhere)
         Vector3 ahead = elsewhere ? new(0, 0, -1) : own.Orientation.GetForward(), right = elsewhere ? new(1, 0, 0) : own.Orientation.GetRight();
         switch (kind)
         {
+            case "clock":   // nobody does anything that could be shown
+                _actor = own;
+                mission.CountdownStart = mission.LastUpdate;
+                mission.CountdownDuration = 5;
+                break;
             case "kill":
                 _way = right;
                 _prey = Put(mission, sector, them, "Bob", at + ahead * 900 - right * 650);

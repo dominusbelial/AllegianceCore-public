@@ -147,6 +147,20 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
         SetCluster(cluster);
     }
 
+    /// <summary>This sky will not be needed again (LA1, the one behind the menu).</summary>
+    public void Forget(DataClusterIGC cluster)
+    {
+        lock (_gate)
+        {
+            if (!_skies.Remove(SectorLook.From(cluster), out var entry)) return;
+            if (_viewed == entry) _viewed = null;
+            if (_next == entry) _next = null;
+            if (_drawn == entry) _drawn = null;
+            Release(entry);
+            (entry.PreviewData, entry.FullData) = (null, null);
+        }
+    }
+
     /// <summary>The sector the player is likely to enter next.</summary>
     public void Expect(DataClusterIGC cluster)
     {

@@ -64,68 +64,68 @@ public static partial class PanelScreenFrames
     public const string KeyBind = "keybind";
     public const string ConnectionLost = "connectionlost";
 
-    private static readonly Color SideSelectBackdrop = new(0.006f, 0.009f, 0.013f, 0.968f);
-    private static readonly Color SideSelectPanel = new(0.022f, 0.034f, 0.050f, 0.952f);
-    private static readonly Color SideSelectBorder = new(0.72f, 0.80f, 0.50f);
-    private static readonly Color SideSelectTitle = new(0.94f, 0.96f, 0.86f);
-    private static readonly Color SideSelectItem = new(0.88f, 0.92f, 0.88f);
-    private static readonly Color SideSelectHighlight = new(0.60f, 1.00f, 0.66f);
-    private static readonly Color SideSelectMuted = new(0.50f, 0.55f, 0.55f);
-    private static readonly Color SideSelectHint = new(0.60f, 0.68f, 0.64f);
+    private static readonly HudInk SideSelectBackdrop = new(0.006f, 0.009f, 0.013f, 0.968f);
+    private static readonly HudInk SideSelectPanel = new(0.022f, 0.034f, 0.050f, 0.952f);
+    private static readonly HudInk SideSelectBorder = new(0.72f, 0.80f, 0.50f);
+    private static readonly HudInk SideSelectTitle = new(0.94f, 0.96f, 0.86f);
+    private static readonly HudInk SideSelectItem = new(0.88f, 0.92f, 0.88f);
+    private static readonly HudInk SideSelectHighlight = new(0.60f, 1.00f, 0.66f);
+    private static readonly HudInk SideSelectMuted = new(0.50f, 0.55f, 0.55f);
+    private static readonly HudInk SideSelectHint = new(0.60f, 0.68f, 0.64f);
 
-    private static readonly Color ReadyBackdrop = new(0.005f, 0.008f, 0.014f, 0.968f);
-    private static readonly Color ReadyPanel = new(0.020f, 0.032f, 0.052f, 0.952f);
-    private static readonly Color ReadyBorder = new(0.55f, 0.75f, 0.90f);
-    private static readonly Color ReadyTitle = new(0.90f, 0.95f, 0.98f);
-    private static readonly Color ReadyItem = new(0.86f, 0.90f, 0.92f);
-    private static readonly Color ReadyHighlight = new(0.55f, 1.00f, 0.75f);
-    private static readonly Color ReadyMuted = new(0.50f, 0.56f, 0.58f);
-    private static readonly Color ReadyHint = new(0.60f, 0.72f, 0.70f);
-    private static readonly Color ReadyInfo = new(0.92f, 0.85f, 0.55f);
-    private static readonly Color ReadyError = new(1.00f, 0.52f, 0.42f);
+    private static readonly HudInk ReadyBackdrop = new(0.005f, 0.008f, 0.014f, 0.968f);
+    private static readonly HudInk ReadyPanel = new(0.020f, 0.032f, 0.052f, 0.952f);
+    private static readonly HudInk ReadyBorder = new(0.55f, 0.75f, 0.90f);
+    private static readonly HudInk ReadyTitle = new(0.90f, 0.95f, 0.98f);
+    private static readonly HudInk ReadyItem = new(0.86f, 0.90f, 0.92f);
+    private static readonly HudInk ReadyHighlight = new(0.55f, 1.00f, 0.75f);
+    private static readonly HudInk ReadyMuted = new(0.50f, 0.56f, 0.58f);
+    private static readonly HudInk ReadyHint = new(0.60f, 0.72f, 0.70f);
+    private static readonly HudInk ReadyInfo = new(0.92f, 0.85f, 0.55f);
+    private static readonly HudInk ReadyError = new(1.00f, 0.52f, 0.42f);
 
-    private static readonly Color BriefPanel = new(0.016f, 0.030f, 0.045f, 0.935f);
-    private static readonly Color BriefBorder = new(0.16f, 0.45f, 0.44f);
-    private static readonly Color BriefHeader = new(0.40f, 0.88f, 0.84f);
-    private static readonly Color BriefTitle = new(0.92f, 0.96f, 0.97f);
-    private static readonly Color BriefBody = new(0.84f, 0.92f, 0.92f);
-    private static readonly Color BriefCountdown = new(1.00f, 0.78f, 0.30f);
-    private static readonly Color BriefPreparing = new(0.52f, 0.72f, 0.70f);
-    private static readonly Color BriefHint = new(0.62f, 0.74f, 0.74f);
+    private static readonly HudInk BriefPanel = new(0.016f, 0.030f, 0.045f, 0.935f);
+    private static readonly HudInk BriefBorder = new(0.16f, 0.45f, 0.44f);
+    private static readonly HudInk BriefHeader = new(0.40f, 0.88f, 0.84f);
+    private static readonly HudInk BriefTitle = new(0.92f, 0.96f, 0.97f);
+    private static readonly HudInk BriefBody = new(0.84f, 0.92f, 0.92f);
+    private static readonly HudInk BriefCountdown = new(1.00f, 0.78f, 0.30f);
+    private static readonly HudInk BriefPreparing = new(0.52f, 0.72f, 0.70f);
+    private static readonly HudInk BriefHint = new(0.62f, 0.74f, 0.74f);
 
-    private static readonly Color TeamPanel = new(0.012f, 0.024f, 0.032f, TeamPaneRenderer.PanelAlpha);
-    private static readonly Color TeamBorder = new(0.55f, 0.78f, 0.60f);
-    private static readonly Color TeamTitle = new(0.95f, 0.96f, 0.80f);
-    private static readonly Color TeamSide = new(0.75f, 0.85f, 0.60f);
-    private static readonly Color TeamPilot = new(0.88f, 0.92f, 0.88f);
-    private static readonly Color TeamHighlight = new(0.62f, 1.00f, 0.66f);
-    private static readonly Color TeamMoney = new(1.00f, 0.90f, 0.50f);
-    private static readonly Color TeamBallot = new(0.60f, 0.80f, 1.00f);
-    private static readonly Color TeamNote = new(0.52f, 0.58f, 0.58f);
-    private static readonly Color TeamHint = new(0.60f, 0.68f, 0.64f);
+    private static readonly HudInk TeamPanel = new(0.012f, 0.024f, 0.032f, TeamPaneRenderer.PanelAlpha);
+    private static readonly HudInk TeamBorder = new(0.55f, 0.78f, 0.60f);
+    private static readonly HudInk TeamTitle = new(0.95f, 0.96f, 0.80f);
+    private static readonly HudInk TeamSide = new(0.75f, 0.85f, 0.60f);
+    private static readonly HudInk TeamPilot = new(0.88f, 0.92f, 0.88f);
+    private static readonly HudInk TeamHighlight = new(0.62f, 1.00f, 0.66f);
+    private static readonly HudInk TeamMoney = new(1.00f, 0.90f, 0.50f);
+    private static readonly HudInk TeamBallot = new(0.60f, 0.80f, 1.00f);
+    private static readonly HudInk TeamNote = new(0.52f, 0.58f, 0.58f);
+    private static readonly HudInk TeamHint = new(0.60f, 0.68f, 0.64f);
 
-    private static readonly Color ChatPanel = new(0.010f, 0.035f, 0.036f, 0.72f);
-    private static readonly Color ChatAccent = new(0.09f, 0.92f, 0.83f);
-    private static readonly Color ChatTextMain = new(0.88f, 0.96f, 0.95f);
-    private static readonly Color ChatTextDim = new(0.48f, 0.64f, 0.62f);
-    private static readonly Color ChatLeaf = new(0.96f, 0.96f, 0.90f);
+    private static readonly HudInk ChatPanel = new(0.010f, 0.035f, 0.036f, 0.72f);
+    private static readonly HudInk ChatAccent = new(0.09f, 0.92f, 0.83f);
+    private static readonly HudInk ChatTextMain = new(0.88f, 0.96f, 0.95f);
+    private static readonly HudInk ChatTextDim = new(0.48f, 0.64f, 0.62f);
+    private static readonly HudInk ChatLeaf = new(0.96f, 0.96f, 0.90f);
 
-    private static readonly Color BindPanel = new(0.012f, 0.028f, 0.038f, 0.96f);
-    private static readonly Color BindBorder = new(0.16f, 0.42f, 0.40f);
-    private static readonly Color BindHeader = new(0.42f, 0.94f, 0.88f);
-    private static readonly Color BindGroup = new(0.50f, 0.90f, 0.78f);
-    private static readonly Color BindKey = new(1.00f, 0.90f, 0.55f);
-    private static readonly Color BindDesc = new(0.85f, 0.93f, 0.92f);
-    private static readonly Color BindSel = new(0.06f, 0.30f, 0.28f, 0.55f);
-    private static readonly Color BindWarn = new(1.00f, 0.62f, 0.30f);
-    private static readonly Color BindNote = new(0.58f, 0.74f, 0.72f);
+    private static readonly HudInk BindPanel = new(0.012f, 0.028f, 0.038f, 0.96f);
+    private static readonly HudInk BindBorder = new(0.16f, 0.42f, 0.40f);
+    private static readonly HudInk BindHeader = new(0.42f, 0.94f, 0.88f);
+    private static readonly HudInk BindGroup = new(0.50f, 0.90f, 0.78f);
+    private static readonly HudInk BindKey = new(1.00f, 0.90f, 0.55f);
+    private static readonly HudInk BindDesc = new(0.85f, 0.93f, 0.92f);
+    private static readonly HudInk BindSel = new(0.06f, 0.30f, 0.28f, 0.55f);
+    private static readonly HudInk BindWarn = new(1.00f, 0.62f, 0.30f);
+    private static readonly HudInk BindNote = new(0.58f, 0.74f, 0.72f);
 
-    private static readonly Color LostPanel = new(0.06f, 0.012f, 0.010f, 0.965f);
-    private static readonly Color LostBorder = new(0.98f, 0.34f, 0.20f);
-    private static readonly Color LostTop = new(1.00f, 0.55f, 0.24f);
-    private static readonly Color LostTitle = new(1.00f, 0.38f, 0.30f);
-    private static readonly Color LostBody = new(0.94f, 0.97f, 0.96f);
-    private static readonly Color LostSub = new(0.72f, 0.78f, 0.76f);
+    private static readonly HudInk LostPanel = new(0.06f, 0.012f, 0.010f, 0.965f);
+    private static readonly HudInk LostBorder = new(0.98f, 0.34f, 0.20f);
+    private static readonly HudInk LostTop = new(1.00f, 0.55f, 0.24f);
+    private static readonly HudInk LostTitle = new(1.00f, 0.38f, 0.30f);
+    private static readonly HudInk LostBody = new(0.94f, 0.97f, 0.96f);
+    private static readonly HudInk LostSub = new(0.72f, 0.78f, 0.76f);
 
     private static ScreenInks Inks(Color title, Color body, Color dim)
         => new(title, body, dim, new Color(1.00f, 0.45f, 0.42f));
@@ -567,7 +567,7 @@ public static partial class PanelScreenFrames
         string title = ctl.Phase switch
         {
             KeyBindPhase.Browse => "CONTROLS - pick a command, press Enter to rebind (Esc closes)",
-            KeyBindPhase.Capture => $"REBIND {ctl.CapturingAction} - press the new key (Esc cancels)",
+            KeyBindPhase.Capture => $"REBIND {ctl.TitleOf(ctl.CapturingAction!)} - press the new key (Esc cancels)",
             KeyBindPhase.Conflict => "CONFLICT - that key is taken",
             KeyBindPhase.ConfirmReset => "RESET KEY BINDINGS",
             _ => "CONTROLS",
@@ -596,6 +596,7 @@ public static partial class PanelScreenFrames
         for (int i = 0; i < list.Count; i++)
             if (!list[i].Header && list[i].Action == ctl.CurrentAction) { selRow = i; break; }
 
+        float column = KeyBindingRenderer.KeyColumn(small, ctl);
         int visRows = Math.Max(1, (int)MathF.Floor((innerBottom - innerTop) / rowHeight));
         int firstRow = Math.Max(0, selRow - visRows / 2);
         for (int i = firstRow; i < Math.Min(firstRow + visRows, list.Count); i++)
@@ -610,26 +611,26 @@ public static partial class PanelScreenFrames
                 continue;
             }
             string action = list[i].Action!;
-            string labelText = action.Replace("TK_", "");
+            string labelText = ctl.TitleOf(action);
             if (i == selRow)
                 fills.Add(new(new RectangleF(innerX - 4f, ry, panelW - 2f * padding + 8f, rowHeight - 2f),
                     BindSel, "selection"));
             var asz = Measure(small, labelText);
-            // The control band is the COMMAND column only (330 px): its corner brackets must
+            // The control band is the COMMAND column only: its corner brackets must
             // not reach the key/description columns of the same line.
             rows.Add(new("keybind.row", labelText, new Vector2(innerX, ry),
-                new RectangleF(innerX, ry, 316f, rowHeight), false, 1f, BindDesc,
-                ScreenInkRole.Body, i == selRow, true, 316f));
+                new RectangleF(innerX, ry, column - 14f, rowHeight), false, 1f, BindDesc,
+                ScreenInkRole.Body, i == selRow, true, column - 14f));
             string label = ctl.Map.LabelOf(action);
             var kl = Measure(small, label);
-            rows.Add(new("", label, new Vector2(innerX + 330f, ry),
-                new RectangleF(innerX + 330f, ry, kl.X, kl.Y), false, 1f, BindKey,
+            rows.Add(new("", label, new Vector2(innerX + column, ry),
+                new RectangleF(innerX + column, ry, kl.X, kl.Y), false, 1f, BindKey,
                 ScreenInkRole.Highlight, false, false, 120f));
-            string desc = ctl.DefinitionOf(action).Description;
+            string desc = KeyBindingRenderer.Description(small, ctl.ExplanationOf(action), panelX + panelW - padding - (innerX + column + kl.X + 16f));
             var dsz = Measure(small, desc) * 0.82f;
-            rows.Add(new("", desc, new Vector2(innerX + 330f + kl.X + 16f, ry),
-                new RectangleF(innerX + 330f + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
-                ScreenInkRole.Dim, false, false, panelX + panelW - padding - (innerX + 330f + kl.X + 16f)));
+            rows.Add(new("", desc, new Vector2(innerX + column + kl.X + 16f, ry),
+                new RectangleF(innerX + column + kl.X + 16f, ry, dsz.X, dsz.Y), false, 0.82f, BindNote,
+                ScreenInkRole.Dim, false, false, panelX + panelW - padding - (innerX + column + kl.X + 16f)));
         }
 
         if (joystickLine is not null)
@@ -647,7 +648,7 @@ public static partial class PanelScreenFrames
         rows.Add(new("", msg, new Vector2((w - msz.X) / 2f, my),
             new RectangleF((w - msz.X) / 2f, my, msz.X, msz.Y), false, 1f, warn ? BindWarn : BindNote,
             warn ? ScreenInkRole.Warning : ScreenInkRole.Dim, false, false));
-        string hint = "Up/Down = move   Enter = pick   P = layout preset   R = reset to defaults   Space = OK (save)   Esc = cancel (discard)";
+        string hint = KeyBindingRenderer.Hint(small, panelW - 2f * padding);
         // The classic footer centres the run on its UNSCALED width and then draws it at 0.9.
         var hz = Measure(small, hint);
         rows.Add(new("", hint, new Vector2((w - hz.X) / 2f, panelY + panelH - 40f),

@@ -18,12 +18,14 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// </summary>
 public sealed class ShockRingRenderer : IDisposable
 {
-    /// <summary>The split ring is a grid of this many cells a side, so that the shares can vary over it.</summary>
+    /// <summary>The split ring is a grid of this many cells a side, so that the shares can vary over it; a small one has fewer.</summary>
     public const int Cells = 12;
 
     private readonly ParticleBillboardBatcher _batcher;
     private readonly Texture2D? _texture;   // owned by ExplosionAssets
     private readonly ParticleQuadBuffers _geometry = new();
+    private VertexPositionColorTexture[] _vertices = new VertexPositionColorTexture[1024];
+    private short[] _indices = new short[4096];
     private readonly List<ParticleBillboardBatcher.AxisQuad> _rings = [];
     private readonly List<float> _fireballs = [];   // each ring's fireball radius
     private readonly List<ParticleBillboardBatcher.AxisQuad> _heavy = [];
@@ -113,39 +115,66 @@ public sealed class ShockRingRenderer : IDisposable
         DrawHeavy(view, projection, far);
         if (_texture is null || _rings.Count == 0) return;
         var forward = CameraAxes.From(view).Forward;
-        _geometry.Get(Cells * Cells, out var verts, out var indices);
+        // HX1 — all rings in one draw: they only add light, so their order does not matter.
+        int vertices = 0, indices = 0;
         for (int i = 0; i < _rings.Count; i++)
         {
-            FillShare(_rings[i], _fireballs[i], forward, far, verts, indices);
-            _batcher.DrawQuads(verts, indices, Cells * Cells, _texture, view, projection, _batcher.Additive);
+            int cells = CellsFor(_rings[i], view, projection);
+            if (cells == 0) continue;
+            int more = (cells + 1) * (cells + 1);
+            if (vertices + more > short.MaxValue) Flush();
+            if (_vertices.Length < vertices + more) Array.Resize(ref _vertices, Math.Max(2 * _vertices.Length, vertices + more));
+            if (_indices.Length < indices + cells * cells * 6) Array.Resize(ref _indices, Math.Max(2 * _indices.Length, indices + cells * cells * 6));
+            FillShare(_rings[i], _fireballs[i], forward, far, cells, _vertices.AsSpan(vertices, more), _indices.AsSpan(indices, cells * cells * 6), vertices);
+            vertices += more;
+            indices += cells * cells * 6;
+        }
+        Flush();
+
+        void Flush()
+        {
+            if (indices > 0) _batcher.DrawTriangles(_vertices, vertices, _indices, indices / 3, _texture, view, projection, _batcher.Additive);
+            vertices = indices = 0;
         }
     }
 
-    /// <summary>One share of <paramref name="ring"/> as a grid with the same corners and texture coordinates as the
-    /// whole quad.</summary>
-    public static void FillShare(in ParticleBillboardBatcher.AxisQuad ring, float fireball, Vector3 forward, bool far,
-        VertexPositionColorTexture[] verts, short[] indices)
+    /// <summary>Cells a side for this ring: none when it lies outside the picture, fewer than <see cref="Cells"/> when it is small there.</summary>
+    public static int CellsFor(in ParticleBillboardBatcher.AxisQuad ring, in Matrix view, in Matrix projection)
     {
-        int v = 0, at = 0;
-        for (int row = 0; row < Cells; row++)
-            for (int column = 0; column < Cells; column++)
-            {
-                verts[v] = Corner(ring, column, row, fireball, forward, far);
-                verts[v + 1] = Corner(ring, column + 1, row, fireball, forward, far);
-                verts[v + 2] = Corner(ring, column + 1, row + 1, fireball, forward, far);
-                verts[v + 3] = Corner(ring, column, row + 1, fireball, forward, far);
-                indices[at] = (short)v; indices[at + 1] = (short)(v + 1); indices[at + 2] = (short)(v + 2);
-                indices[at + 3] = (short)v; indices[at + 4] = (short)(v + 2); indices[at + 5] = (short)(v + 3);
-                v += 4; at += 6;
-            }
+        float reach = MathF.Sqrt(ring.AxisA.LengthSquared() + ring.AxisB.LengthSquared());
+        var c = Vector3.TransformNormal(ring.CentreEye, view);   // camera-relative: the view only turns
+        float depth = -c.Z;
+        if (depth < -reach) return 0;
+        // Outside one side of the picture; an eye's picture in VR is not symmetric.
+        static bool Beyond(float at, float depth, float reach, float slope) => at - slope * depth > reach * MathF.Sqrt(1f + slope * slope);
+        if (Beyond(c.X, depth, reach, (1f + projection.M31) / projection.M11) || Beyond(-c.X, depth, reach, (1f - projection.M31) / projection.M11)
+            || Beyond(c.Y, depth, reach, (1f + projection.M32) / projection.M22) || Beyond(-c.Y, depth, reach, (1f - projection.M32) / projection.M22)) return 0;
+        if (depth <= reach) return Cells;
+        float share = reach * projection.M22 / (depth - reach);   // of half the picture's height
+        return share < 0.03f ? 2 : share < 0.12f ? 4 : Cells;
     }
 
-    private static VertexPositionColorTexture Corner(in ParticleBillboardBatcher.AxisQuad ring, int column, int row,
-        float fireball, Vector3 forward, bool far)
+    /// <summary>One share of <paramref name="ring"/> as a grid with the same corners and texture coordinates as the
+    /// whole quad. The indices count from <paramref name="first"/>.</summary>
+    public static void FillShare(in ParticleBillboardBatcher.AxisQuad ring, float fireball, Vector3 forward, bool far, int cells,
+        Span<VertexPositionColorTexture> verts, Span<short> indices, int first)
     {
-        float u = column / (float)Cells, v = row / (float)Cells;
-        var offset = ring.AxisA * (2f * u - 1f) + ring.AxisB * (2f * v - 1f);
-        return new(ring.CentreEye + offset, Share(ring.Col, Vector3.Dot(offset, forward), fireball, far), new Vector2(u, v));
+        int v = 0, at = 0;
+        for (int row = 0; row <= cells; row++)
+        {
+            var along = ring.AxisB * (2f * row / cells - 1f);
+            for (int column = 0; column <= cells; column++, v++)
+            {
+                var offset = ring.AxisA * (2f * column / cells - 1f) + along;
+                verts[v] = new(ring.CentreEye + offset, Share(ring.Col, Vector3.Dot(offset, forward), fireball, far),
+                    new Vector2(column / (float)cells, row / (float)cells));
+                if (row == cells || column == cells) continue;
+                int corner = first + v, below = corner + cells + 1;
+                indices[at] = (short)corner; indices[at + 1] = (short)(corner + 1); indices[at + 2] = (short)(below + 1);
+                indices[at + 3] = (short)corner; indices[at + 4] = (short)(below + 1); indices[at + 5] = (short)below;
+                at += 6;
+            }
+        }
     }
 
     public void Dispose() => _batcher.Dispose();

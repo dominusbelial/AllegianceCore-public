@@ -131,6 +131,7 @@ public sealed partial class Game1
     private void ReadIntroPointer()
     {
         var mouse = _quickPlayMouse ?? PointerMouse;
+        if (_introView != IntroView.Start) mouse = PageMouse(mouse);   // LA1 — the launcher counts in real pixels
         long now = Environment.TickCount64;
         bool fresh = now - _introPointerRead > 1000;
         _introPointerRead = now;
@@ -197,7 +198,7 @@ public sealed partial class Game1
             bool selected = index == _challenges.Selected;
             var place = _challenges.Row(i, w, h);
             var band = new RectangleF(place.X, place.Y, place.Width, place.Height);
-            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
             var role = selected ? ScreenInkRole.Title : ScreenInkRole.Body;
             var ink = selected ? title : text;
             float y = band.Y + 3f;

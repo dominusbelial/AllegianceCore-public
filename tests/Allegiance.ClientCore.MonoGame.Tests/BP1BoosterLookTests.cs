@@ -88,7 +88,7 @@ public sealed class BP1BoosterLookTests
         var menu = new OptionsMenuModel();
         menu.Row0 = menu.Rows(state).ToList().FindIndex(r => r.Command == OptionsMenuModel.OptionsCommand.OpenVisualsMenu);
         menu.Activate(state);
-        string[] names = ["standard", "classic", "a", "b"];
+        string[] names = ["One plume", "Original", "New", "Wild flames"];
         for (int i = 0; i < names.Length; i++)
         {
             options.SetChoice(VisualFlags.BoosterLookKey, i);

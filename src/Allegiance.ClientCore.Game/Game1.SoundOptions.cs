@@ -12,12 +12,15 @@ namespace Allegiance.ClientCore.MonoGame;
 public sealed partial class Game1
 {
     private bool _soundMixKeyHeld;
+    /// <summary>What the player chose. The mixer itself says "classic" while there is no sound device, and that must not be saved as a choice.</summary>
+    private bool? _newMixChosen;
 
     private static string SoundMixName(bool newMix) => newMix ? "NEW" : "CLASSIC";
     private bool NewSoundMix => _sound?.NewMix ?? false;
 
     private void ApplySoundPreferences(IntroPreferences prefs)
     {
+        _newMixChosen = prefs.NewSoundMix;
         if (_sound is not { } sound) return;
         sound.Volumes = prefs.Volumes;
         sound.NewMix = prefs.NewSoundMix;
@@ -36,6 +39,7 @@ public sealed partial class Game1
     {
         if (!SoundManager.NewMixSupported || _sound is not { } sound) return;
         sound.NewMix = !sound.NewMix;
+        _newMixChosen = sound.NewMix;
         ChangeSoundPreferences(p => p.NewSoundMix = sound.NewMix);
         _hudSkinNotice = "SOUND MIX: " + SoundMixName(sound.NewMix);
         _hudSkinNoticeUntil = _nowSeconds + 2;

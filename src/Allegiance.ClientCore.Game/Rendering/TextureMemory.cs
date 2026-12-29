@@ -32,6 +32,13 @@ public static class TextureMemory
         return string.Create(CultureInfo.InvariantCulture, $"Texture memory: {choice}, {usedBytes >> 20} MB in use");
     }
 
+    /// <summary>LA1 — the same for a row with a narrow field for the value: the choice there, the rest beside it.</summary>
+    public static (string Value, string Detail) Row(string? asked, int chosen, long budgetBytes, long usedBytes)
+    {
+        string size = string.Create(CultureInfo.InvariantCulture, $"{budgetBytes >> 20} MB"), used = string.Create(CultureInfo.InvariantCulture, $"{usedBytes >> 20} MB in use");
+        return !string.IsNullOrWhiteSpace(asked) ? (size, $"set by {HdMaterialRenderer.BudgetEnvVar}; {used}") : (Normalize(chosen) == 0 ? $"Automatic ({size})" : size, used);
+    }
+
     /// <summary>The memory of the graphics card, or null when nothing tells it. Call on the drawing thread.</summary>
     public static long? OfCard()
     {

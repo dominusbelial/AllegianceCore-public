@@ -28,23 +28,25 @@ public sealed class GameOverScreenRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
     // High-contrast palette on the teal HUD-accent family: a very dark backdrop
     // panel edged in bright teal, a gold title banner (gold = the starmap's
     // "you are here" highlight color) so the eye lands on it instantly.
-    private static readonly Color PanelBg = new(0.008f, 0.018f, 0.026f, 0.965f);
-    private static readonly Color PanelBorder = new(0.24f, 0.72f, 0.66f);
-    private static readonly Color TopAccent = new(0.32f, 0.96f, 0.86f);
-    private static readonly Color TitleVictory = new(1.00f, 0.90f, 0.34f);
-    private static readonly Color TitleDefeat = new(1.00f, 0.58f, 0.48f);
-    private static readonly Color TitleDraw = new(0.85f, 0.86f, 0.88f);
-    private static readonly Color WinnerColor = new(0.40f, 0.94f, 0.88f);
-    private static readonly Color ReasonColor = new(0.94f, 0.97f, 0.96f);
-    private static readonly Color SubColor = new(0.60f, 0.76f, 0.74f);
-    private static readonly Color PositionDim = new(0.66f, 0.70f, 0.69f);
-    private static readonly Color CommanderColor = new(1.00f, 0.93f, 0.55f);
+    private static readonly HudInk PanelBg = new(0.008f, 0.018f, 0.026f, 0.965f);
+    private static readonly HudInk PanelBorder = new(0.24f, 0.72f, 0.66f);
+    private static readonly HudInk TopAccent = new(0.32f, 0.96f, 0.86f);
+    private static readonly HudInk TitleVictory = new(1.00f, 0.90f, 0.34f);
+    private static readonly HudInk TitleDefeat = new(1.00f, 0.58f, 0.48f);
+    private static readonly HudInk TitleDraw = new(0.85f, 0.86f, 0.88f);
+    private static readonly HudInk WinnerColor = new(0.40f, 0.94f, 0.88f);
+    private static readonly HudInk ReasonColor = new(0.94f, 0.97f, 0.96f);
+    private static readonly HudInk SubColor = new(0.60f, 0.76f, 0.74f);
+    private static readonly HudInk PositionDim = new(0.66f, 0.70f, 0.69f);
+    private static readonly HudInk CommanderColor = new(1.00f, 0.93f, 0.55f);
 
     /// <summary>The two tables plus their sort states, as built by
     /// <see cref="GameOverTablesLayout"/> from the live wire snapshot.</summary>
@@ -60,8 +62,8 @@ public sealed class GameOverScreenRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Column-header hit rectangles recorded by the most recent
@@ -76,7 +78,7 @@ public sealed class GameOverScreenRenderer
     public int PlayerListFirst { get; set; }
 
     /// <summary>Rows of the player table the last <see cref="Draw"/> had room for.</summary>
-    public int PlayerListVisible { get; private set; } = 1;
+    public int PlayerListVisible { get; internal set; } = 1;
 
     /// <summary>Where the last <see cref="Draw"/> put the player table; empty without one.</summary>
     public Rectangle LastPlayerListRect { get; private set; }
@@ -215,6 +217,15 @@ public sealed class GameOverScreenRenderer
         {
             _sb.End();
         }
+    }
+
+    /// <summary>CH1 — the performance panel beside the original's own screen, where there is room for it.</summary>
+    internal void DrawPerfBeside(Viewport viewport, Rectangle screen, GameOverPerfPanel perf)
+    {
+        if (GameOverPerfPanelLayout.Compute(viewport.Width, viewport.Height, screen, [screen]) is not { } rect) return;
+        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        try { DrawPerfPanel(rect, perf); }
+        finally { _sb.End(); }
     }
 
     /// <summary>P789 — draw the additive performance panel inside its

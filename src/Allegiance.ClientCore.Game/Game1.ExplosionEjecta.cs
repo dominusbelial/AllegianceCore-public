@@ -10,10 +10,10 @@ public sealed partial class Game1
     /// <c>visuals.explosions.ejecta</c> is off or the Volumetric tier is not live.</summary>
     private ExplosionEjecta? GatherExplosionEjecta(short sector, Vector3 eye, Matrix view, long nowMs)
     {
-        bool on = _vfxAssets is not null && VisualFlags.ExplosionEjectaActive(_visuals, ShownEffects);
+        bool on = _vfxAssets is not null && VisualFlags.ExplosionEjectaActive(_visuals, ShownEffects, _upscaling.Effects);
+        if (VisualFlags.ExplosionFireActive(_visuals, ShownEffects)) LoadNearVolumes();
         if (_flightEffects.SyncEjecta(on) is not { } ejecta) return null;
-        _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft);
-        LoadNearVolumes();
+        _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft, _shaders?.Load("Content/Shaders/SmokeUpscale.ogl.mgfxo"));
         ejecta.Observe(_drawExplosions, nowMs);
         ejecta.Gather(sector, eye, view, _upscaling.Effects,
             _radialViewActive ? _radialViewRange : float.PositiveInfinity, _benchmarkEffectsDensity);
@@ -37,6 +37,6 @@ public sealed partial class Game1
     }
 
     /// <summary>The raymarcher for this frame.</summary>
-    private VolumetricRenderer? RaymarchedVolumes(bool ejecta) =>
-        ejecta && _volumetricNearRenderer is not null ? _volumetricNearRenderer : _volumetricRenderer;
+    private VolumetricRenderer? RaymarchedVolumes(bool newFire) =>
+        newFire && _volumetricNearRenderer is not null ? _volumetricNearRenderer : _volumetricRenderer;
 }

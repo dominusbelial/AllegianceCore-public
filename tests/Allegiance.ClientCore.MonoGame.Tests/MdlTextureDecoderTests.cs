@@ -124,6 +124,25 @@ public class MdlTextureDecoderTests
         Assert.Equal(new byte[] { 0, 0, 0, 0 }, rgba[4..8]);
     }
 
+    /// <summary>CH1 — a planet's night side is nearly black, and still planet.</summary>
+    [Fact]
+    public void Only_exact_black_is_the_backing_of_a_sky_picture()
+    {
+        byte[] picture = new byte[4 * 4 * 4];
+        void Set(int x, int y, byte value) { for (int c = 0; c < 4; c++) picture[(y * 4 + x) * 4 + c] = c == 3 ? (byte)255 : value; }
+        for (int i = 0; i < 16; i++) Set(i % 4, i / 4, 0);
+        Set(1, 1, 8);    // night side
+        Set(2, 1, 200);
+        Set(3, 2, 8);    // a stray line at the border of the picture
+        Set(0, 1, 40);   // a planet that reaches the border
+
+        byte[] rgba = MdlTextureDecoder.ToSkyRgba(new MdlTexture(4, 4, picture));
+
+        byte Alpha(int x, int y) => rgba[(y * 4 + x) * 4 + 3];
+        Assert.Equal((255, 255, 255), (Alpha(1, 1), Alpha(2, 1), Alpha(0, 1)));
+        Assert.Equal((0, 0), (Alpha(3, 2), Alpha(2, 2)));
+    }
+
     [Fact]
     public void Kind_stems_and_labels_map_the_six_core_gauges()
     {

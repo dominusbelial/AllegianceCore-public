@@ -89,14 +89,14 @@ public sealed class VP1OptionsMenuScrollTests
 
         // The Visuals page is too long for 1920x1080 (41 rows at the 24 px step
         // would start at y 42, through the title), so it starts under the title
-        // and scrolls; 1600 lines hold all of it.
+        // and scrolls; 2000 lines hold all of it (LA1 added the row that no longer fits into 1600).
         var visuals = VisualsPage();
         int count = visuals.Rows(State).Count;
         Assert.True(count > 30, "the Visuals page is the long one");
         var full = visuals.Scroll(State, 1080f, false);
         Assert.True(full.Scrolls);
         Assert.Equal(OptionsMenuModel.ScrollTop, full.FirstY);
-        var big = visuals.Scroll(State, 1600f, false);
+        var big = visuals.Scroll(State, 2000f, false);
         Assert.False(big.Scrolls);
         Assert.Equal(0, big.First);
         Assert.Equal(count, big.Count);

@@ -20,7 +20,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <para>P941/P949 — the gameplay pages that name keys are built from the LIVE
 /// <see cref="ActionMap"/> bindings (<see cref="BuildTopics"/>), so the F1
 /// overview states the keys the player actually has: the fresh-profile Port
-/// layout (W/S throttle, A/D roll, Space fires) and the "Classic Allegiance"
+/// layout (W/S thrust, A/D roll, Space fires) and the "Classic Allegiance"
 /// native preset both read correctly, and a rebind shows up the next time the
 /// help opens.</para>
 /// </summary>
@@ -74,7 +74,8 @@ public sealed class HelpManualModel
                 "FLIGHT",
                 "",
                 Key("ThrustForward") + "/" + Key("ThrustBackward")
-                    + " throttle up/down; " + Key("ThrustLeft") + "/" + Key("ThrustRight")
+                    + " thrust forward/backward while held; then the ship",
+                "returns to the set throttle. " + Key("ThrustLeft") + "/" + Key("ThrustRight")
                     + " lateral thrust.",
                 Key("ThrustUp") + "/" + Key("ThrustDown") + " vertical thrust; "
                     + Key("RollLeft") + "/" + Key("RollRight") + " roll the craft.",

@@ -294,6 +294,7 @@ public sealed partial class Game1
             UpdateShotLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX4
             UpdateEffectLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX3
             CommitHudSkinChange();
+            StepNativePanes(IsActive && !ReconnectBlocksInput);   // CH1
             WatchAiPilot();   // AP1
             SyncMouseCapture();
         } // includes every menu/dock/observer early return
@@ -313,10 +314,6 @@ public sealed partial class Game1
             base.Update(gameTime);
             return;
         }
-        // P789 — the always-on session recorder: one O(1), zero-allocation
-        // record per frame in every match (pilot and spectator). No locks, no
-        // I/O — see Game1.SessionPerformance.cs for the threading contract.
-        UpdateSessionPerformance();
         UpdateMatchRecording();
         if (UpdateRewatch(ref gameTime)) { base.Update(gameTime); return; }
         // P836 — sample the in-sector ship count and resolve the Auto HUD level

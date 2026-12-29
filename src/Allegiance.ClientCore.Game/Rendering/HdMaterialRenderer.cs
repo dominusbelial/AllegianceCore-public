@@ -58,8 +58,9 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// <summary>Derive the pack participation from the two player settings:
     /// HD textures on/off and the experimental HD lighting (PBR) on/off. Pure and
     /// testable (HD-5).</summary>
-    public static HdDrawMode ModeFor(bool hdTextures, bool hdPbr)
-        => hdTextures ? (hdPbr ? HdDrawMode.Pbr : HdDrawMode.Classic) : HdDrawMode.Off;
+    /// <summary>The original look has no detailed textures, whatever the player's quality says.</summary>
+    public static HdDrawMode ModeFor(bool hdTextures, bool hdPbr, bool originalLook = false)
+        => hdTextures && !originalLook ? (hdPbr ? HdDrawMode.Pbr : HdDrawMode.Classic) : HdDrawMode.Off;
     /// <summary>P916: released schema 1/2/3 binary-atlas maps were generated
     /// from vertically reversed decoder output. Bind those maps with reversed V
     /// on meshes only. Text image imports were exported in file-row order.

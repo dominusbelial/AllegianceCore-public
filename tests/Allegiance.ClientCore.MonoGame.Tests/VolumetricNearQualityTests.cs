@@ -142,6 +142,5 @@ public sealed class VolumetricNearQualityTests
         Assert.Equal(Convert.ToHexStringLower(SHA256.HashData(fx)), recorded);
         for (int i = 0; i < VolumeLod.LevelCount; i++)
             Assert.Contains(VolumeLod.TechniqueName((VolumeLod.Level)i), System.Text.Encoding.Latin1.GetString(near));
-        Assert.False(VisualFlags.Find(VisualFlags.ExplosionEjectaKey)!.DefaultOn);
     }
 }

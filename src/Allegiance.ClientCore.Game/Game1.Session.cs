@@ -926,7 +926,8 @@ public sealed partial class Game1
     /// the store is supplied.</summary>
     private void DrawLobby()
     {
-        var vp = GraphicsDevice.Viewport;
+        using var page = PageScale();
+        var vp = PageViewport;
         float w = vp.Width;
         float h = vp.Height;
         bool connect = _connectStore is not null;
@@ -937,13 +938,13 @@ public sealed partial class Game1
         float charWidth = _hudSmall.MeasureString("00000000").X / 8f;
         float lineSpacing = _hudSmall.LineSpacing;
 
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
-            var titleCol = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
-            var dimCol = new Color(0.48f, 0.64f, 0.62f);
-            var textCol = new Color(0.88f, 0.96f, 0.95f);
-            var savedCol = new Color(0.70f, 0.95f, 0.75f);
+            var titleCol = HudInk.Of(new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B));
+            var dimCol = HudInk.Of(new Color(0.48f, 0.64f, 0.62f));
+            var textCol = HudInk.Of(new Color(0.88f, 0.96f, 0.95f));
+            var savedCol = HudInk.Of(new Color(0.70f, 0.95f, 0.75f));
 
             // P761b — a fixed one-line-each band above the list, so nothing
             // overprints: title (20) / polling state (52) / player line (74,
@@ -951,11 +952,11 @@ public sealed partial class Game1
             // banner (146). Rows start at ConnectScreenLayout.ListTop (174).
             var title = "SERVER BROWSER";
             var tsz = _hudBig.MeasureString(title);
-            _spriteBatch.DrawString(_hudBig, title, new Vector2((w - tsz.X) / 2f, 16f), titleCol);
+            _spriteBatch.Text(_hudBig, title, new Vector2((w - tsz.X) / 2f, 16f), titleCol);
 
             string sub = polling ? $"Polling {_lobbyUrl}/api/servers" : "Manual connect (no lobby)";
             var ssz = _hudSmall.MeasureString(sub);
-            _spriteBatch.DrawString(_hudSmall, sub, new Vector2((w - ssz.X) / 2f, 52f), dimCol);
+            _spriteBatch.Text(_hudSmall, sub, new Vector2((w - ssz.X) / 2f, 52f), dimCol);
 
             // P894 / LOB-0009 — the master core list native relays in SERVERS_LIST
             // (lobby/client.cpp:377-385): the cores a player may pick before
@@ -966,14 +967,14 @@ public sealed partial class Game1
                     + (_lobbyCores.Count > 4 ? $" +{_lobbyCores.Count - 4} more" : "");
                 coreText = Rendering.TeamPaneRenderer.Fit(coreText, _hudSmall, w - 120f);
                 var csz = _hudSmall.MeasureString(coreText);
-                _spriteBatch.DrawString(_hudSmall, coreText, new Vector2((w - csz.X) / 2f, 74f),
-                    new Color(0.62f, 0.80f, 0.72f));
+                _spriteBatch.Text(_hudSmall, coreText, new Vector2((w - csz.X) / 2f, 74f),
+                    HudInk.Of(new Color(0.62f, 0.80f, 0.72f)));
             }
 
             if (connect)
             {
                 string nameLine = $"Player: {_playerName}   (tap NAME to change)";
-                _spriteBatch.DrawString(_hudSmall, nameLine, new Vector2(60f, 74f), textCol);
+                _spriteBatch.Text(_hudSmall, nameLine, new Vector2(60f, 74f), textCol);
             }
 
             // Banner (error / empty) — one line, so it cannot collide with the
@@ -992,7 +993,7 @@ public sealed partial class Game1
                     ? "Loading lobby server list..."
                     : LobbyBrowserStatus.ListingMessage(_displayServers, _visibleRows);
             if (banner is not null)
-                _spriteBatch.DrawString(_hudSmall, Rendering.TeamPaneRenderer.Fit(banner, _hudSmall, w - 120f),
+                _spriteBatch.Text(_hudSmall, Rendering.TeamPaneRenderer.Fit(banner, _hudSmall, w - 120f),
                     new Vector2(60f, 146f), bannerCol);
 
             // P274 — the live filter/edit line. Drawn above the list so the
@@ -1002,10 +1003,10 @@ public sealed partial class Game1
             {
                 string prompt = "Filter: " + _filterBuffer.ToString() + "_";
                 var psz = _hudSmall.MeasureString(prompt);
-                _spriteBatch.DrawString(_hudSmall, prompt, new Vector2(60f, 122f),
+                _spriteBatch.Text(_hudSmall, prompt, new Vector2(60f, 122f),
                     new Color(0.98f, 1.0f, 0.65f));
                 string cnt = $"{_visibleRows.Count}/{_displayServers.Count}";
-                _spriteBatch.DrawString(_hudSmall, cnt, new Vector2(60f + psz.X + 24f, 125f), dimCol);
+                _spriteBatch.Text(_hudSmall, cnt, new Vector2(60f + psz.X + 24f, 125f), dimCol);
             }
 
             // P761 — the sort-header bar (native's clickable game-list header,
@@ -1020,8 +1021,8 @@ public sealed partial class Game1
                 var headerLines = LobbyBandLayout.WrapHeader(_lobbySort.HeaderCells(), charWidth, w,
                     allowSecondLine: !(_filterActive || _findPlayerActive));
                 for (int i = 0; i < headerLines.Count; i++)
-                    _spriteBatch.DrawString(_hudSmall, headerLines[i], new Vector2(56f, 98f + i * lineSpacing),
-                        new Color(0.55f, 0.85f, 0.82f));
+                    _spriteBatch.Text(_hudSmall, headerLines[i], new Vector2(56f, 98f + i * lineSpacing),
+                        HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
             }
 
             // P761 — the find-player popup line (native's FindDialogPopup edit
@@ -1034,7 +1035,7 @@ public sealed partial class Game1
                         ? $"  (no listed game carries '{ScoreboardLayout.AsciiSafe(asked)}')"
                         : "  (ENTER asks the lobby, ESC close)";
                 string fp = "Find player: " + _findBuffer.ToString() + "_" + state;
-                _spriteBatch.DrawString(_hudSmall, fp, new Vector2(60f, 122f),
+                _spriteBatch.Text(_hudSmall, fp, new Vector2(60f, 122f),
                     new Color(0.98f, 0.85f, 1.0f));
             }
 
@@ -1112,7 +1113,7 @@ public sealed partial class Game1
                 bool sel = i == _selectedIndex;
                 bool isSaved = di < _savedServers.Count;
                 _spriteBatch.Draw(_whitePixel, new Rectangle(50, (int)y, (int)(rowRight - 50f), (int)(ConnectScreenLayout.RowH - 6f)),
-                    sel ? new Color(0.08f, 0.35f, 0.33f, 0.55f) : new Color(0f, 0f, 0f, 0f));
+                    sel ? HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f)) : new Color(0f, 0f, 0f, 0f));
 
                 string prefix = isSaved ? "[S] " : "";
                 string suffix = "";
@@ -1126,11 +1127,11 @@ public sealed partial class Game1
                 if (note is not null && i == _listWindow.First + _listWindow.Rows - 1)
                 {
                     float noteX = rowRight - 6f - _hudSmall.MeasureString(note).X;
-                    _spriteBatch.DrawString(_hudSmall, note, new Vector2(noteX, y + 2f), new Color(0.55f, 0.85f, 0.82f));
+                    _spriteBatch.Text(_hudSmall, note, new Vector2(noteX, y + 2f), HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
                     textRight = noteX - 6f;
                 }
                 line = Rendering.TeamPaneRenderer.Fit(line, _hudSmall, textRight - 56f);
-                _spriteBatch.DrawString(_hudSmall, line, new Vector2(56f, y + 2f),
+                _spriteBatch.Text(_hudSmall, line, new Vector2(56f, y + 2f),
                     sel ? titleCol : (isSaved ? savedCol : textCol));
             }
 
@@ -1140,13 +1141,13 @@ public sealed partial class Game1
             if (detailsPanel != default && !_filterDialog.Active)
             {
                 var lines = detailsLines;
-                _spriteBatch.Draw(_whitePixel, detailsPanel, new Color(0.014f, 0.020f, 0.029f, 0.96f));
+                _spriteBatch.Draw(_whitePixel, detailsPanel, HudInk.Of(new Color(0.014f, 0.020f, 0.029f, 0.96f)));
                 _spriteBatch.Draw(_whitePixel, new Rectangle(detailsPanel.X, detailsPanel.Y, detailsPanel.Width, 2),
-                    new Color(0.42f, 0.72f, 0.95f));
-                _spriteBatch.DrawString(_hudSmall, "GAME DETAILS  (I close)",
+                    HudInk.Of(new Color(0.42f, 0.72f, 0.95f)));
+                _spriteBatch.Text(_hudSmall, "GAME DETAILS  (I close)",
                     new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 8f), titleCol);
                 for (int li = 0; li < detailsLayout.VisibleLines; li++)
-                    _spriteBatch.DrawString(_hudSmall, lines[detailsLayout.FirstLine + li],
+                    _spriteBatch.Text(_hudSmall, lines[detailsLayout.FirstLine + li],
                         new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + li * _hudSmall.LineSpacing), textCol);
                 // GD1 — there is more: which lines these are and the key for the
                 // next page (the previous one at the end), on the reserved last line.
@@ -1154,9 +1155,9 @@ public sealed partial class Game1
                 {
                     string more = $"{detailsLayout.FirstLine + 1}-{detailsLayout.FirstLine + detailsLayout.VisibleLines} of {lines.Count}  "
                         + KeyOf(detailsLayout.MoreBelow ? "LobbyDetailsDown" : "LobbyDetailsUp").Label;
-                    _spriteBatch.DrawString(_hudSmall, more,
+                    _spriteBatch.Text(_hudSmall, more,
                         new Vector2(detailsPanel.X + 14f, detailsPanel.Y + 32f + detailsLayout.VisibleLines * _hudSmall.LineSpacing),
-                        new Color(0.55f, 0.85f, 0.82f));
+                        HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
                 }
             }
 
@@ -1172,11 +1173,11 @@ public sealed partial class Game1
                 float bx = (w - bw) / 2f;
                 float by = MathF.Max(40f, (h - bh) / 2f);
                 _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, (int)bh),
-                    new Color(0.014f, 0.020f, 0.029f, 0.97f));
+                    HudInk.Of(new Color(0.014f, 0.020f, 0.029f, 0.97f)));
                 _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, 2),
-                    new Color(0.42f, 0.72f, 0.95f));
+                    HudInk.Of(new Color(0.42f, 0.72f, 0.95f)));
                 for (int li = 0; li < lines.Length; li++)
-                    _spriteBatch.DrawString(_hudSmall, lines[li],
+                    _spriteBatch.Text(_hudSmall, lines[li],
                         new Vector2(bx + 14f, by + 10f + li * lh),
                         li == 1 + _filterDialog.Row ? new Color(0.98f, 1.0f, 0.65f) : textCol);
             }
@@ -1188,10 +1189,10 @@ public sealed partial class Game1
                 {
                     bool primary = kind == ConnectScreenLayout.Button.Connect;
                     _spriteBatch.Draw(_whitePixel, new Rectangle((int)rect.X, (int)rect.Y, (int)rect.W, (int)rect.H),
-                        primary ? new Color(0.10f, 0.40f, 0.38f, 0.85f) : new Color(0.045f, 0.095f, 0.10f, 0.82f));
+                        primary ? HudInk.Of(new Color(0.10f, 0.40f, 0.38f, 0.85f)) : HudInk.Of(new Color(0.045f, 0.095f, 0.10f, 0.82f)));
                     string label = ConnectScreenLayout.ButtonDefs[(int)kind].Label;
                     var lsz = _hudSmall.MeasureString(label);
-                    _spriteBatch.DrawString(_hudSmall, label,
+                    _spriteBatch.Text(_hudSmall, label,
                         new Vector2(rect.CenterX - lsz.X / 2f, rect.CenterY - lsz.Y / 2f),
                         primary ? titleCol : dimCol);
                 }
@@ -1204,25 +1205,25 @@ public sealed partial class Game1
             // the band grows upwards; every line keeps its pre-BR1 anchor when
             // it fits, so 1920x1080 is unchanged.
             if (lobbyRequires)
-                _spriteBatch.DrawString(_hudSmall, Rendering.JoinPasswordPrompt.RequirementLine(true),
+                _spriteBatch.Text(_hudSmall, Rendering.JoinPasswordPrompt.RequirementLine(true),
                     new Vector2(40, band.RequirementY), new Color(1f, 0.62f, 0.35f));
             if (sentence.Count > 0)
             {
                 _spriteBatch.Draw(_whitePixel, new Rectangle(30, (int)(sentenceTop - LobbyBandLayout.TermsPadding), (int)(sentenceRight - 30f),
-                    (int)(sentence.Count * lineSpacing + 2f * LobbyBandLayout.TermsPadding)), new Color(0.014f, 0.020f, 0.029f, 0.92f));
+                    (int)(sentence.Count * lineSpacing + 2f * LobbyBandLayout.TermsPadding)), HudInk.Of(new Color(0.014f, 0.020f, 0.029f, 0.92f)));
                 for (int i = 0; i < sentence.Count; i++)
-                    _spriteBatch.DrawString(_hudSmall, sentence[i], new Vector2(40, sentenceTop + i * lineSpacing), new Color(1f, 0.62f, 0.35f));
+                    _spriteBatch.Text(_hudSmall, sentence[i], new Vector2(40, sentenceTop + i * lineSpacing), new Color(1f, 0.62f, 0.35f));
             }
             // BR1 — password edit + remember: one line while they fit (the
             // remember segment 40 px after the edit segment, as before); the
             // remember segment takes the line above when they do not fit.
-            _spriteBatch.DrawString(_hudSmall, band.PasswordEdit,
+            _spriteBatch.Text(_hudSmall, band.PasswordEdit,
                 new Vector2(LobbyBandLayout.PasswordLeft, band.PasswordBottomY), dimCol);
             if (band.RememberWrapped)
-                _spriteBatch.DrawString(_hudSmall, band.PasswordRemember,
+                _spriteBatch.Text(_hudSmall, band.PasswordRemember,
                     new Vector2(LobbyBandLayout.PasswordLeft, band.RememberLineY), dimCol);
             else
-                _spriteBatch.DrawString(_hudSmall, band.PasswordRemember,
+                _spriteBatch.Text(_hudSmall, band.PasswordRemember,
                     new Vector2(LobbyBandLayout.PasswordLeft
                         + _hudSmall.MeasureString(band.PasswordEdit).X + LobbyBandLayout.PasswordSegmentGap,
                         band.PasswordBottomY), dimCol);
@@ -1234,7 +1235,7 @@ public sealed partial class Game1
             {
                 string footer = band.FooterLines[i];
                 var fsz = _hudSmall.MeasureString(footer);
-                _spriteBatch.DrawString(_hudSmall, footer, new Vector2((w - fsz.X) / 2f, band.FooterLineY(i)), dimCol);
+                _spriteBatch.Text(_hudSmall, footer, new Vector2((w - fsz.X) / 2f, band.FooterLineY(i)), dimCol);
             }
         }
         finally
@@ -1247,11 +1248,12 @@ public sealed partial class Game1
     /// cancellable handshake is pending (Classic and Modern).</summary>
     private void DrawConnecting()
     {
-        var vp = GraphicsDevice.Viewport;
+        using var page = PageScale();
+        var vp = PageViewport;
         float w = vp.Width;
         float h = vp.Height;
 
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend,
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend,
             SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
         try
         {
@@ -1260,12 +1262,12 @@ public sealed partial class Game1
                 : $"Connecting to {host}:{_connectPort} as '{_playerName}'...";
             var sz = _hudSmall.MeasureString(msg);
             float scale = Math.Min(1.35f, (w - 40f) / Math.Max(1f, sz.X));
-            _spriteBatch.DrawString(_hudSmall, msg, new Vector2((w - sz.X * scale) / 2f, (h - sz.Y * scale) / 2f),
-                new Color(0.88f, 0.96f, 0.95f), 0, Vector2.Zero, scale, SpriteEffects.None, 0);
+            _spriteBatch.Text(_hudSmall, msg, new Vector2((w - sz.X * scale) / 2f, (h - sz.Y * scale) / 2f),
+                HudInk.Of(new Color(0.88f, 0.96f, 0.95f)), 0, Vector2.Zero, scale, SpriteEffects.None, 0);
             string hint = _connectCancelled ? "Waiting for connection cleanup..." : "ESC - cancel";
             var hintSize = _hudSmall.MeasureString(hint);
-            _spriteBatch.DrawString(_hudSmall, hint, new Vector2((w - hintSize.X) / 2f, (h + sz.Y * scale) / 2f + 16f),
-                new Color(0.72f, 0.80f, 0.80f));
+            _spriteBatch.Text(_hudSmall, hint, new Vector2((w - hintSize.X) / 2f, (h + sz.Y * scale) / 2f + 16f),
+                HudInk.Of(new Color(0.72f, 0.80f, 0.80f)));
         }
         finally
         {
@@ -1279,15 +1281,16 @@ public sealed partial class Game1
     /// </summary>
     private void DrawConnectFailed()
     {
-        var vp = GraphicsDevice.Viewport;
+        using var page = PageScale();
+        var vp = PageViewport;
         float w = vp.Width;
         float h = vp.Height;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             var title = "CONNECT FAILED";
             var tsz = _hudBig.MeasureString(title);
-            _spriteBatch.DrawString(_hudBig, title, new Vector2((w - tsz.X) / 2f, h / 2f - 60f),
+            _spriteBatch.Text(_hudBig, title, new Vector2((w - tsz.X) / 2f, h / 2f - 60f),
                 new Color(1f, 0.62f, 0.35f));
             string reason = _connectFailureReason ?? "unknown failure";
             // A long reason takes more lines instead of a smaller print.
@@ -1297,8 +1300,8 @@ public sealed partial class Game1
             {
                 var rsz = _hudSmall.MeasureString(reasonLines[i]);
                 float reasonScale = Math.Min(1f, (w - 64f) / Math.Max(1f, rsz.X));
-                _spriteBatch.DrawString(_hudSmall, reasonLines[i], new Vector2((w - rsz.X * reasonScale) / 2f, h / 2f - 18f + i * _hudSmall.LineSpacing),
-                    new Color(0.88f, 0.96f, 0.95f), 0, Vector2.Zero, reasonScale, SpriteEffects.None, 0);
+                _spriteBatch.Text(_hudSmall, reasonLines[i], new Vector2((w - rsz.X * reasonScale) / 2f, h / 2f - 18f + i * _hudSmall.LineSpacing),
+                    HudInk.Of(new Color(0.88f, 0.96f, 0.95f)), 0, Vector2.Zero, reasonScale, SpriteEffects.None, 0);
             }
             // P894 — a refused old client is told how to fix it, not just why it
             // failed (native sent AUTO_UPDATE_INFO and dropped the connection,
@@ -1307,13 +1310,13 @@ public sealed partial class Game1
             {
                 const string updateHint = "Restart the client: the lobby's update feed installs the required build.";
                 var usz = _hudSmall.MeasureString(updateHint);
-                _spriteBatch.DrawString(_hudSmall, updateHint, new Vector2((w - usz.X) / 2f, h / 2f + 44f + below),
+                _spriteBatch.Text(_hudSmall, updateHint, new Vector2((w - usz.X) / 2f, h / 2f + 44f + below),
                     new Color(0.94f, 0.82f, 0.42f));
             }
             string hint = $"{KeyOf("LobbyRefresh").Label} retry    {KeyOf("MainMenu").Label} abort";
             var hsz = _hudSmall.MeasureString(hint);
-            _spriteBatch.DrawString(_hudSmall, hint, new Vector2((w - hsz.X) / 2f, h / 2f + 22f + below),
-                new Color(0.62f, 0.74f, 0.74f));
+            _spriteBatch.Text(_hudSmall, hint, new Vector2((w - hsz.X) / 2f, h / 2f + 22f + below),
+                HudInk.Of(new Color(0.62f, 0.74f, 0.74f)));
         }
         finally
         {
@@ -1326,10 +1329,13 @@ public sealed partial class Game1
     /// old silent frame-identical freeze with an unmistakable state.</summary>
     private void DrawConnectionLost()
     {
+        if (DrawNativeMessage("Your connection to the game was lost." + ((_session.LossReason ?? _session.World.JoinError) is { Length: > 0 } why ? "\n\n" + why : ""),
+            $"{KeyOf("MainMenu").Label}: quit")) return;   // CH1
+        using var page = PageScale();
         // P1042c — the session-loss screen goes through the boundary (its text and box are
         // the frame's; the modal Esc-quit handling is untouched).
         ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.ConnectionLostFrame(
-            GraphicsDevice.Viewport, _hudSmall, _hudBig, _session.LossReason ?? _session.World.JoinError));
+            PageViewport, _hudSmall, _hudBig, _session.LossReason ?? _session.World.JoinError));
     }
 
     /// <summary>Establish the real wire connection + logon handshake for the
