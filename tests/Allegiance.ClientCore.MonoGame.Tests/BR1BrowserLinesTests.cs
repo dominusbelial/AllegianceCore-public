@@ -36,7 +36,7 @@ public sealed class BR1BrowserLinesTests
 
     // The pre-BR1 footer strings, byte-for-byte (Game1.Session.cs DrawLobby).
     public const string DefaultFooter =
-        "UP/DOWN   ENTER join   F find   L filters   P player   I details   C reset   ARROWS+SPACE sort   R refresh   ESC";
+        "UP/DOWN   ENTER join   F find   L filters   P player   I details   C reset   ARROWS+SPACE sort   R refresh   ESC back";
     public const string FilterFooter =
         "TYPE to filter   BACKSPACE delete   UP/DOWN select   ENTER join   ESC clear";
     public const string ConnectFooter =

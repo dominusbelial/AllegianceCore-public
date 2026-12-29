@@ -954,6 +954,8 @@ public sealed partial class Game1
             var tsz = _hudBig.MeasureString(title);
             _spriteBatch.Text(_hudBig, title, new Vector2((w - tsz.X) / 2f, 16f), titleCol);
 
+            if (LobbyHasBack) _spriteBatch.Text(_hudSmall, "< BACK", new Vector2(LobbyBackButton.X + 10f, LobbyBackButton.Y + 8f), titleCol);
+
             string sub = polling ? $"Polling {_lobbyUrl}/api/servers" : "Manual connect (no lobby)";
             var ssz = _hudSmall.MeasureString(sub);
             _spriteBatch.Text(_hudSmall, sub, new Vector2((w - ssz.X) / 2f, 52f), dimCol);
