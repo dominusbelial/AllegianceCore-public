@@ -2191,6 +2191,7 @@ public sealed partial class Game1 : Game
         _indicatorTextures?.Dispose();   // HUD-8 — release the flight indicator bitmaps
         _targetPaneTextures?.Dispose();   // HUD-3 — release the native target-pane bitmaps
         _feedbackTextures?.Dispose();   // P578 — release the eject-pod panel / death banner art
+        _nativePanes?.Dispose();   // CH1
         _hudNativeTextures?.Dispose();  // HUD-10 — release compose/money/command/endurance art
         _slideshowArt?.Dispose();       // P943 — release the training slideshow bitmaps
         _hangarScreenRenderer?.Dispose();   // P945 — release the native hangar screen art

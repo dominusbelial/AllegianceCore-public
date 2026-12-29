@@ -78,7 +78,7 @@ public sealed class GameOverScreenRenderer
     public int PlayerListFirst { get; set; }
 
     /// <summary>Rows of the player table the last <see cref="Draw"/> had room for.</summary>
-    public int PlayerListVisible { get; private set; } = 1;
+    public int PlayerListVisible { get; internal set; } = 1;
 
     /// <summary>Where the last <see cref="Draw"/> put the player table; empty without one.</summary>
     public Rectangle LastPlayerListRect { get; private set; }
@@ -217,6 +217,15 @@ public sealed class GameOverScreenRenderer
         {
             _sb.End();
         }
+    }
+
+    /// <summary>CH1 — the performance panel beside the original's own screen, where there is room for it.</summary>
+    internal void DrawPerfBeside(Viewport viewport, Rectangle screen, GameOverPerfPanel perf)
+    {
+        if (GameOverPerfPanelLayout.Compute(viewport.Width, viewport.Height, screen, [screen]) is not { } rect) return;
+        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        try { DrawPerfPanel(rect, perf); }
+        finally { _sb.End(); }
     }
 
     /// <summary>P789 — draw the additive performance panel inside its

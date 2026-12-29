@@ -262,6 +262,7 @@ public sealed partial class Game1
     private void DrawHangarQuitConfirmation()
     {
         if (!_trainingQuitConfirm && (!_hangarQuitConfirm || !_dockedActive || _state != ClientState.Flying)) return;
+        if (DrawNativeQuit()) return;   // CH1
         using var page = PageScale();
         var vp = PageViewport;
         var panel = new Rectangle(vp.Width / 2 - 280, vp.Height / 2 - 70, 560, 140);
@@ -280,7 +281,9 @@ public sealed partial class Game1
     {
         // The native hangar screen IS the docked hangar view (vmHangar,
         // WinTrek.cpp:6706-6718); the loadout view (vmLoadout) has its own screen.
-        if (!_nativeHangarScreen) return;
+        // CH1 — the original's investment and teleport panes hang over the hangar, also when they were opened from the loadout
+        // (SetViewMode(vmHangar), WinTrek.cpp:10085-10099).
+        if (!_nativeHangarScreen && !(DockedLoadoutView && (_investActive || _teleportActive) && NativePanes is not null)) return;
         var vp = GraphicsDevice.Viewport;
         // P1042 — the screen-chrome boundary: Classic/Modern draw the untouched native
         // screen; Jet draws the same artwork unchanged and layers vector chrome over

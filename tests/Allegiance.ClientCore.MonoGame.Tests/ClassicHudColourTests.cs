@@ -36,6 +36,10 @@ public sealed partial class ClassicHudColourTests
         ["TargetSelectionStyle.cs"] = "friend and foe; the neutral one has a classic ink where it is drawn",
         ["SectorMapLook.cs"] = "writing on a plate in a side's colour",
         ["SectorMapMarkPainter.cs"] = "the plates; Classic always draws native's marks",
+        ["NativeInvestmentPane.cs"] = "the original's own colours, cited there",
+        ["NativeMenuPane.cs"] = "the original's own colours, cited there",
+        ["NativePane.cs"] = "the original's own colours, cited there",
+        ["NativeTeamPane.cs"] = "the original's own colours, cited there",
         ["StarmapRenderer.cs"] = "threat levels and native's flash of the chosen sector",
     };
 

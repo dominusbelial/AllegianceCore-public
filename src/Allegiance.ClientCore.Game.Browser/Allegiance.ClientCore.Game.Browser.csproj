@@ -83,6 +83,7 @@
                ../Allegiance.ClientCore.Game/IntroFindServerWindow.cs;
                ../Allegiance.ClientCore.Game/Training/**;
                ../Allegiance.ClientCore.Game/Rendering/GameOverScreenRenderer.cs;
+               ../Allegiance.ClientCore.Game/Rendering/NativeGameOverPane.cs;
                ../Allegiance.ClientCore.Game/Rendering/FsrPostProcessor.cs;
                ../Allegiance.ClientCore.Game/Rendering/CockpitInteriorRenderer.cs;
                ../Allegiance.ClientCore.Game/Rendering/CockpitDisplay.cs;

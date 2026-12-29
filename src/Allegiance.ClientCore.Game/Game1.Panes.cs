@@ -701,17 +701,7 @@ public sealed partial class Game1
                 // native OnInvest: put in min(price - invested, wallet)
                 // (loadout.cpp:807-826). The server debits the wallet via
                 // MONEY_CHANGE — we do not locally subtract (P442, P487).
-                if (inv.TryInvest(out var bid, out var amt))
-                {
-                    PlayerBuys();   // AC1
-                    _session.SendBucketDonate(bid, amt);
-                    Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
-                }
-                else
-                {
-                    PlayerWantsToBuy(inv, partial: false);   // AC1
-                    Console.WriteLine("[monogame] INVEST blocked (not investable)");
-                }
+                InvestIn(inv);
             }
             if (rKey && !_invRWasDown)
             {
@@ -746,9 +736,24 @@ public sealed partial class Game1
         return _investActive;
     }
 
+    private void InvestIn(Rendering.InvestmentPaneModel inv)
+    {
+        if (inv.TryInvest(out var bid, out var amt))
+        {
+            PlayerBuys();   // AC1
+            _session.SendBucketDonate(bid, amt);
+            Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
+        }
+        else
+        {
+            PlayerWantsToBuy(inv, partial: false);   // AC1
+            Console.WriteLine("[monogame] INVEST blocked (not investable)");
+        }
+    }
+
     private void HandleInvestmentTouch(Rendering.InvestmentPaneModel model)
     {
-        if (!TouchAvailable()) return;
+        if (NativePaneShown || !TouchAvailable()) return;   // CH1 — the original's pane has its own click places
         var vp = HudViewport;
         foreach (var (x, y) in TouchReleasedPointsNow())
         {
@@ -821,7 +826,7 @@ public sealed partial class Game1
 
     private void HandleDockedTouch(ShipEntity mySe)
     {
-        if (!TouchAvailable()) return;
+        if (NativePaneShown || !TouchAvailable()) return;   // CH1
         var vp = HudViewport;
         float w = vp.Width, h = vp.Height;
         var taps = TouchReleasedPointsNow();

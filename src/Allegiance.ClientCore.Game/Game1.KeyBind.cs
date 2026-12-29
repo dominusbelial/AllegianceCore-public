@@ -70,7 +70,7 @@ public partial class Game1
 
     private void DrawKeyBindingOverlay()
     {
-        if (_keyBindVisible)
+        if (_keyBindVisible && !(_joystickPage is null && DrawNativeInputMap()))   // CH1
         {
             using var zoom = PageScale();
             // P1042c — the rebind popup's chrome goes through the boundary; the capture /

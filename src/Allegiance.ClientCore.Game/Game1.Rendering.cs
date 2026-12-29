@@ -287,6 +287,7 @@ public sealed partial class Game1
         unchecked { _hudFrame++; }   // P786B — frame stamp for the side-scanner cache
         BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)
         ShowHudInk();   // CH1
+        ForgetNativePanes();
         if (_benchReplay is { } replay)
             gameTime = new(TimeSpan.FromSeconds(replay.Frame / 60d), TimeSpan.FromSeconds(1d / 60));
         else if (Rewatching) gameTime = new(TimeSpan.FromSeconds(_rewatchMicroseconds / 1e6), _rewatchFrameTime);
@@ -1657,7 +1658,7 @@ public sealed partial class Game1
 
             // P217 — the quick-chat voice-macro menu, on top of the chat log
             // (itself above the HUD). Only drawn while a menu level is open.
-            if (_qcMenuOpen && _qcMenuNode is { } qn && _qcMenuPath.Count > 0)
+            if (_qcMenuOpen && _qcMenuNode is { } qn && _qcMenuPath.Count > 0 && !DrawNativeQuickChat(qn))   // CH1
                 ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.QuickChatFrame(
                     qn, _qcMenuPath, GraphicsDevice.Viewport, _hudSmall));
         }
@@ -1753,8 +1754,9 @@ public sealed partial class Game1
                         _builtBriefingFor = briefing;
                     }
                     var (title, objective, body) = _builtBriefing;
-                    ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.BriefingFrame(
-                        title, body, brRemaining, objective, GraphicsDevice.Viewport, _hudSmall, _hudBig));
+                    if (!DrawNativeBriefing(title, objective, body, brRemaining))   // CH1
+                        ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.BriefingFrame(
+                            title, body, brRemaining, objective, GraphicsDevice.Viewport, _hudSmall, _hudBig));
                 }
                 catch (Exception ex) when (ex is ExternalResourceUnavailableException or IOException
                     or InvalidDataException or KeyNotFoundException)
@@ -1764,7 +1766,7 @@ public sealed partial class Game1
                         briefText, briefText, brRemaining, "", GraphicsDevice.Viewport, _hudSmall, _hudBig));
                 }
             }
-            else
+            else if (!DrawNativeBriefing(_frameBriefText, "", _frameBriefText, brRemaining))   // CH1
             {
                 string briefText = _frameBriefText;
                 ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.BriefingFrame(
@@ -1784,7 +1786,7 @@ public sealed partial class Game1
         // DrawHangarQuitConfirmation().
 
         // P577 — the in-game Credits/Licences screen, drawn top-most (F12).
-        if (_creditsVisible)
+        if (_creditsVisible && !DrawNativeCredits())   // CH1
         {
             using var page = PageScale();   // LA1
             _creditsOverlayRenderer.Draw(PageViewport);
@@ -1803,18 +1805,21 @@ public sealed partial class Game1
             // radar build-spot highlight and the list agree), with a fallback
             // build in case DrawRadar's camera block didn't run.
             var invModel = _investModel!;
-            var invRows = Rendering.InvestmentLayout.Build(invModel).ToList();
-            invRows.Insert(2, Rendering.ShopLayout.Row.Of(Rendering.ShopLayout.Kind.Hint,
-                    _fundingStatus));
-            _dockedScreenRenderer.Draw(GraphicsDevice.Viewport, invRows, Rendering.InvestmentLayout.Detail(invModel), money: _frameMoney,
-                backdropAlpha: Rendering.DockedScreenRenderer.InvestBackdropAlpha,
-                footerHeight: _dockedActive ? 84f : 0f, splitDetailPanels: true,
-                creditBox: _hudNativeTextures?.CreditBox, nativeMoneyPanel: true);
+            if (!DrawNativeInvestments(invModel))   // CH1
+            {
+                var invRows = Rendering.InvestmentLayout.Build(invModel).ToList();
+                invRows.Insert(2, Rendering.ShopLayout.Row.Of(Rendering.ShopLayout.Kind.Hint,
+                        _fundingStatus));
+                _dockedScreenRenderer.Draw(GraphicsDevice.Viewport, invRows, Rendering.InvestmentLayout.Detail(invModel), money: _frameMoney,
+                    backdropAlpha: Rendering.DockedScreenRenderer.InvestBackdropAlpha,
+                    footerHeight: _dockedActive ? 84f : 0f, splitDetailPanels: true,
+                    creditBox: _hudNativeTextures?.CreditBox, nativeMoneyPanel: true);
+            }
         }
         else if (_state == ClientState.Flying && _dockedActive && !CommandCameraActive && _teleportActive && _teleportModel is { } telPane)
         {
-            var telRows = Rendering.TeleportLayout.Build(telPane);
-            _dockedScreenRenderer.Draw(GraphicsDevice.Viewport, telRows, money: _frameMoney, footerHeight: 84f);
+            if (!DrawNativeTeleport(telPane))   // CH1
+                _dockedScreenRenderer.Draw(GraphicsDevice.Viewport, Rendering.TeleportLayout.Build(telPane), money: _frameMoney, footerHeight: 84f);
         }
         else if (Rendering.LoadoutV2Presentation.UseV2(_visuals, DockedLoadoutView) && _shopModel is { } v2Shop)
         {
@@ -1862,7 +1867,7 @@ public sealed partial class Game1
         // footer). Built from the same ScoreRoster + RankTable as the scoreboard
         // plus the live ship entity table flattened to name→ShipBrief. Shown
         // while flying, independent of the scoreboard/pilot-info flags.
-        if (_state == ClientState.Flying && _teamPaneVisible && !gameOverUp)
+        if (_state == ClientState.Flying && _teamPaneVisible && !gameOverUp && !DrawNativeTeam())   // CH1
         {
             var lines = _teamLines;
             // P1042c — the full-roster team pane goes through the boundary (its Fit rule is
@@ -1903,17 +1908,20 @@ public sealed partial class Game1
             CaptureSessionPerformance();
             var info = Rendering.GameOverPanelInfo.From(go, _frame.Identity.Side);
             var tables = _frame.BuildTables(_gameOverSideSort, _gameOverPlayerSort, OwnResultName());
-            // P1042c — the game-over screen goes through the boundary; the two result
-            // tables stay content and Jet frames the panel + the header bands the renderer
-            // itself reports (the same rects its pointer sorts on).
-            var govp = GraphicsDevice.Viewport;
-            ActiveScreen.DrawGameOver(new GameOverScreenFrame(govp, info, tables,
-                _frame.Countdown,
-                _perfPanelShown ? _perfPanel : null,
-                new RectangleF((govp.Width - MathF.Min(govp.Width * 0.94f, 1240f)) / 2f,
-                    (govp.Height - MathF.Min(govp.Height * 0.94f, 760f)) / 2f,
-                    MathF.Min(govp.Width * 0.94f, 1240f), MathF.Min(govp.Height * 0.94f, 760f)),
-                new ScreenInks(Color.White, Color.White, Color.Gray, Color.Orange)));
+            if (!DrawNativeGameOver(info, tables, go.EjectPods))   // CH1
+            {
+                // P1042c — the game-over screen goes through the boundary; the two result
+                // tables stay content and Jet frames the panel + the header bands the renderer
+                // itself reports (the same rects its pointer sorts on).
+                var govp = GraphicsDevice.Viewport;
+                ActiveScreen.DrawGameOver(new GameOverScreenFrame(govp, info, tables,
+                    _frame.Countdown,
+                    _perfPanelShown ? _perfPanel : null,
+                    new RectangleF((govp.Width - MathF.Min(govp.Width * 0.94f, 1240f)) / 2f,
+                        (govp.Height - MathF.Min(govp.Height * 0.94f, 760f)) / 2f,
+                        MathF.Min(govp.Width * 0.94f, 1240f), MathF.Min(govp.Height * 0.94f, 760f)),
+                    new ScreenInks(Color.White, Color.White, Color.Gray, Color.Orange)));
+            }
         }
 
         DrawRewatchBar();   // MA-039 — over the result too, so it can always be closed
@@ -3145,7 +3153,7 @@ public sealed partial class Game1
     /// light.
     /// </summary>
     private Rendering.LoadoutV2PreviewCamera DrawDockedHullPreview(GameTime gameTime, Rendering.ShopModel shop,
-        TouchRect? compare = null, (Viewport Window, TouchRect Ship)? art = null)
+        TouchRect? compare = null, (Viewport Window, TouchRect Ship)? art = null, Action? backdrop = null)
     {
         _lookComparisonHalf = null;
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -3160,6 +3168,7 @@ public sealed partial class Game1
         // (station) drawn earlier this frame must not show through the preview.
         GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer, Color.Black, 1f, 0);
         if (art is { } behind) DrawFactionLoadout(behind.Window, behind.Ship);   // FA1
+        backdrop?.Invoke();   // CH1
         // The HUD SpriteBatch passes drawn before this leave DepthStencilState
         // None (the exact SpriteBatch state leak P339 fixed for the flight
         // pass, above): with ships CullNone the back faces overdraw the front

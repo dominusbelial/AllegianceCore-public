@@ -111,6 +111,10 @@ public sealed class CreditsOverlayRenderer
         "ESA/Hubble/Webb images: CC BY 4.0. NASA/JPL/Caltech: public domain.",
     ];
 
+    /// <summary>CH1 — the text and how far the keys moved it, for the original's own pane.</summary>
+    internal IReadOnlyList<string> Text => ShowHdCredits ? Body : NonHdBody;
+    internal float Scrolled => _scroll;
+
     /// <summary>Feed keyboard input so the text can be scrolled when long.</summary>
     public void Scroll(float delta)
         => _scroll = Math.Max(0f, _scroll + delta);
