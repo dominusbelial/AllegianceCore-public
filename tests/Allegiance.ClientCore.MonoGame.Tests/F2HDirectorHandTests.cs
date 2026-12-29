@@ -123,6 +123,34 @@ public sealed class F2HDirectorHandTests
         Assert.True((now - before).Length() > 10f);
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void Q_and_E_tilt_the_picture_and_nothing_else(int tilt)
+    {
+        var d = new Director(1);
+        (Matrix View, Matrix Proj, Vector3 Eye, bool) Turn(float with)
+        {
+            d.Fly(0, 0, 0, with);
+            return d.Update(1 / 60f, new([], default, false, false) { Pilot = new(Vector3.Backward, null, "") }, Vector3.Backward, 10f, 20f, 16f / 9);
+        }
+        static Vector3 Right(Matrix view) => new(view.M11, view.M21, view.M31);
+        Turn(0); d.Fly(0, 0, 0, tilt);
+        for (int i = 0; i < 180; i++) Turn(0);
+        var before = Turn(0);
+        for (int i = 0; i < 60; i++) Turn(tilt);
+        for (int i = 0; i < 180; i++) Turn(0);
+        var after = Turn(0);
+        Assert.True(d.Held);
+        Assert.InRange((after.Eye - before.Eye).Length(), 0f, 0.5f);
+        float lean = MathHelper.ToDegrees(MathF.Asin(Right(after.View).Y));
+        Assert.InRange(-tilt * lean, 25f, 65f);                       // the right side of the camera goes down with E
+        Assert.InRange((Turn(0).View.Up - after.View.Up).Length(), 0f, 0.01f);   // and stays
+        d.LetGo();
+        for (int i = 0; i < 240; i++) after = Turn(0);
+        Assert.InRange(MathF.Abs(Right(after.View).Y), 0f, 0.05f);
+    }
+
     [Fact]
     public void Resting_keys_leave_the_camera_to_the_director()
     {

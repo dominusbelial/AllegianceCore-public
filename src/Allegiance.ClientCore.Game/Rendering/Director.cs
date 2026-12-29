@@ -13,6 +13,8 @@ public enum ShotKind
     FlyByTarget,  // native cmExternalFlyByTarget generic external framing the subject
     Target,       // native cmExternalTarget
     Station,      // native cmExternalStation
+    Hold,         // AP1B: the F11 view, behind the ship on the line to its target
+    Launch,       // AP1B: ahead of the ship, with what it left behind it
     Pass,         // P565 InspectorFlyBy cinematic pass path along the subject
 }
 

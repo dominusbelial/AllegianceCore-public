@@ -22,7 +22,7 @@ public enum HandShot
 public sealed partial class Director
 {
     private const float HandPerPixel = 0.0035f, HandSteepest = 1.45f, HandFarthest = 4000f, HandLost = 6000f, HandNotch = 1.15f;
-    private const float RoundPace = 1.3f, HigherPace = 0.9f, NearerPace = 1.1f, CirclePace = 0.12f, WidestLens = 0.7f, LongestLens = 8f;
+    private const float RoundPace = 1.3f, HigherPace = 0.9f, NearerPace = 1.1f, CirclePace = 0.12f, TiltPace = 0.9f, WidestLens = 0.7f, LongestLens = 8f;
     /// <summary>So many pixels before the hand takes over: a nudged table is no wish.</summary>
     internal const int HandNudge = 12;
 
@@ -30,6 +30,7 @@ public sealed partial class Director
     private int _handNudged;
     private float _handYaw, _handPitch, _handDistance, _handTurn, _handTilt, _handZoom = 1f;
     private float _baseYaw, _basePitch, _lens = 1f, _lensNow = 1f;
+    private float _pushTilt, _paceTilt, _handRoll;   // the picture itself, to the right
     private Vector3 _push, _pace, _stand;   // around, higher, nearer
 
     /// <summary>The player holds the camera.</summary>
@@ -49,10 +50,10 @@ public sealed partial class Director
     }
 
     /// <summary>Every frame: the keys, each from -1 to 1. The camera gathers way and comes to rest softly.</summary>
-    public void Fly(float around, float higher, float nearer)
+    public void Fly(float around, float higher, float nearer, float tilt = 0f)
     {
-        _push = new(around, higher, nearer);
-        if (_push != Vector3.Zero) TakeHold();
+        (_push, _pushTilt) = (new(around, higher, nearer), tilt);
+        if (_push != Vector3.Zero || tilt != 0f) TakeHold();
     }
 
     /// <summary>Wheel notches; up is nearer.</summary>
@@ -82,10 +83,14 @@ public sealed partial class Director
     /// <summary>Back to the director, which goes on with a new shot.</summary>
     public void LetGo()
     {
-        if (Held) _timeInShot = _dwell;
+        if (Held) (_timeInShot, _up) = (_dwell, HandUp);
         (Held, Shot, _handTakesOver, _handNudged, _handTurn, _handTilt, _handZoom, _lens) = (false, HandShot.Ride, false, 0, 0f, 0f, 1f, 1f);
-        (_push, _pace) = (default, default);
+        (_push, _pace, _pushTilt, _paceTilt, _handRoll) = (default, default, 0f, 0f, 0f);
     }
+
+    /// <summary>The picture's "up" with the player's tilt in it, which stays until the camera is let go.</summary>
+    private Vector3 HandUp => _handRoll == 0f ? _up
+        : Vector3.Transform(_up, Matrix.CreateFromAxisAngle(SafeNormalize(_lookAt - _eye, -Vector3.UnitZ), _handRoll));
 
     private void TakeHold()
     {
@@ -122,6 +127,8 @@ public sealed partial class Director
 
         _pace = Vector3.Lerp(_pace, _push, 1f - MathF.Exp(-dt / 0.3f));
         var step = _pace * dt;
+        _paceTilt = MathHelper.Lerp(_paceTilt, _pushTilt, 1f - MathF.Exp(-dt / 0.3f));
+        _handRoll = MathHelper.WrapAngle(_handRoll + _paceTilt * TiltPace * dt);
         float turn = _handTurn + step.X * RoundPace + (Shot == HandShot.Circle ? CirclePace * dt : 0f), tilt = _handTilt + step.Y * HigherPace;
         float zoom = _handZoom * MathF.Exp(-step.Z * NearerPace);
         (_handTurn, _handTilt, _handZoom) = (0f, 0f, 1f);

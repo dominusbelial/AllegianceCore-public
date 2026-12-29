@@ -5,7 +5,7 @@ using Microsoft.Xna.Framework.Input;
 namespace Allegiance.ClientCore.MonoGame;
 
 /// <summary>F2H — in the director's view (F2) while the AI pilot flies, the mouse and the keys that steer belong to the camera. The mouse and
-/// those keys move it round the ship, the wheel nearer or farther; the middle button takes the next of four shots, the wheel with the right
+/// those keys move it round the ship (Q and E tilt the picture), the wheel nearer or farther; the middle button takes the next of four shots, the wheel with the right
 /// button down is the lens, and a click with it gives the camera back to the director. None of that reaches the ship or takes it back; the
 /// weapons, the booster, the throttle and Alt+P do. Port addition.</summary>
 public sealed partial class Game1
@@ -17,12 +17,12 @@ public sealed partial class Game1
     private double _filmSaid;
     private HashSet<Keys>? _filmKeys;
 
-    /// <summary>The keys that steer the ship, and where they take the camera: round to the right, higher, nearer.</summary>
-    internal static readonly (string Action, int Around, int Higher, int Nearer)[] FilmActions =
+    /// <summary>The keys that steer the ship, and where they take the camera: round to the right, higher, nearer, tilted to the right.</summary>
+    internal static readonly (string Action, int Around, int Higher, int Nearer, int Tilt)[] FilmActions =
     [
-        ("ThrustForward", 0, 0, 1), ("ThrustBackward", 0, 0, -1),
-        ("ThrustLeft", -1, 0, 0), ("ThrustRight", 1, 0, 0), ("RollLeft", -1, 0, 0), ("RollRight", 1, 0, 0), ("YawLeft", -1, 0, 0), ("YawRight", 1, 0, 0),
-        ("ThrustUp", 0, 1, 0), ("ThrustDown", 0, -1, 0), ("PitchUp", 0, 1, 0), ("PitchDown", 0, -1, 0),
+        ("ThrustForward", 0, 0, 1, 0), ("ThrustBackward", 0, 0, -1, 0),
+        ("ThrustLeft", 0, 0, 0, -1), ("ThrustRight", 0, 0, 0, 1), ("RollLeft", -1, 0, 0, 0), ("RollRight", 1, 0, 0, 0), ("YawLeft", -1, 0, 0, 0), ("YawRight", 1, 0, 0, 0),
+        ("ThrustUp", 0, 1, 0, 0), ("ThrustDown", 0, -1, 0, 0), ("PitchUp", 0, 1, 0, 0), ("PitchDown", 0, -1, 0, 0),
     ];
 
     /// <summary>Nothing else on the screen wants the mouse.</summary>
@@ -40,16 +40,16 @@ public sealed partial class Game1
         if (MouseFilms)
         {
             var map = KeyBindingStore.Instance.Map;
-            int around = 0, higher = 0, nearer = 0;
+            int around = 0, higher = 0, nearer = 0, tilt = 0;
             if (!busy && keys.GetPressedKeyCount() > 0)
-                foreach (var (action, a, h, n) in FilmActions)
+                foreach (var (action, a, h, n, t) in FilmActions)
                 {
                     if (!map.IsDownMostSpecific(keys, action)) continue;
-                    (around, higher, nearer) = (around + a, higher + h, nearer + n);
+                    (around, higher, nearer, tilt) = (around + a, higher + h, nearer + n, tilt + t);
                     foreach (var chord in map.AlternatesOf(action).Prepend(map.BindingOf(action)))
                         if (chord.Matches(keys)) film.Add(chord.Key);
                 }
-            Film(() => FilmDirector.Fly(Math.Sign(around), Math.Sign(higher), Math.Sign(nearer)));
+            Film(() => FilmDirector.Fly(Math.Sign(around), Math.Sign(higher), Math.Sign(nearer), Math.Sign(tilt)));
         }
         return film.Count == 0 ? keys : new KeyboardState(keys.GetPressedKeys().Where(k => !film.Contains(k)).ToArray());
     }
