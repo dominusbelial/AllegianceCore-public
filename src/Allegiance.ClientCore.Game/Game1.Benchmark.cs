@@ -175,8 +175,6 @@ public sealed partial class Game1
             _upscaling.DynamicResolution = false;
         }
         _upscaling.HdPbr = BenchmarkHdPbr(_upscaling.HdPbr, s, preserveUpscaling);
-        _nativeShipRenderer.HdTexturesEnabled = _upscaling.HdTextures;
-        _nativeShipRenderer.HdPbrEnabled = _upscaling.HdPbr;
         SyncHdMaterialMode();
         ApplyEffectsDetail(s.EffectsQuality);
         _bloomEnabled = s.Bloom && _enhancedVfx && _upscaling.Effects != State.EffectsDetail.Low;

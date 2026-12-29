@@ -93,6 +93,7 @@ public sealed partial class Game1
 
     private void ShowClassicEffects()
     {
+        if (_upscaling is not null) SyncHdMaterialMode();   // no detailed textures in the original look; the player's setting stays
         if (_trailRenderer is not null) _trailRenderer.Classic = _classicEffects;
         if (_damageDebrisRenderer is not null) _damageDebrisRenderer.Classic = _classicEffects;
         if (_engineTrailRenderer is not null) _engineTrailRenderer.Classic = _classicEffects;

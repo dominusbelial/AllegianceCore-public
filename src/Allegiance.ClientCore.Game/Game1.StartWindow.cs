@@ -154,7 +154,6 @@ public sealed partial class Game1
     private void ApplyQuality(QualityState quality, QualityState? own)
     {
         quality.CopyTo(_upscaling);
-        if (_nativeShipRenderer is { } ships) (ships.HdTexturesEnabled, ships.HdPbrEnabled) = (_upscaling.HdTextures, _upscaling.HdPbr);
         SyncHdMaterialMode();
         if (_hdMaterials is not null) StepTextureMemory(0);
         ApplyEffectsDetail(_upscaling.Effects);

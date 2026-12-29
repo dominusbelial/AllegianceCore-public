@@ -278,8 +278,6 @@ public sealed partial class Game1
     {
         try { _hudSettings.Save(HudSettings.DefaultPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[hud2] cannot save HUD preferences: {e.Message}"); }
-        _nativeShipRenderer.HdTexturesEnabled = _upscaling.HdTextures;
-        _nativeShipRenderer.HdPbrEnabled = _upscaling.HdPbr;
         SyncHdMaterialMode();
         _hdMaterials.Flashes = _effectLights;
         _fsr = new(GraphicsDevice, _shaders!);
@@ -309,7 +307,9 @@ public sealed partial class Game1
     private void SyncHdMaterialMode()
     {
         if (_hdMaterials is not null)
-            _hdMaterials.Mode = HdMaterialRenderer.ModeFor(_upscaling.HdTextures, _upscaling.HdPbr);
+            _hdMaterials.Mode = HdMaterialRenderer.ModeFor(_upscaling.HdTextures, _upscaling.HdPbr, _classicEffects);
+        if (_nativeShipRenderer is { } ships)
+            (ships.HdTexturesEnabled, ships.HdPbrEnabled) = (_upscaling.HdTextures && !_classicEffects, _upscaling.HdPbr);
     }
     private void EnableFrameTelemetry()
     {
@@ -483,8 +483,8 @@ public sealed partial class Game1
                 case 1: _upscaling.Preset = (FsrPreset)(((int)_upscaling.Preset + direction + 4) % 4); break;
                 case 2: _upscaling.Sharpness = Math.Clamp(_upscaling.Sharpness + direction * .05f, 0, 1); break;
                 case 3: _upscaling.DynamicResolution = !_upscaling.DynamicResolution; break;
-                case 5: _upscaling.HdTextures = !_upscaling.HdTextures; _nativeShipRenderer.HdTexturesEnabled = _upscaling.HdTextures; SyncHdMaterialMode(); break;
-                case 10: _upscaling.HdPbr = !_upscaling.HdPbr; _nativeShipRenderer.HdPbrEnabled = _upscaling.HdPbr; SyncHdMaterialMode(); break;
+                case 5: _upscaling.HdTextures = !_upscaling.HdTextures; SyncHdMaterialMode(); break;
+                case 10: _upscaling.HdPbr = !_upscaling.HdPbr; SyncHdMaterialMode(); break;
                 case 4: _upscaling.TargetFrameMs = Math.Clamp(_upscaling.TargetFrameMs + direction, 8, 100); break;
             }
         }
@@ -563,7 +563,7 @@ public sealed partial class Game1
             $"Sharpness after enlarging: {_upscaling.Sharpness:P0}",
             $"Drawing size follows speed: {(_upscaling.DynamicResolution ? "On" : "Off")}",
             $"Wanted time per picture: {_upscaling.TargetFrameMs:F1} ms",
-            $"Detailed textures: {(_upscaling.HdTextures ? "On" : "Off")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F0} MB in use)",
+            $"Detailed textures: {(!_upscaling.HdTextures ? "Off" : _classicEffects ? "On, but not in the original look" : "On")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F0} MB in use)",
             HudStyleRowLabel(_hudSkins!.Active.Definition.Name),
         };
         // P1041 — the Jet variant selector sits directly under the skin row and

@@ -176,4 +176,13 @@ public sealed class WholeLookTests
         Assert.Equal(OptionsMenuModel.OptionsCommand.OpenRemodels, rows[2].Command);
         Assert.Equal(rows.Count, rows.Select(r => r.Hotkey).Distinct().Count());
     }
+
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void The_original_look_has_no_detailed_textures(bool lighting)
+    {
+        Assert.Equal(HdDrawMode.Off, HdMaterialRenderer.ModeFor(true, lighting, originalLook: true));
+        Assert.NotEqual(HdDrawMode.Off, HdMaterialRenderer.ModeFor(true, lighting));
+        Assert.Equal(HdDrawMode.Off, HdMaterialRenderer.ModeFor(false, lighting));
+    }
 }

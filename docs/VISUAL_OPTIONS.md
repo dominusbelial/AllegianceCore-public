@@ -259,6 +259,8 @@ Ctrl+F6 panel, under the same names: Normal holds the common ones, Controls the 
 | Medium | as High, with effects detail Low and at most 512 MB for detailed textures |
 | Low | as Medium, without detailed textures |
 
+The original look shows no detailed textures at any quality. The setting itself stays, and the new look uses it again.
+
 Best keeps antialiasing and Detailed lighting off, as they are for a new player. Any other mix is shown as "Your own" and is kept while you try the presets.
 Measured costs: [`docs/reports/START_WINDOW_LA1.md`](reports/START_WINDOW_LA1.md).
 
