@@ -50,6 +50,7 @@
                ../Allegiance.ClientCore.Game/Audio/BattleMix.cs;
                ../Allegiance.ClientCore.Game/Audio/PeakLimiter.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundMixer.cs;
+               ../Allegiance.ClientCore.Game/Audio/PageMixOutput.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundMixStats.cs;
                ../Allegiance.ClientCore.Game/LookPacks/**;
                ../Allegiance.ClientCore.Game/RemodelPackScreenModel.cs;

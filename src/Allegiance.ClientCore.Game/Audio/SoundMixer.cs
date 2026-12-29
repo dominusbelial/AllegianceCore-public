@@ -8,7 +8,7 @@ public enum MixBus { Voices, Important, Effects, Crowd, OwnShip, Music }
 
 /// <summary>SD1 — one sound in the <see cref="SoundMixer"/>. The game thread sets what it should be, the mixer glides there.
 /// It stands in for a device voice behind <see cref="AudioVoice"/>, with the same meaning of volume, pitch (octaves) and pan.</summary>
-internal sealed class MixVoice : IAsrAudioVoice
+internal sealed partial class MixVoice : IAsrAudioVoice
 {
     private readonly SoundMixer _mixer;
     internal readonly SoundPcm Pcm;
@@ -49,11 +49,13 @@ internal sealed class MixVoice : IAsrAudioVoice
             if (!_playing)
             {
                 _position = phase * Pcm.Frames;
+                Serial++;
                 _fresh = true;
                 _l1 = _l2 = _r1 = _r2 = 0;
                 _fade = fadeIn > 0 ? 0 : 1;
             }
             _fadeStep = fadeIn > 0 || _fade < 1 ? 1f / (_mixer.Rate * MathF.Max(fadeIn, 0.005f)) : 0;
+            FadeSerial++;
             Releasing = false;
             _playing = true;
             _mixer.Add(this);
@@ -69,7 +71,7 @@ internal sealed class MixVoice : IAsrAudioVoice
 
     public void FadeOut(float seconds)
     {
-        lock (_mixer.Gate) if (_playing) { Releasing = true; _fadeStep = -1f / (_mixer.Rate * seconds); }
+        lock (_mixer.Gate) if (_playing) { Releasing = true; _fadeStep = -1f / (_mixer.Rate * seconds); FadeSerial++; }
     }
 
     public void Pump() { }
@@ -162,7 +164,7 @@ internal sealed class MixVoice : IAsrAudioVoice
 
 /// <summary>SD1 — the new mix's own mixer: every voice, the gains of the buses, and two limiters. It knows no device, so a
 /// test can run it. <see cref="Render"/> allocates nothing.</summary>
-internal sealed class SoundMixer
+internal sealed partial class SoundMixer
 {
     public const float DeclickSeconds = 0.008f;
     /// <summary>-1 dBFS: no sample of the whole mix goes above it.</summary>
@@ -224,8 +226,8 @@ internal sealed class SoundMixer
 }
 
 /// <summary>SD1 — carries the <see cref="SoundMixer"/> to the sound card: one OpenAL source, fed by its own thread, so a
-/// slow frame does not break the sound. Desktop only (<see cref="Supported"/>).</summary>
-internal sealed class SoundMixerOutput : IDisposable
+/// slow frame does not break the sound. Desktop only (<see cref="Supported"/>); a page has <see cref="PageMixOutput"/>.</summary>
+internal sealed class SoundMixerOutput : IMixOutput
 {
     // 4 x 10 ms wait on the device: the price of the look-ahead, and enough to outlast a short garbage collection.
     private const int Blocks = 4, BlocksPerSecond = 100;
@@ -239,6 +241,7 @@ internal sealed class SoundMixerOutput : IDisposable
     private volatile bool _stop;
 
     public static bool Supported => !OperatingSystem.IsAndroid() && !OperatingSystem.IsIOS() && !OperatingSystem.IsBrowser();
+    public void Step() { }
     /// <summary>The device went away; the caller goes back to the old mix.</summary>
     public bool Failed { get; private set; }
     public int Underruns { get; private set; }

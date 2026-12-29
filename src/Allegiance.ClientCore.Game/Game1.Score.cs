@@ -34,6 +34,7 @@ public sealed partial class Game1
 
     private void UpdateScore(float seconds)
     {
+        _sound?.StepMixer();   // BR1
         _music?.UpdateScore(PlaceForScore(), ScoreThreat(), _nowSeconds, seconds);
         UpdateBackground();
     }

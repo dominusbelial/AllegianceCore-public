@@ -28,6 +28,7 @@ try
     ContentFiles.Stage = PageContent.Stage;
     ContentFiles.Here = PageContent.Here;
     Allegiance.ClientCore.MonoGame.Audio.GameScore.DecodeMusic = PageContent.DecodeMusic;
+    await PageSound.OpenAsync(folder[..(folder.LastIndexOf('/') + 1)]);
     var game = new Game1(new Game1.LaunchOptions
     {
         Intro = true, PlayerName = "pilot", LobbyUrl = origin, LobbyUrlExplicit = true,   // the page's own lobby, and no other

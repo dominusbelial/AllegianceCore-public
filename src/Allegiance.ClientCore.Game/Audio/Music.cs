@@ -88,7 +88,7 @@ public sealed class Music : IDisposable, IMenuMusic
         if (!_device.TryInitialize()) return;
         _flight = Track(FlightAsset);
         _station = Track(StationAsset);
-        _score = GameScore.Open(ScoreFolder, sound => _sounds?.MusicVoice(sound) ?? Loop(sound));
+        _score = GameScore.Open(ScoreFolder, sound => _sounds?.MusicVoice(sound) ?? Loop(sound), pcm => _sounds?.ScoreVoice(pcm));
     }
 
     /// <summary>GM1 — where the port's own tracks are.</summary>

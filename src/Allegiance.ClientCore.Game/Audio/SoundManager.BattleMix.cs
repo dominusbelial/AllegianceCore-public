@@ -13,7 +13,7 @@ public sealed partial class SoundManager
 {
     private bool _newMix;
     private SoundMixer? _mixer;
-    private SoundMixerOutput? _mixerOutput;
+    private IMixOutput? _mixerOutput;
     private readonly DistantBattle _distant = new();
     private readonly MixVoice?[] _crowd = new MixVoice?[DistantBattle.Cells];
     private Task<SoundPcm[]>? _crowdWaves;
@@ -38,7 +38,7 @@ public sealed partial class SoundManager
     }
 
     /// <summary>False on heads whose sound does not go through OpenAL here (Android, Quest, iOS): they keep today's mix.</summary>
-    public static bool NewMixSupported => SoundMixerOutput.Supported;
+    public static bool NewMixSupported => SoundMixerOutput.Supported || PageMixOutput.Port is not null;
 
     /// <summary>The new mix instead of today's. Can be changed at any moment: loops carry on in the other mix, a sound that
     /// plays once ends in the mix it began in.</summary>
@@ -47,6 +47,7 @@ public sealed partial class SoundManager
         get => _newMix;
         set
         {
+            if (PageMixOutput.Port is not null) value = true;   // the classic mix has no limiter: in a page it went to 6 times full scale
             if (value == _newMix) return;
             if (value && !StartMixer()) return;
             _newMix = value;
@@ -73,12 +74,15 @@ public sealed partial class SoundManager
     private bool StartMixer()
     {
         if (!NewMixSupported || !IsLoaded) return false;
-        if (_mixerOutput is { Failed: false }) return true;
+        if (_mixerOutput is { Failed: false } && _crowdWaves is not null) return true;
         try
         {
-            _mixer ??= new SoundMixer(SoundMixerOutput.DeviceRate());
-            _mixerOutput?.Dispose();
-            _mixerOutput = new SoundMixerOutput(_mixer);
+            if (!StartPageMixer())
+            {
+                _mixer ??= new SoundMixer(SoundMixerOutput.DeviceRate());
+                _mixerOutput?.Dispose();
+                _mixerOutput = new SoundMixerOutput(_mixer);
+            }
         }
         catch (Exception e) { WarnOnce($"the new sound mix cannot run here: {e.Message}"); return false; }
         // The waves of a fight, read and laid out before they are needed. The content folder is only read.
@@ -89,6 +93,28 @@ public sealed partial class SoundManager
             DistantBattle.Texture([SoundPcm.ReadContent(root, "Sounds/ef120"), SoundPcm.ReadContent(root, "Sounds/ef24")], 2),
         });
         return true;
+    }
+
+    /// <summary>BR1 — on a page the music needs it before any sound is loaded.</summary>
+    private bool StartPageMixer()
+    {
+        if (PageMixOutput.Port is not { } port) return false;
+        _mixer ??= new SoundMixer(port.Rate);
+        _mixerOutput ??= new PageMixOutput(_mixer, port);
+        return true;
+    }
+
+    /// <summary>Once a frame, on every screen.</summary>
+    internal void StepMixer() => _mixerOutput?.Step();
+
+    /// <summary>The port's own music on a page: as loud as elsewhere, where it plays beside the mixer. Null elsewhere.</summary>
+    internal AudioVoice? ScoreVoice(SoundPcm pcm)
+    {
+        if (!StartPageMixer()) return null;
+        var voice = new AudioVoice(_mixer!.Create(new AsrSoundTemplate(pcm, AsrRegion.Whole(pcm)), looped: true, tail: false));
+        voice.Place(MixBus.Voices, 1);
+        SetGroup(voice, SoundGroup.Music);
+        return voice;
     }
 
     // ── where a voice belongs ───────────────────────────────────────────────

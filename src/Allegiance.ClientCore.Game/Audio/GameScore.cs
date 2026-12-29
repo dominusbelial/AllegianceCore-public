@@ -56,6 +56,7 @@ internal sealed class GameScore : IDisposable
     private readonly ScoreMix _mix = new();
     private readonly Track[] _tracks;
     private readonly Func<SoundEffect, AudioVoice> _voice;
+    private Func<SoundPcm, AudioVoice?>? _mixed;   // BR1
     private ScorePlace _place;
     private bool _failed;
 
@@ -73,10 +74,10 @@ internal sealed class GameScore : IDisposable
     private static string[] Files(string folder) => [.. ScoreMix.Tracks.Select(t => Path.Combine(folder, t.ToString().ToLowerInvariant() + ".ogg"))];
 
     /// <summary>Null when the folder has none of the tracks.</summary>
-    public static GameScore? Open(string folder, Func<SoundEffect, AudioVoice> voice)
+    public static GameScore? Open(string folder, Func<SoundEffect, AudioVoice> voice, Func<SoundPcm, AudioVoice?>? mixed = null)
     {
         var files = Files(folder);
-        return files.Any(File.Exists) ? new GameScore(files, voice) : null;
+        return files.Any(File.Exists) ? new GameScore(files, voice) { _mixed = mixed } : null;
     }
 
     private GameScore(string[] files, Func<SoundEffect, AudioVoice> voice)
@@ -140,6 +141,7 @@ internal sealed class GameScore : IDisposable
         try
         {
             var pcm = read.GetAwaiter().GetResult();
+            if ((track.Voice = _mixed?.Invoke(pcm)) is not null) return;
             track.Effect = new SoundEffect(pcm.Data, pcm.SampleRate, (AudioChannels)pcm.Channels);
             track.Voice = _voice(track.Effect);
         }
