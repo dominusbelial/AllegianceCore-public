@@ -13,11 +13,13 @@ internal sealed partial class Proof
 
     private void SystemsProof()
     {
-        foreach (var (width, height) in Resolutions)
+        foreach (var (width, height) in Resolutions.Concat([(2500, 2050), (5120, 2050)]))   // and two browser windows on a large screen
         foreach (int mounts in new[] { 3, 5 })
+        foreach (bool page in height < 1000 ? new[] { false } : [false, true])
         {
             using var target = new RenderTarget2D(GraphicsDevice, width, height, false, SurfaceFormat.Color, DepthFormat.None);
             var probe = Renderer(compact: true, size: 1f);
+            probe.SystemsSlotAlways = page;
             var (mx, my, mw, mh) = MinimapGeometry.CornerPanel(width, height);
             var map = new Rectangle((int)mx, (int)my, (int)mw, (int)mh);
             var places = new HashSet<Point>();
@@ -41,12 +43,12 @@ internal sealed partial class Proof
                 }
                 if (_png && step == 0)
                 {
-                    WritePng(Path.Combine(_outDir, $"systems-{width}x{height}-{mounts}.png"), pixels, width, height);
+                    WritePng(Path.Combine(_outDir, $"systems-{width}x{height}-{mounts}{(page ? "-page" : "")}.png"), pixels, width, height);
                 }
             }
-            Console.WriteLine($"BR1 SYSTEMS {width}x{height} mounts={mounts} places={places.Count} [{string.Join(" ", places.Select(p => p.X + "," + p.Y))}] "
+            Console.WriteLine($"BR1 SYSTEMS {width}x{height} mounts={mounts}{(page ? " page" : "")} places={places.Count} [{string.Join(" ", places.Select(p => p.X + "," + p.Y))}] "
                 + $"touches={touched.Count} [{string.Join("; ", touched)}] sha256={Convert.ToHexString(all.GetHashAndReset())[..16]}");
-            if (height < 1000 && (places.Count != 1 || touched.Count > 0)) _failures++;
+            if ((height < 1000 || page) && (places.Count != 1 || touched.Count > 0)) _failures++;
         }
     }
 

@@ -19,11 +19,15 @@ public partial class HudRenderer
 
     private Rectangle _systemsSlot;
 
+    /// <summary>Also in large windows. A browser window takes every shape, and in a tall one the list moved with every
+    /// asteroid name; the desktop keeps the free placing there.</summary>
+    public bool SystemsSlotAlways { get; set; } = OperatingSystem.IsBrowser();
+
     /// <summary>The place above the map for <paramref name="rows"/> systems, or empty when
     /// the window is large or the rows do not fit.</summary>
-    internal static Rectangle SystemsSlot(int rows, int width, int height, float lineSpacing, float scale)
+    internal static Rectangle SystemsSlot(int rows, int width, int height, float lineSpacing, float scale, bool always = false)
     {
-        if (rows <= 0 || height >= SystemsSlotBelowHeight) return Rectangle.Empty;
+        if (rows <= 0 || height >= SystemsSlotBelowHeight && !always) return Rectangle.Empty;
         float line = MathF.Ceiling(lineSpacing * scale) + 1;
         int panel = (int)MathF.Ceiling(line + rows * SystemsRowHeight(line) + 2);
         float panelW = Math.Min(width * .34f, 380 * Math.Max(1, scale));
@@ -41,7 +45,7 @@ public partial class HudRenderer
         _systemsSlot = Rectangle.Empty;
         if (!model.InstrumentsVisible || model.Telemetry?.WeaponSystems is not { Count: > 0 } rows
             || model.Context.InventoryVisible && model.Context.InventoryPane is { Rows.Count: > 0 }) return;
-        var slot = SystemsSlot(rows.Count, viewport.Width, viewport.Height, NativeFontAt(NativeFont.MedVerdana).LineSpacing, TextScale);
+        var slot = SystemsSlot(rows.Count, viewport.Width, viewport.Height, NativeFontAt(NativeFont.MedVerdana).LineSpacing, TextScale, SystemsSlotAlways);
         if (slot.IsEmpty || !Layout.IsFree(slot)) return;
         Layout.ReserveInstrument(slot);
         _systemsSlot = slot;
