@@ -40,6 +40,19 @@ public sealed class InternetHostPublisher : IDisposable
         catch { publisher.Dispose(); throw; }
     }
 
+    /// <summary>HO1 — asks the lobby whether it takes games of players, so that a no is said at once and in plain words.</summary>
+    public static async Task CheckLobbyAsync(string lobbyUrl, CancellationToken ct = default, HttpClient? http = null)
+    {
+        using var own = http is null ? NatTraversalClient.CreateHttp(lobbyUrl) : null;
+        try { await NatTraversalClient.ConfigurationAsync(http ?? own!, ct).ConfigureAwait(false); }
+        catch (HttpRequestException ex) when (ex.StatusCode is { } status)
+        { throw new HostLobbyException($"The lobby answered {(int)status}, so it cannot list this game.", ex); }
+        catch (Exception ex) when (ex is HttpRequestException or System.Net.Sockets.SocketException || ex is OperationCanceledException && !ct.IsCancellationRequested)
+        { throw new HostLobbyException("The lobby does not answer. Check its address and your connection.", ex); }
+        catch (System.Text.Json.JsonException ex) { throw new HostLobbyException("There is no Allegiance lobby at that address.", ex); }
+        catch (IOException ex) { throw new HostLobbyException(ex.Message, ex); }
+    }
+
     private async Task RefreshAsync(CancellationToken ct)
     {
         var observation = await NatTraversalClient.DiscoverStableAsync(_transport, _servers, ct).ConfigureAwait(false);

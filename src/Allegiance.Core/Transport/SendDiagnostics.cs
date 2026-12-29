@@ -25,6 +25,8 @@ public readonly record struct SendWindow(double Seconds, long EnqueuedBytes, lon
 internal sealed class SendCounters
 {
     internal long Enqueued, Written;
+    /// <summary>HO1 — the part of <see cref="Written"/> that left this computer.</summary>
+    internal long ToOthers;
 }
 
 /// <summary>One writer and one report consumer. The short lock protects timing bookkeeping only,

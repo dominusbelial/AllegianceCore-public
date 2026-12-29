@@ -17,6 +17,13 @@ var vrOptions = Allegiance.ClientCore.Vr.VrOptions.Take(ref args, Environment.Ge
 
 if (startRules.SafeSettings) vrOptions = vrOptions with { Enabled = false };   // LA1 — also where the variable is always set
 
+// HO1 — a server without a window: before SDL, graphics and sound. An update that waits is put in place as at every start; nothing is asked over the network.
+if (Allegiance.SinglePlayer.ServeCommand.Wanted(args))
+{
+    Allegiance.Update.UpdateApplier.ApplyPendingIfAny(AppContext.BaseDirectory, Console.Out);
+    return await Allegiance.SinglePlayer.ServeCommand.RunAsync(args);
+}
+
 // P889 — bounded per-machine sizing calibration. Parsed (and stripped) before
 // the benchmark parser so `--calibrate small` never looks like a benchmark.
 Allegiance.SinglePlayer.Benchmark.SizingCalibrationCommand? calibration;

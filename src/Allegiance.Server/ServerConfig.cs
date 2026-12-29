@@ -1089,6 +1089,10 @@ public sealed class TransportConfig
     /// Overridable by <c>ALLEGIANCE_TRANSPORT_MAX_PER_IP</c>.</summary>
     public int? MaxConnectionsPerIp { get; set; }
 
+    /// <summary>HO1 — the same ceiling for this computer's own address, where a hosted game's bots come from. Absent → as
+    /// <see cref="MaxConnectionsPerIp"/>. Set by the game's own hosting; it gives no other address more.</summary>
+    public int? MaxConnectionsLoopback { get; set; }
+
     /// <summary>P654 (H-02/H-15) — ceiling on connections still in the greeting
     /// (pending-handshake) phase. Absent → 256. Overridable by
     /// <c>ALLEGIANCE_TRANSPORT_MAX_PENDING_HANDSHAKE</c>.</summary>

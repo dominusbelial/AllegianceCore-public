@@ -28,6 +28,8 @@ public interface IServerTransport : ITransport
     (int Peers, int MaxOrderedPending, int MaxStreamPending, long MaxQueuedBytes, long TotalQueuedBytes, long MaxOldestGuaranteedMs) SamplePeerQueues();
     long TotalWrittenBytes { get; }
     long TotalEnqueuedBytes { get; }
+    /// <summary>HO1 — bytes written to other computers since the start, without this computer's own bots.</summary>
+    long BytesToOthers => 0;
     EgressAccounting? Egress { get; }
     ReliableTelemetry? Reliable { get; }
 }

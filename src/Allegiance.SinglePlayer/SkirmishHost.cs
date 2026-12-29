@@ -119,6 +119,8 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             if (OperatingSystem.IsWindows()) Directory.CreateDirectory(directory);
             else Directory.CreateDirectory(directory, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             var config = o.CreateConfig(artwork);
+            if (o.HostLan) CheckHostedArtwork(config.ArtPath);
+            if (o.HostInternet) await InternetHostPublisher.CheckLobbyAsync(o.InternetLobbyUrl, cancellationToken);   // before the long part of the start
             o.Core.RequireFiles(config.ArtPath);
             // A LAN game's password never reaches the temp folder; Boot takes the config below.
             if (!o.HostLan)
@@ -126,7 +128,10 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
             host._server.TickMeasured += ms => { lock (host._benchmarkTicks) if (host._measureTicks && host._benchmarkTicks.Count < 100000) host._benchmarkTicks.Add(ms); };
             try { host._server.Boot(config); }
             catch (System.Net.Sockets.SocketException ex) when (o.HostLan)
-            { throw new IOException($"LAN game port {o.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
+            { throw new HostPortException($"LAN game port {o.HostPort} (TCP/UDP) is unavailable. Close the other host or choose another port.", ex); }
+            catch (IOException ex) when (o.HostLan && ex.InnerException is System.Net.Sockets.SocketException)
+            { throw new HostPortException($"Port {o.HostPort + 1} (UDP), with which friends find the game, is unavailable. Close the other host or choose another game port.", ex); }
+            if (o.HostLan) host.WatchHosted();   // HO1
             host.WatchChallenge(commanderPilotName);
             (host._botArtwork, host._botPilot) = (config.ArtPath, commanderPilotName);   // AP1
             host._ticker = new Thread(host.Tick) { IsBackground = true, Name = "skirmish-server", Priority = ThreadPriority.BelowNormal };
