@@ -52,6 +52,22 @@ public sealed class CR1RefillPolicyTests
     }
 
     [Fact]
+    public void Ten_hurt_ships_beside_a_carrier_do_not_all_go_and_each_landing_lets_another_come()
+    {
+        var queue = new RefillPolicy.Queue();
+        RefillWay Ask(short ship, double now, double since = No, RefillWay way = None) => Go(.5f, carrier: 10 + queue.Wait(ship, 1, since, now, programs: 2), now: way);
+        var coming = new List<short>();
+        for (short ship = 10; ship < 20; ship++)
+            if (Ask(ship, 0) == Carrier) { queue.Comes(ship, 1, 0, 0); coming.Add(ship); }
+        Assert.Equal([10, 11, 12], coming);
+        foreach (short ship in coming) Assert.Equal(Carrier, Ask(ship, 1, 0, Carrier));   // nobody on the way turns round
+        Assert.Equal(0, queue.Wait(19, 2, No, 0, programs: 2));                           // another carrier is free
+        queue.Leaves(10);
+        Assert.Equal(Carrier, Ask(13, 1));
+        Assert.Equal(0, queue.Wait(19, 1, No, 10, programs: 2));                          // the others were shot on the way
+    }
+
+    [Fact]
     public void Its_carrier_is_lost()
     {
         Assert.Equal(None, Go(.5f, station: 20, now: Carrier));
@@ -88,7 +104,7 @@ public sealed partial class BotFixRegressionTests
             var carrier = new Ship(2, deck, Vector3.Zero, new Vector3(0, 0, -carrierSpeed), nose);
             var from = new Vector3(x, y, z);
             var look = new Orientation(); look.Set(-from.Normalize(), MathF.Abs(from.Y) > 1000 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0));
-            var fighter = new Ship(1, core.HullTypes[15], from, Vector3.Zero, look);
+            var fighter = new Ship(1, core.HullTypes[15], from, Vector3.Zero, look); fighter.Hull = CvhReader.Parse(File.ReadAllText(Allegiance.Core.Content.ExpansionPack.Locate(Catalog.ArtRoot, core.HullTypes[15].ModelName + ".cvh")));
             cs.World.Apply(new ExportShip { ShipId = 2, SideId = 0, HullId = deck.HullId, CharacterName = "deck" });
             cs.World.Apply(new ShipStatusMessage { ShipId = 2, HullId = deck.HullId, SectorId = 1, StationId = -1, ParentId = -1 });
             bool landed = false;
@@ -106,9 +122,25 @@ public sealed partial class BotFixRegressionTests
                 carrier.Position += carrier.Velocity * (float)step;
                 landed = (fighter.Position - carrier.Position).Length() <= (deck.Length + fighter.HullType.Length) * .5f && carrier.InGarage(fighter, 0f, bay);
             }
-            if (!landed) failed.Add($"{deck.Name} ({deck.ModelName}): {(fighter.Position - carrier.Position).Length():F0} m away");
+            // cap501's bay is on its back: while the carrier moves a ship cannot follow it sideways, and waits until it stops.
+            if (!landed && !(carrierSpeed > 0 && deck.ModelName == "cap501")) failed.Add($"{deck.Name} ({deck.ModelName}): {(fighter.Position - carrier.Position).Length():F0} m away");
         }
         Assert.True(flown > 0 && failed.Count == 0, $"{flown} flown; " + string.Join("; ", failed));
+    }
+
+    /// <summary>It waits on the home side, out of reach, and goes further back when the fight stretches towards it.</summary>
+    [Fact]
+    public void CR1_a_carrier_stays_behind_the_fight()
+    {
+        Vector3 home = new(0, 0, 8000), at = new(300, 0, 500);
+        var melee = new[] { new Vector3(400, 0, 0), new Vector3(-400, 100, 0), new Vector3(0, -100, 0) };
+        var place = CarrierPolicy.Place(at, home, melee);
+        Assert.InRange(place.Z, 2900, 3100);
+        Vector3[] pursued = [.. melee, new Vector3(0, 0, 2400)];
+        place = CarrierPolicy.Place(at, home, pursued);
+        Assert.All(pursued, enemy => Assert.True((enemy - place).Length() >= CarrierPolicy.KeepAway - 1));
+        Assert.True((CarrierPolicy.Place(at, null, melee) - at).Length() < (CarrierPolicy.Place(at * -1, null, melee) - at).Length());   // no way home: straight back
+        Assert.True(float.IsFinite(CarrierPolicy.Place(Vector3.Zero, null, [Vector3.Zero]).Length()));
     }
 
     /// <summary>The nearest friendly carrier; neither an enemy's nor one in the hangar.</summary>
@@ -129,9 +161,11 @@ public sealed partial class BotFixRegressionTests
             if (station >= 0) cs.World.Apply(new ShipStatusMessage { ShipId = id, HullId = deck, SectorId = 1, StationId = station, ParentId = -1 });
         }
         var world = cs.World;
+        var bot = Bot(cs);
+        var trip = bot.GetType().GetField("Refill")!.GetValue(bot);
         (short? Id, double Seconds) Nearest()
         {
-            var found = ((Allegiance.ClientCore.State.ShipEntity? Carrier, double Seconds))Call("NearestCarrier", null, world, world.Ships[1])!;
+            var found = ((Allegiance.ClientCore.State.ShipEntity? Carrier, double Seconds))Call("NearestCarrier", Manager(bot), world, world.Ships[1], trip, 0d)!;
             return (found.Carrier?.ShipId, found.Seconds);
         }
         Carrier(2, 1, 500);

@@ -26,10 +26,33 @@ internal static class RefillPolicy
     internal const double SwitchGain = 10;
     internal const double GiveUpSeconds = 120, RestSeconds = 45, RipcordAgainSeconds = 30;
     internal const float Repaired = 0.95f;
+    /// <summary>What every ship ahead costs: a carrier has one launch slot and serves about one ship in this time.</summary>
+    internal const double WaitSeconds = 3;
+
+    /// <summary>The ships that set off for this carrier before a bot count as waiting time, so that the fleet does not gather round it.</summary>
+    internal sealed class Queue
+    {
+        /// <summary>Who has not been heard of for so long is no longer on its way.</summary>
+        internal const double Forgotten = 2;
+        private readonly System.Collections.Concurrent.ConcurrentDictionary<short, (short Carrier, double Since, double Seen)> _coming = new();
+
+        public void Comes(short ship, short carrier, double since, double now) => _coming[ship] = (carrier, since, now);
+        public void Leaves(short ship) => _coming.TryRemove(ship, out _);
+
+        /// <param name="since">When this ship set off; one that has not yet stands behind all.</param>
+        /// <param name="programs">The bots are spread evenly over so many programs, and each sees only its own.</param>
+        public double Wait(short ship, short carrier, double since, double now, int programs)
+        {
+            int ahead = 0;
+            foreach (var (other, at) in _coming)
+                if (other != ship && at.Carrier == carrier && now - at.Seen < Forgotten && (at.Since, other).CompareTo((since, ship)) < 0) ahead++;
+            return ahead * programs * WaitSeconds;
+        }
+    }
 
     /// <param name="NeedsAmmo">It carries a gun that uses ammunition.</param>
     /// <param name="Bombs">It is on its way to a base with bombs: its load is worth more than the ship.</param>
-    /// <param name="CarrierSeconds">Infinite when there is none it can land on; the same for the others.</param>
+    /// <param name="CarrierSeconds">The flight and the wait there. Infinite when there is none it can land on; the same for the others.</param>
     /// <param name="RipcordSeconds">Countdown and the flight from the arrival to the dock.</param>
     /// <param name="CalmFor">Seconds since the last hit.</param>
     internal readonly record struct View(float Hull, float Ammo, bool NeedsAmmo, bool Bombs, double CarrierSeconds, double StationSeconds,

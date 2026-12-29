@@ -16,6 +16,9 @@ internal sealed partial class BotManager
     private static readonly bool RefillEnabled = DriverEnvironment.Get("ALLEGIANCE_BOT_REFILL") != "0";
     private static readonly Dictionary<(string Model, float Length), HullLandingBayGeometry?> _carrierBays = new();
 
+    private RefillPolicy.Queue? _carrierQueue;
+    private RefillPolicy.Queue CarrierQueue => LazyInitializer.EnsureInitialized(ref _carrierQueue);
+
     private sealed partial class ActiveBot { public readonly RefillTrip Refill = new(); }
 
     private sealed class RefillTrip
@@ -35,8 +38,8 @@ internal sealed partial class BotManager
 
     private static bool CanLandOnCarrier(short hull) => HullCan(hull, DataHullTypeIGC.HabmLandOnCarrier) && !Catalog.IsLifepodHull(hull);
 
-    /// <summary>The friendly carrier in flight that is quickest to reach. The caller holds the gate.</summary>
-    private static (ShipEntity? Carrier, double Seconds) NearestCarrier(ClientWorld world, ShipEntity me)
+    /// <summary>The friendly carrier in flight that is quickest to be served by. The caller holds the gate.</summary>
+    private (ShipEntity? Carrier, double Seconds) NearestCarrier(ClientWorld world, ShipEntity me, RefillTrip trip, double now)
     {
         if (!CanLandOnCarrier(me.HullId)) return (null, double.PositiveInfinity);
         (ShipEntity? Carrier, double Seconds) best = (null, double.PositiveInfinity);
@@ -44,7 +47,8 @@ internal sealed partial class BotManager
             if (ship.ShipId != me.ShipId && ship.SideId == me.SideId && ship.StationId < 0 && ship.ParentId < 0 && !ship.IsDead && !ship.IsGone
                 && ship.Latest is { HullFraction: > 0f } pose && HullCan(ship.HullId, DataHullTypeIGC.HabmCarrier))
             {
-                double seconds = FinaleTravelSeconds(Catalog.RepresentativeCore(), world, me, ship.SectorId, pose.Position, stopShort: 0);
+                double seconds = FinaleTravelSeconds(Catalog.RepresentativeCore(), world, me, ship.SectorId, pose.Position, stopShort: 0)
+                    + CarrierQueue.Wait(me.ShipId, ship.ShipId, trip.Way == RefillWay.Carrier ? trip.Since : double.PositiveInfinity, now, Partition?.Count ?? 1);
                 if (seconds < best.Seconds) best = (ship, seconds);
             }
         return best;
@@ -83,7 +87,7 @@ internal sealed partial class BotManager
             var type = core.HullTypes[me.HullId];
             bool gun = type.MaxAmmo > 0 && (me.Loadout ?? []).Any(p => core.PartTypes.TryGetValue(p.PartId, out var part)
                 && part.Type is DataPartTypeIGC.Weapon { CAmmoPerShot: > 0 });
-            var (carrier, carrierSeconds) = NearestCarrier(world, me);
+            var (carrier, carrierSeconds) = NearestCarrier(world, me, trip, now);
             double stationSeconds = double.PositiveInfinity, ripcordSeconds = double.PositiveInfinity;
             if (hull < RefillPolicy.CriticalHull || before != RefillWay.None)
                 foreach (var station in DockableHomes(bot, cs))
@@ -119,7 +123,7 @@ internal sealed partial class BotManager
         if (way == RefillWay.None)
         {
             if (before == RefillWay.Carrier && hull >= RefillPolicy.Repaired) LogRefill(bot, $"refilled at carrier {trip.Carrier}, fights on");
-            if (before != RefillWay.None) trip.End();
+            if (before != RefillWay.None) { trip.End(); CarrierQueue.Leaves(bot.ShipId); }
             return false;
         }
         if (before == RefillWay.None) trip.Since = now;
@@ -141,6 +145,7 @@ internal sealed partial class BotManager
             if (way == RefillWay.Ripcord) cs.SendRipcordRequest(trip.Home.ClusterId);
         }
         trip.Way = way;
+        if (way == RefillWay.Carrier) CarrierQueue.Comes(bot.ShipId, trip.Carrier, trip.Since, now); else CarrierQueue.Leaves(bot.ShipId);
         bot.TargetId = null;
         if (way == RefillWay.Carrier) { FlyToCarrier(bot, cs, trip.Carrier, now); return true; }
         FlyHomeToDock(bot, cs, trip.Home, now);     // in a countdown the server lets the ship only drift
@@ -208,6 +213,9 @@ internal sealed partial class BotManager
         var step = DockApproach.DockStation(at, velocity, facing, its.Position, bays, bays.Count, rest, speed > .1f ? at + velocity * (rest / speed) : at,
             0.5f * (hull.Length + deck.Length) + 10f, rates[ControlData.AxisYaw], rates[ControlData.AxisPitch], experimental: false);
         controls = DockApproach.Steer(step, at, facing, velocity, rest);
+        // The plan is in the carrier's frame, the throttle is not: fly its speed along the nose as well.
+        float top = hull.Speed * attributes.Get(GlobalAttributeSet.MaxSpeed);
+        if (top > 0) controls = new(controls.Yaw, controls.Pitch, controls.Roll, Math.Clamp(controls.Throttle + 2 * (its.Velocity * facing.GetForward()) / top, -1f, 1f));
         movement = DockApproach.MovementButtons(step, at, facing, velocity,
             DockApproach.TurnState.FromHull(hull, attributes, rates[ControlData.AxisYaw], rates[ControlData.AxisPitch]));
         return true;

@@ -4349,7 +4349,21 @@ bool isThreat =
             bot.PodRepickAt = now + 1;
             RepickPodTarget(bot, cs, cur);
         }
-        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur)) return;   // AP1B
+        if (bot.IsPod)      // out of the aleph first: a goal behind it would lead the pod straight back in
+        {
+            RecordCombatSectorTransition(bot, cs, cur, now);
+            bot.LastCluster = cur;
+            if (bot.ExitClearFrom is { } mouthLeft && TryCsPose(cs, bot.ShipId, out var outAt, out var outFacing))
+            {
+                if (!IsClearOfAleph(outAt, mouthLeft, bot.ExitClearRadius, ExitClearMargin))
+                {
+                    cs.CommandControls(AutopilotSteering.Pursue(outAt, outFacing, ExitClearGoal(outAt, mouthLeft, bot.ExitClearRadius, ExitClearMargin)), 0);
+                    return;
+                }
+                bot.ExitClearFrom = null;
+            }
+        }
+        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur, now)) return;   // AP1B
         if (bot.PodStationId < 0 && bot.PodProbeId < 0)
         {
             LoiterCombat(bot, now);   // no reachable friendly rescue target — hold, retry next tick
@@ -4364,8 +4378,11 @@ bool isThreat =
             if (bot.PodProbeId >= 0)
             {
                 if (TryCsPose(cs, bot.ShipId, out var probePos, out var probeOrient))
-                    cs.CommandControls(Allegiance.ClientCore.Flight.AutopilotSteering.Pursue(
-                        probePos, probeOrient, bot.PodStationCenter), 0);
+                {
+                    Vector3 drift;
+                    lock (cs.Gate) drift = cs.World.Ships.TryGetValue(bot.ShipId, out var self) && self.Latest is { } moving ? moving.Velocity : Vector3.Zero;
+                    cs.CommandControls(FlyIntoIt(probePos, probeOrient, drift, bot.PodStationCenter), 0);
+                }
                 return;
             }
             // P575 — in the home sector, use the SHARED native bay-approach
@@ -5110,9 +5127,9 @@ bool isThreat =
     /// <summary>Keep warp telemetry and arrival clearance on both objective and defence legs.</summary>
     private static void RecordCombatSectorTransition(ActiveBot bot, ConnectionSession cs, short cur, double now)
     {
-        if (!bot.IsPod && bot.LastCluster >= 0 && cur != bot.LastCluster)
+        if (bot.LastCluster >= 0 && cur != bot.LastCluster)
         {
-            if (bot.WarpHops.Count == 0 || bot.WarpHops[^1].To != cur)
+            if (!bot.IsPod && (bot.WarpHops.Count == 0 || bot.WarpHops[^1].To != cur))
                 bot.WarpHops.Add((now, bot.LastCluster, cur));   // cross-check vs server [warp] lines
 
             // P610 — remember the arrival aleph for EXIT CLEAR-OUT: the warp IN the
@@ -5226,6 +5243,7 @@ bool isThreat =
         bot.ExitClearFrom = null;
         if (bot.Lease is not null && (TryDrivePilotOrder(bot, cs, now) || TryDriveMoment(bot, cs, now))) return;   // AP1B, AP1D
         if (TryLeadBombMission(bot, cs, now)) return;   // BM1
+        if (TryHoldCarrier(bot, cs, defenseSector, now)) return;   // CR1
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;
