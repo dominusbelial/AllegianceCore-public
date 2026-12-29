@@ -22,7 +22,7 @@ public sealed partial class Game1
     {
         Visuals = WholeLooks.Pick(_visuals), Sky = LaunchOptions.EffectiveSkyTier(_skyTier),
         Remodelled = _nativeShipRenderer?.Look == ShipLook.Remodelled,
-        NewSoundMix = _sound?.NewMix ?? _optionsPrefs?.NewSoundMix ?? true, NewEffects = _sound?.NewEffects ?? _optionsPrefs?.NewEffects ?? true,
+        NewSoundMix = _newMixChosen ?? _optionsPrefs?.NewSoundMix ?? true, NewEffects = _sound?.NewEffects ?? _optionsPrefs?.NewEffects ?? true,
         ClassicEffects = _classicEffects, HudSkin = _hudSettings.Skin,
     };
 
@@ -68,6 +68,7 @@ public sealed partial class Game1
         _classicEffects = look.ClassicEffects;
         ShowClassicEffects();
         if (HasShipLooks) ShowShipLook(look.Remodelled ? ShipLook.Remodelled : ShipLook.Classic);
+        _newMixChosen = look.NewSoundMix;
         if (_sound is { } sound)
         {
             if (SoundManager.NewMixSupported) sound.NewMix = look.NewSoundMix;

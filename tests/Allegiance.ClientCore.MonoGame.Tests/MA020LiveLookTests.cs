@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using Allegiance.ClientCore.MonoGame.Audio;
 using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.ClientCore.MonoGame.Diagnostics;
 using Allegiance.ClientCore.MonoGame.Rendering;
@@ -162,6 +163,21 @@ public sealed class MA020LiveLookTests : IDisposable
         Assert.False(Get<bool>(game, "_classicEffects"));
         Assert.False(saved.ClassicEffects); Assert.True(saved.NewSoundMix); Assert.True(saved.NewEffects); Assert.True(saved.Remodelled);
         Assert.True(saved.Visuals!.IsOn(VisualFlags.SunKey));
+    }
+
+    /// <summary>Without a sound device the mixer says "classic". The look key must not save that as the player's choice.</summary>
+    [Fact]
+    public void Switching_the_look_without_a_sound_device_keeps_the_new_sound_mix()
+    {
+        var (game, _) = NewGame(HudSkinIds.Modern, pack: true);
+        using var services = new Microsoft.Xna.Framework.Content.ContentManager(new Microsoft.Xna.Framework.GameServiceContainer(), "missing-audio-content");
+        using var sound = new SoundManager(services, new AudioDevice(() => throw new Microsoft.Xna.Framework.Audio.NoAudioHardwareException("none"), _ => { }));
+        Set(game, "_sound", sound); Set(game, "_warpSoundPlanner", new WarpSoundPlanner());
+        Call(game, "ApplySoundPreferences", IntroPreferences.Load(Profile));
+        for (int i = 0; i < 4; i++) Call(game, "SwitchWholeLook");
+        var saved = IntroPreferences.Load(Profile);
+        var newSide = saved.ClassicEffects ? saved.OtherLook!.NewSoundMix : saved.NewSoundMix;
+        Assert.True(newSide);
     }
 
     [Theory]
