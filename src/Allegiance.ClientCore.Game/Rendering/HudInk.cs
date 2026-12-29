@@ -77,7 +77,8 @@ public readonly struct HudInk
         if (to == DialogYellow) return new Color(to.R, to.G, to.B, c.A);
         // As light as it was, so that nothing gets harder to read.
         float level = MathF.Min(1f, (0.30f * c.R + 0.59f * c.G + 0.11f * c.B) / 255f / 0.87f);
-        return new Color(to.R / 255f * level, to.G / 255f * level, to.B / 255f * level, c.A / 255f);
+        int green = (int)(to.G * level);
+        return new Color(Math.Max(green + 1, (int)(to.R * level)), green, (int)(to.B * level), c.A);
     }
 
     /// <summary>Whether a colour belongs to the port's palette: green over cyan to blue, and not just grey.</summary>

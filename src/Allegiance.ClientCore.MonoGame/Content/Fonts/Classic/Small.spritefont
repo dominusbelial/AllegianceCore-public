@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- CH1: HUD.spritefont in the face that stands for the original's Verdana, for the Classic HUD (HudInk). -->
+<!-- CH1: HUD.spritefont in the face that stands for the original's small one, for the Classic HUD (HudInk). -->
 <XnaContent xmlns:Graphics="Microsoft.Xna.Framework.Content.Pipeline.Graphics">
   <Asset Type="Graphics:FontDescription">
     <FontName>../DejaVuSans.ttf</FontName>

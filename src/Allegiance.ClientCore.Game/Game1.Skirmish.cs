@@ -413,7 +413,7 @@ public sealed partial class Game1
                 _spriteBatch.DrawString(_hudSmall, line, new Vector2(12, 52 + i * 22), i == 0 ? HudInk.Cyan : Color.Orange);
             }
             string skill = SkirmishSkillCounters(_skirmish.Stats);
-            if (skill.Length > 0) _spriteBatch.DrawString(_hudSmall, skill, new Vector2(12, 98), Color.LightGreen);
+            if (skill.Length > 0) _spriteBatch.DrawString(_hudSmall, skill, new Vector2(12, 98), HudInk.Of(Color.LightGreen));
         }
         _spriteBatch.End();
     }
