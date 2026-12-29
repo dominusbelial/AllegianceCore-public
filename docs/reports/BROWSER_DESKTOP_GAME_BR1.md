@@ -1,4 +1,4 @@
-# BR1 stage 1: the desktop game as a web page
+# BR1: the desktop game as a web page (stages 1 to 3)
 
 The old browser client is a second, smaller game screen that has to be kept up by hand. BR1 replaces it with the desktop game itself.
 Stage 1 shows that this works: the same `Game1` compiles for the browser and runs its intro menu and Options there.
@@ -85,11 +85,91 @@ SIMD, which makes the sky three times slower. With the interpreter, 13 of 16.7 m
 `tools/br1-web-run.cjs` runs steps against `tools/p1051-browser-host --guests 1 --open 1`. After an AOT build, delete `obj` and `bin`: the
 interpreter build would use the stripped files again and stop at the start.
 
+# Stage 3: sound, one look, a larger battle, the views
+
+A person flew the stage 2 page for a few minutes in a normal Chrome window. It loaded and joined, and flying was smooth, but the sound cracked,
+the picture stood still at times after the launch, old and new sky were mixed, and the SYSTEMS list wandered.
+
+## What was done
+
+- **Sound.** The cracks were clipping, not late callbacks (numbers below). The page used the old mix, which adds all voices without a limiter.
+  Now the desktop's own mixer runs in the browser's audio thread (`wwwroot/sound-mixer.js`, an AudioWorklet). The game sends the state of
+  its voices once a frame (`Audio/PageMixOutput.cs`). It needs no SharedArrayBuffer, so the server needs no cross-origin headers. The added
+  delay is one 10 ms block, as on the desktop. `tools/br1-mix-check.cjs` compares both mixers on a scripted 2 s battle: the largest difference
+  is 0.000013 of full scale. The classic mix cannot be chosen on a page.
+- **Music** goes through the same mixer. MonoGame's `Song` would play it in the browser's media element, outside the mixer and its limiter,
+  so the game's own volume steps under voices would have to be rebuilt there. It was not tried.
+- **One look.** The page has no planet pack, so the original's planet picture stood in the new sky. The page now starts in the original's
+  look as a whole (`Game1.OneLook.cs`); `?look=new` shows the new one for tests. The look is set at every start, whatever is saved.
+- **Sky pictures** are made ready a few rows a frame (`SlicedSkyTexture`). Until nebula and planet are both there, only the stars show. The next
+  sector's pictures are fetched ahead.
+- **SYSTEMS list**: directly above the sector map in low windows (every client) and in all windows on a page. The desktop wanders in the same
+  way in large windows: 24 places in 24 pictures at 5120x2160 and at 2500x2050. It was left as it is there.
+- **Views, AI pilot.** Every view works by its key and by a button of the page. In full screen the page also gets the keys that the browser
+  keeps for itself, and it asks before it closes in a flight. The AI pilot thinks between two pictures. The AI commander exists only in
+  offline battles, on the desktop too, and a page has none yet.
+- **One update for each picture** (`IsFixedTimeStep = false`): a slow picture no longer makes the next one slower.
+- **Files**: large surfaces are sent for when they are first drawn, plain dark until then. Sounds, large sounds and about 2,400 small files
+  follow behind the flight. The port's own effect sounds are not sent while the original's look is on.
+
+| Part | Look on the page |
+|---|---|
+| Sky, planet, sun, light, dust | original |
+| Ships, stations, rocks | original |
+| Shots, engines, shields, explosions, alephs | original |
+| Effect sounds and backgrounds | original |
+| Sound mix | the desktop's new one, always |
+| Music | the port's own pieces |
+| HUD skin | the player's choice, Modern at first |
+
+## Measured
+
+Intel Arc Pro B50, Chrome headless, 1280x720, local server, interpreter, one run each.
+
+| Sound, 5 a side, 84 s of flight | Before | After |
+|---|---|---|
+| Highest value of the mix (1.0 is full scale) | 6.41 | 0.89 |
+| Samples at or above 1.0 | 289,522 | 0 |
+| RMS, quiet / fight | 0.50 / 0.49 | 0.10 / 0.05 |
+| Share below 60 Hz, quiet / fight | 44 % / 50 % | 5 % / 20 % |
+| Gaps over 1 ms | 1 | 0 |
+| Late sound callbacks | 0 of 4,028 (1 in another run) | not used any more |
+
+| First 30 s of the same flight | Before | After |
+|---|---|---|
+| Longest frame at the launch | 1,550 ms | 283 ms |
+| Longest later frame | 350 ms | 117 ms |
+| Loading screen before it, longest frame | not compared | 717 ms |
+
+| 25 a side | Before | After |
+|---|---|---|
+| At home | median 16.7, p95 16.8 ms; 14.6 ms of work | median 16.7, p95 16.8 ms; 9.7 ms of work |
+| In the fight, 42 to 46 ships in the sector | median 33.3, p95 33 to 67, worst 550 ms; 26 to 33 ms of work | median 16.7, p95 16.8, worst 83 ms; 13 to 17 ms of work |
+
+Where the time went in the fight, measured with a profiler that makes everything slower, just before the last change: effect billboards 23 %,
+the scene pass itself 16 %, draw calls 16 %, ship poses 12 %, HUD 11 %, engine flames 5 %, AI pilot 4 %. The billboards were then rewritten.
+What is left is spread over many small parts, so there is no other single cheap win. AOT was measured in stage 2: a program twice the allowed size,
+faster while firing and slower in plain flight.
+
+| Join over a throttled 25 Mbit/s line, full compression | Stage 2 | Now |
+|---|---|---|
+| First load (program, index, menu pack; Brotli) | 7,311,933 bytes | 7,317,018 bytes |
+| Everything until the ship flies | about 50 MB | 17,668,929 bytes |
+| Behind the flight, first 12 s | 13.7 MB | about 47 MB |
+| Files that stopped the game while they came | 7 to 34 | 0 in this run, up to 13 in a large battle |
+
+The 50 MB were mostly sounds (18.2 MB), rock surfaces (17.9), one station surface (5.7), models (3.1) and explosion films (2.6).
+
+The canvas has the window's real pixels: 5120x2050 in a maximized window on a 5120x2160 screen. There a picture takes 33 ms (median, headless).
+Headless Chrome needs 231 ms at 2500x2050 and 16.7 ms at 2560x2050; this was not seen in a normal window.
+
 ## Open
 
-- Joining sends 43 MB after the menu. The old client's whole join was under 14 MB. Rock textures (18 MB) and sounds (15 MB) are the largest parts.
+- The fight of 25 a side holds 60 frames a second with nothing to spare: up to 17 ms of work for 16.7 ms. Larger battles were not measured.
+- The first picture after the launch takes 283 ms, and one frame of 117 ms comes about 17 s later; the second is not explained. The loading
+  screen before the launch stands still for up to 0.7 s at a time.
+- The new look on the page needs a planet pack in a size for the web, then the new ships.
+- The new mix was compared by numbers and recordings, not yet by ear on the page.
 - Passkey sign-in is offered in the menu but was never tried on the page; only guests were tested.
-- At 640x360 the main menu, server list, options and credits can be read. Help, the key list and the leaderboard run off the right edge.
-- The SYSTEMS panel changes its place in flight and covered the AFTERBURNER lines in one picture. This is shared code, not the page's.
-- One run ended with "Page crashed" after 195 s in software GL. It did not happen again.
-- Not checked: audible sound, mouse, typed text, other browsers, phones, a large battle, a flight longer than about four minutes.
+- At 640x360, help, the key list and the leaderboard run off the right edge.
+- Not checked: other browsers, phones, a flight longer than about four minutes.
