@@ -31,3 +31,92 @@ opens a direct UDP connection between the two home routers.
 - There is no relay. Where both routers change the port for every connection, a direct connection is impossible; the
   friend is told so. The way out is a forwarded port or a private network such as Tailscale.
 - It was only ever tested with simulated routers. **Two different home networks have not been tried.**
+
+## What was built
+
+**One set of choices.** `HostSetup` (`src/Allegiance.SinglePlayer/HostSetup.cs:9`) holds the choices and how each one
+changes. The two menu entries (`HostLanScreenModel.cs`), the Host page (`src/Allegiance.ClientCore.Game/Game1.StartHost.cs:10`)
+and `--serve` (`src/Allegiance.SinglePlayer/ServeCommand.cs:12`) all use it, and the rules stay in
+`SkirmishOptions.CreateConfig`. The last choices are kept in `player.json:Host`, never the password.
+
+**A game without a pilot here.** `SkirmishOptions.HostOnly` gives the server exactly the same configuration as a hosted
+game with a pilot (tested byte for byte); only the bots differ, they fill both sides. `HostedGame.cs` starts it, looks
+once a second and ends it. `Server.DescribeHostedMatch` (`src/Allegiance.Server/Server.LanHost.cs`) says who is there.
+
+**The Host page.** Two choices for who can join, the game, the battle, "Host and play" and "Only host". While a game is
+hosted the page shows addresses, players, match time, load and the listing. Stop asks when people are there; closing the
+window always asks.
+
+**`--serve`.** Before any window, graphics or sound is touched (`src/Allegiance.ClientCore.MonoGame/Program.cs`).
+
+### After a result
+
+The next match starts by itself, as on an ordinary server. Friends who come back after a break find a running game, and
+nobody has to sit at the host's computer. "After a match: Stop" is there for one evening's single match.
+
+## What a guest may do in a hosted game
+
+Compared with an ordinary server, a guest gets nothing more:
+
+- No cheats: unlocked tech, admin commands and the test tools are off for every hosted game (`SkirmishOptions.CreateConfig`).
+  A test sends "timescale" and "money" from a guest and checks that nothing changes (`P901LanHostTests.cs`).
+- Admin rights without a secret belong to connections from the host's own computer only (`src/Allegiance.Server/Server.Privileges.cs:11`).
+  Secrets in the host's environment are not handed to the bots.
+- Wrong passwords: 3 for a connection, then it is closed; 5 in a minute from an address, then growing pauses
+  (`src/Allegiance.Server/CredentialGuessGuard.cs`). On by default.
+- 64 connections for an address. The bots of a larger game all come from this computer's own address, so that one address
+  has a limit of its own (`transport.maxConnectionsLoopback`); no other address gets more.
+- The password keeps strangers out. It does not encrypt anything; it crosses the network as in every other game.
+- A name is not proof of who somebody is. The host's list counts only this computer's own connections as bots, so a guest
+  who uses a bot's name is still shown as a person.
+
+## Sizes: what was measured
+
+On a virtual machine of a Ryzen 9 9955HX, release build, only host, bots at Normal. "Step" is the server's work for one
+of its 20 steps a second; it may take 50 ms. Processor and memory are the server and the bots together.
+
+A match of 24 minutes without people, on few whole processor cores of their own, the three at the same time:
+
+| Size | Cores | Step, mean | Step, 95 of 100 seconds below | Longest step | Processor, mean | Memory, most |
+| --- | --- | --- | --- | --- | --- | --- |
+| Medium 15v15 | 2 | 1.3 to 1.6 ms | 2.3 ms | 21 ms | 8 % | 0.6 GB |
+| Large 30v30 | 2 | 1.7 to 2.1 ms | 3.3 ms | 14 ms | 11 % | 0.7 GB |
+| Epic 60v60 | 4 | 2.8 to 4.1 ms | 5.7 ms | 21 ms | 13 % | 1.2 GB |
+
+The first five minutes with two guests, one over UDP and one over TCP, on 8 threads:
+
+| Size | Step, mean | Longest step | Memory, most | Upload to both, mean | Most in one second |
+| --- | --- | --- | --- | --- | --- |
+| Small 5v5 | 0.9 ms | 18 ms | 0.4 GB | 26 KB/s | 79 KB/s |
+| Medium | 1.2 ms | 17 ms | 0.5 GB | 28 KB/s | 96 KB/s |
+| Large | 2.0 ms | 30 ms | 0.6 GB | 29 KB/s | 104 KB/s |
+| Epic | 2.3 ms | 15 ms | 0.9 GB | 31 KB/s | 137 KB/s |
+
+The game was never slowed down. So Large and Epic are offered; `HostAdvice.cs` warns on a computer with fewer
+processors or less memory than was tried, and forbids nothing. Grand (200v200) is not offered: it was not measured here.
+
+What these numbers do not say: these cores are fast, an old computer needs more; "Host and play" also has to draw the
+game on the same computer, and that was not measured; big battles late in a match, with many people, were not measured.
+
+LANTEST
+
+## Checked
+
+- `--serve` on Linux without a display: ready in about 5 s (Small) to 14 s (Large); no graphics or sound library is
+  loaded; Ctrl+C to the whole terminal group, TERM and HUP each end it in under half a second with code 0 and no process left.
+- Exit codes tried for real: 2 wrong option, 3 port taken, 4 no artwork, 5 lobby silent, 5 lobby that refuses.
+- A real lobby program on the same machine: listed as a game of a player, gone from the list after the stop.
+- The Host page by keys and pointer, a real game from "Only host" and one from "Host and play": `tools/la1-start-proof check`
+  (`Host.cs`), run by `LA1StartWindowTests`. Pictures: `tools/la1-start-proof host`.
+- `tests/Allegiance.ClientCore.Tests/HO1HostTests.cs`, and in `P901LanHostTests.cs` a host without a pilot: a guest joins,
+  the match ends, the next one starts, the stop reaches the guest, all ports are free again.
+
+GATE
+
+## Not verified
+
+- **Two different home networks.** The internet path was tried against a lobby on the same machine only.
+- Windows: the console, Ctrl+C there, and the firewall question. Nothing was run on Windows or macOS.
+- A start through the released package's scripts; the tests ran a build from source.
+- A real window on a desktop: the pictures come from a hidden one. The question at closing was tested at the place where
+  the game decides about closing, not by a click on a window's cross.
