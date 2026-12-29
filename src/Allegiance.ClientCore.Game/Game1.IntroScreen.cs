@@ -147,6 +147,7 @@ public sealed partial class Game1
     /// <summary>Load remembered values (player.json, P731) into the intro screen.</summary>
     private void InitIntro()
     {
+        _introLoaded = true;
         if (long.TryParse(Environment.GetEnvironmentVariable("ALLEGIANCE_AUTOSHOT"),
                 System.Globalization.NumberStyles.Integer,
                 System.Globalization.CultureInfo.InvariantCulture, out var delay) && delay >= 0)

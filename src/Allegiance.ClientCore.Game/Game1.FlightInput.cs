@@ -650,7 +650,7 @@ public sealed partial class Game1
                     break;
                 case EscapeUiAction.Credits: _creditsVisible = false; break;
                 case EscapeUiAction.ToggleMainMenu:
-                    if (_state == ClientState.Lobby && _filterActive) { ClearFilter(); break; }
+                    if (_state == ClientState.Lobby && BackFromLobby()) break;
                     ToggleMainMenu();
                     break;
                 case EscapeUiAction.None:
@@ -817,7 +817,7 @@ public sealed partial class Game1
         // transient connecting state don't run any flight logic; only Flying does.
         if (_state != ClientState.Flying)
         {
-            if (_state == ClientState.Lobby) UpdateLobby(ks);
+            if (_state == ClientState.Lobby && !ClickLobbyBack()) UpdateLobby(ks);
             else if (_state == ClientState.ConnectFailed) UpdateConnectFailed(ks);
             // P731 — the intro screen (no command-line args).
             else if (_state == ClientState.Intro) UpdateIntro(ks);
