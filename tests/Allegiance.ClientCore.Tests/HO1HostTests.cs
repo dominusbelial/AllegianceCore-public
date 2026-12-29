@@ -53,6 +53,15 @@ public sealed class HO1HostTests : IDisposable
     }
 
     [Fact]
+    public void A_small_computer_is_warned_and_not_forbidden()
+    {
+        Assert.All(SkirmishOptions.HostSizes, size => Assert.Null(HostAdvice.For(size, new(4, 8))));
+        Assert.Contains("processors", HostAdvice.For(SkirmishSize.Epic, new(2, 8)));
+        Assert.Contains("memory", HostAdvice.For(SkirmishSize.Large, new(4, 2)));
+        Assert.Null(HostAdvice.For(SkirmishSize.Medium, new(2, 2)));
+    }
+
+    [Fact]
     public void The_last_choices_come_back_without_the_password()
     {
         var setup = new HostSetup { Internet = true, StopAfterMatch = true };

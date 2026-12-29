@@ -192,7 +192,7 @@ public sealed class ServeCommand
     {
         yield return $"Starting \"{o.GameName}\": {o.Size}, {o.TeamSize} against {o.TeamSize}, {HostSetup.RaceName(o.PlayerCiv)} against {HostSetup.RaceName(o.EnemyCiv)}, bots {o.Difficulty}.";
         yield return $"Password: {(o.Password.Length > 0 ? "yes" : "none")}. After a match {(once ? "the host ends" : "the next one starts")}.";
-        if (HostAdvice.For(o.Size, HostAdvice.ThisComputer) is { } advice) yield return advice;
+        if (HostAdvice.For(o.Size, HostAdvice.ThisComputer) is { } advice) yield return advice + ".";
     }
 
     private sealed class Signals : IDisposable
