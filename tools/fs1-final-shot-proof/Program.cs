@@ -7,6 +7,8 @@
 // live --elsewhere leaves: the player goes through an aleph four seconds before a comrade destroys the base they were at.
 // live --elsewhere on --remote on: the same, but the game does not know the server as its own and asks it for the tape over the network.
 // live --kind kill|death|lastlife|capture|built|flag|artifact: another event ends the match (Staged.cs); --elsewhere and --remote as above.
+// live --kind clock: the time runs out; FS1_PASS then means that no replay came and says how long the result waited.
+// live --interrupt next|end: a new match begins, or a key ends the replay, one second into it.
 // live --tape off: the skirmish keeps no tape, so that only the player's own recording is shown.
 // --hud classic: the other HUD style. --hide on: as after Ctrl+F1.
 // All write moment.png, the picture two seconds after the base fell.
@@ -44,16 +46,16 @@ using var game = new Game1(new Game1.LaunchOptions
     PlayerName = "Pilot", LobbyUrl = "http://127.0.0.1:1", LobbyUrlExplicit = true, WindowWidth = size[0], WindowHeight = size[1],
     AutoProof = recording.Length == 0 ? plan : null,
     SkyTier = "procedural", SkyTierGiven = true,
-    VisualsOverride = "finalShot=on," + Option("--visuals", "remoteTimeline=on"),
+    VisualsOverride = Option("--visuals", "remoteTimeline=on"),   // the final shot is on for a new player
 });
 game.Content.RootDirectory = content;
 var film = new Film(game, recording, output, Option("--elsewhere", "") == "on", Option("--elsewhere", "") == "leaves", Option("--remote", "") == "on",
-    Option("--kind", "base"), Option("--tape", "on") == "on", Option("--hide", "") == "on");
+    Option("--kind", "base"), Option("--tape", "on") == "on", Option("--hide", "") == "on", Option("--interrupt", ""));
 game.Components.Add(film);
 game.Run();
 return film.Good ? 0 : 1;
 
-internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote, string kind, bool tape, bool hide) : DrawableGameComponent(game)
+internal sealed class Film(Game1 game, string recording, string output, bool elsewhere, bool leaves, bool remote, string kind, bool tape, bool hide, string interrupt) : DrawableGameComponent(game)
 {
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private readonly Stopwatch _watch = Stopwatch.StartNew();
@@ -63,6 +65,8 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
     private Sheet? _sheet;
     private readonly Staged _staged = new(kind, elsewhere);
     private byte[] _pixels = [];
+    private bool _interrupted;
+    private double _over = -1, _free = -1;
     private double _ended = -1, _began = -1, _asked = -1;
     private long _written;
     private int _shown = -1;
@@ -95,6 +99,14 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
         if (!playing && _began < 0 && _asked >= 0) _stateBefore = _state;
         if (!playing && _began > 0 && _ended < 0) { _ended = now; Console.WriteLine($"FS1 back in {_state}, the result waits: {typeof(Game1).GetProperty("ResultWaitsForFinalShot", Hidden)!.GetValue(game)}"); }
         if (playing && _began < 0) { _began = now; Console.WriteLine($"FS1 ready {now - _asked:0.0} s after the end"); }
+        if (_over < 0 && _asked >= 0 && ((ConnectionSession)Get("_session")!).World.GameOverResult is not null) _over = now;
+        if (_over >= 0 && _free < 0 && now > _over && !(bool)typeof(Game1).GetProperty("ResultWaitsForFinalShot", Hidden)!.GetValue(game)!) { _free = now; Console.WriteLine($"FS1 the result was free {now - _over:0.00} s after the end"); }
+        if (interrupt.Length > 0 && !_interrupted && playing && now > _began + 1)
+        {
+            _interrupted = true;
+            if (interrupt == "end") typeof(Game1).GetMethod("EndFinalShot", Hidden)!.Invoke(game, null);
+            else typeof(ClientWorld).GetField("_gameOver", Hidden)!.SetValue(((ConnectionSession)_live!).World, null);
+        }
         bool waiting = Get("_finalShotOpening") is not null || Get("_finalShotWinding") is not null;
         if (_asked >= 0 && now > _asked + (recording.Length == 0 ? 25 : 1) && !playing && !waiting && (_began < 0 || now > _ended + 3) || now > 150)
         {
@@ -102,10 +114,11 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
             _sheet?.Save(GraphicsDevice, Path.Combine(output, "sheet.png"));
             _ffmpeg?.StandardInput.Close();
             _ffmpeg?.WaitForExit();
-            Good = _began > 0 && ReferenceEquals(Get("_session"), _live) && Get("_rewatch") is null && (_state == _stateBefore || recording.Length == 0);   // after a real match the server calls everybody to the ready screen
+            if (kind == "clock") Good = _began < 0 && _free >= 0;
+            else Good = _began > 0 && (interrupt.Length == 0 || _ended < _began + 1.5) && ReferenceEquals(Get("_session"), _live) && Get("_rewatch") is null && (_state == _stateBefore || recording.Length == 0);   // after a real match the server calls everybody to the ready screen
             _frames.Sort();
             if (_frames.Count > 10) Console.WriteLine($"FS1 {_written} pictures, a frame takes {_frames[_frames.Count / 2]:0.0} ms, worst {_frames[^1]:0.0}");
-            Console.WriteLine(Good ? "FS1_PASS" : $"FS1_FAIL began={_began} state={_state}");
+            Console.WriteLine(Good ? "FS1_PASS" : $"FS1_FAIL began={_began} state={_state} {Get("_skirmishError")}");
             (_host as IDisposable)?.Dispose();
             game.Exit();
         }

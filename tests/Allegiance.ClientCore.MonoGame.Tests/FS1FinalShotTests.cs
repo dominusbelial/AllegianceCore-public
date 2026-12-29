@@ -100,7 +100,7 @@ public sealed class FS1FinalShotTests
     }
 
     [Fact]
-    public void The_final_shot_is_off_until_it_is_chosen() => Assert.False(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
+    public void A_new_player_sees_the_final_shot() => Assert.True(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
 
     [Theory]
     [InlineData("Raptor_bot", "Your last base was destroyed by Raptor_bot")]

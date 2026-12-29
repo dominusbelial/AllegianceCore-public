@@ -280,8 +280,9 @@ public sealed class ExplosionEjectaTests
     [Fact]
     public void Flag_off_creates_no_ejecta_and_only_the_volumetric_tier_uses_it()
     {
-        Assert.False(VisualFlags.Find(VisualFlags.ExplosionEjectaKey)!.DefaultOn);
+        Assert.True(VisualFlags.Find(VisualFlags.ExplosionEjectaKey)!.DefaultOn);
         var visuals = new VisualOptions();
+        visuals.SetToggle(VisualFlags.ExplosionEjectaKey, false);
         var pools = new FlightEffectPools();
         Assert.False(VisualFlags.ExplosionEjectaActive(visuals, EffectsQuality.Volumetric, EffectsDetail.Medium));
         Assert.Null(pools.SyncEjecta(false));
