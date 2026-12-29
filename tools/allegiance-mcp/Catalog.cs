@@ -331,11 +331,16 @@ internal static class Catalog
     /// </summary>
     public static short? FirstWeaponPartId(IEnumerable<ExpandedPartData> parts)
     {
+        // CR1: a nanite gun leads whatever its mount, so a repair pilot with a second gun stays a repair pilot.
         var core = RepresentativeCore();
+        short? first = null;
         foreach (var e in parts)
-            if (core.PartTypes.TryGetValue(e.PartId, out var p) && p.EquipmentType == EquipmentType.Weapon)
-                return e.PartId;
-        return null;
+            if (core.PartTypes.TryGetValue(e.PartId, out var p) && p.Type is DataPartTypeIGC.Weapon w)
+            {
+                if (core.ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var round) && round.Power < 0) return e.PartId;
+                first ??= e.PartId;
+            }
+        return first;
     }
 
     /// <summary>P539 — whether a hull id is a LIFEPOD hull (carries the real

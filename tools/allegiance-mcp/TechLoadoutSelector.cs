@@ -445,6 +445,21 @@ internal static class TechLoadoutSelector
             .ThenBy(o => o.HullId).FirstOrDefault();
     }
 
+    /// <summary>A real scout. <see cref="Classify"/> counts stealth fighters among the scouts because they see as far for their speed; those have the lead indicator.</summary>
+    internal static bool IsScoutShip(DataHullTypeIGC h) => Classify(h) == Showcase.HullRole.Scout && !h.HasCapability(DataHullTypeIGC.HabmLeadIndicator);
+
+    /// <summary>With everything unlocked a side can buy every race's ships: its own need no tech that only other races start with.</summary>
+    internal static bool IsOwnHull(StaticCore core, short civ, DataHullTypeIGC h)
+    {
+        var own = core.Civilizations[civ].TtbmBaseTechs;
+        for (int i = 0; i < Math.Min(own.Length, h.TtbmRequired.Length); i++)
+        {
+            int missing = h.TtbmRequired[i] & ~own[i];
+            if (missing != 0 && core.Civilizations.Values.Any(c => (c.TtbmBaseTechs[i] & missing) != 0)) return false;
+        }
+        return true;
+    }
+
     // Repair identity is projectile power < 0 (Igc/shipIGC.cpp:2608).
     // Use the same per-dock research, successor, mount and wallet gates as combat.
     internal static Selection? SelectSupport(StaticCore core, short civ, TechTreeBitMask techs,
@@ -481,11 +496,23 @@ internal static class TechLoadoutSelector
                 if (extra.Type is null) continue;
                 parts.Add(new(extra.PartId, 1, 0, ExpandedPartData.FullyMounted)); price += PartPrice(extra, 1);
             }
+            // A normal gun on a spare fixed mount (the pilot fires one gun at a time); one that takes no energy from the nanites comes first.
+            foreach (int spare in Enumerable.Range(0, Math.Min(h.MaxFixedWeapons, h.Hardpoints.Length)).Where(m => m != mount && m <= Allegiance.Core.Sim.ShipControlState.SelectedWeaponMask && h.Hardpoints[m].Fixed).Take(1))
+            {
+                var normal = legal.Where(p => p.Type is DataPartTypeIGC.Weapon w && h.CanMountPart(p, spare) && w.EnergyPerShot <= h.MaxEnergy && w.CAmmoPerShot <= h.MaxAmmo
+                        && core.ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var r) && r.Power > 0 && r.Speed > 0 && r.Lifespan > 0 && price + PartPrice(p, 1) <= budget)
+                    .OrderBy(p => ((DataPartTypeIGC.Weapon)p.Type).EnergyPerShot > 0 ? 1 : 0)
+                    .ThenByDescending(p => WeaponScore(core, p, Showcase.HullRole.Fighter)).ThenBy(p => p.PartId).FirstOrDefault();
+                if (normal.Type is null) continue;
+                parts.Add(new(normal.PartId, 1, (byte)spare, ExpandedPartData.FullyMounted)); price += PartPrice(normal, 1);
+            }
             var selected = Describe(c, Showcase.HullRole.Fighter, h.HullId, parts);
-            options.Add(selected with { Reason = $"role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits={techs.PopCount}; stable ID ties; hull={h.HullId} '{h.Name}'; cost={selected.Price}; "
+            options.Add(selected with { Reason = $"role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits={techs.PopCount}; stable ID ties; hull={h.HullId} '{h.Name}'; cost={selected.Price}; "
                 + string.Join(", ", parts.Select(p => $"{Part(core, p.PartId).EquipmentType}@{p.MountId}={p.PartId} '{Part(core, p.PartId).Name}' x{p.Amount}")) });
         }
-        var result = options.OrderBy(o => o.Price).ThenBy(o => o.HullId).FirstOrDefault();
+        // The scout is the ship that repairs (Domingo 2026-12-29), first the race's own; a fighter only where no scout can mount the gun.
+        var result = options.OrderBy(o => IsScoutShip(core.HullTypes[o.HullId]) ? 0 : 1).ThenBy(o => IsOwnHull(core, civ, core.HullTypes[o.HullId]) ? 0 : 1)
+            .ThenBy(o => o.Price).ThenBy(o => o.HullId).FirstOrDefault();
         if (BotDecisionRecorder.IsEnabled)
             BotDecisionRecorder.Record("Loadout", "SelectSupport",
                 new { civId = civ, techMask = techs.ToBytes(), dockTypeId = dockType, budget },

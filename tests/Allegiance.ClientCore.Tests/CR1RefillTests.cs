@@ -40,6 +40,25 @@ public sealed class CR1RefillPolicyTests
     public void Nobody_starts_a_ripcord_under_fire() => Assert.Equal(RefillWay.Station, Go(.2f, station: 80, ripcord: 15, calm: 1));
 
     [Fact]
+    public void With_a_ripcord_at_hand_it_leaves_at_half_hull()
+    {
+        Assert.Equal(Ripcord, Go(.45f, station: 80, ripcord: 25));
+        Assert.Equal(RefillWay.Station, Go(.45f, station: 10, ripcord: 25));
+        Assert.Equal(None, Go(.45f, station: 80));
+        Assert.Equal(None, Go(.45f, station: 80, ripcord: 25, calm: 1));
+        Assert.Equal(Ripcord, Go(.45f, station: 80, ripcord: 25, calm: 1, now: Ripcord));
+        Assert.Equal(None, Go(.55f, station: 80, ripcord: 25));
+    }
+
+    [Theory]
+    [InlineData(10, false)] [InlineData(16, true)] [InlineData(48, true)] [InlineData(50, false)]
+    public void A_teleport_probe_receives_only_while_it_outlives_the_countdown(double age, bool receives)
+    {
+        Assert.Equal(receives, RefillPolicy.ProbeReceives(age, 15, 60, 10));
+        Assert.False(RefillPolicy.ProbeReceives(age, -1, 60, 10));
+    }
+
+    [Fact]
     public void A_bomber_on_its_run_flies_on() => Assert.Equal(None, Go(.1f, bombs: true, carrier: 5, station: 5));
 
     [Fact]

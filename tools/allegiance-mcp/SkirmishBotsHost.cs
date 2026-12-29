@@ -124,8 +124,11 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
     /// <summary>Bombers, and bombers with escorts, of a side of 200 (Domingo 2026-12-26). A smaller side has the same share of them.</summary>
     private const int BombersAt200 = 8, BomberTeamsAt200 = 4;
 
-    /// <summary>BM1 — escorts and nanite pilots of the one bomber that leads a mission, of a side of 200: a twentieth of the side with the bombers around it.</summary>
-    private const int MissionEscortsAt200 = 10, MissionNanitesAt200 = 4;
+    /// <summary>BM1 — escorts of the one bomber that leads a mission, of a side of 200.</summary>
+    private const int MissionEscortsAt200 = 10;
+
+    /// <summary>Nanite pilots for every bomber on a run; a person's has one more.</summary>
+    private const int NanitesPerBomber = 2;
 
     /// <summary>The share of a side of <paramref name="side"/> pilots when a side of 200 has <paramref name="at200"/>, rounded up.</summary>
     internal static int ShareOfSide(int side, int at200, int least) => Math.Max(least, (side * at200 + 199) / 200);
@@ -172,7 +175,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         {
             args["hero_teams"] = JsonSerializer.SerializeToElement(teams);
             args["hero_escorts"] = JsonSerializer.SerializeToElement(4);
-            args["hero_nanites"] = JsonSerializer.SerializeToElement(2);
+            args["hero_nanites"] = JsonSerializer.SerializeToElement(NanitesPerBomber);
             if (TeamShare("ALLEGIANCE_BOMBER_WING", counts.Max(), BombersAt200, 2) is > 1 and <= 40 and var wing)
                 args["hero_wing"] = args["bombers_per_side"] = JsonSerializer.SerializeToElement(wing);
         }
@@ -181,8 +184,12 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
         {
             args["bomb_missions"] = JsonSerializer.SerializeToElement(true);
             args["mission_escorts"] = JsonSerializer.SerializeToElement(Math.Min(20, ShareOfSide(counts.Max(), MissionEscortsAt200, 1)));
-            args["mission_nanites"] = JsonSerializer.SerializeToElement(Math.Min(20, ShareOfSide(counts.Max(), MissionNanitesAt200, 1)));
+            args["mission_nanites"] = JsonSerializer.SerializeToElement(NanitesPerBomber);
             args["mission_wing"] = JsonSerializer.SerializeToElement(Math.Min(40, ShareOfSide(counts.Max(), BombersAt200, 2)));
+            args["teleports"] = JsonSerializer.SerializeToElement(true);
+            // Enough pilots for all bombers that fly together, and a tenth of what is left for the others.
+            int side = counts.Max(), bombers = Math.Min(40, ShareOfSide(side, BombersAt200, 2)) * NanitesPerBomber + 1;
+            if (side > 12) args["support_share"] = JsonSerializer.SerializeToElement(Math.Round(Math.Min(0.25, (bombers + 0.1 * (side - bombers)) / side), 3));
         }
         if (startSeed is { } seed) args["start_seed"] = JsonSerializer.SerializeToElement(seed);
         return args;

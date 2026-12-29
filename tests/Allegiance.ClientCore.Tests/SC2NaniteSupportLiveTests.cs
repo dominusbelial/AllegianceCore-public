@@ -180,7 +180,7 @@ public sealed class SC2NaniteSupportLiveTests(ITestOutputHelper output)
             targetPeer.CommandControls(new(0,0,0,0), 0);
             long shipBefore = mission.Skills!.Count(side, ShowcaseSkill.NaniteShip);
             float creditBefore = source.Repair;
-            Wait(() => mission.Skills.Count(side, ShowcaseSkill.NaniteShip) >= shipBefore + 3 && target.Fraction > .7f);
+            Wait(() => mission.Skills.Count(side, ShowcaseSkill.NaniteShip) >= shipBefore + 3 && target.Fraction >= 1f);   // whole: until then the pilot goes on with its order
             Assert.True(source.Repair > creditBefore);
             output.WriteLine($"[repair-trace] pilot={pilot.Name} ship={source.Id} side={side} kind=ship target={target.Id} hull=0.500->{target.Fraction:F5} nativeRepairCredit={source.Repair-creditBefore:F5} effectiveHits={mission.Skills.Count(side, ShowcaseSkill.NaniteShip)-shipBefore}");
             long stationBefore = mission.Skills.Count(side, ShowcaseSkill.NaniteStation);

@@ -192,6 +192,8 @@ public sealed partial class Game1
             // proof (e.g. Epic for the recorder on/off A-B measurement).
             if (Enum.TryParse<SkirmishSize>(Environment.GetEnvironmentVariable("ALLEGIANCE_SKIRMISH_SIZE"), ignoreCase: true, out var proofSize))
                 observerOptions = observerOptions with { Size = proofSize };
+            if (Environment.GetEnvironmentVariable("ALLEGIANCE_SKIRMISH_TECH") is { Length: > 0 } proofTech)   // CR1 — "unlocked" and so on
+                observerOptions = observerOptions with { TechMode = proofTech };
             BeginSkirmish(observerOptions);
         }
         if (_skirmishStart is { IsCompleted: true } start)

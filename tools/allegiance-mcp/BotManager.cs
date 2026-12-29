@@ -1878,6 +1878,7 @@ internal sealed partial class BotManager : IDisposable
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
                 BombMissionTick(snap, now);   // BM1
+                TeleportTick(snap, now);   // CR1
                 if (_commandMoves > 0) SettleCommand(snap, now);   // AC1
                 else if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
                 {
@@ -3462,7 +3463,8 @@ bool isThreat =
 
         // Turn to face the LEAD direction; angleToLead = the residual angle by
         // which the nose still misses the lead (native turnToFace's return).
-        var (yaw, pitch, angleToLead) = SteerTowardDirection(orient, aimDir);
+        var (yaw, pitch, angleToLead) = stationTarget || probeTarget ? SteerTowardDirection(orient, aimDir)
+            : SteerWithTarget(bot, cs, orient, aimDir, targetPos - myPos, targetVel - myVel);
 
         // Throttle law (shipIGC.cpp:2474): "fly hard" — 0.5 (angled away) …
         // 1.0 (nose on the lead).
@@ -3575,6 +3577,28 @@ bool isThreat =
         float yaw = Math.Clamp(2f * body.Y, -1f, 1f);
         float pitch = Math.Clamp(2f * -body.X, -1f, 1f);
         return (yaw, pitch, angle);
+    }
+
+    /// <summary>The same for a target that moves: the nose also turns as fast as the line to the target does. Native's <c>turnToFace</c>
+    /// (common.cpp:152-255) turns as fast as it must; the law above alone always stays behind, and most rounds passed behind a crossing ship.</summary>
+    /// <param name="offset">From the ship to the target.</param>
+    /// <param name="motion">The target's velocity less the ship's.</param>
+    /// <param name="maxYaw">Radians a second.</param>
+    internal static (float Yaw, float Pitch, float AngleToLead) SteerWithTarget(Orientation orient, Vector3 dir, Vector3 offset, Vector3 motion, float maxYaw, float maxPitch)
+    {
+        var (yaw, pitch, angle) = SteerTowardDirection(orient, dir);
+        float distance2 = offset.LengthSquared();
+        if (angle >= MathF.PI * .5f || distance2 < 1f || maxYaw <= 0f || maxPitch <= 0f) return (yaw, pitch, angle);
+        var spin = orient.TimesInverse(Vector3.CrossProduct(offset, motion) / distance2);
+        var body = orient.TimesInverse(Vector3.CrossProduct(orient.GetForward(), dir));
+        return (Math.Clamp(2f * body.Y + spin.Y / maxYaw, -1f, 1f), Math.Clamp(-2f * body.X - spin.X / maxPitch, -1f, 1f), angle);
+    }
+
+    private static (float Yaw, float Pitch, float AngleToLead) SteerWithTarget(ActiveBot bot, ConnectionSession cs, Orientation orient, Vector3 dir, Vector3 offset, Vector3 motion)
+    {
+        if (!Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var hull)) return SteerTowardDirection(orient, dir);
+        float rate = cs.World.GlobalAttributesFor(bot.Side).Get(GlobalAttributeSet.TurnRate);
+        return SteerWithTarget(orient, dir, offset, motion, hull.MaxTurnRates[ControlData.AxisYaw] * rate, hull.MaxTurnRates[ControlData.AxisPitch] * rate);
     }
 
     /// <summary>P558 — the nearest DIFFERENT-side ship co-located in the bot's
@@ -5204,6 +5228,7 @@ bool isThreat =
         // branch reads it (1 Hz per bot, own world only).
         _ = BotEconomyFree(bot, now);
 
+        bot.DropsTeleportProbes = _teleports;
         MaybeUseDispensers(bot, cs, now);
 
         if (TryDriveInfectionRetreat(bot, cs, now)) return;

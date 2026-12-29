@@ -114,11 +114,13 @@ internal static partial class McpTools
                         base_truce_minutes = new { @default = 0, description = "Showcase preset: for this many minutes after the spawn, bombers fight at the battle sector and leave enemy bases alone. The final attack is not held back. 0 = off. A list gives each side its own length by side number (the last also counts for later sides), so that one side attacks first.", anyOf = new object[] { new { type = "number", minimum = 0, maximum = 240 }, new { type = "array", minItems = 1, maxItems = 6, items = new { type = "number", minimum = 0, maximum = 240 } } } },
                         hero_teams = new { type = "integer", @default = 0, minimum = 0, maximum = 20, description = "Showcase preset: so many bombers of each side get a team of their own, first the bomber a person flies, then the bots' turret bombers. 0 = none." },
                         hero_escorts = new { type = "integer", @default = 6, minimum = 0, maximum = 20, description = "With hero_teams: fighters in each team. They fly around the bomber and shoot what comes near." },
-                        hero_nanites = new { type = "integer", @default = 3, minimum = 0, maximum = 20, description = "With hero_teams: nanite pilots in each team. They repair nothing but the bomber." },
+                        hero_nanites = new { type = "integer", @default = 3, minimum = 0, maximum = 20, description = "With hero_teams: nanite pilots for every bomber on a run, one more for a person's. They repair nothing but the bomber." },
                         hero_wing = new { type = "integer", @default = 0, minimum = 0, maximum = 40, description = "With hero_teams: so many bombers, the person's included, fly together. The bots' bombers wait outside the base of a person's docked bomber, fly around it and attack the enemy base it leads them to, also during a base truce." },
                         bomb_missions = new { type = "boolean", @default = false, description = "Showcase preset: the bot commander of a side orders one pilot after another to lead a bomb run on one enemy base, after the base truce and with a pause between two runs. The leader gets gunners, escorts, nanite pilots and a wing. While a person commands the side, that person orders the runs." },
                         mission_escorts = new { type = "integer", @default = 4, minimum = 0, maximum = 20, description = "With bomb_missions: escorts of the leader when hero_teams gives none." },
-                        mission_nanites = new { type = "integer", @default = 2, minimum = 0, maximum = 20, description = "With bomb_missions: nanite pilots of the leader when hero_teams gives none." },
+                        mission_nanites = new { type = "integer", @default = 2, minimum = 0, maximum = 20, description = "With bomb_missions: nanite pilots for every bomber on the run, one more for a person's, when hero_teams gives none." },
+                        teleports = new { type = "boolean", @default = false, description = "Showcase preset: each side builds a Teleport base in its home sector when no research plan does, and scouts drop teleport probes there until it stands. Damaged bots ripcord to them." },
+                        support_share = new { type = "number", minimum = 0, maximum = 1, description = "The share of each side that repairs with nanite guns. Without it ALLEGIANCE_BOT_SUPPORT_SHARE, or else 0.1." },
                         mission_wing = new { type = "integer", @default = 3, minimum = 0, maximum = 40, description = "With bomb_missions: so many bombers, the leader's included, fly together." },
                         bot_voice_lines = new { type = "number", @default = 0, minimum = 0, maximum = 60, description = "Showcase preset: bots speak to their own team with the voice lines of the quick chat (a kill, a lost ship, heavy damage, the start of an attack), at most this many a minute on each side. 0 = silent." },
                         early_strikes = new { type = "boolean", @default = false, description = "MA-034 — each side strikes an observed enemy station before the final phase, as soon as enough pilots carry station-damaging weapons and have a route. Also keeps every wing demand within what the side can field. Set finale_deadline_seconds to the server's own finale timeout." },
@@ -675,6 +677,7 @@ internal static partial class McpTools
             throw new ArgumentException("spawn_scenario: bot_voice_lines must be a number from 0 to 60");
         var heroTeams = BotManager.ReadHeroTeams(args);
         var bombMissions = BotManager.ReadBombMissions(args);
+        bool teleports = BotManager.ReadTeleports(args);
         var finaleSettings = preset is "flags" or "artifacts" or "conquest" or "kills" ? new ShowcaseFinale.Settings(AfterMinutes: 0)
             : ReadFinaleSettings(args, preset == "showcase");
         var finaleNames = new List<string>();
@@ -848,7 +851,7 @@ internal static partial class McpTools
         bool paceHome = OptBool(args, "pace_home", def: false);
         var homeRoster = new HomeRoster();
         var supportOrdinals = new Dictionary<short, int>();
-        var supportConfig = BotManager.SupportSettings.Read(DriverEnvironment.Get);
+        var supportConfig = BotManager.SupportSettings.Read(DriverEnvironment.Get, args);
         for (int si = 0; si < slots.Count; si++)
         {
             var slot = slots[si];
@@ -932,6 +935,7 @@ internal static partial class McpTools
         mgr.SetVoiceLines(voiceLines);
         mgr.SetHeroTeams(heroTeams);
         mgr.SetBombMissions(bombMissions.On, bombMissions.Team);
+        mgr.SetTeleports(teleports);
         var finale = mgr.ConfigureFinale(finaleSettings, finaleNames);
         var (faRep, fbRep) = BuildFleetReport(core, slots, batch);
         var summary = new

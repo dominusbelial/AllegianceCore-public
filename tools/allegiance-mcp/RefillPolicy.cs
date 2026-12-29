@@ -16,6 +16,10 @@ internal static class RefillPolicy
     internal const float CriticalHull = 0.35f;
     /// <summary>Hurt: only to a carrier that is near.</summary>
     internal const float HurtHull = 0.6f;
+    /// <summary>With a ripcord at hand a ship leaves the fight this early: later nobody lives to use it.</summary>
+    internal const float RipcordHull = 0.5f;
+    /// <summary>So long the server may take to begin the countdown.</summary>
+    internal const double AnswerSeconds = 2;
     internal const float EmptyAmmo = 0.05f;
     internal const double NearSeconds = 25;
     /// <summary>A ripcording ship can neither steer nor thrust (shipIGC.cpp:2885, 2962): not while somebody hits it, and only when it saves this much.</summary>
@@ -56,6 +60,10 @@ internal static class RefillPolicy
     /// <summary>The bots are spread over several programs, and none sees where the others' bots are going: they take turns.</summary>
     internal static bool MayStart(double clock, int program, int programs) => programs <= 1 || (long)(clock / Turn) % programs == program;
 
+    /// <summary>A teleport probe that receives a ship which asks now (Sim/Probe.cs CanRipcord).</summary>
+    internal static bool ProbeReceives(double age, float delay, float lifespan, float countdown) =>
+        delay >= 0f && age >= delay && age + countdown + 1.0 <= lifespan;
+
     /// <param name="NeedsAmmo">It carries a gun that uses ammunition.</param>
     /// <param name="Bombs">It is on its way to a base with bombs: its load is worth more than the ship.</param>
     /// <param name="CarrierSeconds">Infinite when there is none it can land on or another ship is using it; without a way the same for the others.</param>
@@ -67,7 +75,8 @@ internal static class RefillPolicy
     internal static RefillWay Decide(View v)
     {
         if (v.Bombs || v.Hull <= 0) return RefillWay.None;
-        bool critical = v.Hull < CriticalHull, empty = v.NeedsAmmo && v.Ammo < EmptyAmmo;
+        bool leaves = v.Hull < RipcordHull && double.IsFinite(v.RipcordSeconds) && (v.CalmFor >= CalmSeconds || v.OnTheWay == RefillWay.Ripcord);
+        bool critical = v.Hull < CriticalHull || leaves, empty = v.NeedsAmmo && v.Ammo < EmptyAmmo;
         bool going = v.OnTheWay != RefillWay.None && (v.Hull < Repaired || empty);
         if (!critical && !going)
             return (v.Hull < HurtHull || empty) && v.CarrierSeconds <= NearSeconds ? RefillWay.Carrier : RefillWay.None;

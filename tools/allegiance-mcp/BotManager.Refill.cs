@@ -28,6 +28,7 @@ internal sealed partial class BotManager
         public double Since, RestUntil = double.NegativeInfinity, LastHit = double.NegativeInfinity, RipcordAt = double.NegativeInfinity;
         public float LastHull = 1f;
         public DataStationIGC Home;
+        public short RipcordSector = -1;
 
         public void End(double restUntil = double.NegativeInfinity) { Way = RefillWay.None; Carrier = -1; Home = default; RestUntil = restUntil; }
         public void NewShip(short ship) { End(); Ship = ship; LastHull = 1f; LastHit = RipcordAt = double.NegativeInfinity; }
@@ -101,16 +102,25 @@ internal sealed partial class BotManager
                 && part.Type is DataPartTypeIGC.Weapon { CAmmoPerShot: > 0 });
             var (carrier, carrierSeconds) = NearestCarrier(world, me, trip, now, DateTime.UtcNow.TimeOfDay.TotalSeconds);
             double stationSeconds = double.PositiveInfinity, ripcordSeconds = double.PositiveInfinity;
-            if (hull < RefillPolicy.CriticalHull || before != RefillWay.None)
-                foreach (var station in DockableHomes(bot, cs))
+            if (before == RefillWay.Ripcord && me.SectorId == trip.RipcordSector)
+            {
+                LogRefill(bot, $"came out of the ripcord in sector {me.SectorId}");
+                before = trip.Way = RefillWay.Station;
+            }
+            (double Seconds, short Sector, DataStationIGC Home) ripcord = (double.PositiveInfinity, -1, default);
+            if (hull < RefillPolicy.RipcordHull || before != RefillWay.None)
+            {
+                var homes = DockableHomes(bot, cs);
+                foreach (var station in homes)
                 {
                     double seconds = FinaleTravelSeconds(core, world, me, station.ClusterId, Vec3(station.Position), stopShort: 0);
                     if (seconds < stationSeconds) (stationSeconds, trip.Home) = (seconds, station);
-                    if (station.ClusterId != me.SectorId && !type.HasCapability(DataHullTypeIGC.HabmNoRipcord)
-                        && (countdown || now - trip.RipcordAt >= RefillPolicy.RipcordAgainSeconds)
-                        && core.StationTypes[station.StationTypeId].HasCapability(DataStationTypeIGC.SabmRipcord))
-                        ripcordSeconds = Math.Min(ripcordSeconds, type.RipcordSpeed + 5);
                 }
+                double asked = now - trip.RipcordAt;
+                if (before == RefillWay.Ripcord ? countdown || asked < RefillPolicy.AnswerSeconds : asked >= RefillPolicy.RipcordAgainSeconds)
+                    ripcord = QuickestRipcord(core, world, me, type, homes);
+                ripcordSeconds = ripcord.Seconds;
+            }
             // A bomber delivers what it carries; its escorts save themselves only when they must.
             bool bombs = FliesBomber(me.HullId) || bot.FinaleBomberActive || LeadsMission(bot) || OnStrike(bot) && hull >= RefillPolicy.CriticalHull;
             way = RefillPolicy.Decide(new(hull, pose.AmmoFraction, gun, bombs, carrierSeconds, stationSeconds, ripcordSeconds, now - trip.LastHit, before));
@@ -118,16 +128,13 @@ internal sealed partial class BotManager
             bool near = way == RefillWay.Ripcord && world.Ships.Values.Any(s => s.SideId >= 0 && s.SideId != bot.Side && !world.AreAllied(bot.Side, s.SideId)
                 && s.SectorId == me.SectorId && s.StationId < 0 && s.ParentId < 0 && FlagVisible(world, s) && !Catalog.IsLifepodHull(s.HullId) && s.Latest is { } its
                 && CombatTargetSelector.ClassifyTargetId(s.HullId) != BotTargetClass.MinerDrone && (its.Position - pose.Position).Length() < RefillPolicy.TooNear);
-            if (near || way == RefillWay.Ripcord && countdown && now - trip.LastHit < 0.5) way = double.IsFinite(carrierSeconds) && carrierSeconds < stationSeconds ? RefillWay.Carrier
+            if (near || way == RefillWay.Ripcord && countdown && now - trip.LastHit < 0.5) way = hull >= RefillPolicy.CriticalHull ? RefillWay.None : double.IsFinite(carrierSeconds) && carrierSeconds < stationSeconds ? RefillWay.Carrier
                 : double.IsFinite(stationSeconds) ? RefillWay.Station : RefillWay.None;
             if (way == RefillWay.Carrier) trip.Carrier = carrier!.ShipId;
-            if (way == RefillWay.Ripcord && before != RefillWay.Ripcord)
+            if (way == RefillWay.Ripcord)
             {
-                // Only a sector with a station that can be the anchor.
-                var anchor = DockableHomes(bot, cs).Where(s => s.ClusterId != me.SectorId && core.StationTypes[s.StationTypeId].HasCapability(DataStationTypeIGC.SabmRipcord))
-                    .OrderBy(s => FlagDistance(bot, s.ClusterId, Vec3(s.Position))).ThenBy(s => s.StationId).First();
-                trip.Home = anchor;
-                trip.RipcordAt = now;
+                trip.Home = ripcord.Home;
+                if (before != RefillWay.Ripcord) (trip.RipcordSector, trip.RipcordAt) = (ripcord.Sector, now);
             }
         }
 
@@ -152,9 +159,9 @@ internal sealed partial class BotManager
             {
                 RefillWay.Carrier => $"to carrier {trip.Carrier}",
                 RefillWay.Station => $"home to station {trip.Home.StationId}",
-                _ => $"ripcords to sector {trip.Home.ClusterId}",
+                _ => $"ripcords to sector {trip.RipcordSector}",
             });
-            if (way == RefillWay.Ripcord) cs.SendRipcordRequest(trip.Home.ClusterId);
+            if (way == RefillWay.Ripcord) cs.SendRipcordRequest(trip.RipcordSector);
         }
         trip.Way = way;
         if (way == RefillWay.Carrier) CarrierQueue.Comes(bot.ShipId, trip.Carrier, now); else CarrierQueue.Leaves(bot.ShipId);
@@ -162,6 +169,38 @@ internal sealed partial class BotManager
         if (way == RefillWay.Carrier) { FlyToCarrier(bot, cs, trip.Carrier, now); return true; }
         FlyHomeToDock(bot, cs, trip.Home, now);     // in a countdown the server lets the ship only drift
         return true;
+    }
+
+    /// <summary>Where a ripcord brings the ship closest to a dock. In every sector it is the anchor the server takes there (Server.cs FindRipcordModel):
+    /// a teleport station, the newest teleport probe that still stands when the ship arrives, or a ship that receives. The caller holds the gate.</summary>
+    private static (double Seconds, short Sector, DataStationIGC Home) QuickestRipcord(StaticCore core, ClientWorld world, ShipEntity me, DataHullTypeIGC type, DataStationIGC[] homes)
+    {
+        (double Seconds, short Sector, DataStationIGC Home) best = (double.PositiveInfinity, -1, default);
+        if (type.HasCapability(DataHullTypeIGC.HabmNoRipcord)) return best;
+        var anchors = new Dictionary<short, Vector3>();
+        foreach (var station in world.Stations.Values)
+            if (station.SideId == me.SideId && station.Position is { Length: 3 } && core.StationTypes.TryGetValue(station.StationTypeId, out var its)
+                && its.HasCapability(DataStationTypeIGC.SabmRipcord)) anchors.TryAdd(station.ClusterId, Vec3(station.Position));
+        foreach (var probe in world.Probes.Values.OrderByDescending(p => p.Time0ServerSeconds))
+            if (probe.SideId == me.SideId && core.ProbeTypes.TryGetValue(probe.ProbetypeId, out var its)
+                && RefillPolicy.ProbeReceives(world.SimulationTimeSeconds - probe.Time0ServerSeconds, its.DtRipcord, its.Lifespan, type.RipcordSpeed))
+                anchors.TryAdd(probe.ClusterId, probe.Position);
+        short receives = type.HasCapability(DataHullTypeIGC.HabmCanLtRipcord) ? (short)(DataHullTypeIGC.HabmIsRipcordTarget | DataHullTypeIGC.HabmIsLtRipcordTarget)
+            : DataHullTypeIGC.HabmIsRipcordTarget;
+        foreach (var ship in world.Ships.Values)
+            if (ship.ShipId != me.ShipId && ship.SideId == me.SideId && ship is { StationId: < 0, ParentId: < 0, SectorId: >= 0, IsDead: false, IsGone: false }
+                && ship.Latest is { HullFraction: > 0f } pose && core.HullTypes.TryGetValue(ship.HullId, out var its) && (its.HabmCapabilities & receives) != 0)
+                anchors.TryAdd(ship.SectorId, pose.Position);
+        foreach (var (sector, at) in anchors)
+        {
+            if (sector == me.SectorId) continue;
+            foreach (var home in homes)
+            {
+                double seconds = type.RipcordSpeed + TravelSeconds(core, world, me.HullId, sector, at, home.ClusterId, Vec3(home.Position));
+                if (seconds < best.Seconds) best = (seconds, sector, home);
+            }
+        }
+        return best;
     }
 
     /// <summary>Into the bay of a friendly carrier, through alephs if need be.</summary>
