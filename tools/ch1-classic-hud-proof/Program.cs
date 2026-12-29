@@ -1,10 +1,11 @@
 // CH1 — every HUD part and pop-up of the real client in one skin after the other, in a fixed scene.
 //
-//   ch1-classic-hud-proof <output dir> [--size 1920x1080] [--skins classic,modern] [--scenes flight,map,...] [--raw] [--switch]
+//   ch1-classic-hud-proof <output dir> [--size 1920x1080] [--skins classic,modern] [--scenes flight,map,...] [--raw] [--switch] [--bar] [--overlaps]
 //
 // One run is one window size (SDL's offscreen driver keeps its first). It uses only names that exist before CH1 too, so the
 // same tool makes the pictures "before". --raw also writes the pixels, to compare two builds. --switch presses the look key in flight,
-// in the hangar and over open pop-ups and checks the frame after it. Run it from the repository root.
+// in the hangar and over open pop-ups and checks the frame after it. --bar shows every scene with the
+// skirmish line and the AI lines, as in an offline battle; --overlaps looks what they and the panes cover. Run it from the repository root.
 using System.Collections;
 using System.Diagnostics;
 using System.Reflection;
@@ -55,15 +56,15 @@ try
         WindowWidth = size[0], WindowHeight = size[1], AutoProof = plan,
     });
     game.Content.RootDirectory = content;
-    var proof = new Proof(game, server, plan, output, args.Contains("--raw"));
-    if (args.Contains("--switch")) proof.Switches(); else proof.Pictures(skins, scenes);
+    var proof = new Proof(game, server, plan, output, args.Contains("--raw"), args.Contains("--bar") || args.Contains("--overlaps"));
+    if (args.Contains("--switch")) proof.Switches(); else if (args.Contains("--overlaps")) proof.Overlaps(skins, scenes); else proof.Pictures(skins, scenes);
     failures = proof.Failures;
 }
 finally { Directory.Delete(profile, true); }
 Console.WriteLine(failures == 0 ? "CH1_PASS" : $"CH1_FAIL {failures}");
 Environment.Exit(failures == 0 ? 0 : 1);
 
-sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProofPlan plan, string output, bool raw)
+sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProofPlan plan, string output, bool raw, bool bar)
 {
     public static readonly string[] All =
     [
@@ -177,13 +178,15 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
         foreach (string skin in skins)
         {
             Skin(skin);
+            var line = bar ? Battlefield() : () => { };
             var undo = Open(scene);
             // A frame of the game itself, so that everything it prepares in Update is there; then the still one.
             Frames(2);
             Set("_hudSkinNoticeUntil", 0d);
             Settle(scene);
-            Save($"{scene}-{skin}", Draw());
+            Save($"{(bar ? "bar-" : "")}{scene}-{skin}", bar ? WithPilot(Draw) : Draw());
             undo();
+            line();
             Frames(1);
         }
         Console.WriteLine($"CH1 scene {scene}");
@@ -362,7 +365,9 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
             case "gameover":
                 var world = Session.World;
                 var over = typeof(ClientWorld).GetField("_gameOver", Hidden)!;
-                over.SetValue(world, GameOver.ForMission(server.Missions[0], 0, "Alpha has destroyed every enemy base.")); return () => over.SetValue(world, null);
+                over.SetValue(world, GameOver.ForMission(server.Missions[0], 0, "Alpha has destroyed every enemy base."));
+                Set("_finalShotAsked", true);   // no replay before it
+                return () => over.SetValue(world, null);
             default: throw new ArgumentException("no scene " + scene);
         }
     }
@@ -373,6 +378,23 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
         if (lod.Visible != on) typeof(LodControl).GetProperty("Visible")!.SetValue(lod, on);
     }
 
+    /// <summary>The own battle with its lines: the skirmish line, the AI pilot's and the AI commander's.</summary>
+    private Action Battlefield()
+    {
+        object all = Info("_chatFilterChatsToAll").GetValue(game)!;
+        Set("_chatFilterChatsToAll", false);
+        for (int i = 0; i < 4; i++) Talk();   // the pane is full up to its first line
+        Set("_skirmish", Battle());
+        return () => { Set("_skirmish", null); Set("_chatFilterChatsToAll", all); };
+    }
+
+    /// <summary>One picture while a bot has the ship; Update would end that at once.</summary>
+    private Color[] WithPilot(Func<Color[]> draw)
+    {
+        Set("_aiPilot", Activator.CreateInstance(Info("_aiPilot").FieldType, Hidden, null, [Session], null));
+        try { return draw(); } finally { Set("_aiPilot", null); }
+    }
+
     private static SkirmishHost Battle()
     {
         var battle = (SkirmishHost)RuntimeHelpers.GetUninitializedObject(typeof(SkirmishHost));
@@ -381,6 +403,7 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
         Put("<Options>k__BackingField", new SkirmishOptions());
         Put("_commandGate", new object());
         Put("_ready", new TaskCompletionSource());
+        Put("_benchmarkTicks", new List<double>());
         Put("_server", RuntimeHelpers.GetUninitializedObject(typeof(Allegiance.Server.Server)));
         return battle;
     }
@@ -446,5 +469,87 @@ sealed partial class Proof
         int count = 0;
         for (int i = 0; i < a.Length; i++) if (a[i] != b[i]) count++;
         return count;
+    }
+}
+
+sealed partial class Proof
+{
+    /// <summary>With the skirmish line at the top: under it there is only the view, it leaves the chat free, no page that fills the window has
+    /// the AI lines on it, and SYSTEMS and ROLL are apart.</summary>
+    public void Overlaps(string[] skins, string[] scenes)
+    {
+        Until(() => Get<bool>("_dockedActive") && Get<object?>("_shopModel") is not null, 60, "docked");
+        Quiet();
+        Frames(30);
+        foreach (string scene in scenes.Where(Docked)) foreach (string skin in skins) Overlaps(scene, skin);
+        if (scenes.All(Docked)) return;
+        Launch();
+        // Another camera, or another state of the client: there is no picture of the view alone.
+        foreach (string scene in scenes.Where(s => !Docked(s) && s is not ("chase" or "command" or "ready"))) foreach (string skin in skins) Overlaps(scene, skin);
+    }
+
+    private void Bare(bool on) => typeof(Game1).GetProperty("SkirmishBarBare", Hidden)!.SetValue(game, on);
+
+    private void Overlaps(string scene, string skin)
+    {
+        Skin(skin);
+        var line = Battlefield();
+        Bare(true);
+        Set("_hudHidden", true);
+        if (Docked(scene)) Set("_hangarOnly", true);
+        Frames(2);
+        Settle(scene);
+        var view = Draw();
+        Set("_hudHidden", false);
+        Settle(scene);
+        var flight = Draw();   // what is under a page that fills the window
+        var undo = Open(scene);
+        Frames(2);
+        Set("_hudSkinNoticeUntil", 0d);
+        Settle(scene);
+        var page = WithPilot(Draw);
+        string at = $"{scene} {skin} {game.GraphicsDevice.PresentationParameters.BackBufferWidth}x{game.GraphicsDevice.PresentationParameters.BackBufferHeight}";
+        object? shown = Info("_skirmishBar").GetValue(game);
+        Check(shown is not null, $"{at}: the skirmish line is there");
+        if (shown is not null)
+        {
+            var box = (Rectangle)shown.GetType().GetProperty("Box")!.GetValue(shown)!;
+            bool across = (bool)shown.GetType().GetProperty("Across")!.GetValue(shown)!;
+            // The chat goes on under a page; the line over a page is opaque.
+            var chat = new Rectangle((int)ChatPaneLayout.Left(game.GraphicsDevice.PresentationParameters.BackBufferWidth), 0, ChatPaneLayout.Width, ChatPaneLayout.BottomFromTop);
+            int width = game.GraphicsDevice.PresentationParameters.BackBufferWidth, covered = 0;
+            for (int y = 0; y < box.Bottom; y++)
+                for (int x = 0; x < box.Right; x++) if (page[y * width + x] is var there && there != Color.Black && there != view[y * width + x] && !(across && (chat.Contains(x, y) || there == flight[y * width + x]))) covered++;
+            Check(covered == 0, $"{at}: {covered} pixels under the skirmish line {box}");
+            Check(across || !box.Intersects(chat), $"{at}: the chat {chat} beside the skirmish line {box}");
+            foreach (var pane in Get<List<Rectangle>>("_paneAreas")) Check(!pane.Intersects(box), $"{at}: a pane {pane} beside the skirmish line {box}");
+            foreach (string name in new[] { "_aiPilotBox", "_aiCommanderBox" })
+            {
+                var ai = Get<Rectangle>(name);
+                Check(across ? ai.IsEmpty : !ai.IsEmpty && !ai.Intersects(box), $"{at}: {name} {ai}");
+            }
+        }
+        var hud = Get<HudRenderer>(skin == "modern" ? "_modernHudRenderer" : "_hudRenderer");
+        if (scene == "flight" && skin == "modern")
+        {
+            Rectangle Area(string name) => typeof(HudRenderer).GetProperty(name, Hidden)!.GetValue(hud) as Rectangle? ?? default;
+            Rectangle roll = Area("RollArea"), systems = Area("SystemsArea");
+            Check(!roll.IsEmpty && !roll.Intersects(systems), $"{at}: ROLL {roll}, SYSTEMS {systems}");
+        }
+        if (scene == "loadout" && skin == "modern")
+        {
+            // A button is where it is drawn, also below the line.
+            var button = Get<LoadoutV2Layout>("_loadoutV2Layout").Elements.First(e => e.Kind == LoadoutV2Layout.Kind.Back).Bounds;
+            Set("_hangarScriptMouse", new Microsoft.Xna.Framework.Input.MouseState((int)(button.X + button.Width / 2), (int)(button.Y + 2 + Get<int>("_pageTop")), 0,
+                default, default, default, default, default));
+            Frames(2);
+            var over = Get<LoadoutV2Input>("_loadoutV2InputState").HoverIn(Get<LoadoutV2Layout>("_loadoutV2Layout"));
+            Check(over?.Kind == LoadoutV2Layout.Kind.Back, $"{at}: the mouse at the top of Back finds {over?.Kind}");
+            Set("_hangarScriptMouse", null);
+        }
+        undo();
+        line();
+        Bare(false);
+        Frames(1);
     }
 }
