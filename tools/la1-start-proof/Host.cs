@@ -44,7 +44,7 @@ internal static class Host
         // The bots' program of a build from source looks for .NET here.
         if (Environment.GetEnvironmentVariable("DOTNET_ROOT") is null) Environment.SetEnvironmentVariable("DOTNET_ROOT", Path.GetFullPath(Path.Combine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "../../..")));
         client.Model.Show(StartPage.First); client.Click("Button:Host a game");
-        Setup(client).Choose(o => o with { Size = SkirmishSize.Small });
+        Setup(client).Choose(o => o with { Size = SkirmishSize.Small, Password = "word" });
         int port = FreePort();
         Setup(client).Set(HostField.Port, port.ToString());
         client.Click("Button:Only host");

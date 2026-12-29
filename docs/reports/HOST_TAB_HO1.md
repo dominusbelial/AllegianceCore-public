@@ -98,7 +98,18 @@ processors or less memory than was tried, and forbids nothing. Grand (200v200) i
 What these numbers do not say: these cores are fast, an old computer needs more; "Host and play" also has to draw the
 game on the same computer, and that was not measured; big battles late in a match, with many people, were not measured.
 
-LANTEST
+### Two computers in one network
+
+The server ran on one virtual machine, two guest programs on another; both machines are guests of one physical host. The
+guests found the game with discovery, one played over UDP and one over TCP, and they stayed for four and a half minutes
+of a match that was already 30 minutes old:
+
+| Size | Step, mean | Longest step | Upload to both, mean | Most in one second |
+| --- | --- | --- | --- | --- |
+| Medium | 1.3 ms | 8 ms | 38 KB/s | 214 KB/s |
+| Epic | 2.8 ms | 24 ms | 43 KB/s | 263 KB/s |
+
+So a guest costs about 20 KB/s of upload on average, with short peaks above that. Both guests got the goodbye at the stop.
 
 ## Checked
 
@@ -106,12 +117,21 @@ LANTEST
   loaded; Ctrl+C to the whole terminal group, TERM and HUP each end it in under half a second with code 0 and no process left.
 - Exit codes tried for real: 2 wrong option, 3 port taken, 4 no artwork, 5 lobby silent, 5 lobby that refuses.
 - A real lobby program on the same machine: listed as a game of a player, gone from the list after the stop.
-- The Host page by keys and pointer, a real game from "Only host" and one from "Host and play": `tools/la1-start-proof check`
-  (`Host.cs`), run by `LA1StartWindowTests`. Pictures: `tools/la1-start-proof host`.
+- The Host page by keys and pointer, a real game from "Only host" and one from "Host and play": `tools/la1-start-proof host-check`
+  (`Host.cs`), run by `LA1StartWindowTests.Both_ways_to_host_work_in_the_real_client`; three passes in a row. Pictures: `tools/la1-start-proof host`.
 - `tests/Allegiance.ClientCore.Tests/HO1HostTests.cs`, and in `P901LanHostTests.cs` a host without a pilot: a guest joins,
   the match ends, the next one starts, the stop reaches the guest, all ports are free again.
 
-GATE
+### Gate
+
+- Solution and all 307 tool projects build with 0 warnings. The HO1, P901 and LA1 tests passed three times in a row.
+- One run of the fast tier: 23025 tests, 8 failures. One was caused by this work (`P944JoinLinkUiTests`: the place of
+  `--serve` in `Program.cs`), is repaired and passes. Five (`P1091HudOverlapTests` twice, `P1098SkyTests` three times)
+  fail the same way without this work on that machine. Two need what the machine lacks: `node`, and a git checkout.
+  The full tier was not run again after the repair.
+- The same run also failed on time: `The_start_window_works_in_the_real_client` is longer than the fast tier allows. It was
+  so before this work (91 s without it, 92 s with it, on one machine). The hosting part with real games is a test of its own
+  in the Live tier, so that it does not add to that.
 
 ## Not verified
 
@@ -120,3 +140,13 @@ GATE
 - A start through the released package's scripts; the tests ran a build from source.
 - A real window on a desktop: the pictures come from a hidden one. The question at closing was tested at the place where
   the game decides about closing, not by a click on a window's cross.
+- "Host and play" under load, computers slower than the one above, and a long match with many people.
+
+## Choices for the owner
+
+1. **After a match**: the next one starts by itself. The other choice is to stop.
+2. **Largest size**: Epic (60 against 60). Grand would need its own measurements first.
+3. **Lobby address**: the page starts with the address saved for Play Online, if there is one. An address typed on the Host
+   page does not change the saved one. There is no built-in lobby.
+4. **Password**: never remembered, so it is typed again each time. `--serve` can read it from a file.
+5. **Before 1.0.2**: somebody has to try the internet path between two homes, and the program on Windows.
