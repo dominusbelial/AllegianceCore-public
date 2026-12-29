@@ -180,7 +180,7 @@ public sealed class P1065BattleTests
     [InlineData(0)] [InlineData(1)] [InlineData(5)] [InlineData(10)]
     public void Host_accepts_only_capped_battle_size(int bots) => Assert.Equal(bots, BattleOptions.Parse(["art", "assets", "scratch", "--bots", bots.ToString()]).Bots);
     [Theory]
-    [InlineData("11")] [InlineData("-1")] [InlineData("ten")] [InlineData("2147483648")]
+    [InlineData("51")] [InlineData("-1")] [InlineData("ten")] [InlineData("2147483648")]
     public void Host_refuses_invalid_or_over_cap_bot_size(string bots) => Assert.Throws<ArgumentException>(() => BattleOptions.Parse(["art", "assets", "scratch", "--bots", bots]));
     [Fact]
     public void Host_default_has_no_bots_and_unknown_or_duplicate_flags_fail()
