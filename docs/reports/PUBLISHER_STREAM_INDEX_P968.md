@@ -1,5 +1,12 @@
 # P968 — Publisher stale-stream index
 
+**On by default since 1.0.1.** In the 200v200 of 2026-12-28 the match ended, 399 players were moved to the next one, and
+the publisher then spent 27 s on one snapshot: every event searched the whole backlog, which grew meanwhile. Nobody was
+told the result in that time. The snapshot held the 200 destroyed ships of the losing side for 399 players (160,000
+events); the one waiting behind it began with each player's own block of statuses and exports for the new match, so finding
+a player in it took 0.16 ms on average. The same end rebuilt with the publisher alone (120 ticks): 112 ticks piled up and 6 s
+of work without the index, 3 ticks and 0.4 s with it. The text below is from before that.
+
 The quadratic scan is confirmed. `broadcast.pendingStreamIndex` adds an optional
 pending `(ConnectionId, Key)` index and bypasses freshness checks for key-zero
 events. **Default remains off.** Changes are uncommitted; no push or access to the

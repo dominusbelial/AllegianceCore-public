@@ -15,6 +15,7 @@ namespace Allegiance.Core.Tests;
 /// <summary>MA-042 — with no ruleset and no expansion core, everything on the wire is what it was before the
 /// handshake existed. <c>Fixtures/MA042BaseTraffic.txt</c> was recorded on commit c0f4041dc, the last one without it.
 /// A change to flight or hits also changes these packets: record again with <c>ALLEGIANCE_MA042_RECORD</c>, on the commit before yours to compare.
+/// 1.0.1 recorded it again: the fuel byte of a ship update carries the tank and no longer a flat 100 %.
 /// It holds a hash per packet, not the packets: those contain original game data.</summary>
 [Trait("Requires", "Artwork")]
 [Collection("LiveNetwork")]

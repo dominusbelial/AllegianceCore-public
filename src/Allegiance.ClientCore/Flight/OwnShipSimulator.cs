@@ -143,6 +143,9 @@ public sealed class OwnShipSimulator
         _inputs = _inputs with { AfterburnerMaxThrust = (type?.MaxThrust ?? 0) * thrustFactor, AfterburnerPower = _boostPower };
     }
 
+    /// <summary>Fuel came from the hold; the booster runs on as it was.</summary>
+    public void Refuel(float fuel) => _boostFuel = Math.Max(_boostFuel, fuel);
+
     private void StepAfterburner(float dt, bool useFuel)
     {
         if (_afterburner is not { } type) return;

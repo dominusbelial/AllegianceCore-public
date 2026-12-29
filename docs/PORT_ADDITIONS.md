@@ -266,7 +266,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Scheduling metrics | tooling | `server.profiler.schedulingMetrics` | true | `src/Allegiance.Server/ServerConfig.cs:793` | `docs/reports/P907_REPORT.md` |
 | Broadcast immutable snapshot | infra | `server.broadcast.immutableSnapshot` | true | `src/Allegiance.Server/ServerConfig.cs:846` | `docs/reports/P668_BROADCAST_SNAPSHOT.md`; `docs/reports/P887_REPORT.md` |
 | Broadcast encode once | infra | `server.broadcast.encodeOnce` | true | `src/Allegiance.Server/ServerConfig.cs:851` | `docs/reports/P669_ENCODE_ONCE.md`; `docs/reports/P887_REPORT.md` |
-| Pending stream index | infra | `server.broadcast.pendingStreamIndex` | false | `src/Allegiance.Server/ServerConfig.cs:857` | `docs/reports/PUBLISHER_STREAM_INDEX_P968.md` |
+| Pending stream index | infra | `server.broadcast.pendingStreamIndex` | true | `src/Allegiance.Server/ServerConfig.cs:857` | `docs/reports/PUBLISHER_STREAM_INDEX_P968.md` |
 | Ship-status change gate | infra | `server.broadcast.shipStatusChangeGate` | true | `src/Allegiance.Server/ServerConfig.cs:881` | `docs/reports/SHIP_STATUS_CHANGE_GATE_P991.md` |
 | Gunfire batching | infra | `server.broadcast.gunfireBatch` | true | `src/Allegiance.Server/ServerConfig.cs:887` | `docs/reports/GUNFIRE_BATCH_P994.md` |
 | Fire audience cull | infra | `server.broadcast.fireAudienceCull` | false | `src/Allegiance.Server/ServerConfig.cs:911` | `docs/reports/FIRE_AUDIENCE_CULL_P993.md` |

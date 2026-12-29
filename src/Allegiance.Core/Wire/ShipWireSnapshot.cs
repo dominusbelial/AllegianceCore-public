@@ -19,7 +19,7 @@ internal sealed record ShipWireSnapshot(short Id, int State, ControlData Control
             ship.TurnRates[0], ship.TurnRates[1], ship.TurnRates[2],
             ship.Fraction, ship.ShieldFraction,
             ship.HullType.MaxAmmo > 0 ? ship.Ammo / (float)ship.HullType.MaxAmmo : 0f,
-            carryEndurance ? ship.LifepodEnduranceFraction(ship.Mission?.LastUpdate ?? 0) : 1f,
+            ship.FuelSlotFraction(carryEndurance),
             maxEnergy > 0 ? ship.Energy / maxEnergy : 0f,
             ship.Ore / ship.EffectiveMineCapacity(), ship.AfterburnerPower);
     }
