@@ -59,11 +59,15 @@ public sealed class ServeCommand
             if (i + 1 >= args.Length) throw new ArgumentException($"{parts[0]} needs a value.");
             given.Add((name, args[++i]));
         }
-        foreach (var (name, value) in given) if (name == "serve-config") command.Read(value);
+        foreach (var (name, value) in given) if (name == "serve-config") command.Read(Find(value));
         foreach (var (name, value) in given) if (name != "serve-config") command.Set(name, value, "--" + name);
         if (command.Setup.Lobby.Length > 0 && !command.Setup.Internet) throw new ArgumentException("A lobby is only used together with --internet.");
         return command;
     }
+
+    /// <summary>The launch scripts change the folder before they start the game, so a file is also looked for where the player was.</summary>
+    private static string Find(string file)
+        => !File.Exists(file) && !Path.IsPathRooted(file) && Environment.GetEnvironmentVariable("OLDPWD") is { Length: > 0 } before && Path.Combine(before, file) is var there && File.Exists(there) ? there : file;
 
     private void Read(string file)
     {
@@ -79,7 +83,9 @@ public sealed class ServeCommand
                 // "enemyRace" and "enemy-race" are the same option.
                 string name = string.Concat(one.Name.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
                 if (name is "serve" or "serve-help" or "serve-config") throw new ArgumentException($"\"{one.Name}\" does not belong in {file}.");
-                Set(name, one.Value.ValueKind == JsonValueKind.String ? one.Value.GetString()! : one.Value.GetRawText(), $"\"{one.Name}\" in {file}");
+                string value = one.Value.ValueKind == JsonValueKind.String ? one.Value.GetString()! : one.Value.GetRawText();
+                if (name == "password-file") value = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(file))!, value);   // beside this file
+                Set(name, value, $"\"{one.Name}\" in {file}");
             }
         }
         catch (JsonException e) { throw new ArgumentException($"{file} is not valid JSON (line {e.LineNumber + 1})."); }
@@ -102,7 +108,7 @@ public sealed class ServeCommand
                 Setup.Set(HostField.Port, value); break;
             case "password": Setup.Set(HostField.Password, value); break;
             case "password-file":
-                try { Setup.Set(HostField.Password, File.ReadLines(value).FirstOrDefault()?.TrimEnd('\r') ?? ""); }
+                try { Setup.Set(HostField.Password, File.ReadLines(Find(value)).FirstOrDefault()?.TrimEnd('\r') ?? ""); }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { throw new ArgumentException($"The password file cannot be read: {e.Message}"); }
                 break;
             case "size":

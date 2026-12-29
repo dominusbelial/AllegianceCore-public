@@ -112,7 +112,11 @@ and discovery compatibility are documented in [UDP transport](docs/UDP_TRANSPORT
 
 ### Host friends from the client
 
-Choose **Host LAN game** on the main menu (Classic or Modern). Type a game name,
+The start window has a page for it: **Host a game**. **Host and play** starts the game with you in it; **Only host**
+runs it for your friends and shows who is there. On a computer without a screen, `./allegiance.sh --serve` does the
+same; see the [guide](docs/GUIDE.md#host-a-game-from-the-start-window).
+
+Or choose **Host LAN game** on the main menu (Classic or Modern). Type a game name,
 choose a TCP/UDP game port (default **6073**) and optionally a password, then start.
 The host plays normally; the top status line shows this PC's IPv4 addresses,
 port, and live player count (humans plus bots). Choose the address on the same
@@ -122,7 +126,7 @@ Friends choose **Play LAN / Find Server** or **Direct Connect** and type
 `address:port`. On either screen, **Tab** switches to the optional password field;
 Tab again returns to the list/address. Passwords are masked and are not saved in
 player preferences. The LAN password is an access gate, not encrypted transport.
-Bots keep their seats; friends join beside them. Team capacity is 11 for Small or 21 for Medium, including humans, bots and helper pilots. Choose the smaller team; native balance permits two extra
+Bots keep their seats; friends join beside them. Team capacity is the fleet size plus 6 (11 for Small, 21 for Medium), including humans, bots and helper pilots. Choose the smaller team; native balance permits two extra
 low-rank players. AI commanders handle research. Hosts use research tech at normal
 speed; pause, unlocked tech, offline resupply and benchmark overrides are unavailable.
 
@@ -136,8 +140,10 @@ firewall; on macOS allow incoming connections for the app if prompted. Nothing
 opens the firewall automatically.
 
 Internet friends need TCP/UDP port forwarding to the host, or a reachable
-Tailscale IPv4 address in Direct Connect. No NAT traversal, relay, internet lobby
-listing, or host migration is provided. **Ctrl+F10**, **End LAN game for everyone**,
+Tailscale IPv4 address in Direct Connect. Or list the game on your community's lobby: the
+**Internet** choice of the page, or **Host internet game** on the main menu
+([what it needs](docs/GUIDE.md#host-for-internet-friends-without-router-changes)). There is no relay
+and no host migration. **Ctrl+F10**, **End LAN game for everyone**,
 leaving from the hangar/game-over screen, or closing the app ends the host and
 notifies guests. A dropped guest can join again through the normal server path;
 a grace/resume window is only available when configured as on a dedicated server.

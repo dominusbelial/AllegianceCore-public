@@ -211,8 +211,12 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
                     () => File.Create(Path.Combine(host.DirectoryPath, "driver.log")));
                 host._reader = host.ReadAsync();
                 // No worker may start before Windows job assignment has completed.
-                await host._driver.StandardInput.WriteLineAsync("start");
-                await host._driver.StandardInput.FlushAsync(cancellationToken);
+                try
+                {
+                    await host._driver.StandardInput.WriteLineAsync("start");
+                    await host._driver.StandardInput.FlushAsync(cancellationToken);
+                }
+                catch (IOException ex) { throw new IOException("The program that flies the bots ended as soon as it was started. Reinstalling the game may help.", ex); }   // HO1
                 await host._ready.Task.WaitAsync(TimeSpan.FromMinutes(3), cancellationToken);
             }
             if (o.HostInternet)

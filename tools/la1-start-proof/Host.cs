@@ -41,6 +41,8 @@ internal static class Host
     /// <summary>Only host, for real: it starts, tells, asks before the window closes, and ends.</summary>
     public static void Run(Client client)
     {
+        // The bots' program of a build from source looks for .NET here.
+        if (Environment.GetEnvironmentVariable("DOTNET_ROOT") is null) Environment.SetEnvironmentVariable("DOTNET_ROOT", Path.GetFullPath(Path.Combine(System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(), "../../..")));
         client.Model.Show(StartPage.First); client.Click("Button:Host a game");
         Setup(client).Choose(o => o with { Size = SkirmishSize.Small });
         int port = FreePort();
@@ -78,7 +80,7 @@ internal static class Host
         Setup(client).UseLobby("");
         client.Click("Button:Only host");
         both("4-no-lobby");
-        client.Press(Keys.Escape);
+        client.Click("Tab:Home network");
         // A running game with friends in it, without running one: the numbers are made up.
         var hosted = (HostedGame)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(HostedGame));
         void Put(string field, object? value) => typeof(HostedGame).GetField(field, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(hosted, value);

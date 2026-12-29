@@ -16,7 +16,7 @@ public sealed record HostLoad(double Cpu, long MemoryBytes, double StepMs, doubl
     /// <summary>The server slows the game down for everybody before it falls behind.</summary>
     public bool Slowed => Speed is > 0 and < 0.99;
     public string Word => Slowed ? "too much" : StepMs > StepLimitMs * .6 || Cpu > .85 ? "high" : StepMs > StepLimitMs * .3 || Cpu > .5 ? "medium" : "low";
-    public string Describe() => FormattableString.Invariant($"{Word}: {Cpu * 100:F0} % of this computer, {MemoryBytes / 1048576.0 / 1024:F1} GB, upload {UploadPerSecond / 1024:F0} KB/s")
+    public string Describe() => FormattableString.Invariant($"{Word}: {Cpu * 100:F0} % of this computer, {MemoryBytes / 1048576.0 / 1024:F1} GB, upload {UploadPerSecond / 1024:F0} KB/s, server step {StepMs:F1} ms (longest {WorstStepMs:F0}) of {StepLimitMs:F0}")
         + (Slowed ? FormattableString.Invariant($", game at {Speed * 100:F0} % speed") : "");
 }
 

@@ -4985,6 +4985,13 @@ list in **reverse**.
   page is `OptionsMenuModel.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/P948MouseOptionsTests.cs`.
   Report: `docs/reports/MOUSE_OPTIONS_P948.md`.
+- **Hosting page, only host, `--serve` (HO1)** — the choices and how each changes: `src/Allegiance.SinglePlayer/HostSetup.cs`,
+  used by the menu's `HostLanScreenModel`, the start window's page (`src/Allegiance.ClientCore.Game/Game1.StartHost.cs`)
+  and the command line (`src/Allegiance.SinglePlayer/ServeCommand.cs`). A game nobody here plays in is
+  `SkirmishOptions.HostOnly`, run and watched by `src/Allegiance.SinglePlayer/HostedGame.cs`; what it knows comes from
+  `src/Allegiance.SinglePlayer/SkirmishHost.Hosting.cs` and `Server.DescribeHostedMatch`
+  (`src/Allegiance.Server/Server.LanHost.cs`). Advice about sizes: `src/Allegiance.SinglePlayer/HostAdvice.cs`. Tests:
+  `tests/Allegiance.ClientCore.Tests/HO1HostTests.cs`; report: `docs/reports/HOST_TAB_HO1.md`.
 - **Host LAN game (P901)** — explicit `SkirmishOptions.HostLan` exposes the embedded server
   on TCP+UDP with discovery; offline defaults remain loopback/ephemeral. Shared setup:
   `src/Allegiance.SinglePlayer/HostLanScreenModel.cs`,

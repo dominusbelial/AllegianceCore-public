@@ -63,7 +63,7 @@ public sealed partial class Game1
             Step("Bots", o.Difficulty.ToString(), "how well the bots fly and fight", setup.StepDifficulty),
             Step("Your side", HostSetup.RaceName(o.PlayerCiv), "the race of the first side, yours when you play", d => setup.StepRace(false, d)),
             Step("Other side", HostSetup.RaceName(o.EnemyCiv), "the race of the second side", d => setup.StepRace(true, d)),
-            Step("Your side's commander", o.Commander == SkirmishCommander.AI ? "AI" : "You", "for Host and play; when you only host, the AI commands both sides", _ => setup.StepCommander()),
+            Step("Commander", o.Commander == SkirmishCommander.AI ? "AI" : "You", "who commands your side when you play; when you only host, the AI commands both sides", _ => setup.StepCommander()),
         ];
         StartRow[] more =
         [
@@ -87,6 +87,7 @@ public sealed partial class Game1
         try { options = HostChoices.Create(hostOnly: !play); }
         catch (ArgumentException e) { _hostError = e.Message; return; }
         KeepHostChoices();
+        _start.Editing = null;
         if (play) { _hostThenPlay = options; PlayFromStart(); return; }
         _hosted = HostedGame.Start(options, HostChoices.StopAfterMatch, _serverArtworkPath);
         _start.Selected = "Button:Stop";
@@ -164,7 +165,8 @@ public sealed partial class Game1
         if (status.Load is { } load)
         {
             computer.Add(Line("Load", load.Slowed ? $"too much: the game runs at {load.Speed * 100:F0} % speed" : load.Word, load.Slowed ? "a smaller size, or closing other programs, helps" : null));
-            computer.Add(Line("Processor, memory", $"{load.Cpu * 100:F0} %, {load.MemoryBytes / 1073741824.0:F1} GB"));
+            computer.Add(Line("Processor", $"{load.Cpu * 100:F0} %", "the server and the bots together"));
+            computer.Add(Line("Memory", $"{load.MemoryBytes / 1073741824.0:F1} GB", "the server and the bots together"));
             computer.Add(Line("Upload", $"{load.UploadPerSecond / 1024:F0} KB/s", "what goes to your friends; the bots here do not count"));
         }
         else computer.Add(Line("Load", "..."));

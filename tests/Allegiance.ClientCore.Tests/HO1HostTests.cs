@@ -86,7 +86,8 @@ public sealed class HO1HostTests : IDisposable
     public void Serve_reads_switches_and_a_file_and_the_switches_win()
     {
         string password = Write("password.txt", "word\r\nsecond line\n");
-        string file = Write("serve.json", """{ "name": "From file", "size": "medium", "enemyRace": "iron-coalition", "port": 17100, "internet": false, /* a remark */ "after-match": "stop", }""");
+        string file = Write("serve.json", """{ "name": "From file", "size": "medium", "enemyRace": "iron-coalition", "port": 17100, "internet": false, /* a remark */ "after-match": "stop", "passwordFile": "password.txt", }""");
+        Assert.Equal("word", ServeCommand.Parse(["--serve-config", file]).Setup.Options.Password);   // beside the file that names it
         var command = ServeCommand.Parse(["--serve", "--serve-config", file, "--name=Mine", "--race", "gataraan", "--password-file", password]);
         var o = command.Setup.Create(hostOnly: true);
         Assert.Equal(("Mine", SkirmishSize.Medium, 17100, "word"), (o.GameName, o.Size, o.HostPort, o.Password));

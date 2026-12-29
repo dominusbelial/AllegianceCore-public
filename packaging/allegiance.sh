@@ -11,4 +11,5 @@ JSON
   printf 'Edit %s to remember your server and pilot. Launch without arguments to choose Single Player or Multiplayer.\n' "$config_dir/player.json"
 fi
 cd -- "$bundle_dir"
+export OLDPWD   # --serve finds the files named beside it where the player was
 exec ./Allegiance "$@"
