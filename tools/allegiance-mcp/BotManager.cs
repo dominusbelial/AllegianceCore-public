@@ -3140,6 +3140,8 @@ bool isThreat =
             return;
         }
 
+        if (TryShootRescueProbe(bot, cs, myPos, myCluster, now)) return;
+
         // P622 measurement switch (DEFAULT OFF): when ALLEGIANCE_P622_LEGACY_NEAREST
         // is set, revert to the pre-P622 per-bot nearest-enemy pick so the P622
         // live harness can measure the swarm before/after with the same binary.
@@ -3296,20 +3298,20 @@ bool isThreat =
     /// weapon range (the P556 root cause). Shared by the nearest-enemy and P431
     /// commanded-target paths.</summary>
     private static void EngageShipAt(ActiveBot bot, ConnectionSession cs, short targetId, double now,
-        int engagerCount, int engagerRank, bool stationTarget = false, bool? boostOverride = null)
+        int engagerCount, int engagerRank, bool stationTarget = false, bool? boostOverride = null, bool probeTarget = false)
     {
         using var frameScope = new DecisionFrameScope(cs);
         lock (cs.Gate)
         {
             if (cs.World.MyShipId != bot.ShipId || !cs.World.Ships.TryGetValue(bot.ShipId, out var ownLife)
                 || ownLife.StationId >= 0) return;
-            if (!stationTarget && (!cs.World.Ships.TryGetValue(targetId, out var targetLife)
+            if (!stationTarget && !probeTarget && (!cs.World.Ships.TryGetValue(targetId, out var targetLife)
                 || targetLife.IsNotVisible || targetLife.SideId == bot.Side || targetLife.SectorId != ownLife.SectorId))
             { LoiterCombat(bot, now); return; }
         }
         if (now - bot.LastTargetAt > 3)
         {
-            cs.SendOrderChange(bot.ShipId, OrderChange.CmdQueued, OrderChange.CmdCurrent, (stationTarget ? IgcObjectType.Station : IgcObjectType.Ship), targetId);
+            cs.SendOrderChange(bot.ShipId, OrderChange.CmdQueued, OrderChange.CmdCurrent, stationTarget ? IgcObjectType.Station : probeTarget ? IgcObjectType.Probe : IgcObjectType.Ship, targetId);
             bot.LastTargetAt = now;
         }
         if (!TryCsPose(cs, bot.ShipId, out var myPos0, out var orient0)) return;
@@ -3335,6 +3337,24 @@ bool isThreat =
                 targetSector = station.ClusterId;
                 targetHullId = -1;
                 if (Catalog.RepresentativeCore().StationTypes.TryGetValue(station.StationTypeId, out var type))
+                    stationRadius = type.Radius;
+            }
+        }
+        else if (probeTarget)
+        {
+            lock (cs.Gate)
+            {
+                if (!cs.World.Probes.TryGetValue(targetId, out var probe) || probe.ClusterId != CsSector(cs)
+                    || !cs.World.Ships.TryGetValue(bot.ShipId, out var own) || own.Latest is not { } ownPose)
+                { LoiterCombat(bot, now); return; }
+                myPos = ownPose.Position;
+                orient = ownPose.Orientation;
+                myVel = ownPose.Velocity;
+                targetPos = probe.Position;
+                targetVel = Vector3.Zero;
+                targetSector = probe.ClusterId;
+                targetHullId = -1;
+                if (Catalog.RepresentativeCore().ProbeTypes.TryGetValue(probe.ProbetypeId, out var type))
                     stationRadius = type.Radius;
             }
         }
@@ -3387,7 +3407,7 @@ bool isThreat =
         // The ballistics of the bot's LEAD weapon (first mounted gun) from the
         // REAL part/projectile data — never a literal.
         float projSpeed = 0f, weaponRange = 0f, lifespan = 0f; bool abs = false;
-        var lances = stationTarget ? null : LancesAt(bot, cs, targetId, now);   // P1171b — hive bots only
+        var lances = stationTarget || probeTarget ? null : LancesAt(bot, cs, targetId, now);   // P1171b — hive bots only
         if ((lances is { Only: true } lance ? lance.Part : bot.WeaponPartId) is { } wp) TryWeaponBallistics(wp, out projSpeed, out weaponRange, out lifespan, out abs);
         if (projSpeed <= 0f || lifespan <= 0f) { LoiterCombat(bot, now); return; }
 
@@ -3407,7 +3427,7 @@ bool isThreat =
 
         // Lead aim: where the round actually intercepts the moving target
         // (native solveForLead → the intercept time `t` powers the bands).
-        float targetR = stationTarget ? stationRadius : HullRadius(targetHullId);
+        float targetR = stationTarget || probeTarget ? stationRadius : HullRadius(targetHullId);
         // Difficulty is host policy. Normal (accuracy=1) preserves the existing lead exactly.
         targetR /= bot.Difficulty.Accuracy;
         Vector3 aim = Vector3.Zero;

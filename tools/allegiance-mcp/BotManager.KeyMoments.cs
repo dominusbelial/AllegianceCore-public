@@ -196,6 +196,16 @@ internal sealed partial class BotManager
             }
             if (bomber >= 0 && bomberHops < 0) bomberHops = Hops(world.Ships[bomber].SectorId);
 
+            int guards = 0;
+            if (bomber >= 0 && world.Ships[bomber] is { Latest: { } hers } escorted)
+            {
+                float mine = escorted.SectorId == sector ? (hers.Position - at).LengthSquared() : float.MaxValue;
+                foreach (var ship in world.Ships.Values)
+                    if (ship.ShipId != my && ship.ShipId != bomber && ship.SideId == bot.Side && ship.SectorId == escorted.SectorId && ship is { StationId: < 0, ParentId: < 0, IsDead: false, Latest: { } theirs }
+                        && !Catalog.IsLifepodHull(ship.HullId) && !FliesBomber(ship.HullId) && CombatTargetSelector.ClassifyTargetId(ship.HullId) != BotTargetClass.MinerDrone
+                        && (theirs.Position - hers.Position).LengthSquared() < mine) guards++;
+            }
+
             int crowd = 0;
             foreach (var middle in enemies)
             {
@@ -222,6 +232,7 @@ internal sealed partial class BotManager
                     && (mate.SectorId != sector || mate.Latest is not { } its || its.Velocity.Length() >= StandsStill),
                 CanRescue = HullCan(me.HullId, DataHullTypeIGC.HabmRescue), Pod = pod, PodDistance = podAt,
                 HasNanite = HasNanite(bot), Bomber = bomber, BomberHops = bomber < 0 ? 0 : bomberHops, BomberHull = bomberHull, BomberAtBase = bomberAtBase,
+                BomberGuards = guards, BomberDistance = bomber >= 0 && world.Ships[bomber] is { Latest: { } there } guarded && guarded.SectorId == sector ? (there.Position - at).Length() : float.MaxValue,
                 FliesBomber = FliesBomber(me.HullId),
                 Base = target?.StationId ?? -1, BaseHere = far == 0,
                 BaseHull = far == 0 && world.StationLive.TryGetValue(target!.Value.StationId, out var live) ? live.HullFraction : 1f,

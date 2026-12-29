@@ -104,12 +104,14 @@ public class P977EjectAlliedRescueTests
     }
 
     [Theory]
-    [InlineData("Sanctuary", 0x4000, "Sanctuary (rescues any pod)")]
-    [InlineData("Beacon\0\0", 0x2000, "Beacon (rescues your pods)")]
-    [InlineData("EWS Probe 1", 0, "EWS Probe 1")]
-    [InlineData("", 0x4000, null)]
-    public void A_probe_target_shows_what_it_is(string launcher, int abilities, string? shown) =>
-        Assert.Equal(shown, Game1.ProbeName(launcher, (short)abilities));
+    [InlineData("Sanctuary", 0x4000, false, "Sanctuary (rescues any pod)")]
+    [InlineData("Sanctuary", 0x4000, true, "Enemy Sanctuary (rescues any pod)")]
+    [InlineData("Beacon\0\0", 0x2000, false, "Beacon (rescues your pods)")]
+    [InlineData("Beacon\0\0", 0x2000, true, "Enemy Beacon (rescues their pods)")]
+    [InlineData("EWS Probe 1", 0, false, "EWS Probe 1")]
+    [InlineData("", 0x4000, false, null)]
+    public void A_probe_target_shows_what_it_is(string launcher, int abilities, bool enemy, string? shown) =>
+        Assert.Equal(shown, Game1.ProbeName(launcher, (short)abilities, enemy));
 
     [Theory]
     [InlineData(true, 0x4000, false, true)]    // Sanctuary: any pod

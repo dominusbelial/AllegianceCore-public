@@ -96,6 +96,11 @@ internal sealed partial class BotManager
                 foreach (var bot in side)
                     if (bot.HeroShip is { } old && (bot.HeroWing ? !HeroWingServes(bot) || old != person && bot.HeroWingBase is null : !HeroServes(bot) || !Lives(old) || _heroTeams == 0 && old != leader))
                         (bot.HeroShip, bot.HeroWing, bot.HeroWingBase) = (null, false, null);
+                float Way(ActiveBot bot, short hero)   // the closest pilot goes
+                {
+                    if (!TryCsPose(bot.Cs!, bot.ShipId, out var here, out _)) return float.MaxValue;
+                    lock (eyes.Gate) return eyes.World.Ships.TryGetValue(hero, out var ship) && ship.StationId < 0 && ship.Latest is { } pose ? (pose.Position - here).LengthSquared() : 0f;
+                }
                 bool Near(ActiveBot bot, short hero)
                 {
                     lock (eyes.Gate)
@@ -117,7 +122,8 @@ internal sealed partial class BotManager
                     {
                         if (members >= total && hero != person) break;
                         var pick = free.Where(b => b.HeroShip is null || members >= total && b.HeroShip != person).Where(b => Near(b, hero))
-                            .OrderBy(b => b.HeroShip is null ? 0 : 1).ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? 0 : 1).ThenBy(b => b.ShipId).FirstOrDefault();
+                            .OrderBy(b => b.HeroShip is null ? 0 : 1).ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? 0 : 1)
+                            .ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? Way(b, hero) : 0f).ThenBy(b => b.ShipId).FirstOrDefault();
                         if (pick is null) continue;
                         if (pick.HeroShip is null) members++;
                         pick.HeroShip = hero; pick.HeroNanite = nanite; pick.TargetId = null;

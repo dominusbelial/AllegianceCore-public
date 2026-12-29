@@ -46,6 +46,25 @@ public sealed class AP1BKeyMomentTests
     }
 
     [Fact]
+    public void A_battle_beside_the_ship_comes_before_a_bomber_far_away()
+    {
+        var far = Fight with { Bomber = 40, BomberHops = 1 };
+        Assert.Equal(KeyMoment.Duel, First(far));
+        Assert.Equal(KeyMoment.Duel, First(far with { BomberHops = 0, BomberDistance = 6000 }));
+        Assert.Equal(KeyMoment.EscortBomber, First(far with { BomberHops = 0, BomberDistance = 800 }));    // it needs the guard here
+        Assert.Equal(KeyMoment.EscortBomber, First(far with { FoesNear = 1 }));                            // one enemy is no battle
+        Assert.Equal(KeyMoment.EscortBomber, First(far with { FoesNear = 0, Foes = 0, Foe = -1, FoeDistance = float.MaxValue }));
+        Assert.Equal(KeyMoment.BombRun, First(far with { BomberAtBase = true }));                          // the attack on the base decides the match
+        var calm = far with { FoesNear = 1, FoeDistance = 3500 };
+        Assert.Equal(KeyMoment.EscortBomber, First(calm with { BomberGuards = KeyMoments.EnoughGuards - 1 }));
+        Assert.Equal(KeyMoment.Front, First(calm with { BomberGuards = KeyMoments.EnoughGuards }));        // others are closer to it
+        Assert.Equal(KeyMoment.EscortBomber, First(Alone with { Bomber = 40, BomberHops = 1, BomberGuards = 9 }));   // nothing better to do
+        var moments = new KeyMoments();
+        Assert.Equal(KeyMoment.EscortBomber, moments.Pick(far with { FoesNear = 0, Foe = -1 }, 0).Kind);
+        Assert.Equal(KeyMoment.Duel, moments.Pick(far, KeyMoments.MinHold + 1).Kind);                      // it comes past a battle on the way
+    }
+
+    [Fact]
     public void It_does_not_charge_alone()
     {
         var many = Alone with { Friends = 1, Wing = 1, Foes = 9, FoesNear = 9, Foe = 20, FoeDistance = 900, Friend = 30 };
@@ -113,9 +132,16 @@ public sealed class AP1BKeyMomentTests
     {
         var moments = new KeyMoments();
         var seen = new HashSet<KeyMoment>();
-        for (double t = 0; t < 400; t += Step) seen.Add(moments.Pick(Fight with { Bomber = 40, BomberHops = 0 }, t).Kind);
+        for (double t = 0; t < 400; t += Step) seen.Add(moments.Pick(Fight with { Bomber = 40, BomberHops = 0, BomberDistance = 800 }, t).Kind);
         Assert.Contains(KeyMoment.EscortBomber, seen);
         Assert.Contains(KeyMoment.Duel, seen);
+
+        // With the bomber far away the pilot stays in the battle all the time.
+        (moments, seen) = (new KeyMoments(), []);
+        for (double t = 0; t < 400; t += Step) seen.Add(moments.Pick(Fight with { Bomber = 40, BomberHops = 0, BomberDistance = 6000 }, t).Kind);
+        Assert.Contains(KeyMoment.Duel, seen);
+        Assert.Contains(KeyMoment.Front, seen);
+        Assert.DoesNotContain(KeyMoment.EscortBomber, seen);
     }
 
     /// <summary>Forty hours of random battles: somebody is always in the sector, often far away, often too many.</summary>
