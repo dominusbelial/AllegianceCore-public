@@ -28,6 +28,7 @@ using Srv = Allegiance.Server.Server;
 //                                    chase, cockpit: a strip of 8 pictures of the way in and the arrival
 //     switch=on               press the look key (Alt+L) between two looks: looks=a,classic shows new and original
 //     swell=on                the star at the height of a passing ship's flash (needs visuals=aleph.transitSwell=on)
+//     flash=on                the flash of a ship that comes out, at its height (needs visuals=aleph.glimpse=on)
 //     still=on                stop every clock and print a hash of each picture, to compare two builds
 //     measure=on              print the drawn outline, its light, and what a still ship behind or in front loses
 //     perf=on                 frame times of every look in turn, interleaved, with one aleph filling the screen and six in view
@@ -134,7 +135,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
 
     /// <summary>Puts the aleph, the camera and the props in place. A shot is angle:distance[:prop...], where angle is front, 45,
     /// side, behind, back45 or above; props are ship (a fighter flying out), beyond (a fighter 260 u behind the aleph),
-    /// station and rock (behind it), rockfront (before it), bomb=share of the countdown, six (six alephs), t=clock in seconds.</summary>
+    /// station and rock (behind it), rockfront (before it), cover=radius_sideways_share of the way
+    /// (a rock before the aleph), bomb=share of the countdown, six (six alephs), t=clock in seconds.</summary>
     private void Aim(ClientWorld world, Dictionary<short, DataWarpIGC> warps, ShipEntity own)
     {
         // The server stands still, so the client would show "connection lost" after 20 seconds.
@@ -208,6 +210,19 @@ sealed class Proof(Game1 game, StaticCore core, string output, Func<string, stri
         if (parts.Contains("rock") || parts.Contains("rockfront"))
             if (_rock is { } rk) rocks[rk.AsteroidId] = rk with { ClusterId = own.SectorId, Radius = 110,
                 Position = Arr(centre + look * (parts.Contains("rock") ? 500f : -230f) - Vector3.Cross(look, up) * 170f) };
+        // cover=radius_sideways_way: a rock between the eye and the aleph, at this share of the way.
+        if (parts.FirstOrDefault(p => p.StartsWith("cover=", StringComparison.Ordinal)) is { } cover && _rock is { } front)
+        {
+            float[] c = [.. cover[6..].Split('_').Select(F)];
+            rocks[front.AsteroidId] = front with { ClusterId = own.SectorId, Radius = (short)c[0],
+                Position = Arr(eye + look * distance * c[2] + Vector3.Normalize(Vector3.Cross(look, up)) * c[1]) };
+        }
+        // flash=on: a ship came out at this moment and the flash is at its height (needs visuals=aleph.glimpse=on).
+        if (option("flash", "off") == "on")
+        {
+            var pulses = (WarpPulseController)typeof(Game1).GetProperty("_warpPulses", Hidden)!.GetValue(game)!;
+            pulses.Reset(); pulses.Trigger(_warp.WarpId, Get<double>("_nowSeconds") - WarpPulseController.AttackSeconds);
+        }
         if (parts.Contains("six"))
             for (int i = 0; i < 5; i++)
                 warps[(short)(30000 + i)] = facing with { WarpId = (short)(30000 + i), Position = Arr(centre + right * ((i - 2) * 520f + (i >= 2 ? 520f : 0f) - 260f) + up * (i % 2 * 330f - 165f)) };

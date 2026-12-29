@@ -70,7 +70,7 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
     [
         "hangar", "hangar-quit", "loadout", "invest-docked", "teleport",
         "flight", "weapons", "ship-target", "chase", "skirmish", "map", "chat", "quickchat", "panes", "score", "pilot", "team", "team-small", "gamestate", "pings", "help", "keys", "credits",
-        "menu", "settings", "ready", "briefing", "invest", "command", "lod", "pod", "death", "gameover",
+        "menu", "settings", "ready", "briefing", "invest", "command", "lod", "pod", "death", "gameover", "gameover-single",
     ];
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
     private const short Contact = 9000;
@@ -367,7 +367,8 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
                 return () => Put(Own, "HullId", hull);
             case "death":
                 return With("ILives", (short)-1);
-            case "gameover":
+            case "gameover": case "gameover-single":
+                if (scene == "gameover-single") lock (Session.Gate) Session.World.PostSystemLine(SingleMatchNotice.Text);
                 var world = Session.World;
                 var over = typeof(ClientWorld).GetField("_gameOver", Hidden)!;
                 over.SetValue(world, GameOver.ForMission(server.Missions[0], 0, "Alpha has destroyed every enemy base."));
