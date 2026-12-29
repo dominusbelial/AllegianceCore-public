@@ -33,6 +33,12 @@ public sealed partial class Game1
     /// <summary>A pane of the original is on the screen: the port's touch bands of the same pane are off.</summary>
     private bool NativePaneShown { get; set; }
 
+    /// <summary>loadout.cpp:270-272. A plain rock is named "asteroid" (asteroidigc.cpp:128), so the original says "no asteroid asteroid
+    /// available"; the port says the word once.</summary>
+    internal static string NoAsteroid(short ability) =>
+        NativeAsteroidTypes.GetTypeDefaults(NativeAsteroidTypes.ResolveTypeIndex(ability)).Name is var rock and not "asteroid"
+            ? $"no {rock} asteroid available" : "no asteroid available";
+
     private NativePane OpenNativePane(int width, int height, NativePlace place)
     {
         var mouse = ReadRawMouse();
@@ -271,7 +277,7 @@ public sealed partial class Game1
                     // GetBuildingStatusText, loadout.cpp:242-275.
                     status = paid >= 100 ? "Preparing builder ..."
                         : builders.TryGetValue(b.StationTypeId, out bool sent) ? sent ? "Constructor en route ..." : "Constructor waiting ..."
-                        : model.HasBuildSpot(b) ? "" : $"no {NativeAsteroidTypes.GetTypeDefaults(NativeAsteroidTypes.ResolveTypeIndex(type.AabmBuild)).Name} asteroid available";
+                        : model.HasBuildSpot(b) ? "" : NoAsteroid(type.AabmBuild);
                     break;
                 case BucketItemType.BitDroneType when core.DroneTypes.TryGetValue(b.DroneTypeId, out var drone):
                     art = drone.ModelName;
