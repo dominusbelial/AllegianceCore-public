@@ -42,9 +42,11 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
         y -= 36 + 22;
         for (int i = 0; i < content.Tabs.Count; i++)
             items.Add(new(ItemKind.Tab, new(FirstLeft + i * FirstWidth / content.Tabs.Count, y, FirstWidth / content.Tabs.Count, 36), content.Tabs[i], i == content.Tab));
-        // As large as fits beside the buttons, and a little beyond the edges of the window.
-        float clear = FirstLeft + FirstWidth + 20, size = MathF.Min(height * 1.22f, (width - clear) * 1.16f);
-        return new(items, [], new(clear + (width - clear - size) / 2 + size * 0.05f, (height - size) / 2 - 14, size, size), note, new(FirstLeft, 98, FirstWidth, 22), null, null, 0);
+        // As large as fits between the buttons and the edge of the window at every angle; a little right of the middle where there is room.
+        float clear = FirstLeft + FirstWidth + 8, last = width - 18, size = MathF.Min(height * 1.22f, (last - clear) / (2 * LauncherShip.Reach));
+        float middle = MathF.Min((clear + width) / 2 + size * 0.05f, last - size * LauncherShip.Reach);
+        float level = (height + (LauncherShip.ReachUp - LauncherShip.ReachDown) * size) / 2;   // the same room above and below
+        return new(items, [], new(middle - size / 2, level - size / 2, size, size), note, new(FirstLeft, 98, FirstWidth, 22), null, null, 0);
     }
 
     private static LauncherLayout Settings(LauncherContent content, float width, float height, int firstRow)

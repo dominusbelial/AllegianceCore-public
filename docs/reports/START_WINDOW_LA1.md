@@ -10,6 +10,9 @@ Alt+L already change, through the same functions.
   The line says "own settings" when something else differs from the defaults. Escape or closing the window quits.
 - **The pod** (`p1_pod`, one constant in `LauncherShip`) is drawn by the game's own ship renderer: the remodelled one for Modern, the original one for Classic and
   without a remodel pack. It turns 9 degrees a second at 30 pictures a second and stands still when the desktop asks for less motion. The window never waits for it.
+  Over a whole turn it reaches at most 0.49 of its picture to each side, 0.31 up and 0.48 down (measured on both looks by `la1-start-proof check`); the first page keeps
+  it 18 units from the right edge, at least 12 from the top and the bottom and clear of the buttons at every angle. On the settings pages it is a decoration at the edge and is cut off there.
+  Its three artwork files are in the player packages (`packaging/artwork-manifest.txt`, with a test). Without them the window works as usual and that side stays empty.
 - **The version**, quiet, under the name; in the settings in the upper right corner. It is the installed version that the game tells a server (`InstalledClientVersion`).
   A build that was not installed as a release says "Development build" and its commit. When the updater already has a newer version on disk the line adds "(1.0.1
   available)"; nothing is asked over the network for it.

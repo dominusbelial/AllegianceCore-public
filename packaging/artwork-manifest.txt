@@ -2046,6 +2046,9 @@ p1_hypero.ogg
 p1_loadoutpanebmp.mdl
 p1_lobby.png
 p1_lobbybmp.mdl
+p1_pod.cvh
+p1_pod.mdl
+p1_podbmp.mdl
 panel.ogg
 partInfoAfterburnerbmp.mdl
 partInfoChaffbmp.mdl

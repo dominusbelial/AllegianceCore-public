@@ -13,6 +13,10 @@ public sealed class LauncherShip : IDisposable
     /// <summary>The rescue pod of Mars (owner, 2026-12-28).</summary>
     public const string Model = "p1_pod";
 
+    /// <summary>How far the ship reaches from the middle of its picture over a whole turn, in parts of the picture's width: to each side,
+    /// up and down. The larger one of both looks.</summary>
+    public const float Reach = 0.49f, ReachUp = 0.305f, ReachDown = 0.475f;
+
     private const int PicturesPerSecond = 30, LargestPicture = 1600;
     private const float DegreesPerSecond = 9f, StillAt = 0.6f + MathF.PI, ViewAngle = 0.5f, FadeSeconds = 0.5f;
 

@@ -52,6 +52,10 @@ try
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size, version: true);
             break;
+        case ["nopod", var output, var sizes]:   // a player without the ship's files: run it with an artwork folder that lacks them
+            Directory.CreateDirectory(output);
+            foreach (string size in sizes.Split(',')) Pictures(output, size, noShip: true);
+            break;
         case ["menus", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, true, false); break;
         case ["sides", var output, var sizes]: Directory.CreateDirectory(output); Menus.Pictures(output, sizes, false, true); break;
         case ["cost", var size]: int[] at = size.Split('x').Select(int.Parse).ToArray(); Menus.Cost(at[0], at[1]); break;
@@ -62,7 +66,7 @@ try
 catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 finally { Directory.Delete(work, true); }
 
-static void Pictures(string output, string screen, bool controls = false, bool version = false)
+static void Pictures(string output, string screen, bool controls = false, bool version = false, bool noShip = false)
 {
     int[] at = screen.Split('x', '@').Select(int.Parse).ToArray();
     Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_DISPLAY_SCALE", (at[2] / 100f).ToString());
@@ -82,6 +86,14 @@ static void Pictures(string output, string screen, bool controls = false, bool v
         File.WriteAllBytes(Path.Combine(output, $"{name}-{(dark ? "dark" : "light")}-{screen}.png"), (client.Get<bool>("_keyBindVisible") ? client.Frame(out int width, out int height) : client.Picture(out width, out height)) is var pixels ? CapturePngSaver.Encode(pixels, width, height) : []);
     }
     void Both(string name) { Shot(name, true); Shot(name, false); }
+    if (noShip)
+    {
+        client.Frames(300);
+        if (client.Get<LauncherShip?>("_launcherShip")?.Picture is not null) throw new InvalidOperationException("there is a ship; use a folder without its files");
+        Both("no-ship");
+        return;
+    }
+    client.PodReady();
     if (controls) { Controls.Pictures(client, Both); return; }
     if (version)
     {
@@ -268,6 +280,7 @@ internal static class Check
             Is(client.Layout.Items.Select(i => i.Id).Order().SequenceEqual(new[] { "Button:Settings", "Play:Play", "Tab:Classic", "Tab:Modern" }), "the first page has Play, Settings, Modern and Classic");
             Is((string)client.Call("StartSummary")! == $"Modern, Best, borderless {desktop}", "a new player's line: " + client.Call("StartSummary"));
             client.PodReady();
+            ShipTurn(client);
             client.Press(Keys.Enter);
             Is(client.View == "Main" && client.Model.Question == StartQuestion.None, "Enter plays at once, without a question");
             Is(client.Game.Window.IsBorderless && client.Size == (desktop.Width, desktop.Height), $"borderless at the monitor's size, {client.Size}");
@@ -497,6 +510,7 @@ internal static class Check
         Is(Options(client, OptionsMenuModel.Page.Root, "Look").StartsWith("Look: Original"), "the options say Original");
         Is(Saved.ClassicEffects && client.Get<HudSettings>("_hudSettings").Skin == "classic", "Classic brings its HUD and is saved");
         client.PodReady();
+        ShipTurn(client);
         if ((bool)client.Call("get_HasShipLooks")!) client.Call("SwitchWholeLook");   // what Alt+L does; it needs a pack
         else Experience("Modern");
         client.Frames(2);
@@ -553,6 +567,32 @@ internal static class Check
         client.Model.Show(StartPage.Advanced); client.Model.ShowSection(LauncherSections.Launcher);
         client.Choose("Switch:Show this window at every start"); client.Press(Keys.Right);
         Is(Saved.SkipStartWindow, "do not show again is saved");
+    }
+
+    /// <summary>The ship at every angle of its turn, as far as it is drawn.</summary>
+    private static void ShipTurn(Client client)
+    {
+        var ship = client.Get<LauncherShip?>("_launcherShip")!;
+        void Hold(string name, double value) => typeof(LauncherShip).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(ship, value);
+        float reach = 0, up = 0, down = 0;
+        for (int angle = 0; angle < 360; angle += 4)
+        {
+            Hold("_turned", angle); Hold("_drawnAt", double.MinValue);
+            client.Frames(1);
+            var picture = ship.Picture!;
+            var pixels = new Color[picture.Width * picture.Height];
+            picture.GetData(pixels);
+            float middle = (picture.Width - 1) / 2f;
+            for (int i = 0; i < pixels.Length; i++)
+                if (pixels[i].A > 8)
+                {
+                    reach = MathF.Max(reach, (MathF.Abs(i % picture.Width - middle) + .5f) / picture.Width);
+                    float below = (i / picture.Width - middle) / picture.Width;
+                    (up, down) = (MathF.Max(up, -below), MathF.Max(down, below));
+                }
+        }
+        Console.WriteLine(FormattableString.Invariant($"ship: reach {reach:F3}, up {up:F3}, down {down:F3}"));
+        Is(reach <= LauncherShip.Reach && up <= LauncherShip.ReachUp && down <= LauncherShip.ReachDown && reach > LauncherShip.Reach - .06f, FormattableString.Invariant($"the ship reaches {reach:F3} to the side, {up:F3} up, {down:F3} down; the layout counts with {LauncherShip.Reach}, {LauncherShip.ReachUp}, {LauncherShip.ReachDown}"));
     }
 
     /// <summary>The start window shows the version that a server is told, and nothing of it is cut off.</summary>

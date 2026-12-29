@@ -1314,6 +1314,9 @@ p1_hyperi.ogg
 p1_hypero.ogg
 p1_loadoutpanebmp.mdl
 p1_lobbybmp.mdl
+p1_pod.cvh
+p1_pod.mdl
+p1_podbmp.mdl
 panel.ogg
 partbmp.mdl
 partinfo.mdl

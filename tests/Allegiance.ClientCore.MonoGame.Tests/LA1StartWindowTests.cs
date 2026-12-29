@@ -319,8 +319,12 @@ public sealed class LA1StartWindowTests : IDisposable
                     Assert.DoesNotContain(layout.Items, o => o != item && o.Place.X < p.Right - .01f && p.X < o.Place.Right - .01f && o.Place.Y < p.Bottom - .01f && p.Y < o.Place.Bottom - .01f);
                     if (item.Kind == ItemKind.Slider) Assert.Equal((0, 100), (LauncherLayout.PercentAt(item, 0), LauncherLayout.PercentAt(item, width)));
                     // The ship stays clear of everything but the buttons below it.
-                    if (item.Kind is not ItemKind.Button || page.Play is not null) Assert.True(p.Right <= layout.Ship.X + 8, $"{item.Id} is behind the ship");
+                    if (page.Play is not null) Assert.True(p.Right < layout.Ship.CenterX - layout.Ship.Width * LauncherShip.Reach, $"{item.Id} is behind the ship");
+                    else if (item.Kind is not ItemKind.Button) Assert.True(p.Right <= layout.Ship.X + 8, $"{item.Id} is behind the ship");
                 }
+                if (page.Play is not null && layout.Ship is var ship)
+                    Assert.True(ship.CenterX + ship.Width * LauncherShip.Reach <= width - 16 && ship.CenterY - ship.Width * LauncherShip.ReachUp >= 12 && ship.CenterY + ship.Width * LauncherShip.ReachDown <= height - 12,
+                        "the turning ship leaves the window: " + ship);
                 // The version: inside, and on nothing that has a text; on the first page the name ends above it.
                 var v = layout.Version;
                 Assert.True(v.X >= 0 && v.Right <= width && v.Width >= 230 && v.Y >= (page.Play is null ? 0 : 96) && v.Bottom <= layout.Note.Y, v.ToString());
