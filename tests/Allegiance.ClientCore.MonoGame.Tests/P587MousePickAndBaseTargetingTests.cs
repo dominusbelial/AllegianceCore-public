@@ -196,6 +196,21 @@ public class P587MousePickAndBaseTargetingTests
         Assert.Equal((short)1, picked!.Value.Id);
     }
 
+    /// <summary>The whole base takes the click, also with its middle off the screen; a ship before it still wins when nearer (console.cpp:1893-1910).</summary>
+    [Fact]
+    public void Right_pick_takes_the_whole_base()
+    {
+        var objs = new List<Game1.CandidateObject> { Station(11, 1, DataStationTypeIGC.SabmLand, new SimVec(0, 0, 1)), Ship(12, 1, 0, new SimVec(0, 0, 2)) };
+        Func<SimVec, (float Sx, float Sy)?> projector = at => at.Z == 2f ? (0.5f, 0.3f) : null;     // the base's middle is off the screen
+        Func<Game1.CandidateObject, Game1.PickArea?> area = o => o.Id == 11 ? new Game1.PickArea(1.1f, 0f, 0.7f, 0.9f) : null;
+        short? Pick(float x, float y, Func<Game1.CandidateObject, Game1.PickArea?>? of) =>
+            Game1.ResolvePointerPick(objs, projector, x, y, Game1.PointerPickRadius, mySideId: 1, selfId: 99, leftButton: false, of)?.Id;
+        Assert.Equal((short)11, Pick(0.6f, -0.6f, area));
+        Assert.Null(Pick(0.6f, -0.6f, null));
+        Assert.Null(Pick(0.3f, 0f, area));
+        Assert.Equal((short)12, Pick(0.5f, 0.3f, area));
+    }
+
     /// <summary>⭐ RIGHT pointer pick accepts any non-self command target (here an
     /// ENEMY station) and picks the nearest within radius — the mouse-dock path
     /// native's default-command → autopilot uses.</summary>

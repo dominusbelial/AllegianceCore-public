@@ -182,10 +182,11 @@ public sealed partial class Game1
             objs = GatherSectorCandidates(world.Ships, world.Warps, world.Stations, world.Asteroids,
                                           me, RenderSector(own.SectorId), ShipRoleBits, StationRoleBits);
         AnchorCommandCandidates(objs);
-        if (!TryPointerProjection(pos, orient, out var proj)) return;
+        if (!TryPointerProjection(pos, orient, out var proj, out var area)) return;
         var cursor = NormalizedCursor(ms);
         var picked = ResolvePointerPick(objs, proj, cursor.X, cursor.Y, PointerPickRadius,
-                                        world.MySideId, me, leftButton: false);
+                                        world.MySideId, me, leftButton: false,
+                                        o => o.Kind == TargetKind.Station ? area(o.Position, StationPickRadius(world, o.Id)) : null);
         ApplyRightPointerPick(picked, ms);
     }
 
@@ -244,7 +245,8 @@ public sealed partial class Game1
         IReadOnlyList<CandidateObject> objs,
         Func<SimVec, (float Sx, float Sy)?> projectToScreen,
         float cursorSx, float cursorSy, float radius,
-        short? mySideId, short selfId, bool leftButton)
+        short? mySideId, short selfId, bool leftButton,
+        Func<CandidateObject, PickArea?>? areaOf = null)
     {
         AutopilotTarget? best = null;
         float bestD = float.MaxValue;
@@ -261,11 +263,15 @@ public sealed partial class Game1
                 // (stations included); never self.
                 if (o.Id == selfId) continue;
             }
-            if (projectToScreen(o.Position) is not { } scr) continue;
-            float dx = scr.Sx - cursorSx;
-            float dy = scr.Sy - cursorSy;
+            // Native: the cursor lies in the square around the object's whole size on screen (console.cpp:1893-1899).
+            // The small fixed circle still takes a far object.
+            var area = areaOf?.Invoke(o);
+            bool inside = area is { } a && MathF.Abs(a.Sx - cursorSx) <= a.HalfWidth && MathF.Abs(a.Sy - cursorSy) <= a.HalfHeight;
+            if ((inside ? (area!.Value.Sx, area.Value.Sy) : projectToScreen(o.Position)) is not { } scr) continue;
+            float dx = scr.Item1 - cursorSx;
+            float dy = scr.Item2 - cursorSy;
             float d = dx * dx + dy * dy;
-            if (d > radius * radius) continue;
+            if (!inside && d > radius * radius) continue;
             if (d < bestD)
             {
                 bestD = d;
@@ -274,6 +280,17 @@ public sealed partial class Game1
         }
         return best;
     }
+
+    /// <summary>An object's place and half size on screen, in the pick's normalized units.</summary>
+    internal readonly record struct PickArea(float Sx, float Sy, float HalfWidth, float HalfHeight);
+
+    private float StationPickRadius(ClientWorld world, short id)
+    {
+        lock (_session.Gate)
+            return world.Stations.TryGetValue(id, out var station)
+                && _shopCatalog?.StationTypes?.TryGetValue(station.StationTypeId, out var type) == true ? type.Radius : 0f;
+    }
+
     private void ApplyCommandShipSelection(AutopilotTarget p, bool shiftAdd)
     {
             if (_cameraMode == CameraMode.Command && shiftAdd)

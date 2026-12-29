@@ -103,9 +103,14 @@ public sealed partial class Game1
     /// pick hits where the pilot sees the model). Returns false when the own
     /// pose cannot be projected (caller aborts the pick).
     /// </summary>
-    private bool TryPointerProjection(SimVec simPos, Orientation simOrient, out Func<SimVec, (float Sx, float Sy)?> project)
+    private bool TryPointerProjection(SimVec simPos, Orientation simOrient, out Func<SimVec, (float Sx, float Sy)?> project) =>
+        TryPointerProjection(simPos, simOrient, out project, out _);
+
+    private bool TryPointerProjection(SimVec simPos, Orientation simOrient, out Func<SimVec, (float Sx, float Sy)?> project,
+        out Func<SimVec, float, PickArea?> area)
     {
         project = null!;
+        area = null!;
         var xnaPos = PoseConverter.ToXna(simPos - _ownDrawnBehind);   // OS4 — the camera hangs on the drawn ship
         var rot = PoseConverter.ToXnaRotation(simOrient);
         float aspect = HudViewport.AspectRatio;
@@ -136,6 +141,14 @@ public sealed partial class Game1
             float sy = clip.Y / clip.W;
             if (MathF.Abs(sx) > 1f || MathF.Abs(sy) > 1f) return null;
             return (sx, sy);
+        };
+        // Beside a base its middle can be off the screen while its walls fill it.
+        area = (p, radius) =>
+        {
+            var rel = PoseConverter.ToXna(p) - eye;
+            var clip = Vector4.Transform(new Vector4(rel.X, rel.Y, rel.Z, 1f), viewProj);
+            return clip.W <= 1e-6f || radius <= 0f ? null
+                : new PickArea(clip.X / clip.W, clip.Y / clip.W, radius * MathF.Abs(projection.M11) / clip.W, radius * MathF.Abs(projection.M22) / clip.W);
         };
         return true;
     }
