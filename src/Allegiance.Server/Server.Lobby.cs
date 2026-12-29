@@ -825,7 +825,13 @@ public sealed partial class Server
         // while NotStarted (fsmission.cpp:3539-3546). Default policy is P660.
         var next = _config.LiveSettings?.AutoNextMatch ?? new AutoNextMatchConfig();
         var gc = _config.Games[idx];
-        if (next.Enabled || gc.AutoRestart)
+        if (next.SingleMatch)
+        {
+            _heldAfterSingleMatch.Remove(mission);
+            _heldAfterSingleMatch.Add(fresh);
+            Console.WriteLine($"[gameover] mission #{idx}: autoNextMatch.singleMatch is on, no next match starts");
+        }
+        else if (next.Enabled || gc.AutoRestart)
             _autoRestartDeadline[fresh] = _simNow + (next.Enabled
                 ? next.IntermissionSeconds : gc.RestartCountdownSeconds ?? 60.0);
         SpawnInitialMiners(fresh);
@@ -2040,7 +2046,7 @@ public sealed partial class Server
     /// unready side of the same id).</para></summary>
     private void TryAutoStart(Mission mission)
     {
-        if (HasPendingRotation(mission) || mission.Stage != MissionStage.NotStarted || _autoRestartDeadline.ContainsKey(mission))
+        if (HasPendingRotation(mission) || mission.Stage != MissionStage.NotStarted || _autoRestartDeadline.ContainsKey(mission) || _heldAfterSingleMatch.Contains(mission))
             return;   // intermission holds even when everybody is ready
         var settings = GameSettings(mission);
         // P762 / SIM-0142 — native bAutoStart gate (FedSrv.CPP:8226): the
@@ -2218,7 +2224,7 @@ public sealed partial class Server
 
     private void StartCountdownAt(Mission mission, double target)
     {
-        if (HasPendingRotation(mission) || mission.Stage != MissionStage.NotStarted || _autoRestartDeadline.ContainsKey(mission))
+        if (HasPendingRotation(mission) || mission.Stage != MissionStage.NotStarted || _autoRestartDeadline.ContainsKey(mission) || _heldAfterSingleMatch.Contains(mission))
             return;   // intermission is authoritative; native allows re-starting from STAGE_STARTING too, but
                       // this port has no re-trigger path — refuse
 

@@ -521,6 +521,9 @@ public sealed class AutoNextMatchConfig
     public bool Enabled { get; set; } = true;
     /// <summary>Simulation seconds, like the native restart and briefing timers.</summary>
     public double IntermissionSeconds { get; set; } = 30;
+    /// <summary>Port addition: one match, then the server waits. No next match starts by a timer, by everybody being ready
+    /// or by the owner, whatever <see cref="Enabled"/> says. For a single evening's match and for tests.</summary>
+    public bool SingleMatch { get; set; }
 }
 
 /// <summary>The dedicated live/testing settings section. An absent section

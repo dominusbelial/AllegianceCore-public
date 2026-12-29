@@ -239,6 +239,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Skirmish preset marker | ruleset | `server.games[].skirmishPreset` | false | `src/Allegiance.Server/ServerConfig.cs:72` | `docs/reports/P914_REPORT.md` |
 | Auto next match | ruleset | `server.liveSettings.autoNextMatch.enabled` | true | `src/Allegiance.Server/ServerConfig.cs:470` | `docs/reports/P660_NEXT_MATCH.md` |
 | Auto next-match intermission | ruleset | `server.liveSettings.autoNextMatch.intermissionSeconds` | 30 | `src/Allegiance.Server/ServerConfig.cs:472` | `docs/reports/P660_NEXT_MATCH.md` |
+| One match, then wait | ruleset | `server.liveSettings.autoNextMatch.singleMatch` | false | `src/Allegiance.Server/ServerConfig.cs` | `docs/NEXT_MATCH.md` |
 | What decided the match is seen before the result | ruleset | `server.liveSettings.finalExplosionSeconds` | 0 (skirmish and the shipped server files 6) | `src/Allegiance.Server/ServerConfig.cs:541` | `docs/NEXT_MATCH.md`; since FS2 for every deciding event that can be seen, before that only for a destroyed base. Winner and rules do not change |
 | Seen-warp routing | ruleset | `server.liveSettings.seenWarpRouting` | false | `src/Allegiance.Server/ServerConfig.cs:482` | `docs/reports/P923_REPORT.md` |
 | Server debug mode | tooling | `server.liveSettings.debugMode` | false | `src/Allegiance.Server/ServerConfig.cs:499` | `docs/reports/P378_DEBUG_MODE.md` |
