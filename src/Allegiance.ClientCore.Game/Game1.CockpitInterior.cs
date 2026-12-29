@@ -224,8 +224,8 @@ public partial class Game1
         foreach (var lamp in _drawLamps) into.AddSprite(lamp.Position, lamp.Unit * 1.3f);   // NL1
         foreach (var glow in _drawNozzleGlows) into.AddSprite(PoseConverter.ToXna(glow.Position) - eye, glow.HalfExtent);
         foreach (var halo in _drawNozzleHalos) into.AddSprite(PoseConverter.ToXna(halo.Position) - eye, halo.HalfExtent * 1.2f);
-        foreach (var disc in _drawNozzleDiscs)
-            into.AddSphere(PoseConverter.ToXna(disc.Position) - eye, disc.AxisA.Length() + disc.AxisB.Length());
+        foreach (var bulb in _drawEngineBulbs)
+            into.AddSphere(PoseConverter.ToXna(bulb.Base) - eye, bulb.AxisA.Length() + bulb.Out.Length());
 
         ProtectSmoke(into, _drawTrailViews, eye);
         ProtectSmoke(into, _drawEngineTrailViews, eye);

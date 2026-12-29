@@ -1690,15 +1690,21 @@ list in **reverse**.
   `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4EngineGlowBrowserTests.cs`; captures and
   timing: `tools/ng4-glow-proof/Program.cs`; reports: `docs/reports/ENGINE_GLOW_NG4.md`,
   `docs/reports/ENGINE_GLOW_SIZE_NG4B.md`.
-- **Engine glow ramp and calm nozzles (NG4C)** — both default off, no native equivalent. The *glow ramp*
+- **Engine glow ramp and nozzle openings (NG4C)** — no native equivalent. The *glow ramp*
   `src/Allegiance.ClientCore.Game/Rendering/EngineGlowRamp.cs` holds the glow level each visible ship shows, for
-  `visuals.engine.glowFromThrust` (0.5 s) and `visuals.engine.glowFade` (0.3 s); the afterburner bypasses it. The
-  *calm look* `visuals.engine.nozzleGlow` draws a lit disc and a soft halo per nozzle:
-  `src/Allegiance.ClientCore.Game/Rendering/EngineCalmGlow.cs`. A *nozzle opening* is measured from the hull mesh
+  `visuals.engine.glowFromThrust` (0.5 s) and `visuals.engine.glowFade` (0.3 s); the afterburner bypasses it. A
+  *nozzle opening*, where a booster flame burns, is measured from the hull mesh
   around each `"thrust"` frame, once per model: `src/Allegiance.ClientCore.Game/Rendering/EngineNozzles.cs`. Tests:
   `tests/Allegiance.ClientCore.MonoGame.Tests/NG4CEngineGlowTests.cs`,
   `tests/Allegiance.ClientCore.Game.Browser.Tests/NG4CEngineGlowBrowserTests.cs`; report:
   `docs/reports/ENGINE_GLOW_OPTIONS_NG4C.md`.
+- **Engine half sphere (EG1)** — `visuals.engine.halfSphere`, no native equivalent, desktop only: a lit half sphere in every engine
+  opening with native's star and the side's halo on it, and the side's colour on the rim around it,
+  `src/Allegiance.ClientCore.Game/Rendering/EngineBulb.cs` (levels and colours) and `EngineBulbMesh.cs` (triangles, one draw call). It
+  took the place of NG4C's calm look (`visuals.engine.nozzleGlow`). An *engine seat* (`EngineSocket.cs`) is the opening of the model
+  that is drawn, classic or remodelled: middle, two half-axes that follow a slanted rim, measured from behind as a map of depths, in
+  the background when the model is loaded. Tests: `tests/Allegiance.ClientCore.MonoGame.Tests/EG1EngineBulbTests.cs`; pictures, table
+  and cost: `tools/eg1-engine-proof/Program.cs`; report: `docs/reports/ENGINE_GLOW_EG1.md`.
 - **Camera axes (BB1)** — `src/Allegiance.ClientCore.Game/Rendering/CameraAxes.cs`: the one way to read the camera's
   right, up and forward from a view matrix. `Matrix.CreateLookAt` keeps them in the COLUMNS; the rows (and the matrix's
   `Right`/`Up`/`Forward` properties) mix them, so quads turned edge-on at 45° and sounds panned to the wrong ear. Used by

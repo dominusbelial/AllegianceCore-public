@@ -11,7 +11,7 @@ using SimVec = Allegiance.Core.Collision.Vector3;
 namespace Allegiance.ClientCore.MonoGame.Tests;
 
 /// <summary>NG4C — the engine glow options: levels from the thrust keys, one ramp, the booster exception and
-/// the calmer nozzle look (<c>visuals.engine.glowFromThrust</c>, <c>glowFade</c>, <c>nozzleGlow</c>).</summary>
+/// the measured openings (<c>visuals.engine.glowFromThrust</c>, <c>glowFade</c>).</summary>
 [Collection(AllocationMeasurementCollection.Name)]
 public sealed class NG4CEngineGlowTests
 {
@@ -65,7 +65,7 @@ public sealed class NG4CEngineGlowTests
     public void All_options_are_off_by_default_and_then_the_glow_is_natives_in_the_same_frame()
     {
         var defaults = new VisualOptions();
-        foreach (string key in new[] { VisualFlags.EngineGlowFromThrustKey, VisualFlags.EngineGlowFadeKey, VisualFlags.EngineNozzleGlowKey })
+        foreach (string key in new[] { VisualFlags.EngineGlowFromThrustKey, VisualFlags.EngineGlowFadeKey, VisualFlags.EngineHalfSphereKey })
             Assert.False(defaults.IsOn(key));
         var flight = new Pilot(fromThrust: false);
         foreach (int buttons in new[] { 0, W, S, W | S, ShipControlState.LeftButton, ShipControlState.UpButton, W | Boost, S | Boost })
@@ -262,73 +262,7 @@ public sealed class NG4CEngineGlowTests
         Assert.Equal(0, allocated);
     }
 
-    // ── visuals.engine.nozzleGlow ──────────────────────────────────────────
-
-    private static (IReadOnlyList<EngineNozzle> Nozzles, MdlFile Model, float Scale, float Radius) Load(string model)
-    {
-        string art = ExternalPaths.Require(ExternalResourceKind.Artwork);
-        var core = StaticCore.Load(IgcReader.ParseFile(Path.Combine(art, "PCore001.igc")));
-        var hull = core.HullTypes.Values.First(h => h.ModelName.Trim() == model);
-        var mdl = MdlFile.Parse(File.ReadAllBytes(Path.Combine(art, model + ".mdl")));
-        return (EngineNozzles.Measure(mdl), mdl,
-            NativeShipResolver.NativeScaleForLength(hull.Length, NativeShipResolver.MaxVertexRadius(mdl.Meshes, mdl.LodLevels)), hull.Length * .5f);
-    }
-
-    private static (List<EngineDiscView> Discs, List<EngineHaloView> Halos) Calm(IReadOnlyList<EngineNozzle>? nozzles, float value,
-        float scale = 1f, float radius = 8f, Vector3? side = null)
-    {
-        var discs = new List<EngineDiscView>(); var halos = new List<EngineHaloView>();
-        NativeScene.AppendCalmGlows(discs, halos, SimVec.Zero, Orientation.Identity, radius, value, nozzles, scale, side);
-        return (discs, halos);
-    }
-
-    /// <summary>Luminance seen from behind at a point, on black: the renderer's alpha blending of the halos
-    /// (soft sprite, <c>(1 - r)²</c>) and then the discs.</summary>
-    private static float Light(List<EngineDiscView> discs, List<EngineHaloView> halos, SimVec at)
-    {
-        var colour = Vector3.Zero;
-        float Distance(SimVec p) => new Vector2(p.X - at.X, p.Y - at.Y).Length();
-        foreach (var h in halos)
-        {
-            float fall = MathF.Max(0f, 1f - Distance(h.Position) / h.HalfExtent);
-            colour = Vector3.Lerp(colour, h.Rgb, h.Opacity * fall * fall);
-        }
-        foreach (var d in discs)
-            colour = Vector3.Lerp(colour, d.Rgb, d.Opacity * EngineCalmGlow.DiscCoverage(Distance(d.Position) / d.AxisA.Length()));
-        return .2126f * colour.X + .7152f * colour.Y + .0722f * colour.Z;
-    }
-
-    [SkippableTheory]
-    [InlineData("fig30", 2)]
-    [InlineData("bom05b", 4)]
-    [InlineData("cap503", 8)]
-    public void Nozzles_stay_separate_at_every_level(string model, int engines)
-    {
-        Require.Artwork();
-        var (nozzles, _, scale, radius) = Load(model);
-        Assert.Equal(engines, nozzles.Count);
-        int pairs = 0;
-        foreach (Vector3? side in Enumerable.Range(0, 6).Select(i => SidePalette.ColorFor((short)i)).Select(c => (Vector3?)new Vector3(c.R, c.G, c.B)).Append(null))
-            foreach (float value in new[] { .1f, .25f, .5f, .75f, 1f })
-            {
-                var (discs, halos) = Calm(nozzles, value, scale, radius, side);
-                Assert.Equal(engines, discs.Count);
-                Assert.Equal(engines, halos.Count);
-                for (int i = 0; i < engines; i++)
-                    for (int j = 0; j < i; j++)
-                    {
-                        SimVec a = discs[i].Position, b = discs[j].Position;
-                        float middle = Light(discs, halos, (a + b) * .5f);
-                        float centre = MathF.Min(Light(discs, halos, a), Light(discs, halos, b));
-                        // Only neighbours: other pairs have a third nozzle, or its halo, between them.
-                        float gap = (a - b).Length();
-                        bool neighbours = !discs.Any(d => d.Position != a && d.Position != b && (d.Position - (a + b) * .5f).Length() < gap * .75f);
-                        if (neighbours) pairs++;
-                        if (neighbours) Assert.True(middle < .6f * centre, $"{model} {value}: {middle:0.00} between, {centre:0.00} at the nozzles");
-                    }
-            }
-        Assert.True(pairs >= engines / 2 * 35);          // 7 colours × 5 levels
-    }
+    // ── the measured openings (EngineNozzles) ──────────────────────────────
 
     [Fact]
     public void Disc_opening_measured_from_the_mesh()
@@ -382,51 +316,6 @@ public sealed class NG4CEngineGlowTests
             }
         }
         Assert.True(measured > total * .8f, $"{measured} of {total}");
-    }
-
-    [Fact]
-    public void Level_moves_the_halo_first_and_the_disc_only_a_little()
-    {
-        var nozzle = new EngineNozzle(SimVec.Zero, .3f, 3f);
-        var (cruiseDisc, cruiseHalo) = Calm([nozzle], ShipEffectRules.CruiseGlow);
-        var (forwardDisc, forwardHalo) = Calm([nozzle], ShipEffectRules.ForwardGlow);
-        Assert.True(forwardHalo[0].Opacity > cruiseHalo[0].Opacity * 1.4f);
-        Assert.True(forwardHalo[0].HalfExtent > cruiseHalo[0].HalfExtent * 1.1f);
-        Assert.InRange(forwardDisc[0].Opacity / cruiseDisc[0].Opacity, 1.01f, 1.15f);
-        Assert.Equal(cruiseDisc[0].AxisA, forwardDisc[0].AxisA);                              // the opening's size, always
-        Assert.True(MathF.Min(cruiseDisc[0].Rgb.X, MathF.Min(cruiseDisc[0].Rgb.Y, cruiseDisc[0].Rgb.Z)) > .85f);
-    }
-
-    [Fact]
-    public void Calm_look_fades_smoothly_to_nothing_and_draws_nothing_at_zero()
-    {
-        var nozzle = new EngineNozzle(SimVec.Zero, .3f, 3f);
-        var (discs, halos) = Calm([nozzle], .01f);
-        Assert.True(discs[0].Opacity < .02f && halos[0].Opacity < .02f);
-        foreach (var nozzles in new IReadOnlyList<EngineNozzle>?[] { [nozzle], null })
-        {
-            var (none, dark) = Calm(nozzles, 0f);
-            Assert.Empty(none);
-            Assert.Empty(dark);
-        }
-        Assert.Single(Calm(null, .5f).Discs);            // a stand-in hull has one engine
-        Assert.Empty(Calm([], .5f).Discs);               // a model without a "thrust" frame has none, as in native
-    }
-
-    [Fact]
-    public void Halo_is_blue_or_the_side_colour_and_the_disc_lies_across_the_ship_axis()
-    {
-        var nozzle = new EngineNozzle(new SimVec(1, 2, -3), .3f, 3f);
-        var turned = new Orientation(); turned.Set(new SimVec(1, 0, .3f), new SimVec(0, 1, 0));
-        var discs = new List<EngineDiscView>(); var halos = new List<EngineHaloView>();
-        NativeScene.AppendCalmGlows(discs, halos, new SimVec(10, 0, 0), turned, 8f, .5f, [nozzle], 2f);
-        Assert.Equal(EngineCalmGlow.Blue, halos[0].Rgb);
-        var axis = turned.GetForward();
-        Assert.Equal(0f, discs[0].AxisA * axis, 4);
-        Assert.Equal(0f, discs[0].AxisB * axis, 4);
-        Assert.Equal(.6f, discs[0].AxisA.Length(), 4);
-        var side = new Vector3(.61f, .06f, .4f);
-        Assert.Equal(EngineFactionGlow.HaloTint(side), Calm([nozzle], .5f, side: side).Halos[0].Rgb);
     }
 
     [Fact]

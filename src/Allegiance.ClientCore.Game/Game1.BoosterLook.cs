@@ -88,5 +88,8 @@ public sealed partial class Game1
 
     /// <summary>The ports of the model this ship is drawn with now, classic or remodelled.</summary>
     private IReadOnlyList<ExhaustPort>? ExhaustPortsFor(short id)
-        => _nativeShipRefById.TryGetValue(id, out var nref) && nref?.ModelStem is { } stem ? _nativeShipRenderer.ExhaustsFor(stem, nref.Look) : null;
+    {
+        if (!_nativeShipRefById.TryGetValue(id, out var nref) || nref?.ModelStem is not { } stem) return null;
+        return _visuals.IsOn(VisualFlags.EngineHalfSphereKey) ? _nativeShipRenderer.SeatedExhaustsFor(stem, nref.Look) : _nativeShipRenderer.ExhaustsFor(stem, nref.Look);
+    }
 }

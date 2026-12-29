@@ -252,33 +252,6 @@ public static class NativeScene
         }
     }
 
-    /// <summary>NG4C — every engine of one ship in the calmer look of <c>visuals.engine.nozzleGlow</c>
-    /// (<see cref="EngineCalmGlow"/>): one disc and one halo per <c>"thrust"</c> frame, nothing at level 0.
-    /// <paramref name="nozzles"/> are the drawn model's (<see cref="EngineNozzles.Measure"/>); null = a
-    /// stand-in hull, which gets one nozzle where <see cref="AppendShipGlows"/> puts its glow.</summary>
-    public static void AppendCalmGlows(List<EngineDiscView> discs, List<EngineHaloView> halos, SimVec position,
-        Orientation orientation, float radius, float value, IReadOnlyList<EngineNozzle>? nozzles, float nativeScale,
-        Vector3? sideColor = null)
-    {
-        if (!(value > 0f)) return;
-        SimVec right = orientation.GetRight(), up = orientation.GetUp();
-        if (nozzles is null)
-        {
-            Append(position + orientation.GetBackward() * (radius * EngineNozzleGlowRenderer.AftCenterFraction),
-                new EngineNozzle(SimVec.Zero, EngineNozzles.DefaultRadius, float.MaxValue), radius * EngineNozzleGlowRenderer.StandInScale);
-            return;
-        }
-        for (int i = 0; i < nozzles.Count; i++)
-            Append(position + NativeFrameAnchors.WorldOffset(nozzles[i].Centre, nativeScale, orientation), nozzles[i], nativeScale);
-
-        void Append(SimVec at, in EngineNozzle nozzle, float scale)
-        {
-            var halo = EngineCalmGlow.Halo(at, nozzle, scale, value, sideColor);
-            halos.Add(halo);
-            discs.Add(EngineCalmGlow.Disc(at, nozzle, scale, value, right, up, halo.Rgb));
-        }
-    }
-
     /// <summary>NG4 — a missile's engine glow. Native lights it on the first update after
     /// <c>m_timeActivate = fired + readyTime</c>, by setting afterburner power 1 on the same
     /// <c>ThingGeo</c>, and nothing ever turns it off (<c>Igc/missileigc.cpp:104,363,416</c>), so it is at

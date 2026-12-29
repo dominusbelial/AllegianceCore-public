@@ -175,7 +175,8 @@ public sealed partial class NativeShipRenderer
     /// <param name="Pixels">Null when only the graphics device can decode the image.</param>
     private sealed record PreparedTexture(LookKey Key, MdlTexture? Pixels);
 
-    private sealed record PreparedShip(MdlFile File, PreparedMesh Mesh, PreparedMesh?[] Levels, PreparedTexture[] Textures, string[] Stems, double Milliseconds);
+    private sealed record PreparedShip(MdlFile File, PreparedMesh Mesh, PreparedMesh?[] Levels, PreparedTexture[] Textures, string[] Stems, double Milliseconds,
+        IReadOnlyList<EngineSocket>? Sockets = null);
 
     private PreparedShip Prepare(LookKey key, string[] overrides)
         => key.Look == ShipLook.Classic ? PrepareClassic(key.Stem, overrides) : Prepare(key.Stem, overrides);
@@ -231,7 +232,14 @@ public sealed partial class NativeShipRenderer
             try { return PrepareMesh(level.Meshes, null, plain, reversed); }
             catch (Exception) { return null; }
         }).ToArray();
-        return new(file.WithoutGeometry(), mesh, levels, [.. textures], names, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        // EG1 — while the mesh is still in memory. The frames and the wider openings are the classic model's, as for every glow.
+        IReadOnlyList<EngineSocket>? sockets = null;
+        if (_assets.Exists(stem + ".mdl"))
+        {
+            var classic = MdlFile.Parse(AssetSources.ReadAllBytes(_assets, stem + ".mdl"));
+            sockets = EngineSockets.Measure(file.Meshes, classic.Frames, EngineSockets.Measure(classic));
+        }
+        return new(file.WithoutGeometry(), mesh, levels, [.. textures], names, Stopwatch.GetElapsedTime(started).TotalMilliseconds, sockets);
     }
 
     private static PreparedMesh PrepareMesh(IReadOnlyList<MdlMesh> meshes, IReadOnlyList<MdlLodLevel>? lods, bool plain, bool reversed)
@@ -346,6 +354,7 @@ public sealed partial class NativeShipRenderer
             }
             Keep(textures);
             owner._parsed[own] = ship.File;
+            if (ship.Sockets is { } sockets) owner._sockets[own] = sockets;
             owner._lookStems[own] = ship.Stems;
             owner._lodLevels[own] = levels;
             owner._models[own] = mesh!;
