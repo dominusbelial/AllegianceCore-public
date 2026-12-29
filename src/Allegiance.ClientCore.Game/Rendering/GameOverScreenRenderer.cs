@@ -126,7 +126,7 @@ public sealed class GameOverScreenRenderer
         float titleScale = System.MathF.Min(1f, (panelW - 2f * pad) / tsz.X);
         float titleX = panelX + (panelW - tsz.X * titleScale) / 2f;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -238,7 +238,7 @@ public sealed class GameOverScreenRenderer
     internal void DrawPerfBeside(Viewport viewport, Rectangle screen, GameOverPerfPanel perf)
     {
         if (GameOverPerfPanelLayout.Compute(viewport.Width, viewport.Height, screen, [screen]) is not { } rect) return;
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try { DrawPerfPanel(rect, perf); }
         finally { _sb.End(); }
     }
@@ -493,11 +493,11 @@ public sealed class GameOverScreenRenderer
     }
 
     private void DrawSmall(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_small, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_small, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void DrawBig(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_big, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_big, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void FillRect(float x, float y, float w, float h, Color color) =>

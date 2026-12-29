@@ -4316,8 +4316,12 @@ public sealed partial class ClientWorld
     /// The station type is retained in the queued event before it leaves the world
     /// table, which also ends its exterior ambient loop via the station-sound
     /// planner's disappearance pass.</summary>
+    /// <summary>How many bases have fallen or changed hands: the match may be about to end.</summary>
+    public int BaseLosses { get; private set; }
+
     private void Apply(StationDestroyed destroyed)
     {
+        BaseLosses++;
         // WinTrek/trekigc.cpp:4351: retain both ids before removing the station.
         TrainingStationDestroyed?.Invoke(destroyed, _stations.TryGetValue(destroyed.StationId, out var trainingStation) ? trainingStation : null);
         RemoveLastBase(destroyed.StationId);
@@ -4343,6 +4347,7 @@ public sealed partial class ClientWorld
     {
         RemoveLastBase(capture.StationId);
         MarkSnapshotDirty();
+        BaseLosses++;
         if (!_stations.TryGetValue(capture.StationId, out var st)) return;
         // Native appmsg.cpp:674-679: old friendly side takes precedence;
         // unrelated captures are silent, but still change ownership.

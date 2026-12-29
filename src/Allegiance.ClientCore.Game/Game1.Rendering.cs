@@ -416,7 +416,8 @@ public sealed partial class Game1
         }
         else if (_state == ClientState.ReadyCheck)
         {
-            DrawReadyCheck();
+            // The server may send everybody to the ready list before the replay begins.
+            if (!ResultWaitsForFinalShot || !HoldEndPicture()) DrawReadyCheck();
         }
         else if (_state == ClientState.Disconnected)
         {
@@ -451,6 +452,7 @@ public sealed partial class Game1
                 // image (Game1.Vr.cs). The loop body keeps its indentation so upstream
                 // changes to the scene still merge cleanly.
                 var vrCentre = (view, proj, cameraEye);
+                RenderTarget2D? endPicture = capThis ? null : EndPictureTarget(), flat = capThis ? _capTarget : endPicture;   // FS1
                 for (int vrPass = 0; vrPass < VrScenePassCount; vrPass++)
                 {
                 BeginVrScenePass(vrPass, vrCentre, ref view, ref proj, ref cameraEye);
@@ -518,7 +520,7 @@ public sealed partial class Game1
                 // caller keeps exactly one rebind (HUD-21b — HUD-21 rebound here
                 // a second time). Feed the RT to the HUD this frame when a model
                 // rendered, else null.
-                RenderTarget2D? colourTarget = sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : null);
+                RenderTarget2D? colourTarget = sceneTarget ? sceneRt : VrSceneDestination(flat);
                 if (!VrRepeatPass) _hudTargetModelPreview = RenderTargetModelPreview(cameraEye, view, colourTarget)
                     ? _targetModelPreviewRenderer.Target : null;
                 // AL1 — both may leave another render target bound. Before the sun test: their pictures of the sky show an uncovered sun.
@@ -566,7 +568,7 @@ public sealed partial class Game1
                     GraphicsDevice.Clear(ClearOptions.Target | ClearOptions.DepthBuffer,
                         Rendering.VfxPostProcessor.DepthClearFar, 1f, 0);
                     DrawSceneDepth(view, proj, cameraEye, Rendering.LinearDepth.DefaultNear, _flightDepthFar, trueDepth);
-                    GraphicsDevice.SetRenderTarget(sceneTarget ? sceneRt : VrSceneDestination(capThis ? _capTarget : (RenderTarget2D?)null));
+                    GraphicsDevice.SetRenderTarget(sceneTarget ? sceneRt : VrSceneDestination(flat));
                     GraphicsDevice.BlendState = BlendState.Opaque;
                     GraphicsDevice.DepthStencilState = DepthStencilState.Default;
                 }
@@ -1568,7 +1570,7 @@ public sealed partial class Game1
                 if (!VrRepeatPass) _gpuTimer?.Stop();
                 if (!VrRepeatPass) _gpuTimer?.Start(_frameTelemetry!.FrameId, post: true);
                 if (!VrRepeatPass) _frameTelemetry?.BeginPost();
-                RenderTarget2D? finalTarget = VrSceneDestination(capThis ? _capTarget : null);
+                RenderTarget2D? finalTarget = VrSceneDestination(flat);
                 if (!VrEyePass) _sceneAntialiasing.Resolve(finalTarget, fsr || bloom || hdr);
                 Texture2D? upscaleSource = sceneRt;
                 if (bloom && _post is { BloomReady: true })
@@ -1590,6 +1592,7 @@ public sealed partial class Game1
                 if (!VrRepeatPass) _gpuTimer?.Stop();
                 }
                 EndVrScenePasses(vrCentre, ref view, ref proj, ref cameraEye);
+                AfterScene(endPicture);   // FS1
 
                 // P250 — local current-sector tactical radar. Drawn here (inside
                 // the camera block, so view/proj/cameraEye are live) over the 3D
@@ -1619,6 +1622,7 @@ public sealed partial class Game1
             }
             else
             {
+                HoldEndPicture();   // FS1
                 _cockpitInterior?.Reset();
                 _cockpitDisplay?.Forget();
             }
@@ -1928,7 +1932,8 @@ public sealed partial class Game1
                 // P1042c — the game-over screen goes through the boundary; the two result
                 // tables stay content and Jet frames the panel + the header bands the renderer
                 // itself reports (the same rects its pointer sorts on).
-                var govp = GraphicsDevice.Viewport;
+                using var page = PageScale();
+                var govp = PageViewport;
                 ActiveScreen.DrawGameOver(new GameOverScreenFrame(govp, info, tables,
                     _frame.Countdown,
                     _perfPanelShown ? _perfPanel : null,
