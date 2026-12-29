@@ -130,6 +130,10 @@ public static class VisualFlags
     /// Native draws the artwork of its intro screen there (<c>WinTrek/introscreen.cpp:1184</c>). The player's own <c>menu.jpg</c> comes first. Not in the browser.</summary>
     public const string MenuSkyKey = "menu.sky";
 
+    /// <summary>LA1 — the painted picture that comes with the game stands behind the main menu, its pages and the server list instead of the
+    /// sky. The player's own <c>menu.jpg</c> comes first. Not in the original's look, a headset or the browser.</summary>
+    public const string MenuPictureKey = "menu.picture";
+
     /// <summary>P989 — the FS2-Open-flavoured "sim" colour grade: the filmic
     /// (ACES-approximate) curve at exposure 0.9 with world saturation 0.75 and a
     /// restrained bloom (threshold 1.2 linear, contribution 0.08). It DRIVES the
@@ -406,6 +410,13 @@ public static class VisualFlags
             PlanetsKey,
             "Planets",
             "the sector's planet as a real globe with a night side (new sky only)",
+            VisualFlagKind.Toggle,
+            DefaultOn: true),
+        // LA1 — on: the owner chose the picture for everyone on 2026-12-28.
+        new VisualFlag(
+            MenuPictureKey,
+            "Picture behind the menu",
+            "a fighter and an aleph behind the menu; off shows the sky",
             VisualFlagKind.Toggle,
             DefaultOn: true),
         // LA1 — on: the owner asked for a sky there on 2026-12-28.

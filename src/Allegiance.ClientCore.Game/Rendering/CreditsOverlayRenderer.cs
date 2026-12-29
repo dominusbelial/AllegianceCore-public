@@ -50,6 +50,13 @@ public sealed class CreditsOverlayRenderer
     [
         "CREDITS / LICENCES  (F12 TOGGLE)",
         "",
+        "--- MAIN MENU PICTURE ---",
+        "Rendered for this project with a remodelled ship.",
+        "Sky: NGC 6357 / Pismis 24 - NASA, ESA and Jesus Maiz Apellaniz",
+        "  (Instituto de Astrofisica de Andalucia, Spain).",
+        "  Acknowledgement: Davide De Martin (ESA/Hubble). CC BY 4.0, modified.",
+        "  https://esahubble.org/images/heic0619a/",
+        "",
         "The HD sky tier (P577) is built from real telescope public data.",
         "Derived assets are credited per source; CC BY requires this visible",
         "attribution and no implied endorsement. Full mapping and texts:",
@@ -89,6 +96,13 @@ public sealed class CreditsOverlayRenderer
     private static readonly string[] NonHdBody =
     [
         "CREDITS / LICENCES  (F12 TOGGLE)",
+        "",
+        "--- MAIN MENU PICTURE ---",
+        "Rendered for this project with a remodelled ship.",
+        "Sky: NGC 6357 / Pismis 24 - NASA, ESA and Jesus Maiz Apellaniz",
+        "  (Instituto de Astrofisica de Andalucia, Spain).",
+        "  Acknowledgement: Davide De Martin (ESA/Hubble). CC BY 4.0, modified.",
+        "  https://esahubble.org/images/heic0619a/",
         "",
         "The current sky tier (black/native) uses ONLY Allegiance's own native",
         "game art — the seeded point stars, the planet posters (nebplntNNbmp.mdl",

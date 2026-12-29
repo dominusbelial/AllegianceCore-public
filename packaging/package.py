@@ -184,7 +184,7 @@ def required_content():
     # excluded. Scanning the live manager catches new references after merges.
     sound_manager = REPO / 'src/Allegiance.ClientCore.Game/Audio/SoundManager.cs'
     sounds = set(re.findall(r'"Sounds/([A-Za-z0-9_]+)"', sound_manager.read_text()))
-    return ['HUD.xnb', 'HUDLarge.xnb', 'quickchat.mdl', 'sounddef.mdl'] + [
+    return ['HUD.xnb', 'HUDLarge.xnb', 'quickchat.mdl', 'sounddef.mdl', 'Menu/menu-background.jpg'] + [
         f'Sounds/{name}.xnb' for name in sorted(sounds)]
 
 

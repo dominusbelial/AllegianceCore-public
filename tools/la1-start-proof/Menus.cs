@@ -51,6 +51,18 @@ internal static class Menus
             }
     }
 
+    /// <summary>The game's picture in New and Best looking, the sky in the original's look, changed while the menu is open.</summary>
+    public static void LookSwitch(Client client, Action<bool, string> check)
+    {
+        foreach (var look in new[] { WholeLook.New, WholeLook.Original, WholeLook.Best, WholeLook.Original, WholeLook.New })
+        {
+            client.Call("ApplyLook", WholeLooks.Of(look), (Action<IntroPreferences>)(_ => { }));
+            client.Frames(2);
+            bool picture = client.Get<Texture2D?>("_shippedMenuPicture") is not null, sky = client.Get<ISkyRenderer?>("_menuSky") is not null;
+            check(picture == (look != WholeLook.Original) && sky != picture, $"{look} in the menu: picture {picture}, sky {sky}");
+        }
+    }
+
     public static Client At(int width, int height, bool classic)
     {
         var client = new Client(new() { Intro = true, PlayerName = "Pilot" });
@@ -90,6 +102,7 @@ internal static class Menus
     public static void Sky(Client client)
     {
         client.Frames(5);
+        if (client.Get<Texture2D?>("_shippedMenuPicture") is not null) return;   // no sky is made behind the picture
         var watch = Stopwatch.StartNew();
         while (client.Get<Allegiance.ClientCore.MonoGame.Rendering.Sky.ProceduralSkyRenderer?>("_proceduralSky") is { Settled: false } && watch.Elapsed.TotalSeconds < 30) client.Frames(1);
     }
@@ -100,8 +113,9 @@ internal static class Menus
         Client.FreshProfile();
         using var client = At(width, height, false);
         client.Set("_quickPlayMouse", new Microsoft.Xna.Framework.Input.MouseState());
-        Sky(client);
         var visuals = client.Get<VisualOptions>("_visuals");
+        visuals.SetToggle(VisualFlags.MenuPictureKey, false);
+        Sky(client);
         var device = client.Game.GraphicsDevice;
         using var target = new RenderTarget2D(device, width, height, false, SurfaceFormat.Color, DepthFormat.Depth24Stencil8);
         var one = new Color[1];

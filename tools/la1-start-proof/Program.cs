@@ -349,6 +349,8 @@ internal static class Check
         using var client = Menus.At(1280, 720, classic: false);
         Is(client.Game.Window.Title == "Allegiance", "the window is called Allegiance, not " + client.Game.Window.Title);
         client.Set("_quickPlayMouse", new MouseState());
+        Menus.LookSwitch(client, Is);
+        client.Get<VisualOptions>("_visuals").SetToggle(VisualFlags.MenuPictureKey, false);
         Menus.Sky(client);
         int Skies() => ((System.Collections.ICollection)typeof(Allegiance.ClientCore.MonoGame.Rendering.Sky.ProceduralSkyRenderer)
             .GetField("_skies", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(client.Get<object>("_proceduralSky"))!).Count;

@@ -34,7 +34,7 @@ public static class WholeLooks
         + "stationRing.look=classic,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
         + "chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,"
         + "engine.nozzleGlow=off,explosions.ejecta=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,"
-        + "menu.sky=on";   // every look has a sky of its own
+        + "menu.picture=off,menu.sky=on";   // every look has a sky of its own
 
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =

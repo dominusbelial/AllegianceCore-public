@@ -93,7 +93,11 @@ used. A player who had no saved window does get the borderless default.
   Drawing and pointer use the same size. Text comes from fonts built at 1.33 and 2 times the size (417 KB, desktop only). The flight HUD, chat, radar and hangar still
   follow the desktop scale and "HUD size". The Escape menu, help, key bindings, credits, the Ctrl+F6 panel, the reconnect panel and the quit question share their code
   with the menus, so they grow in flight too. In a headset and in the browser the size stays 1.0.
-- **Sky** (`visuals.menu.sky`, on): the sky chosen for the flight. Modern has the computed one, made in the background; it fades in. Classic has the original's
+- **Picture** (`visuals.menu.picture`, on in New and Best looking, off in the original's look): a painted Ga'Taraan fighter and an aleph
+  (`Content/Menu/menu-background.jpg`, 3840x2160, 300 KB). Order: the player's own `menu.jpg` or `ALLEGIANCE_MENU_PICTURE`, this picture, the sky, black. It fills the
+  window and keeps its shape; at 21:9 an eighth is cut off at the top and at the bottom, and ship and aleph stay whole. A change of look in the menu changes it at once.
+  Freed on leaving the menus. Its red sky is a photograph under CC BY 4.0; the credit is in `CREDITS.md`, on the Credits page and on F12.
+- **Sky** (`visuals.menu.sky`, on), without the picture: the sky chosen for the flight. Modern has the computed one, made in the background; it fades in. Classic has the original's
   fire-coloured cloud. It sways 12 degrees to each side in five minutes, is darker behind pages of text, and is freed on leaving the menus. `menu.jpg` comes first.
 - **Cost**, main menu at 5120x2160 on an Intel Arc Pro B50, two runs: 0.14 and 0.15 ms without the sky, 0.48 and 0.49 ms with it.
 - **Window title:** "Allegiance".

@@ -62,6 +62,8 @@
     <None Update="Content/Vfx/README.md" CopyToOutputDirectory="PreserveNewest" />
     <!-- GM1 — the port's own music, read as it is by GameScore. -->
     <None Update="Content/Music/*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- LA1 — the picture behind the main menu (credit: CREDITS.md). -->
+    <None Update="Content/Menu/*" CopyToOutputDirectory="PreserveNewest" />
 
     <!-- P547 — the compiled shader bytecode (.ogl.mgfxo) is OUR data (built
          from src/Allegiance.ClientCore.Game/Shaders/*.fx by

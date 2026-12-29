@@ -1223,6 +1223,12 @@ public sealed partial class Game1
             "Community: FreeAllegiance.",
             "This port: AllegianceCore (P-series).",
             "",
+            "Main menu picture: rendered for this project with a remodelled ship.",
+            "Sky: NGC 6357 / Pismis 24, NASA, ESA and Jesus Maiz Apellaniz",
+            "(Instituto de Astrofisica de Andalucia, Spain).",
+            "Acknowledgement: Davide De Martin (ESA/Hubble), CC BY 4.0, modified,",
+            "https://esahubble.org/images/heic0619a/",
+            "",
             "Press ESC to return to the main menu.",
         };
         var lines = new List<ScreenTextRun>();

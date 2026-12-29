@@ -45,6 +45,21 @@ public sealed class WholeLookTests
     }
 
     [Fact]
+    public void The_menu_picture_belongs_to_the_new_looks_and_the_original_keeps_its_sky()
+    {
+        Assert.True(WholeLooks.Of(WholeLook.New).Visuals!.IsOn(VisualFlags.MenuPictureKey));
+        Assert.True(WholeLooks.Of(WholeLook.Best).Visuals!.IsOn(VisualFlags.MenuPictureKey));
+        Assert.False(WholeLooks.Of(WholeLook.Original).Visuals!.IsOn(VisualFlags.MenuPictureKey));
+        Assert.All(Ready, look => Assert.True(WholeLooks.Of(look).Visuals!.IsOn(VisualFlags.MenuSkyKey)));
+
+        var player = new VisualOptions();
+        WholeLooks.Copy(WholeLooks.Of(WholeLook.Original).Visuals, player);
+        Assert.False(player.IsOn(VisualFlags.MenuPictureKey));
+        WholeLooks.Copy(WholeLooks.Of(WholeLook.New).Visuals, player);
+        Assert.True(player.IsOn(VisualFlags.MenuPictureKey));
+    }
+
+    [Fact]
     public void Nothing_that_decides_a_fight_is_in_a_look()
     {
         string[] covered = [.. WholeLooks.OriginalVisuals.Split(',').Select(pair => pair.Split('=')[0])];
