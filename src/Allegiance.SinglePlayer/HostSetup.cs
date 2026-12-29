@@ -13,7 +13,7 @@ public sealed class HostSetup
     /// <summary>The lobby friends look in. Empty: none was set, and there is no built-in one.</summary>
     public string Lobby { get; private set; } = "";
     public bool Internet { get; set; }
-    /// <summary>A hosted game without a player here ends after one match instead of starting the next.</summary>
+    /// <summary>One match instead of one after the other. Without a player here the host ends after it; with one, everybody stays in the lobby.</summary>
     public bool StopAfterMatch { get; set; }
 
     public void UseLobby(string? url) => Lobby = url?.Trim() ?? "";
@@ -74,7 +74,7 @@ public sealed class HostSetup
     {
         if (!int.TryParse(PortText, NumberStyles.None, CultureInfo.InvariantCulture, out int port)) throw new ArgumentException("Enter a game port of 1024..65534.");
         if (Internet && Lobby.Length == 0) throw new ArgumentException("Hosting over the internet needs a lobby. Enter the address of your community's lobby.");
-        var options = Options with { HostPort = port, HostInternet = Internet, InternetLobbyUrl = Internet ? Lobby : "" };
+        var options = Options with { HostPort = port, HostInternet = Internet, InternetLobbyUrl = Internet ? Lobby : "", SingleMatch = StopAfterMatch };
         if (hostOnly) options = options with { HostOnly = true, Commander = SkirmishCommander.AI };
         _ = options.CreateConfig();
         return options;

@@ -26,6 +26,8 @@ public sealed record SkirmishOptions
     public bool HostInternet { get; init; }
     /// <summary>HO1 — a hosted game nobody on this computer plays in: bots fill both sides, their commanders command, friends join beside them.</summary>
     public bool HostOnly { get; init; }
+    /// <summary>One match, then the server waits with everybody in the lobby instead of starting the next.</summary>
+    public bool SingleMatch { get; init; }
     /// <summary>HO1 — the fleets a hosted game may have. More than Medium depends on the computer: <see cref="HostAdvice"/> warns, nothing forbids.</summary>
     public static readonly SkirmishSize[] HostSizes = [SkirmishSize.Small, SkirmishSize.Medium, SkirmishSize.Large, SkirmishSize.Epic];
     /// <summary>Places on each side of a hosted game beyond its bots; the bots' commander and scout pilot take some of them.</summary>
@@ -336,7 +338,7 @@ public sealed record SkirmishOptions
             {
                 TestUnlock = new() { Enabled = !HostLan && TechMode == "unlocked", Money = 1_000_000 },
                 AdminCheats = !HostLan && Seed is not null ? new() { Enabled = true, AllowNames = [Benchmark.BenchmarkCommand.PilotName] } : null,
-                TimeDilation = "auto", AutoNextMatch = new() { Enabled = true }, FinalExplosionSeconds = 6,
+                TimeDilation = "auto", AutoNextMatch = new() { Enabled = !SingleMatch, SingleMatch = SingleMatch }, FinalExplosionSeconds = 6,
                 TestHarness = new() { Enabled = !HostLan && TechMode == "unlocked", Money = 1_000_000, IgnoreTechGate = TechMode == "unlocked" }
             },
             Games = [new()

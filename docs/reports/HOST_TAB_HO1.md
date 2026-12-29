@@ -52,7 +52,9 @@ window always asks.
 ### After a result
 
 The next match starts by itself, as on an ordinary server. Friends who come back after a break find a running game, and
-nobody has to sit at the host's computer. "After a match: Stop" is there for one evening's single match.
+nobody has to sit at the host's computer. "After a match: Stop" is there for a
+single match, in both ways to host: with "Only host" the host ends after the result; with "Host and play" everybody stays
+connected and nothing more starts (`liveSettings.autoNextMatch.singleMatch`).
 
 ## What a guest may do in a hosted game
 
@@ -144,7 +146,7 @@ So a guest costs about 20 KB/s of upload on average, with short peaks above that
 
 ## Choices for the owner
 
-1. **After a match**: the next one starts by itself. The other choice is to stop.
+1. **After a match** (decided 2026-12-29): the next one starts by itself, and "Stop" plays one match only.
 2. **Largest size**: Epic (60 against 60). Grand would need its own measurements first.
 3. **Lobby address**: the page starts with the address saved for Play Online, if there is one. An address typed on the Host
    page does not change the saved one. There is no built-in lobby.

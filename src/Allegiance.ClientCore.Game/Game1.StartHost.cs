@@ -68,7 +68,7 @@ public sealed partial class Game1
         StartRow[] more =
         [
             Text("Port", HostField.Port, "TCP and UDP; friends find the game with the next number on UDP; let both through your firewall"),
-            Step("After a match", setup.StopAfterMatch ? "Stop" : "Next match", "for Only host: the next match starts by itself, or the host stops", _ => setup.StopAfterMatch = !setup.StopAfterMatch),
+            Step("After a match", setup.StopAfterMatch ? "Stop" : "Next match", "Next match: it starts by itself. Stop: one match only, then nothing more starts", _ => setup.StopAfterMatch = !setup.StopAfterMatch),
         ];
         return new([Place("Home network", false, "for friends in the same house: they find the game with Find Server"),
                 Place("Internet", true, "for friends elsewhere: a lobby lists the game and helps your friends to reach this computer")], setup.Internet ? 1 : 0, null,

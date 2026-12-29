@@ -80,6 +80,17 @@ public sealed class HO1HostTests : IDisposable
         next.Internet = false; next.Create();
     }
 
+    [Theory, InlineData(false), InlineData(true)]
+    public void One_match_only_reaches_the_server_in_both_ways_to_host(bool hostOnly)
+    {
+        var setup = new HostSetup();
+        var next = setup.Create(hostOnly).CreateConfig().LiveSettings!.AutoNextMatch;
+        Assert.Equal((true, false), (next.Enabled, next.SingleMatch));
+        setup.StopAfterMatch = true;
+        next = setup.Create(hostOnly).CreateConfig().LiveSettings!.AutoNextMatch;
+        Assert.Equal((false, true), (next.Enabled, next.SingleMatch));
+    }
+
     [Fact]
     public void The_internet_needs_a_lobby_somebody_named()
     {
