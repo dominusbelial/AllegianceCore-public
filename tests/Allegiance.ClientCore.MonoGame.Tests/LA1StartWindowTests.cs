@@ -605,13 +605,22 @@ public sealed class LA1StartWindowTests : IDisposable
     [Trait("Requires", "Gpu")]
     [Trait("Requires", "Artwork")]
     [SkippableFact]
-    public async Task The_start_window_works_in_the_real_client()
+    public Task The_start_window_works_in_the_real_client() => Proof("check");
+
+    /// <summary>HO1 — "Only host" and "Host and play" from the start window, with real games and their bots.</summary>
+    [Trait("Requires", "Gpu")]
+    [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Live")]
+    [SkippableFact]
+    public Task Both_ways_to_host_work_in_the_real_client() => Proof("host-check");
+
+    private static async Task Proof(string what)
     {
         Require.Artwork();
         string repo = Repo();
         var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = repo };
         start.ArgumentList.Add(Path.Combine(repo, "tools/la1-start-proof/bin/Debug/net10.0/la1-start-proof.dll"));
-        start.ArgumentList.Add("check");
+        start.ArgumentList.Add(what);
         start.Environment["SDL_VIDEODRIVER"] = "offscreen"; start.Environment["ALSOFT_DRIVERS"] = "null"; start.Environment["SDL_AUDIODRIVER"] = "dummy";
         using var process = Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();

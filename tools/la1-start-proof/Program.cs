@@ -7,6 +7,8 @@
 //       The first page, the settings and both questions, light and dark, on a monitor of that size with that desktop scaling.
 //   la1-start-proof controls OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
 //       The Controls tab (list, taking a key, a taken key, a search) and Normal with VR off and on.
+//   la1-start-proof host-check
+//       HO1: "Only host" and "Host and play" with real games and their bots. Run by LA1StartWindowTests in the Live tier.
 //   la1-start-proof host OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
 //       HO1: the Host page, its question, and a running game with made-up numbers.
 //   la1-start-proof menus OUT_DIR WIDTHxHEIGHT[,...]
@@ -42,6 +44,7 @@ try
     switch (args)
     {
         case ["check"]: Check.Run(work); break;
+        case ["host-check"]: Check.Hosting(); break;
         case ["pictures", var output, var sizes]:
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size);
@@ -273,6 +276,14 @@ internal static class Check
     private static Game1.LaunchOptions Start(WindowChoice? window = null, bool safe = false)
         => new() { Intro = true, StartWindow = true, DefaultWindow = !safe, PlayerName = "Pilot", Window = window, SafeSettings = safe, VrSoftware = Vr.Found };
 
+    public static void Hosting()
+    {
+        Client.FreshProfile();
+        using (var client = new Client(Start())) Host.Run(client);
+        using (var client = new Client(Start())) Host.Play(client);
+        Console.WriteLine($"LA1_PASS {_checks} checks");
+    }
+
     public static void Run(string work)
     {
         Client.FreshProfile();
@@ -310,7 +321,6 @@ internal static class Check
         {
             Walk(client);
             Host.Page(client);
-            Host.Run(client);
             Normal(client);
             Windows(client, desktop);
         }
@@ -330,7 +340,6 @@ internal static class Check
             Controls.InFlight(client);
         }
         kept = null;
-        using (var client = new Client(Start(kept))) Host.Play(client);
         using (var client = new Client(Start(kept))) Vr.SafeSettings(client);
         using (var client = new Client(new() { Intro = true, StartWindow = true, DefaultWindow = true, PlayerName = "Pilot", VrAsked = true, VrSoftware = Vr.Found })) Vr.Asked(client);
         using (var client = new Client(Start(kept))) Vr.NotHere(client);
