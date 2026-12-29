@@ -117,39 +117,46 @@ public sealed class ParticleBillboardBatcher : IDisposable
     {
         var (camRight, camUp, _) = CameraAxes.From(view);
 
-        int v = 0, idxBase = 0;
-        for (int i = start; i < start + count; i++)   // indexed: no boxed IReadOnlyList enumerator
+        // Number by number instead of with Vector3: the same results, but the web page's interpreter pays for every small struct
+        // (BR1: a quarter of the picture's time in a large battle).
+        float rightX = camRight.X, rightY = camRight.Y, rightZ = camRight.Z, upX = camUp.X, upY = camUp.Y, upZ = camUp.Z;
+        var quads = verts.AsSpan(0, count * 4);
+        var triangles = indices.AsSpan(0, count * 6);
+        for (int n = 0; n < count; n++)   // indexed: no boxed IReadOnlyList enumerator
         {
-            var b = items[i];
-            var centre = b.CentreEye;
-            float half = b.Half;
+            var b = items[start + n];
+            float half = b.Half, x = b.CentreEye.X, y = b.CentreEye.Y, z = b.CentreEye.Z;
 
             // Rotate the quad about the view axis by b.Angle (native DrawDecal angle).
             float c = MathF.Cos(b.Angle), s = MathF.Sin(b.Angle);
-            var rAxis = camRight * c + camUp * s;
-            var uAxis = camUp * c - camRight * s;
+            float rx = (rightX * c + upX * s) * half, ry = (rightY * c + upY * s) * half, rz = (rightZ * c + upZ * s) * half;
+            float ux = (upX * c - rightX * s) * half, uy = (upY * c - rightY * s) * half, uz = (upZ * c - rightZ * s) * half;
 
-            var tl = centre - rAxis * half + uAxis * half;   // uv (0,0)
-            var tr = centre + rAxis * half + uAxis * half;   // uv (1,0)
-            var br = centre + rAxis * half - uAxis * half;   // uv (1,1)
-            var bl = centre - rAxis * half - uAxis * half;   // uv (0,1)
+            var colour = b.Col;
+            var quad = quads.Slice(n * 4, 4);
+            Corner(ref quad[0], x - rx + ux, y - ry + uy, z - rz + uz, colour, 0f, 0f);
+            Corner(ref quad[1], x + rx + ux, y + ry + uy, z + rz + uz, colour, 1f, 0f);
+            Corner(ref quad[2], x + rx - ux, y + ry - uy, z + rz - uz, colour, 1f, 1f);
+            Corner(ref quad[3], x - rx - ux, y - ry - uy, z - rz - uz, colour, 0f, 1f);
 
-            var col = b.Col;
-            verts[v] = new VertexPositionColorTexture(tl, col, new Vector2(0f, 0f));
-            verts[v + 1] = new VertexPositionColorTexture(tr, col, new Vector2(1f, 0f));
-            verts[v + 2] = new VertexPositionColorTexture(br, col, new Vector2(1f, 1f));
-            verts[v + 3] = new VertexPositionColorTexture(bl, col, new Vector2(0f, 1f));
-
-            indices[idxBase] = (short)v;
-            indices[idxBase + 1] = (short)(v + 1);
-            indices[idxBase + 2] = (short)(v + 2);
-            indices[idxBase + 3] = (short)v;
-            indices[idxBase + 4] = (short)(v + 2);
-            indices[idxBase + 5] = (short)(v + 3);
-
-            v += 4;
-            idxBase += 6;
+            int v = n * 4;
+            var six = triangles.Slice(n * 6, 6);
+            six[0] = six[3] = (short)v;
+            six[1] = (short)(v + 1);
+            six[2] = six[4] = (short)(v + 2);
+            six[5] = (short)(v + 3);
         }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.AggressiveInlining)]
+    private static void Corner(ref VertexPositionColorTexture corner, float x, float y, float z, Color colour, float u, float v)
+    {
+        corner.Position.X = x;
+        corner.Position.Y = y;
+        corner.Position.Z = z;
+        corner.Color = colour;
+        corner.TextureCoordinate.X = u;
+        corner.TextureCoordinate.Y = v;
     }
 
     /// <summary>P781 — the most quads one draw call carries: 16-bit indices
