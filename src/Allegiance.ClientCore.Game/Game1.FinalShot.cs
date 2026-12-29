@@ -405,7 +405,7 @@ public sealed partial class Game1
         {
             Centre(_hudBig, "FINAL SHOT", h * 0.07f, Color.White);
             Centre(_hudSmall, RecordingsScreenModel.Ascii(shot.Line), h * 0.07f + _hudBig.LineSpacing, HudInk.Of(new Color(200, 215, 215)));
-            Centre(_hudSmall, FinalShotSkip.Hint, h * 0.94f - _hudSmall.LineSpacing, new Color(170, 185, 185));
+            Centre(_hudSmall, FinalShotSkip.Hint, h * 0.94f - _hudSmall.LineSpacing, HudInk.Of(new Color(170, 185, 185)));
         }
         finally { _spriteBatch.End(); }
 
