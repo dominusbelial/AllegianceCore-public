@@ -1,5 +1,7 @@
 # NG4C: engine glow from W and S, a short fade, and a calmer nozzle look
 
+*Since 2026-12-28 `engine.nozzleGlow` no longer exists: the half spheres of `docs/reports/ENGINE_GLOW_EG1.md` took its place.*
+
 Three options control the engine glow, on desktop and in the browser. All are off by default, and with all three off the glow
 is native's, in the same frame, whatever thrust buttons are held.
 

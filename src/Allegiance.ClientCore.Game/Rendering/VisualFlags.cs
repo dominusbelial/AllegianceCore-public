@@ -286,10 +286,10 @@ public static class VisualFlags
     /// (<c>effect/thinggeo.cpp:469-477</c>). Display only; see <see cref="EngineGlowRamp"/>.</summary>
     public const string EngineGlowFadeKey = "engine.glowFade";
 
-    /// <summary>NG4C — a calmer engine look: an evenly lit nozzle opening with a soft halo instead of native's
-    /// bright decal (<c>effect/thinggeo.cpp:1419-1443</c>). Ships only, and not while the afterburner fires;
-    /// see <see cref="EngineCalmGlow"/>.</summary>
-    public const string EngineNozzleGlowKey = "engine.nozzleGlow";
+    /// <summary>EG1 — a lit half sphere comes out of every engine, under native's star (<c>effect/thinggeo.cpp:1419-1443</c>): see
+    /// <see cref="EngineBulb"/>. Ships only. Desktop only: the browser has no such row. It took the place of NG4C's
+    /// <c>engine.nozzleGlow</c>, under a new name, because every profile saved before has that one as off.</summary>
+    public const string EngineHalfSphereKey = "engine.halfSphere";
 
     /// <summary>FX1 — sparks, smoke and debris thrown out by explosions. Native has no
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
@@ -549,19 +549,23 @@ public static class VisualFlags
             "forward makes the engines brighter, backward darker",
             VisualFlagKind.Toggle,
             Hotkey: 'O'),
-        // NG4C — native changes the glow at once, and draws one bright decal per nozzle.
+        // NG4C — native changes the glow at once.
         new VisualFlag(
             EngineGlowFadeKey,
             "Engine glow fades",
             "the glow changes smoothly instead of jumping",
             VisualFlagKind.Toggle,
             Hotkey: 'I'),
+#if !BROWSER
+        // EG1 — native lights nothing in the opening of an engine. On: the owner chose it on 2026-12-28.
         new VisualFlag(
-            EngineNozzleGlowKey,
-            "Calm engine glow",
-            "evenly lit engines with a soft halo",
+            EngineHalfSphereKey,
+            "Engine half spheres",
+            "a half sphere of light comes out of every engine",
             VisualFlagKind.Toggle,
+            DefaultOn: true,
             Hotkey: 'Z'),
+#endif
         // FX1 — native explosions throw nothing outward. HX1 — on since 2026-12-28: the owner chose it for the new look. The
         // browser build keeps it off until its cost is measured there.
         new VisualFlag(
@@ -709,6 +713,9 @@ public sealed class VisualOptions
         if (_toggles.TryGetValue(key, out bool on)) return on;
         return VisualFlags.Find(key)?.DefaultOn ?? false;
     }
+
+    /// <summary>EG1 — the look these options were moved to when they were read from an older profile (<c>SavedLooks</c>).</summary>
+    internal WholeLook? MovedTo { get; set; }
 
     /// <summary>A numeric value; an unset/unknown key reads the table default (0).</summary>
     public float Value(string key)
@@ -924,6 +931,9 @@ public sealed class VisualOptionsJsonConverter : JsonConverter<VisualOptions>
         using var document = JsonDocument.ParseValue(ref reader);
         foreach (var property in document.RootElement.EnumerateObject())
             result.ApplyJson(property.Name, property.Value);
+#if !BROWSER
+        result.MovedTo = SavedLooks.Move(document.RootElement, result);
+#endif
         return result;
     }
 

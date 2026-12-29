@@ -1399,17 +1399,17 @@ public sealed partial class Game1
                 // exhaust plume drawn just above.
                 _drawNozzleGlows.Clear();
                 _drawNozzleHalos.Clear();
-                _drawNozzleDiscs.Clear();
+                _drawEngineBulbs.Clear();
                 bool tintGlows = _visuals.IsOn(VisualFlags.EngineFactionTintKey);
-                bool calmGlows = _visuals.IsOn(VisualFlags.EngineNozzleGlowKey);
+                bool halfSpheres = _visuals.IsOn(VisualFlags.EngineHalfSphereKey);
                 foreach (var kv in _nozzleGlowEmitters)
                 {
                     var ng = kv.Value;
                     var (frames, nativeScale) = NativeShipFramesFor(kv.Key);
                     Vector3? tint = tintGlows ? ng.SideColor : null;
-                    if (calmGlows && !ng.Level.Booster)
-                        NativeScene.AppendCalmGlows(_drawNozzleDiscs, _drawNozzleHalos, ng.Position, ng.Orientation, ng.Radius,
-                            ng.Level.Value, frames is null ? null : NativeShipNozzlesFor(kv.Key), nativeScale, tint);
+                    if (halfSpheres && frames is not null && EngineSocketsFor(kv.Key) is { } sockets)
+                        Rendering.EngineBulb.Append(_drawEngineBulbs, _drawNozzleGlows, _drawNozzleHalos, ng.Position, ng.Orientation,
+                            ng.Level.Value, ng.Level.Booster, sockets, nativeScale, tint);
                     else
                         NativeScene.AppendShipGlows(_drawNozzleGlows, _drawNozzleHalos, ng.Position, ng.Orientation,
                             ng.Radius, ng.Level.Value, frames, nativeScale, tint);
@@ -1421,7 +1421,7 @@ public sealed partial class Game1
                         NativeScene.AppendMissileGlows(_drawNozzleGlows, mPos, mOri,
                             _nativeMissileRenderer.NozzlesFor(engine.Model), mAge, engine.ReadyTime, MissileScale(mType));
                 }
-                _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj, _drawNozzleDiscs);
+                _nozzleGlowRenderer.Draw(_drawNozzleGlows, _drawNozzleHalos, cameraEye, view, proj, _drawEngineBulbs);
 
                 // P367, NL1 — the blinking lights of ships, probes and stations
                 // (native LightsGeo, efapp.cpp:99-235), drawn once for all.
@@ -3120,9 +3120,10 @@ public sealed partial class Game1
         return (_nativeShipRenderer.FramesFor(stem), nref.NativeScale);
     }
 
-    /// <summary>NG4C — the drawn hull's engine openings (<c>visuals.engine.nozzleGlow</c>).</summary>
-    private IReadOnlyList<EngineNozzle>? NativeShipNozzlesFor(short id)
-        => _nativeShipRefById.TryGetValue(id, out var nref) && nref?.ModelStem is { } stem ? _nativeShipRenderer.NozzlesFor(stem) : null;
+    /// <summary>EG1 — the seats of the lit half spheres on the model this ship is drawn with, classic or remodelled.</summary>
+    private IReadOnlyList<EngineSocket>? EngineSocketsFor(short id)
+        => _nativeShipRefById.TryGetValue(id, out var nref) && nref?.ModelStem is { } stem ? _nativeShipRenderer.SocketsFor(stem, nref.Look) : null;
+
 
     /// <summary>Resolve a ship's side id to a manifest civ key via the real
     /// side roster, or null when unknown (no roster, or a civ with no art).</summary>

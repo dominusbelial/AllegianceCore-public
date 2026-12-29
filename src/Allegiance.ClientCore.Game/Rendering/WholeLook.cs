@@ -34,13 +34,13 @@ public static class WholeLooks
         + "shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,"
         + "stationRing.look=classic,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
         + "chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,"
-        + "engine.nozzleGlow=off,explosions.ejecta=off,hud.preLock=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,"
+        + "engine.halfSphere=off,explosions.ejecta=off,hud.preLock=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,"
         + "menu.picture=off,menu.sky=on";   // every look has a sky of its own
 
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =
         "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,stationRing.look=a,heavyWeapons.look=a,"
-        + "modelLights.look=b,factionArt.look=b,chaff.look=a,hud.preLock=on,ships.damageWear=on,stations.damageWear=on";
+        + "engine.glowFromThrust=on,engine.glowFade=on,modelLights.look=b,factionArt.look=b,chaff.look=a,hud.preLock=on,ships.damageWear=on,stations.damageWear=on";
 
     private static readonly VisualFlag[] Covered = [.. OriginalVisuals.Split(',').Select(pair => VisualFlags.Find(pair.Split('=')[0])).OfType<VisualFlag>()];
 

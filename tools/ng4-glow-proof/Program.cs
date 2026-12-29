@@ -52,7 +52,7 @@ try { game.Run(); } finally { stop.Cancel(); ticker.Join(); }
 /// next 0.65 s is saved with its time.</summary>
 sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool Afterburner = false, bool Tint = false,
     string Sky = "", float Heading = 180f, float Distance = 4.2f, short Missile = 0, int Keys = 0, bool GlowFromThrust = false,
-    bool Fade = false, bool Calm = false, bool Bloom = false, float Around = 0f, float? ThrustAfter = null, int KeysAfter = 0)
+    bool Fade = false, bool Bloom = false, float Around = 0f, float? ThrustAfter = null, int KeysAfter = 0)
 {
     public static Scene[] All()
     {
@@ -83,23 +83,22 @@ sealed record Scene(string Name, string Model, short[] Sides, float Thrust, bool
             foreach (var (hull, model) in new[] { ("twin", "fig30"), ("four", "bom05b"), ("eight", "cap503") })
                 foreach (bool tint in new[] { false, true })
                     list.Add(new($"size-{hull}-{label}-{(tint ? "tint" : "parity")}", model, [1], thrust, burner, tint));
-        // NG4C — the thrust-backward key, fades, and the calmer look at the three thrust levels.
-        foreach (bool calm in new[] { false, true })
+        // NG4C — the thrust-backward key, and fades, at the three thrust levels.
         {
-            string look = calm ? "calm" : "decal";
+            const string look = "decal";
             foreach (bool on in new[] { false, true })
                 foreach (int key in new[] { 0, ShipControlState.BackwardButton })
-                    list.Add(new($"back-{look}-{(on ? "on" : "off")}-{(key == 0 ? "up" : "held")}", "fig30", [0], 1f, Tint: true, Keys: key, GlowFromThrust: on, Calm: calm));
-            list.Add(new($"fade-{look}", "fig30", [0], 1f, Tint: true, Fade: true, Calm: calm, ThrustAfter: 0f));
-            list.Add(new($"dim-{look}", "fig30", [0], 1f, Tint: true, GlowFromThrust: true, Calm: calm, ThrustAfter: 1f, KeysAfter: ShipControlState.BackwardButton));
+                    list.Add(new($"back-{look}-{(on ? "on" : "off")}-{(key == 0 ? "up" : "held")}", "fig30", [0], 1f, Tint: true, Keys: key, GlowFromThrust: on));
+            list.Add(new($"fade-{look}", "fig30", [0], 1f, Tint: true, Fade: true, ThrustAfter: 0f));
+            list.Add(new($"dim-{look}", "fig30", [0], 1f, Tint: true, GlowFromThrust: true, ThrustAfter: 1f, KeysAfter: ShipControlState.BackwardButton));
         }
         foreach (string sky in new[] { "", "hd" })
             foreach (var (view, around) in new[] { ("behind", 0f), ("45", 45f), ("side", 90f) })
                 foreach (var (hull, model) in new[] { ("twin", "fig30"), ("four", "bom05b"), ("eight", "cap503") })
-                    foreach (var (look, calm, bloom, tint) in new[] { ("decal", false, false, true), ("decalbloom", false, true, true), ("calm", true, false, true), ("calmbloom", true, true, true), ("blue", true, false, false) })
+                    foreach (var (look, bloom, tint) in new[] { ("decal", false, true), ("decalbloom", true, true) })
                         foreach (var (level, keys) in new[] { ("cruise", 0), ("w", ShipControlState.ForwardButton), ("booster", ShipControlState.AfterburnerButton) })
                             list.Add(new($"look-{(sky == "" ? "dark" : sky)}-{view}-{hull}-{look}-{level}", model, [1], 1f, Tint: tint, Sky: sky,
-                                Heading: sky == "hd" ? 225f : 180f, Distance: 2.6f, Keys: keys, GlowFromThrust: true, Calm: calm, Bloom: bloom, Around: around));
+                                Heading: sky == "hd" ? 225f : 180f, Distance: 2.6f, Keys: keys, GlowFromThrust: true, Bloom: bloom, Around: around));
         // Afterburner last: its smoke outlives the picture.
         foreach (var (label, thrust, burner) in new[] { ("25", .25f, false), ("60", .6f, false), ("100", 1f, false), ("ab", 1f, true) })
             foreach (bool tint in new[] { false, true })
@@ -167,7 +166,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, Scene[] scenes, A
         visuals.SetToggle("engine.factionTint", scene.Tint);      // unknown to older builds, which ignore it
         visuals.SetToggle("engine.glowFromThrust", scene.GlowFromThrust);
         visuals.SetToggle("engine.glowFade", scene.Fade);
-        visuals.SetToggle("engine.nozzleGlow", scene.Calm);
+        visuals.SetToggle("engine.halfSphere", false);         // EG1: tools/eg1-engine-proof
         Set("_bloomEnabled", scene.Bloom);
         bool changed = _changedAt >= 0;
         float seconds = (float)(_watch.Elapsed.TotalSeconds - _sceneAt);

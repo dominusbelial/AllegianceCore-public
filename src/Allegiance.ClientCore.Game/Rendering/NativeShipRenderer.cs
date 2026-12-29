@@ -49,7 +49,7 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// <para><b>Looks (MA-019).</b> With a remodel pack, meshes and textures exist once per
 /// <see cref="ShipLook"/>, and both may be loaded at once. Everything that says WHERE something is
 /// — scale (<see cref="MeshRadius"/>), hardpoint frames (<see cref="FramesFor"/>), engine openings
-/// (<see cref="NozzlesFor"/>) and shield shape (<see cref="ShieldEllipse"/>) — takes no look: it always
+/// (<see cref="FramesFor"/>) and shield shape (<see cref="ShieldEllipse"/>) — takes no look: it always
 /// comes from the classic model, so a swap cannot move it. The live switch for all ships is in
 /// <c>NativeShipRenderer.Looks.cs</c> (MA-020).</para>
 /// </summary>
@@ -68,7 +68,6 @@ public sealed partial class NativeShipRenderer : IDisposable
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _remodelTextures = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<LookKey, NativeShipGeometry> _models = new();
     private readonly Dictionary<LookKey, MdlFile> _parsed = new();
-    private readonly Dictionary<string, IReadOnlyList<EngineNozzle>> _nozzles = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<LookKey, List<NativeShipGeometry>> _lodLevels = new();
     private readonly Dictionary<LookKey, int[]> _lodDesc = new();
     private readonly Dictionary<LookKey, Texture2D> _textures = new();
@@ -164,6 +163,9 @@ public sealed partial class NativeShipRenderer : IDisposable
         int models = _models.Count, textures = _textures.Count, levels = _lodLevels.Count;
         if (MeshFor(modelStem, wanted) is null) return -1;
         var look = LookFor(modelStem, wanted);
+#if !BROWSER
+        _ = SocketsFor(modelStem, look);
+#endif
         if (TextureStemFor(modelStem, hullTextureName, look) is { } texStem) TextureFor(texStem, look);
         int count = LodLevelCount(modelStem, look);
         for (int i = 0; i < count; i++) _ = LodLevel(modelStem, i, look);
@@ -351,14 +353,37 @@ public sealed partial class NativeShipRenderer : IDisposable
     public IReadOnlyList<MdlLight> LightsFor(string modelStem)
         => MeshFor(modelStem) is not null && _parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl) ? mdl.Lights : [];
 
-    /// <summary>NG4C — the model's engine openings, one per <c>"thrust"</c> frame, measured once on first use
-    /// (<see cref="EngineNozzles.Measure"/>); null when the model is undecodable.</summary>
-    public IReadOnlyList<EngineNozzle>? NozzlesFor(string modelStem)
+    /// <summary>EG1 — the seats of the lit half spheres on the model that is drawn (<see cref="EngineSockets"/>). A remodel's are
+    /// measured while it is prepared; the classic model's in the background too, from the first time it is warmed or asked for.
+    /// Null until they are there: up to a fifth of a second for the largest models.</summary>
+    public IReadOnlyList<EngineSocket>? SocketsFor(string modelStem, ShipLook wanted)
     {
-        if (_nozzles.TryGetValue(modelStem, out var nozzles)) return nozzles;
-        if (MeshFor(modelStem) is null || !_parsed.TryGetValue(new(ShipLook.Classic, modelStem), out var mdl)) return null;
-        return _nozzles[modelStem] = EngineNozzles.Measure(mdl);
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        if (_sockets.TryGetValue(key, out var sockets)) return sockets;
+        if (key.Look != ShipLook.Classic) return SocketsFor(modelStem, ShipLook.Classic);
+        if (!_measuring.TryGetValue(key, out var work))
+        {
+            if (MeshFor(modelStem) is null || !_parsed.TryGetValue(key, out var mdl)) return null;
+            _measuring[key] = Task.Run(() => EngineSockets.Measure(mdl));
+            return null;
+        }
+        if (!work.IsCompleted) return null;
+        _measuring.Remove(key);
+        return _sockets[key] = work.IsCompletedSuccessfully ? work.Result : [];
     }
+    private readonly Dictionary<LookKey, Task<IReadOnlyList<EngineSocket>>> _measuring = new();
+    private readonly Dictionary<LookKey, IReadOnlyList<EngineSocket>> _sockets = new();
+
+    /// <summary>EG1 — <see cref="ExhaustsFor"/> with every flame moved onto the seat of its engine's half sphere.</summary>
+    public IReadOnlyList<ExhaustPort> SeatedExhaustsFor(string modelStem, ShipLook wanted)
+    {
+        var key = new LookKey(LookFor(modelStem, wanted), modelStem);
+        if (_seated.TryGetValue(key, out var seated)) return seated;
+        var ports = ExhaustsFor(modelStem, wanted);
+        if (ports.Count == 0 || SocketsFor(modelStem, wanted) is not { } sockets) return ports;
+        return _seated[key] = EngineSockets.Seated(ports, sockets);
+    }
+    private readonly Dictionary<LookKey, IReadOnlyList<ExhaustPort>> _seated = new();
 
     /// <summary>BP1 — where the booster's exhaust leaves the model that is drawn (<see cref="ShipExhaust.Measure"/>), measured once
     /// for each look. A remodel without any engine frame uses the classic model's; empty when that has none either.</summary>
