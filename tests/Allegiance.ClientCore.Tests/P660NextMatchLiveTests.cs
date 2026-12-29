@@ -98,7 +98,7 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
         var config = Config(enabled, "off", 1);
         config.LiveSettings!.AutoNextMatch.SingleMatch = true;
         server.Boot(config);
-        using var a = Connect(server, "single-A", 10571);
+        using var a = Connect(server, "mcp-single-A", 10571);
         using var b = Connect(server, "single-B", 10572);
         void ReadyAll()
         {
@@ -124,6 +124,21 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
         Assert.Same(fresh, server.Missions[0]);
         Assert.Equal(MissionStage.NotStarted, fresh.Stage);
         Assert.All(new[] { a, b }, peer => Assert.True(Read(peer, () => peer.World.MyShipId is not null)));
+        Assert.All(new[] { a, b }, peer => Assert.True(Read(peer, () => peer.World.Events.Chats.Any(SingleMatchNotice.Is))));
+
+        // A person has to ask for one more, not a bot; that one is single again.
+        a.SendStartGame();
+        ended = server.SimNow;
+        Pump(server, () => server.SimNow > ended + 3);
+        Assert.Equal(MissionStage.NotStarted, fresh.Stage);
+        b.SendStartGame();
+        Pump(server, () => fresh.Stage == MissionStage.Started);
+        End(server);
+        var third = server.Missions[0];
+        Assert.NotSame(fresh, third);
+        ended = server.SimNow;
+        Pump(server, () => server.SimNow > ended + 40);
+        Assert.Equal(MissionStage.NotStarted, third.Stage);
         Assert.Equal(0, server.SimPassStageFailures);
     }
 

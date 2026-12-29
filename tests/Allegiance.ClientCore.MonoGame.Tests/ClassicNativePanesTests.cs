@@ -140,16 +140,20 @@ public sealed partial class ClassicNativePanesTests
         Assert.Equal(["player 1", "side 2", "back"], sorted);
         Assert.Contains(pane.Marks, m => m.Art == "headerendplayersbmp");
         Assert.DoesNotContain(pane.Marks, m => m.Art == "headerendplayersejectsbmp");
+        Assert.DoesNotContain(pane.Marks, m => m.Text == "Play another match");
+        pane = GameOver(out sorted, newMatch: true);
+        Click(pane, 200, 575)();
+        Assert.Equal(["new match"], sorted);
     }
 
-    private static NativePane GameOver(out List<string> done)
+    private static NativePane GameOver(out List<string> done, bool newMatch = false)
     {
         var log = done = [];
         var pane = new NativePane(NativeGameOverPane.Width, NativeGameOverPane.Height);
         var info = new GameOverPanelInfo(GameOverOutcome.Victory, "", "", "Every base is gone.");
         var tables = new GameOverScreenRenderer.Tables([], [], default, default, new Dictionary<short, Color>(), null);
         NativeGameOverPane.Build(pane, info, tables, ejects: false, 75, [new("a: hello", Color.White)], new(), c => log.Add($"player {(int)c}"),
-            c => log.Add($"side {(int)c}"), () => log.Add("back"), "B");
+            c => log.Add($"side {(int)c}"), () => log.Add("back"), "B", newMatch ? () => log.Add("new match") : null);
         return pane;
     }
 

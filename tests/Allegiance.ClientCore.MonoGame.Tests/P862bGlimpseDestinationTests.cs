@@ -344,21 +344,21 @@ public sealed class P862bFlareOcclusionTests
     }
 
     [Fact]
-    public void Screen_pixels_map_onto_the_bottom_left_origin_depth_target()
+    public void Screen_pixels_map_onto_the_depth_target_top_row_first()
     {
-        // Same-size target: the Y flip only.
+        // Same-size target: the same pixel. A mirrored row tested empty sky for a flare behind a rock.
         Assert.True(FlareOcclusionProbe.TryPixel(0, 0, 1280, 720, 1280, 720, out int x, out int y));
         Assert.Equal(0, x);
-        Assert.Equal(719, y);
+        Assert.Equal(0, y);
 
         Assert.True(FlareOcclusionProbe.TryPixel(1279, 719, 1280, 720, 1280, 720, out x, out y));
         Assert.Equal(1279, x);
-        Assert.Equal(0, y);
+        Assert.Equal(719, y);
 
         // Half-resolution target (an upscaled render): both axes scale.
         Assert.True(FlareOcclusionProbe.TryPixel(640, 360, 1280, 720, 640, 360, out x, out y));
         Assert.Equal(320, x);
-        Assert.Equal(179, y);
+        Assert.Equal(180, y);
 
         // Degenerate sizes never produce a pixel.
         Assert.False(FlareOcclusionProbe.TryPixel(0, 0, 0, 0, 0, 0, out _, out _));

@@ -9,6 +9,8 @@ using Microsoft.Xna.Framework.Graphics;
 //
 // (A) EXACTNESS: random depth texels and aleph depths; every GPU verdict must equal
 //     the CPU rule on the same texel read back with GetData. Exit 1 on a mismatch.
+// (C) SAME SPOT: a near surface DRAWN over the top quarter of the picture hides a flare there and
+//     not one at the mirrored spot. (A) writes and reads texels itself and cannot see a flipped row.
 // (B) MAIN-THREAD TIME: with a GPU load in the queue, time the synchronous GetData
 //     and the async submit/poll. Exit 1 when an async call exceeds 5 ms. Not judged on
 //     a software renderer: llvmpipe waits for ANY draw that samples a busy target.
@@ -56,13 +58,15 @@ sealed class Proof : Game
         using var queries = FlareDepthQueries.TryCreate(gd, soft, () => depth, out string? reason)
             ?? throw new InvalidOperationException(reason);
         bool exact = Exactness(gd, depth, queries);
+        bool sameSpot = SameSpot(gd, depth, queries);
         bool fast = Timing(gd, depth, queries);
         using var timer = GlFrameTimer.TryCreate();
         string renderer = timer?.Renderer ?? "unknown";
         bool software = renderer.Contains("llvmpipe", StringComparison.OrdinalIgnoreCase)
             || renderer.Contains("softpipe", StringComparison.OrdinalIgnoreCase);
-        Failed = !(exact && (fast || software));
+        Failed = !(exact && sameSpot && (fast || software));
         Console.WriteLine($"[fo1] renderer: {renderer}");
+        Console.WriteLine($"[fo1] same spot {(sameSpot ? "PASS" : "FAIL")}");
         Console.WriteLine($"[fo1] exactness {(exact ? "PASS" : "FAIL")}, main-thread time "
             + (software ? "NOT JUDGED (software renderer)" : fast ? "PASS" : "FAIL"));
         Exit();
@@ -109,6 +113,29 @@ sealed class Proof : Game
         }
         Console.WriteLine($"[fo1] exactness: {tested} tests on a {depth.Width}x{depth.Height} target, {occluded} occluded, {wrong} mismatch(es)");
         return wrong == 0 && occluded > 0 && occluded < tested;
+    }
+
+    private static bool SameSpot(GraphicsDevice gd, RenderTarget2D depth, FlareDepthQueries queries)
+    {
+        using var batch = new SpriteBatch(gd);
+        using var white = new Texture2D(gd, 1, 1);
+        white.SetData(new[] { Color.White });
+        gd.SetRenderTarget(depth);
+        gd.Clear(LinearDepth.Encode(0.999f));
+        batch.Begin(SpriteSortMode.Deferred, BlendState.Opaque);
+        batch.Draw(white, new Rectangle(0, 0, depth.Width, depth.Height / 4), LinearDepth.Encode(0.1f));
+        batch.End();
+        gd.SetRenderTarget(null);
+
+        bool Hidden(int slot, int screenY)
+        {
+            FlareOcclusionProbe.TryPixel(depth.Width / 2, screenY, depth.Width, depth.Height, depth.Width, depth.Height, out int x, out int y);
+            queries.Issue([new FlareQueryRequest(slot, new FlareSample((short)slot, x, y, 0.5f))]);
+            bool nearer;
+            while (!queries.TryGetResult(slot, out nearer)) Thread.Sleep(0);
+            return nearer;
+        }
+        return Hidden(0, depth.Height / 8) && !Hidden(1, depth.Height * 7 / 8);
     }
 
     private bool Timing(GraphicsDevice gd, RenderTarget2D depth, FlareDepthQueries queries)

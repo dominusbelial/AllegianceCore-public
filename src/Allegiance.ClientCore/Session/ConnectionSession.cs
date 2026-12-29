@@ -1005,6 +1005,9 @@ public sealed partial class ConnectionSession : ITransportSite, IDisposable, IAs
         Send(FedPacket.Pack(new[] { msg.Encode() }));
     }
 
+    /// <summary>FM_C_START_GAME: after a single match (<see cref="SingleMatchNotice"/>) this asks for one more.</summary>
+    public void SendStartGame() => Send(FedPacket.Pack(new[] { new StartGame().Encode() }));
+
     /// <summary>Native AUTODONATE request (FedSrv.CPP:5516-5550): keep the sender's
     /// payday share with target NA, or choose a same-side player and optional gift.</summary>
     public void SendAutoDonate(short shipId, int amount = 0) =>

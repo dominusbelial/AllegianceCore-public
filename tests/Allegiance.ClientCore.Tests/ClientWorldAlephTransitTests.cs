@@ -59,7 +59,7 @@ public class ClientWorldAlephTransitTests
     }
 
     [Fact]
-    public void Departure_ThroughWarpInMySector_SignalsThatWarp()
+    public void Departure_ThroughWarpInMySector_DoesNotSignal()
     {
         var w = new ClientWorld();
         w.Apply(SetClusterFor(5, sector: 1, Vector3.Zero));      // my ship in sector 1, nowhere near a warp
@@ -69,9 +69,7 @@ public class ClientWorldAlephTransitTests
 
         w.Apply(new ShipDelete { ShipId = 7, Sdr = ShipDelete.SdrLeftSector });
 
-        var signals = w.DrainAlephTransits();
-        Assert.Single(signals);
-        Assert.Equal(warp.WarpId, signals[0].WarpId);
+        Assert.Empty(w.DrainAlephTransits());                    // only arrivals flash
     }
 
     [Fact]
@@ -226,7 +224,7 @@ public class ClientWorldAlephTransitTests
     /// pins that the departure path serves cross-side ships too, not just the
     /// same-side path P585 keyed on.</summary>
     [Fact]
-    public void VisibleEnemyVanishing_InsideAleph_NonKill_SignalsIt()
+    public void VisibleEnemyVanishing_InsideAleph_NonKill_DoesNotSignal()
     {
         var w = new ClientWorld();
         w.Apply(SetClusterFor(5, sector: 1, Vector3.Zero));
@@ -236,10 +234,7 @@ public class ClientWorldAlephTransitTests
 
         w.Apply(new ShipDelete { ShipId = 8, Sdr = ShipDelete.SdrLeftSector });
 
-        var signals = w.DrainAlephTransits();
-        Assert.Single(signals);
-        Assert.Equal(warp.WarpId, signals[0].WarpId);
-        Assert.Equal((short)8, signals[0].ShipId);   // P599 — the departing ship is named too
+        Assert.Empty(w.DrainAlephTransits());                    // only arrivals flash
     }
 
     /// <summary>P599 — a KILL (SDR_KILLED) inside an aleph's radius must NEVER

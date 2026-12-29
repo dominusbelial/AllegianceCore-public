@@ -40,7 +40,7 @@ internal static class NativeGameOverPane
 
     public static void Build(NativePane pane, GameOverPanelInfo info, GameOverScreenRenderer.Tables tables, bool ejects, int? countdown,
         IReadOnlyList<Chat> chat, NativeListWindow list, Action<GameOverTablesLayout.PlayerColumn> sortPlayers,
-        Action<GameOverTablesLayout.SideColumn> sortSides, Action back, string backKey)
+        Action<GameOverTablesLayout.SideColumn> sortSides, Action back, string backKey, Action? newMatch = null)
     {
         pane.Picture(Back, 0, 0, Width, Height, keyed: false);
         pane.Write(TitleOf(info.Outcome), 100, 0, Title, NativeFont.PromptFont, 600, NativePane.Align.Center, size: 24f / 18f);
@@ -91,6 +91,12 @@ internal static class NativeGameOverPane
         pane.Picture("gameoverchatbmp", 88, 415, 612, 136);
         for (int i = 0; i < chat.Count; i++) pane.Write(chat[i].Text, 91, 443 + 13 * i, chat[i].Ink, w: 588);
         pane.Button("btngamelobbybmp", 20, 560, 116, 32, back);
+        if (newMatch is not null)
+        {
+            bool over1 = pane.Over(150, 566, 180, 20);
+            pane.Write("Play another match", 150, 568, over1 ? Color.White : Title, NativeFont.PromptFont, 180);
+            pane.Click(150, 566, 180, 20, newMatch);
+        }
         string hint = pane.Over(20, 560, 116, 32) ? "Return to the game lobby" : $"{backKey}: return to the game lobby";
         int over = Column(pane, 99, 55, 196, PlayerHeading);
         if (over >= 0) hint = PlayerHints[over];

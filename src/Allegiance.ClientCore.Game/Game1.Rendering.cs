@@ -1931,6 +1931,7 @@ public sealed partial class Game1
             CaptureSessionPerformance();
             var info = Rendering.GameOverPanelInfo.From(go, _frame.Identity.Side);
             var tables = _frame.BuildTables(_gameOverSideSort, _gameOverPlayerSort, OwnResultName());
+            _gameOverScreenRenderer.OfferNewMatch = NewMatchOffered();
             if (!DrawNativeGameOver(info, tables, go.EjectPods))   // CH1
             {
                 // P1042c — the game-over screen goes through the boundary; the two result
@@ -2563,8 +2564,8 @@ public sealed partial class Game1
                 // P562 — detect a sector change for ANY known ship (own and
                 // remote) and record the arrival aleph's optional transit swell.
                 CaptureTransitSwells(world);
-                // P585 — drain the opt-in transit-pulse signals (departures via
-                // SHIP_DELETE, own arrivals via SET_CLUSTER, re-sighting arrivals)
+                // P585 — drain the opt-in transit-pulse signals (own arrivals via
+                // SET_CLUSTER, re-sighting arrivals)
                 // into the pulse controller + star swell.
                 world.DrainAlephTransits(_frameTransitSignals);
                 foreach (var sig in _frameTransitSignals)

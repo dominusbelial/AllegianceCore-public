@@ -1325,6 +1325,19 @@ public sealed partial class Game1
     /// </list>
     /// Reads world state under the session lock; the state-machine transition
     /// happens on the single rendering/input thread.</summary>
+    private void AskForNewMatch()
+    {
+        Console.WriteLine("[monogame] game-over: asks for one more match");
+        _session.SendStartGame();
+    }
+
+    /// <summary>The server said that it holds after its single match, and no countdown runs yet.</summary>
+    private bool NewMatchOffered()
+    {
+        if (_frame.Countdown is not null) return false;
+        lock (_session.Gate) return _session.World.Events.Chats.Any(Allegiance.Core.Wire.SingleMatchNotice.Is);
+    }
+
     private void HandleGameOverBack()
     {
         int? stage;
@@ -1396,6 +1409,16 @@ public sealed partial class Game1
         ScrollGameOverList(mouse.ScrollWheelValue);
         if (!edge) return;
 
+        if (_gameOverScreenRenderer.LastNewMatchButtonRect.Contains(mouse.X, mouse.Y))
+        {
+            AskForNewMatch();
+            return;
+        }
+        if (_gameOverScreenRenderer.LastBackButtonRect.Contains(mouse.X, mouse.Y))
+        {
+            HandleGameOverBack();
+            return;
+        }
         foreach (var (column, rect) in _gameOverScreenRenderer.LastSideHeaderRects)
         {
             if (rect.Contains(mouse.X, mouse.Y))

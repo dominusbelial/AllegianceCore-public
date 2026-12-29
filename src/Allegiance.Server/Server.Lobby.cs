@@ -1288,6 +1288,8 @@ public sealed partial class Server
             BroadcastCountdownTime(tail.Fresh, deadline);
             Console.WriteLine($"[intermission] mission #{tail.Index} next match in {deadline - _simNow:0.###} sim seconds; connected players carried forward");
         }
+        if (_heldAfterSingleMatch.Contains(tail.Fresh))
+            SendMissionChat(tail.Fresh, SingleMatchNotice.Text);
         // Completion may be nested inside Mission.Update's victory callback.
         // Retire only after the outer tick's readers have unwound and its
         // broadcasts are detached (native destructor: missionigc.cpp:3033-3053).

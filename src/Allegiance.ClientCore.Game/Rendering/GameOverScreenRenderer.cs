@@ -86,7 +86,11 @@ public sealed class GameOverScreenRenderer
     /// <summary>P789 — the native Back button's rect from the most recent
     /// <see cref="Draw"/>, exposed so the additive performance panel (and its
     /// layout tests) can prove it never covers a native control.</summary>
-    public Rectangle LastBackButtonRect { get; private set; }
+    public Rectangle LastBackButtonRect { get; internal set; }
+
+    /// <summary>The server holds after a single match: draw the button that asks for one more.</summary>
+    public bool OfferNewMatch { get; set; }
+    public Rectangle LastNewMatchButtonRect { get; internal set; }
 
     /// <summary>Draw the game-over result panel for the current viewport: the
     /// winner/reason header plus the P752 side-totals and player-results
@@ -186,15 +190,26 @@ public sealed class GameOverScreenRenderer
             // screen. The port is keyboard-driven, so Backspace triggers it;
             // the button is drawn to match native's on-screen affordance.
             float btnW = 220f, btnH = 30f;
-            float btnX = panelX + (panelW - btnW) / 2f;
+            float btnX = panelX + (panelW - btnW) / 2f + (OfferNewMatch ? btnW / 2f + 10f : 0f);
             float btnY = panelY + panelH - 46f;
-            FillRect(btnX, btnY, btnW, btnH, PanelBorder * 0.22f);
-            OutlineRect(btnX, btnY, btnW, btnH, PanelBorder, 1.5f);
+            FillRect(btnX, btnY, btnW, btnH, PanelBorder * 0.45f);
+            OutlineRect(btnX, btnY, btnW, btnH, TopAccent, 2f);
             string backLabel = "BACK  (BACKSPACE)";
             var backSz = _small.MeasureString(backLabel);
             DrawSmall(backLabel, new Vector2(btnX + (btnW - backSz.X) / 2f, btnY + (btnH - backSz.Y) / 2f),
-                SubColor, 1f);
+                TitleVictory, 1f);
             LastBackButtonRect = new Rectangle((int)btnX, (int)btnY, (int)btnW, (int)btnH);
+            LastNewMatchButtonRect = Rectangle.Empty;
+            if (OfferNewMatch)
+            {
+                float newX = btnX - btnW - 20f;
+                FillRect(newX, btnY, btnW, btnH, PanelBorder * 0.45f);
+                OutlineRect(newX, btnY, btnW, btnH, TopAccent, 2f);
+                const string newLabel = "PLAY ANOTHER MATCH";
+                var newSz = _small.MeasureString(newLabel);
+                DrawSmall(newLabel, new Vector2(newX + (btnW - newSz.X) / 2f, btnY + (btnH - newSz.Y) / 2f), TitleVictory, 1f);
+                LastNewMatchButtonRect = new Rectangle((int)newX, (int)btnY, (int)btnW, (int)btnH);
+            }
 
             // P789 — the additive performance panel, LAST, strictly outside the
             // native panel and every native hit rect. Hidden (not drawn) when
@@ -204,7 +219,7 @@ public sealed class GameOverScreenRenderer
                 var nativeRect = new Rectangle((int)panelX, (int)panelY, (int)panelW, (int)panelH);
                 var protectedRects = new List<Rectangle>(LastSideHeaderRects.Count + LastPlayerHeaderRects.Count + 2)
                 {
-                    nativeRect, LastBackButtonRect
+                    nativeRect, LastBackButtonRect, LastNewMatchButtonRect
                 };
                 foreach (var (_, rect) in LastSideHeaderRects) protectedRects.Add(rect);
                 foreach (var (_, rect) in LastPlayerHeaderRects) protectedRects.Add(rect);

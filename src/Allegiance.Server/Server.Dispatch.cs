@@ -1356,9 +1356,11 @@ public sealed partial class Server
                     {
                         ConsoleLog.Write($"[startgame] {from} ship {sgLive.Ship.Id}: no mission — START_GAME ignored");
                     }
-                    else if (!IsMissionOwnerPlayer(sgLive.Ship, mission))
+                    // After a single match any person may ask for one more, and no bot: the owner can be one.
+                    else if (_heldAfterSingleMatch.Contains(mission)
+                             ? IsComputerPilot(from, _peerNames.GetValueOrDefault(from) ?? "") : !IsMissionOwnerPlayer(sgLive.Ship, mission))
                     {
-                        ConsoleLog.Write($"[startgame] {from} ship {sgLive.Ship.Id}: not the mission owner — START_GAME refused");
+                        ConsoleLog.Write($"[startgame] {from} ship {sgLive.Ship.Id}: not the mission owner, or a bot after a single match — START_GAME refused");
                     }
                     else if (mission.Stage != MissionStage.NotStarted)
                     {
@@ -1370,6 +1372,8 @@ public sealed partial class Server
                     }
                     else
                     {
+                        if (!HasPendingRotation(mission) && _heldAfterSingleMatch.Remove(mission))
+                            Console.WriteLine($"[startgame] {from} ship {sgLive.Ship.Id}: one more single match");
                         StartCountdown(mission, BriefingCountdownSeconds);
                     }
                 }

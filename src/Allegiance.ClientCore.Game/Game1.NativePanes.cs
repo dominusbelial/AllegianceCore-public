@@ -422,12 +422,13 @@ public sealed partial class Game1
         var vp = HudViewport;
         var place = NativePlace.Screen(vp.Width, vp.Height);
         var pane = OpenNativePane(NativeGameOverPane.Width, NativeGameOverPane.Height, place);
+        _gameOverScreenRenderer.LastBackButtonRect = _gameOverScreenRenderer.LastNewMatchButtonRect = Rectangle.Empty;   // this pane has its own buttons
         // The wheel and the page keys move this list already (ScrollGameOverList).
         _resultList.Show(_gameOverScreenRenderer.PlayerListFirst);
         NativeGameOverPane.Build(pane, info, tables, ejects, _frame.Countdown, chat, _resultList,
             column => _gameOverPlayerSort = GameOverTablesLayout.ClickPlayerColumn(_gameOverPlayerSort, column),
             column => _gameOverSideSort = GameOverTablesLayout.ClickSideColumn(_gameOverSideSort, column),
-            HandleGameOverBack, KeyOf("GameOverBack").Label);
+            HandleGameOverBack, KeyOf("GameOverBack").Label, _gameOverScreenRenderer.OfferNewMatch ? AskForNewMatch : null);
         pane.Wheels.Clear();
         (_gameOverScreenRenderer.PlayerListFirst, _gameOverScreenRenderer.PlayerListVisible) = (_resultList.First, _resultList.Visible);
         _spriteBatch.Begin();
