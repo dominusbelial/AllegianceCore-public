@@ -31,6 +31,12 @@ public sealed partial class Director
         bool other = pilot.Moment != _pilotMoment;
         var subject = pilot.Subject is { } at && (at - own).Length() is > 1f and < SubjectReach ? pilot.Subject : null;
         bool lost = _kind == ShotKind.FlyBy && subject is null;
+        if (Held)
+        {
+            MoveByHand((float)dt, own, moved, subject, ownRadius, cut);
+            return (Matrix.CreateLookAt(Vector3.Zero, _lookAt - _eye, _up), PilotLens(aspect), _eye, cut);
+        }
+        _lensNow = 1f;
         bool changed = cut || lost || _timeInShot >= _dwell || other && _timeInShot >= SoonestShot;
         if (changed)
         {
@@ -52,9 +58,11 @@ public sealed partial class Director
             _up = SafeNormalize(Vector3.Lerp(_up, up, k), Vector3.Up);
         }
         return (Matrix.CreateLookAt(Vector3.Zero, _lookAt - _eye, _up),
-            Matrix.CreatePerspectiveFieldOfView(MathHelper.ToRadians(ExternalCameras.DefaultFovDegrees), aspect, ExternalCameras.NearPlane, ExternalCameras.FarPlane),
-            _eye, changed);
+            PilotLens(aspect), _eye, changed);
     }
+
+    private Matrix PilotLens(float aspect) =>
+        Matrix.CreatePerspectiveFieldOfView(2f * MathF.Atan(MathF.Tan(MathHelper.ToRadians(ExternalCameras.DefaultFovDegrees) / 2f) / _lensNow), aspect, ExternalCameras.NearPlane, ExternalCameras.FarPlane);
 
     /// <summary>With something to see, every other shot shows both, and a new moment begins with it.</summary>
     private static ShotKind PilotKind(ShotKind last, bool subject, bool begins) => subject && (begins || last != ShotKind.FlyBy) ? ShotKind.FlyBy

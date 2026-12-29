@@ -1,0 +1,145 @@
+using Allegiance.Core;
+using Allegiance.Core.Collision;
+using Allegiance.Core.Sim;
+using Allegiance.Core.Wire;
+using Allegiance.Tools.McpSpawner;
+using static Allegiance.Tools.McpSpawner.RefillWay;
+
+namespace Allegiance.ClientCore.Tests;
+
+/// <summary>CR1 — when a bot goes to be repaired, and by which way.</summary>
+public sealed class CR1RefillPolicyTests
+{
+    private const double No = double.PositiveInfinity;
+
+    private static RefillWay Go(float hull, float ammo = 1, bool gun = true, bool bombs = false, double carrier = No, double station = No, double ripcord = No,
+        double calm = 100, RefillWay now = None) => RefillPolicy.Decide(new(hull, ammo, gun, bombs, carrier, station, ripcord, calm, now));
+
+    [Fact]
+    public void A_ship_in_order_stays() => Assert.Equal(None, Go(.9f, carrier: 5, station: 5, ripcord: 5));
+
+    [Fact]
+    public void A_hurt_or_empty_ship_uses_a_carrier_that_is_near_and_nothing_else()
+    {
+        Assert.Equal(Carrier, Go(.5f, carrier: 20, station: 5));
+        Assert.Equal(None, Go(.5f, carrier: 60, station: 5, ripcord: 5));
+        Assert.Equal(Carrier, Go(1, ammo: 0, carrier: 20));
+        Assert.Equal(None, Go(1, ammo: 0, gun: false, carrier: 20));
+    }
+
+    [Fact]
+    public void A_ship_about_to_explode_takes_the_quickest_way()
+    {
+        Assert.Equal(Carrier, Go(.2f, carrier: 40, station: 60, ripcord: 50));
+        Assert.Equal(RefillWay.Station, Go(.2f, carrier: 90, station: 30, ripcord: 50));
+        Assert.Equal(Ripcord, Go(.2f, carrier: 90, station: 80, ripcord: 15));
+        Assert.Equal(None, Go(.2f));
+    }
+
+    [Fact]
+    public void Nobody_starts_a_ripcord_under_fire() => Assert.Equal(RefillWay.Station, Go(.2f, station: 80, ripcord: 15, calm: 1));
+
+    [Fact]
+    public void A_bomber_on_its_run_flies_on() => Assert.Equal(None, Go(.1f, bombs: true, carrier: 5, station: 5));
+
+    [Fact]
+    public void On_the_way_it_goes_on_until_it_is_whole()
+    {
+        Assert.Equal(Carrier, Go(.7f, carrier: 30, now: Carrier));
+        Assert.Equal(None, Go(1, carrier: 1, now: Carrier));
+        Assert.Equal(Carrier, Go(.2f, carrier: 34, station: 30, now: Carrier));    // no wavering
+        Assert.Equal(RefillWay.Station, Go(.2f, carrier: 60, station: 30, now: Carrier));
+    }
+
+    [Fact]
+    public void Its_carrier_is_lost()
+    {
+        Assert.Equal(None, Go(.5f, station: 20, now: Carrier));
+        Assert.Equal(RefillWay.Station, Go(.2f, station: 20, now: Carrier));
+    }
+}
+
+public sealed partial class BotFixRegressionTests
+{
+    /// <summary>A stock fighter, flown by the bots' own approach, comes into the bays of a stock carrier by the server's own test.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(0f, 0f, 0f, 1500f)]
+    [InlineData(0f, 0f, 0f, -1500f)]
+    [InlineData(0f, 1200f, 900f, 0f)]
+    [InlineData(40f, 0f, 0f, 1500f)]
+    [InlineData(40f, 0f, 0f, -1500f)]
+    [InlineData(40f, 1200f, 900f, 0f)]
+    public void CR1_a_fighter_lands_on_a_carrier_even_when_that_moves(float carrierSpeed, float x, float y, float z)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        var core = Catalog.RepresentativeCore();
+        var decks = core.HullTypes.Values.Where(h => h.HasCapability(DataHullTypeIGC.HabmCarrier)).DistinctBy(h => h.ModelName).ToArray();
+        Assert.NotEmpty(decks);
+        var failed = new List<string>();
+        int flown = 0;
+        foreach (var deck in decks)
+        {
+            if (Call("CarrierBay", null, deck) is not HullLandingBayGeometry bay) continue;
+            flown++;
+            using var cs = Session();
+            var bot = Bot(cs);
+            var nose = new Orientation(); nose.Set(new Vector3(0, 0, -1), new Vector3(0, 1, 0));
+            var carrier = new Ship(2, deck, Vector3.Zero, new Vector3(0, 0, -carrierSpeed), nose);
+            var from = new Vector3(x, y, z);
+            var look = new Orientation(); look.Set(-from.Normalize(), MathF.Abs(from.Y) > 1000 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0));
+            var fighter = new Ship(1, core.HullTypes[15], from, Vector3.Zero, look);
+            cs.World.Apply(new ExportShip { ShipId = 2, SideId = 0, HullId = deck.HullId, CharacterName = "deck" });
+            cs.World.Apply(new ShipStatusMessage { ShipId = 2, HullId = deck.HullId, SectorId = 1, StationId = -1, ParentId = -1 });
+            bool landed = false;
+            const double step = .05;
+            for (double t = 0; t < 90 && !landed; t += step)
+            {
+                cs.World.Apply(new SetCluster { Ship = ServerShipUpdate.FromModel(1, fighter, (uint)(t * 1000)), SectorId = 1 });
+                cs.World.Apply(new SingleShipUpdate { OidTarget = 2, Ship = ServerShipUpdate.FromModel(2, carrier, (uint)(t * 1000)) });
+                object?[] args = [cs, bot, (short)2, null, 0];
+                Assert.True((bool)typeof(BotManager).GetMethod("TryCarrierApproach", System.Reflection.BindingFlags.Static | Fields)!.Invoke(null, args)!);
+                fighter.Controls = (ControlData)args[3]!;
+                fighter.StateM = (int)args[4]!;
+                fighter.ExecuteMove(t, t + step);
+                fighter.Position += fighter.Velocity * (float)step;
+                carrier.Position += carrier.Velocity * (float)step;
+                landed = (fighter.Position - carrier.Position).Length() <= (deck.Length + fighter.HullType.Length) * .5f && carrier.InGarage(fighter, 0f, bay);
+            }
+            if (!landed) failed.Add($"{deck.Name} ({deck.ModelName}): {(fighter.Position - carrier.Position).Length():F0} m away");
+        }
+        Assert.True(flown > 0 && failed.Count == 0, $"{flown} flown; " + string.Join("; ", failed));
+    }
+
+    /// <summary>The nearest friendly carrier; neither an enemy's nor one in the hangar.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void CR1_only_a_friendly_carrier_in_flight_counts()
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        var core = Catalog.RepresentativeCore();
+        short deck = core.HullTypes.Values.First(h => h.HasCapability(DataHullTypeIGC.HabmCarrier)).HullId;
+        using var cs = Session();
+        P1171bMap(cs.World);
+        void Carrier(short id, short side, float x, short station = -1)
+        {
+            cs.World.Apply(new ExportShip { ShipId = id, SideId = side, HullId = deck, CharacterName = $"c{id}" });
+            cs.World.Apply(new ShipStatusMessage { ShipId = id, HullId = deck, SectorId = 1, StationId = -1, ParentId = -1 });
+            cs.World.Apply(new SingleShipUpdate { OidTarget = id, Ship = KillPose(id, 1, x) });
+            if (station >= 0) cs.World.Apply(new ShipStatusMessage { ShipId = id, HullId = deck, SectorId = 1, StationId = station, ParentId = -1 });
+        }
+        var world = cs.World;
+        (short? Id, double Seconds) Nearest()
+        {
+            var found = ((Allegiance.ClientCore.State.ShipEntity? Carrier, double Seconds))Call("NearestCarrier", null, world, world.Ships[1])!;
+            return (found.Carrier?.ShipId, found.Seconds);
+        }
+        Carrier(2, 1, 500);
+        Carrier(3, 0, 600, station: 7);
+        Assert.Null(Nearest().Id);
+        Carrier(4, 0, 4000);
+        Carrier(5, 0, 2000);
+        Assert.Equal((short)5, Nearest().Id);
+        Assert.InRange(Nearest().Seconds, 1, 60);
+    }
+}

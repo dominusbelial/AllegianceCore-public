@@ -5190,6 +5190,7 @@ bool isThreat =
         MaybeUseDispensers(bot, cs, now);
 
         if (TryDriveInfectionRetreat(bot, cs, now)) return;
+        if (TryDriveRefill(bot, cs, now)) return;   // CR1
 
         // P1133 — an economy-free deathmatch runs no finale, siege, aleph-field or
         // research-refit duty: those target stations/alephs the match does not pay

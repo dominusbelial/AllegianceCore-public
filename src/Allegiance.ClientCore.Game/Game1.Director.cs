@@ -378,6 +378,8 @@ public sealed partial class Game1
         return (view, proj, eye);
     }
 
+    private static long SubjectKey(int kind, int id) => ((long)kind << 32) | (uint)id;
+
     private DirectorSnapshot BuildDirectorSnapshot(Vector3 myPos)
     {
         var subjects = new List<DirectorSubject>();
@@ -413,13 +415,13 @@ public sealed partial class Game1
                 // The followed ship (spectator) is always compelling.
                 float interest = (ship.ShipId == _spectatorFollowId) ? 100f : 20f + (1f - hull) * 60f;
                 subjects.Add(new DirectorSubject(PoseConverter.ToXna(su.Position),
-                    SubjectCategory.Ship, interest, ship.CharacterName ?? $"ship{ship.ShipId}"));
+                    SubjectCategory.Ship, interest, ship.CharacterName ?? $"ship{ship.ShipId}") { Key = SubjectKey(1, ship.ShipId) });
                 foreach (var ep in enemyPts)
                 {
                     var d = ep.pos - su.Position;
                     if (d.LengthSquared() < 1500f * 1500f)
                         subjects.Add(new DirectorSubject(PoseConverter.ToXna(0.5f * (ep.pos + su.Position)),
-                            SubjectCategory.Engagement, 90f + (1f - hull) * 10f, "engagement"));
+                            SubjectCategory.Engagement, 90f + (1f - hull) * 10f, "engagement") { Key = SubjectKey(5, ship.ShipId) });
                 }
             }
 
@@ -430,7 +432,7 @@ public sealed partial class Game1
                 if (ex.ClusterId != mySector) continue;
                 float age = Math.Max(0f, (now - ex.ReceivedLocalMs) / 1000f);
                 subjects.Add(new DirectorSubject(PoseConverter.ToXna(ex.Position),
-                    SubjectCategory.Explosion, Math.Max(40f, 110f - age * 20f), "explosion"));
+                    SubjectCategory.Explosion, Math.Max(40f, 110f - age * 20f), "explosion") { Key = SubjectKey(4, HashCode.Combine(ex.Position, ex.ReceivedLocalMs)) });
             }
 
             // Aleph transits.
@@ -438,7 +440,7 @@ public sealed partial class Game1
             {
                 if (wp.ClusterId != mySector) continue;
                 subjects.Add(new DirectorSubject(PoseConverter.ToXna(Vec(wp.Position)),
-                    SubjectCategory.Warp, 30f, "aleph"));
+                    SubjectCategory.Warp, 30f, "aleph") { Key = SubjectKey(2, wp.WarpId) });
             }
 
             // Stations.
@@ -446,7 +448,7 @@ public sealed partial class Game1
             {
                 if (st.ClusterId != mySector) continue;
                 subjects.Add(new DirectorSubject(PoseConverter.ToXna(Vec(st.Position)),
-                    SubjectCategory.Station, 35f, st.Name ?? "station"));
+                    SubjectCategory.Station, 35f, st.Name ?? "station") { Key = SubjectKey(3, st.StationId) });
             }
 
             // Cap the candidate pool (weighted random selection needs a sane size).

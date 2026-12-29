@@ -59,7 +59,12 @@ public sealed partial class Game1
     // ---- the camera ----
 
     /// <summary>The player chose a view while the bot flies: it comes back after every launch.</summary>
-    private void RememberAiPilotView() { if (AiPilotFlies) _aiWatchDirector = _directorActive; }
+    private void RememberAiPilotView()
+    {
+        if (!AiPilotFlies) return;
+        _aiWatchDirector = _directorActive;
+        _aiDirector?.LetGo();
+    }
 
     /// <summary>Docking and other cameras switch the director off; in space it goes on as the player chose.</summary>
     private void KeepAiPilotView()
@@ -72,6 +77,7 @@ public sealed partial class Game1
     {
         (_aiWatchDirector, _aiHudWasHidden, _aiSince) = (_directorActive, _hudHidden, _nowSeconds);
         _aiDirector?.Reseed(MakeSeed());
+        _aiDirector?.LetGo();
     }
 
     /// <summary>The player needs the instruments: hidden for watching, they come back with the ship.</summary>
