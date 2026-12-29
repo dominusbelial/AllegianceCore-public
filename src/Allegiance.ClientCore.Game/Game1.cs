@@ -1788,6 +1788,7 @@ public sealed partial class Game1 : Game
             IntroPreferences.Load(_playerPrefsPath).Visuals, opts.VisualsOverride, opts.AlephGlimpse, out var visualWarnings);
         foreach (var warning in visualWarnings)
             Console.Error.WriteLine("[client] " + warning);
+        StartInOneLook(opts);   // BR1
         Console.WriteLine("[client] visuals: " + _visuals.Describe());
         Console.WriteLine(AlephVisuals.StartupDescription(_visuals));
         // P985 — live visual-only remote DRAW history. Options toggles update

@@ -131,7 +131,8 @@ public sealed class NativeStationRenderer : IDisposable
     {
         if (string.IsNullOrEmpty(textureStem)) return null;
         if (_textures.TryGetValue(textureStem, out var t)) return t;
-        if (_missingTextureLogged.Contains(textureStem) || !ContentFiles.ArtworkHere(textureStem)) return null;
+        if (_missingTextureLogged.Contains(textureStem)) return null;
+        if (!ContentFiles.ArtworkHere(textureStem)) return WaitingSurface.Of(_gd);
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
         try
         {

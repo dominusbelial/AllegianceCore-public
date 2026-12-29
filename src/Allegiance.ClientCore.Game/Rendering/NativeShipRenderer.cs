@@ -212,7 +212,8 @@ public sealed partial class NativeShipRenderer : IDisposable
         var key = new LookKey(remodelled ? look : ShipLook.Classic, textureStem);
         if (_textures.TryGetValue(key, out var t)) return t;
         if (remodelled) return _textures[key] = LoadTexture(textureStem, _remodel!);   // normally loaded with its ship
-        if (_missingTextureLogged.Contains(textureStem) || !ContentFiles.ArtworkHere(textureStem)) return null;
+        if (_missingTextureLogged.Contains(textureStem)) return null;
+        if (!ContentFiles.ArtworkHere(textureStem)) return WaitingSurface.Of(_gd);
         try
         {
             if (!_assets.Exists(textureStem + ".mdl"))

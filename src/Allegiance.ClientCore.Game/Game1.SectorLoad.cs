@@ -491,7 +491,7 @@ public sealed partial class Game1
 
     private SectorTexture? ColdSectorTexture(in WarmAsset asset)
     {
-        if (asset.Kind == WarmAssetKind.Sky && ProceduralSkyOn) return null;
+        if (asset.Kind == WarmAssetKind.Sky && (ProceduralSkyOn || ContentFiles.ComesInPacks)) return null;   // a page: StepPageSky
         if (asset.Kind == WarmAssetKind.Sky && asset.Stem.Length > 0)
             return ActivePlanet.ColdTexture(asset.Stem);
         if (asset.Kind == WarmAssetKind.Rock && _asteroidsNative
@@ -547,6 +547,7 @@ public sealed partial class Game1
             case WarmAssetKind.Sky:
             {
                 if (ProceduralSkyOn) return 0;   // SK1 — queued before the tier was switched
+                if (ContentFiles.ComesInPacks) return 0;   // BR1 — StepPageSky does it
                 int created = 0;
                 // Planet poster: each tier owns one PlanetPoster, so warm the
                 // ACTIVE tier's instance (the one that will draw it).

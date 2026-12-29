@@ -30,7 +30,7 @@ public sealed partial class Game1
 
     private void LoadWholeLook()
     {
-        _classicEffects = IntroPreferences.Load(_playerPrefsPath).ClassicEffects;
+        _classicEffects = _originalLook || IntroPreferences.Load(_playerPrefsPath).ClassicEffects;
         ShowClassicEffects();
     }
 

@@ -95,7 +95,7 @@ public sealed class HdSkyRenderer : ISkyRenderer, IDisposable
         _assets = assets;
         _lowRes = lowRes;
         _planet = new PlanetPoster(gd, assets);
-        EnsureStarLayer();
+        if (!ContentFiles.ComesInPacks) EnsureStarLayer();   // a page sends for 3 MB when this sky is chosen
     }
 
     private sealed class SkyDome
@@ -137,6 +137,7 @@ public sealed class HdSkyRenderer : ISkyRenderer, IDisposable
     /// <summary>Switch the HD sky to a cluster's data (called on sector change).</summary>
     public void SetCluster(DataClusterIGC cluster)
     {
+        EnsureStarLayer();
         _spaceCluster = cluster;
         _simSun.SetLightDirection(SimGlare.TowardLight(cluster));
         var poster = cluster.PosterName;

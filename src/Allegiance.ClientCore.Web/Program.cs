@@ -31,6 +31,7 @@ try
     var game = new Game1(new Game1.LaunchOptions
     {
         Intro = true, PlayerName = "pilot", LobbyUrl = origin, LobbyUrlExplicit = true,   // the page's own lobby, and no other
+        OriginalLook = !(location.GetPropertyAsString("search") ?? "").Contains("look=new"),   // for tests, until the page has the planets
     })
     {
         // The page asks for pictures at the screen's own rate: one update for each, as in VR. With a fixed step a

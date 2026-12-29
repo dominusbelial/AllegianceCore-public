@@ -233,6 +233,7 @@ bomberbmp.mdl
 boundsalert.ogg
 btnexitgamebmp.mdl
 build.mdl
+build1bmp.mdl
 bulletbmp.mdl
 buoybmp.mdl
 button/sound/cancel.ogg

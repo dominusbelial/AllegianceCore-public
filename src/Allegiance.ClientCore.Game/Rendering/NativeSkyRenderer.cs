@@ -105,6 +105,15 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
     /// uses. Returns 1 when created now, 0 when already resident, -1 when unavailable.</summary>
     public int WarmPlanet(string planetName) => _planet.Warm(planetName);
 
+#if !SMALLGAME
+    /// <summary>The large pictures of a sector and where this sky keeps them.</summary>
+    internal IEnumerable<(string Stem, Dictionary<string, Texture2D> Cache)> PicturesOf(DataClusterIGC cluster)
+    {
+        if (EnvironmentStem(cluster.PosterName) is { } nebula) yield return (nebula, _textures);
+        if (!string.IsNullOrEmpty(cluster.PlanetName)) yield return (cluster.PlanetName, _planet.Pictures);
+    }
+#endif
+
     /// <summary>P862 — how many planet poster textures this tier has resident.</summary>
     public int LoadedPlanetTextures => _planet.LoadedTextureCount;
 

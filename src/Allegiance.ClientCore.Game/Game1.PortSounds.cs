@@ -25,6 +25,7 @@ public sealed partial class Game1
     {
         if (sound.NewEffects == on) return;
         sound.NewEffects = on;
+        if (on) sound.WantPortSounds();
         foreach (var cmd in _warpSoundPlanner.Plan([])) sound.StopWarpAmbient(cmd.WarpId);   // the next frame starts the other one
     }
 

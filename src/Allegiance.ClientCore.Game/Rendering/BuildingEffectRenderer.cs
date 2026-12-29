@@ -21,6 +21,14 @@ public sealed class BuildingEffectRenderer : IDisposable
     public BuildingEffectRenderer(GraphicsDevice gd, IAssetSource assets)
     {
         _effect = new BasicEffect(gd) { LightingEnabled = false };
+        if (ContentFiles.ComesInPacks) _later = () => Load(gd, assets); else Load(gd, assets);
+    }
+
+    /// <summary>On a page the surface (6 MB) comes when the first station is built.</summary>
+    private Action? _later;
+
+    private void Load(GraphicsDevice gd, IAssetSource assets)
+    {
         try
         {
             // Load the same dedicated geometry and texture namespace as native.
@@ -68,7 +76,9 @@ public sealed class BuildingEffectRenderer : IDisposable
 
     public void Draw(ConstructionPhase phase, Vector3 cameraEye, Matrix view, Matrix projection, float time)
     {
-        if (phase.Expired || _parts.Count == 0) return;
+        if (phase.Expired) return;
+        if (_later is not null && ContentFiles.ArtworkHere("build1bmp")) { _later(); _later = null; }
+        if (_parts.Count == 0) return;
         var gd = _effect.GraphicsDevice;
         var blend = gd.BlendState;
         var depth = gd.DepthStencilState;

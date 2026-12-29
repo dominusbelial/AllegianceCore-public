@@ -151,7 +151,8 @@ public sealed class NativeAsteroidRenderer : IDisposable
         if (string.IsNullOrEmpty(textureStem)) return null;
         if (_assets is IResidentTextureSource resident && resident.TryGetTexture(textureStem, false, out var prepared)) return prepared;
         if (_textures.TryGetValue(textureStem, out var t)) return t;
-        if (_missingTextureLogged.Contains(textureStem) || !ContentFiles.ArtworkHere(textureStem)) return null;
+        if (_missingTextureLogged.Contains(textureStem)) return null;
+        if (!ContentFiles.ArtworkHere(textureStem)) return WaitingSurface.Of(_gd);
 #if !SMALLGAME
         if (Preparation?.Upload(_gd, new(textureStem, false, _textures), required: true) == WarmTextureResult.Created)
             return _textures[textureStem];

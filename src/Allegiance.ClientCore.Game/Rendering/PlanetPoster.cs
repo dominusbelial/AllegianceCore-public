@@ -24,6 +24,7 @@ public sealed class PlanetPoster : IDisposable
 {
 #if !SMALLGAME
     internal SectorTexturePreparation? Preparation { get; set; }
+    internal Dictionary<string, Texture2D> Pictures => _textures;
 
     internal SectorTexture? ColdTexture(string stem) =>
         _textures.ContainsKey(stem) || _missing.Contains(stem) ? null : new(stem, true, _textures);

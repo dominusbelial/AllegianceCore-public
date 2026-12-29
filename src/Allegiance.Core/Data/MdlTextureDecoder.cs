@@ -54,47 +54,7 @@ public static class MdlTextureDecoder
 
     public static MdlTexture Decode(byte[] data, bool flipVertical, int maxRgbaBytes)
     {
-        if (data is null) throw new ArgumentNullException(nameof(data));
-        if (data.Length < 24)
-            throw new InvalidDataException("truncated .mdl texture (no header)");
-
-        int pos = 0;
-        if (ReadU32(data, ref pos) != MdlMagic)
-            throw new InvalidDataException("bad .mdl texture magic (expected 0x0DEBADF00)");
-        _ = ReadU32(data, ref pos); // version
-
-        int countNamespaces = (int)ReadU32(data, ref pos);
-        int countImports = (int)ReadU32(data, ref pos);
-        int countExports = (int)ReadU32(data, ref pos);
-        int countDefinitions = (int)ReadU32(data, ref pos);
-
-        for (int i = 0; i < countNamespaces; i++)
-            SkipCString(data, ref pos);
-        for (int i = 0; i < countImports; i++)
-        {
-            pos += 4; // import library index
-            SkipCString(data, ref pos);
-        }
-        for (int i = 0; i < countExports; i++)
-            SkipCString(data, ref pos);
-
-        // The object-graph prologue preceding the BinarySurfaceInfo: a definition
-        // index, an ObjectImport token (9), an import index, and an ObjectBinary
-        // token (7) — four 32-bit words the reference skips blindly.
-        pos += 4; // definition index
-        pos += 4; // ObjectImport token
-        pos += 4; // import index
-        pos += 4; // ObjectBinary token
-
-        int sizeX = (int)ReadI32(data, ref pos);
-        int sizeY = (int)ReadI32(data, ref pos);
-        int pitch = (int)ReadI32(data, ref pos);   // rows are pitch-padded, not packed
-        int bitcount = (int)ReadI32(data, ref pos);
-        uint redMask = ReadU32(data, ref pos);
-        uint greenMask = ReadU32(data, ref pos);
-        uint blueMask = ReadU32(data, ref pos);
-        _ = ReadU32(data, ref pos); // alphaMask
-        pos += 4; // remaining BinarySurfaceInfo tail: 1-byte colorkey + 3 pad
+        var (sizeX, sizeY, pitch, bitcount, redMask, greenMask, blueMask, pos) = ReadHeader(data);
 
         if (bitcount != 16)
             throw new InvalidDataException(
@@ -146,6 +106,72 @@ public static class MdlTextureDecoder
         }
 
         return new MdlTexture(sizeX, sizeY, rgba);
+    }
+
+    /// <summary>BR1 — where the rows are, for a caller that converts them bit by bit over several frames. False when the file
+    /// is not in the usual RGB565 layout.</summary>
+    public static bool TryRgb565Rows(byte[] data, out int width, out int height, out int pitch, out int offset)
+    {
+        (width, height, pitch, int bits, uint red, uint green, uint blue, offset) = ReadHeader(data);
+        return bits == 16 && red == 0xf800 && green == 0x07e0 && blue == 0x001f && width > 0 && height > 0 && offset + (long)pitch * height <= data.Length;
+    }
+
+    /// <summary>All 65,536 colours as premultiplied RGBA; the near-black ones transparent, as in <see cref="WritePremultipliedRgba"/>.</summary>
+    public static uint[] KeyedColours(int keyBelow)
+    {
+        var table = (uint[])Rgb565.Pixels.Clone();
+        for (int v = 0; v < table.Length; v++)
+        {
+            uint c = table[v];
+            if (((c & 255) * 299 + (c >> 8 & 255) * 587 + (c >> 16 & 255) * 114) / 1000 <= keyBelow) table[v] = 0;
+        }
+        return table;
+    }
+
+    private static (int SizeX, int SizeY, int Pitch, int Bitcount, uint Red, uint Green, uint Blue, int Pixels) ReadHeader(byte[] data)
+    {
+        if (data is null) throw new ArgumentNullException(nameof(data));
+        if (data.Length < 24)
+            throw new InvalidDataException("truncated .mdl texture (no header)");
+
+        int pos = 0;
+        if (ReadU32(data, ref pos) != MdlMagic)
+            throw new InvalidDataException("bad .mdl texture magic (expected 0x0DEBADF00)");
+        _ = ReadU32(data, ref pos); // version
+
+        int countNamespaces = (int)ReadU32(data, ref pos);
+        int countImports = (int)ReadU32(data, ref pos);
+        int countExports = (int)ReadU32(data, ref pos);
+        int countDefinitions = (int)ReadU32(data, ref pos);
+
+        for (int i = 0; i < countNamespaces; i++)
+            SkipCString(data, ref pos);
+        for (int i = 0; i < countImports; i++)
+        {
+            pos += 4; // import library index
+            SkipCString(data, ref pos);
+        }
+        for (int i = 0; i < countExports; i++)
+            SkipCString(data, ref pos);
+
+        // The object-graph prologue preceding the BinarySurfaceInfo: a definition
+        // index, an ObjectImport token (9), an import index, and an ObjectBinary
+        // token (7) — four 32-bit words the reference skips blindly.
+        pos += 4; // definition index
+        pos += 4; // ObjectImport token
+        pos += 4; // import index
+        pos += 4; // ObjectBinary token
+
+        int sizeX = (int)ReadI32(data, ref pos);
+        int sizeY = (int)ReadI32(data, ref pos);
+        int pitch = (int)ReadI32(data, ref pos);   // rows are pitch-padded, not packed
+        int bitcount = (int)ReadI32(data, ref pos);
+        uint redMask = ReadU32(data, ref pos);
+        uint greenMask = ReadU32(data, ref pos);
+        uint blueMask = ReadU32(data, ref pos);
+        _ = ReadU32(data, ref pos); // alphaMask
+        pos += 4; // remaining BinarySurfaceInfo tail: 1-byte colorkey + 3 pad
+        return (sizeX, sizeY, pitch, bitcount, redMask, greenMask, blueMask, pos);
     }
 
     private static class Rgb565

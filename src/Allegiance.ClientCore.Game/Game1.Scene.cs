@@ -88,7 +88,12 @@ public sealed partial class Game1
             }
             else
             {
-                if (_skySectorNative != sky) { _skySectorNative = sky; _nativeSky.SetCluster(sky.Value); }
+                if (_skySectorNative != sky)
+                {
+                    var shown = SkyToShow(sky.Value, out bool whole);
+                    if (whole) _skySectorNative = sky;   // else asked again in the next frame
+                    _nativeSky.SetCluster(shown);
+                }
             }
         }
 

@@ -46,17 +46,32 @@ public sealed partial class Game1
         if (_flightPack.Exception is { } error) { Console.WriteLine($"[content] flight pack: {error.GetBaseException().Message}"); _flightPack = Task.FromResult(false); }
         _soundPack ??= ContentFiles.Stage!("sounds");
         if (AdvanceFlightContent()) return true;
-        if (_soundPack.IsCompleted) _sound?.Load(); else _ = LoadSoundsLater();
+        if (_soundPack.IsCompleted) LoadSounds(); else _ = LoadSoundsLater();
         _afterFlightContent = null;
+        _ = FetchSmallFiles();
         then();
         return true;
+    }
+
+    /// <summary>Ships, weapons and parts that the first minute did not need. A single file that is opened before it has come stops the
+    /// game for a round trip; the large ones are asked for with <see cref="ContentFiles.Here"/>.</summary>
+    private async Task FetchSmallFiles()
+    {
+        try { await _soundPack!; await ContentFiles.Stage!("beds"); await ContentFiles.Stage("small"); }
+        catch (Exception e) { Console.WriteLine($"[content] small files: {e.Message}"); }
     }
 
     /// <summary>On a slow line the first seconds of the first flight are silent instead of late.</summary>
     private async Task LoadSoundsLater()
     {
         try { await _soundPack!; } catch (Exception e) { Console.WriteLine($"[content] sound pack: {e.Message}"); }
+        LoadSounds();
+    }
+
+    private void LoadSounds()
+    {
         _sound?.Load();
+        ApplySoundPreferences(IntroPreferences.Load());   // the new mix needs the sounds
     }
 
     private bool DrawFlightContent()

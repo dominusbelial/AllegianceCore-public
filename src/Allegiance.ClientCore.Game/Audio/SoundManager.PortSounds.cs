@@ -50,8 +50,24 @@ public sealed partial class SoundManager
     {
         await ContentFiles.Stage!("beds");
         try { LoadLargeSounds(); PlaceBeds(); } catch (Exception e) { WarnOnce($"no cockpit hum and no ambience: {e.Message}"); }
+        if (NewEffects) await FetchPortSounds();
+    }
+
+    /// <summary>The largest sounds of all. A page in the original's look never asks for them.</summary>
+    private async Task FetchPortSounds()
+    {
+        if (_portSoundsAsked) return;
+        _portSoundsAsked = true;
+        await ContentFiles.Stage!("portsounds");
         LoadPortSounds();
     }
+
+    /// <summary>The player has switched the new effects on: on a page they may still have to come.</summary>
+    public void WantPortSounds()
+    {
+        if (IsLoaded && ContentFiles.Stage is not null) _ = FetchPortSounds();
+    }
+    private bool _portSoundsAsked;
 
     /// <summary>The original's largest: a flight can begin without them.</summary>
     private void LoadLargeSounds()
