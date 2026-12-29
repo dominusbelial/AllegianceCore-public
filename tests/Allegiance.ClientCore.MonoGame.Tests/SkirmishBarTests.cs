@@ -51,6 +51,7 @@ public sealed class SkirmishBarTests
     }
 
     /// <summary>The real client with an offline battle, in both HUDs: the view, the hangar and every page and pane.</summary>
+    [Trait("Tier", "Live")] // Starts the real client; longer than the Fast tier allows.
     [SkippableTheory, Trait("Requires", "Gpu"), Trait("Requires", "Artwork")]
     [InlineData("800x600")]
     [InlineData("1280x720")]

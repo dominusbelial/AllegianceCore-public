@@ -583,6 +583,7 @@ public sealed class LA1StartWindowTests : IDisposable
     /// <summary>The real client: every row by keys, pointer and pad, the files, the question, the next start, safe settings.</summary>
     [Trait("Requires", "Gpu")]
     [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Live")] // Starts the real client; longer than the Fast tier allows.
     [SkippableFact]
     public async Task The_start_window_works_in_the_real_client()
     {
