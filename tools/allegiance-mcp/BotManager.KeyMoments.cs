@@ -340,16 +340,18 @@ internal sealed partial class BotManager
 
     private bool FetchPod(ActiveBot bot, ConnectionSession cs, short pod, Vector3 at, Orientation facing, double now, double lasted, double most)
     {
-        Vector3 goal;
+        ShipState mine, its;
         lock (cs.Gate)
         {
-            if (!cs.World.Ships.TryGetValue(pod, out var ship) || ship.Latest is not { } pose || !Catalog.IsLifepodHull(ship.HullId)) return false;
-            goal = pose.Position + MeetingPoint(pose.Position - at, pose.Velocity, MaxSpeed(ActualHullId(bot)));
+            if (!cs.World.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } own
+                || !cs.World.Ships.TryGetValue(pod, out var ship) || ship.Latest is not { } pose || !Catalog.IsLifepodHull(ship.HullId)) return false;
+            mine = new(own.Position, own.Orientation, own.Velocity);
+            its = new(pose.Position, pose.Orientation, pose.Velocity);
         }
         if (lasted > most) { bot.TriedPods.Add(pod); return false; }   // missed it: no second try
         bot.TargetId = null;
         if (TryDodgeGoal(cs, bot, at, out var dodge)) CombatFlyTo(bot, dodge, 15f, 200f, 0);
-        else cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
+        else cs.CommandControls(FlyToMeet(ActualHullId(bot), mine, its), 0);
         return true;
     }
 
@@ -460,14 +462,15 @@ internal sealed partial class BotManager
     /// aleph the pod has to fly through anyway. True when it flies to such a ship.</summary>
     private bool PodCallsForLift(ActiveBot bot, ConnectionSession cs, short sector, double now)
     {
-        Vector3 at, goal = default;
-        Orientation facing;
+        Vector3 at;
+        ShipState mine, lift = default;
         short rescuer = -1, asks = -1;
         lock (cs.Gate)
         {
             var world = cs.World;
             if (!world.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } pose) return false;
-            (at, facing) = (pose.Position, pose.Orientation);
+            at = pose.Position;
+            mine = new(at, pose.Orientation, pose.Velocity);
             float speed = MathF.Max(40f, MaxSpeed(me.HullId)), best = PodCallsWithin / speed;
             if (sector == bot.PodStationSector) best = MathF.Min(best, (bot.PodStationCenter - at).Length() / speed);
             float nearest = float.MaxValue;
@@ -487,7 +490,7 @@ internal sealed partial class BotManager
                 float closing = speed - (d > 1f ? its.Velocity * offset / d : 0f), time = d / MathF.Max(closing, 1f);
                 if (closing < speed * 0.5f || time >= best) continue;
                 (best, rescuer) = (time, ship.ShipId);
-                goal = its.Position + MeetingPoint(offset, its.Velocity, speed);
+                lift = new(its.Position, its.Orientation, its.Velocity);
             }
         }
         if (bot.Calls.MayCall(CallPickup, now)) QuickCall(bot, cs, CallPickup);
@@ -499,7 +502,7 @@ internal sealed partial class BotManager
         bot.SeeksLift = rescuer >= 0;
         if (rescuer < 0) return false;
         if (TryDodgeGoal(cs, bot, at, out var dodge)) CombatFlyTo(bot, dodge, 15f, 200f, 0);
-        else cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
+        else cs.CommandControls(FlyToMeet(ActualHullId(bot), mine, lift), 0);
         return true;
     }
 

@@ -72,4 +72,61 @@ public sealed class BotPodPickupTests
             Assert.True(touched, $"pod {i} is still {ship.Position.Length():F0} m away");
         }
     }
+
+    /// <summary>Pilot and pod come together in one pass from the usual distances, without circling (Domingo 2026-12-29).</summary>
+    [Theory]
+    [InlineData(34)]     // scout
+    [InlineData(291)]    // corvette
+    [InlineData(222)]    // bomber
+    public void A_pilot_takes_a_pod_aboard_in_one_pass(short hullId)
+    {
+        var hulls = Catalog.RepresentativeCore().HullTypes;
+        var podHull = hulls.Values.First(h => h.HasCapability(DataHullTypeIGC.HabmLifepod) && h.Speed == 60);
+        var hull = hulls[hullId];
+        var random = new Random(11);
+        float R() => (float)random.NextDouble();
+        Vector3 Any() => new Vector3(R() - .5f, R() - .5f, R() - .5f).Normalize();
+        int onePass = 0, inTime = 0;
+        const int tries = 100;
+        for (int n = 0; n < tries; n++)
+        {
+            Ship Make(DataHullTypeIGC type, Vector3 at, Vector3 nose)
+            {
+                var look = new Orientation();
+                look.Set(nose, MathF.Abs(nose.Y) > .9f ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0));
+                return new Ship(1, type, at, nose * type.Speed, look);
+            }
+            Vector3 to;
+            do to = Any(); while (to.Z < .866f);
+            float start = 400 + 1100 * R(), nearest = start;
+            Ship pilot = Make(hull, Vector3.Zero, new Vector3(0, 0, 1)), pod = Make(podHull, to * start, Any());
+            float reach = hull.Length * .25f + podHull.Length * .5f;
+            var seen = new Queue<(BotManager.ShipState Pilot, BotManager.ShipState Pod)>();    // both see it 100 ms late
+            bool passed = false;
+            for (double t = 0; t < BotManager.PickupTime(start, hull.Speed); t += .05)
+            {
+                seen.Enqueue((new(pilot.Position, pilot.Orientation, pilot.Velocity), new(pod.Position, pod.Orientation, pod.Velocity)));
+                if (seen.Count > 3) seen.Dequeue();
+                var (a, b) = seen.Peek();
+                pilot.Controls = BotManager.FlyToMeet(a, b, hull.Speed, hull.MaxTurnRates[0]);
+                pod.Controls = BotManager.FlyToMeet(b, a, podHull.Speed, podHull.MaxTurnRates[0]);
+                var (pilotAt, podAt) = (pilot.Position, pod.Position);
+                pilot.ExecuteMove(t, t + .05); pod.ExecuteMove(t, t + .05);
+                pilot.Position = pilotAt + pilot.Velocity * .05f; pod.Position = podAt + pod.Velocity * .05f;
+                float d = (pod.Position - pilot.Position).Length();
+                if (d <= reach) { inTime++; if (!passed) onePass++; break; }
+                if (d < nearest) nearest = d; else if (d > nearest + 40 && nearest < 300) passed = true;
+            }
+        }
+        Assert.True(onePass >= 95, $"hull {hullId}: {onePass} of {tries} in one pass, {inTime} in time");
+    }
+
+    [Fact]
+    public void A_pod_turns_only_to_a_ship_whose_line_it_can_reach()
+    {
+        Assert.True(BotManager.PassesWithinReach(new Vector3(100, 0, 600), new Vector3(0, 0, -80), 60));     // passes 100 m beside
+        Assert.False(BotManager.PassesWithinReach(new Vector3(400, 0, 300), new Vector3(0, 0, -80), 60));    // gone before the pod is there
+        Assert.False(BotManager.PassesWithinReach(new Vector3(0, 0, 300), new Vector3(0, 0, 80), 60));       // flies away
+        Assert.True(BotManager.PassesWithinReach(new Vector3(300, 0, 0), new Vector3(0, 0, 5), 60));         // stands still
+    }
 }

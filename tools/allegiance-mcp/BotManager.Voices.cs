@@ -1,5 +1,7 @@
 using Allegiance.Core.Wire;
 using Allegiance.ClientCore.Session;
+using Allegiance.ClientCore.State;
+using Allegiance.Core;
 using Allegiance.Core.Sim;
 
 namespace Allegiance.Tools.McpSpawner;
@@ -9,7 +11,8 @@ namespace Allegiance.Tools.McpSpawner;
 /// All bot programs of a match share one limit, so that a large battle does not become noise.</summary>
 internal sealed partial class BotManager
 {
-    internal enum VoiceEvent { PicksUp, NeedsPickup, PickupMissed, NovaBomb, Opening, Launched, Reply, Banter, Kill, Podded, Hurt, WingLeaves, NewCommander, Mutineer, Won, Lost }
+    internal enum VoiceEvent { PicksUp, NeedsPickup, PickupMissed, NovaBomb, Opening, Launched, Reply, Banter, Kill, Podded, Hurt, WingLeaves, NewCommander, Mutineer, Won, Lost,
+        Rescued, Backup, BomberSeen, Praise }
 
     // Numbers of the native sonic chat table.
     private static readonly Dictionary<VoiceEvent, short[]> VoiceLines = new()
@@ -31,6 +34,10 @@ internal sealed partial class BotManager
         [VoiceEvent.Kill] = [53, 56, 105, 106, 110, 115, 182, 219, 227],   // Sweet!, Ahhh Yeah!, Death becomes you., Easier than shooting fish in a barrel., ...
         [VoiceEvent.Podded] = [46, 50, 231, 318, 336],                     // Dang!, Nooooo!, Aaaaaaahhh!, Ow, that's gonna leave a mark!, Damn! I got podded.
         [VoiceEvent.Hurt] = [11, 22, 43, 215, 241],                        // I need help!, Cover me, Get them off me!, Need fighter support., I can't hold 'em!
+        [VoiceEvent.Rescued] = [216, 216, 19],                             // Thanks for the lift!, Thanks
+        [VoiceEvent.Backup] = [215, 63, 82, 86, 11, 43],                   // Need fighter support., Need fighters., Found enemy ships, Inbound enemy fighters, I need help!, ...
+        [VoiceEvent.BomberSeen] = [211],                                   // Inbound enemy bomber!
+        [VoiceEvent.Praise] = [54, 53, 44],                                // Nice work., Sweet!, Awesome!
         [VoiceEvent.WingLeaves] = [26, 68, 143, 239],                      // Go Go Go!, Taking it to them..., Defend bombers., Attack!
         [VoiceEvent.NewCommander] = [15, 18, 44, 53, 214, 237],            // Affirmative!, Acknowledged!, Awesome!, Sweet!, I gotcha. ..., Roger.
         // The same from a side that is losing: Someone shoot the commander., You're crazy!, Make me commander., Did IQs just drop sharply ..., ... mutiny!
@@ -45,8 +52,9 @@ internal sealed partial class BotManager
     private const short YeeHaw = 47;
     private static readonly string[] VoiceBotNames = Allegiance.Core.Identity.BotNameRules.Defaults();
     // Calls that a teammate answers: help, cover me, go, regroup, retreat, attack, defend, need support, stay together.
-    private static readonly HashSet<short> VoiceCalls = [6, 9, 10, 11, 12, 14, 21, 22, 26, 29, 36, 43, 63, 143, 166, 211, 215, 239, 240, 241];
-    internal const double VoiceRepeatSeconds = 60, VoiceCheerRepeatSeconds = 8, VoiceReplyDelay = 1.5, VoiceReplyPause = 4, VoiceBanterPause = 1, VoiceBanterRepeatSeconds = 20;
+    private static readonly HashSet<short> VoiceCalls = [6, 9, 10, 11, 12, 14, 21, 22, 26, 29, 36, 43, 63, 82, 86, 143, 166, 211, 215, 239, 240, 241];
+    internal const double VoiceRepeatSeconds = 60, VoiceCheerRepeatSeconds = 8, VoiceReplyDelay = 1.5, VoiceReplyPause = 4, VoiceBanterPause = 3, VoiceBanterRepeatSeconds = 20,
+        VoiceUrgentPause = 7, VoiceBackupAgain = 45, VoiceBomberAgain = 40;
     private const float VoiceHurtHull = 0.35f;
     /// <summary>The match begins with a noisy minute, and ends with one side happy and the other sad.</summary>
     internal const double VoiceOpeningSeconds = 75, VoiceEndSeconds = 25, VoiceOpeningRate = 2.5, VoiceEndRate = 1.5;
@@ -61,7 +69,47 @@ internal sealed partial class BotManager
     /// <summary>What happened to the pilot; spoken at the next tick.</summary>
     private sealed partial class ActiveBot { public bool VoiceHurt; public bool VoiceCalledForLift; public VoiceEvent? VoiceWish; public bool VoiceFlying; public long? VoiceHeard; public double VoiceReplyAt; public VoiceEvent VoiceAnswer;
         public GameOver? VoiceEnd; public double VoiceEndAt = double.NegativeInfinity; public bool VoiceWon;
-        public short? VoiceLeader; }
+        public short? VoiceLeader; public long? VoiceKills; public double VoiceBackupAt = double.NegativeInfinity, VoiceLookAt; }
+
+    private readonly Dictionary<(short Side, VoiceEvent What), double> _voiceUrgent = [];
+
+    /// <summary>These come at the moment they happen and not when the program has its turn: thanks for a rescue, a call for help, an enemy
+    /// bomber, praise for a person. Each kind has its own pause on each side.</summary>
+    internal static bool VoiceUrgent(VoiceEvent what) => what is VoiceEvent.Rescued or VoiceEvent.Backup or VoiceEvent.BomberSeen or VoiceEvent.Praise;
+
+    /// <summary>Alone against two or more, or against one with a hull that is nearly gone.</summary>
+    internal static bool NeedsBackup(int attackers, float hull) => attackers >= 2 || attackers == 1 && hull < 0.5f;
+
+    private void SayWhatPressures(ActiveBot bot, ConnectionSession cs, double now)
+    {
+        if (now < bot.VoiceLookAt) return;
+        bot.VoiceLookAt = now + 1;
+        bool backup = false, bomber = false;
+        short? praise = null;
+        lock (cs.Gate)
+        {
+            var world = cs.World;
+            if (world.TakeRescuer() is not null) { Say(bot, VoiceEvent.Rescued); return; }
+            bool first = bot.VoiceKills is null;
+            if (bot.VoiceKills is { } seen && world.GameOverResult is null)
+                foreach (var kill in world.Events.KillsAfter(seen))
+                    if (kill.TypeCredit == (short)IgcObjectType.Ship && kill.IdCredit != bot.ShipId && world.Ships.TryGetValue(kill.IdCredit, out var by)
+                        && by.SideId == bot.Side && IsPerson(by) && !(world.Ships.TryGetValue(kill.ShipId, out var victim) && victim.SideId == bot.Side)
+                        && VoiceAnswerer(kill.IdCredit, kill.ShipId, Partition?.Count ?? 1) == (Partition?.Index ?? 0)) praise = kill.IdCredit;
+            bot.VoiceKills = world.Events.KillSequence;
+            if (first || bot.IsPod || !world.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } pose) return;
+            if (now - bot.VoiceBackupAt > VoiceBackupAgain)
+                backup = NeedsBackup(bot.RecentAttackers.Count(a => now - a.Value < ThreatWindowSeconds && world.Ships.TryGetValue(a.Key, out var enemy)
+                    && enemy.SideId != bot.Side && enemy.SectorId == me.SectorId), pose.HullFraction);
+            bomber = !backup && bot.TargetId is { } target && world.Ships.TryGetValue(target, out var seenShip) && seenShip.SideId != bot.Side
+                && !seenShip.IsNotVisible && HullCan(seenShip.HullId, DataHullTypeIGC.HabmThreatToStation);
+        }
+        if (backup) { bot.VoiceBackupAt = now; Say(bot, VoiceEvent.Backup); }
+        else if (bomber) Say(bot, VoiceEvent.BomberSeen);
+        else if (praise is not null) Say(bot, VoiceEvent.Praise);
+    }
+
+    private static bool IsPerson(ShipEntity ship) => ship.CharacterName is { Length: > 0 } name && !Allegiance.Core.Identity.BotNameRules.IsBot(VoiceBotNames, name);
 
     internal static double VoiceRate(VoiceEvent what, double sinceOpening) => what is VoiceEvent.Won or VoiceEvent.Lost ? VoiceEndRate
         : sinceOpening is >= 0 and < VoiceOpeningSeconds ? VoiceOpeningRate : 1;
@@ -107,7 +155,8 @@ internal sealed partial class BotManager
     /// <summary>What a teammate says to a line: "Affirmative!" to a call, anything at all to the rest, nothing to an answer of another bot.
     /// A person is always answered.</summary>
     internal static VoiceEvent? VoiceAnswerTo(short line, bool fromBot) => VoiceCalls.Contains(line) ? VoiceEvent.Reply
-        : fromBot && (VoiceLines[VoiceEvent.Reply].Contains(line) || VoiceLines[VoiceEvent.Banter].Contains(line) || VoiceLines[VoiceEvent.PicksUp].Contains(line)) ? null
+        : fromBot && (VoiceLines[VoiceEvent.Reply].Contains(line) || VoiceLines[VoiceEvent.Banter].Contains(line) || VoiceLines[VoiceEvent.PicksUp].Contains(line)
+            || VoiceLines[VoiceEvent.Rescued].Contains(line) || line == 54) ? null
         : VoiceEvent.Banter;
 
     internal static short[] VoiceLinesOf(VoiceEvent what) => VoiceLines[what];
@@ -147,6 +196,7 @@ internal sealed partial class BotManager
         if (bot.VoiceFlying && bot.VoiceWish is null && Random.Shared.Next(20) == 0
             && SinceVoiceOpening((DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds) < VoiceOpeningSeconds) bot.VoiceWish = VoiceEvent.Opening;
         if (bot.VoiceWish is { } wish) { bot.VoiceWish = null; Say(bot, wish); }
+        SayWhatPressures(bot, cs, now);
 
         lock (cs.Gate)
         {
@@ -185,14 +235,17 @@ internal sealed partial class BotManager
 
     /// <summary>A pilot who gets an order says "Affirmative!" or the like. Of a group only one answers, and where several programs
     /// share the match only the one whose turn it is, because its commander gives orders all the time.</summary>
-    private void AnswerOrder(ActiveBot bot, double now)
+    private void AnswerOrder(ActiveBot bot, double now, short sender)
     {
         double rate = Volatile.Read(ref _voiceLinesPerMinute);
-        if (rate <= 0 || bot.IsPod || Partition is { Count: > 1 } p
+        bool person = false;
+        if (bot.Cs is { } cs) lock (cs.Gate) person = cs.World.Ships.TryGetValue(sender, out var from) && IsPerson(from);
+        // A person always hears that the order is taken.
+        if (rate <= 0 || bot.IsPod || !person && Partition is { Count: > 1 } p
             && VoiceTurn((DateTime.UtcNow - DateTime.UnixEpoch).TotalSeconds, rate, p.Index, p.Count) is null) return;
         lock (_voiceGate)
         {
-            if (now - _voiceReplied.GetValueOrDefault(bot.Side, double.NegativeInfinity) < VoiceReplyPause) return;
+            if (now - _voiceReplied.GetValueOrDefault(bot.Side, double.NegativeInfinity) < (person ? 1 : VoiceReplyPause)) return;
             _voiceReplied[bot.Side] = now;
         }
         bot.VoiceAnswer = VoiceEvent.Reply;
@@ -207,7 +260,7 @@ internal sealed partial class BotManager
         rate *= VoiceRate(what, SinceVoiceOpening(clock));
         long turn = -1;
         // An answer comes when it is asked for; its own pause limits it. A Nova Bomb is rare enough.
-        if (what is not (VoiceEvent.Reply or VoiceEvent.Banter or VoiceEvent.NovaBomb))
+        if (what is not (VoiceEvent.Reply or VoiceEvent.Banter or VoiceEvent.NovaBomb) && !VoiceUrgent(what))
         {
             if (VoiceTurn(clock - VoiceDelay(what, rate), rate, Partition?.Index ?? 0, Partition?.Count ?? 1) is not { } mine) return;
             turn = mine;
@@ -216,9 +269,16 @@ internal sealed partial class BotManager
         lock (_voiceGate)
         {
             if (turn >= 0 && _voiceTurnUsed.TryGetValue(bot.Side, out long used) && used == turn) return;
+            if (VoiceUrgent(what))
+            {
+                // The programs of a match do not know of each other, so each waits for its share.
+                double pause = (what == VoiceEvent.BomberSeen ? VoiceBomberAgain : VoiceUrgentPause) * Math.Max(1, Partition?.Count ?? 1);
+                if (clock - _voiceUrgent.GetValueOrDefault((bot.Side, what), double.NegativeInfinity) < pause) return;
+                _voiceUrgent[(bot.Side, what)] = clock;
+            }
             // Many pilots may cheer or say "Affirmative!"; the other lines wear out quickly.
             var fresh = VoiceLines[what].Where(l => !_voiceSaid.TryGetValue((bot.Side, l), out double at)
-                || clock - at >= (l == YeeHaw || what is VoiceEvent.Reply or VoiceEvent.NovaBomb ? VoiceCheerRepeatSeconds
+                || clock - at >= (l == YeeHaw || what is VoiceEvent.Reply or VoiceEvent.NovaBomb || VoiceUrgent(what) ? VoiceCheerRepeatSeconds
                     : what == VoiceEvent.Banter ? VoiceBanterRepeatSeconds : VoiceRepeatSeconds)).ToArray();
             if (fresh.Length == 0) return;
             line = fresh[Random.Shared.Next(fresh.Length)];

@@ -99,6 +99,38 @@ public sealed class BotVoicesTests
         Assert.Equal("Read the chat!", Text(BotManager.VoiceEvent.PickupMissed));
     }
 
+    /// <summary>Thanks after a rescue, calls for help, a warning, praise for a person (Domingo 2026-12-29).</summary>
+    [Fact]
+    public void Pilots_say_what_matters_at_once()
+    {
+        string Caption(short line) => Allegiance.Core.Audio.NativeVoiceCatalog.Caption(line);
+        Assert.Contains(BotManager.VoiceLinesOf(BotManager.VoiceEvent.Rescued), l => Caption(l) == "Thanks for the lift!");
+        Assert.Equal("Inbound enemy bomber!", Caption(Assert.Single(BotManager.VoiceLinesOf(BotManager.VoiceEvent.BomberSeen))));
+        Assert.Contains(BotManager.VoiceLinesOf(BotManager.VoiceEvent.Praise), l => Caption(l) == "Nice work.");
+        foreach (short call in BotManager.VoiceLinesOf(BotManager.VoiceEvent.Backup)) Assert.Equal(BotManager.VoiceEvent.Reply, BotManager.VoiceAnswerTo(call, true));
+        foreach (short thanks in BotManager.VoiceLinesOf(BotManager.VoiceEvent.Rescued)) Assert.Null(BotManager.VoiceAnswerTo(thanks, true));
+        Assert.True(BotManager.VoiceUrgent(BotManager.VoiceEvent.Rescued));
+        Assert.False(BotManager.VoiceUrgent(BotManager.VoiceEvent.Kill));
+        Assert.True(BotManager.NeedsBackup(2, 1f));
+        Assert.True(BotManager.NeedsBackup(1, 0.4f));
+        Assert.False(BotManager.NeedsBackup(1, 0.9f));
+        Assert.False(BotManager.NeedsBackup(0, 0.1f));
+    }
+
+    /// <summary>The picked-up pilot learns who it was, once.</summary>
+    [Fact]
+    public void The_rescued_pilot_knows_the_rescuer_once()
+    {
+        using var session = new ConnectionSession();
+        P718InterfaceMessageTests.Seed(session);
+        short me = session.World.MyShipId!.Value;
+        P718InterfaceMessageTests.Feed(session, new PlayerRescued { ShipIdRescuer = 13, ShipIdRescuee = me });
+        Assert.Equal((short)13, session.World.TakeRescuer());
+        Assert.Null(session.World.TakeRescuer());
+        P718InterfaceMessageTests.Feed(session, new PlayerRescued { ShipIdRescuer = me, ShipIdRescuee = 13 });
+        Assert.Null(session.World.TakeRescuer());
+    }
+
     [Fact]
     public void Every_event_has_lines_of_the_native_table()
     {

@@ -115,7 +115,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
     }
 
     /// <summary>Voice lines a minute on each side: the player hears the own team about every ten seconds at most.</summary>
-    private const double SkirmishVoiceLines = 6;
+    private const double SkirmishVoiceLines = 8;
 
     /// <summary>For so many minutes of every match the bots leave the bases alone. Without it the first bomber ended a match
     /// after about four minutes.</summary>

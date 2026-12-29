@@ -2402,7 +2402,7 @@ bool isThreat =
                 cc.SendOrderChange(shipId, pq.CommandId, OrderChange.CmdQueued, pq.TargetType, pq.TargetId);
             bot.AcceptedQueuedId = pq.CommandId;
             bot.AcceptedQueuedOrder = pq;
-            AnswerOrder(bot, now);
+            AnswerOrder(bot, now, pq.SenderId);
             NoteStationOrder(bot, pq, now);   // BM1
             if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {

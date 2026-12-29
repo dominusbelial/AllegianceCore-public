@@ -5393,9 +5393,14 @@ public sealed partial class ClientWorld
     /// by another ship (appmsg.cpp:311-340). Previously ignored by the client;
     /// now produces the rescuer/rescuee feedback lines. The pod's flight is
     /// unaffected — docking (P575) and the eject autopilot (P540/P571) carry on.</summary>
+    private short? _rescuer;
+    /// <summary>The ship that picked up this player's pod, once after each rescue. The caller holds the gate.</summary>
+    public short? TakeRescuer() { var by = _rescuer; _rescuer = null; return by; }
+
     private void Apply(PlayerRescued m)
     {
         short me = MyShipId ?? -1;
+        if (m.ShipIdRescuee == me) _rescuer = m.ShipIdRescuer;
         var line = EjectFeedback.ForPlayerRescued(
             m, me, DisplayNameFor(m.ShipIdRescuer), DisplayNameFor(m.ShipIdRescuee));
         if (line is null) return;

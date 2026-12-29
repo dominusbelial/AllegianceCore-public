@@ -31,22 +31,58 @@ internal sealed partial class BotManager
     /// <summary>A pod does not chase a ship that flies away from it.</summary>
     internal static bool ComesCloser(Vector3 offset, Vector3 shipVelocity) => shipVelocity.Length() < 20f || offset * shipVelocity < 0f;
 
-    /// <summary>Where to fly to meet a moving body.</summary>
-    internal static Vector3 MeetingPoint(Vector3 offset, Vector3 velocity, float speed) => velocity * Math.Min(6f, offset.Length() / Math.Max(40f, speed));
+    /// <summary>Steers so that the first pass touches: to the point where the other will be (native common.cpp:1430-1446), against the own
+    /// sideways drift, and slower while the turn still to make does not fit into the way left. Pilot and pod both fly by this rule.</summary>
+    internal static ControlData FlyToMeet(ShipState me, ShipState it, float maxSpeed, float turnRate)
+    {
+        const float seenLate = 0.1f, turnRoom = 1.5f, straight = 0.12f;
+        var at = me.Position + me.Velocity * seenLate;
+        var offset = it.Position + it.Velocity * seenLate - at;
+        float time = NavMath.SolveForImpact(offset, it.Velocity, maxSpeed, 0f, out _);
+        if (!(time < 30f)) time = MathF.Min(6f, offset.Length() / maxSpeed);     // it is faster and flies away
+        var way = offset + it.Velocity * time;
+        float d = way.Length();
+        if (d < 1f) return new ControlData(0f, 0f, 0f, 1f);
+        var direction = way / d;
+        var drift = me.Velocity - direction * (me.Velocity * direction);
+        var nose = (direction * maxSpeed - drift).Normalize();
+        var turn = AutopilotSteering.Pursue(at, me.Facing, at + nose * 1000f);
+        float angle = MathF.Acos(Math.Clamp(me.Facing.GetForward() * direction, -1f, 1f));
+        float speed = angle < straight ? maxSpeed : d * turnRate / (angle * turnRoom);
+        return new ControlData(turn.Yaw, turn.Pitch, 0f, Math.Clamp(2f * speed / maxSpeed - 1f, -1f, 1f));
+    }
+
+    internal readonly record struct ShipState(Vector3 Position, Orientation Facing, Vector3 Velocity);
+
+    private static ControlData FlyToMeet(short hullId, ShipState me, ShipState it) =>
+        Catalog.RepresentativeCore().HullTypes.TryGetValue(hullId, out var hull)
+            ? FlyToMeet(me, it, MathF.Max(20f, hull.Speed), MathF.Max(0.05f, hull.MaxTurnRates[0])) : AutopilotSteering.Pursue(me.Position, me.Facing, it.Position);
+
+    /// <summary>How long a pilot tries: what both need to come together, with time for one turn.</summary>
+    internal static double PickupTime(float distance, float speed) => 6 + 2.0 * distance / (Math.Max(40f, speed) + 60f);
+
+    /// <summary>A ship that does not come for the pod flies on as it does: can the pod be on its line in time?</summary>
+    internal static bool PassesWithinReach(Vector3 offset, Vector3 shipVelocity, float podSpeed)
+    {
+        float v2 = shipVelocity.LengthSquared();
+        if (v2 < 400f) return true;     // it stands still
+        float time = -(offset * shipVelocity) / v2;
+        return time is > 0f and < 12f && (offset + shipVelocity * time).Length() <= podSpeed * 0.5f * MathF.Max(0f, time - 1.5f);
+    }
 
     /// <summary>True when the pilot flies to a pod this tick.</summary>
     private bool TryPickUpPod(ActiveBot bot, ConnectionSession cs, short sector, double now)
     {
         if (sector < 0 || bot.IsPod || bot.FinaleBomberActive || bot.FinaleEscort || !HullCan(ActualHullId(bot), DataHullTypeIGC.HabmRescue)
             || HullCan(ActualHullId(bot), DataHullTypeIGC.HabmCarrier)) return false;   // the pods come to a carrier
-        Vector3 at, goal = default;
-        Orientation facing;
+        Vector3 at;
+        ShipState mine, pod = default;
         short best = -1;
         lock (cs.Gate)
         {
             if (!cs.World.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } pose) return false;
-            at = pose.Position; facing = pose.Orientation;
-            float speed = pose.Velocity.Length(), nearest = float.MaxValue;
+            at = pose.Position; mine = new(at, pose.Orientation, pose.Velocity);
+            float speed = MaxSpeed(ActualHullId(bot)), nearest = float.MaxValue;
             foreach (var (id, ship) in cs.World.Ships)
             {
                 if (ship.SectorId != sector || ship.Latest is not { } l || l.HullFraction <= 0f) continue;
@@ -56,18 +92,18 @@ internal sealed partial class BotManager
                 if (id == bot.ShipId) continue;
                 if (!HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod)) { bot.TriedPods.Remove(id); continue; }   // flies again
                 if (d >= nearest || id != bot.PickupPod && bot.TriedPods.Contains(id)
-                    || !(id == bot.PickupPod ? bot.Fetches || offset * pose.Velocity >= 0f : PodOnTheWay(offset, pose.Velocity))
-                    || !(bot.Fetches && id == bot.PickupPod) && NearerRescuer(cs, bot, sector, l.Position, d)) continue;
+                    || id != bot.PickupPod && !PodOnTheWay(offset, pose.Velocity)
+                    || id != bot.PickupPod && NearerRescuer(cs, bot, sector, l.Position, d)) continue;
                 nearest = d; best = id;
-                goal = l.Position + MeetingPoint(offset, l.Velocity, speed);
+                pod = new(l.Position, l.Orientation, l.Velocity);
             }
-            if (best >= 0 && best != bot.PickupPod) { bot.Fetches = false; bot.PickupUntil = now + PickupGiveUp; }
+            if (best >= 0 && best != bot.PickupPod) { bot.Fetches = false; bot.PickupUntil = now + PickupTime(nearest, speed); }
             else if (best < 0 && PodToFetch(bot, cs.World, sector, at, now) is { } far)
             {
                 best = far.ShipId;
-                goal = far.Latest!.Position;
+                pod = new(far.Latest!.Position, far.Latest.Orientation, far.Latest.Velocity);
                 bot.Fetches = true;
-                bot.PickupUntil = now + PickupGiveUp + (goal - at).Length() / Math.Max(60f, Catalog.RepresentativeCore().HullTypes[ActualHullId(bot)].Speed * .65f);
+                bot.PickupUntil = now + PickupTime((pod.Position - at).Length(), speed);
             }
         }
         if (best < 0)
@@ -84,7 +120,7 @@ internal sealed partial class BotManager
         }
         else if (now > bot.PickupUntil) { bot.PickupPod = -1; return false; }
         Pickups[bot.ShipId] = (best, now);
-        cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
+        cs.CommandControls(FlyToMeet(ActualHullId(bot), mine, pod), 0);
         bot.LastCluster = sector;
         return true;
     }
@@ -142,15 +178,15 @@ internal sealed partial class BotManager
     /// nearer, and a pod that turned to each in turn got nowhere.</summary>
     private bool PodSeeksRescuer(ActiveBot bot, ConnectionSession cs, short sector, double now)
     {
-        Vector3 at, goal = default;
-        Orientation facing;
+        Vector3 at;
+        ShipState mine, lift = default;
         float nearest = float.MaxValue, way = float.MaxValue;
         bool found = false;
         short passing = -1;
         lock (cs.Gate)
         {
             if (!cs.World.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } pose) return false;
-            at = pose.Position; facing = pose.Orientation;
+            at = pose.Position; mine = new(at, pose.Orientation, pose.Velocity);
             if (sector == bot.PodStationSector) nearest = way = (bot.PodStationCenter - at).Length();
             foreach (var (id, ship) in cs.World.Ships)
             {
@@ -163,13 +199,14 @@ internal sealed partial class BotManager
                 if (!comes && !carrier)
                 {
                     if (d >= Math.Min(PodSeeksShip, way) || !ComesCloser(offset, l.Velocity)
+                        || id != bot.LiftShip && !PassesWithinReach(offset, l.Velocity, MaxSpeed(me.HullId))
                         || id != bot.LiftShip && bot.TriedLifts.TryGetValue(id, out var tried) && now - tried < LiftAgain
                         || id == bot.LiftShip && now - bot.LiftSince > PickupGiveUp) continue;
                 }
                 if (d >= nearest || !comes && !carrier && id != bot.LiftShip && NearerPod(cs.World, bot, sector, l.Position, d)) continue;
                 nearest = d; found = true;
                 passing = comes || carrier ? (short)-1 : id;
-                goal = l.Position + MeetingPoint(offset, l.Velocity, pose.Velocity.Length());
+                lift = new(l.Position, l.Orientation, l.Velocity);
             }
         }
         if (passing != bot.LiftShip)
@@ -181,7 +218,7 @@ internal sealed partial class BotManager
         if (!found && bot.SeeksLift && bot.VoiceCalledForLift) bot.VoiceWish ??= VoiceEvent.PickupMissed;   // called, and nobody came
         bot.SeeksLift = found;
         if (!found) return false;
-        cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
+        cs.CommandControls(FlyToMeet(ActualHullId(bot), mine, lift), 0);
         return true;
     }
 
