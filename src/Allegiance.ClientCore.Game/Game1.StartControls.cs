@@ -112,6 +112,7 @@ public sealed partial class Game1
     /// <summary>What is typed anywhere on the Controls tab is searched for.</summary>
     private void TypeInStartWindow(char typed)
     {
+        if (_start.Page == StartPage.Host) { TypeOnHostPage(typed); return; }
         if (_start.Page != StartPage.Controls || _start.Question != StartQuestion.None || StartTakesKey || _startTypingWaits) return;
         if (typed != '\b') _start.Find(_start.Search + typed);
         else if (_start.Search.Length > 0) _start.Find(_start.Search[..^1]);

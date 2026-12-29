@@ -207,7 +207,8 @@ public sealed partial class Game1
     {
         if (_start.Page == StartPage.First)
             return new([ExperienceRow(false), ExperienceRow(true)], _classicEffects ? 1 : 0, new("Play", null, null, _ => PlayFromStart(), Button: true), null,
-                [new("Settings", null, null, _ => _start.Show(StartPage.Normal), Button: true)], [], [], 0);
+                [new("Host a game", null, null, _ => OpenHostPage(), Button: true), new("Settings", null, null, _ => _start.Show(StartPage.Normal), Button: true)], [], [], 0);
+        if (_start.Page == StartPage.Host) return HostContent();
         StartRow Tab(StartPage page) => new(page.ToString(), null, page switch { StartPage.Normal => "the settings most players need", StartPage.Controls => "keys, mouse and joystick", _ => "every setting of the game" }, _ => _start.Show(page), Button: true);
         StartRow back = new("Back", null, WindowUnsaved ? "to the first page; the window is saved when you press Play, everything else already" : "to the first page; everything is saved already", _ => { _startSummary = null; _start.Show(StartPage.First); }, Button: true);
         StartRow[] tabs = [Tab(StartPage.Normal), Tab(StartPage.Controls), Tab(StartPage.Advanced)],
@@ -405,6 +406,7 @@ public sealed partial class Game1
         (_launcherShip, _launcherPainter) = (null, null);
         Console.WriteLine("[start] -> main menu");
         StartVrForPlay();
+        PlayHostedGame();
     }
 
     private void Answer(bool yes)
@@ -412,7 +414,8 @@ public sealed partial class Game1
         var question = _start.Question;
         _start.Answered();
         if (question == StartQuestion.Defaults) { if (yes) ResetSettings(); return; }
-        if (AnswerAboutKeys(question, yes)) return;
+        if (AnswerAboutKeys(question, yes) || AnswerAboutHost(question, yes)) return;
+        if (!yes) _hostThenPlay = null;
         if (yes) { SaveWindow(_shownWindow); LeaveStartWindow(); return; }
         _chosenWindow = _savedWindow is { } saved ? WindowRules.Fit(saved, _monitors) : null;
         ShowLauncherWindow();
@@ -489,6 +492,7 @@ public sealed partial class Game1
         FollowSystemLook();
         LookForVr();
         LookForSticks();
+        FollowHostedGame();
         if (UpdateTakenKey(ks, cancel: esc && !_iEsc || _introClick)) { _startPad = pad; return; }
         var was = _startPad;
         _startPad = pad;
@@ -510,15 +514,18 @@ public sealed partial class Game1
             if (go || _introClick && (On(yes) || On(no))) Answer(_start.YesChosen);
             return;
         }
+        if (StopTyping(enter && !_iEnter, up && !_iUp || down && !_iDown || tab && !_iTab, esc && !_iEsc)) return;
         if (esc && !_iEsc)
         {
             if (_start.Page == StartPage.First) { Exit(); return; }
+            if (Hosting) { AskToStopHost(); return; }
+            if (_start.Page == StartPage.Host) KeepHostChoices();
             if (_start.Search.Length > 0) { _start.Find(""); return; }
             _startSummary = null;
             _start.Show(StartPage.First);
             return;
         }
-        if (_start.Page != StartPage.First && (tab && !_iTab || pad.LeftShoulder && !was.LeftShoulder || pad.RightShoulder && !was.RightShoulder))
+        if (_start.Page is not (StartPage.First or StartPage.Host) && (tab && !_iTab || pad.LeftShoulder && !was.LeftShoulder || pad.RightShoulder && !was.RightShoulder))
         {
             bool back = pad.LeftShoulder || tab && (ks.IsKeyDown(Keys.LeftShift) || ks.IsKeyDown(Keys.RightShift));
             _start.Show(_start.Beside(back ? -1 : 1));
@@ -532,7 +539,7 @@ public sealed partial class Game1
         if (!_introMouseDown) _startDragging = false;
         if (hit >= 0 && !_startDragging && (_introPointerMoved || _introClick)) _start.Selected = layout.Items[hit].Id;
         int at = IndexOf(layout, _start.Selected);
-        if (at < 0) at = Math.Max(0, IndexOf(layout, _start.Page == StartPage.First ? "Play:Play" : $"Tab:{_start.Page}"));
+        if (at < 0) at = Math.Max(0, IndexOf(layout, _start.Page == StartPage.First ? "Play:Play" : _start.Page == StartPage.Host ? StartWindowModel.HostAndPlay : $"Tab:{_start.Page}"));
         var item = layout.Items[at];
         if (_introClick && hit >= 0 && item.Row.SetPercent is not null && x >= LauncherLayout.Bar(item).X - 10) _startDragging = true;
         if (_startDragging)
@@ -540,6 +547,7 @@ public sealed partial class Game1
             if (item.Row.SetPercent is { } set && LauncherLayout.PercentAt(item, x) is var percent && percent != item.Row.Percent) set(percent);
             return;
         }
+        if (_introClick) _start.Editing = null;
         if (_introClick) { if (hit >= 0 && item.Row.Percent is null && item.Kind != ItemKind.Field) item.Row.Change(item.Kind == ItemKind.Stepper ? LauncherLayout.Side(item, x) : 0); }
         else if (go) { if (item.Row.Percent is null) item.Row.Change(0); }
         else if (dx != 0 && item.Steps) item.Row.Change(dx);
@@ -594,7 +602,7 @@ public sealed partial class Game1
         bool asking = _start.Question == StartQuestion.KeepWindow;
         // The window first: the ship is loaded once there is something to look at.
         if (++_startFrames > 3 && !asking)
-            (_launcherShip ??= new()).Draw(GraphicsDevice, _nativeShipRenderer, _classicEffects ? ShipLook.Classic : ShipLook.Remodelled, dark, _systemLookNow.Still,
+            (_launcherShip ??= new()).Draw(GraphicsDevice, _nativeShipRenderer, _classicEffects ? ShipLook.Classic : ShipLook.Remodelled, dark, _systemLookNow.Still || Hosting,
                 (int)MathF.Round(layout.Ship.Width * _launcherScale), _nowSeconds);
         if (_launcherPainter?.Scale != _launcherScale) { _launcherPainter?.Dispose(); _launcherPainter = new(GraphicsDevice, _spriteBatch, Content, _launcherScale); }
         var paint = _launcherPainter!;
@@ -625,7 +633,7 @@ public sealed partial class Game1
             paint.Write(paint.Bold, panel.Title, new(panel.Place.X + 14, panel.Place.Y + 4, panel.Place.Width - 28, 28), ink.Text);
         }
         var tabs = layout.Items.Where(i => i.Kind == ItemKind.Tab).ToArray();
-        paint.Plate(new(tabs[0].Place.X, tabs[0].Place.Y, tabs[^1].Place.Right - tabs[0].Place.X, tabs[0].Place.Height), 18, ink.Control, ink.Edge);
+        if (tabs.Length > 0) paint.Plate(new(tabs[0].Place.X, tabs[0].Place.Y, tabs[^1].Place.Right - tabs[0].Place.X, tabs[0].Place.Height), 18, ink.Control, ink.Edge);
         if (layout.Track is { } track && layout.Thumb is { } thumb) { paint.Plate(track, 3, ink.Control); paint.Plate(thumb, 3, ink.Dim); }
 
         LauncherItem? selected = null;
@@ -642,7 +650,9 @@ public sealed partial class Game1
             DrawLauncherItem(paint, ink, item, on);
         }
         string? note = StartTakesKey ? _startKeyNote ?? $"Press the new key for \"{_startControls!.NameOf(_startControls.Keys.CapturingAction!)}\", alone or together with Ctrl, Alt or Shift. ESC or a click cancels." : first ? _startSummary ??= StartSummary() : selected?.Row.Detail ?? (selected?.Row.Value is { Length: > 20 } cut ? cut : null);
-        if (note is not null) paint.Write(paint.Text, note, layout.Note, ink.Dim);
+        bool wrong = _start.Page == StartPage.Host && _hostError is not null;
+        if (_start.Page == StartPage.Host) { DrawHostTitle(paint, ink, layout); note = _hostError ?? note ?? HostNote(); }
+        if (note is not null) paint.Write(paint.Text, note, layout.Note, wrong ? ink.Warning : ink.Dim);
     }
 
     private void DrawLauncherItem(LauncherPainter paint, LauncherPalette ink, LauncherItem item, bool on)
@@ -674,9 +684,10 @@ public sealed partial class Game1
                 paint.Write(paint.Text, "x", place with { X = place.X + 4, Width = place.Width - 4 }, ink.Text, .5f);
                 return;
             case ItemKind.Button when place.Height > LauncherLayout.RowHeight - .5f && place.Width < 400:
-                paint.Plate(place, 9, on ? ink.Hover : ink.Control, ink.Edge);
+                if (row.Main) paint.Plate(place, 9, on ? Color.Lerp(ink.Accent, ink.Text, .12f) : ink.Accent);
+                else paint.Plate(place, 9, on ? ink.Hover : ink.Control, ink.Edge);
                 if (row.Label == "Back") paint.Arrow(place.X + 20, place.CenterY, -1, ink.Text);
-                paint.Write(place.Height > 40 ? paint.Bold : paint.Text, row.Label, row.Label == "Back" ? place with { X = place.X + 14 } : place, ink.Text, .5f);
+                paint.Write(place.Height > 40 ? paint.Bold : paint.Text, row.Label, row.Label == "Back" ? place with { X = place.X + 14 } : place, row.Main ? ink.OnAccent : ink.Text, .5f);
                 return;
         }
 
@@ -706,6 +717,14 @@ public sealed partial class Game1
                 paint.Plate(bar with { Width = filled }, 2, ink.Accent);
                 paint.Plate(new IntroRect(bar.X + filled - 8, bar.CenterY - 8, 16, 16), 8, ink.Accent);
                 paint.Write(paint.Text, row.Value ?? "", new(bar.Right + 6, control.Y, control.Right - bar.Right - 6, control.Height), ink.Text, 1);
+                break;
+            case ItemKind.Entry:
+                bool writes = _start.Editing == item.Id;
+                paint.Plate(control, 7, ink.Ground, writes || on ? ink.Accent : ink.Edge);
+                // The end of a long text is what is being typed.
+                string typed = row.Value ?? "";
+                while (writes && typed.Length > 0 && paint.Wide(paint.Text, typed + "|") > control.Width - 16) typed = typed[1..];
+                paint.Write(paint.Text, writes ? typed + (_nowSeconds % 1 < .6 ? "|" : "") : typed.Length > 0 ? typed : "none", new(control.X + 8, control.Y, control.Width - 12, control.Height), writes || typed.Length > 0 ? ink.Text : ink.Dim);
                 break;
             case ItemKind.Fixed:
                 paint.Write(paint.Text, row.Value ?? "", control, ink.Text, 1);
@@ -755,6 +774,8 @@ public sealed partial class Game1
                 return ("Back to the standard keys?", "Every key you changed goes back.", "All other settings stay.", "Back to standard", "Cancel");
             case StartQuestion.OtherLayout:
                 return ("Change the standard keys?", $"The {LayoutName(InputLayouts.Next(StartControls.Keys.Map.Layout))} takes the place of all keys.", "The keys you changed yourself are lost.", "Change them", "Cancel");
+            case StartQuestion.StopHost or StartQuestion.CloseHost:
+                return HostQuestion();
             case StartQuestion.Defaults:
                 return ("Back to default settings?", "Look, quality, window, VR, sound, mouse and Advanced.", "Your name, passwords, keys, recordings and look packs stay.", "Back to defaults", "Cancel");
             default:

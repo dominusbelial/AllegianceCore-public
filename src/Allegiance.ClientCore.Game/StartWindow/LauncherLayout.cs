@@ -1,6 +1,6 @@
 namespace Allegiance.ClientCore.MonoGame.StartWindow;
 
-public enum ItemKind { Tab, Section, Stepper, Switch, Slider, Button, Play, Key, Field, Clear, Fixed }
+public enum ItemKind { Tab, Section, Stepper, Switch, Slider, Button, Play, Key, Field, Clear, Fixed, Entry }
 
 /// <summary>Something the pointer, the keys and the pad can reach.</summary>
 public sealed record LauncherItem(ItemKind Kind, IntroRect Place, StartRow Row, bool Chosen = false)
@@ -37,7 +37,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
         var items = new List<LauncherItem>();
         float y = note.Y - 26;
         for (int i = content.Links.Count - 1; i >= 0; i--)
-            items.Insert(0, new(ItemKind.Button, new(FirstLeft, y -= 44, FirstWidth, 44), content.Links[i]));
+            items.Insert(0, new(ItemKind.Button, new(FirstLeft, y -= i == content.Links.Count - 1 ? 44 : 52, FirstWidth, 44), content.Links[i]));
         items.Insert(0, new(ItemKind.Play, new(FirstLeft, y -= 76 + 12, FirstWidth, 76), play));
         y -= 36 + 22;
         for (int i = 0; i < content.Tabs.Count; i++)
@@ -131,7 +131,7 @@ public sealed record LauncherLayout(IReadOnlyList<LauncherItem> Items, IReadOnly
     }
 
     private static LauncherItem Row(StartRow row, IntroRect place)
-        => new(row.Fixed ? ItemKind.Fixed : row.Key is not null ? ItemKind.Key : row.Percent is not null ? ItemKind.Slider : row.On is not null ? ItemKind.Switch : row.Button ? ItemKind.Button : ItemKind.Stepper, place, row);
+        => new(row.Fixed ? ItemKind.Fixed : row.Entry ? ItemKind.Entry : row.Key is not null ? ItemKind.Key : row.Percent is not null ? ItemKind.Slider : row.On is not null ? ItemKind.Switch : row.Button ? ItemKind.Button : ItemKind.Stepper, place, row);
 
     // ── the parts of a row ──────────────────────────────────────────────────
 

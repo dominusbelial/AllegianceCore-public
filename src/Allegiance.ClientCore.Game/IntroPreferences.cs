@@ -205,6 +205,9 @@ public sealed class IntroPreferences
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Rendering.QualityState? OwnQuality { get; set; }
 #endif
+    /// <summary>HO1 — the last choices for a game others can join. Never its password.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Allegiance.SinglePlayer.HostPrefs? Host { get; set; }
     /// <summary>LA1 — the start window's colours, <c>Light</c> or <c>Dark</c>. Absent, or anything else: as the desktop has it.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? LauncherTheme { get; set; }

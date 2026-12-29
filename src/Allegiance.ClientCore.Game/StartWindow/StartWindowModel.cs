@@ -7,11 +7,13 @@ namespace Allegiance.ClientCore.MonoGame.StartWindow;
 /// <param name="Key">The row is this action (<see cref="InputActionDef.Name"/>) and its key.</param>
 /// <param name="Fixed">There is only this value: plain text, nothing to step through.</param>
 /// <param name="Button">It does something and has no value to step through.</param>
+/// <param name="Entry">A text the player types.</param>
+/// <param name="Main">A button that matters most on its page.</param>
 public sealed record StartRow(string Label, string? Value, string? Detail, Action<int> Change,
-    int? Percent = null, Action<int>? SetPercent = null, bool Button = false, bool Choice = false, string? Key = null, bool Fixed = false)
+    int? Percent = null, Action<int>? SetPercent = null, bool Button = false, bool Choice = false, string? Key = null, bool Fixed = false, bool Entry = false, bool Main = false)
 {
     /// <summary>Whether a switch is on; null when it is no switch. "on (inactive: ...)" is one too.</summary>
-    public bool? On => Value is null || Percent is not null || Choice || Fixed || Key is not null ? null : Word(Value, "on") ? true : Word(Value, "off") ? false : null;
+    public bool? On => Value is null || Percent is not null || Choice || Fixed || Entry || Key is not null ? null : Word(Value, "on") ? true : Word(Value, "off") ? false : null;
     private static bool Word(string value, string word)
         => value.StartsWith(word, StringComparison.OrdinalIgnoreCase) && (value.Length == word.Length || value.AsSpan(word.Length).StartsWith(" ("));
 
@@ -32,8 +34,8 @@ public sealed record StartRow(string Label, string? Value, string? Detail, Actio
     }
 }
 
-public enum StartPage { First, Normal, Controls, Advanced }
-public enum StartQuestion { None, KeepWindow, Defaults, SwapKeys, StandardKeys, OtherLayout }
+public enum StartPage { First, Normal, Controls, Advanced, Host }
+public enum StartQuestion { None, KeepWindow, Defaults, SwapKeys, StandardKeys, OtherLayout, StopHost, CloseHost }
 
 /// <summary>LA1 — the start window's state without its drawing: page, section, selection, scrolling, and the questions.</summary>
 public sealed class StartWindowModel
@@ -41,7 +43,7 @@ public sealed class StartWindowModel
     public const int KeepSeconds = 15;
 
     public StartPage Page { get; private set; }
-    private readonly int[] _sections = new int[4];
+    private readonly int[] _sections = new int[5];
     /// <summary>Each page remembers its own.</summary>
     public int Section => _sections[(int)Page];
     /// <summary>What was typed on the Controls page; while there is something, the list shows what fits.</summary>
@@ -55,14 +57,18 @@ public sealed class StartWindowModel
 
     public void Show(StartPage page, string? select = null)
     {
-        (Page, First, Search) = (page, 0, "");
-        Selected = select ?? (page == StartPage.First ? "Play:Play" : $"Tab:{page}");
+        (Page, First, Search, Editing) = (page, 0, "", null);
+        Selected = select ?? (page == StartPage.First ? "Play:Play" : page == StartPage.Host ? HostAndPlay : $"Tab:{page}");
     }
 
     public void ShowSection(int section) => (_sections[(int)Page], First, Search) = (section, 0, "");
 
     /// <summary>The settings page beside this one, round and round.</summary>
     public StartPage Beside(int direction) => (StartPage)(((int)Page - 1 + direction + 3) % 3 + 1);
+
+    public const string HostAndPlay = "Button:Host and play";
+    /// <summary>HO1 — the id of the text that takes what is typed; null when none does.</summary>
+    public string? Editing { get; set; }
 
     public const string SearchField = "Field:Find";
 
