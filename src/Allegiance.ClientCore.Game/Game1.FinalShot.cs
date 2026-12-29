@@ -37,6 +37,7 @@ public sealed partial class Game1
             _ => new FinalShotCamera(FinalShotCamera.DockFrom),
         };
         public ConnectionSession Live = null!;
+        public FinalShotSkip Skip = null!;
         public Action Restore = static () => { };
         /// <summary>The base, or the place where the ship was last seen.</summary>
         public Vector3 Base;
@@ -206,6 +207,7 @@ public sealed partial class Game1
         _camSmoothInit = false;
         _rewatchKeys = Keyboard.GetState();
         _rewatchMouse = Mouse.GetState();
+        shot.Skip = new(_rewatchKeys, _rewatchMouse.LeftButton == ButtonState.Pressed);
         _finalShot = shot;
         Console.WriteLine($"[final-shot] {shot.Line}{(shot.Tape is null ? "" : ", seen by the server")}");
     }
@@ -271,14 +273,12 @@ public sealed partial class Game1
     {
         var keys = Keyboard.GetState();
         var mouse = Mouse.GetState();
-        // Any new key or click ends it; the keys that hide the HUD or take a picture do not.
-        bool skip = IsActive && (keys.GetPressedKeys().Any(k => !_rewatchKeys.IsKeyDown(k) && k is not (Keys.LeftControl or Keys.RightControl or Keys.LeftAlt
-                or Keys.RightAlt or Keys.LeftShift or Keys.RightShift or Keys.PrintScreen or (>= Keys.F1 and <= Keys.F24)))
-            || mouse.LeftButton == ButtonState.Pressed && _rewatchMouse.LeftButton == ButtonState.Released);
         _rewatchKeys = keys;
         _rewatchMouse = mouse;
         if (KeyOf("Quit").Matches(keys)) { Exit(); return; }
-        double elapsed = gameTime.ElapsedGameTime.TotalSeconds, seconds = elapsed * FinalShotCamera.Rate(shot.Time);
+        double elapsed = gameTime.ElapsedGameTime.TotalSeconds;
+        bool skip = shot.Skip.Step(keys, mouse.LeftButton == ButtonState.Pressed, IsActive, elapsed);
+        double seconds = elapsed * FinalShotCamera.Rate(shot.Time);
         if (skip || shot.Time >= FinalShotCamera.After || shot.Live.World.GameOverResult is null) { EndFinalShot(); return; }   // over, or a new match has begun
         _rewatchMicroseconds += seconds * 1e6;
         if (shot.Tape is { } other) other.Play(shot.Theatre, shot.Replay, (long)_rewatchMicroseconds);
@@ -321,6 +321,7 @@ public sealed partial class Game1
         _session = shot.Live;
         shot.Restore();
         _camSmoothInit = false;
+        _escWasDown = true;   // an Escape that is still held does not open the menu
         CloseFinalShot(shot, null);
     }
 
@@ -404,6 +405,7 @@ public sealed partial class Game1
         {
             Centre(_hudBig, "FINAL SHOT", h * 0.07f, Color.White);
             Centre(_hudSmall, RecordingsScreenModel.Ascii(shot.Line), h * 0.07f + _hudBig.LineSpacing, new Color(200, 215, 215));
+            Centre(_hudSmall, FinalShotSkip.Hint, h * 0.94f - _hudSmall.LineSpacing, new Color(170, 185, 185));
         }
         finally { _spriteBatch.End(); }
 

@@ -8,7 +8,7 @@
 // live --elsewhere on --remote on: the same, but the game does not know the server as its own and asks it for the tape over the network.
 // live --kind kill|death|lastlife|capture|built|flag|artifact: another event ends the match (Staged.cs); --elsewhere and --remote as above.
 // live --kind clock: the time runs out; FS1_PASS then means that no replay came and says how long the result waited.
-// live --interrupt next|end: a new match begins, or a key ends the replay, one second into it.
+// live --interrupt next|end|key: a new match begins, the replay is ended, or Escape is pressed for a tenth of a second, one second into it.
 // live --tape off: the skirmish keeps no tape, so that only the player's own recording is shown.
 // --hud classic: the other HUD style. --hide on: as after Ctrl+F1.
 // All write moment.png, the picture two seconds after the base fell.
@@ -27,6 +27,7 @@ using Allegiance.Core.Wire;
 using Allegiance.SinglePlayer;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 
 string output = Directory.CreateDirectory(Path.GetFullPath(args[0])).FullName, recording = args[1] == "live" ? "" : Path.GetFullPath(args[1]);
 string Option(string name, string fallback) => Array.IndexOf(args, name) is >= 0 and var i ? args[i + 1] : fallback;
@@ -105,8 +106,10 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
         {
             _interrupted = true;
             if (interrupt == "end") typeof(Game1).GetMethod("EndFinalShot", Hidden)!.Invoke(game, null);
+            else if (interrupt == "key") Press(true);
             else typeof(ClientWorld).GetField("_gameOver", Hidden)!.SetValue(((ConnectionSession)_live!).World, null);
         }
+        if (_interrupted && interrupt == "key" && now > _began + 1.1) Press(false);
         bool waiting = Get("_finalShotOpening") is not null || Get("_finalShotWinding") is not null;
         if (_asked >= 0 && now > _asked + (recording.Length == 0 ? 25 : 1) && !playing && !waiting && (_began < 0 || now > _ended + 3) || now > 150)
         {
@@ -122,6 +125,14 @@ internal sealed class Film(Game1 game, string recording, string output, bool els
             (_host as IDisposable)?.Dispose();
             game.Exit();
         }
+    }
+
+    /// <summary>In the list the game's keyboard is read from.</summary>
+    private static void Press(bool down)
+    {
+        var keys = (List<Keys>)typeof(Keyboard).GetField("_keys", BindingFlags.Static | BindingFlags.NonPublic)!.GetValue(null)!;
+        keys.Remove(Keys.Escape);
+        if (down) keys.Add(Keys.Escape);
     }
 
     private bool _pictured;
