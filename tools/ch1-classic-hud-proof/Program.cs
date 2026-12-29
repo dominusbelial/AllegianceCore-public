@@ -330,6 +330,7 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
                 return () => { Call("SetComposeState", Enum.Parse(compose, "NotComposing")); Set("_chatFilterChatsToAll", all); };
             case "quickchat": Call("OpenQuickChat"); return () => Set("_qcMenuOpen", false);
             case "panes": Set("_consolePanes", new ConsolePaneState(true, true, true, TeamConsoleSize.Mini)); Set("_teamPaneVisible", true);
+                Frames(60);   // the inventory pane slides in for half a second
                 return () => { Set("_consolePanes", default(ConsolePaneState)); Set("_teamPaneVisible", false); };
             case "score": return Flag("_scoreboardVisible");
             case "pilot": return Flag("_pilotInfoVisible");
