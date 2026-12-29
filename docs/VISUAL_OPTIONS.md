@@ -151,9 +151,9 @@ rendering on a machine without a GPU, so read them as relative, not absolute.
 | Trail for each engine (`trail.perEngine`) | One motion trail per engine instead of a single trail for the whole ship (never wider than the original's trail). | off | not measured | — |
 | Soft trail end (`trail.softEnd`) | A trail younger than eight seconds, for example after an aleph, fades out at its end instead of stopping in a bright line, and trails fade where they pass close to the camera. | on | not measured | — |
 | Engine glow in side colour (`engine.factionTint`) | Engine glows carry a halo in your side's colour. | on | yes: about +0.3 ms per frame with ~1,200 engine glows on screen (software rendering) | — |
-| Engine glow follows thrust (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off | not measured | — |
-| Engine glow fades (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off | not measured | — |
-| Engine half spheres (`engine.halfSphere`) | A half sphere of light comes out of every engine, seated in the opening of the model that is drawn. It grows and gets hotter with the engine's power, and lights the rim in your side's colour. The browser has no such row. | off | 400 ships: about 0.2 ms, 1.1 ms with all of them close by (Arc Pro B50) | — |
+| Engine glow follows thrust (`engine.glowFromThrust`) | Engine glow follows the thrust keys: forward brightens, backward darkens. | off; on in the Best looking look | not measured | — |
+| Engine glow fades (`engine.glowFade`) | Throttle changes fade the glow over about 0.3 s instead of jumping. | off; on in the Best looking look | not measured | — |
+| Engine half spheres (`engine.halfSphere`) | A half sphere of light comes out of every engine, seated in the opening of the model that is drawn. It grows and gets hotter with the engine's power, and lights the rim in your side's colour. The browser has no such row. | on; off in the Original look | 400 ships: about 0.2 ms, 1.1 ms with all of them close by (Arc Pro B50) | — |
 | Explosion sparks and debris (`explosions.ejecta`) | Sparks, smoke and debris thrown out by blasts. Its smoke can hide other ships behind a blast. | off | yes: about +0.5 to +2.4 ms mean added at 1–100 blasts (software rendering) | Volumetric effects tier (`--fx volumetric`) |
 
 ### Damage

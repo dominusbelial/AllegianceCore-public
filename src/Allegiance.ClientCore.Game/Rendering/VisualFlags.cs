@@ -541,12 +541,13 @@ public static class VisualFlags
             VisualFlagKind.Toggle,
             Hotkey: 'I'),
 #if !BROWSER
-        // EG1 — native lights nothing in the opening of an engine.
+        // EG1 — native lights nothing in the opening of an engine. On: the owner chose it on 2026-12-28.
         new VisualFlag(
             EngineHalfSphereKey,
             "Engine half spheres",
             "a half sphere of light comes out of every engine",
             VisualFlagKind.Toggle,
+            DefaultOn: true,
             Hotkey: 'Z'),
 #endif
         // FX1 — native explosions throw nothing outward.

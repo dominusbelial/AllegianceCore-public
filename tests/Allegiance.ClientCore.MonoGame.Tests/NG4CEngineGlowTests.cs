@@ -62,10 +62,10 @@ public sealed class NG4CEngineGlowTests
     }
 
     [Fact]
-    public void All_options_are_off_by_default_and_then_the_glow_is_natives_in_the_same_frame()
+    public void Both_options_are_off_by_default_and_then_the_glow_is_natives_in_the_same_frame()
     {
         var defaults = new VisualOptions();
-        foreach (string key in new[] { VisualFlags.EngineGlowFromThrustKey, VisualFlags.EngineGlowFadeKey, VisualFlags.EngineHalfSphereKey })
+        foreach (string key in new[] { VisualFlags.EngineGlowFromThrustKey, VisualFlags.EngineGlowFadeKey })
             Assert.False(defaults.IsOn(key));
         var flight = new Pilot(fromThrust: false);
         foreach (int buttons in new[] { 0, W, S, W | S, ShipControlState.LeftButton, ShipControlState.UpButton, W | Boost, S | Boost })

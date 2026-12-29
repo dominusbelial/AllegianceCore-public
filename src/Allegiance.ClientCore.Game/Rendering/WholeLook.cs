@@ -39,7 +39,7 @@ public static class WholeLooks
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =
         "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,stationRing.look=a,heavyWeapons.look=a,"
-        + "modelLights.look=b,factionArt.look=b,chaff.look=a,ships.damageWear=on,stations.damageWear=on";
+        + "engine.glowFromThrust=on,engine.glowFade=on,modelLights.look=b,factionArt.look=b,chaff.look=a,ships.damageWear=on,stations.damageWear=on";
 
     private static readonly VisualFlag[] Covered = [.. OriginalVisuals.Split(',').Select(pair => VisualFlags.Find(pair.Split('=')[0])).OfType<VisualFlag>()];
 

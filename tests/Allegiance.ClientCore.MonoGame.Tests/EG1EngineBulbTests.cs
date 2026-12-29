@@ -130,6 +130,17 @@ public sealed class EG1EngineBulbTests
         Assert.Null(VisualFlags.Find("engine.nozzleGlow"));
     }
 
+    [Fact]
+    public void The_new_looks_have_it_and_only_the_best_one_follows_the_thrust_keys()
+    {
+        foreach (var (look, half, keys) in new[] { (WholeLook.New, true, false), (WholeLook.Best, true, true), (WholeLook.Original, false, false) })
+        {
+            var player = new VisualOptions();
+            WholeLooks.Copy(WholeLooks.Of(look).Visuals, player);
+            Assert.Equal((half, keys, keys), (player.IsOn(VisualFlags.EngineHalfSphereKey), player.IsOn(VisualFlags.EngineGlowFromThrustKey), player.IsOn(VisualFlags.EngineGlowFadeKey)));
+        }
+    }
+
     private static readonly EngineSocket Seat = new(new SimVec(0.4f, 0, -2f), new SimVec(0.3f, 0, 0), new SimVec(0, 0.3f, 0), new SimVec(0.4f, 0, -2.5f), 0.2f, 0.8f, EngineSocketKind.Opening);
 
     private static (EngineBulbView Bulb, EngineGlowView Star, EngineHaloView Halo)? At(float level, bool booster = false)
