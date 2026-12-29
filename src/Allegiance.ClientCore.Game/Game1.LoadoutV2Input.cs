@@ -81,7 +81,8 @@ public partial class Game1
 
     /// <summary>Escape closes the open picker first; false lets Escape leave the
     /// screen as it does today.</summary>
-    private bool LoadoutV2CloseOnEscape() => LoadoutV2Shown
+    private bool LoadoutV2CloseOnEscape() => LoadoutV2Shown && _loadoutHullMenu ? !(_loadoutHullMenu = false)   // CH1
+        : LoadoutV2Shown
         && LoadoutV2ModelFor(_shopModel) is { } model && LoadoutV2InputRouter.ClosePicker(model);
 
     /// <summary>A touch tap on the V2 screen: the drawn rectangles are the only

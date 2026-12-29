@@ -78,11 +78,11 @@ public static class CareerScreenRenderer
         bool drawTitle = true)
     {
         bool modern = hud.Style == HudStyle.Modern;
-        Color accent = palette?.Accent ?? new(0.25f, 0.75f, 0.72f);
-        Color text = palette?.Text ?? new(0.88f, 0.96f, 0.95f);
-        Color dim = palette?.Dim ?? new(0.55f, 0.70f, 0.68f);
-        Color panel = palette?.Panel ?? (modern ? new Color(0.055f, 0.085f, 0.095f) : new Color(0.045f, 0.065f, 0.07f));
-        Color selFill = palette?.SelectionFill ?? (modern ? new Color(0.12f, 0.42f, 0.40f, 0.75f) : new Color(0.075f, 0.30f, 0.28f, 0.6f));
+        Color accent = palette?.Accent ?? HudInk.Of(new Color(0.25f, 0.75f, 0.72f));
+        Color text = palette?.Text ?? HudInk.Of(new Color(0.88f, 0.96f, 0.95f));
+        Color dim = palette?.Dim ?? HudInk.Of(new Color(0.55f, 0.70f, 0.68f));
+        Color panel = palette?.Panel ?? (modern ? HudInk.Of(new Color(0.055f, 0.085f, 0.095f)) : HudInk.Of(new Color(0.045f, 0.065f, 0.07f)));
+        Color selFill = palette?.SelectionFill ?? (modern ? HudInk.Of(new Color(0.12f, 0.42f, 0.40f, 0.75f)) : HudInk.Of(new Color(0.075f, 0.30f, 0.28f, 0.6f)));
         Color statusInk = palette?.Status ?? new Color(1f, 0.62f, 0.45f);
 
         // Title (P1042c: a vector skin may own it so it can shrink the run into the band

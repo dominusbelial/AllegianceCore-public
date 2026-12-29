@@ -203,7 +203,7 @@ public sealed class P1110cGlimpsePreparationTests
             Assert.InRange(count, 1, SectorTexturePool.RowsPerFrame);
             rows.AsSpan(0, count * surface.Width * 4).CopyTo(actual.AsSpan(first * surface.Width * 4));
         }
-        var reference = MdlTextureDecoder.ToPremultipliedRgba(MdlTextureDecoder.Decode(bytes, flipVertical: false), 10);
+        var reference = MdlTextureDecoder.ToSkyRgba(MdlTextureDecoder.Decode(bytes, flipVertical: false));
         Assert.True(reference.AsSpan().SequenceEqual(actual), "Incremental planet pixels differ from the native poster decoder");
     }
     private static byte[] Surface(int width, int height)

@@ -12,13 +12,13 @@ public static class ReconnectScreenFrames
 {
     public const string Family = "reconnect";
 
-    private static readonly Color Plate = new(0.012f, 0.028f, 0.038f, 0.965f);
-    private static readonly Color Calm = new(0.42f, 0.94f, 0.88f);
-    private static readonly Color Alarm = new(1.00f, 0.55f, 0.24f);
-    private static readonly Color Body = new(0.94f, 0.97f, 0.96f);
-    private static readonly Color Muted = new(0.72f, 0.78f, 0.76f);
-    private static readonly Color Selected = new(0.06f, 0.30f, 0.28f, 1f);
-    private static readonly Color Button = new(0.03f, 0.09f, 0.10f, 1f);
+    private static readonly HudInk Plate = new(0.012f, 0.028f, 0.038f, 0.965f);
+    private static readonly HudInk Calm = new(0.42f, 0.94f, 0.88f);
+    private static readonly HudInk Alarm = new(1.00f, 0.55f, 0.24f);
+    private static readonly HudInk Body = new(0.94f, 0.97f, 0.96f);
+    private static readonly HudInk Muted = new(0.72f, 0.78f, 0.76f);
+    private static readonly HudInk Selected = new(0.06f, 0.30f, 0.28f, 1f);
+    private static readonly HudInk Button = new(0.03f, 0.09f, 0.10f, 1f);
 
     public static ScreenPanelFrame Build(Viewport viewport, SpriteFont small, SpriteFont big, ReconnectNotice notice, int selected)
     {

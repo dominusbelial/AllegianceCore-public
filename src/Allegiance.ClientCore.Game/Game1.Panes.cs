@@ -701,17 +701,7 @@ public sealed partial class Game1
                 // native OnInvest: put in min(price - invested, wallet)
                 // (loadout.cpp:807-826). The server debits the wallet via
                 // MONEY_CHANGE — we do not locally subtract (P442, P487).
-                if (inv.TryInvest(out var bid, out var amt))
-                {
-                    PlayerBuys();   // AC1
-                    _session.SendBucketDonate(bid, amt);
-                    Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
-                }
-                else
-                {
-                    PlayerWantsToBuy(inv, partial: false);   // AC1
-                    Console.WriteLine("[monogame] INVEST blocked (not investable)");
-                }
+                InvestIn(inv);
             }
             if (rKey && !_invRWasDown)
             {
@@ -746,9 +736,24 @@ public sealed partial class Game1
         return _investActive;
     }
 
+    private void InvestIn(Rendering.InvestmentPaneModel inv)
+    {
+        if (inv.TryInvest(out var bid, out var amt))
+        {
+            PlayerBuys();   // AC1
+            _session.SendBucketDonate(bid, amt);
+            Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
+        }
+        else
+        {
+            PlayerWantsToBuy(inv, partial: false);   // AC1
+            Console.WriteLine("[monogame] INVEST blocked (not investable)");
+        }
+    }
+
     private void HandleInvestmentTouch(Rendering.InvestmentPaneModel model)
     {
-        if (!TouchAvailable()) return;
+        if (NativePaneShown || !TouchAvailable()) return;   // CH1 — the original's pane has its own click places
         var vp = HudViewport;
         foreach (var (x, y) in TouchReleasedPointsNow())
         {
@@ -821,7 +826,7 @@ public sealed partial class Game1
 
     private void HandleDockedTouch(ShipEntity mySe)
     {
-        if (!TouchAvailable()) return;
+        if (NativePaneShown || !TouchAvailable()) return;   // CH1
         var vp = HudViewport;
         float w = vp.Width, h = vp.Height;
         var taps = TouchReleasedPointsNow();
@@ -2310,15 +2315,15 @@ public sealed partial class Game1
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, (int)bh),
                 new Color(0.01f, 0.02f, 0.03f, overArt ? 0.90f : 0.72f));
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, 1),
-                new Color(0.42f, 0.72f, 0.95f));
+                HudInk.Of(new Color(0.42f, 0.72f, 0.95f)));
             string head = "TEAM CHAT  TAB: " + _lobbyChatTarget.ToString().ToUpperInvariant()
                 + "  (" + (_chatPlayerChatsOnly ? "PLAYERS" : "ALL") + ")";
             _spriteBatch.Text(_hudSmall, Rendering.TeamPaneRenderer.Fit(head, _hudSmall, bw - 16f),
-                new Vector2(bx + 8f, by + 4f), new Color(0.55f, 0.85f, 0.82f));
+                new Vector2(bx + 8f, by + 4f), HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
             if (shown == 0)
             {
                 _spriteBatch.Text(_hudSmall, "(no chat yet)",
-                    new Vector2(bx + 8f, by + 6f + lh), new Color(0.48f, 0.64f, 0.62f));
+                    new Vector2(bx + 8f, by + 6f + lh), HudInk.Of(new Color(0.48f, 0.64f, 0.62f)));
             }
             else
             {
@@ -2326,7 +2331,7 @@ public sealed partial class Game1
                 {
                     string line = Rendering.TeamPaneRenderer.Fit(lines[first + i], _hudSmall, bw - 16f);
                     _spriteBatch.Text(_hudSmall, line,
-                        new Vector2(bx + 8f, by + 6f + lh + i * lh), new Color(0.88f, 0.96f, 0.95f));
+                        new Vector2(bx + 8f, by + 6f + lh + i * lh), HudInk.Of(new Color(0.88f, 0.96f, 0.95f)));
                 }
             }
         }

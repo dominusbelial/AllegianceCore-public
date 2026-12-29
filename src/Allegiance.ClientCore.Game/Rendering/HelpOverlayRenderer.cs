@@ -27,27 +27,29 @@ public sealed class HelpOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
     private IReadOnlyList<KeyBindingTable.Group>? _cachedGroups;
     private HelpOverlayLayout.ControlTable? _cachedTable;
     private float _cachedWidth, _cachedHeight;
 
-    private static readonly Color PanelBg = new(0.017f, 0.036f, 0.046f, 0.93f);
-    private static readonly Color PanelBorder = new(0.16f, 0.42f, 0.40f);
-    private static readonly Color HeaderColor = new(0.38f, 0.90f, 0.84f);
-    private static readonly Color GroupTitleColor = new(0.44f, 0.92f, 0.86f);
-    private static readonly Color KeyColor = new(1.00f, 0.90f, 0.55f);
-    private static readonly Color DescColor = new(0.88f, 0.95f, 0.94f);
-    private static readonly Color NoteColor = new(0.58f, 0.74f, 0.72f);
+    private static readonly HudInk PanelBg = new(0.017f, 0.036f, 0.046f, 0.93f);
+    private static readonly HudInk PanelBorder = new(0.16f, 0.42f, 0.40f);
+    private static readonly HudInk HeaderColor = new(0.38f, 0.90f, 0.84f);
+    private static readonly HudInk GroupTitleColor = new(0.44f, 0.92f, 0.86f);
+    private static readonly HudInk KeyColor = new(1.00f, 0.90f, 0.55f);
+    private static readonly HudInk DescColor = new(0.88f, 0.95f, 0.94f);
+    private static readonly HudInk NoteColor = new(0.58f, 0.74f, 0.72f);
 
     public HelpOverlayRenderer(SpriteBatch spriteBatch, Texture2D whitePixel,
         SpriteFont small, SpriteFont big)
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the help panel for the current viewport.</summary>

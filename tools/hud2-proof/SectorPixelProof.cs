@@ -147,7 +147,7 @@ internal static class SectorPixelProof
             using var reference = Texture2D.FromStream(gd, stream);
             var expected = new byte[rgba.Length];
             reference.GetData(expected);
-            if (imported) expected = MdlTextureDecoder.ToPremultipliedRgba(new(2, 2, expected), 10);
+            if (imported) expected = MdlTextureDecoder.ToSkyRgba(new(2, 2, expected));
             var actual = new byte[rgba.Length];
             dest.Cache[dest.Stem].GetData(actual);
             if (!expected.AsSpan().SequenceEqual(actual)) throw new InvalidDataException("PNG source pixels differ");

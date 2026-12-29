@@ -15,10 +15,10 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// </summary>
 public sealed class ChatRenderer
 {
-    private static readonly Color PanelBg = new(0.010f, 0.030f, 0.033f, 0.55f);
-    private static readonly Color BorderDim = new(0.14f, 0.34f, 0.32f);
-    private static readonly Color TextMain = new(0.88f, 0.96f, 0.95f);
-    private static readonly Color OlderHint = new(0.5f, 0.6f, 0.58f);
+    private static readonly HudInk PanelBg = new(0.010f, 0.030f, 0.033f, 0.55f);
+    private static readonly HudInk BorderDim = new(0.14f, 0.34f, 0.32f);
+    private static readonly HudInk TextMain = new(0.88f, 0.96f, 0.95f);
+    private static readonly HudInk OlderHint = new(0.5f, 0.6f, 0.58f);
 
     /// <summary>Maximum chat lines shown in the log panel at once. HUD-10 sets
     /// this to the native default <c>ChatLines</c> count (7, WinTrek.cpp:3317).</summary>
@@ -26,7 +26,8 @@ public sealed class ChatRenderer
 
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _font;
+    private readonly SpriteFont _fontPort;
+    private SpriteFont _font => HudInk.Font(_fontPort);   // CH1
     private readonly HudNativeTextures? _art;
     private readonly NativeFonts? _native;
 
@@ -35,7 +36,7 @@ public sealed class ChatRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _font = font;
+        _fontPort = font;
         _art = art;
         _native = nativeFonts;
     }

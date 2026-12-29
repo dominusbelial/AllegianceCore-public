@@ -250,6 +250,24 @@ public sealed class LoadoutV2Input
         return request;
     }
 
+    /// <summary>CH1 — the same actions for the original's own screen, which has its own places and buttons.</summary>
+    internal LoadoutV2Request Do(LoadoutV2Model model, LoadoutV2Layout.Kind kind, int index = -1)
+    {
+        Sync(model);
+        var request = Activate(model, null, new(kind, default, default, index));
+        Sync(model);
+        return request;
+    }
+
+    /// <summary>CH1 — the original's buttons left and right of the ship's name (WinTrek/load.cpp:1627-1637).</summary>
+    internal void Step(LoadoutV2Model model, int by)
+    {
+        Sync(model);
+        ClosePicker(model);
+        if (by > 0) model.NextHull(); else model.PreviousHull();
+        HullChanged(model, null);
+    }
+
     /// <summary>Discard screen-local state when leaving V2, retaining device
     /// latches so a held button cannot fire when the screen returns.</summary>
     public void Suspend(LoadoutV2Model? model)
@@ -431,7 +449,7 @@ public sealed class LoadoutV2Input
         }
     }
 
-    private LoadoutV2Request Activate(LoadoutV2Model model, LoadoutV2Layout layout, LoadoutV2Layout.Element target)
+    private LoadoutV2Request Activate(LoadoutV2Model model, LoadoutV2Layout? layout, LoadoutV2Layout.Element target)
     {
         switch (target.Kind)
         {

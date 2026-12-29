@@ -210,32 +210,35 @@ public sealed partial class Game1
         {
             bool edge = ConsoleEdge(keys, action);
             if (!_mainMenuVisible || !edge) continue;
-            if (action == "MenuUp") _mainMenuCursor = (_mainMenuCursor + CurrentMainMenuItems.Length - 1) % CurrentMainMenuItems.Length;
-            else if (action == "MenuDown") _mainMenuCursor = (_mainMenuCursor + 1) % CurrentMainMenuItems.Length;
-            else
-            {
-                _mainMenuVisible = false;
-                switch (_mainMenuCursor)
-                {
-                    case 0: if (_skirmish?.Paused == true) ToggleSkirmishPause(); break;
-                    case 1: _helpVisible = true; break;
-                    case 2: if (!_keyBindVisible) ToggleKeyBindings(); break;
-                    case 3: _creditsVisible = true; break;
-                    case 4: if (_state == ClientState.Flying) ApplyConsoleMode("ConModeGameState"); break;
-                    case 5: if (!RequestTrainingQuit()) Exit(); break;
-                    case 6: _graphicsSettingsVisible = true; _graphicsRow = 6; _graphicsPrevious = keys; break;
-                    case 7: if (_skirmish?.Options.HostLan == true) StopSkirmish(); else ToggleSkirmishPause(); break;
-                    case 8: StopSkirmish(); break;
-                    case 9: RequestSkirmishSeat(0); break;
-                    case 10: RequestSkirmishSeat(1); break;
-                    case 11: RequestSkirmishSeat(null); break;
-                }
-            }
+            if (action == "MenuUp") MoveMainMenuCursor(-1);
+            else if (action == "MenuDown") MoveMainMenuCursor(1);
+            else OpenMainMenuItem(keys);
+        }
+    }
+
+    private void OpenMainMenuItem(KeyboardState keys)
+    {
+        _mainMenuVisible = false;
+        switch (_mainMenuCursor)
+        {
+            case 0: if (_skirmish?.Paused == true) ToggleSkirmishPause(); break;
+            case 1: _helpVisible = true; break;
+            case 2: if (!_keyBindVisible) ToggleKeyBindings(); break;
+            case 3: _creditsVisible = true; break;
+            case 4: if (_state == ClientState.Flying) ApplyConsoleMode("ConModeGameState"); break;
+            case 5: if (!RequestTrainingQuit()) Exit(); break;
+            case 6: _graphicsSettingsVisible = true; _graphicsRow = 6; _graphicsPrevious = keys; break;
+            case 7: if (_skirmish?.Options.HostLan == true) StopSkirmish(); else ToggleSkirmishPause(); break;
+            case 8: StopSkirmish(); break;
+            case 9: RequestSkirmishSeat(0); break;
+            case 10: RequestSkirmishSeat(1); break;
+            case 11: RequestSkirmishSeat(null); break;
         }
     }
 
     private void DrawConsolePanes()
     {
+        if (_state == ClientState.Flying && (_playerPingsVisible ? DrawNativePings() : _consolePanes.GameState && DrawNativeGameState())) return;   // CH1
         if (_state == ClientState.Flying && _consoleLines.Count > 0)
             ActiveScreen.DrawPanel(Rendering.Screens.PanelScreenFrames.TeamPaneFrame(
                 _consoleLines, GraphicsDevice.Viewport, _hudSmall, _hudBig));
@@ -248,7 +251,7 @@ public sealed partial class Game1
     }
     private void DrawMainMenu()
     {
-        if (!_mainMenuVisible) return;
+        if (!_mainMenuVisible || DrawNativeMainMenu()) return;   // CH1
         using var page = PageScale();
         var lines = new List<TeamPaneLayout.Line> { new(TeamPaneLayout.LineKind.Title, "MAIN MENU") };
         for (int i = 0; i < CurrentMainMenuItems.Length; i++) lines.Add(new(TeamPaneLayout.LineKind.Pilot,

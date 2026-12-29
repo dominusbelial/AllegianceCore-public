@@ -127,6 +127,35 @@ public sealed partial class Game1
         }
         InstallScreenSkins(new ScreenSkinRegistry(classicScreen, modernScreen, jetScreen));
         _screenSkins!.Publish(_hudSkins.Active.Renderer.Id, JetSkinEnabled());
+        ShowHudInk();
+    }
+
+    private SpriteFont? _portSmall, _portBig;
+
+    /// <summary>CH1 — the fonts of the Classic HUD. Without them it writes in the port's.</summary>
+    private void LoadClassicFonts()
+    {
+        (_portSmall, _portBig) = (_hudSmall, _hudBig);
+        try
+        {
+            foreach (var (port, name) in new[] { (_hudSmall, "Small"), (_hudBig, "Big") })
+            {
+                var classic = Content.Load<SpriteFont>("Fonts/Classic/" + name);
+                MenuZoom.Register(classic, Content.Load<SpriteFont>($"Fonts/Classic/{name}133"), Content.Load<SpriteFont>($"Fonts/Classic/{name}200"));
+                HudInk.Pair(port, classic);
+            }
+        }
+        catch (Microsoft.Xna.Framework.Content.ContentLoadException e) { Console.WriteLine($"[hud] no classic fonts: {e.Message}"); }
+    }
+
+    /// <summary>CH1 — colours, fonts and places of everything that is drawn the same way in each skin. Set in every frame before anything is
+    /// drawn or laid out, on the thread that draws, so a switch leaves nothing behind.</summary>
+    private void ShowHudInk()
+    {
+        // The player's own skins have an id of their own: they keep the port's colours.
+        HudInk.Show(_hudSkins?.Active.Definition.Id == HudSkinIds.Classic, nativePlaces: !PagesInHeadset);
+        if (_portSmall is null || _portBig is null) return;
+        (_hudSmall, _hudBig) = (HudInk.Font(_portSmall), HudInk.Font(_portBig));
     }
 
     /// <summary>P1035 — the live <c>hud.jetSkin</c> gate. Read at the update
@@ -164,6 +193,7 @@ public sealed partial class Game1
         // request; either change saves and announces exactly once.
         bool skinChanged = _hudSkins?.ApplyPending() == true;
         bool paletteChanged = _jetPalettes?.ApplyPending() == true;
+        ShowHudInk();   // CH1
         // P1042 — the screen chrome is published in this same call, so the frame draws
         // the new HUD and the new intro/hangar/loadout chrome together (P972 §2.5:
         // no half-switched frame). The palette needs no republish: the Jet screen
@@ -598,7 +628,7 @@ public sealed partial class Game1
                 Console.WriteLine("[hud.panel] " + string.Join(" | ", rows));
             }
             int panelHeight = Math.Min(GraphicsPanelHeight(rows.Count), PageViewport.Height - 64);
-            _spriteBatch.Draw(_whitePixel, new Rectangle(32, 32, Math.Min(760, PageViewport.Width - 48), panelHeight), new Color(5, 15, 22, 245));
+            _spriteBatch.Draw(_whitePixel, new Rectangle(32, 32, Math.Min(760, PageViewport.Width - 48), panelHeight), HudInk.Of(new Color(5, 15, 22, 245)));
             _spriteBatch.Text(_hudSmall, "Settings - Graphics / HUD / Mouse (Ctrl+F6); arrows change, Esc closes", new Vector2(48, 44), Color.White);
             int visibleRows = Math.Max(1, (panelHeight - 105) / 46);
             int firstRow = Math.Clamp(_graphicsRow - visibleRows + 1, 0, Math.Max(0, rows.Count - visibleRows));
@@ -611,10 +641,10 @@ public sealed partial class Game1
             if (firstRow == 0)
             {
                 _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, 300, 8), Color.Gray);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, (int)(300 * _upscaling.Sharpness), 8), Color.Cyan);
+                _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, (int)(300 * _upscaling.Sharpness), 8), HudInk.Cyan);
                 Rectangle hudSlider = HudSizeSliderRect();
                 _spriteBatch.Draw(_whitePixel, hudSlider, Color.Gray);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), Color.Cyan);
+                _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), HudInk.Cyan);
             }
             _spriteBatch.Text(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
             DrawLookPackNotes(firstRow, visibleRows, Math.Min(760, PageViewport.Width - 48), 32 + panelHeight - 34);

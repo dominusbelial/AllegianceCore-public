@@ -50,7 +50,7 @@ public partial class Game1
             Rendering.KeyBindingStore.Instance.Map,
             onCommit: () => Rendering.KeyBindingStore.Instance.Save(),
             onDiscard: () => Rendering.KeyBindingStore.Instance.Reload());
-        _keyBindRenderer = new KeyBindingRenderer(sb, _whitePixel, _hudSmall, _keyBindController);
+        _keyBindRenderer = new KeyBindingRenderer(sb, _whitePixel, _portSmall ?? _hudSmall, _keyBindController);
         _keyBindPrevKs = Keyboard.GetState();
 
         // P941/P949 — the virtual-joystick default follows the LAYOUT: native's
@@ -70,7 +70,7 @@ public partial class Game1
 
     private void DrawKeyBindingOverlay()
     {
-        if (_keyBindVisible)
+        if (_keyBindVisible && !(_joystickPage is null && DrawNativeInputMap()))   // CH1
         {
             using var zoom = PageScale();
             // P1042c — the rebind popup's chrome goes through the boundary; the capture /

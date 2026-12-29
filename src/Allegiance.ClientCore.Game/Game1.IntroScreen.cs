@@ -136,10 +136,10 @@ public sealed partial class Game1
         {
             var title = _hudBig.MeasureString("ALLEGIANCE");
             _spriteBatch.Text(_hudBig, "ALLEGIANCE", new Vector2((vp.Width - title.X) / 2f, vp.Height * 0.42f),
-                new Color(0.38f, 0.90f, 0.84f));
+                HudInk.Of(new Color(0.38f, 0.90f, 0.84f)));
             var sub = _hudSmall.MeasureString("loading...");
             _spriteBatch.Text(_hudSmall, "loading...", new Vector2((vp.Width - sub.X) / 2f, vp.Height * 0.42f + 70f),
-                new Color(0.58f, 0.74f, 0.72f));
+                HudInk.Of(new Color(0.58f, 0.74f, 0.72f)));
         }
         finally { _spriteBatch.End(); }
     }
@@ -843,9 +843,9 @@ public sealed partial class Game1
             BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
         try
         {
-            var titleCol = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
-            var dimCol = new Color(0.48f, 0.64f, 0.62f);
-            var textCol = new Color(0.88f, 0.96f, 0.95f);
+            var titleCol = HudInk.Of(new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B));
+            var dimCol = HudInk.Of(new Color(0.48f, 0.64f, 0.62f));
+            var textCol = HudInk.Of(new Color(0.88f, 0.96f, 0.95f));
 
             switch (_introView)
             {
@@ -950,7 +950,7 @@ public sealed partial class Game1
                 rows.Add(new(s.FormatRow(), text, new Vector2(50f, y), band, 1f, sel,
                     sel ? ScreenInkRole.Title : ScreenInkRole.Body, sel ? titleCol : textCol));
                 if (sel)
-                    plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+                    plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
                 y += window.RowStep;
             }
             if (window.Scrolls && (window.MoreAbove || window.MoreBelow))
@@ -980,7 +980,7 @@ public sealed partial class Game1
         var pwSize = _hudSmall.MeasureString(passwordLabel);
         if (passwordFocused)
             plates.Add(new(new RectangleF(44, (h - 74) - 4, pwSize.X + 20, 24), ScreenPlateRole.Focus,
-                new Color(0.10f, 0.42f, 0.39f, 0.65f)));
+                HudInk.Of(new Color(0.10f, 0.42f, 0.39f, 0.65f))));
         lines.Add(new(passwordLabel, new Vector2(50, h - 74), 1f,
             passwordFocused ? ScreenInkRole.Title : ScreenInkRole.Dim,
             passwordFocused ? titleCol : dimCol));
@@ -1015,14 +1015,14 @@ public sealed partial class Game1
         {
             float boxW = MathF.Min(w - 40f, MathF.Max(340f, lsz.X + 28f));
             plates.Add(new(new RectangleF(w / 2f - boxW / 2f, h * 0.42f - 4, boxW, 24),
-                ScreenPlateRole.Focus, new Color(0.10f, 0.42f, 0.39f, 0.65f)));
+                ScreenPlateRole.Focus, HudInk.Of(new Color(0.10f, 0.42f, 0.39f, 0.65f))));
         }
         lines.Add(new(label, new Vector2((w - lsz.X) / 2f, h * 0.42f), 1f,
             addressFocused ? ScreenInkRole.Title : ScreenInkRole.Body,
             addressFocused ? titleCol : textCol));
         plates.Add(new(new RectangleF(w / 2f - 170, h * 0.42f + 14, 340, 2),
             addressFocused ? ScreenPlateRole.UnderlineActive : ScreenPlateRole.UnderlineIdle,
-            addressFocused ? titleCol : new Color(0.25f, 0.5f, 0.5f, 0.8f)));
+            addressFocused ? titleCol : HudInk.Of(new Color(0.25f, 0.5f, 0.5f, 0.8f))));
 
         // P970 — the counted edit line and the opt-in checkbox (Direct Connect
         // cannot know in advance that the target needs a password: the refusal
@@ -1032,7 +1032,7 @@ public sealed partial class Game1
         var pwSize = _hudSmall.MeasureString(passwordLabel);
         if (passwordFocused)
             plates.Add(new(new RectangleF(44, h * 0.53f - 4, pwSize.X + 20, 24),
-                ScreenPlateRole.Focus, new Color(0.10f, 0.42f, 0.39f, 0.65f)));
+                ScreenPlateRole.Focus, HudInk.Of(new Color(0.10f, 0.42f, 0.39f, 0.65f))));
         lines.Add(new(passwordLabel, new Vector2(50, h * 0.53f), 1f,
             passwordFocused ? ScreenInkRole.Title : ScreenInkRole.Dim,
             passwordFocused ? titleCol : dimCol));

@@ -138,7 +138,7 @@ public sealed partial class Game1
             bool selected = index == _recordings.Selected;
             var at = RecordingsScreenModel.Band(i, w);
             var band = new RectangleF(at.X, at.Y, at.Width, at.Height);
-            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
             float y = at.Y + 3;
             var role = selected ? ScreenInkRole.Title : ScreenInkRole.Body;
             var ink = selected ? title : text;
@@ -395,7 +395,7 @@ public sealed partial class Game1
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
         try
         {
-            var teal = new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B);
+            var teal = HudInk.Of(new Color(HudColor.TealAccent.R, HudColor.TealAccent.G, HudColor.TealAccent.B));
             _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, (int)w, (int)RewatchControls.BarHeight), new Color(0, 0, 0, 200));
             double share = replay.DurationMicroseconds > 0 ? _rewatchMicroseconds / replay.DurationMicroseconds : 1;
             _spriteBatch.Draw(_whitePixel, new Rectangle(0, (int)RewatchControls.BarHeight - 2, (int)(w * share), 2), teal);
@@ -411,7 +411,7 @@ public sealed partial class Game1
                 string label = _rewatchControls.Label(button, replay.Finished, Audio.SoundManager.NewMixSupported ? NewSoundMix : null);
                 var size = _hudSmall.MeasureString(label);
                 float fit = Math.Min(1f, (r.Width - 12) / Math.Max(1f, size.X));
-                _spriteBatch.Draw(_whitePixel, new Rectangle((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height), new Color(25, 70, 80, 220));
+                _spriteBatch.Draw(_whitePixel, new Rectangle((int)r.X, (int)r.Y, (int)r.Width, (int)r.Height), HudInk.Of(new Color(25, 70, 80, 220)));
                 _spriteBatch.DrawString(_hudSmall, label, new Vector2(r.CenterX - size.X * fit / 2, r.CenterY - size.Y * fit / 2), teal,
                     0, Vector2.Zero, fit, SpriteEffects.None, 0);
             }

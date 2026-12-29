@@ -21,13 +21,14 @@ public sealed class SectorInfoPaneRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
 
-    private static readonly Color PaneBg = new(0.016f, 0.045f, 0.048f, 0.90f);
-    private static readonly Color PaneBorder = new(0.20f, 0.52f, 0.48f);
-    private static readonly Color HeadingColor = new(0.95f, 0.97f, 0.94f);
-    private static readonly Color BodyColor = new(0.72f, 0.85f, 0.82f);
-    private static readonly Color AccentColor = new(0.35f, 0.85f, 0.75f);
+    private static readonly HudInk PaneBg = new(0.016f, 0.045f, 0.048f, 0.90f);
+    private static readonly HudInk PaneBorder = new(0.20f, 0.52f, 0.48f);
+    private static readonly HudInk HeadingColor = new(0.95f, 0.97f, 0.94f);
+    private static readonly HudInk BodyColor = new(0.72f, 0.85f, 0.82f);
+    private static readonly HudInk AccentColor = new(0.35f, 0.85f, 0.75f);
 
     /// <summary>Horizontal padding inside the pane box.</summary>
     private const float PadX = 12f;
@@ -40,7 +41,7 @@ public sealed class SectorInfoPaneRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
+        _smallPort = small;
     }
 
     /// <summary>
@@ -198,7 +199,7 @@ public sealed class SectorInfoPaneRenderer
     /// <summary>The expand button's square size in px.</summary>
     private const float ButtonSize = 16f;
 
-    private static readonly Color WarningColor = new(1.00f, 0.42f, 0.34f);
+    private static readonly HudInk WarningColor = new(1.00f, 0.42f, 0.34f);
 
     /// <summary>The horizontal span reserved for the probe glyph row's icon.</summary>
     private const float ProbeGlyphWidth = 12f;

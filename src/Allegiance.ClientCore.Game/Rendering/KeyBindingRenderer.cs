@@ -20,18 +20,19 @@ public sealed class KeyBindingRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
     private readonly KeyBindingController _ctl;
 
-    private static readonly Color PanelBg = new(0.012f, 0.028f, 0.038f, 0.96f);
-    private static readonly Color PanelBorder = new(0.16f, 0.42f, 0.40f);
-    private static readonly Color HeaderColor = new(0.42f, 0.94f, 0.88f);
-    private static readonly Color GroupTitleColor = new(0.50f, 0.90f, 0.78f);
-    private static readonly Color KeyColor = new(1.00f, 0.90f, 0.55f);
-    private static readonly Color DescColor = new(0.85f, 0.93f, 0.92f);
-    private static readonly Color SelBg = new(0.06f, 0.30f, 0.28f, 0.55f);
-    private static readonly Color WarnColor = new(1.00f, 0.62f, 0.30f);
-    private static readonly Color NoteColor = new(0.58f, 0.74f, 0.72f);
+    private static readonly HudInk PanelBg = new(0.012f, 0.028f, 0.038f, 0.96f);
+    private static readonly HudInk PanelBorder = new(0.16f, 0.42f, 0.40f);
+    private static readonly HudInk HeaderColor = new(0.42f, 0.94f, 0.88f);
+    private static readonly HudInk GroupTitleColor = new(0.50f, 0.90f, 0.78f);
+    private static readonly HudInk KeyColor = new(1.00f, 0.90f, 0.55f);
+    private static readonly HudInk DescColor = new(0.85f, 0.93f, 0.92f);
+    private static readonly HudInk SelBg = new(0.06f, 0.30f, 0.28f, 0.55f);
+    private static readonly HudInk WarnColor = new(1.00f, 0.62f, 0.30f);
+    private static readonly HudInk NoteColor = new(0.58f, 0.74f, 0.72f);
 
     public const float RowHeight = 20f;
     private const float Padding = 18f;
@@ -41,7 +42,7 @@ public sealed class KeyBindingRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
+        _smallPort = small;
         _ctl = ctl;
     }
 

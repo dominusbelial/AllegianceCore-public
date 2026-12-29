@@ -114,11 +114,11 @@ public sealed partial class Game1
         _firstFlightPromptBox = box;
         int inset = _dockedActive ? 16 : 10;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, box, new Color(4, 14, 20, 225));
+        _spriteBatch.Draw(_whitePixel, box, HudInk.Of(new Color(4, 14, 20, 225)));
         for (int i = 0; i < lines.Count; i++)
             _spriteBatch.DrawString(font, lines[i],
                 new Vector2(box.X + inset, box.Y + (_dockedActive ? 8 : 7) + i * font.LineSpacing * scale),
-                Color.LightCyan, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                HudInk.LightCyan, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         _spriteBatch.End();
     }
 
