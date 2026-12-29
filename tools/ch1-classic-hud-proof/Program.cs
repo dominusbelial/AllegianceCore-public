@@ -170,7 +170,7 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
         foreach (string scene in scenes.Where(s => !Docked(s))) Shoot(scene, skins);
     }
 
-    private static bool Docked(string scene) => scene is "hangar" or "hangar-quit" or "loadout" or "invest-docked" or "teleport";
+    private static bool Docked(string scene) => scene is "hangar" or "hangar-quit" or "loadout" or "loadout-parts" or "loadout-menu" or "loadout-ships" or "invest-docked" or "teleport";
 
     private void Shoot(string scene, string[] skins)
     {
@@ -267,6 +267,15 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
 
     private Action Flag(string name) { Set(name, true); return () => Set(name, false); }
 
+    private void Press(int x, int y)
+    {
+        Frames(2);
+        Draw();
+        var pp = game.GraphicsDevice.PresentationParameters;
+        var at = HangarScreen.ScreenTransform.For(pp.BackBufferWidth, pp.BackBufferHeight);
+        Check((bool)Call("ClickNativePane", new Point((int)(at.OffsetX + x * at.Scale), (int)(at.OffsetY + y * at.Scale)))!, $"a click at {x},{y}");
+    }
+
     private void Talk()
     {
         lock (Session.Gate)
@@ -293,6 +302,13 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
             case "hangar": Set("_hangarOnly", true); return () => { };
             case "hangar-quit": Set("_hangarOnly", true); return Flag("_hangarQuitConfirm");
             case "loadout": Set("_hangarOnly", false); return () => Set("_hangarOnly", true);
+            // Only after CH1 and only in Classic, so not among the usual ones: a mouse on the original's screen, at places of loadoutpane.mdl.
+            case "loadout-parts": case "loadout-menu": case "loadout-ships":
+                Set("_hangarOnly", false);
+                Press(520, 335);   // default loadout
+                Press(scene == "loadout-ships" ? 400 : 60, scene == "loadout-ships" ? 95 : 45);
+                if (scene == "loadout-parts") Press(400, 250);   // beside the menu: it closes, the slot stays chosen
+                return () => Set("_hangarOnly", true);
             case "invest-docked": case "invest": return Flag("_investActive");
             case "teleport": Set("_hangarOnly", false); return Flag("_teleportActive");
             case "flight": return () => { };
