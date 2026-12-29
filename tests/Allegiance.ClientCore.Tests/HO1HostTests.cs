@@ -145,6 +145,8 @@ public sealed class HO1HostTests : IDisposable
         Assert.Contains("does not answer", silent.Message);
         using var refusing = new HttpClient(new Answer(HttpStatusCode.NotFound, "")) { BaseAddress = new("http://127.0.0.1") };
         await Assert.ThrowsAsync<HostLobbyException>(() => InternetHostPublisher.CheckLobbyAsync("http://127.0.0.1", default, refusing));
+        using var closed = new HttpClient(new Answer(HttpStatusCode.OK, """{"playerHostedGames":false}""")) { BaseAddress = new("http://127.0.0.1") };
+        Assert.Contains("takes no games", (await Assert.ThrowsAsync<HostLobbyException>(() => InternetHostPublisher.CheckLobbyAsync("http://127.0.0.1", default, closed))).Message);
         using var page = new HttpClient(new Answer(HttpStatusCode.OK, "<html>")) { BaseAddress = new("http://127.0.0.1") };
         await Assert.ThrowsAsync<HostLobbyException>(() => InternetHostPublisher.CheckLobbyAsync("http://127.0.0.1", default, page));
     }

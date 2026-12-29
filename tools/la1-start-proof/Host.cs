@@ -62,6 +62,22 @@ internal static class Host
         using var again = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Any, port); again.Start();
     }
 
+    /// <summary>Host and play, for real: the window opens, the game starts, and this pilot is in it.</summary>
+    public static void Play(Client client)
+    {
+        client.Click("Button:Host a game");
+        Setup(client).Choose(o => o with { Size = SkirmishSize.Small, Password = "word" });
+        Setup(client).Set(HostField.Port, FreePort().ToString());
+        client.Click("Button:Host and play");
+        if (client.Model.Question == StartQuestion.KeepWindow) { client.Press(Keys.Left); client.Press(Keys.Enter); }
+        Is(client.View == "HostLan", "the start is shown on the menu's own page, not on " + client.View);
+        for (int i = 0; i < 9000 && client.Get<object>("_state").ToString() is "Intro" or "Connecting"; i++) { client.Frames(1); Thread.Sleep(10); }
+        Is(client.Get<object>("_state").ToString() is "SideSelect" or "ReadyCheck" or "Flying", $"the host is in the own game, not {client.Get<object>("_state")}: {client.Get<string>("_skirmishError")}");
+        Is(client.Get<SkirmishHost?>("_skirmish")?.Options is { HostLan: true, HostOnly: false, Password: "word" }, "it is the game that was chosen");
+        client.Call("StopSkirmish"); client.Frames(5);
+        Is(client.View == "HostLan" && client.Get<SkirmishHost?>("_skirmish") is null, "after its end the hosting page of the menu is there again");
+    }
+
     private static int FreePort()
     {
         using var probe = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 0);

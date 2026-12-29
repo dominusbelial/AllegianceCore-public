@@ -50,6 +50,8 @@ public sealed class InternetHostPublisher : IDisposable
         catch (Exception ex) when (ex is HttpRequestException or System.Net.Sockets.SocketException || ex is OperationCanceledException && !ct.IsCancellationRequested)
         { throw new HostLobbyException("The lobby does not answer. Check its address and your connection.", ex); }
         catch (System.Text.Json.JsonException ex) { throw new HostLobbyException("There is no Allegiance lobby at that address.", ex); }
+        catch (IOException ex) when (ex.Message.Contains("playerHostedGames"))
+        { throw new HostLobbyException("This lobby takes no games hosted by players. Its administrator can allow them (playerHostedGames).", ex); }
         catch (IOException ex) { throw new HostLobbyException(ex.Message, ex); }
     }
 

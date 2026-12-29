@@ -330,6 +330,7 @@ internal static class Check
             Controls.InFlight(client);
         }
         kept = null;
+        using (var client = new Client(Start(kept))) Host.Play(client);
         using (var client = new Client(Start(kept))) Vr.SafeSettings(client);
         using (var client = new Client(new() { Intro = true, StartWindow = true, DefaultWindow = true, PlayerName = "Pilot", VrAsked = true, VrSoftware = Vr.Found })) Vr.Asked(client);
         using (var client = new Client(Start(kept))) Vr.NotHere(client);

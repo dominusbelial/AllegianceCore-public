@@ -34,7 +34,7 @@ public sealed partial class Server
     internal double MatchSeconds(Mission mission) => _gameStartedAt.TryGetValue(mission, out double start) ? _simNow - start : 0;
 
     /// <summary>HO1 — for the person who hosts. Under the host's tick lock. A bot is one of this computer's own connections with a bot's name:
-    /// a guest who calls himself like a bot is still a person.</summary>
+    /// a guest who uses a bot's name is still a person.</summary>
     internal HostedMatch DescribeHostedMatch()
     {
         var mission = Missions[0];
