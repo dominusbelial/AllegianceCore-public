@@ -38,8 +38,8 @@ public readonly record struct EjectaPlan(float Radius, int Sparks, int Embers, i
 /// the damage smoke on death (Igc/shipIGC.cpp:1308-1316).
 /// <para>Only the bursts are stored. Every particle is a closed-form function of the
 /// burst's seed, its index and the blast's age, so a frame looks the same at any frame
-/// rate and in any replay. Bursts outlive the <see cref="ExplosionEntity"/> that spawned
-/// them, because the smoke lasts longer than the fireball.</para>
+/// rate and in any replay. HX1 — a burst ends with the original's explosion,
+/// like everything else of the blast (<see cref="HybridLength"/>).</para>
 /// </summary>
 public sealed class ExplosionEjecta
 {
@@ -77,10 +77,12 @@ public sealed class ExplosionEjecta
         public required ExplosionEntity Source;
         public required EjectaPlan Plan;
         public uint Seed;
+        public float End, Fade;   // HX1: when it is over, seconds after the start, and the time in which its smoke goes
         // This frame's view of the burst.
         public Vector3 CentreEye;
         public float Age;
         public long SeenPass;
+        public float Left => HybridLength.Embers(Age, End);
     }
 
     private readonly List<Burst> _bursts = [];
@@ -143,7 +145,7 @@ public sealed class ExplosionEjecta
             {
                 var plan = EjectaPlan.For(e.Type);
                 if (plan.Sparks == 0) continue;
-                burst = new Burst { Source = e, Plan = plan, Seed = SeedFor(e) };
+                burst = new Burst { Source = e, Plan = plan, Seed = SeedFor(e), End = HybridLength.End(ExplosionPresets.For(e.Type)), Fade = HybridLength.Fade(ExplosionPresets.For(e.Type)) };
                 _known.Add(e, burst);
                 _bursts.Add(burst);
             }
@@ -155,9 +157,8 @@ public sealed class ExplosionEjecta
             var b = _bursts[i];
             float age = (nowMs - b.Source.ReceivedLocalMs) / 1000f;
             // A retired burst must not outlast its entity, or the entity would start it again.
-            float fireball = ExplosionPresets.For(b.Source.Type).TotalDurationSeconds;
-            bool withdrawn = b.SeenPass != _pass && age < fireball;
-            if (withdrawn || age > MathF.Max(LongestLife, fireball) + 0.25f) { _known.Remove(b.Source); continue; }
+            bool withdrawn = b.SeenPass != _pass && age < b.End;
+            if (withdrawn || age > b.End + 0.25f) { _known.Remove(b.Source); continue; }
             b.Age = MathF.Max(0f, age);
             _bursts[kept++] = b;
         }
@@ -201,9 +202,17 @@ public sealed class ExplosionEjecta
             AddDebris(b, Share(ref debrisSum, DebrisWant(b, scale), debris, _debrisBudget.Capacity));
         }
         // Alpha-blended smoke lit differently puff by puff needs its order.
-        int FarToNear(SmokePuff a, SmokePuff c) => Vector3.Dot(c.CentreEye, forward).CompareTo(Vector3.Dot(a.CentreEye, forward));
-        SmokeBehind.Sort(FarToNear);
-        SmokeInFront.Sort(FarToNear);
+        _farToNear.Forward = forward;
+        SmokeBehind.Sort(_farToNear);
+        SmokeInFront.Sort(_farToNear);
+    }
+
+    private readonly FarToNear _farToNear = new();
+
+    private sealed class FarToNear : IComparer<SmokePuff>
+    {
+        public Vector3 Forward;
+        public int Compare(SmokePuff a, SmokePuff b) => Vector3.Dot(b.CentreEye, Forward).CompareTo(Vector3.Dot(a.CentreEye, Forward));
     }
 
     private static void SetCapacity(ref ParticleDensityBudget budget, int max, float scale)
@@ -226,18 +235,18 @@ public sealed class ExplosionEjecta
         !budget.IsFull && budget.TryAdmit(remaining);
 
     private static int Scaled(int count, float scale) => (int)MathF.Ceiling(count * scale);
-    private static int Burning(Burst b, float scale) => b.Age < DebrisMaxLife ? Scaled(b.Plan.Burning, scale) : 0;
+    private static int Burning(Burst b, float scale) => b.Age < MathF.Min(DebrisMaxLife, b.End) ? Scaled(b.Plan.Burning, scale) : 0;
     private static int Streaks(Burst b, float scale) =>
         b.Age < SparkBirthWindow + SparkMaxLife ? Scaled(b.Plan.Sparks, scale) : 0;
     private static int Embers(Burst b, float scale) =>
-        b.Age < EmberBirthWindow + EmberMaxLife ? Scaled(b.Plan.Embers, scale) : 0;
+        b.Age < MathF.Min(EmberBirthWindow + EmberMaxLife, b.End) ? Scaled(b.Plan.Embers, scale) : 0;
     private static int SparkWant(Burst b, float scale) =>
         Streaks(b, scale) + Embers(b, scale) + Burning(b, scale) * TrailEmbers;
     /// <summary>One population's part of a blast's quota.</summary>
     private static int Part(int quota, int part, int want) => want <= quota ? part : (int)((long)quota * part / want);
     private static int SmokeWant(Burst b, float scale) =>
         (b.Age < LongestLife ? Scaled(b.Plan.Smoke, scale) : 0) + Burning(b, scale) * TrailPuffs;
-    private static int DebrisWant(Burst b, float scale) => b.Age < DebrisMaxLife ? Scaled(b.Plan.Debris, scale) : 0;
+    private static int DebrisWant(Burst b, float scale) => b.Age < MathF.Min(DebrisMaxLife, b.End) ? Scaled(b.Plan.Debris, scale) : 0;
 
     /// <summary>Independent random stream for one particle.</summary>
     private static uint Stream(uint seed, uint kind, int index)
@@ -323,14 +332,14 @@ public sealed class ExplosionEjecta
             float phase = EnhancedVfx.Rand01(ref s) * MathF.Tau, rate = Between(ref s, 1.5f, 4f);
             var sway = Direction(ref s);
             float t = b.Age - born;
-            if (t < 0f || t >= life) continue;
+            if (t < 0f || t >= life || b.Left <= 0f) continue;
             float f = t / life;
             if (!Admit(_sparkBudget, 1f - f)) return;
             // Slow, swaying on the smoke's own eddies, flickering as it burns down.
             var pos = b.CentreEye + dir * (0.25f * r + Travel(speed, EmberDrag, t))
                 + sway * (r * 0.16f * t * MathF.Sin(phase + rate * t));
             var colour = HotColor(0.36f + 0.52f * f);
-            colour.A = (byte)(255f * MathHelper.Clamp((1f - f) / 0.3f, 0f, 1f) * (0.75f + 0.25f * MathF.Sin(phase + rate * 5f * t)));
+            colour.A = (byte)(255f * MathF.Min(MathHelper.Clamp((1f - f) / 0.3f, 0f, 1f), b.Left) * (0.75f + 0.25f * MathF.Sin(phase + rate * 5f * t)));
             Sparks.Add(Streak(pos, dir, half * (1.2f + 1.5f * MathF.Exp(-4f * t)), half, colour));
         }
         int burning = Burning(b, scale);
@@ -377,12 +386,13 @@ public sealed class ExplosionEjecta
             float angle = EnhancedVfx.Rand01(ref s) * MathF.Tau, spin = Between(ref s, -0.35f, 0.35f);
             float t = b.Age - born;
             if (t <= 0f || t >= life) continue;
-            float f = t / life;
+            float f = t / life, left = HybridLength.Smoke(b.Age, reach, b.End, b.Fade);
+            if (left <= 0f) continue;
             if (!Admit(_smokeBudget, 1f - f)) return;
             var at = dir * (0.30f * r + Travel(speed, SmokeDrag, t));
             // A quick puff-up, then a slow spread while it thins.
             float half = r * size * (0.26f + 0.42f * (1f - MathF.Exp(-3.2f * t)) + 0.55f * f);
-            float alpha = SmokeAlpha * MathHelper.Clamp(t / 0.05f, 0f, 1f) * MathF.Pow(1f - f, 1.3f);
+            float alpha = SmokeAlpha * MathHelper.Clamp(t / 0.05f, 0f, 1f) * MathF.Pow(1f - f, 1.3f) * left;
             // The fire cools, and lights what is close to it more.
             float heat = MathF.Exp(-0.8f * b.Age) / (1f + at.LengthSquared() / (5f * r * r));
             Add(at, half, alpha, heat, angle + spin * t, s);
@@ -394,12 +404,12 @@ public sealed class ExplosionEjecta
             var c = ChunkAt(b, i % burning);
             float behind = (step + 1) * PuffSpacing;
             float t = b.Age - behind;
-            if (t < 0f || t >= c.Life * 0.7f) continue;
+            if (t < 0f || t >= c.Life * 0.7f || b.Left <= 0f) continue;
             float f = MathF.Min(behind / PuffLife, 0.99f);
             if (!Admit(_smokeBudget, 1f - f)) return;
             uint s = Stream(b.Seed, 4, i);
             Add(c.Dir * (0.35f * r + Travel(c.Speed, DebrisDrag, t)), c.Half * (1.8f + 3.4f * f),
-                SmokeAlpha * (1f - f) * (1f - f), 0.7f * MathF.Exp(-6f * behind), EnhancedVfx.Rand01(ref s) * MathF.Tau, s);
+                SmokeAlpha * (1f - f) * (1f - f) * b.Left, 0.7f * MathF.Exp(-6f * behind), EnhancedVfx.Rand01(ref s) * MathF.Tau, s);
         }
     }
 
@@ -421,7 +431,7 @@ public sealed class ExplosionEjecta
         for (int i = 0; i < quota; i++)
         {
             var c = ChunkAt(b, i);
-            if (b.Age >= c.Life) continue;
+            if (b.Age >= c.Life || b.Left <= 0f) continue;
             if (!Admit(_debrisBudget, 1f - b.Age / c.Life)) return;
             // A flat plate spinning about its own axis: the quad foreshortens as it tumbles.
             var u = Vector3.Normalize(Vector3.Cross(c.Axis, MathF.Abs(c.Axis.Y) < 0.9f ? Vector3.Up : Vector3.Right));
@@ -430,7 +440,7 @@ public sealed class ExplosionEjecta
             var across = u * MathF.Cos(a) + v * MathF.Sin(a);
             // Lit by the fireball at first, then plain dark metal; premultiplied.
             float glow = MathF.Exp(-1.6f * b.Age);
-            float alpha = MathHelper.Clamp((1f - b.Age / c.Life) / 0.25f, 0f, 1f);
+            float alpha = MathF.Min(MathHelper.Clamp((1f - b.Age / c.Life) / 0.25f, 0f, 1f), b.Left);
             var rgb = Vector3.Lerp(new Vector3(0.30f, 0.30f, 0.33f), new Vector3(0.62f, 0.34f, 0.16f), glow) * alpha;
             Debris.Add(new AxisQuad(b.CentreEye + c.Dir * (0.35f * b.Plan.Radius + Travel(c.Speed, DebrisDrag, b.Age)),
                 c.Axis * c.Half, across * c.Half * 0.75f, new Color(rgb.X, rgb.Y, rgb.Z, alpha)));

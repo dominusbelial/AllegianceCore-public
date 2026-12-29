@@ -295,10 +295,15 @@ public static class VisualFlags
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
     /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
     public const string ExplosionEjectaKey = "explosions.ejecta";
+#if BROWSER
+    private const bool EjectaByDefault = false;
+#else
+    private const bool EjectaByDefault = true;
+#endif
 
-    /// <summary>FX1 — the ejecta rule: the flag is on and the Volumetric tier is live.</summary>
-    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality) =>
-        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
+    /// <summary>FX1 — the ejecta rule. HX1 — Low detail has the fire without the sparks, smoke and debris.</summary>
+    public static bool ExplosionEjectaActive(VisualOptions visuals, EffectsQuality quality, EffectsDetail detail) =>
+        detail != EffectsDetail.Low && ExplosionFireActive(visuals, quality);
 
     /// <summary>DW1 — damaged remodelled ships show panel seams, then edge wear, then molten cracks,
     /// step by step with their native damage smoke. PBR lighting and an HD pack with damage masks
@@ -511,9 +516,9 @@ public static class VisualFlags
         // LV1 — a is the default: the owner chose it on 2026-12-25; classic is the original's. The order is that of LaunchViewLook.
         new VisualFlag(LaunchViewKey, "Launch view", "leaving a base, seen from outside; new: a swing round",
             VisualFlagKind.Choice, Choices: ["off", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["Off", "Original", "New", "Fly-by"]),
-        // FS1 — asked for by the owner on 2026-12-26.
+        // FS1 — asked for by the owner on 2026-12-26; on for everyone, in every look, since 2026-12-28.
         new VisualFlag(FinalShotKey, "Final shot", "a replay of what decided the match, before the result",
-            VisualFlagKind.Toggle),
+            VisualFlagKind.Toggle, DefaultOn: true),
 #endif
         // SM1 — a: the owner chose it on 2026-12-25. The order is that of SectorMapLook.
         new VisualFlag(SectorMapLookKey, "Sector map", "new: plates with the number of ships instead of dots",
@@ -557,12 +562,14 @@ public static class VisualFlags
             "evenly lit engines with a soft halo",
             VisualFlagKind.Toggle,
             Hotkey: 'Z'),
-        // FX1 — native explosions throw nothing outward.
+        // FX1 — native explosions throw nothing outward. HX1 — on since 2026-12-28: the owner chose it for the new look. The
+        // browser build keeps it off until its cost is measured there.
         new VisualFlag(
             ExplosionEjectaKey,
             "Explosion sparks and debris",
             "explosions throw out sparks, smoke and debris (needs the new explosions)",
             VisualFlagKind.Toggle,
+            DefaultOn: EjectaByDefault,
             Hotkey: 'J'),
         // DW1 — native hulls do not change with damage.
         new VisualFlag(
@@ -642,6 +649,10 @@ public static class VisualFlags
         }
         return null;
     }
+
+    /// <summary>HX1 — the fire that belongs to the ejecta: the flag is on and the Volumetric tier is live, at every detail.</summary>
+    public static bool ExplosionFireActive(VisualOptions visuals, EffectsQuality quality) =>
+        quality == EffectsQuality.Volumetric && visuals.IsOn(ExplosionEjectaKey);
 }
 
 /// <summary>

@@ -37,6 +37,7 @@ public sealed class P974ConnectingUiTests
         Set(game, "_introLobbyLock", new object());
         Set(game, "_servers", new List<ServerListing>());
         Set(game, "_returnToIntroOnFailure", true);
+        Set(game, "_recordingSign", new MatchRecordingSign());   // the final shot is on by default: every join has a recorder
         var state = typeof(Game1).GetField("_state", Hidden)!;
         state.SetValue(game, Enum.Parse(state.FieldType, "Intro"));
         return game;

@@ -232,9 +232,10 @@ public static class VolumeBudget
     /// nearest were kept, so in a large battle 40 small puffs beside the camera replaced the fireballs of a dying base.
     /// </summary>
     public static List<(VolumetricSubUnit Unit, float DistSq)> TrimLargest(
-        List<VolumetricSubUnit> units, Vector3 eye)
+        List<VolumetricSubUnit> units, Vector3 eye, List<(VolumetricSubUnit Unit, float DistSq)>? into = null)
     {
-        var ranked = new List<(VolumetricSubUnit, float)>(units.Count);
+        var ranked = into ?? new List<(VolumetricSubUnit Unit, float DistSq)>(units.Count);
+        ranked.Clear();
         foreach (var u in units)
         {
             float dx = u.Center.X - eye.X, dy = u.Center.Y - eye.Y, dz = u.Center.Z - eye.Z;
@@ -243,7 +244,7 @@ public static class VolumeBudget
         if (ranked.Count > MaxVolumes)
         {
             // Seen size squared is radius² / distance²; compared without dividing, so the eye may be at a centre.
-            ranked.Sort((a, b) => ((double)a.Item2 * b.Item1.PeakRadius * b.Item1.PeakRadius).CompareTo((double)b.Item2 * a.Item1.PeakRadius * a.Item1.PeakRadius));
+            ranked.Sort(static (a, b) => ((double)a.Item2 * b.Item1.PeakRadius * b.Item1.PeakRadius).CompareTo((double)b.Item2 * a.Item1.PeakRadius * a.Item1.PeakRadius));
             ranked.RemoveRange(MaxVolumes, ranked.Count - MaxVolumes);
         }
         return ranked;

@@ -341,6 +341,10 @@ public sealed class ParticleBillboardBatcher : IDisposable
 
     /// <summary>FX2 — draw ready-made quads (per-corner colours) with the same state hygiene.</summary>
     internal void DrawQuads(VertexPositionColorTexture[] verts, short[] indices, int quads, Texture2D tex,
+        Matrix view, Matrix projection, BlendState blend) => DrawTriangles(verts, quads * 4, indices, quads * 2, tex, view, projection, blend);
+
+    /// <summary>HX1 — the same for quads that share their corners.</summary>
+    internal void DrawTriangles(VertexPositionColorTexture[] verts, int vertices, short[] indices, int triangles, Texture2D tex,
         Matrix view, Matrix projection, BlendState blend)
     {
         _effect.Texture = tex;
@@ -353,7 +357,7 @@ public sealed class ParticleBillboardBatcher : IDisposable
         gd.BlendState = blend;
         gd.RasterizerState = _cullNone;
         gd.DepthStencilState = DepthStencilState.DepthRead;
-        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, verts, 0, quads * 4, indices, 0, quads * 2);
+        gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, verts, 0, vertices, indices, 0, triangles);
 
         gd.BlendState = BlendState.Opaque;
         gd.DepthStencilState = DepthStencilState.Default;

@@ -1,6 +1,7 @@
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.State;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Xunit;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
@@ -99,8 +100,41 @@ public sealed class FS1FinalShotTests
         Assert.Equal(-0.005f, from, 5); Assert.Equal(0.005f, to, 5);
     }
 
+    [Theory]
+    [InlineData(Keys.Escape), InlineData(Keys.Space), InlineData(Keys.Enter), InlineData(Keys.W)]
+    public void Any_new_key_skips_it_once_the_key_is_up_again(Keys key)
+    {
+        var skip = new FinalShotSkip(new KeyboardState(), false);
+        Assert.False(skip.Step(new(), false, true, 0.02));
+        Assert.False(skip.Step(new(key), false, true, 0.02));
+        Assert.False(skip.Step(new(key), false, true, 0.02));   // still down: the result screen must not see it
+        Assert.True(skip.Step(new(), false, true, 0.02));
+    }
+
     [Fact]
-    public void The_final_shot_is_off_until_it_is_chosen() => Assert.False(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
+    public void A_click_skips_it_and_a_key_that_stays_down_is_not_waited_for()
+    {
+        var click = new FinalShotSkip(new KeyboardState(), false);
+        Assert.False(click.Step(new(), true, true, 0.02));
+        Assert.True(click.Step(new(), false, true, 0.02));
+        var held = new FinalShotSkip(new KeyboardState(), false);
+        Assert.False(held.Step(new(Keys.Space), false, true, 0.02));
+        Assert.True(held.Step(new(Keys.Space), false, true, 0.5));
+    }
+
+    [Fact]
+    public void What_was_down_before_and_the_keys_for_pictures_do_not_skip_it()
+    {
+        var skip = new FinalShotSkip(new KeyboardState(Keys.W), true);
+        Assert.False(skip.Step(new(Keys.W), true, true, 0.02));
+        Assert.False(skip.Step(new(Keys.F12, Keys.LeftAlt, Keys.PrintScreen), false, true, 0.02));
+        Assert.False(skip.Step(new(), false, true, 1));
+        Assert.False(skip.Step(new(Keys.Space), false, false, 0.02));   // typed into another window
+        Assert.False(skip.Step(new(), false, true, 0.02));
+    }
+
+    [Fact]
+    public void A_new_player_sees_the_final_shot() => Assert.True(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
 
     [Theory]
     [InlineData("Raptor_bot", "Your last base was destroyed by Raptor_bot")]
