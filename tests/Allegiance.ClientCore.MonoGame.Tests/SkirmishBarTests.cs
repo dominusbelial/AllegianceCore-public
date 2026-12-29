@@ -55,7 +55,7 @@ public sealed class SkirmishBarTests
     [InlineData("800x600")]
     [InlineData("1280x720")]
     [InlineData("1920x1080")]
-    [InlineData("3650x2000")]
+    [InlineData("3290x1850")]   // here ROLL lay inside SYSTEMS
     public async Task Nothing_lies_under_it_in_the_real_client(string size)
     {
         Require.Artwork();

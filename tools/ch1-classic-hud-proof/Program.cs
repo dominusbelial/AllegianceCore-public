@@ -69,7 +69,7 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
     public static readonly string[] All =
     [
         "hangar", "hangar-quit", "loadout", "invest-docked", "teleport",
-        "flight", "ship-target", "chase", "skirmish", "map", "chat", "quickchat", "panes", "score", "pilot", "team", "team-small", "gamestate", "pings", "help", "keys", "credits",
+        "flight", "weapons", "ship-target", "chase", "skirmish", "map", "chat", "quickchat", "panes", "score", "pilot", "team", "team-small", "gamestate", "pings", "help", "keys", "credits",
         "menu", "settings", "ready", "briefing", "invest", "command", "lod", "pod", "death", "gameover",
     ];
     private const BindingFlags Hidden = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
@@ -315,6 +315,11 @@ sealed partial class Proof(Game1 game, Allegiance.Server.Server server, AutoProo
             case "invest-docked": case "invest": return Flag("_investActive");
             case "teleport": Set("_hangarOnly", false); return Flag("_teleportActive");
             case "flight": return () => { };
+            case "weapons":   // four guns with short names and little ammunition: their texts end before the ROLL gauge begins
+                var mounted = Own.Loadout;
+                var gun = mounted!.First(p => Get<ShopCatalog>("_shopCatalog").Parts.Any(t => t.PartId == p.PartId && t.Type is DataPartTypeIGC.Weapon));
+                Put(Own, "Loadout", Enumerable.Range(0, 4).Select(i => gun with { MountId = (byte)i, Amount = 20 }).ToArray());
+                return () => Put(Own, "Loadout", mounted);
             case "ship-target":
                 var before = Info("_autoTarget").GetValue(game);
                 Target("Ship", Contact); Talk(); return () => Set("_autoTarget", before);
@@ -530,7 +535,7 @@ sealed partial class Proof
             }
         }
         var hud = Get<HudRenderer>(skin == "modern" ? "_modernHudRenderer" : "_hudRenderer");
-        if (scene == "flight" && skin == "modern")
+        if (scene is "flight" or "weapons" && skin == "modern")
         {
             Rectangle Area(string name) => typeof(HudRenderer).GetProperty(name, Hidden)!.GetValue(hud) as Rectangle? ?? default;
             Rectangle roll = Area("RollArea"), systems = Area("SystemsArea");
