@@ -1454,6 +1454,13 @@ list in **reverse**.
   1920×1080 and 800×480) and `tools/p1059-dev-switch-tests.cjs`; parity:
   `docs/parity/p1059-browser-dev-controls.csv`; hosting note: `docs/BROWSER_HOSTING.md`.
 
+- **Classic ink (CH1)** — `src/Allegiance.ClientCore.Game/Rendering/HudInk.cs`: a HUD colour with a modern and a classic side, one switch
+  per frame (`HudInk.Classic`, and `NativePlaces` outside VR), and the classic partner of a port font. A new HUD part writes its colours as
+  `HudInk`; `ClassicHudColourTests` finds those that do not. Proof: `tools/ch1-classic-hud-proof`. Report: `docs/reports/CLASSIC_HUD_CH1.md`.
+- **Native panes (CH1)** — `src/Allegiance.ClientCore.Game/Rendering/NativePane.cs`: one pane of the original as marks and click places in its
+  own pixels; `NativePanePainter.cs` draws it with the original's files, `Native*Pane.cs` hold the layouts (loadout, investments, teleport,
+  team, game state, message box, menus, keys, credits, briefing, end of a match), `Game1.NativePanes.cs` and `Game1.NativeLoadout.cs` fill
+  them. Classic HUD only, not in VR. Tests: `ClassicNativePanesTests`.
 - **Command bar buttons (CB1)** — `src/Allegiance.ClientCore.Game/Rendering/CommandBarButtons.cs` picks
   the one row of a button sheet that shows (native `ImageButtonFacePane::Paint`,
   `engine/button.cpp:244-300`) and the verbs a pilot type accepts (`IshipIGC::LegalCommand`,
