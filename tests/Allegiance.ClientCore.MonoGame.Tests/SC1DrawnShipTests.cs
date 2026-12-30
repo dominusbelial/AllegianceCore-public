@@ -127,4 +127,49 @@ public sealed class SC1DrawnShipTests
         var keys = Subjects().Select(s => s.Key).ToList();
         Assert.Equal(keys.Count, keys.Distinct().Count());
     }
+
+    /// <summary>The shaky bomber of 2026-12-30: the server tells a ship's place 20 times a second, the picture has 60 frames. In every shot of it the
+    /// ship must glide over the screen; with the reported places it leapt back and forth 20 times a second.</summary>
+    [Fact]
+    public void A_filmed_ship_does_not_shake_on_the_screen()
+    {
+        using var session = new ConnectionSession();
+        var world = session.World;
+        world.Apply(new SetCluster { SectorId = 1, Ship = ServerShipUpdate.FromValues(10, 1, default, 0, default, Orientation.Identity, default, [0, 0, 0], 1, 1, 1, 1, 1, 0, 1) });
+        typeof(ClientWorld).GetProperty("MySideId")!.SetValue(world, (short?)0);
+        world.Apply(new ExportShip { ShipId = 11, SideId = 0, HullId = 15, CharacterName = "p11" });
+        Pose(world, 11, 0);
+        world.Apply(new ShipStatusMessage { ShipId = 11, HullId = 15, SectorId = 1, StationId = -1, ParentId = -1, State = ShipStatusMessage.StateFlying });
+        var poses = new Dictionary<short, PredictedPose>();
+        var game = Headless();
+        var director = new Director(1);
+        Set(game, "_session", session);
+        Set(game, "_poses", poses);
+        Set(game, "_sceneExplosions", new List<ExplosionEntity>());
+        Set(game, "_director", director);
+        var build = typeof(Game1).GetMethod("BuildDirectorSnapshot", Private)!;
+        var seen = new HashSet<ShotKind>();
+        var last = new List<Microsoft.Xna.Framework.Vector2>();
+        double worst = 0;
+        ShotKind kind = director.Kind;
+        for (int frame = 0; frame < 60 * 60; frame++)
+        {
+            float x = frame * 100f / 60f;                                    // 100 a second
+            if (frame % 3 == 0) Pose(world, 11, x);
+            poses[11] = new(new Vector3(x, 0, 0), Orientation.Identity);
+            var snap = (DirectorSnapshot)build.Invoke(game, [new Microsoft.Xna.Framework.Vector3(-300, 40, 200)])!;
+            var (view, proj, eye, changed) = director.Update(1 / 60.0, snap, Microsoft.Xna.Framework.Vector3.Backward, 10, 20, 21f / 9f);
+            var clip = Microsoft.Xna.Framework.Vector4.Transform(new Microsoft.Xna.Framework.Vector4(x - eye.X, -eye.Y, -eye.Z, 1), view * proj);
+            bool filmed = director.Kind is ShotKind.Target or ShotKind.Pass && clip.W > 0 && Math.Abs(clip.X) < clip.W && Math.Abs(clip.Y) < clip.W;
+            if (changed || kind != director.Kind || !filmed) last.Clear();
+            kind = director.Kind;
+            if (!filmed || director.TimeInShot < 1) continue;                // another shot, or the camera is still on its way
+            last.Add(new(clip.X / clip.W * 2560, clip.Y / clip.W * 1080));   // pixels of a 5120x2160 picture
+            if (last.Count < 3) continue;
+            seen.Add(kind);
+            worst = Math.Max(worst, (last[^1] - 2 * last[^2] + last[^3]).Length());
+        }
+        Assert.Contains(ShotKind.Target, seen);
+        Assert.True(worst < 2, $"the ship leaps by {worst:F1} pixels from one frame to the next");
+    }
 }
