@@ -41,6 +41,12 @@ internal sealed class Stage : IDisposable
         (Width, Height, Detail, Msaa, Battle) = (width, height, detail, msaa, battle.Length > 0);
         Environment.SetEnvironmentVariable("XDG_CONFIG_HOME", work);
         foreach (string name in new[] { "GRAPHICS", "HUD", "PLAYER" }) Environment.SetEnvironmentVariable($"ALLEGIANCE_{name}_SETTINGS", Path.Combine(work, name.ToLowerInvariant() + ".json"));
+        // The remodelled ships take the light of explosions, the original ones do not: with ALLEGIANCE_REMODEL_PACK_PATH show those, with detailed lighting.
+        if (Environment.GetEnvironmentVariable("ALLEGIANCE_REMODEL_PACK_PATH") is { Length: > 0 })
+        {
+            File.WriteAllText(Path.Combine(work, "player.json"), "{\"ShipLook\":\"remodelled\"}");
+            File.WriteAllText(Path.Combine(work, "graphics.json"), $"{{\"HdTextures\":true,\"HdPbr\":true,\"Effects\":\"{detail}\"}}");
+        }
         Environment.SetEnvironmentVariable("ALLEGIANCE_BENCHMARK_CONFIG", Path.Combine(work, "benchmark.json"));
         Environment.SetEnvironmentVariable("ALLEGIANCE_KEYMAP", Path.Combine(work, "keymap.json"));
         Environment.SetEnvironmentVariable("ALLEGIANCE_NOVSYNC", "1");

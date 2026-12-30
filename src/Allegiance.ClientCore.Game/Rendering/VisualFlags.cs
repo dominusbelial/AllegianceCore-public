@@ -225,6 +225,9 @@ public static class VisualFlags
     public const string HullHitsLookKey = "hullHits.look";
     /// <summary>The shock ring of a destroyed base: <c>classic</c> is native's; <c>a</c> is <see cref="HeavyShockRing"/>.</summary>
     public const string StationRingLookKey = "stationRing.look";
+    /// <summary>UL1 — how an explosion lights the hulls and rocks around it (<see cref="EffectLights.Film"/>): <c>standard</c> is the
+    /// port's brief glow close by; <c>a</c> burns as long as the fire and reaches by its size. Needs HD lighting. Desktop only.</summary>
+    public const string ExplosionLightKey = "explosions.light";
     /// <summary>RS1 — the Aleph Resonators, the heaviest missiles and the Nova Bomb: <see cref="HeavyWeaponsLook"/>.</summary>
     public const string HeavyWeaponsLookKey = "heavyWeapons.look";
 
@@ -504,6 +507,9 @@ public static class VisualFlags
         // Asked for by the owner on 2026-12-26.
         new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base; new: larger",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
+        // UL1 — asked for by the owner on 2026-12-30, the first part of an Ultra look.
+        new VisualFlag(ExplosionLightKey, "Explosion light", "on ships, bases and rocks; new: far, as long as the fire",
+            VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["Brief glow", "New"]),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
         new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "new: Resonators, anti-base missiles, Nova Bombs glow",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),

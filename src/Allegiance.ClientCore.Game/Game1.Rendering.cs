@@ -284,6 +284,7 @@ public sealed partial class Game1
     protected override void Draw(GameTime gameTime)
     {
         if (_state != ClientState.Flying || _dockedActive) ResetEjectBlasts();
+        if (!VrRepeatPass) _effectLights?.Clear();   // UL1 — the flight view gathers its own; the hangar has none
         unchecked { _hudFrame++; }   // P786B — frame stamp for the side-scanner cache
         BeginVrFrame(gameTime);   // VR — waits for the headset's frame (Game1.Vr.cs)
         ShowHudInk();   // CH1
@@ -502,6 +503,7 @@ public sealed partial class Game1
                 if (!VrRepeatPass && _effectLights.Detail != EffectsDetail.Low)
                 {
                     _effectLights.Clear();
+                    _effectLights.Film = _visuals.Choice(Rendering.VisualFlags.ExplosionLightKey) == 1;
                     long lightNow = ClientNowMilliseconds;
                     short flashSector = _frame.Identity.Sector!.Value;
                     foreach (var blast in _sceneExplosions) _effectLights.Explosion(blast, flashSector, lightNow, cameraEye);

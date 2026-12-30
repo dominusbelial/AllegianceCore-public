@@ -180,7 +180,10 @@ public sealed partial class HdMaterialRenderer : IDisposable
         // but the ambient and second light still have the sky's colour.
         var sky = lighting?.Sky is { } fill && SkyShader() is not null ? lighting.Value.Sky : null;
         var e = sky is not null ? _skyEffect! : rim is null ? _effect : _sunEffect!;
-        bool flashes = Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low };
+        // UL1 — the four lights of this hull; one that none reaches takes the cheaper shader. A pane (orthographic) is not in the
+        // battle, and a see-through hull is cloaked or fading: a light on it would give it away.
+        bool flashes = Flashes is { Detail: not Allegiance.ClientCore.State.EffectsDetail.Low, Count: > 0 } lights && projection.M44 == 0 && opacity >= 1f
+            && lights.Select(world.Translation, modelRadius * scale) > 0;
         // P984 — technique choice: the HDR variants share every uniform with the
         // native HD-6 ones and only change the lighting domain / output.
         string technique = HdrOutput
@@ -315,7 +318,8 @@ public sealed partial class HdMaterialRenderer : IDisposable
                 foreach (string name in new[] { "World", "WorldViewProj", "NormalMatrix" }) effect.Parameters[name].SetValue(Matrix.Identity);
                 for (int i = 0; i < maps.Count; i++) effect.Parameters[MapParameters[i]].SetValue(maps[i]);
             }
-            string technique = (wanted.Item2 ? "EffectLitPbr" : "NativePbr") + (HdrOutput ? "Hdr" : "");
+            // UL1 — with explosion light both kinds are in use: a hull that no blast reaches takes the plain one.
+            string[] techniques = [.. (wanted.Item2 ? new[] { "NativePbr", "EffectLitPbr" } : ["NativePbr"]).Select(name => name + (HdrOutput ? "Hdr" : ""))];
             foreach (var format in HdrOutput ? new[] { SurfaceFormat.HalfVector4, SurfaceFormat.Color } : [SurfaceFormat.Color])
             {
                 using var target = new RenderTarget2D(_gd, 4, 4, false, format, DepthFormat.Depth24);
@@ -323,7 +327,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
                 _gd.BlendState = BlendState.Opaque;
                 _gd.DepthStencilState = DepthStencilState.Default;
                 _gd.RasterizerState = RasterizerState.CullNone;
-                foreach (var (effect, name) in effects.Select(x => (x.Effect, technique + x.Suffix)).Concat(worn ? [(e, technique + "Worn")] : []))
+                foreach (var (effect, name) in techniques.SelectMany(technique => effects.Select(x => (x.Effect, technique + x.Suffix)).Concat(worn ? [(e, technique + "Worn")] : [])))
                 {
                     if (effect.Techniques[name] is not { } pass) continue;
                     effect.CurrentTechnique = pass;

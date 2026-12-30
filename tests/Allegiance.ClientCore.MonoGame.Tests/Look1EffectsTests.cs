@@ -33,11 +33,13 @@ public sealed class Look1EffectsTests
         var lights = new EffectLights { Detail = EffectsDetail.High };
         lights.Explosion(Blast(type: 7), 1, 1100, new(100, 40, 0));
         Assert.Equal(1, lights.Count);
+        Assert.Equal(1, lights.Select(Vector3.Zero, 10));
         Assert.Equal(new Vector3(1, 10, 0), new Vector3(lights.Positions[0].X, lights.Positions[0].Y, lights.Positions[0].Z));
         Assert.Equal(1750, lights.Positions[0].W);
         float early = lights.Colors[0].X;
         lights.Clear();
         lights.Explosion(Blast(type: 7), 1, 1500, Vector3.Zero);
+        lights.Select(Vector3.Zero, 10);
         Assert.InRange(lights.Colors[0].X, 0, early);
         lights.Clear();
         Assert.All(lights.Positions, p => Assert.Equal(Vector4.Zero, p));
@@ -46,19 +48,72 @@ public sealed class Look1EffectsTests
     }
 
     [Theory]
-    [InlineData(EffectsDetail.Medium, 2)]
-    [InlineData(EffectsDetail.High, 4)]
-    public void Light_budget_keeps_nearby_bright_events(EffectsDetail detail, int expected)
+    [InlineData(EffectsDetail.Medium)]
+    [InlineData(EffectsDetail.High)]
+    public void Light_budget_keeps_nearby_bright_events(EffectsDetail detail)
     {
         var lights = new EffectLights { Detail = detail };
-        for (int i = 0; i < 20; i++)
+        for (int i = 0; i < 200; i++)
         {
             var blast = Blast(); blast.Position = new(100000 + i * 100, 0, 0);
             lights.Explosion(blast, 1, 1000, Vector3.Zero);
         }
         lights.Explosion(Blast(type: 7), 1, 1000, Vector3.Zero);
-        Assert.Equal(expected, lights.Count);
-        Assert.Contains(lights.Positions.Take(lights.Count), p => p.W == 1750);
+        Assert.Equal(EffectLights.MaxLights, lights.Count);
+        Assert.Equal(1, lights.Select(Vector3.Zero, 10));
+        Assert.Equal(1750, lights.Positions[0].W);
+    }
+
+    /// <summary>UL1 — in a battle every hull has its own light, however far from the camera it is.</summary>
+    [Fact]
+    public void Each_hull_takes_the_four_blasts_that_light_it_most()
+    {
+        var lights = new EffectLights();
+        for (int i = 0; i < 40; i++)
+        {
+            var blast = Blast(); (blast.Position, blast.Velocity) = (new(i * 1000, 0, 0), default);
+            lights.Explosion(blast, 1, 1000, Vector3.Zero);
+        }
+        for (int i = 0; i < 40; i++)
+        {
+            Assert.Equal(1, lights.Select(new(i * 1000 + 60, 0, 0), 10));
+            Assert.Equal(i * 1000, lights.Positions[0].X);
+        }
+        Assert.Equal(0, lights.Select(new(500, 0, 0), 10));                     // between two blasts
+        Assert.All(lights.Colors, c => Assert.Equal(Vector4.Zero, c));
+        Assert.Equal(4, lights.Select(new(5000, 0, 0), 2500));                  // a large hull is touched by more than four
+        lights.Clear();
+        for (int i = 0; i < 9; i++)
+        {
+            var blast = Blast(); (blast.Position, blast.Velocity) = (new(20 * (9 - i), 0, 0), default);
+            lights.Explosion(blast, 1, 1000, Vector3.Zero);
+        }
+        Assert.Equal(4, lights.Select(Vector3.Zero, 0));
+        Assert.Equal([20f, 40f, 60f, 80f], lights.Positions.Select(p => p.X));  // strongest first
+        lights.SelectNone();
+        Assert.All(lights.Positions, p => Assert.Equal(Vector4.Zero, p));
+    }
+
+    [Theory]
+    [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(6)] [InlineData(7)]
+    public void Film_light_burns_as_long_as_the_fire_and_reaches_by_size(int type)
+    {
+        var preset = ExplosionPresets.For(type);
+        long end = 1000 + (long)(preset.TotalDurationSeconds * 1000);
+        float At(long now)
+        {
+            var lights = new EffectLights { Film = true };
+            var blast = Blast(type); (blast.Position, blast.Velocity) = (default, default);
+            lights.Explosion(blast, 1, now, Vector3.Zero);
+            lights.Select(Vector3.Zero, 1);
+            Assert.All(lights.Colors, c => Assert.True(float.IsFinite(c.X) && c.X >= 0 && c.Y >= 0 && c.Z >= 0));
+            return lights.Colors[0].X + lights.Colors[0].Y + lights.Colors[0].Z;
+        }
+        Assert.True(At(1000) > At(1200) && At(1200) > At((1000 + end) / 2) && At((1000 + end) / 2) > 0);
+        Assert.InRange(At(end - 40), 0, 0.02f);                                  // it goes out, it is not cut off
+        Assert.Equal(0, At(end + 1));
+        Assert.InRange(EffectLights.FilmRange(preset), 150, 6000);
+        if (type == 7) Assert.Equal(6000, EffectLights.FilmRange(preset));
     }
 
     [Fact]
@@ -67,10 +122,13 @@ public sealed class Look1EffectsTests
         var lights = new EffectLights();
         var hit = new HullHitEntity { ClusterId = 1, ReceivedLocalMs = 1000, Radius = 20, Normal = new(0, 0, 1) };
         lights.Impact(hit, 1, 1050, Vector3.Zero);
+        lights.Select(Vector3.Zero, 20);
         Assert.True(lights.Colors[0].X > lights.Colors[0].Z);
         hit.AbsorbedByShield = true;
+        lights.Clear();
         lights.Impact(hit, 1, 1050, Vector3.Zero);
-        Assert.True(lights.Colors[1].Z > lights.Colors[1].X);
+        lights.Select(Vector3.Zero, 20);
+        Assert.True(lights.Colors[0].Z > lights.Colors[0].X);
         lights.Clear();
         lights.Impact(hit, 1, 1160, Vector3.Zero);
         Assert.Equal(0, lights.Count);
