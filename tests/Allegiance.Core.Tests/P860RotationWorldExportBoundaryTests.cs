@@ -365,9 +365,10 @@ public class P860RotationWorldExportBoundaryTests
 
     /// <summary>The hand-over of many players takes several ticks. Whoever launches in the finished match meanwhile must stay in
     /// the hangar: the clients have cleared their ships by then and would keep the launched one as a ghost.</summary>
-    [Fact]
+    [SkippableFact]
     public void Nobody_launches_in_a_match_that_is_over()
     {
+        Require.Artwork();
         const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
         using var server = new Srv();
         server.Boot(Config());
