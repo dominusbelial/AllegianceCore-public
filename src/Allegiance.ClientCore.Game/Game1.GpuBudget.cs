@@ -30,12 +30,14 @@ public sealed partial class Game1
     private readonly HudSettings _hudSettings = LoadHudSettings(HudSkinFolder.DefaultPath, HudSettings.DefaultPath);
 
     /// <summary>MA-048 — the player's own skins are read first, so that a saved choice of one is known.
-    /// A saved skin that is gone falls back to Modern, and the options screen says so.</summary>
-    internal static HudSettings LoadHudSettings(string skinFolder, string settingsPath)
+    /// A saved skin that is gone falls back to Modern, and the options screen says so.
+    /// Without saved HUD settings the HUD is Modern, unless the player chose the original look. (That a <c>player.json</c> exists says nothing:
+    /// the launch scripts write one before the first start.)</summary>
+    internal static HudSettings LoadHudSettings(string skinFolder, string settingsPath, string? playerPath = null)
     {
         var catalog = HudSkinFolder.LoadCatalog(skinFolder);
         var settings = HudSettings.Load(settingsPath,
-            File.Exists(IntroPreferences.FilePath) || File.Exists(UpscalingSettings.DefaultPath) || File.Exists(KeyBindingStore.ResolvePath()),
+            File.Exists(settingsPath) || IntroPreferences.Load(playerPath ?? IntroPreferences.FilePath).ClassicEffects,
             null, catalog);
         if (MissingSkinNotice(settings) is { } notice) catalog.Report(notice);
         return settings;

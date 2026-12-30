@@ -68,7 +68,11 @@ public static class AssetSources
     /// <c>local.env</c> key of the same name), else the pack the game installed (RP1). Null when there is none.</summary>
     public static string? RemodelPackRoot => ExternalPaths.Configured(ExternalResourceKind.RemodelPack) is { } named
         ? Directory.Exists(named) ? named : null
-        : InstalledRemodel.Value.Folder;
+        : InstalledRemodel.Value.Folder ?? BundledRemodel;
+
+    /// <summary>The complete edition brings its ships along: the folder <c>remodel</c> beside the game. A downloaded pack wins, because it is newer
+    /// or has larger textures.</summary>
+    public static string? BundledRemodel => ExternalPaths.BundledRemodelPack(AppContext.BaseDirectory);
 
     /// <summary>RP1 — looked up once: a pack that is installed or removed while the game runs counts from the next start, so that no part of
     /// the game sees another pack than the rest. A pack with missing files is not used, and the second value says so.</summary>

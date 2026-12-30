@@ -85,7 +85,7 @@ public static class ExternalPaths
         string currentDirectory, Func<string, string?> environment)
     {
         if (Configured(kind, baseDirectory, currentDirectory, environment) is { } named) return named;
-        if (kind == ExternalResourceKind.RemodelPack) return InstalledRemodelPack(environment) ?? "";
+        if (kind == ExternalResourceKind.RemodelPack) return InstalledRemodelPack(environment) ?? BundledRemodelPack(baseDirectory) ?? "";
         if (kind == ExternalResourceKind.CrystalPack)
         {
             string installed = CrystalPackFolder(environment);
@@ -132,6 +132,13 @@ public static class ExternalPaths
         {
             return null;
         }
+    }
+
+    /// <summary>The remodel pack that came with the game (complete edition), or null.</summary>
+    public static string? BundledRemodelPack(string baseDirectory)
+    {
+        string folder = Path.GetFullPath(Path.Combine(baseDirectory, "remodel"));
+        return File.Exists(Path.Combine(folder, "hd", "manifest.json")) ? folder : null;
     }
 
     /// <summary>Where a player puts the crystal pack: <c>packs/crystal</c> beside <c>player.json</c>, like the

@@ -19,6 +19,9 @@ public sealed partial class Game1
     /// <summary>A remodel pack is installed. Null-safe for menu tests without a renderer.</summary>
     private bool HasShipLooks => _nativeShipRenderer is { HasRemodel: true };
 
+    /// <summary>The ships are those that came with the game: nothing was downloaded and no folder was named.</summary>
+    private static bool UsesBundledRemodel => Assets.AssetSources.BundledRemodel is { } own && Assets.AssetSources.RemodelPackRoot == own;
+
     internal static string ShipLookName(ShipLook look) => look == ShipLook.Remodelled ? "Remodelled" : "Classic";
     internal static string ShipLookRowLabel(ShipLook look) => "Ship look: " + ShipLookName(look);
 
@@ -28,6 +31,11 @@ public sealed partial class Game1
         _nativeShipRenderer.HullTextures = stem => _hullById.Values
             .Where(h => string.Equals(h.ModelName?.Trim(), stem, StringComparison.OrdinalIgnoreCase)).Select(h => h.TextureName);
         var prefs = IntroPreferences.Load(_playerPrefsPath);
+        if (UsesBundledRemodel && !prefs.BundledShipsShown)
+        {
+            prefs.Remodelled = prefs.BundledShipsShown = true;
+            prefs.Save(_playerPrefsPath);
+        }
         _nativeShipRenderer.Look = prefs.Remodelled ? ShipLook.Remodelled : ShipLook.Classic;
         Task.Run(prefs.PrepareSaving);
         Console.WriteLine($"[look] ships: {ShipLookName(_nativeShipRenderer.Look).ToLowerInvariant()} look (saved)");

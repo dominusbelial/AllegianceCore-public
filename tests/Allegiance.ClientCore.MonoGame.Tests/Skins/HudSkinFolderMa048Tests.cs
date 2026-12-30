@@ -345,4 +345,16 @@ public sealed class HudSkinFolderMa048Tests : IDisposable
         Assert.Empty(catalog.Problems);
         Assert.Equal("Ember", Assert.Single(catalog.PlayerSkins).Name);
     }
+
+    /// <summary>The launch scripts write a player.json before the first start, so it does not tell an old player from a new one.</summary>
+    [Theory]
+    [InlineData(null, "modern")]
+    [InlineData("""{"Server":"","Port":6073,"Pilot":"pilot","Lobby":"http://127.0.0.1:5000"}""", "modern")]
+    [InlineData("""{"Pilot":"vet","ClassicEffects":true}""", "classic")]
+    public void Without_saved_hud_settings_the_hud_is_modern_unless_the_player_chose_the_original_look(string? player, string skin)
+    {
+        string prefs = Path.Combine(_dir, "player.json");
+        if (player is not null) File.WriteAllText(prefs, player);
+        Assert.Equal(skin, Game1.LoadHudSettings(Skins, Path.Combine(_dir, "hud.json"), prefs).Skin);
+    }
 }

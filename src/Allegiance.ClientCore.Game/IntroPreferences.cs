@@ -193,6 +193,10 @@ public sealed class IntroPreferences
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Rendering.LookState? OwnLook { get; set; }
 
+    /// <summary>The ships that came with the game (complete edition) have been shown once: from then on the player's own choice counts.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BundledShipsShown { get; set; }
+
     /// <summary>RP1 — the player does not want the main menu to offer the remodelled ships. The options still have them.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RemodelOfferDismissed { get; set; }

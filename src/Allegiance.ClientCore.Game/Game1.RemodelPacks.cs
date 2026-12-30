@@ -106,7 +106,7 @@ public sealed partial class Game1
         var status = _remodels!.Status;
         string then = _state == ClientState.Intro ? "   (> opens)" : status.Phase == RemodelPhase.PausedForMatch ? "   (> go on now)"
             : status.Phase == RemodelPhase.Paused ? "   (> go on)" : status.Busy ? "   (> pause)" : "";
-        return "Remodelled ships: " + RemodelPackScreenModel.Short(status) + then;
+        return "Remodelled ships: " + RemodelPackScreenModel.Short(status, UsesBundledRemodel) + then;
     }
 
     /// <summary>In the menus the row opens the screen; in a match it is the choice to go on, or to pause again.</summary>
@@ -138,7 +138,7 @@ public sealed partial class Game1
     private (string Label, IntroRect Place)[] RemodelOffer(float w, float h)
     {
         if (_remodels is null || w <= 0 || !QuickPlayOffered) return [];
-        var (label, dismissable) = RemodelPackScreenModel.MainMenu(_remodels.Status, _remodelDismissed);
+        var (label, dismissable) = RemodelPackScreenModel.MainMenu(_remodels.Status, _remodelDismissed || UsesBundledRemodel);
         if (label is null) return [];
         var places = RemodelPackScreenModel.MainMenuPlaces(w, h, IntroEntries, dismissable ? 2 : 1);
         return places.Length == 0 ? [] : dismissable ? [(label, places[0]), (RemodelPackScreenModel.DismissLabel, places[1])] : [(label, places[0])];
@@ -207,7 +207,7 @@ public sealed partial class Game1
         if (_remodels is not { } packs) return;
         _remodelFromOptions = fromOptions;
         packs.Look();   // the player asks: look again, also when it was in vain before
-        _remodelScreen = new() { LookKey = HasShipLooks ? KeyOf(InputActionCatalog.SwitchShipLook).Label : "" };
+        _remodelScreen = new() { CameWithGame = UsesBundledRemodel, LookKey = HasShipLooks ? KeyOf(InputActionCatalog.SwitchShipLook).Label : "" };
         _remodelScreen.Open(packs.Status);
         _remodelWindow = default;
         _introView = IntroView.Remodels;

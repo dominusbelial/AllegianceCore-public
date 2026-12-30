@@ -183,7 +183,7 @@ def archive_bundle(bundle, archive, rid):
         window = [{'id': lzma.FILTER_LZMA2, 'preset': 6, 'dict_size': 128 << 20}]
         with lzma.open(archive, 'wb', filters=window) as packed, tarfile.open(fileobj=packed, mode='w|') as tar:
             tar.add(bundle, arcname=bundle.name, recursive=False)
-            for path in sorted(bundle.iterdir(), key=lambda p: (p.name in ('artwork', 'planets'), p.name)):
+            for path in sorted(bundle.iterdir(), key=lambda p: (p.name in ('artwork', 'planets', 'remodel'), p.name)):
                 tar.add(path, arcname=f'{bundle.name}/{path.name}')
 
 
@@ -402,6 +402,10 @@ def build(args):
             target = bundle / 'planets' / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(planet_root / name, target)
+        if args.remodel_path:
+            if not (args.remodel_path / 'hd/manifest.json').is_file() or any(p.is_symlink() for p in args.remodel_path.rglob('*')):
+                raise ValueError('--remodel-path must be a cooked pack: hd/manifest.json and no links')
+            shutil.copytree(args.remodel_path, bundle / 'remodel')
         for name in ('LICENSE', 'NOTICE', 'CREDITS.md'):
             shutil.copyfile(REPO / name, bundle / name)
         for name in ('README-PLAYERS.txt', 'artwork-manifest.txt', 'artwork-roots.txt'):
@@ -423,7 +427,7 @@ def build(args):
         # Validate that compiled content actually made it through dotnet publish.
         validate_content(bundle)
         inventory = []
-        for folder in ('artwork', 'planets', 'Content', 'bot-driver', 'showcase-plans'):
+        for folder in ('artwork', 'planets', 'remodel', 'Content', 'bot-driver', 'showcase-plans'):
             for p in sorted((bundle / folder).rglob('*')):
                 if p.is_file():
                     inventory.append(f'{checksum(p)}  {p.relative_to(bundle).as_posix()}\n')
@@ -453,5 +457,6 @@ if __name__ == '__main__':
     parser.add_argument('--appimage-runtime', type=Path, help='Pinned type2-runtime runtime-x86_64')
     parser.add_argument('--artwork-path', type=Path)
     parser.add_argument('--planets-path', type=Path, help='Folder with the half-size planets and their LICENSE')
+    parser.add_argument('--remodel-path', type=Path, help='Complete edition: a cooked remodel pack that goes into the bundle')
     parser.add_argument('--nuget-source', help='Offline NuGet source, e.g. ~/.nuget/packages')
     build(parser.parse_args())
