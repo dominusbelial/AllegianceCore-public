@@ -48,6 +48,15 @@ public static class ExplosionNoise
                     texels[(z * Size + y) * Size + x] = new Color(v, v, v, v);
                 }
         });
+        // UL2 — the other three channels are the same noise from three other places, so that one read gives a direction too.
+        static int Place(int x, int y, int z) => ((z % Size) * Size + y % Size) * Size + x % Size;
+        var first = Array.ConvertAll(texels, t => t.R);
+        Parallel.For(0, Size, z =>
+        {
+            for (int y = 0; y < Size; y++)
+                for (int x = 0; x < Size; x++)
+                    texels[Place(x, y, z)] = new Color(first[Place(x, y, z)], first[Place(x + 19, y + 37, z + 11)], first[Place(x + 41, y + 7, z + 29)], first[Place(x + 5, y + 23, z + 47)]);
+        });
         var texture = new Texture3D(gd, Size, Size, Size, false, SurfaceFormat.Color);
         texture.SetData(texels);
         return texture;

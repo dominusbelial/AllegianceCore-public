@@ -17,6 +17,9 @@ public static class VolumetricNearQuality
     /// <summary>The compiled near shader (<c>Shaders/VolumetricNear.fx</c>).</summary>
     public const string ShaderPath = "Content/Shaders/VolumetricNear.ogl.mgfxo";
 
+    /// <summary>UL2 — the fire of the Ultra look (<c>Shaders/VolumetricUltra.fx</c>), sampled by the same rules.</summary>
+    public const string UltraShaderPath = "Content/Shaders/VolumetricUltra.ogl.mgfxo";
+
     /// <summary>EDGE in the shader: the share of a volume's radius that can hold anything visible.</summary>
     public const float Edge = 0.85f;
 

@@ -36,7 +36,24 @@ public sealed partial class Game1
         _volumetricNearRenderer = renderer;
     }
 
+    private VolumetricRenderer? _volumetricUltraRenderer;
+    private bool _volumetricUltraTried;
+
+    /// <summary>UL2 — the fire of the Ultra look, loaded the first time it is chosen; null when it is not or its shader is unusable.</summary>
+    private VolumetricRenderer? UltraVolumes()
+    {
+        if (_visuals.Choice(VisualFlags.ExplosionFireKey) != 1) return null;
+        if (!_volumetricUltraTried && _shaders?.Load(VolumetricNearQuality.UltraShaderPath) is { } effect)
+        {
+            var renderer = new VolumetricRenderer(effect, nearQuality: true, _shaders.Load(SmokeUpscale.ShaderPath));
+            if (renderer.IsUsable) { renderer.Preload(GraphicsDevice); _volumetricUltraRenderer = renderer; }
+            else renderer.Dispose();
+        }
+        _volumetricUltraTried = true;
+        return _volumetricUltraRenderer;
+    }
+
     /// <summary>The raymarcher for this frame.</summary>
     private VolumetricRenderer? RaymarchedVolumes(bool newFire) =>
-        newFire && _volumetricNearRenderer is not null ? _volumetricNearRenderer : _volumetricRenderer;
+        (newFire ? UltraVolumes() ?? _volumetricNearRenderer : null) ?? _volumetricRenderer;
 }

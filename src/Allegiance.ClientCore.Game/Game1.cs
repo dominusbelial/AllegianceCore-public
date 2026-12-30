@@ -424,6 +424,9 @@ public sealed partial class Game1 : Game
         _volumetricRenderer = null;
         _volumetricNearRenderer?.Dispose();   // FX2
         _volumetricNearRenderer = null;
+        _volumetricUltraRenderer?.Dispose();   // UL2
+        _volumetricUltraRenderer = null;
+        _volumetricUltraTried = false;
         _displacedRenderer?.Dispose();   // P573
         _displacedRenderer = null;
         _effectsQuality = EffectsQuality.Enhanced;
@@ -2246,6 +2249,7 @@ public sealed partial class Game1 : Game
         _enhancedExplosionRenderer?.Dispose();
         _volumetricRenderer?.Dispose();   // P573
         _volumetricNearRenderer?.Dispose();   // FX2
+        _volumetricUltraRenderer?.Dispose();   // UL2
         _displacedRenderer?.Dispose();    // P573
         _shockRings?.Dispose();           // BB3
         _ejectaRenderer?.Dispose();

@@ -388,6 +388,7 @@ public sealed partial class Game1
         {
             _volumetricRenderer?.ObserveFrame(gameTime.ElapsedGameTime.TotalMilliseconds);
             _volumetricNearRenderer?.ObserveFrame(gameTime.ElapsedGameTime.TotalMilliseconds);   // FX2
+            _volumetricUltraRenderer?.ObserveFrame(gameTime.ElapsedGameTime.TotalMilliseconds);   // UL2
             EnsureVolumetricBudget(gameTime.ElapsedGameTime.TotalSeconds);
         }
         // P508 — keep the own-ship server clock fed in every state so a
