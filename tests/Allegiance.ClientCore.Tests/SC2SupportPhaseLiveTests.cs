@@ -81,6 +81,7 @@ public sealed class SC2SupportPhaseLiveTests(ITestOutputHelper output)
                 int sweep = 0;
                 var supportInBattle = new Dictionary<short, (int InBattle, int Total)> { [0] = new(), [1] = new() };
                 var supportPairs = new Dictionary<short, (int MutualHome, int Total)> { [0] = new(), [1] = new() };
+                var inRing = new HashSet<string>();
                 var holdSince = new Dictionary<string, (short Target, double At)>();
                 // A pilot on its way (back from the base after a loss, a refit or a refill) is not parked: a stay away from the
                 // battle scores only after this long. Since the bots aim better (CR1) scouts are lost more often, and the
@@ -157,8 +158,12 @@ public sealed class SC2SupportPhaseLiveTests(ITestOutputHelper output)
                             && holders.Cast<object>().Any(h => Get<short>(h, "ShipId") == held))
                         {
                             var (mh, t2) = supportPairs[bot.Side];
-                            supportPairs[bot.Side] = (mh + (inBattle ? 0 : 1), t2 + 1);
+                            // The bug was a ring that stays: real damage, a side without a battle, or one sample at the end of a repair is none.
+                            bool ring = !inBattle && !genuineHomeRepair && anchors[bot.Side] >= 0;
+                            supportPairs[bot.Side] = (mh + (ring && !inRing.Add(bot.Name) ? 1 : 0), t2 + 1);
+                            if (!ring) inRing.Remove(bot.Name);
                         }
+                        else inRing.Remove(bot.Name);
                     }
                     // Hold-duration leash: no pilot repairs one target for > 60 s.
                     // Hold-duration leash, measured on the production hold state:

@@ -3114,8 +3114,7 @@ bool isThreat =
             short? station;
             lock (cs.Gate) station = FinaleStationTarget(bot, myCluster)
                 ?? PickEnemyStation(cs.World.Stations.Values, bot.Side, myCluster, myPos);
-            bool attacked = HasVisibleAttacker(bot, cs, myCluster, now);
-            if (station is { } id && (!attacked || bot.FinaleBomberActive))
+            if (station is { } id && (bot.FinaleBomberActive || LeavesFightersToGunners(bot, cs) || !HasVisibleAttacker(bot, cs, myCluster, now)))
             {
                 bot.TargetId = id;
                 EngageShipAt(bot, cs, id, now, 0, 0, stationTarget: true);
@@ -3138,6 +3137,14 @@ bool isThreat =
             int chasers = _tickEngagers.GetValueOrDefault(victim) + 1;
             _tickEngagers[victim] = chasers;
             EngageShipAt(bot, cs, victim, now, chasers, chasers);
+            return;
+        }
+
+        // No base to attack here (or the truce holds): a bomber stays with the fighters, its gunners shoot.
+        if (LeavesFightersToGunners(bot, cs))
+        {
+            bot.TargetId = null;
+            if (NearestFighterFriend(bot, cs, myPos, myCluster) is not { } friend || !FlyWithTheWing(bot, cs, friend, myCluster)) LoiterCombat(bot, now);
             return;
         }
 
@@ -3181,6 +3188,28 @@ bool isThreat =
         int newCount = (_tickEngagers.TryGetValue(best, out var prev) ? prev : 0) + 1;
         _tickEngagers[best] = newCount;
         EngageShipAt(bot, cs, best, now, newCount, engagerRank: newCount);
+    }
+
+    /// <summary>Port addition (Domingo 2026-12-30): a pilot in a bomber keeps pushing and leaves fighters to its gunners and its escort. Not in
+    /// games without bases to bomb, not for the hive, and not while a pilot of this role flies a borrowed fighter. An order to attack a ship counts more.</summary>
+    private static bool LeavesFightersToGunners(ActiveBot bot, ConnectionSession cs) =>
+        string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase) && !bot.EconomyFree && bot.Zombie is null
+        && !ConquestGame(cs) && !KillsGame(cs)
+        && Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var hull) && Showcase.ClassifyHull(hull) == Showcase.HullRole.Bomber;
+
+    /// <summary>The nearest friendly ship in this sector that can fight and is no bomber.</summary>
+    private static short? NearestFighterFriend(ActiveBot bot, ConnectionSession cs, Vector3 at, short sector)
+    {
+        short? best = null; float nearest = float.MaxValue;
+        lock (cs.Gate)
+            foreach (var ship in cs.World.Ships.Values)
+            {
+                if (ship.ShipId == bot.ShipId || ship.SideId != bot.Side || ship.SectorId != sector || ship.StationId >= 0 || ship.IsDead || ship.IsGone
+                    || ship.Latest is not { } pose || CombatTargetSelector.ClassifyTargetId(ship.HullId) is BotTargetClass.MinerDrone or BotTargetClass.Bomber) continue;
+                float d = (pose.Position - at).LengthSquared();
+                if (d < nearest) { nearest = d; best = ship.ShipId; }
+            }
+        return best;
     }
 
     /// <summary>P622 — the pre-P622 per-bot NEAREST different-side co-located
@@ -4221,6 +4250,12 @@ bool isThreat =
         }
 
         var aim = warpPos;
+        float radius = 0f;
+        var facing = default(Vector3);
+        lock (cs.Gate)
+            foreach (var w in cs.World.Warps.Values)
+                if (w.Position is { Length: 3 } p && (Vec3(p) - warpPos).LengthSquared() < 3e-6f)
+                { radius = w.Radius; if (w.Forward is { Length: 3 } f) facing = Vec3(f); break; }
 
         // P610 — travel spacing: softly sidestep nearby same-side teammates so big
         // fleets stream instead of rubbing and the reactive dodge rarely has to
@@ -4234,9 +4269,24 @@ bool isThreat =
         // per-bot point on the disc) with a light queue (yield when a teammate is
         // already just ahead in the funnel) so the fleet streams through the aleph
         // instead of converging on one point and grinding.
-        aim = StaggeredAlephAim(bot, cs, pos, aim, warpPos);
+        aim = StaggeredAlephAim(bot, cs, pos, aim, warpPos, facing, radius);
 
-        cs.CommandControls(AutopilotSteering.Pursue(pos, orient, aim), CloakApproach(bot, cs, 0));
+        cs.CommandControls(Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var type)
+            ? WarpLegControls(pos, orient, aim, warpPos, type.Speed, type.MaxTurnRates[0]) : AutopilotSteering.Pursue(pos, orient, aim), CloakApproach(bot, cs, 0));
+    }
+
+    /// <summary>Full speed into the aleph, but close to it never faster than the ship can turn towards its place there. At full speed a
+    /// heavy bomber flew round the mouth for minutes (Domingo 2026-12-30, "aleph dancing").</summary>
+    internal static ControlData WarpLegControls(Vector3 pos, Orientation orient, Vector3 aim, Vector3 aleph, float speed, float turnRate)
+    {
+        const float close = 800f, straight = 0.12f, turnRoom = 1.5f, least = 0.15f;
+        var controls = AutopilotSteering.Pursue(pos, orient, aim);
+        var way = aim - pos;
+        float far = way.Length();
+        if (far < 1f || speed < 1f || turnRate <= 0f || (aleph - pos).LengthSquared() > close * close) return controls;
+        float angle = MathF.Acos(Math.Clamp(orient.GetForward() * way / far, -1f, 1f));
+        if (angle < straight) return controls;
+        return controls with { Throttle = 2f * Math.Clamp(far * turnRate / (angle * turnRoom * speed), least, 1f) - 1f };
     }
 
     /// <summary>P610 — the entry-stagger + light-queue aim for a warp leg: spread
@@ -4246,30 +4296,28 @@ bool isThreat =
     /// ring point so the bot yields instead of piling on the same converging
     /// point. Falls back to the plain warp position when the aleph radius is
     /// unknown (defensive — never worse than the old behaviour).</summary>
-    private static Vector3 StaggeredAlephAim(ActiveBot bot, ConnectionSession cs, Vector3 pos, Vector3 fallback, Vector3 warpPos)
+    private static Vector3 StaggeredAlephAim(ActiveBot bot, ConnectionSession cs, Vector3 pos, Vector3 fallback, Vector3 warpPos, Vector3 facing, float radius)
     {
-        // Aleph radius from the bot's own world (authoritative DataWarpIGC.Radius).
-        float radius = 0f;
-        lock (cs.Gate)
-        {
-            foreach (var w in cs.World.Warps.Values)
-                if (w.Position is { Length: 3 } p &&
-                    MathF.Abs(p[0] - warpPos.X) < 1e-3f &&
-                    MathF.Abs(p[1] - warpPos.Y) < 1e-3f &&
-                    MathF.Abs(p[2] - warpPos.Z) < 1e-3f)
-                { radius = w.Radius; break; }
-        }
         if (radius <= 0f) return fallback;
 
-        var aim = EntryAimPoint(warpPos, radius, bot.ShipId, EntrySpreadFraction);
+        var aim = InTheMouth(EntryAimPoint(warpPos, radius, bot.ShipId, EntrySpreadFraction), warpPos, facing);
 
         // Light queue: a same-side mate already in the funnel just ahead and near
         // this bot's aim → deflect to a wider, distinct ring point (re-seeded) so
         // both don't converge on the same mouth region.
         if (FunnelMates(cs, bot, pos, warpPos) is { Count: > 0 } funnel &&
             EntryQueueYield(pos, aim, warpPos, radius, funnel, EntryQueueLookahead, EntryQueueFunnelWidth))
-            aim = EntryAimPoint(warpPos, radius, (short)(bot.ShipId ^ 0x5A5A), MathF.Min(EntrySpreadFraction + 0.2f, 0.9f));
+            aim = InTheMouth(EntryAimPoint(warpPos, radius, (short)(bot.ShipId ^ 0x5A5A), MathF.Min(EntrySpreadFraction + 0.2f, 0.9f)), warpPos, facing);
         return aim;
+    }
+
+    /// <summary>The same place on the aleph's own disc: native's aleph is a disc with a cone behind it (<c>_Utility/HitTest.cpp:254-283</c>),
+    /// and a point before the disc is outside. <see cref="EntryAimPoint"/> does not know which way the aleph faces.</summary>
+    internal static Vector3 InTheMouth(Vector3 aim, Vector3 aleph, Vector3 facing)
+    {
+        if (facing.LengthSquared() < 1e-6f) return aim;
+        var axis = facing.Normalize();
+        return aim - axis * ((aim - aleph) * axis);
     }
 
     /// <summary>P610 — gather same-side teammates in the bot's sector within
@@ -5340,7 +5388,7 @@ bool isThreat =
         // engage it instead of flying past (the P727 live test's two nine-bot
         // fleets crossed the map without a shot). Large fleets keep the P539d
         // staging/transit discipline untouched.
-        if (bot.MeetingEngagement && !HasFinaleDestination(bot) && VisibleEnemyInSector(bot, cs, cur) is not null)
+        if (bot.MeetingEngagement && !HasFinaleDestination(bot) && !LeavesFightersToGunners(bot, cs) && VisibleEnemyInSector(bot, cs, cur) is not null)
         {
             EngageCombat(bot, now, prep);
             bot.LastCluster = cur;
@@ -5351,6 +5399,7 @@ bool isThreat =
         // must not pin the strike wing in a transit sector. Escort duty handles threats.
         if (string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase)
             && !(bot.FinaleBomberActive && ResearchFinale(bot))
+            && !LeavesFightersToGunners(bot, cs)
             && HasVisibleAttacker(bot, cs, cur, now))
         {
             EngageCombat(bot, now, prep);
@@ -6679,6 +6728,7 @@ bool isThreat =
         public short TurretMount = -1;          // the turret slot it crews
         public Orientation TurretOrientation = new();
         public bool TurretSeeded;
+        public short GunnerTarget = -1;        // whom this gunner shoots at
         public double GunnerSeekSince = double.NegativeInfinity;  // board-initiate time
         public long GunnerBoardRev = -1;        // BoardFailureRevision at last initiate
         // P814b scope 3 — a docked gunner parks (defers its own launch) while a

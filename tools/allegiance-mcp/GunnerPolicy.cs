@@ -211,6 +211,39 @@ internal static class GunnerPolicy
                                Math.Clamp(-ly / mag, -1f, 1f), 0f, 1f);
     }
 
+    /// <summary>An enemy in a gunner's reach. <paramref name="Distance"/> from the bomber; the two "after" say whom it is going for.</summary>
+    internal readonly record struct GunnerTarget(short Id, float Distance, float Hull, bool AfterCarrier, bool AfterFriend);
+
+    /// <summary>How near an attacker is to its victim, and how straight it flies at it.</summary>
+    internal const float AttackReach = 1500f, AttackNose = 0.96f;
+
+    /// <summary>An enemy this near to the bomber is a danger to it whatever it does: it may only be turning for the next pass.</summary>
+    internal const float BomberGuardRing = 700f;
+
+    internal static bool GoesFor(Vector3 enemy, Vector3 nose, Vector3 victim)
+    {
+        var to = victim - enemy;
+        float far = to.Length();
+        return far < AttackReach && (far < 1f || nose * to >= AttackNose * far);
+    }
+
+    /// <summary>Port addition (Domingo 2026-12-30): what a gunner shoots at. The bomber's safety comes first: in reach, who goes for it or is
+    /// close to it. Then who goes for a friend, so that a bomber that crosses a battle helps in it; then the nearest. It finishes what it has begun and prefers a badly hit
+    /// one. Nobody in reach: the nearest, as before, so that the turret is turned already. -1 without an enemy.</summary>
+    internal static int PickTarget(IReadOnlyList<GunnerTarget> enemies, float range, short current)
+    {
+        int best = -1; float least = float.MaxValue;
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            var e = enemies[i];
+            float score = range > 0 && e.Distance <= range
+                ? e.Distance / range - (e.AfterCarrier ? 4f : e.AfterFriend ? 2f : 0f) - (e.Id == current ? 0.5f : 0f) - 0.5f * (1f - Math.Clamp(e.Hull, 0f, 1f))
+                : 10f + e.Distance;
+            if (score < least) { least = score; best = i; }
+        }
+        return best;
+    }
+
     /// <summary>The native fire gate for a turret gunner: the weapon is selected
     /// (fires) when the gunner holds fire AND the turret is on target; we tighten
     /// to "slewed within <see cref="Tuning.FireAngleRad"/> of the lead point AND

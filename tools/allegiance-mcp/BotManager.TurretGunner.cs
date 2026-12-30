@@ -191,15 +191,17 @@ internal sealed partial class BotManager
         var (weaponRange, projSpeed) = ResolveTurretBallistics(bot, cs, carrierId, turretMount);
         if (bot.Lease is not null) { LeaveIdleTurret(bot, cs, carrierId, now); AimAdoptedTurret(bot, cs, carrierId, weaponRange, projSpeed); return; }
 
-        // Pick a target: the nearest enemy threatening the carrier, fighters
-        // first, then an inbound hostile missile (native projectiles collide
+        // Pick a target: who attacks the bomber or a friend beside it, else the
+        // nearest, then an inbound hostile missile (native projectiles collide
         // with and destroy missiles — turrets legitimately shoot them down).
-        if (!TryPickGunnerTarget(cs, carrierId, bot.Side, out var targetPos, out var targetVel,
+        if (!TryPickGunnerTarget(cs, carrierId, bot.Side, weaponRange, bot.GunnerTarget, out var targetPos, out var targetVel,
                 out short targetId, out float dist) )
         {
+            bot.GunnerTarget = -1;
             cs.SendInactiveTurret();    // no target → stop firing, keep tracking neutral
             return;
         }
+        bot.GunnerTarget = targetId;
 
         Vector3 carrierPos, carrierVel;
         lock (cs.Gate)
@@ -277,12 +279,11 @@ internal sealed partial class BotManager
         return (0f, 0f);
     }
 
-    /// <summary>Pick the gunner's target: fighters/attack craft first (the
-    /// "fighters first" order), preferring enemies actually attacking the
-    /// carrier, then an inbound hostile missile; else the nearest visible enemy
-    /// ship in the carrier's sector. (Native turret projectiles hit and destroy
+    /// <summary>Pick the gunner's target among the visible enemies in the carrier's
+    /// sector (<see cref="GunnerPolicy.PickTarget"/>: who attacks the bomber, who attacks
+    /// a friend, the nearest); without one an inbound hostile missile. (Native turret projectiles hit and destroy
     /// missiles, so engaging them is legitimate.)</summary>
-    private static bool TryPickGunnerTarget(ConnectionSession cs, short carrierId, short mySide,
+    private static bool TryPickGunnerTarget(ConnectionSession cs, short carrierId, short mySide, float range, short current,
         out Vector3 targetPos, out Vector3 targetVel, out short targetId, out float dist)
     {
         targetPos = default; targetVel = default; targetId = -1; dist = float.MaxValue;
@@ -294,20 +295,33 @@ internal sealed partial class BotManager
             sector = carrier.SectorId;
             carrierPos = cp.Position;
 
-            ShipEntity? best = null; float bestD = float.MaxValue;
-            foreach (var ship in cs.World.Ships.Values)
+            float bestD = float.MaxValue;
+            var world = cs.World;
+            var enemies = new List<GunnerPolicy.GunnerTarget>();
+            foreach (var ship in world.Ships.Values)
             {
-                if (ship.IsNotVisible || ship.SideId == mySide) continue;
-                if (ship.SectorId != sector) continue;
+                if (ship.IsNotVisible || ship.IsDead || ship.IsGone || ship.SideId == mySide || world.AreAllied(mySide, ship.SideId)) continue;
+                if (ship.SectorId != sector || ship.ParentId >= 0) continue;
                 if (ship.Latest is not { } lu) continue;
                 if (CombatTargetSelector.ClassifyTargetId(ship.HullId) == BotTargetClass.MinerDrone) continue;
                 float d = (lu.Position - carrierPos).Length();
-                if (d < bestD) { bestD = d; best = ship; }
+                bool afterCarrier = false, afterFriend = false;
+                if (d <= range)
+                {
+                    var nose = lu.Orientation.GetForward();
+                    afterCarrier = d <= GunnerPolicy.BomberGuardRing || GunnerPolicy.GoesFor(lu.Position, nose, carrierPos);
+                    if (!afterCarrier)
+                        foreach (var friend in world.Ships.Values)
+                            if ((friend.SideId == mySide || world.AreAllied(mySide, friend.SideId)) && friend.SectorId == sector && friend.StationId < 0 && friend.ParentId < 0
+                                && !friend.IsDead && !friend.IsGone && friend.Latest is { } fp && GunnerPolicy.GoesFor(lu.Position, nose, fp.Position))
+                            { afterFriend = true; break; }
+                }
+                enemies.Add(new(ship.ShipId, d, lu.HullFraction, afterCarrier, afterFriend));
             }
-            if (best is { } picked && picked.Latest is { } pl)
+            if (GunnerPolicy.PickTarget(enemies, range, current) is >= 0 and var picked && world.Ships[enemies[picked].Id].Latest is { } pl)
             {
                 targetPos = pl.Position; targetVel = pl.Velocity;
-                targetId = picked.ShipId; dist = bestD;
+                targetId = enemies[picked].Id; dist = enemies[picked].Distance;
                 return true;
             }
 

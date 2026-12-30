@@ -358,6 +358,41 @@ public sealed partial class BotFixRegressionTests
         Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData _, out int _));   // it did fly
     }
 
+    /// <summary>The same for the bots' own bombers: on the way, beside an enemy base and in a battle without a base. A pilot of that role in a
+    /// borrowed fighter still turns to fight.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(true, "way", false)] [InlineData(true, "way", true)] [InlineData(true, "base", false)] [InlineData(true, "battle", false)]
+    [InlineData(false, "way", false)] [InlineData(false, "battle", false)]
+    public void Bots_bombers_keep_pushing_and_leave_fighters_to_their_gunners(bool bomber, string place, bool small)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        using var w = new Ap1dWorld();
+        Set(w.Brain, "Lease", null);   // an ordinary bot, not the AI pilot
+        short hull = bomber ? Catalog.RepresentativeCore().HullTypes.Values.First(h => h.Name == "Bomber").HullId : (short)15;
+        w.Ship(1, 0, "probe", 0, hull);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 1, hull);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, Enemy, 15, x: 900);
+        short here = w.World.Ships[1].SectorId;
+        w.World.Apply(new ExportStation { Station = Station(200, 1, place == "base" ? here : (short)3) });
+        Set(w.Brain, "ObjectivesPending", false); Set(w.Brain, "MeetingEngagement", small); Set(w.Brain, "Role", "bomber"); Set(w.Brain, "HullId", hull);
+        Set(w.Brain, "TargetSector", (short?)(place == "way" ? (short)3 : here));
+        var attackers = Get<IDictionary<short, double>>(w.Brain, "RecentAttackers");
+        bool fought = false, bombed = false;
+        for (double now = 100; now < 130; now += 0.5)
+        {
+            attackers[Enemy] = now;
+            using var _ = w.Lease.Enter();
+            Call("DriveCombat", w.Bots, w.Brain, now, null);
+            fought |= Get<short?>(w.Brain, "TargetId") == Enemy;
+            bombed |= Get<short?>(w.Brain, "TargetId") == 200;
+            w.Lease.Beat(null);
+        }
+        Assert.Equal(!bomber, fought);
+        Assert.Equal(bomber && place == "base", bombed);
+        Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData _, out int _));
+    }
+
     [Fact]
     public void AP1D_others_see_bot_at_the_name_and_the_bots_see_a_person()
     {

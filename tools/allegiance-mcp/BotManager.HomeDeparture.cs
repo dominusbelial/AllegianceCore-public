@@ -46,7 +46,7 @@ internal sealed partial class BotManager
         if (sector != key.Sector) { departure.Cleared = true; return false; }
         if (bot.OrderedCommand is not null || bot.OrderedTargetId is not null || HasFinaleDestination(bot)
             || bot.DefenseSector is not null || bot.FinaleEscort || bot.FlagTask != FlagDuty.None) return false;
-        if (departure.Screen)
+        if (departure.Screen && !LeavesFightersToGunners(bot, cs))
         {
             EngageCombat(bot, now, prep);
             bot.LastCluster = sector;

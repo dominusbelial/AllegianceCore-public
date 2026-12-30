@@ -106,6 +106,7 @@ internal sealed partial class BotManager
         bot.GunnerCarrierId = null;
         bot.TurretMount = -1;
         bot.TurretSeeded = false;
+        bot.GunnerTarget = -1;
         bot.TurretOrientation = new Orientation();
         bot.GunnerSeekSince = double.NegativeInfinity;
         bot.GunnerBoardRev = -1;

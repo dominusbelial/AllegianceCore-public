@@ -235,7 +235,7 @@ internal sealed partial class BotManager
             if (!cs.World.Ships.TryGetValue(carrierId, out var carrier) || carrier.Latest is not { } pose) { cs.CommandControls(still); return; }
             (from, velocity) = (pose.Position, pose.Velocity);
         }
-        if (!TryPickGunnerTarget(cs, carrierId, bot.Side, out var at, out var moves, out short target, out float distance))
+        if (!TryPickGunnerTarget(cs, carrierId, bot.Side, range, bot.TargetId ?? -1, out var at, out var moves, out short target, out float distance))
         { bot.TargetId = null; cs.CommandControls(still); return; }
         bot.TargetId = target;
         var aim = GunnerPolicy.TryLead(from, velocity, at, moves, speed, out var lead, out _) && lead.LengthSquared() > 1e-6f ? lead : at - from;

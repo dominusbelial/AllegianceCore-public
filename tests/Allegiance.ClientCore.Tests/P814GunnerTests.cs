@@ -363,4 +363,25 @@ public sealed class P814GunnerTests(ITestOutputHelper output)
         }
         output.WriteLine($"civs checked: {checkedCivs}");
     }
+
+    /// <summary>The bomber first, then a friend beside it, then the nearest; and a gunner finishes what it has begun.</summary>
+    [Fact]
+    public void A_gunner_secures_the_bomber_first_and_then_helps_its_friends()
+    {
+        static GunnerPolicy.GunnerTarget E(short id, float far, bool bomber = false, bool friend = false, float hull = 1) => new(id, far, hull, bomber, friend);
+        static short Pick(short current, params GunnerPolicy.GunnerTarget[] enemies) => GunnerPolicy.PickTarget(enemies, 1000, current) is >= 0 and var i ? enemies[i].Id : (short)-1;
+        Assert.Equal(3, Pick(-1, E(1, 100), E(2, 200, friend: true), E(3, 990, bomber: true)));
+        Assert.Equal(3, Pick(2, E(1, 100), E(2, 200, friend: true, hull: 0.05f), E(3, 990, bomber: true)));   // it drops a nearly beaten one for the bomber
+        Assert.Equal(2, Pick(1, E(1, 100, hull: 0.05f), E(2, 950, friend: true)));
+        Assert.Equal(1, Pick(-1, E(1, 300), E(2, 500)));
+        Assert.Equal(2, Pick(2, E(1, 300), E(2, 500)));                                                      // no swinging from one to the other
+        Assert.Equal(1, Pick(2, E(1, 300), E(2, 900)));
+        Assert.Equal(1, Pick(-1, E(1, 900), E(2, 1100, bomber: true)));                                      // it cannot reach the other one
+        Assert.Equal(2, Pick(-1, E(1, 3000), E(2, 1100)));
+        Assert.Equal(-1, Pick(-1));
+        var nose = new Vector3(1, 0, 0);
+        Assert.True(GunnerPolicy.GoesFor(default, nose, new(800, 50, 0)));
+        Assert.False(GunnerPolicy.GoesFor(default, nose, new(-800, 0, 0)));
+        Assert.False(GunnerPolicy.GoesFor(default, nose, new(5000, 0, 0)));
+    }
 }
