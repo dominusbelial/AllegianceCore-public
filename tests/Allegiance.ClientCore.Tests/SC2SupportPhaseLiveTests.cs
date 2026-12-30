@@ -82,6 +82,13 @@ public sealed class SC2SupportPhaseLiveTests(ITestOutputHelper output)
                 var supportInBattle = new Dictionary<short, (int InBattle, int Total)> { [0] = new(), [1] = new() };
                 var supportPairs = new Dictionary<short, (int MutualHome, int Total)> { [0] = new(), [1] = new() };
                 var holdSince = new Dictionary<string, (short Target, double At)>();
+                // A pilot on its way (back from the base after a loss, a refit or a refill) is not parked: a stay away from the
+                // battle scores only after this long. Since the bots aim better (CR1) scouts are lost more often, and the
+                // ways back alone brought the share under the bar.
+                const double wayBackSeconds = 60;
+                var awaySince = new Dictionary<string, double>();
+                // Short repairs at home keep restarting that clock, so the time really spent in the battle has its own bar.
+                var presence = new Dictionary<short, (int InBattle, int Total)> { [0] = new(), [1] = new() };
                 double longestHold = 0;
                 var samples = new List<object>();
                 var staleness = new List<object>();
@@ -127,7 +134,7 @@ public sealed class SC2SupportPhaseLiveTests(ITestOutputHelper output)
                         var holder = holders.Cast<object>().FirstOrDefault(h => Get<string>(h, "Name") == bot.Name);
                         bool eligible = holder is not null && !TryGet<bool>(holder, "IsPod")
                             && !TryGet<bool>(holder, "PodDocked") && !TryGet<bool>(holder, "SupportRefitting");
-                        if (!eligible) continue;
+                        if (!eligible) { awaySince.Remove(bot.Name); continue; }
                         bool inBattle = bot.Sector == anchors[bot.Side];
                         // Following the phase = in the anchor sector, or at home
                         // repairing a damaged own-side station (the sanctioned
@@ -139,7 +146,12 @@ public sealed class SC2SupportPhaseLiveTests(ITestOutputHelper output)
                         float? heldFraction = held is { } hf ? HeldFraction(holder!, hf) : null;
                         bool genuineHomeRepair = !inBattle && heldFraction is { } frac && frac is > 0f and < .85f;
                         var (ib, tot) = supportInBattle[bot.Side];
-                        supportInBattle[bot.Side] = (ib + (inBattle || stationRepair || genuineHomeRepair ? 1 : 0), tot + 1);
+                        presence[bot.Side] = (presence[bot.Side].InBattle + (inBattle ? 1 : 0), presence[bot.Side].Total + 1);
+                        bool follows = inBattle || stationRepair || genuineHomeRepair;
+                        if (follows) awaySince.Remove(bot.Name);
+                        else awaySince.TryAdd(bot.Name, now);
+                        if (follows || now - awaySince[bot.Name] > wayBackSeconds)
+                            supportInBattle[bot.Side] = (ib + (follows ? 1 : 0), tot + 1);
                         // Mutual home repair: a support pilot holding another support pilot outside the battle sector.
                         if (holder is not null && held is { }
                             && holders.Cast<object>().Any(h => Get<short>(h, "ShipId") == held))
@@ -227,6 +239,9 @@ public sealed class SC2SupportPhaseLiveTests(ITestOutputHelper output)
                     var (mh, mt) = supportPairs[side];
                     double fraction = tot == 0 ? 0 : (double)ib / tot;
                     output.WriteLine($"[p791-gate] side={side} inBattleOrStation={ib}/{tot} ({fraction:P1}) mutualHomeRepair={mh}/{mt} longestHold={longestHold:F1}s gameOver={gameOverSeen} nextMatch={nextMatchSeen}");
+                    double present = (double)presence[side].InBattle / Math.Max(1, presence[side].Total);
+                    output.WriteLine($"[p791-gate] side={side} really in the battle sector {presence[side].InBattle}/{presence[side].Total} ({present:P1})");
+                    Assert.True(present >= 0.10, $"P791: the support pilots of side {side} were in the battle sector for only {present:P1} of their samples (18 % in the worst normal match; when they never go, one side stays under 4 %)");
                     Assert.True(tot > 20, "not enough support-pilot samples collected");
                     Assert.True(fraction >= 0.60, $"P791: only {fraction:P1} of support-pilot samples on side {side} followed the phase (in the battle sector or repairing a damaged own station); the unfixed base run measured 0.0%");
                     Assert.Equal(0, mh);
