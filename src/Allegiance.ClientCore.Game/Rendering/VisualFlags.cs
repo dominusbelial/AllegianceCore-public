@@ -126,6 +126,12 @@ public static class VisualFlags
     /// pack for more than native's picture. See <see cref="Sky.PlanetLook"/>.</summary>
     public const string PlanetsKey = "space.planets";
 
+    /// <summary>Lightning in the clouds of some sectors' skies (<see cref="Sky.SkyStorm"/>). Native's sky never changes.</summary>
+    public const string SkyLightningKey = "space.lightning";
+
+    /// <summary>Huge rocks that circle in the sky and pass the sun, mostly covering a part of it (<see cref="Sky.SkyBody"/>). Native has nothing like it.</summary>
+    public const string EclipsesKey = "space.eclipses";
+
     /// <summary>LA1 — the sky the player flies in also stands behind the main menu, its pages and the server list, darker under pages of text.
     /// Native draws the artwork of its intro screen there (<c>WinTrek/introscreen.cpp:1184</c>). The player's own <c>menu.jpg</c> comes first. Not in the browser.</summary>
     public const string MenuSkyKey = "menu.sky";
@@ -423,6 +429,18 @@ public static class VisualFlags
             "the sector's planet as a real globe with a night side (new sky only)",
             VisualFlagKind.Toggle,
             DefaultOn: true),
+        // Asked for by the owner on 2026-12-30.
+        new VisualFlag(
+            SkyLightningKey,
+            "Lightning in the sky",
+            "far-off storms flash in the clouds of some sectors (new sky only)",
+            VisualFlagKind.Toggle),
+        // Asked for by the owner on 2026-12-30.
+        new VisualFlag(
+            EclipsesKey,
+            "Eclipses",
+            "huge rocks circle in the sky and pass the sun (needs the new sky and the new sun)",
+            VisualFlagKind.Toggle),
         // LA1 — on: the owner chose the picture for everyone on 2026-12-28.
         new VisualFlag(
             MenuPictureKey,

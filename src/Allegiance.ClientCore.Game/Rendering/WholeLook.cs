@@ -29,7 +29,7 @@ public static class WholeLooks
     /// <summary>Without the switches that need a restart (the HDR scene) or belong to the HUD, except the pre-lock sign, which is not
     /// the original's.</summary>
     public const string OriginalVisuals =
-        "subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,"
+        "subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,space.lightning=off,space.eclipses=off,"
         + "aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,aleph.look=classic,shots.look=classic,laserCannon.look=standard,"
         + "shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,"
         + "stationRing.look=classic,explosions.light=standard,explosions.fire=standard,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
@@ -40,7 +40,8 @@ public static class WholeLooks
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =
         "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,stationRing.look=a,explosions.light=a,heavyWeapons.look=a,"
-        + "engine.glowFromThrust=on,engine.glowFade=on,modelLights.look=b,factionArt.look=b,chaff.look=a,hud.preLock=on,ships.damageWear=on,stations.damageWear=on";
+        + "engine.glowFromThrust=on,engine.glowFade=on,modelLights.look=b,factionArt.look=b,chaff.look=a,hud.preLock=on,ships.damageWear=on,stations.damageWear=on,"
+        + "space.lightning=on,space.eclipses=on";
 
     private static readonly VisualFlag[] Covered = [.. OriginalVisuals.Split(',').Select(pair => VisualFlags.Find(pair.Split('=')[0])).OfType<VisualFlag>()];
 

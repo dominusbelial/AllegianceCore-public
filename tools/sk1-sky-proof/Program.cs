@@ -54,6 +54,95 @@ switch (args[0])
             .Select(c => new Shot($"{args[1]}-{c.ClusterId}", c.ClusterId, SectorLook.From(c).CloudDirection)).ToArray();
         return Views.Run(art, args[1], args[2], size[0], size[1], shots);
     }
+    // eclipse <out dir> <WxH> <seconds, 0 = a still> <clock speed> <sector> <form>:<miss, in halves of the sun>...: films or stills of a rock passing the sun.
+    case "eclipse":
+    {
+        int[] size = [.. args[2].Split('x').Select(int.Parse)];
+        int frames = (int)(30 * float.Parse(args[3])), speed = int.Parse(args[4]);
+        var c = Sectors(Agreed.Map).First(s => s.ClusterId == short.Parse(args[5]));
+        var look = SectorLook.From(c);
+        float core = look.Sun.CoreDegrees * MathF.PI / 180f;
+        var shots = args.Skip(6).Select(spec =>
+        {
+            var part = spec.Split(':');
+            var form = Enum.Parse<SkyBodyForm>(part[0]);
+            float miss = float.Parse(part[1]) * core;
+            var along = Vector3.Normalize(Vector3.Cross(look.SunDirection, new Vector3(0.25f, -0.1f, 1f)));
+            // Passes the sun's middle at second 2000, always at this distance from it.
+            var body = new SkyBody(form, 4711 + (int)form, look.SunDirection, along, core * 1.8f, miss, 500, 1e12, 0f, 0.25f, Vector3.Normalize(new Vector3(0.3f, 0.5f, 1f)));
+            var view = Vector3.Normalize(look.SunDirection - along * 0.10f - Vector3.UnitZ * 0.05f);
+            if (part.Length > 3) view = -look.SunDirection;   // the side of the ship the sun lights
+            return new Shot("eclipse-" + string.Join('-', part), c.ClusterId, view) { Sun = true, SkyLight = true, Eclipse = (body, 2000 - frames / 60.0 * speed + (part.Length > 2 ? float.Parse(part[2]) : 0)),
+                Offset = new(-0.55f, -0.35f), Fill = 0.24f, Turn = 60f, ClockSpeed = speed, Frames = frames, Film = frames > 0 ? _ => (view, []) : null };
+        }).ToArray();
+        return Views.Run(art, Agreed.Map, args[1], size[0], size[1], shots);
+    }
+    // events <WxH>: frame times looking at the sun and at a storm, without and with the eclipse and the lightning, twice. Alone on the machine.
+    case "events":
+    {
+        int[] size = [.. args[1].Split('x').Select(int.Parse)];
+        var c = Sectors(Agreed.Map).First(s => s.ClusterId == 1050);
+        var look = SectorLook.From(c);
+        float core = look.Sun.CoreDegrees * MathF.PI / 180f;
+        var along = Vector3.Normalize(Vector3.Cross(look.SunDirection, new Vector3(0.25f, -0.1f, 1f)));
+        SkyBody Rock(SkyBodyForm form) => new(form, 4711, look.SunDirection, along, core * 1.8f, 0.3f * core, 500, 1e12, 0f, 0.25f, Vector3.UnitZ);
+        var cloud = SkyStorm.PlacesOf(ProceduralSky.Create(look, 256, 8)!)[0];
+        // The switches stay on once set, so the views without them come first; "far" has the rock behind the pilot.
+        Shot[] shots = [new("sun-off", 1050, look.SunDirection) { Sun = true }, new("cloud-off", 1050, cloud) { Sun = true }, new("sun-off2", 1050, look.SunDirection) { Sun = true }, new("cloud-off2", 1050, cloud) { Sun = true },
+            .. new[] { "", "2" }.SelectMany(n => new Shot[] { new("eclipse" + n, 1050, look.SunDirection) { Sun = true, Eclipse = (Rock(SkyBodyForm.Boulder), 2000) },
+                new("swarm" + n, 1050, look.SunDirection) { Sun = true, Eclipse = (Rock(SkyBodyForm.Swarm), 2000) }, new("storm" + n, 1050, cloud) { Sun = true, Storm = 5 }, new("sprites" + n, 1050, cloud) { Sun = true, Storm = 6 } })];
+        return Views.Run(art, Agreed.Map, work, size[0], size[1], shots, timing: true);
+    }
+    // storm <map> <out dir> <WxH> <seconds> <seed> [sector]...: a film of the lightning, looking at each storm of the sectors. Without a sector: only the list.
+    // eclipses <map>: when, in the first hour of a match, a rock covers at least a twentieth of each sector's sun, and how much at most.
+    case "eclipses":
+        foreach (var c in Sectors(args[1]))
+        {
+            var look = SectorLook.From(c);
+            var bodies = SkyBody.Of(look);
+            float core = look.Sun.CoreDegrees * MathF.PI / 180f;
+            var found = new List<string>();
+            (int From, float Most)? open = null;
+            for (int s = 0; s <= 3600; s++)
+            {
+                float covered = bodies.Length == 0 ? 0f : bodies.Max(b => b.Covered(s, core));
+                if (covered >= 0.05f) open = (open?.From ?? s, Math.Max(open?.Most ?? 0f, covered));
+                else if (open is { } o) { found.Add($"{o.From / 60}:{o.From % 60:00}-{s / 60}:{s % 60:00} {o.Most:P0}"); open = null; }
+            }
+            Console.WriteLine($"{c.ClusterId} {c.Name,-11} sun {look.HasSun} {look.Sun.CoreDegrees:0.00} deg, {string.Join('+', bodies.Select(b => $"{b.Form}/{b.Period:0}s"))}: {string.Join("  ", found)}");
+        }
+        return 0;
+    // stormlight: how bright the clouds are where the storms stand.
+    case "stormlight":
+        foreach (var c in Sectors(args[1]))
+        {
+            var sky = ProceduralSky.Create(SectorLook.From(c), 256, 8)!;
+            var random = new Random(1);
+            float all = 0f; for (int i = 0; i < 3000; i++) all += SkyStorm.Brightness(sky, Vector3.Normalize(new(random.NextSingle() - .5f, random.NextSingle() - .5f, random.NextSingle() - .5f))) / 3000f;
+            Console.WriteLine($"{c.ClusterId} {c.Name,-11} sky {all:0.000} storms " + string.Join("  ", SkyStorm.PlacesOf(sky).Select(p => {
+                var v = Enumerable.Range(0, 400).Select(_ => SkyStorm.Brightness(sky, Vector3.Normalize(p + 0.22f * new Vector3(2 * random.NextSingle() - 1, 2 * random.NextSingle() - 1, 2 * random.NextSingle() - 1)))).Order().ToArray();
+                return $"at {SkyStorm.Brightness(sky, p):0.00} around {v[40]:0.00}/{v[200]:0.00}/{v[360]:0.00}"; })));
+        }
+        return 0;
+    // sprites: the same with a sprite after every stroke.
+    case "storm" or "sprites":
+    {
+        int[] size = [.. args[3].Split('x').Select(int.Parse)];
+        var only = args.Skip(6).Select(short.Parse).ToArray();
+        var shots = new List<Shot>();
+        foreach (var c in Sectors(args[1]))
+        {
+            var look = SectorLook.From(c);
+            var places = SkyStorm.PlacesOf(ProceduralSky.Create(look, 256, 8)!);
+            Console.WriteLine($"{c.ClusterId} {c.Name,-12} {look.Family,-9} {places.Length} storm(s)");
+            // Sprites stand above the storm.
+            if (args[0] == "sprites" && places.Length > 0) places[0] = Vector3.Normalize(places[0] + Vector3.UnitZ * 0.24f);
+            if (Environment.GetEnvironmentVariable("STORM_PLACE") is { } which && places.Length > int.Parse(which)) places[0] = places[int.Parse(which)];
+            if (only.Contains(c.ClusterId) && places.Length > 0)
+                shots.Add(new Shot($"{args[0]}-{c.ClusterId}", c.ClusterId, places[0]) { Storm = int.Parse(args[5]), Frames = 30 * int.Parse(args[4]), Film = _ => (places[0], []) });
+        }
+        return shots.Count == 0 ? 0 : Views.Run(art, args[1], args[2], size[0], size[1], shots);
+    }
     // measure [corpus | <map>...]: the readability budget for every sector. Without a name: every map we ship.
     case "measure":
     {

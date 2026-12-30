@@ -96,6 +96,15 @@ internal sealed class SunRenderer : IDisposable
             SunProfile.HaloEnd * sun.CoreDegrees, Xna(sun.Glow) * (sun.Halo * share * sky.SunSeen), Add);
     }
 
+    /// <summary>The ring of light around whatever hides the sun: the more of it is covered, the more it shows. Drawn before the thing that covers.</summary>
+    public void DrawCorona(SkyDraw sky, float covered)
+    {
+        if (!sky.Look.HasSun || sky.Glimpse || covered < 0.35f) return;
+        float t = (covered - 0.35f) / 0.65f;
+        var sun = sky.Look.Sun;
+        Draw(sky.View, sky.Projection, Toward(sky.Look), _halo, _white, SunProfile.HaloEnd * sun.CoreDegrees * 1.15f, Xna(sun.Glow) * (0.9f * sun.Halo * t * t * (3f - 2f * t)), Add);
+    }
+
     /// <summary>The part of the glow that lies over the scene. Only with a test of what covers the sun: without one it would shine
     /// through a station.</summary>
     public void DrawVeil(Matrix view, Matrix projection, SectorLook look)
