@@ -325,4 +325,23 @@ public sealed partial class BotFixRegressionTests
         Assert.Equal("support", Get<string>(bot, "Role")); Assert.NotNull(Get<TechLoadoutSelector.Selection?>(bot, "PreviousLegalLoadout"));
     }
 
+
+    /// <summary>A pilot that has gone to do something else lets go of its patient; one that still looks after it does not.</summary>
+    [Fact]
+    public void A_repair_nobody_looks_after_any_more_ends()
+    {
+        Assert.False(BotManager.HoldIsForgotten(true, 100, 100.5));
+        Assert.False(BotManager.HoldIsForgotten(true, 100, 100 + BotManager.HoldForgottenSeconds));
+        Assert.True(BotManager.HoldIsForgotten(true, 100, 102.5));
+        Assert.False(BotManager.HoldIsForgotten(false, 100, 200));
+    }
+
+    /// <summary>The way to the battle is not a place to shoot at passing enemies.</summary>
+    [Fact]
+    public void A_repair_pilot_fights_only_where_the_battle_is()
+    {
+        Assert.True(BotManager.GuardsHere(3, 3));
+        Assert.False(BotManager.GuardsHere(3, 0));
+        Assert.True(BotManager.GuardsHere(null, 0));
+    }
 }

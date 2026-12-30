@@ -354,6 +354,7 @@ internal sealed partial class BotManager
     /// <summary>The repairs of a bomber's own nanite pilots, counted and written down like all others.</summary>
     private void NoteBomberRepair(ActiveBot bot, short bomber, short sector, float hull, bool near, double now)
     {
+        bot.SupportHoldSeen = now;
         if (bot.SupportHoldTarget is { } held && (held != bomber || hull >= 1f))
         {
             if (held == bomber)

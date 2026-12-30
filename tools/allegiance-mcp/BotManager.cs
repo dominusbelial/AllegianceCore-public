@@ -5201,6 +5201,7 @@ bool isThreat =
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
+        ReleaseForgottenHold(bot, now);
         WatchBaseTruce(bot, cs.World, now);
         Speak(bot, cs, now);
         UpdateInfectionHunt(bot, cs, now);
@@ -6633,6 +6634,8 @@ bool isThreat =
         // drop. Reset in ResetNewLife.
         public short? SupportHoldTarget;
         public double SupportHoldSince;
+        /// <summary>When the hold was last looked at; see ReleaseForgottenHold.</summary>
+        public double SupportHoldSeen;
         public float SupportHoldLast = 1f;
         public double SupportHoldImproveAt;
         public short SupportCooldownTarget = -1;

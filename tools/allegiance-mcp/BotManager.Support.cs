@@ -363,6 +363,7 @@ internal sealed partial class BotManager
             }
             else if (DriveCommanderOrder(bot, now))
             {
+                bot.SupportHoldSeen = now;
                 // Keep the hold bookkeeping honest on this path — the pick/hold
                 // machinery below never runs here, so the stale AUTONOMOUS hold used
                 // to linger forever (the SC2SupportPhase gate read it as one endless
@@ -421,7 +422,8 @@ internal sealed partial class BotManager
             return true;
         }
         bot.TargetId = null; bot.SupportTraceTarget = null;
-        if (TryGuardFire(bot, cs, pos, sector, pos, GuardReach)) return true;
+        // Only where the battle is: elsewhere every passing enemy would keep the pilot from the ships that need it.
+        if (GuardsHere(phase.AnchorSector, sector) && TryGuardFire(bot, cs, pos, sector, pos, GuardReach)) return true;
         // P791 — follow the side's phase: go to the battle sector and repair
         // THERE (the pick above already scored only the current sector). Recall
         // to observed damaged stations first; never inspect server entities or a
@@ -481,6 +483,18 @@ internal sealed partial class BotManager
         return true;
     }
 
+    internal const double HoldForgottenSeconds = 2.0;
+
+    /// <summary>A repair pilot that does something else (flies home for fuel or repairs, leaves for another job)
+    /// is no longer repairing. Without this the old hold kept counting past the leash, and the ship it had left
+    /// still looked taken care of.</summary>
+    internal static bool HoldIsForgotten(bool holds, double lastSeen, double now) => holds && now - lastSeen > HoldForgottenSeconds;
+
+    private static void ReleaseForgottenHold(ActiveBot bot, double now)
+    {
+        if (HoldIsForgotten(bot.SupportHoldTarget is not null, bot.SupportHoldSeen, now)) bot.SupportHoldTarget = null;
+    }
+
     // P791 — hold/drop bookkeeping for the picked repair target: starts a hold
     // when the target changes, tracks the last observed fraction (improvement is
     // measured per observation), and drops the hold when the target went full
@@ -490,6 +504,7 @@ internal sealed partial class BotManager
     private RepairTarget? ApplyRepairHold(ActiveBot bot, ConnectionSession cs, RepairTarget? target, double now,
         short sector, short? battleSector)
     {
+        bot.SupportHoldSeen = now;
         float Observed(short id)
         {
             if (cs.World.Stations.ContainsKey(id) && cs.World.StationLive.TryGetValue(id, out var st)) return st.HullFraction;
@@ -631,7 +646,7 @@ internal sealed partial class BotManager
     }
 
     /// <summary>How near an enemy must be before a repair pilot with nobody to repair shoots at it.</summary>
-    internal const float GuardReach = 1200f;
+    internal const float GuardReach = 400f;
 
     /// <summary>The normal gun a repair pilot carries on a spare fixed mount, if its ship has one.</summary>
     private static (short Part, int Mount)? GuardGun(ActiveBot bot)
@@ -652,6 +667,8 @@ internal sealed partial class BotManager
     /// <summary>With a normal gun on board the nanite gun fires alone.</summary>
     internal static int NaniteFire(IEnumerable<ExpandedPartData> parts, short nanite, bool second) => second
         ? ShipControlState.OneWeapon | parts.First(p => p.PartId == nanite).MountId : ShipControlState.AllWeapons;
+
+    internal static bool GuardsHere(short? battle, short sector) => battle is not { } there || there == sector;
 
     /// <summary>Nobody near needs a repair: the pilot shoots the nearest enemy, but stays within the leash of its place.</summary>
     private static bool TryGuardFire(ActiveBot bot, ConnectionSession cs, Vector3 pos, short sector, Vector3 center, float leash)
