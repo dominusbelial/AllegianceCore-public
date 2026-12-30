@@ -190,14 +190,14 @@ public sealed class AP1BDirectorTests
         for (int i = 0; i < 60 * 120; i++)
         {
             own += new Vector3(0, 0, -300 * Dt);                      // 300 m/s for two minutes
-            var subject = i / 600 % 2 == 0 ? own + new Vector3(900, 100, -1500) : (Vector3?)null;
-            var (view, lens, eye, _) = director.Update(Dt, Snap(own, subject, $"{i / 1200}"), Vector3.Backward, 12, 24, Aspect);
+            var subject = i / 1800 % 2 == 0 ? own + new Vector3(900, 100, -1500) : (Vector3?)null;
+            var (view, lens, eye, _) = director.Update(Dt, Snap(own, subject, $"{i / 3600}"), Vector3.Backward, 12, 24, Aspect);
             kinds.Add(director.Kind);
             Assert.InRange((eye - own).Length(), 15f, 400f);
             var at = Vector4.Transform(new Vector4(own - eye, 1f), view * lens);
             Assert.True(at.W > 0f && MathF.Abs(at.X / at.W) < 0.95f && MathF.Abs(at.Y / at.W) < 0.95f, $"frame {i}, {director.Kind}: {at / at.W}");
         }
-        Assert.Equal([ShotKind.Chase, ShotKind.Orbit, ShotKind.FlyBy, ShotKind.Pass], kinds.Order());
+        Assert.Equal(new[] { ShotKind.Chase, ShotKind.Orbit, ShotKind.FlyBy, ShotKind.Hold, ShotKind.Pass }.Order(), kinds.Order());
     }
 
     [Fact]
@@ -208,9 +208,211 @@ public sealed class AP1BDirectorTests
         for (int i = 0; i < 180; i++) director.Update(Dt, Snap(default, null, ""), Vector3.Backward, 12, 24, Aspect);
         Matrix view = default; Vector3 eye = default;
         for (int i = 0; i < 180; i++) (view, _, eye, _) = director.Update(Dt, Snap(default, bomber, "EscortBomber"), Vector3.Backward, 12, 24, Aspect);
-        Assert.Equal(ShotKind.FlyBy, director.Kind);
+        Assert.Equal(ShotKind.Hold, director.Kind);
         Assert.InRange(Off(view, eye, bomber), 0f, 25f);
         Assert.InRange(Off(view, eye, Vector3.Zero), 0f, 40f);
+    }
+
+    [Fact]
+    public void A_moment_with_a_target_is_the_F11_view_of_it()
+    {
+        var director = new Director(3);
+        var f11 = new TargetHoldCamera();
+        for (int i = 0; i < 100; i++)
+        {
+            var own = new Vector3(0, 0, -200 * Dt * i);
+            var target = new Vector3(600 - 3f * i, 50, -900);
+            var snap = new DirectorSnapshot([], own, false, false) { Pilot = new(Vector3.Backward, target, "Duel", Vector3.Up) };
+            var (_, _, eye, _) = director.Update(Dt, snap, Vector3.Backward, 12, 24, Aspect);
+            Assert.Equal(ShotKind.Hold, director.Kind);
+            Assert.InRange((eye - f11.Hold(own, Vector3.Up, target, 12, Dt).Eye).Length(), 0f, 0.01f);
+        }
+    }
+
+    [Fact]
+    public void In_a_fight_every_shot_has_the_ship_and_what_it_fires_at()
+    {
+        var director = new Director(3);
+        for (int i = 0; i < 200; i++) director.Update(Dt, Snap(default, null, "x"), Vector3.Backward, 12, 24, Aspect);
+        var kinds = new HashSet<ShotKind>();
+        for (int i = 0; i < 60 * 60; i++)
+        {
+            float turn = i / 60f * 0.4f;                              // the enemy circles the ship, which rolls all the while
+            var enemy = new Vector3(MathF.Sin(turn), 0.3f * MathF.Sin(turn * 2), -MathF.Cos(turn)) * 700f;
+            var top = Vector3.Transform(Vector3.Up, Matrix.CreateRotationZ(turn * 1.7f));
+            var snap = new DirectorSnapshot([], default, false, false) { Pilot = new(Vector3.Normalize(-enemy), enemy, "x", top) { Fight = true } };
+            var (view, lens, eye, _) = director.Update(Dt, snap, Vector3.Backward, 12, 24, Aspect);
+            if (i < 60) continue;                                     // half a second to notice, half to get there
+            kinds.Add(director.Kind);
+            Assert.True(InPicture(view, lens, eye, Vector3.Zero), $"ship, frame {i}, {director.Kind}");
+            Assert.True(InPicture(view, lens, eye, enemy), $"enemy, frame {i}, {director.Kind}");
+        }
+        Assert.Equal(new[] { ShotKind.FlyBy, ShotKind.Hold }.Order(), kinds.Order());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Whoever_is_after_the_ship_gets_its_shots(bool fights)
+    {
+        var director = new Director(3);
+        Vector3 enemy = new(500, 0, -900), chaser = new(100, 60, 500);
+        var seen = new HashSet<(ShotKind, bool)>();
+        for (int i = 0; i < 60 * 120; i++)
+        {
+            var snap = new DirectorSnapshot([], default, false, false) { Pilot = new(Vector3.Backward, fights ? enemy : null, "x", Vector3.Up) { Fight = fights, Chaser = chaser } };
+            var (view, lens, eye, _) = director.Update(Dt, snap, Vector3.Backward, 12, 24, Aspect);
+            if (director.TimeInShot < 1.5) continue;                  // on its way
+            Assert.True(InPicture(view, lens, eye, Vector3.Zero), $"ship, frame {i}, {director.Kind}");
+            bool on = InPicture(view, lens, eye, chaser), other = InPicture(view, lens, eye, enemy);
+            Assert.True(on || fights && other, $"frame {i}, {director.Kind}");
+            seen.Add((director.Kind, on && !other));
+        }
+        Assert.Contains((ShotKind.Hold, true), seen);
+        Assert.Contains((ShotKind.FlyBy, true), seen);
+        if (fights) { Assert.Contains((ShotKind.Hold, false), seen); Assert.Contains((ShotKind.FlyBy, false), seen); }
+    }
+
+    [Fact]
+    public void An_enemy_is_after_the_ship_when_it_fires_at_it_or_keeps_its_nose_on_it()
+    {
+        var watch = new Chaser();
+        Chaser.Enemy Behind(int id, bool aims, bool fires = false, float far = 600) => new(id, new(0, 0, far), aims ? Vector3.Forward : Vector3.Right, fires);
+        Assert.Null(watch.Watch(0, default, [Behind(4, true)]));                       // passes by
+        Assert.Null(watch.Watch(0.5, default, [Behind(4, false)]));
+        Assert.Null(watch.Watch(1, default, [Behind(4, true)]));
+        Assert.Equal(4, watch.Watch(2.1, default, [Behind(4, true)]));                 // stays
+        Assert.Equal(4, watch.Watch(3, default, [Behind(4, false), Behind(5, true, true)]));   // no flicker
+        Assert.Equal(5, watch.Watch(5, default, [Behind(4, false), Behind(5, true, true)]));
+        Assert.Null(watch.Watch(6, default, []));
+        Assert.Equal(7, watch.Watch(7, default, [Behind(7, false, true)]));
+        Assert.Null(new Chaser().Watch(0, default, [Behind(7, true, true, 5000)]));
+    }
+
+    [Fact]
+    public void Only_shots_that_come_close_are_fire_at_the_ship()
+    {
+        Assert.True(Chaser.ComesClose(new(0, 5, 500), new(0, 0, -600), default, default, 36));
+        Assert.False(Chaser.ComesClose(new(0, 200, 500), new(0, 0, -600), default, default, 36));
+        Assert.False(Chaser.ComesClose(new(0, 5, 500), new(0, 0, 600), default, default, 36));
+    }
+
+    [Fact]
+    public void Targets_that_change_all_the_time_do_not_make_it_flicker()
+    {
+        var director = new Director(3);
+        int cuts = 0;
+        for (int i = 0; i < 60 * 30; i++)
+        {
+            var target = i / 20 % 2 == 0 ? new Vector3(900, 0, -900) : new Vector3(-900, 0, 900);   // three times a second
+            if (director.Update(Dt, Snap(default, target), Vector3.Backward, 12, 24, Aspect).ShotChanged) cuts++;
+        }
+        Assert.InRange(cuts, 1, 15);
+    }
+
+    private static float AboveTheShip(Vector3 eye, Vector3 own, Vector3 top) => Vector3.Dot(Vector3.Normalize(eye - own), top);
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(90f)]
+    [InlineData(180f)]
+    public void The_camera_is_on_the_upper_side_however_the_ship_is_rolled(float degrees)
+    {
+        var top = Vector3.Transform(Vector3.Up, Matrix.CreateRotationZ(MathHelper.ToRadians(degrees)));
+        var director = new Director(7);
+        int below = 0, all = 60 * 120;
+        for (int i = 0; i < all; i++)
+        {
+            var subject = i / 600 % 2 == 0 ? new Vector3(900, 100, -1500) : (Vector3?)null;
+            var snap = new DirectorSnapshot([], default, false, false) { Pilot = new(Vector3.Backward, subject, $"{i / 1200}", top) };
+            var (_, _, eye, _) = director.Update(Dt, snap, Vector3.Backward, 12, 24, Aspect);
+            if (AboveTheShip(eye, default, top) < 0f) below++;
+        }
+        Assert.InRange(below / (float)all, 0f, 0.05f);
+    }
+
+    [Fact]
+    public void A_quick_roll_does_not_swing_the_picture()
+    {
+        var director = new Director(7);
+        Vector3 last = default; float fastest = 0f;
+        for (int i = 0; i < 60 * 20; i++)
+        {
+            var top = Vector3.Transform(Vector3.Up, Matrix.CreateRotationZ(MathF.Min(i / 60f * 3f, MathF.PI)));   // half a turn in a second
+            var snap = new DirectorSnapshot([], default, false, false) { Pilot = new(Vector3.Backward, null, "", top) };
+            var (_, _, eye, cut) = director.Update(Dt, snap, Vector3.Backward, 12, 24, Aspect);
+            if (i > 0 && !cut) fastest = MathF.Max(fastest, (eye - last).Length() / Dt);
+            last = eye;
+        }
+        Assert.InRange(fastest, 0f, 150f);
+    }
+
+    private static DirectorSnapshot Leaving(Vector3 own, Vector3? planet, Vector3 top, int number = 1, ILaunchViewWalls? walls = null) =>
+        new([], own, false, false) { Pilot = new(Vector3.Backward, new Vector3(0, 0, -3000), "Travel", top) { Launch = new(number, default, 150f, planet, walls) } };
+
+    private static bool InPicture(Matrix view, Matrix lens, Vector3 eye, Vector3 what)
+    {
+        var at = Vector4.Transform(new Vector4(what - eye, 1f), view * lens);
+        return at.W > 0f && MathF.Abs(at.X / at.W) < 1f && MathF.Abs(at.Y / at.W) < 1f;
+    }
+
+    [Theory]
+    [InlineData(0f)]
+    [InlineData(180f)]
+    public void A_launch_shows_the_ship_with_the_station_behind_it(float degrees)
+    {
+        var top = Vector3.Transform(Vector3.Up, Matrix.CreateRotationZ(MathHelper.ToRadians(degrees)));
+        var director = new Director(5);
+        for (int i = 0; i < 60; i++) director.Update(Dt, Snap(new(5000, 0, 0), null), Vector3.Backward, 12, 24, Aspect);
+        var own = new Vector3(0, 0, -150);
+        for (int i = 0; i < 60 * 5; i++)
+        {
+            own += new Vector3(0, 0, -MathF.Min(i, 120) * Dt);
+            var (view, lens, eye, cut) = director.Update(Dt, Leaving(own, null, top), Vector3.Backward, 12, 24, Aspect);
+            Assert.Equal(i == 0, cut);
+            Assert.Equal(ShotKind.Launch, director.Kind);
+            Assert.True(InPicture(view, lens, eye, own), $"ship, frame {i}");
+            Assert.True(InPicture(view, lens, eye, Vector3.Zero), $"station, frame {i}");
+            Assert.True((eye - Vector3.Zero).Length() > (own - Vector3.Zero).Length(), "the ship is between the camera and the station");
+            Assert.True(AboveTheShip(eye, own, top) > 0f);
+        }
+        for (int i = 0; i < 90; i++) director.Update(Dt, Leaving(own, null, top), Vector3.Backward, 12, 24, Aspect);
+        Assert.Equal(ShotKind.Pass, director.Kind);
+        director.Update(Dt, Leaving(own, null, top, 2), Vector3.Backward, 12, 24, Aspect);
+        Assert.Equal(ShotKind.Launch, director.Kind);
+    }
+
+    [Theory]
+    [InlineData(40, 25)]
+    [InlineData(-40, 25)]
+    [InlineData(35, -20)]
+    public void A_planet_beyond_the_station_is_in_the_launch_picture(float yaw, float pitch)
+    {
+        var planet = Vector3.Normalize(Vector3.Transform(Vector3.Backward, Matrix.CreateFromYawPitchRoll(MathHelper.ToRadians(yaw), MathHelper.ToRadians(-pitch), 0)));
+        var director = new Director(5);
+        var own = new Vector3(0, 0, -150);
+        int seen = 0;
+        for (int i = 0; i < 60 * 5; i++)
+        {
+            own += new Vector3(0, 0, -MathF.Min(i, 120) * Dt);
+            var (view, lens, eye, _) = director.Update(Dt, Leaving(own, planet, Vector3.Up), Vector3.Backward, 12, 24, Aspect);
+            if (InPicture(view, lens, eye, eye + planet * 1000f)) seen++;
+        }
+        Assert.InRange(seen, 200, 300);
+    }
+
+    private sealed class WallOnOneSide : ILaunchViewWalls
+    {
+        public float Clear(Vector3 from, Vector3 to, float radius) => to.X > from.X ? 0.2f : 1f;
+    }
+
+    [Fact]
+    public void The_launch_camera_goes_where_no_wall_is()
+    {
+        var own = new Vector3(0, 0, -150);
+        var (_, _, eye, _) = new Director(5).Update(Dt, Leaving(own, null, Vector3.Up, walls: new WallOnOneSide()), Vector3.Backward, 12, 24, Aspect);
+        Assert.True(eye.X < own.X);
+        Assert.InRange((eye - own).Length(), 40f, 400f);
     }
 
     [Fact]

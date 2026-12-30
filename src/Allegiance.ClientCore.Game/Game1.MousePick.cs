@@ -57,6 +57,7 @@ public sealed partial class Game1
         bool left = ms.LeftButton == ButtonState.Pressed;
         bool right = ms.RightButton == ButtonState.Pressed;
         bool middle = ms.MiddleButton == ButtonState.Pressed;
+        if (MouseFilms) { (_ptrLeftDown, _ptrRightDown, _ptrLeftWasDown, _ptrRightWasDown) = (false, false, left, right); return 0; }   // F2H
 
         if (_mouseFlightEnabled && !CommandCameraActive)
         {

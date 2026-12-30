@@ -1883,16 +1883,8 @@ public sealed partial class Ship : Model, IShipIgc
     /// <para>
     /// <b>Explicit, sourced simplification:</b> the native test drives the
     /// lander's real oriented hit-test extremes, <c>pht-&gt;GetMinExtreme(...)</c>
-    /// (<c>shipIGC.cpp:4421</c>). This port's extreme primitive for a ship is
-    /// the <c>0.5 × HullType.Length</c> sphere established by P113's ripcord
-    /// teleport margin (and <c>ServerHost</c>'s spawn offsets) — so the lander's
-    /// extreme point is taken as its swept sphere centre minus
-    /// <c>direction × 0.5·Length</c>, exactly the sphere branch of
-    /// <see cref="Collider.GetMinExtreme"/> (<c>Collider.cs:193</c>). The port
-    /// <i>does</i> already possess real oriented extremes
-    /// (<see cref="Collider.GetMinExtreme(int, Vector3, Orientation, Vector3)"/>),
-    /// so upgrading this to full hitbox geometry later is a drop-in; the sphere
-    /// keeps the foundation slice testable against bare kinematic ships.
+    /// (<c>shipIGC.cpp:4421</c>), through <see cref="Collision.HullLandingBayGeometry.Holds"/> as for a station.
+    /// A ship without a model falls back to the <c>0.5 × HullType.Length</c> sphere.
     /// </para>
     /// </remarks>
     public bool InGarage(Ship lander, float tCollision)
@@ -1916,28 +1908,11 @@ public sealed partial class Ship : Model, IShipIgc
 
         var dp = (lander.Position - Position)
                + (lander.Velocity - Velocity) * tCollision;     // shipIGC.cpp:4407-4408
-        var landerRadius = 0.5f * lander.HullType.Length;        // documented sphere simplification
-        var orientationStation = Orientation;                    // GetOrientation(), shipIGC.cpp:4404
-
-        for (var i = bay.LandSlots.Count - 1; i >= 0; i--)       // shipIGC.cpp:4386,4410 (slot loop, descending)
-        {
-            var slot = bay.LandSlots[i];
-            var j = slot.Planes.Count - 1;
-            do                                                   // shipIGC.cpp:4413 (plane loop, descending)
-            {
-                var plane = slot.Planes[j];
-                var direction = plane.Direction * orientationStation;  // shipIGC.cpp:4415
-                var point = plane.Position * orientationStation;       // shipIGC.cpp:4416
-                var pMin = dp - direction * landerRadius;              // sphere GetMinExtreme, shipIGC.cpp:4421
-                if ((pMin - point) * direction < 0.0f)                 // shipIGC.cpp:4422
-                    break;
-            } while (j-- > 0);
-
-            if (j == -1)                                     // all planes passed → bInside=true (shipIGC.cpp:4432-4436)
-                return true;
-        }
-
-        return false;
+        // The lander's real shape (shipIGC.cpp:4390-4401,4421): a ball does not fit a flat bay such as cap500's.
+        var hull = lander.Sector?.CollisionHulls is { } cache ? cache.Resolve(lander.HullType.ModelName) : lander.Hull;
+        var body = new Collision.Collider(lander, Vector3.Zero, Vector3.Zero, lander.Orientation,
+            hull, 0.5f * lander.HullType.Length, isStatic: false);
+        return bay.Holds(body, dp, Orientation, fighter: true);  // a carrier has no capital bays: every slot counts
     }
 
     private Model? _commandTarget;

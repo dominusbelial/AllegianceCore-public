@@ -117,10 +117,16 @@ internal sealed partial class BotManager
     private static double FinaleTravelSeconds(StaticCore core, ClientWorld world, ShipEntity own,
         short sector, Vector3 destination, float stopShort = FinaleStrikeStandoff + ResearchTactics.RallyGatherRadius)
     {
-        if (own.Latest is not { } pose || world.Graph?.FindShortestPath(own.SectorId, sector) is not { Count: > 0 } path
-            || !core.HullTypes.TryGetValue(own.HullId, out var hull) || hull.Speed <= 0)
+        return own.Latest is { } pose ? TravelSeconds(core, world, own.HullId, own.SectorId, pose.Position, sector, destination, stopShort) : double.PositiveInfinity;
+    }
+
+    /// <summary>The same from any place.</summary>
+    private static double TravelSeconds(StaticCore core, ClientWorld world, short hullId, short from, Vector3 start, short sector, Vector3 destination, float stopShort = 0)
+    {
+        if (world.Graph?.FindShortestPath(from, sector) is not { Count: > 0 } path
+            || !core.HullTypes.TryGetValue(hullId, out var hull) || hull.Speed <= 0)
             return double.PositiveInfinity;
-        var point = pose.Position;
+        var point = start;
         double distance = 0;
         for (int hop = 0; hop < path.Count - 1; hop++)
         {

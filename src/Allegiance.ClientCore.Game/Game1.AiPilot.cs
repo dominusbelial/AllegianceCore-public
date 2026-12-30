@@ -60,6 +60,7 @@ public sealed partial class Game1
         if (AiPilotFlies && WhyAiPilotEnds() is { } ended) EndAiPilot(ended);
         StepAiPilotKey(keys);   // done already in this frame, except where only this is called
         if (!AiPilotFlies) return keys;
+        keys = WithoutFilmKeys(keys, busy);   // F2H
         // Not ActionDown: during the launch shot native's keys are deaf, but the way back is open there too.
         _aiKeys = keys;
         _aiKeyDown ??= action => action == Booster && _aiBoosterIsModifier ? _aiBoosterMeant : KeyBindingStore.Instance.Map.IsDownMostSpecific(_aiKeys, action);
@@ -92,6 +93,7 @@ public sealed partial class Game1
         bool steers = _mouseFlightEnabled && !_minimapExpanded && !SpectatorCameraActive && !CommandCameraActive;
         if (mouse.LeftButton == ButtonState.Pressed && (_dockedActive || steers)) hands |= AiPilotTakeover.Mouse.Left;
         if (_dockedActive) return hands;
+        if (MouseFilms) return AiPilotTakeover.Mouse.None;   // F2H — the camera's
         if (mouse.MiddleButton == ButtonState.Pressed && steers) hands |= AiPilotTakeover.Mouse.Middle;
         if (mouse.RightButton == ButtonState.Pressed && !_minimapExpanded && !SpectatorCameraActive && !CommandCameraActive)
             hands |= AiPilotTakeover.Mouse.Right;
@@ -285,7 +287,8 @@ public sealed partial class Game1
         if (!AiPilotFlies || _state != ClientState.Flying || _hudHidden || _frame.Result is not null || PageFillsWindow) return;
         bool modern = ActiveHud.Id == HudSkinIds.Modern;
         var ink = modern ? new Color(120, 220, 255) : PortLineInk;
-        string text = HudFormat.Printable(AiPilotLine(KeyOf(AiPilotTakeover.Toggle).Label, _aiPilot!.Moment.Doing, _nowSeconds - _aiSince));
+        if (FilmLine() is { Length: 0 }) return;
+        string text = HudFormat.Printable(FilmLine() ?? AiPilotLine(KeyOf(AiPilotTakeover.Toggle).Label, _aiPilot!.Moment.Doing, _nowSeconds - _aiSince));
         var vp = GraphicsDevice.Viewport;
         const float scale = 0.8f;
         var size = _hudSmall.MeasureString(text) * scale;

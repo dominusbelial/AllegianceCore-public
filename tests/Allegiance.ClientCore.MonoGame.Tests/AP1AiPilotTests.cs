@@ -381,6 +381,43 @@ public sealed partial class AP1AiPilotTests : IDisposable
         Assert.False(BotFlies);
     }
 
+    /// <summary>F2H — filming, the keys that steer and the mouse move the camera and never reach the ship.</summary>
+    [Fact]
+    public void While_it_is_filmed_the_flight_keys_are_the_cameras_and_a_weapon_still_takes_over()
+    {
+        HandOver(brain: false);
+        var time = new GameTime();
+        KeyboardState Frame(params Keys[] keys) => (KeyboardState)Call("UpdateAiPilotKeys", new KeyboardState(keys), time, false)!;
+        Set("_directorActive", true);
+        Frame();
+        foreach (var key in new[] { Keys.W, Keys.S, Keys.A, Keys.D, Keys.Q, Keys.E, Keys.Insert, Keys.X, Keys.Up, Keys.Down, Keys.Left, Keys.Right })
+        {
+            Assert.Equal([Keys.F1], Frame(key, Keys.F1).GetPressedKeys());
+            Assert.True(BotFlies, key.ToString());
+            Frame();
+        }
+        Assert.True(Get<Director>("_aiDirector").Held);
+        Set("_proofMouse", new MouseState(0, 0, 0, ButtonState.Pressed, ButtonState.Pressed, ButtonState.Pressed, ButtonState.Released, ButtonState.Released));
+        Frame();
+        Assert.True(BotFlies);
+        Set("_proofMouse", new MouseState());
+
+        // Out of the view with a key still down: it means nothing until it is pressed again.
+        Frame(Keys.W);
+        Set("_directorActive", false);
+        Assert.Empty(Frame(Keys.W).GetPressedKeys());
+        Assert.True(BotFlies);
+        Frame();
+        Frame(Keys.W);
+        Assert.False(BotFlies);
+
+        HandOver(brain: false);
+        Set("_directorActive", true);
+        Frame();
+        Frame(Keys.Space);   // fire
+        Assert.False(BotFlies);
+    }
+
     [Fact]
     public void A_silent_brain_lets_go_of_the_trigger_and_then_of_the_stick()
     {

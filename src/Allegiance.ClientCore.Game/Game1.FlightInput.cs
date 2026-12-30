@@ -1785,13 +1785,14 @@ public sealed partial class Game1
             _wheelQueue += (int)FlightInput.NormalizeWheelDelta(rawDelta);
         }
         _lastWheelValue = wheelValue;
+        StepFilmCamera(ReadProofMouse(), _wheelQueue, composing);   // F2H
 
         if (_cameraMode == CameraMode.Command)
         {
             if (!composing && !_ptrLeftDown && !ActionDown(ks, "ZoomIn") && !ActionDown(ks, "ZoomOut") && _wheelQueue != 0) _commandCamera.ZoomWheel((float)_wheelQueue / FlightInput.WheelNotch);
             _wheelQueue = 0;
         }
-        else if (SpectatorCameraActive) _wheelQueue = 0;   // there the wheel zooms
+        else if (SpectatorCameraActive || MouseFilms) _wheelQueue = 0;   // there the wheel zooms
         else if (_session.World.GameOverResult is not null) _wheelQueue = 0;   // there it moves the result's list
         else if (LaunchShotRunning && _launchView!.Look == LaunchViewLook.Classic) _wheelQueue = 0;   // LV1 — native's wheel is deaf too
         else if (!composing)
@@ -1944,6 +1945,7 @@ public sealed partial class Game1
             (mouseDx, mouseDy) = _proofEnabled ? (ms.X - centerX, ms.Y - centerY)
                 : _relativeMouse.ReadDelta(ms.X, ms.Y, centerX, centerY, Mouse.SetPosition);
 
+            if (TurnFilmCamera(mouseDx, mouseDy)) (mouseDx, mouseDy) = (0, 0);   // F2H
             if (AiPilotFlies) _mouseFlight.Settle((float)gameTime.ElapsedGameTime.TotalSeconds);
             var defl = _mouseFlight.Update(mouseDx, mouseDy);
 

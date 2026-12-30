@@ -100,7 +100,11 @@ public sealed class SC2NaniteSupportTests(ITestOutputHelper output)
                 Assert.True(selected.Price <= 1_000_000);
                 Assert.Equal(selected.Parts, TechLoadoutSelector.SelectSupport(core, civ, state.Techs, dock, selected.Price)!.Parts);
                 Assert.Null(TechLoadoutSelector.SelectSupport(core, civ, state.Techs, dock, -1));
-                var gun = selected.Parts.Single(p => TechLoadoutSelector.Part(core, p.PartId).Type is DataPartTypeIGC.Weapon);
+                var guns = selected.Parts.Where(p => TechLoadoutSelector.Part(core, p.PartId).Type is DataPartTypeIGC.Weapon).ToArray();
+                var gun = guns[0];
+                Assert.Equal(gun.PartId, Catalog.FirstWeaponPartId(selected.Parts.Reverse()));
+                Assert.All(guns.Skip(1), g => Assert.True(g.MountId != gun.MountId
+                    && core.ProjectileTypes[((DataPartTypeIGC.Weapon)TechLoadoutSelector.Part(core, g.PartId).Type).ProjectileTypeId].Power > 0));
                 Assert.True(core.HullTypes[selected.HullId].Hardpoints[gun.MountId].Fixed);
                 var part = TechLoadoutSelector.Part(core, gun.PartId);
                 var w = (DataPartTypeIGC.Weapon)part.Type;
@@ -233,6 +237,34 @@ public sealed partial class BotFixRegressionTests
     }
 
     [SkippableFact]
+    public void A_person_comes_before_the_base_and_the_other_bots_but_after_a_bomber()
+    {
+        Require.Artwork(); using var cs = Session(); var w = cs.World;
+        DefenseMap(w);
+        void Friend(short id, float hull)
+        {
+            w.Apply(new ExportShip { ShipId = id, SideId = 0, HullId = 15 });
+            var bytes = new byte[ServerShipUpdate.Width];
+            var writer = new WireWriter(bytes); Pose(id, id * 10).EncodeBody(ref writer); bytes[40] = (byte)(hull * 240);
+            var reader = new WireReader(bytes);
+            w.Apply(new SingleShipUpdate { OidTarget = id, Ship = ServerShipUpdate.DecodeBody(ref reader) });
+            w.Apply(new ShipStatusMessage { ShipId = id, HullId = 15, SectorId = 1, StationId = -1, ParentId = -1 });
+        }
+        Friend(2, .3f); Friend(8, .7f); Friend(9, .5f);
+        short Pick(short? held = null, short[]? bombers = null) => BotManager.PickRepairTarget(w, 0, 1, 1, Vector3.Zero, bombers, battleSector: 1, heldTarget: held, persons: [8])!.Value.Id;
+        Assert.Equal((short)8, Pick());
+        Assert.Equal((short)8, Pick(held: 2));
+        Assert.Equal((short)9, Pick(bombers: [9]));
+        Assert.Equal((short)2, BotManager.PickRepairTarget(w, 0, 1, 1, Vector3.Zero, battleSector: 1)!.Value.Id);
+        Friend(8, .95f);                       // a scratch: the others first, unless the repair is under way
+        Assert.Equal((short)2, Pick());
+        Assert.Equal((short)8, Pick(held: 8));
+        w.Apply(new StationsUpdate { Entries = [new(100, 120, 240)] });
+        Friend(8, .7f);
+        Assert.Equal((short)8, Pick());
+    }
+
+    [SkippableFact]
     public void SC2_Equipped_support_engages_friendlies_and_retains_role_through_finale_and_life_reset()
     {
         Require.Artwork(); using var reads = new DefenseLiveReads(); using var cs = Session(true);
@@ -293,4 +325,23 @@ public sealed partial class BotFixRegressionTests
         Assert.Equal("support", Get<string>(bot, "Role")); Assert.NotNull(Get<TechLoadoutSelector.Selection?>(bot, "PreviousLegalLoadout"));
     }
 
+
+    /// <summary>A pilot that has gone to do something else lets go of its patient; one that still looks after it does not.</summary>
+    [Fact]
+    public void A_repair_nobody_looks_after_any_more_ends()
+    {
+        Assert.False(BotManager.HoldIsForgotten(true, 100, 100.5));
+        Assert.False(BotManager.HoldIsForgotten(true, 100, 100 + BotManager.HoldForgottenSeconds));
+        Assert.True(BotManager.HoldIsForgotten(true, 100, 102.5));
+        Assert.False(BotManager.HoldIsForgotten(false, 100, 200));
+    }
+
+    /// <summary>The way to the battle is not a place to shoot at passing enemies.</summary>
+    [Fact]
+    public void A_repair_pilot_fights_only_where_the_battle_is()
+    {
+        Assert.True(BotManager.GuardsHere(3, 3));
+        Assert.False(BotManager.GuardsHere(3, 0));
+        Assert.True(BotManager.GuardsHere(null, 0));
+    }
 }

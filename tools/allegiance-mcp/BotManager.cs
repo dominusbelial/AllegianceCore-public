@@ -1878,6 +1878,7 @@ internal sealed partial class BotManager : IDisposable
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
                 BombMissionTick(snap, now);   // BM1
+                TeleportTick(snap, now);   // CR1
                 if (_commandMoves > 0) SettleCommand(snap, now);   // AC1
                 else if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
                 {
@@ -2402,7 +2403,7 @@ bool isThreat =
                 cc.SendOrderChange(shipId, pq.CommandId, OrderChange.CmdQueued, pq.TargetType, pq.TargetId);
             bot.AcceptedQueuedId = pq.CommandId;
             bot.AcceptedQueuedOrder = pq;
-            AnswerOrder(bot, now);
+            AnswerOrder(bot, now, pq.SenderId);
             NoteStationOrder(bot, pq, now);   // BM1
             if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {
@@ -3462,7 +3463,8 @@ bool isThreat =
 
         // Turn to face the LEAD direction; angleToLead = the residual angle by
         // which the nose still misses the lead (native turnToFace's return).
-        var (yaw, pitch, angleToLead) = SteerTowardDirection(orient, aimDir);
+        var (yaw, pitch, angleToLead) = stationTarget || probeTarget ? SteerTowardDirection(orient, aimDir)
+            : SteerWithTarget(bot, cs, orient, aimDir, targetPos - myPos, targetVel - myVel);
 
         // Throttle law (shipIGC.cpp:2474): "fly hard" — 0.5 (angled away) …
         // 1.0 (nose on the lead).
@@ -3575,6 +3577,28 @@ bool isThreat =
         float yaw = Math.Clamp(2f * body.Y, -1f, 1f);
         float pitch = Math.Clamp(2f * -body.X, -1f, 1f);
         return (yaw, pitch, angle);
+    }
+
+    /// <summary>The same for a target that moves: the nose also turns as fast as the line to the target does. Native's <c>turnToFace</c>
+    /// (common.cpp:152-255) turns as fast as it must; the law above alone always stays behind, and most rounds passed behind a crossing ship.</summary>
+    /// <param name="offset">From the ship to the target.</param>
+    /// <param name="motion">The target's velocity less the ship's.</param>
+    /// <param name="maxYaw">Radians a second.</param>
+    internal static (float Yaw, float Pitch, float AngleToLead) SteerWithTarget(Orientation orient, Vector3 dir, Vector3 offset, Vector3 motion, float maxYaw, float maxPitch)
+    {
+        var (yaw, pitch, angle) = SteerTowardDirection(orient, dir);
+        float distance2 = offset.LengthSquared();
+        if (angle >= MathF.PI * .5f || distance2 < 1f || maxYaw <= 0f || maxPitch <= 0f) return (yaw, pitch, angle);
+        var spin = orient.TimesInverse(Vector3.CrossProduct(offset, motion) / distance2);
+        var body = orient.TimesInverse(Vector3.CrossProduct(orient.GetForward(), dir));
+        return (Math.Clamp(2f * body.Y + spin.Y / maxYaw, -1f, 1f), Math.Clamp(-2f * body.X - spin.X / maxPitch, -1f, 1f), angle);
+    }
+
+    private static (float Yaw, float Pitch, float AngleToLead) SteerWithTarget(ActiveBot bot, ConnectionSession cs, Orientation orient, Vector3 dir, Vector3 offset, Vector3 motion)
+    {
+        if (!Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var hull)) return SteerTowardDirection(orient, dir);
+        float rate = cs.World.GlobalAttributesFor(bot.Side).Get(GlobalAttributeSet.TurnRate);
+        return SteerWithTarget(orient, dir, offset, motion, hull.MaxTurnRates[ControlData.AxisYaw] * rate, hull.MaxTurnRates[ControlData.AxisPitch] * rate);
     }
 
     /// <summary>P558 — the nearest DIFFERENT-side ship co-located in the bot's
@@ -4349,7 +4373,21 @@ bool isThreat =
             bot.PodRepickAt = now + 1;
             RepickPodTarget(bot, cs, cur);
         }
-        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur)) return;   // AP1B
+        if (bot.IsPod)      // out of the aleph first: a goal behind it would lead the pod straight back in
+        {
+            RecordCombatSectorTransition(bot, cs, cur, now);
+            bot.LastCluster = cur;
+            if (bot.ExitClearFrom is { } mouthLeft && TryCsPose(cs, bot.ShipId, out var outAt, out var outFacing))
+            {
+                if (!IsClearOfAleph(outAt, mouthLeft, bot.ExitClearRadius, ExitClearMargin))
+                {
+                    cs.CommandControls(AutopilotSteering.Pursue(outAt, outFacing, ExitClearGoal(outAt, mouthLeft, bot.ExitClearRadius, ExitClearMargin)), 0);
+                    return;
+                }
+                bot.ExitClearFrom = null;
+            }
+        }
+        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur, now)) return;   // AP1B
         if (bot.PodStationId < 0 && bot.PodProbeId < 0)
         {
             LoiterCombat(bot, now);   // no reachable friendly rescue target — hold, retry next tick
@@ -4364,8 +4402,11 @@ bool isThreat =
             if (bot.PodProbeId >= 0)
             {
                 if (TryCsPose(cs, bot.ShipId, out var probePos, out var probeOrient))
-                    cs.CommandControls(Allegiance.ClientCore.Flight.AutopilotSteering.Pursue(
-                        probePos, probeOrient, bot.PodStationCenter), 0);
+                {
+                    Vector3 drift;
+                    lock (cs.Gate) drift = cs.World.Ships.TryGetValue(bot.ShipId, out var self) && self.Latest is { } moving ? moving.Velocity : Vector3.Zero;
+                    cs.CommandControls(FlyIntoIt(probePos, probeOrient, drift, bot.PodStationCenter), 0);
+                }
                 return;
             }
             // P575 — in the home sector, use the SHARED native bay-approach
@@ -5110,9 +5151,9 @@ bool isThreat =
     /// <summary>Keep warp telemetry and arrival clearance on both objective and defence legs.</summary>
     private static void RecordCombatSectorTransition(ActiveBot bot, ConnectionSession cs, short cur, double now)
     {
-        if (!bot.IsPod && bot.LastCluster >= 0 && cur != bot.LastCluster)
+        if (bot.LastCluster >= 0 && cur != bot.LastCluster)
         {
-            if (bot.WarpHops.Count == 0 || bot.WarpHops[^1].To != cur)
+            if (!bot.IsPod && (bot.WarpHops.Count == 0 || bot.WarpHops[^1].To != cur))
                 bot.WarpHops.Add((now, bot.LastCluster, cur));   // cross-check vs server [warp] lines
 
             // P610 — remember the arrival aleph for EXIT CLEAR-OUT: the warp IN the
@@ -5160,6 +5201,7 @@ bool isThreat =
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
+        ReleaseForgottenHold(bot, now);
         WatchBaseTruce(bot, cs.World, now);
         Speak(bot, cs, now);
         UpdateInfectionHunt(bot, cs, now);
@@ -5187,9 +5229,11 @@ bool isThreat =
         // branch reads it (1 Hz per bot, own world only).
         _ = BotEconomyFree(bot, now);
 
+        bot.DropsTeleportProbes = _teleports;
         MaybeUseDispensers(bot, cs, now);
 
         if (TryDriveInfectionRetreat(bot, cs, now)) return;
+        if (TryDriveRefill(bot, cs, now)) return;   // CR1
 
         // P1133 — an economy-free deathmatch runs no finale, siege, aleph-field or
         // research-refit duty: those target stations/alephs the match does not pay
@@ -5225,6 +5269,7 @@ bool isThreat =
         bot.ExitClearFrom = null;
         if (bot.Lease is not null && (TryDrivePilotOrder(bot, cs, now) || TryDriveMoment(bot, cs, now))) return;   // AP1B, AP1D
         if (TryLeadBombMission(bot, cs, now)) return;   // BM1
+        if (TryHoldCarrier(bot, cs, defenseSector, now)) return;   // CR1
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;
@@ -6589,6 +6634,8 @@ bool isThreat =
         // drop. Reset in ResetNewLife.
         public short? SupportHoldTarget;
         public double SupportHoldSince;
+        /// <summary>When the hold was last looked at; see ReleaseForgottenHold.</summary>
+        public double SupportHoldSeen;
         public float SupportHoldLast = 1f;
         public double SupportHoldImproveAt;
         public short SupportCooldownTarget = -1;

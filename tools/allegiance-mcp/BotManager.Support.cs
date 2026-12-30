@@ -16,6 +16,14 @@ internal sealed partial class BotManager
         internal static SupportSettings Read(Func<string, string?> read) => new(
             double.TryParse(read("ALLEGIANCE_BOT_SUPPORT_SHARE"), NumberStyles.Float,
                 CultureInfo.InvariantCulture, out var s) && double.IsFinite(s) ? Math.Clamp(s, 0, 1) : .10);
+
+        /// <summary>The environment comes before the scenario's <c>support_share</c>.</summary>
+        internal static SupportSettings Read(Func<string, string?> read, IDictionary<string, System.Text.Json.JsonElement> args)
+        {
+            if (read("ALLEGIANCE_BOT_SUPPORT_SHARE") is not null || !args.TryGetValue("support_share", out var value)) return Read(read);
+            return value.ValueKind == System.Text.Json.JsonValueKind.Number && value.GetDouble() is >= 0 and <= 1 and var share ? new(share)
+                : throw new ArgumentException("spawn_scenario: support_share must be a number from 0 to 1");
+        }
     }
 
     internal static bool SupportSlot(int ordinal, int count, double share)
@@ -118,7 +126,7 @@ internal sealed partial class BotManager
         && Catalog.RepresentativeCore().ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var r) && r.Power < 0;
 
     internal readonly record struct RepairTarget(short Id, bool Station, short Sector, Vector3 Position,
-        Vector3 Velocity, float Radius, bool FinaleBomber = false, bool FinalePusher = false, float HullFraction = 1f);
+        Vector3 Velocity, float Radius, bool FinaleBomber = false, bool FinalePusher = false, float HullFraction = 1f, bool Person = false);
 
     // ── P791 — repair hysteresis constants (selection is harness policy; the
     // native fire law is unchanged: a nanite drone stops firing when the
@@ -199,7 +207,7 @@ internal sealed partial class BotManager
     internal static RepairTarget? PickRepairTarget(ClientWorld world, short side, short own, short sector, Vector3 position,
         IReadOnlyCollection<short>? finaleBombers = null, IReadOnlyCollection<short>? finalePushers = null,
         short? battleSector = null, IReadOnlySet<short>? supportShipIds = null, short cooldownTarget = -1,
-        short? heldTarget = null)
+        short? heldTarget = null, IReadOnlyCollection<short>? persons = null)
     {
         var core = Catalog.RepresentativeCore();
         bool home = battleSector is { } b && sector != b;   // everything that is not the phase anchor is "home"
@@ -221,6 +229,17 @@ internal sealed partial class BotManager
             if (pusher?.Latest is { } pp)
                 return new(pusher.ShipId, false, sector, pp.Position, pp.Velocity, HullRadius(pusher.HullId),
                     FinalePusher: true, HullFraction: pp.HullFraction);
+        }
+        // A person comes before the base and the other bots. Below the starting line, then until the ship is whole.
+        if (persons is { Count: > 0 })
+        {
+            var person = world.Ships.Values.Where(s => persons.Contains(s.ShipId) && s.ShipId != own && s.SideId == side && s.SectorId == sector
+                    && !s.IsNotVisible && !s.Unknown && s.StationId < 0 && s.ParentId < 0 && !Catalog.IsLifepodHull(s.HullId) && s.ShipId != cooldownTarget
+                    && s.Latest is { HullFraction: > 0 } p && p.HullFraction < (s.ShipId == heldTarget ? 1f : RepairStartFraction)
+                    && world.PoseAgeSeconds(s.ShipId) <= MaxSnapshotAgeSeconds)
+                .OrderBy(s => (s.Latest!.Position - position).LengthSquared()).ThenBy(s => s.ShipId).FirstOrDefault();
+            if (person?.Latest is { } mine)
+                return new(person.ShipId, false, sector, mine.Position, mine.Velocity, HullRadius(person.HullId), HullFraction: mine.HullFraction, Person: true);
         }
         var station = world.Stations.Values.Where(s => s.SideId == side && s.ClusterId == sector
                 && s.StationId != cooldownTarget
@@ -344,6 +363,7 @@ internal sealed partial class BotManager
             }
             else if (DriveCommanderOrder(bot, now))
             {
+                bot.SupportHoldSeen = now;
                 // Keep the hold bookkeeping honest on this path — the pick/hold
                 // machinery below never runs here, so the stale AUTONOMOUS hold used
                 // to linger forever (the SC2SupportPhase gate read it as one endless
@@ -377,11 +397,15 @@ internal sealed partial class BotManager
             }
         bool cooldownActive = bot.SupportCooldownTarget >= 0 && now < bot.SupportCooldownUntil;
         RepairTarget? target;
+        bool finale = finaleBombers is not null;
         lock (cs.Gate)
         {
+            // The bombers of a bomb run come before all others.
+            if (!finale && (_heroTeams > 0 || _bombMissions))
+                finaleBombers = [.. HeroBombers(cs.World, bot.Side, int.MaxValue, MissionLeader(bot.Side)).Where(id => cs.World.Ships[id].Latest is { HullFraction: < BomberRepairStart })];
             target = PickRepairTarget(cs.World, bot.Side, bot.ShipId, sector, pos, finaleBombers, finalePushers,
                 phase.AnchorSector, supportIds, cooldownActive ? bot.SupportCooldownTarget : (short)-1,
-                bot.SupportHoldTarget);
+                bot.SupportHoldTarget, [.. cs.World.Ships.Values.Where(s => s.SideId == bot.Side && s.SectorId == sector && HeroPerson(cs.World, s)).Select(s => s.ShipId)]);
             target = ApplyRepairHold(bot, cs, target, now, sector, phase.AnchorSector);   // P791 hysteresis
         }
         if (target is { } repair)
@@ -390,7 +414,7 @@ internal sealed partial class BotManager
             if (bot.SupportTraceTarget != repair.Id || bot.SupportTraceStation != repair.Station)
             {
                 Console.WriteLine($"[support] {bot.Name} ship={bot.ShipId} side={bot.Side} "
-                    + $"repair={(repair.Station ? "station" : repair.FinaleBomber ? "finale-bomber" : repair.FinalePusher ? "pusher" : "ship")} target={repair.Id} sector={sector} "
+                    + $"repair={(repair.Station ? "station" : repair.FinaleBomber ? finale ? "finale-bomber" : "bomber" : repair.FinalePusher ? "pusher" : repair.Person ? "person" : "ship")} target={repair.Id} sector={sector} "
                     + $"hull={repair.HullFraction:F3} phase={(phase.Kind == SupportPhaseKind.Strike ? "strike" : "opening")} anchor={phase.AnchorSector ?? -1}");
                 bot.SupportTraceTarget = repair.Id; bot.SupportTraceStation = repair.Station;
             }
@@ -398,6 +422,8 @@ internal sealed partial class BotManager
             return true;
         }
         bot.TargetId = null; bot.SupportTraceTarget = null;
+        // Only where the battle is: elsewhere every passing enemy would keep the pilot from the ships that need it.
+        if (GuardsHere(phase.AnchorSector, sector) && TryGuardFire(bot, cs, pos, sector, pos, GuardReach)) return true;
         // P791 — follow the side's phase: go to the battle sector and repair
         // THERE (the pick above already scored only the current sector). Recall
         // to observed damaged stations first; never inspect server entities or a
@@ -457,6 +483,18 @@ internal sealed partial class BotManager
         return true;
     }
 
+    internal const double HoldForgottenSeconds = 2.0;
+
+    /// <summary>A repair pilot that does something else (flies home for fuel or repairs, leaves for another job)
+    /// is no longer repairing. Without this the old hold kept counting past the leash, and the ship it had left
+    /// still looked taken care of.</summary>
+    internal static bool HoldIsForgotten(bool holds, double lastSeen, double now) => holds && now - lastSeen > HoldForgottenSeconds;
+
+    private static void ReleaseForgottenHold(ActiveBot bot, double now)
+    {
+        if (HoldIsForgotten(bot.SupportHoldTarget is not null, bot.SupportHoldSeen, now)) bot.SupportHoldTarget = null;
+    }
+
     // P791 — hold/drop bookkeeping for the picked repair target: starts a hold
     // when the target changes, tracks the last observed fraction (improvement is
     // measured per observation), and drops the hold when the target went full
@@ -466,6 +504,7 @@ internal sealed partial class BotManager
     private RepairTarget? ApplyRepairHold(ActiveBot bot, ConnectionSession cs, RepairTarget? target, double now,
         short sector, short? battleSector)
     {
+        bot.SupportHoldSeen = now;
         float Observed(short id)
         {
             if (cs.World.Stations.ContainsKey(id) && cs.World.StationLive.TryGetValue(id, out var st)) return st.HullFraction;
@@ -606,13 +645,65 @@ internal sealed partial class BotManager
             + $"repairsStarted={started} repairsCompleted={completed} meanRepairSeconds={(completed == 0 ? 0 : durationSum / completed):F1}");
     }
 
+    /// <summary>How near an enemy must be before a repair pilot with nobody to repair shoots at it.</summary>
+    internal const float GuardReach = 400f;
+
+    /// <summary>The normal gun a repair pilot carries on a spare fixed mount, if its ship has one.</summary>
+    private static (short Part, int Mount)? GuardGun(ActiveBot bot)
+    {
+        if (!HasNanite(bot)) return null;
+        foreach (var part in bot.Parts ?? [])
+            if (part.PartId != bot.WeaponPartId && part.MountId <= ShipControlState.SelectedWeaponMask && NormalGun(part.PartId)) return (part.PartId, part.MountId);
+        return null;
+    }
+
+    private static bool NormalGun(short part)
+    {
+        var core = Catalog.RepresentativeCore();
+        return core.PartTypes.TryGetValue(part, out var p) && p.Type is DataPartTypeIGC.Weapon w
+            && core.ProjectileTypes.TryGetValue(w.ProjectileTypeId, out var round) && round.Power > 0;
+    }
+
+    /// <summary>With a normal gun on board the nanite gun fires alone.</summary>
+    internal static int NaniteFire(IEnumerable<ExpandedPartData> parts, short nanite, bool second) => second
+        ? ShipControlState.OneWeapon | parts.First(p => p.PartId == nanite).MountId : ShipControlState.AllWeapons;
+
+    internal static bool GuardsHere(short? battle, short sector) => battle is not { } there || there == sector;
+
+    /// <summary>Nobody near needs a repair: the pilot shoots the nearest enemy, but stays within the leash of its place.</summary>
+    private static bool TryGuardFire(ActiveBot bot, ConnectionSession cs, Vector3 pos, short sector, Vector3 center, float leash)
+    {
+        if (GuardGun(bot) is not { } gun || (pos - center).Length() > leash) return false;
+        RepairTarget? enemy = null;
+        float best = GuardReach;
+        lock (cs.Gate)
+            foreach (var ship in cs.World.Ships.Values)
+                if (ship.SideId >= 0 && ship.SideId != bot.Side && !cs.World.AreAllied(bot.Side, ship.SideId) && ship.SectorId == sector
+                    && !ship.IsNotVisible && !ship.IsDead && !ship.IsGone && ship.StationId < 0 && ship.ParentId < 0 && !Catalog.IsLifepodHull(ship.HullId)
+                    && ship.Latest is { } pose && (pose.Position - pos).Length() is var far && far < best && (pose.Position - center).Length() < leash
+                    && cs.World.PoseAgeSeconds(ship.ShipId) <= MaxSnapshotAgeSeconds)
+                {
+                    best = far;
+                    enemy = new(ship.ShipId, false, sector, pose.Position, pose.Velocity, HullRadius(ship.HullId), HullFraction: 0f);
+                }
+        if (enemy is not { } target) return false;
+        FlyGunTarget(bot, cs, target, gun.Part, ShipControlState.OneWeapon | gun.Mount);
+        return true;
+    }
+
     private static void FlyRepairTarget(ActiveBot bot, ConnectionSession cs, RepairTarget target)
     {
+        if (bot.WeaponPartId is { } gun) FlyGunTarget(bot, cs, target, gun, NaniteFire(bot.Parts ?? [], gun, GuardGun(bot) is not null));
+    }
+
+    private static void FlyGunTarget(ActiveBot bot, ConnectionSession cs, RepairTarget target, short gun, int fire)
+    {
         if (!TryCsFreshPose(cs, bot.ShipId, out var pos, out var velocity, out var orientation)) return;
-        if (bot.WeaponPartId is not { } gun || !TryWeaponBallistics(gun, out float speed, out _, out float life, out bool absolute)) return;
+        if (!TryWeaponBallistics(gun, out float speed, out _, out float life, out bool absolute)) return;
         bool lead = TrySolveLead(pos, velocity, target.Position, target.Velocity, target.Radius, speed, absolute, out var aim, out float t);
         if (!lead) aim = target.Position - pos;
-        var (yaw, pitch, angle) = SteerTowardDirection(orientation, aim);
+        var (yaw, pitch, angle) = target.Station ? SteerTowardDirection(orientation, aim)
+            : SteerWithTarget(bot, cs, orientation, aim, target.Position - pos, target.Velocity - velocity);
         int state = 0;
         bool dodging = TryDodgeGoal(cs, bot, pos, out var dodge);
         if (dodging) { CombatFlyTo(bot, dodge, 15, 200, 0); return; }
@@ -625,7 +716,7 @@ internal sealed partial class BotManager
         // when GetFraction() == 1.0f (Igc/shipIGC.cpp:2668-2671). The bot mirror
         // uses the OBSERVED fraction: firing at an observed-full target is the
         // exact waste the P791 hysteresis exists to stop.
-        if (lead && target.HullFraction < 1f && angle <= .10f && t <= life * .95f) state |= ShipControlState.AllWeapons;
+        if (lead && target.HullFraction < 1f && angle <= .10f && t <= life * .95f) state |= fire;
         cs.CommandControls(new ControlData(yaw, pitch, 0, AttackThrottle(angle)), state);
     }
 }
