@@ -412,6 +412,11 @@ public sealed partial class BotFixRegressionTests
         Assert.Equal(!back, (bool)Call("FlyWithTheWing", w.Bots, w.Brain, Get<ConnectionSession>(w.Brain, "Cs"), (short)7, w.World.Ships[1].SectorId)!);
     }
 
+    [Theory]
+    [InlineData("/x/bin/Release/net10.0/", "Release")] [InlineData("C:\\x\\bin\\Release\\net10.0\\", "Release")] [InlineData("/x/bin/Debug/net10.0/", "Debug")]
+    public void A_skirmish_starts_the_bots_of_its_own_build(string running, string first) =>
+        Assert.Equal(first, Allegiance.SinglePlayer.SkirmishHost.DriverBuilds(running)[0]);
+
     [Fact]
     public void The_way_back_goes_well_inside_and_a_far_aleph_gives_more_room()
     {
