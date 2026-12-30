@@ -9296,12 +9296,19 @@ public sealed partial class Ship : Model, IShipIgc
 
         byte pt = PilotType;
 
+        // An order chat names a station, rock or aleph through the EquipmentTarget
+        // wrapper; the rules below ask what is inside it (native GetObjectType).
+        if (target is EquipmentTarget wrapped) target = wrapped.Body;
+        bool isStation = target is DataStationIGC or Station;
+
         // shipIGC.h:1621-1622 — bFriendly = same side or allied. Managed target
         // types without a side (asteroid/warp/buoy) are never "friendly".
         bool Friendly() => target switch
         {
             Ship s => IsFriendlySide(s.SideId),
             DataStationIGC st => IsFriendlySide(st.SideId),
+            Station st => IsFriendlySide(st.SideId),
+            Model m when EquipmentTarget.SideOf(m) is { } side => IsFriendlySide(side),
             _ => false,
         };
 
@@ -9314,13 +9321,13 @@ public sealed partial class Ship : Model, IShipIgc
             case OrderChange.CidGoto:
                 // NPCs cannot goto an enemy station; players may (shipIGC.h:1631-1636).
                 if (pt >= PilotTypePlayer) return true;
-                return target is not DataStationIGC || Friendly();
+                return !isStation || Friendly();
 
             case OrderChange.CidAttack:
                 // (Wingman||Player) && !warp && !treasure && !friendly (1638-1647).
                 // Attack on a station is legal; warp/treasure stand-ins are not.
                 if (!(pt == PilotTypeWingman || pt >= PilotTypePlayer)) return false;
-                if (target is GotoOrder or LayerBuildGoal) return false;
+                if (target is GotoOrder or LayerBuildGoal or ResolvedWarp or Treasure) return false;
                 if (Friendly()) return false;
                 if (target is Ship es)
                 {
@@ -9331,7 +9338,7 @@ public sealed partial class Ship : Model, IShipIgc
                 return true;                                          // station/asteroid attack is legal
 
             case OrderChange.CidCapture:
-                return pt >= PilotTypePlayer && target is DataStationIGC && !Friendly();  // 1649-1654
+                return pt >= PilotTypePlayer && isStation && !Friendly();  // 1649-1654
 
             case OrderChange.CidDefend:
                 return pt == PilotTypeWingman || pt >= PilotTypePlayer;   // 1655-1659
@@ -9348,12 +9355,12 @@ public sealed partial class Ship : Model, IShipIgc
                     bool myPod = HullType.HasCapability(DataHullTypeIGC.HabmLifepod);
                     return (targetPod && myRescue) || (targetRescue && myPod);
                 }
-                return false;                                          // this port has no treasure target
+                return target is Treasure;                             // type != OT_treasure -> illegal (1672-1673)
 
             case OrderChange.CidRepair:
                 // (Wingman||Player) && (ship||station) && friendly (1680-1686).
                 if (!(pt == PilotTypeWingman || pt >= PilotTypePlayer)) return false;
-                if (target is not Ship && target is not DataStationIGC) return false;
+                if (target is not Ship && !isStation) return false;
                 return Friendly();
 
             case OrderChange.CidJoin:
@@ -9361,7 +9368,7 @@ public sealed partial class Ship : Model, IShipIgc
 
             case OrderChange.CidBuild:
                 if (pt == PilotTypeLayer)
-                    return target is LayerBuildGoal;                    // native Buoy/Warp (1697-1698)
+                    return target is LayerBuildGoal or Buoy or ResolvedWarp;  // native Buoy/Warp (1697-1698)
                 if (pt == PilotTypeBuilder)
                 {
                     if (target is not Asteroid a) return false;        // 1701

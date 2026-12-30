@@ -51,4 +51,32 @@ public sealed class SC6AcceptedOrderTelemetryTests
             Assert.Equal(1, mission.Skills.Count(side, skill));
         }
     }
+
+    /// <summary>An order chat wraps a station or an aleph; the original's rules look at what is inside
+    /// (shipIGC.h:1604-1721): repair your own base, capture or attack the enemy's, never attack an aleph.</summary>
+    [SkippableFact]
+    public void Orders_about_a_station_or_an_aleph_follow_the_originals_rules()
+    {
+        Require.Artwork(); using var server = new Srv(); server.SpawnInitialMinersAtBoot = false;
+        server.Boot(P733ResearchTests.Config(16));
+        using var a = P660NextMatchLiveTests.Connect(server, "SC6-d", 86004);
+        var mission = server.Missions[0];
+        short side = a.World.MySideId!.Value;
+        var ship = P660NextMatchLiveTests.ServerShip(server, a.World.MyShipId!.Value);
+        Model Station(Func<Station, bool> wanted) => mission.Sectors
+            .SelectMany(s => s.StationRuntimes.Where(wanted).Select(st => EquipmentTarget.Resolve(s, IgcObjectType.Station, st.StationId)!)).First();
+        var own = Station(st => st.SideId == side);
+        var enemy = Station(st => st.SideId != side);
+        var aleph = mission.Sectors.SelectMany(s => s.Warps.Select(w => EquipmentTarget.Resolve(s, IgcObjectType.Warp, w.Warp.WarpId)))
+            .First(m => m is not null)!;
+
+        Assert.True(ship.IsLegalCommand(OrderChange.CidRepair, own));
+        Assert.False(ship.IsLegalCommand(OrderChange.CidRepair, enemy));
+        Assert.True(ship.IsLegalCommand(OrderChange.CidCapture, enemy));
+        Assert.False(ship.IsLegalCommand(OrderChange.CidCapture, own));
+        Assert.True(ship.IsLegalCommand(OrderChange.CidAttack, enemy));
+        Assert.False(ship.IsLegalCommand(OrderChange.CidAttack, own));
+        Assert.False(ship.IsLegalCommand(OrderChange.CidAttack, aleph));
+        Assert.True(ship.IsLegalCommand(OrderChange.CidGoto, aleph));
+    }
 }

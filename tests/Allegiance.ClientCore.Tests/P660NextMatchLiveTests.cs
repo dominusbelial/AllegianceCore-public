@@ -155,6 +155,14 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
         Assert.True(done(), "loopback condition timed out");
     }
 
+    internal static Ship ServerShip(Srv server, short id)
+    {
+        var peers = (System.Collections.IDictionary)typeof(Srv).GetField("_peerShips", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+        foreach (var live in peers.Values)
+            if (live!.GetType().GetProperty("Ship")!.GetValue(live) is Ship ship && ship.Id == id) return ship;
+        throw new InvalidOperationException($"no player ship {id}");
+    }
+
     internal static ConnectionSession Connect(Srv server, string name, ulong id)
     {
         var peer = new ConnectionSession();
