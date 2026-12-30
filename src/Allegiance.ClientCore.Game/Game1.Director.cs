@@ -380,6 +380,9 @@ public sealed partial class Game1
 
     private static long SubjectKey(int kind, int id) => ((long)kind << 32) | (uint)id;
 
+    /// <summary>Where a ship is in the picture. The last update from the server moves in steps, and a camera that rides along with it shakes.</summary>
+    private SimVec WhereDrawn(short ship, SimVec reported) => _poses is { } drawn && drawn.TryGetValue(ship, out var pose) ? pose.Position : reported;
+
     private DirectorSnapshot BuildDirectorSnapshot(Vector3 myPos)
     {
         var subjects = new List<DirectorSubject>();
@@ -399,12 +402,12 @@ public sealed partial class Game1
             mySide = world.MySideId ?? -1;
 
             // Engagement centres: opposing-side ships within ~1500u of each other.
-            var enemyPts = new List<(SimVec pos, float hull)>();
+            var enemyPts = new List<(SimVec pos, float hull, short id)>();
             foreach (var (id, ship) in world.Ships)
             {
                 if (!ship.Visible || ship.Latest is not { } u) continue;
                 if (ship.SectorId != mySector) continue;
-                if (ship.SideId != mySide) enemyPts.Add((u.Position, u.HullFraction));
+                if (ship.SideId != mySide) enemyPts.Add((WhereDrawn(id, u.Position), u.HullFraction, id));
             }
             foreach (var (id, ship) in world.Ships)
             {
@@ -412,16 +415,17 @@ public sealed partial class Game1
                 if (ship.SectorId != mySector) continue;
                 if (id == world.MyShipId) continue;
                 float hull = su.HullFraction;
+                var at = WhereDrawn(id, su.Position);
                 // The followed ship (spectator) is always compelling.
                 float interest = (ship.ShipId == _spectatorFollowId) ? 100f : 20f + (1f - hull) * 60f;
-                subjects.Add(new DirectorSubject(PoseConverter.ToXna(su.Position),
+                subjects.Add(new DirectorSubject(PoseConverter.ToXna(at),
                     SubjectCategory.Ship, interest, ship.CharacterName ?? $"ship{ship.ShipId}") { Key = SubjectKey(1, ship.ShipId) });
                 foreach (var ep in enemyPts)
                 {
-                    var d = ep.pos - su.Position;
+                    var d = ep.pos - at;
                     if (d.LengthSquared() < 1500f * 1500f)
-                        subjects.Add(new DirectorSubject(PoseConverter.ToXna(0.5f * (ep.pos + su.Position)),
-                            SubjectCategory.Engagement, 90f + (1f - hull) * 10f, "engagement") { Key = SubjectKey(5, ship.ShipId) });
+                        subjects.Add(new DirectorSubject(PoseConverter.ToXna(0.5f * (ep.pos + at)),
+                            SubjectCategory.Engagement, 90f + (1f - hull) * 10f, "engagement") { Key = SubjectKey(5, (ship.ShipId << 16) | (ushort)ep.id) });
                 }
             }
 
@@ -452,8 +456,14 @@ public sealed partial class Game1
             }
 
             // Cap the candidate pool (weighted random selection needs a sane size).
+            // The one on film stays in it: ships that come and go in a battle must not push it out and end the shot.
             if (subjects.Count > 24)
-                subjects = subjects.GetRange(0, 24);
+            {
+                int filmed = subjects.FindIndex(24, s => s.Key == _director.SubjectOnFilm);
+                var kept = subjects.GetRange(0, 24);
+                if (filmed >= 0) kept.Add(subjects[filmed]);
+                subjects = kept;
+            }
         }
 
         // Sector-change / dock detection (director re-acquires a subject).

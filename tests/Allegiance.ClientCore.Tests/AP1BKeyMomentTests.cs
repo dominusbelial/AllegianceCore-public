@@ -73,8 +73,9 @@ public sealed class AP1BKeyMomentTests
         Assert.Equal(KeyMoment.None, First(many with { Friend = -1 }));
         Assert.NotEqual(KeyMoment.BaseKill, First(many with { Base = 60, BaseHere = true, BaseHull = 0.3f }));
         Assert.NotEqual(KeyMoment.NovaBomb, First(many with { Wing = 0, HasNova = true, Crowd = 9 }));
-        Assert.Equal(KeyMoment.None, First(Alone with { FliesBomber = true, Base = 60 }));          // no bomb run without company
-        Assert.Equal(KeyMoment.BombRun, First(Alone with { FliesBomber = true, Base = 60, Friends = 2, Wing = 2 }));
+        Assert.Equal(KeyMoment.BombRun, First(Alone with { FliesBomber = true, Base = 60 }));       // it waits for its wing on the way
+        Assert.Equal(KeyMoment.BombRun, First(many with { FliesBomber = true, Base = 60 }));        // fighters are for its gunners
+        Assert.Equal(KeyMoment.FlightHome, First(many with { FliesBomber = true, Base = 60, Hull = 0.3f }));
         Assert.Equal(KeyMoment.FlightHome, First(Fight with { Hull = 0.3f }));
         Assert.Equal(KeyMoment.Gather, First(Fight with { Hull = 0.3f, HomeHops = 3 }));           // too far: behind the friends
         Assert.Equal(KeyMoment.FlightHome, First(Alone with { Hull = 0.3f, HomeHops = 3 }));

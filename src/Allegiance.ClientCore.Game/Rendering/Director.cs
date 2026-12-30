@@ -134,6 +134,9 @@ public sealed partial class Director
     /// <see cref="Update"/> (testable; -1 = no subject, chasing the ship).</summary>
     public int SubjectIndex => _subjectIndex;
 
+    /// <summary>The key of what the current shot films, 0 for none.</summary>
+    internal long SubjectOnFilm => _subjectKey;
+
     /// <summary>Total accumulated dwell of the current shot (testable).</summary>
     public double TimeInShot => _timeInShot;
 

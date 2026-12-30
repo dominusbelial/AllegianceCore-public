@@ -129,6 +129,7 @@ internal sealed partial class BotManager
             else if (double.IsNaN(bot.FlyingSince))
             {
                 bot.FlyingSince = now;
+                bot.MissionGathersSince = double.NaN;   // each bomber waits for its own wing
                 bot.RoleChosen = bot.MannedLastLife = false;
                 bot.Wait = HangarWait.None;
                 bot.Role = "fighter";   // it was for the shop; which moments follow is for the ship to say
@@ -268,7 +269,7 @@ internal sealed partial class BotManager
         {
             KeyMoment.FlightHome => FlyHomeForRepairs(bot, cs, now),
             KeyMoment.EscortBomber or KeyMoment.HealBomber or KeyMoment.BombRun when !bot.Facts.FliesBomber => WithTheBomber(bot, cs, subject, now),
-            KeyMoment.BombRun => LeadTheBombRun(bot, cs, subject, sector, now, bot.Facts.Wing, double.PositiveInfinity),
+            KeyMoment.BombRun => LeadTheBombRun(bot, cs, subject, sector, now, bot.Facts.Wing, HeroWingPatience),
             KeyMoment.BaseKill => HitTheBase(bot, cs, subject, now),
             KeyMoment.Duel => Engage(bot, cs, subject, now),
             KeyMoment.NovaBomb => FlyInto(bot, bot.CrowdAt),
@@ -277,8 +278,26 @@ internal sealed partial class BotManager
             _ => false,
         };
         if (!flown && bot.HeroShip is null && bot.Facts.HasNanite) flown = ServeWithNanites(bot, cs, sector, now);
+        if (!flown && bot.Facts.FliesBomber && !bot.EconomyFree && !KillsGame(cs)) flown = PushOn(bot, cs, sector, now);
         if (flown) bot.LastCluster = sector;
         return flown;
+    }
+
+    /// <summary>A bomber between two moments, or while no enemy base is known: on towards the base or the front, else beside a friend. It never
+    /// turns to a fighter; what follows in the decision pass would.</summary>
+    private bool PushOn(ActiveBot bot, ConnectionSession cs, short sector, double now)
+    {
+        if (bot.Facts.Base >= 0 && LeadTheBombRun(bot, cs, bot.Facts.Base, sector, now, bot.Facts.Wing, HeroWingPatience)) return true;
+        bot.TargetId = null;
+        if (bot.TargetSector is { } goal && goal != sector)
+        {
+            List<short>? path;
+            lock (cs.Gate) path = cs.World.Graph?.FindShortestPath(sector, goal);
+            if (path is { Count: >= 2 } && TransitWarp(cs, bot, sector, path[1])) return true;
+        }
+        if (bot.Facts.Friend >= 0 && FlyWithTheWing(bot, cs, bot.Facts.Friend, sector)) return true;
+        LoiterCombat(bot, now);
+        return true;
     }
 
     private bool FlyHomeForRepairs(ActiveBot bot, ConnectionSession cs, double now)

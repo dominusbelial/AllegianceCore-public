@@ -202,7 +202,7 @@ public sealed partial class Game1
             launch = LaunchFilmed(world, sector);
 
             XnaVector3? Seen(int id) => id != world.MyShipId && world.Ships.TryGetValue((short)id, out var ship) && ship.Visible && ship.SectorId == sector
-                && ship.Latest is { } pose ? PoseConverter.ToXna(pose.Position) : null;
+                && ship.Latest is { } pose ? PoseConverter.ToXna(WhereDrawn((short)id, pose.Position)) : null;
         }
         bool changed = sector != _lastDirectorSector || docked != _lastDirectorDocked;
         (_lastDirectorSector, _lastDirectorDocked) = (sector, docked);

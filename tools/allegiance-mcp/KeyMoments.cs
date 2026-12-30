@@ -166,7 +166,8 @@ internal sealed class KeyMoments
             bool helps = fights && f.BomberDistance > GuardRange && (f.InBattle || f.BomberGuards >= EnoughGuards);
             if (!f.FliesBomber && f.BomberHops <= 2) Add(f.BomberAtBase ? KeyMoment.BombRun : KeyMoment.EscortBomber, f.Bomber, helps && !f.BomberAtBase ? -30 : 0);
         }
-        if (f.FliesBomber && f.Base >= 0 && (f.BaseHere || f.Wing >= 2)) Add(KeyMoment.BombRun, f.Base);
+        // The bomber pushes on whatever comes at it: the fighters are for its gunners and its escort (Domingo 2026-12-30). For its wing it waits on the way.
+        if (f.FliesBomber && f.Base >= 0) Add(KeyMoment.BombRun, f.Base);
         if (f.CanRescue && f.Pod >= 0 && f.PodDistance < RescueRange && f.FoeDistance > RescueQuiet) Add(KeyMoment.PodRescue, f.Pod);
         if ((!f.CrossedAleph || hungry) && f.AlephDistance < 3000f) Add(KeyMoment.FirstAleph);
         if (fights && f.Foe >= 0 && (hungry || f.FoeDistance < DuelRange)) Add(KeyMoment.Duel, f.Foe);

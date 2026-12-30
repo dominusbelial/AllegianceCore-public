@@ -92,4 +92,39 @@ public sealed class SC1DrawnShipTests
         Assert.True(Game1.MissileCameraFrame(world, 10, out _, out focus));
         Assert.Equal(200, focus.X);
     }
+
+    /// <summary>F2 without the AI pilot: the camera rides along with what it films, so the places it gets must be those of the picture, and each
+    /// fight must keep its own key, or the camera leaps from one to the other.</summary>
+    [Fact]
+    public void The_director_films_ships_where_they_are_drawn()
+    {
+        using var session = new ConnectionSession();
+        var world = session.World;
+        world.Apply(new SetCluster { SectorId = 1, Ship = ServerShipUpdate.FromValues(10, 1, default, 0, default, Orientation.Identity, default, [0, 0, 0], 1, 1, 1, 1, 1, 0, 1) });
+        typeof(ClientWorld).GetProperty("MySideId")!.SetValue(world, (short?)0);
+        foreach (var (id, side, x) in new[] { ((short)11, (short)0, 200f), ((short)12, (short)1, 400f), ((short)13, (short)1, 600f) })
+        {
+            world.Apply(new ExportShip { ShipId = id, SideId = side, HullId = 15, CharacterName = $"p{id}" });
+            Pose(world, id, x);
+            world.Apply(new ShipStatusMessage { ShipId = id, HullId = 15, SectorId = 1, StationId = -1, ParentId = -1, State = ShipStatusMessage.StateFlying });
+        }
+        var poses = new Dictionary<short, PredictedPose>();
+        var game = Headless();
+        Set(game, "_session", session);
+        Set(game, "_poses", poses);
+        Set(game, "_sceneExplosions", new List<ExplosionEntity>());
+        Set(game, "_director", new Director(1));
+        IReadOnlyList<DirectorSubject> Subjects() =>
+            ((DirectorSnapshot)typeof(Game1).GetMethod("BuildDirectorSnapshot", Private)!.Invoke(game, [Microsoft.Xna.Framework.Vector3.Zero])!).Subjects;
+        float X(string name) => Subjects().Single(s => s.Label == name).Position.X;
+        Assert.Equal(200, X("p11"));                          // not drawn yet
+        for (float ahead = 0; ahead < 50; ahead += 5)         // between two updates of the server the picture goes on, and the camera with it
+        {
+            foreach (var (id, x) in new[] { ((short)11, 200f), ((short)12, 400f), ((short)13, 600f) }) poses[id] = new(new Vector3(x + ahead, 0, 0), Orientation.Identity);
+            Assert.Equal(200 + ahead, X("p11"));
+            Assert.Contains(Subjects(), s => s.Category == SubjectCategory.Engagement && s.Position.X == 300 + ahead);
+        }
+        var keys = Subjects().Select(s => s.Key).ToList();
+        Assert.Equal(keys.Count, keys.Distinct().Count());
+    }
 }

@@ -327,6 +327,37 @@ public sealed partial class BotFixRegressionTests
         Assert.Equal((short)200, w.World.MyAcceptedCommand!.Value.TargetId);
     }
 
+    /// <summary>An enemy fighter shoots at the ship in open space and no friend is near. A bomber flies on, with and without a known enemy base,
+    /// in every moment and between them; a fighter in the same place turns to fight.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(true, true)] [InlineData(true, false)] [InlineData(false, true)]
+    public void AP1B_a_bomber_pushes_on_and_leaves_fighters_to_its_gunners(bool bomber, bool knowsBase)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        using var w = new Ap1dWorld();
+        if (bomber) w.Ship(1, 0, "probe", 0, Catalog.RepresentativeCore().HullTypes.Values.First(h => h.Name == "Bomber").HullId);
+        foreach (short friend in new[] { Mate, Second, BotMate })
+            w.World.Apply(new ShipStatusMessage { ShipId = friend, HullId = 15, SectorId = -1, StationId = 100, ParentId = -1 });
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 1, w.World.Ships[1].HullId);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, Enemy, 15, x: 900);
+        if (!knowsBase) w.World.Apply(new ExportStation { Station = Station(200, 0, 3) });
+        Set(w.Brain, "ObjectivesPending", false); Set(w.Brain, "MeetingEngagement", true); Set(w.Brain, "Role", "fighter"); Set(w.Brain, "TargetSector", (short?)3);
+        var attackers = Get<IDictionary<short, double>>(w.Brain, "RecentAttackers");
+        bool fought = false;
+        for (double now = 100; now < 200; now += 0.5)
+        {
+            attackers[Enemy] = now;
+            using var _ = w.Lease.Enter();
+            Call("UpdateMoment", w.Bots, w.Brain, w.Cs, now);
+            Call("DriveCombat", w.Bots, w.Brain, now, null);
+            fought |= Get<short?>(w.Brain, "TargetId") == Enemy;
+            w.Lease.Beat(null);
+        }
+        Assert.Equal(!bomber, fought);
+        Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData _, out int _));   // it did fly
+    }
+
     [Fact]
     public void AP1D_others_see_bot_at_the_name_and_the_bots_see_a_person()
     {
