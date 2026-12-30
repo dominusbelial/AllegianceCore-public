@@ -44,6 +44,21 @@ public sealed class WholeLookTests
         Assert.False(WholeLooks.Of(WholeLook.Original).Visuals!.IsOn(VisualFlags.AsteroidRemodelKey));
     }
 
+    [Theory]
+    [InlineData(WholeLook.New, 0)]
+    [InlineData(WholeLook.Best, 1)]
+    [InlineData(WholeLook.Original, 0)]
+    public void Explosions_light_the_ships_in_the_best_look_only(WholeLook look, int choice)
+        => Assert.Equal(choice, WholeLooks.Of(look).Visuals!.Choice(VisualFlags.ExplosionLightKey));
+
+    [Fact]
+    public void Every_size_of_a_spark_is_equally_bright()
+    {
+        double Mean(int w, int h) => Rendering.ExplosionEjectaRenderer.SparkLevel(w, h).Average(c => c.A);
+        double full = Mean(256, 64);
+        Assert.All(new[] { (128, 32), (64, 16), (32, 8), (16, 4), (4, 1), (1, 1) }, size => Assert.InRange(Mean(size.Item1, size.Item2), full * 0.93, full * 1.07));
+    }
+
     /// <summary>What the owner approved for each look. A new effect that is approved gets a row here, so that it cannot stay off unnoticed.</summary>
     [Theory]
     [InlineData(VisualFlags.ExplosionEjectaKey, true, true, false)]

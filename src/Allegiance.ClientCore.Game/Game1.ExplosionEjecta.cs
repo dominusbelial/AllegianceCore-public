@@ -13,7 +13,7 @@ public sealed partial class Game1
         bool on = _vfxAssets is not null && VisualFlags.ExplosionEjectaActive(_visuals, ShownEffects, _upscaling.Effects);
         if (VisualFlags.ExplosionFireActive(_visuals, ShownEffects)) LoadNearVolumes();
         if (_flightEffects.SyncEjecta(on) is not { } ejecta) return null;
-        _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft, _shaders?.Load("Content/Shaders/SmokeUpscale.ogl.mgfxo"));
+        _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft, _shaders?.Load(SmokeUpscale.ShaderPath));
         ejecta.Observe(_drawExplosions, nowMs);
         ejecta.Gather(sector, eye, view, _upscaling.Effects,
             _radialViewActive ? _radialViewRange : float.PositiveInfinity, _benchmarkEffectsDensity);
@@ -30,7 +30,7 @@ public sealed partial class Game1
         if (_volumetricNearTried || _volumetricRenderer is null) return;
         _volumetricNearTried = true;
         if (_shaders?.Load(VolumetricNearQuality.ShaderPath) is not { } effect) return;
-        var renderer = new VolumetricRenderer(effect, nearQuality: true);
+        var renderer = new VolumetricRenderer(effect, nearQuality: true, _shaders?.Load(SmokeUpscale.ShaderPath));
         if (!renderer.IsUsable) { renderer.Dispose(); return; }
         renderer.Preload(GraphicsDevice);
         _volumetricNearRenderer = renderer;

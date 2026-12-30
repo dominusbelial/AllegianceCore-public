@@ -35,7 +35,7 @@ public sealed class ExplosionEjectaRenderer : IDisposable
     /// <param name="upscale">SmokeUpscale.fx; owned by the caller. Without it all smoke has the full resolution.</param>
     public ExplosionEjectaRenderer(GraphicsDevice gd, SoftParticleRenderer? soft, Effect? upscale = null)
     {
-        _upscale = upscale?.Parameters["LowSize"] is not null && upscale.Parameters["DepthTexture"] is not null && upscale.Parameters["SoftnessInv"] is not null ? upscale : null;
+        _upscale = SmokeUpscale.Usable(upscale);
         _batch = new SpriteBatch(gd);
         _batcher = new ParticleBillboardBatcher(gd);
         _soft = soft;
@@ -167,17 +167,7 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         RenderTargetGuard.AssertColourTargetRestored(gd, targets, "large smoke");
         gd.Viewport = viewport;
 
-        int x0 = Math.Clamp((int)MathF.Floor((covered.X + 1f) / 2f * width) - 1, 0, width), x1 = Math.Clamp((int)MathF.Ceiling((covered.Z + 1f) / 2f * width) + 1, 0, width);
-        int y0 = Math.Clamp((int)MathF.Floor((1f - covered.W) / 2f * height) - 1, 0, height), y1 = Math.Clamp((int)MathF.Ceiling((1f - covered.Y) / 2f * height) + 1, 0, height);
-        if (x1 <= x0 || y1 <= y0) return;
-        _upscale!.Parameters["LowSize"].SetValue(new Vector2(width, height));
-        _upscale.Parameters["SoftnessInv"].SetValue(1f / MathF.Max(1e-6f, soft.SoftnessNormalized));
-        _upscale.Parameters["DepthTexture"].SetValue(soft.Depth);
-        _batch.Begin(SpriteSortMode.Immediate, _batcher.Premultiplied, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, _upscale);
-        var part = new Rectangle(x0, y0, x1 - x0, y1 - y0);
-        float sx = viewport.Width / (float)width, sy = viewport.Height / (float)height;
-        _batch.Draw(_low, new Vector2(x0 * sx, y0 * sy), part, Color.White, 0f, Vector2.Zero, new Vector2(sx, sy), SpriteEffects.None, 0f);
-        _batch.End();
+        SmokeUpscale.Draw(_batch, _upscale!, _low, soft, _batcher.Premultiplied, covered);
         // As VolumetricRenderer: the depth picture must not stay bound when the next frame draws into it.
         DepthTextureBinding.UnbindDepth(gd, soft.Depth);
         gd.BlendState = BlendState.Opaque;
@@ -189,20 +179,32 @@ public sealed class ExplosionEjectaRenderer : IDisposable
     /// the edges and down the fading tail. Straight alpha, for additive drawing.</summary>
     private static Texture2D MakeSpark(GraphicsDevice gd)
     {
-        const int w = 64, h = 16;
+        // Fine enough for a spark that flies past the lens; the smaller levels are for those far away.
+        int w = 256, h = 64;
+        var tex = new Texture2D(gd, w, h, true, SurfaceFormat.Color);
+        for (int level = 0; level < tex.LevelCount; level++, w = Math.Max(1, w / 2), h = Math.Max(1, h / 2))
+            tex.SetData(level, null, SparkLevel(w, h), 0, w * h);
+        return tex;
+    }
+
+    internal static Color[] SparkLevel(int w, int h)
+    {
+        int each = Math.Max(1, 16 / h);   // the small levels take the mean of several points
         var px = new Color[w * h];
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                float u = (x + 0.5f) / w, v = MathF.Abs((y + 0.5f) / h * 2f - 1f);
-                float along = u < 0.82f ? MathF.Pow(u / 0.82f, 1.6f) : 1f - MathF.Pow((u - 0.82f) / 0.18f, 2f);
-                float across = MathF.Pow(1f - v, 2f);
-                float white = MathHelper.Clamp(along * across * 2.6f - 0.25f, 0f, 1f);
-                px[y * w + x] = new Color(1f, MathHelper.Lerp(0.62f, 1f, white), MathHelper.Lerp(0.30f, 1f, white), along * across);
+                float g = 0f, b = 0f, a = 0f;
+                for (int n = 0; n < each * each; n++)
+                {
+                    float u = (x + (n % each + 0.5f) / each) / w, v = MathF.Abs((y + (n / each + 0.5f) / each) / h * 2f - 1f);
+                    float along = u < 0.82f ? MathF.Pow(u / 0.82f, 1.6f) : 1f - MathF.Pow((u - 0.82f) / 0.18f, 2f);
+                    float light = along * MathF.Pow(1f - v, 2f), white = MathHelper.Clamp(light * 2.6f - 0.25f, 0f, 1f);
+                    (g, b, a) = (g + MathHelper.Lerp(0.62f, 1f, white) * light, b + MathHelper.Lerp(0.30f, 1f, white) * light, a + light);
+                }
+                px[y * w + x] = a <= 0f ? new Color(1f, 0.62f, 0.30f, 0f) : new Color(1f, g / a, b / a, a / (each * each));
             }
-        var tex = new Texture2D(gd, w, h);
-        tex.SetData(px);
-        return tex;
+        return px;
     }
 
     private const int PuffSize = 128;
