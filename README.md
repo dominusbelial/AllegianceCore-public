@@ -428,6 +428,8 @@ and left off are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   **[public perpetual battle](docs/PUBLIC_PERPETUAL_BATTLE.md)** — serving the browser client
   and running the always-on public game.
 - **[Modern Allegiance: the plan](docs/plans/MODERN_ALLEGIANCE_PLAN.md)** — where the project goes next: phases, tasks and good first issues.
+- **[Sound design: vision, roadmap and pipeline](docs/SOUND_PIPELINE.md)** — new sounds are next. How they get made and chosen, and how to
+  try your own in the game today.
 - **[Contributing](CONTRIBUTING.md)** — build/test steps, the native-reference
   rule, coding conventions, PR checklist.
 - **[Security](SECURITY.md)** — reporting and the server's known non-hardened
