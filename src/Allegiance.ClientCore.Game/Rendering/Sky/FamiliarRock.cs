@@ -18,13 +18,25 @@ internal sealed class FamiliarRock
     private readonly MdlTexture _paint;
     private readonly float _mean;
 
+    /// <summary>Which asteroid the n-th rock of a group looks like: mostly the plain brown ones, as in the sectors.</summary>
+    public static int Common(int n) => Often[n % Often.Length];
+    private static readonly int[] Often = [1, 0, 6, 1, 4, 0, 1, 6, 5, 0, 1, 3, 6, 0, 1, 2];
+
+    /// <summary>For the pale ones: the asteroids that are nearly round.</summary>
+    public static int Round(int n) => (n % 4) switch { 0 => 1, 1 => 2, 2 => 4, _ => 5 };
+
+    /// <summary>The colours of its dark and of its light stone, as in the picture the sector's rocks are drawn with.</summary>
+    public (Vec Dark, Vec Bright) Colours { get; }
+
     /// <summary>Null when the model or its picture is not there.</summary>
-    public static FamiliarRock? Read(IAssetSource assets, string stem)
+    /// <param name="look">Where the rocks of the present look have their pictures: a remodel pack's are redder than the shipped ones.</param>
+    public static FamiliarRock? Read(IAssetSource assets, string stem, IAssetSource? look = null)
     {
         try
         {
             if (!assets.Exists(stem + ".mdl") || !assets.Exists(stem + "bmp.mdl")) return null;
-            return new(MdlFile.Parse(AssetSources.ReadAllBytes(assets, stem + ".mdl")).Meshes, MdlTextureDecoder.Decode(AssetSources.ReadAllBytes(assets, stem + "bmp.mdl"), flipVertical: false));
+            return new(MdlFile.Parse(AssetSources.ReadAllBytes(assets, stem + ".mdl")).Meshes, MdlTextureDecoder.Decode(AssetSources.ReadAllBytes(assets, stem + "bmp.mdl"), flipVertical: false),
+                look is null ? null : MdlTextureDecoder.Decode(AssetSources.ReadAllBytes(look, stem + "bmp.mdl"), flipVertical: false));
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or NotSupportedException or ArgumentException or IndexOutOfRangeException)
         {
@@ -33,9 +45,10 @@ internal sealed class FamiliarRock
         }
     }
 
-    internal FamiliarRock(IReadOnlyList<MdlMesh> meshes, MdlTexture paint)
+    internal FamiliarRock(IReadOnlyList<MdlMesh> meshes, MdlTexture paint, MdlTexture? look = null)
     {
         _paint = paint;
+        Colours = Two((look ?? paint).Rgba);
         long sum = 0;
         for (int i = 0; i < paint.Rgba.Length; i += 4 * 16) sum += Light(i);
         _mean = Math.Max(1f, sum / Math.Max(1f, paint.Rgba.Length / 64f));
@@ -74,6 +87,29 @@ internal sealed class FamiliarRock
                 _far[row * Nodes + x] = total / 13f;
             }
         });
+    }
+
+    /// <summary>The mean colour of the darker and of the lighter texels.</summary>
+    private static (Vec, Vec) Two(byte[] rgba)
+    {
+        float mean = 0f; int n = 0;
+        for (int i = 0; i + 3 < rgba.Length; i += 4 * 7) { mean += rgba[i] + rgba[i + 1] + rgba[i + 2]; n++; }
+        mean /= Math.Max(1, n);
+        Vec dark = default, bright = default; int darks = 0, brights = 0;
+        for (int i = 0; i + 3 < rgba.Length; i += 4 * 7)
+        {
+            var c = new Vec(rgba[i], rgba[i + 1], rgba[i + 2]) / 255f;
+            float light = (c.X + c.Y + c.Z) * 255f;
+            if (light < mean * 0.8f) { dark += c; darks++; }
+            else if (light > mean * 1.4f) { bright += c; brights++; }
+        }
+        var middle = new Vec(mean / 765f);
+        dark = darks == 0 ? middle * 0.6f : dark / darks;
+        bright = brights == 0 ? middle * 1.8f : bright / brights;
+        // So small and far away a rock in full colour would look like a lamp: nearer to grey, and none much brighter than the brown ones.
+        float grey = (bright.X + bright.Y + bright.Z) / 3f;
+        bright = Vec.Lerp(new Vec(grey), bright, 0.65f) * Math.Min(1f, 0.30f / Math.Max(grey, 0.01f));
+        return (dark, bright);
     }
 
     private int Light(int at) => (_paint.Rgba[at] * 3 + _paint.Rgba[at + 1] * 5 + _paint.Rgba[at + 2] * 2) / 10;

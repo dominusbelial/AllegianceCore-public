@@ -17,6 +17,9 @@ internal readonly record struct PlanetGroup(int Seed, Vec Out, Vec Along, float 
 {
     public const int Large = 5;
 
+    /// <summary>The rocks that look like small moons; the others have the colours of the sectors' asteroids.</summary>
+    public static bool Pale(int rock) => rock % 4 == 1;
+
     /// <param name="At">From the group's middle: along the way, outwards, and across.</param>
     internal readonly record struct Rock(Vec At, float Size, Vec Spin, float Turn);
 

@@ -28,7 +28,7 @@ public sealed partial class Game1
             if (_proceduralSky is not null) (_proceduralSky.Bodies, _proceduralSky.PlanetGroups) = (null, null);
             return;
         }
-        _skyBodies ??= new SkyBodiesRenderer(GraphicsDevice, _shaders?.Load(SkyRockGround.ShaderPath), _assets);
+        _skyBodies ??= new SkyBodiesRenderer(GraphicsDevice, _shaders?.Load(SkyRockGround.ShaderPath), _assets, Assets.AssetSources.RemodelOver(_assets));
         _skyBodies.Prepare(look, EclipseClock ?? _session.World.MissionElapsedSeconds() ?? _nowSeconds, MathHelper.ToRadians(look.Sun.CoreDegrees));
         _proceduralSky.PlanetGroups = !_visuals.IsOn(VisualFlags.PlanetsKey) ? null : _drawPlanetGroups ??= (sky, behind) => _skyBodies?.DrawGroups(sky, behind);
         _proceduralSky.Bodies = _drawSkyBodies ??= sky =>

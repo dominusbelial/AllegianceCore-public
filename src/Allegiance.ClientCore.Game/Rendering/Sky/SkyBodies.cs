@@ -123,7 +123,7 @@ internal readonly record struct SkyBody(SkyBodyForm Form, int Seed, Vec Sun, Vec
 /// <summary>Draws the <see cref="SkyBody"/>s: lit by the sector's sun, so before it they are black with a thin bright edge. No depth target:
 /// the triangles are put in order from back to front whenever the rock has turned a little.</summary>
 /// <param name="rockShader">For rocks that look like the game's asteroids (<see cref="SkyRockRenderer"/>); null draws plain ones.</param>
-internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = null, Assets.IAssetSource? assets = null) : IDisposable
+internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = null, Assets.IAssetSource? assets = null, Assets.IAssetSource? look = null) : IDisposable
 {
     private const float Distance = 5000f;
     private readonly BasicEffect _effect = new(gd) { TextureEnabled = false, VertexColorEnabled = false };
@@ -175,7 +175,8 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
     }
 
     private Vector3 _sunlight;
-    private static readonly Vector3 Stone = new(0.50f, 0.465f, 0.43f);
+    /// <summary>The asteroids' pictures are dark; the game lights its rocks as much brighter than white.</summary>
+    private const float Glow = 1.6f;
 
     private void Light(SkyDraw sky)
     {
@@ -201,6 +202,8 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
     public void DrawGroups(SkyDraw sky, bool behind)
     {
         if (sky.Glimpse || Groups.Length == 0 || sky.Look != _look || sky.Look.Planet is not { } planet) return;
+        bool ground = Ground();
+        if (rockShader is not null && !ground) return;   // a few seconds after the start: no stand-ins that change their shape
         float distance = 1f / MathF.Sin(planet.HalfAngle);
         var sun = SkyMath.Normalize(sky.Look.SunDirection);
         _order.Clear();
@@ -227,7 +230,6 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
         Light(sky);
         gd.BlendState = BlendState.Opaque;
         gd.RasterizerState = RasterizerState.CullCounterClockwise;
-        bool ground = Ground();
         var all = sky.View * sky.Projection;
         // Only a touch of the sun's colour, as on the planet: under a red sun the stone would look like clay.
         var whiter = Vector3.Lerp(new Vector3((_sunlight.X + _sunlight.Y + _sunlight.Z) / 3f), _sunlight, 0.4f);
@@ -240,8 +242,10 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
             {
                 var place = at / away;
                 var own = Matrix.Transpose(turn);
-                _ground!.Draw(1000 + 100 * g + i, Groups[g].Seed + i, i >= PlanetGroup.Large, Vector3.TransformNormal(new Vector3(place.X, place.Y, place.Z), own), turn * Matrix.CreateScale(rock.Size / away * Distance) * Matrix.CreateTranslation(new Vector3(place.X, place.Y, place.Z) * Distance), all,
-                    Vector3.TransformNormal(new Vector3(sun.X, sun.Y, sun.Z), own), whiter * lit, Stone, 0.012f);
+                // "leave some with the pale look, they look like moon" (the owner, 2026-12-30): one of the large ones and some small ones.
+                bool pale = PlanetGroup.Pale(i);
+                _ground!.Draw(1000 + 100 * g + i, pale ? FamiliarRock.Round(Groups[g].Seed + i) : FamiliarRock.Common(Groups[g].Seed + i), i >= PlanetGroup.Large, Vector3.TransformNormal(new Vector3(place.X, place.Y, place.Z), own), turn * Matrix.CreateScale(rock.Size / away * Distance) * Matrix.CreateTranslation(new Vector3(place.X, place.Y, place.Z) * Distance), all,
+                    Vector3.TransformNormal(new Vector3(sun.X, sun.Y, sun.Z), own), pale ? whiter * lit : _sunlight * lit * Glow, 0.02f, pale);
                 continue;
             }
             _effect.DirectionalLight0.DiffuseColor = whiter * lit;
@@ -252,7 +256,7 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
 
     private bool Ground()
     {
-        if (rockShader is not null && _ground is null) _ground = new(gd, rockShader, assets);
+        if (rockShader is not null && _ground is null) _ground = new(gd, rockShader, assets, look);
         return _ground?.Ready() == true;
     }
 
@@ -306,7 +310,7 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
                     var towards = new Vector3(place.X, place.Y, place.Z);
                     bool black = least > 0f;
                     _ground!.Draw(100 * number + i, shape, size < 0.35f, Vector3.TransformNormal(towards, inside), own * Matrix.CreateScale(body.HalfAngle * size * Distance) * Matrix.CreateTranslation(towards * Distance),
-                        view * projection, Vector3.TransformNormal(new Vector3(body.Sun.X, body.Sun.Y, body.Sun.Z), inside), _sunlight, black ? Vector3.Zero : Stone, 0.03f);
+                        view * projection, Vector3.TransformNormal(new Vector3(body.Sun.X, body.Sun.Y, body.Sun.Z), inside), black ? Vector3.Zero : _sunlight * Glow, black ? 0f : 0.05f);
                     i++;
                     continue;
                 }

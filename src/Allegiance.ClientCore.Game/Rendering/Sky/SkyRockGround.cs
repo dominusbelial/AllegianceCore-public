@@ -19,6 +19,8 @@ internal sealed class SkyRockGround
     public Vector3[] FewPoints { get; }
     public ushort[] FewTriangles { get; }
     private readonly FamiliarRock? _familiar;
+    /// <summary>Its dark and its light stone.</summary>
+    public (Vec Dark, Vec Bright) Colours => _familiar?.Colours ?? (new(0.05f, 0.04f, 0.035f), new(0.26f, 0.20f, 0.16f));
     /// <summary>For each size of the cube map, from the largest: its six faces.</summary>
     public Color[][][] Maps { get; }
 
@@ -145,19 +147,19 @@ internal sealed class SkyRockRenderer : IDisposable
 {
     private readonly GraphicsDevice _gd;
     private readonly Effect _effect;
-    private readonly EffectParameter _place, _sun, _light, _stone, _map;
+    private readonly EffectParameter _place, _sun, _light, _dark, _bright, _map;
     private Task<SkyRockGround[]>? _making;
     private sealed record Mesh(VertexBuffer Vertices, Vector3[] Middles, ushort[] Triangles);
-    private (Mesh Full, Mesh Few, TextureCube Map)[]? _shapes;
+    private (Mesh Full, Mesh Few, TextureCube Map, Vector3 Dark, Vector3 Bright)[]? _shapes;
     /// <summary>Each rock turns by itself, so each has its own order of triangles.</summary>
     private readonly Dictionary<int, SkyBodiesRenderer.Rock> _rocks = [];
 
-    public SkyRockRenderer(GraphicsDevice gd, Effect effect, Assets.IAssetSource? assets)
+    public SkyRockRenderer(GraphicsDevice gd, Effect effect, Assets.IAssetSource? assets, Assets.IAssetSource? look = null)
     {
         (_gd, _effect) = (gd, effect);
         EffectParameter P(string name) => effect.Parameters[name] ?? throw new InvalidOperationException($"the rock shader has no {name}");
-        (_place, _sun, _light, _stone, _map) = (P("Place"), P("Sun"), P("Light"), P("Stone"), P("GroundTexture"));
-        _making = Task.Run(() => Enumerable.Range(0, SkyRockGround.Shapes).Select(i => new SkyRockGround(i, assets is null ? null : FamiliarRock.Read(assets, FamiliarRock.Stems[i]))).ToArray());
+        (_place, _sun, _light, _dark, _bright, _map) = (P("Place"), P("Sun"), P("Light"), P("Dark"), P("Bright"), P("GroundTexture"));
+        _making = Task.Run(() => Enumerable.Range(0, SkyRockGround.Shapes).Select(i => new SkyRockGround(i, assets is null ? null : FamiliarRock.Read(assets, FamiliarRock.Stems[i], look))).ToArray());
     }
 
     /// <summary>The sector has changed: other rocks.</summary>
@@ -177,11 +179,14 @@ internal sealed class SkyRockRenderer : IDisposable
             var map = new TextureCube(_gd, (int)Math.Sqrt(ground.Maps[0][0].Length), true, SurfaceFormat.Color);
             for (int level = 0; level < Math.Min(map.LevelCount, ground.Maps.Length); level++)
                 for (int face = 0; face < 6; face++) map.SetData((CubeMapFace)face, level, null, ground.Maps[level][face], 0, ground.Maps[level][face].Length);
-            return (MeshOf(ground.Points, ground.Triangles), MeshOf(ground.FewPoints, ground.FewTriangles), map);
+            var (dark, bright) = ground.Colours;
+            return (MeshOf(ground.Points, ground.Triangles), MeshOf(ground.FewPoints, ground.FewTriangles), map, new Vector3(dark.X, dark.Y, dark.Z), new Vector3(bright.X, bright.Y, bright.Z));
         })];
         _making = null;   // with it the asteroids' pictures, 16 MB each
         return true;
     }
+
+    private static readonly Vector3 Pale = new(0.50f, 0.465f, 0.43f);
 
     private Mesh MeshOf(Vector3[] points, ushort[] triangles)
     {
@@ -198,9 +203,9 @@ internal sealed class SkyRockRenderer : IDisposable
     /// <param name="sun">Toward the sun in the rock's own space.</param>
     /// <param name="look">From the viewer to the rock, in the rock's own space.</param>
     /// <param name="few">Small enough for the mesh with few triangles.</param>
-    public void Draw(int id, int shape, bool few, Vector3 look, Matrix world, Matrix viewProjection, Vector3 sun, Vector3 light, Vector3 stone, float everywhere)
+    public void Draw(int id, int shape, bool few, Vector3 look, Matrix world, Matrix viewProjection, Vector3 sun, Vector3 light, float everywhere, bool pale = false)
     {
-        var (full, simple, map) = _shapes![shape % _shapes.Length];
+        var (full, simple, map, dark, bright) = _shapes![shape % _shapes.Length];
         var s = few ? simple : full;
         if (!_rocks.TryGetValue(id, out var rock))
             _rocks[id] = rock = new(s.Vertices, new DynamicIndexBuffer(_gd, IndexElementSize.SixteenBits, s.Triangles.Length, BufferUsage.WriteOnly), s.Middles, s.Triangles);
@@ -208,7 +213,9 @@ internal sealed class SkyRockRenderer : IDisposable
         _place.SetValue(world * viewProjection);
         _sun.SetValue(new Vector4(sun, everywhere));
         _light.SetValue(new Vector4(light, 0f));
-        _stone.SetValue(new Vector4(stone, 0f));
+        if (pale) (dark, bright) = (Pale * 0.32f, Pale * 1.6f);
+        _dark.SetValue(new Vector4(dark, 0f));
+        _bright.SetValue(new Vector4(bright, 0f));
         _map.SetValue(map);
         _gd.SetVertexBuffer(s.Vertices);
         _gd.Indices = rock.Indices;
@@ -220,6 +227,6 @@ internal sealed class SkyRockRenderer : IDisposable
     {
         if (_shapes is null) return;
         Forget();
-        foreach (var (full, few, map) in _shapes) { full.Vertices.Dispose(); few.Vertices.Dispose(); map.Dispose(); }
+        foreach (var (full, few, map, _, _) in _shapes) { full.Vertices.Dispose(); few.Vertices.Dispose(); map.Dispose(); }
     }
 }
