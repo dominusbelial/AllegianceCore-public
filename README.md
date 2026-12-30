@@ -1,6 +1,6 @@
 # AllegianceCore
 
-![The same flight in the new look and, one key later, in the original look](docs/images/look-switch-1.0.0.jpg)
+![A fighter opens fire in front of a planet, in the middle of a battle](docs/images/battle-1.0.1.jpg)
 
 **AllegianceCore** is a from-scratch C#/.NET 10 port of **Microsoft's
 _Allegiance_** — the 2000 space-combat RTS/team shooter Microsoft released as
@@ -21,6 +21,10 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
 - [**200 vs 200 Space Battle**](https://www.youtube.com/watch?v=vcMQk9N3xCw): the trailer, recorded in the game
 - [**Press F2 – The Game Films Itself**](https://www.youtube.com/watch?v=AbAvuj8sF58): the automatic camera
 - [**Watch Yourself Fly**](https://www.youtube.com/watch?v=iEG8ekVaTrg): V, Shift+V and F11, three ways to see your own ship
+
+The new look and the original one are one key apart (Alt+L, with a remodel pack):
+
+![The same flight in the new look and, one key later, in the original look](docs/images/look-switch-1.0.0.jpg)
 
 ## What works today
 
