@@ -70,6 +70,8 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     public Action<SkyDraw>? SunDisc { get; set; }
     /// <summary>Between the disc and its glow, so that a planet can cover the sun (SK3B, <see cref="PlanetRenderer"/>). Empty while its flag is off.</summary>
     public Action<SkyDraw>? Planet { get; set; }
+    /// <summary>The rocks around the planet: called with true before the planet for those beyond it, with false after it.</summary>
+    public Action<SkyDraw, bool>? PlanetGroups { get; set; }
     /// <summary>The rocks that pass the sun (<see cref="SkyBody"/>), over the planet. Empty while their flag is off.</summary>
     public Action<SkyDraw>? Bodies { get; set; }
     /// <summary>The part of the sun's glow that lies in the sky, over a planet.</summary>
@@ -403,7 +405,9 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
 
             var body = new SkyDraw(view, skyProjection, entry.Look, entry.Light!, glimpse, glimpse ? 1f : SunSeen);
             SunDisc?.Invoke(body);
+            PlanetGroups?.Invoke(body, true);
             Planet?.Invoke(body);
+            PlanetGroups?.Invoke(body, false);
             Bodies?.Invoke(body);
             SunGlow?.Invoke(body);
         }

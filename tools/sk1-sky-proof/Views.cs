@@ -29,6 +29,8 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
     public float Fill { get; init; } = 0.32f;
     public Vector2 Offset { get; init; } = new(-0.28f, -0.12f);
     public Vec At { get; init; } = new(0, 0, 4000);
+    /// <summary>The rocks around the planet, and the match clock of the first picture; a film runs at <see cref="ClockSpeed"/>.</summary>
+    public double? Groups { get; init; }
     /// <summary>Do not wait for the full size: for checks of what exists, not of how it looks.</summary>
     public bool SmallSkyIsEnough { get; init; }
 
@@ -199,6 +201,11 @@ internal static class Views
                 Get<VisualOptions>("_visuals").SetToggle(VisualFlags.EclipsesKey, true);
                 game.EclipseClock = eclipse.Clock + (timing ? _count / 60.0 : 0) + _filmed / 30.0 * shot.ClockSpeed;
                 if (Get<SkyBodiesRenderer?>("_skyBodies") is { } rocks && !(rocks.Given is [var was] && was == eclipse.Body)) rocks.Given = [eclipse.Body];
+            }
+            if (shot.Groups is { } groups)
+            {
+                Get<VisualOptions>("_visuals").SetToggle(VisualFlags.EclipsesKey, true);
+                game.EclipseClock = groups + _filmed / 30.0 * shot.ClockSpeed;
             }
             if (shot.Planet is { } planets) Get<VisualOptions>("_visuals").SetToggle(VisualFlags.PlanetsKey, planets);
             if (shot.Effects is { } effects) Get<UpscalingSettings>("_upscaling").Effects = effects;

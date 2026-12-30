@@ -94,6 +94,27 @@ switch (args[0])
         return Views.Run(art, Agreed.Map, work, size[0], size[1], shots, timing: true);
     }
     // storm <map> <out dir> <WxH> <seconds> <seed> [sector]...: a film of the lightning, looking at each storm of the sectors. Without a sector: only the list.
+    // groups <map> <out dir> <WxH> <sector> <seconds, 0 = stills> <clock speed> <clock>...: the rocks around the planet from these seconds of the match on.
+    case "groups":
+    {
+        int[] size = [.. args[3].Split('x').Select(int.Parse)];
+        int frames = (int)(30 * float.Parse(args[5]));
+        var c = Sectors(args[1]).First(s => s.ClusterId == short.Parse(args[4]));
+        var planet = SectorLook.From(c).Planet!.Value.Direction;
+        var view = Vector3.Normalize(planet + Vector3.Normalize(Vector3.Cross(planet, Vector3.UnitZ)) * -0.10f);
+        return Views.Run(art, args[1], args[2], size[0], size[1], [.. args.Skip(7).Select(t => new Shot("groups-" + t, c.ClusterId, view)
+        { Sun = true, SkyLight = true, Planet = true, Groups = double.Parse(t), ClockSpeed = double.Parse(args[6]), Frames = frames, Film = frames > 0 ? _ => (view, []) : null, Turn = 25f, Fill = 0.20f, Offset = new(-0.62f, -0.30f) })]);
+    }
+    // planets <map>: the planet of each sector, its size, and how far it stands from the sun and the cloud.
+    case "planets":
+        foreach (var c in Sectors(args[1]))
+        {
+            var look = SectorLook.From(c);
+            float Degrees(Vector3 a, Vector3 b) => MathF.Acos(Math.Clamp(Vector3.Dot(a, b), -1f, 1f)) * 180f / MathF.PI;
+            Console.WriteLine(look.Planet is not { } p ? $"{c.ClusterId} {c.Name,-11} none"
+                : $"{c.ClusterId} {c.Name,-11} {p.World,-8} {2 * p.HalfAngle * 180f / MathF.PI:0} deg wide, sun {Degrees(p.Direction, look.SunDirection):0} deg away, height {MathF.Asin(p.Direction.Z) * 180f / MathF.PI:0}, cloud {Degrees(p.Direction, look.CloudDirection):0}, {look.Family}");
+        }
+        return 0;
     // eclipses <map>: when, in the first hour of a match, a rock covers at least a twentieth of each sector's sun, and how much at most.
     case "eclipses":
         foreach (var c in Sectors(args[1]))

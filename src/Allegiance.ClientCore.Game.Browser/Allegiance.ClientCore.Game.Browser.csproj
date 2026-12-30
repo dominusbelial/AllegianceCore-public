@@ -58,6 +58,9 @@
                ../Allegiance.ClientCore.Game/Rendering/Sky/SkyField.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/SkyLightning.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/SkyBodies.cs;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/PlanetGroup.cs;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/SkyRockGround.cs;
+               ../Allegiance.ClientCore.Game/Rendering/Sky/FamiliarRock.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/SkySprite.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/SunOcclusion.cs;
                ../Allegiance.ClientCore.Game/Rendering/Sky/PlanetPack.cs;

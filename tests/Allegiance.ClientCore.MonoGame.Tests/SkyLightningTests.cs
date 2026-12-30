@@ -1,3 +1,5 @@
+using Allegiance.TestInfra;
+using Microsoft.Xna.Framework;
 using Allegiance.ClientCore.MonoGame.Rendering.Sky;
 using Vec = System.Numerics.Vector3;
 
@@ -178,4 +180,97 @@ public sealed class SkyBodyTests
             Assert.InRange(most, 0.75f, 1.2f);
         }
     }
+}
+
+/// <summary>The groups of rocks that circle a planet: they cross its face early and in turns, and stay far from the viewer and off the ground.</summary>
+public sealed class PlanetGroupTests
+{
+    private static IEnumerable<SectorLook> Looks()
+    {
+        var any = SectorLook.From(Game1.MenuSector) with { HasSun = true };
+        for (uint seed = 1; seed <= 40; seed++)
+            yield return any with { Seed = seed * 7919u, Planet = new PlanetLook(PlanetWorld.Haven, Vec.Normalize(new Vec(0.3f, 0.9f, -0.33f)), seed % 2 == 0 ? 0.26f : 0.12f, 0f, PlanetWorld.Haven) };
+    }
+
+    [Fact]
+    public void A_group_crosses_the_planet_within_three_minutes_and_the_two_take_turns()
+    {
+        foreach (var look in Looks())
+        {
+            var planet = look.Planet!.Value;
+            var groups = PlanetGroup.Of(look);
+            Assert.Equal(2, groups.Length);
+            var middle = new PlanetGroup.Rock(Vec.Zero, 0.05f, Vec.UnitZ, 0f);
+            bool Before(PlanetGroup g, double s)
+            {
+                var at = g.Place(middle, s);
+                return Vec.Dot(at, planet.Direction) < 0f && (at - planet.Direction * Vec.Dot(at, planet.Direction)).Length() < 0.6f;
+            }
+            Assert.Contains(Enumerable.Range(0, 180), s => Before(groups[0], s));
+            Assert.DoesNotContain(Enumerable.Range(0, 3600), s => Before(groups[0], s) && Before(groups[1], s));
+        }
+    }
+
+    [Fact]
+    public void No_rock_touches_the_ground_or_comes_near_the_viewer()
+    {
+        foreach (var look in Looks())
+        {
+            float away = 1f / MathF.Sin(look.Planet!.Value.HalfAngle);
+            foreach (var group in PlanetGroup.Of(look))
+                foreach (var rock in group.Rocks)
+                    for (int s = 0; s < 1300; s += 13)
+                    {
+                        var at = group.Place(rock, s);
+                        Assert.True(at.Length() - rock.Size > 1.1f, $"{at.Length()}");
+                        Assert.True((at + look.Planet!.Value.Direction * away).Length() > 0.3f * away);
+                    }
+        }
+    }
+
+    [Fact]
+    public void The_shadow_lies_on_the_side_of_the_sun_and_the_planet_darkens_what_is_behind_it()
+    {
+        var shadows = new PlanetShadows();
+        var planet = Vec.UnitY;
+        var sun = -Vec.UnitY;   // behind the viewer
+        Assert.True(shadows.Add(new Vec(0.2f, -1.8f, 0f), 0.08f, sun, planet, 4f, 1f));
+        shadows.Clear();
+        Assert.False(shadows.Add(new Vec(0.2f, 1.8f, 0f), 0.08f, sun, planet, 4f, 1f));
+        Assert.False(shadows.Add(new Vec(1.8f, -0.2f, 0f), 0.08f, sun, planet, 4f, 1f));
+        Assert.Equal(1f, PlanetGroup.Lit(new Vec(0.2f, -1.8f, 0f), sun));
+        Assert.Equal(0f, PlanetGroup.Lit(new Vec(0.2f, 1.8f, 0f), sun));
+        Assert.Equal(1f, PlanetGroup.Lit(new Vec(1.5f, 1.8f, 0f), sun));
+    }
+
+    [Fact]
+    public void The_ground_of_a_rock_points_outwards_and_has_every_size()
+    {
+        var ground = new SkyRockGround(1);
+        Assert.All(ground.Points, p => Assert.InRange(p.Length(), 0.25f, 1.1f));
+        Assert.Single(ground.Maps[^1][0]);
+        var middle = ground.Maps[^1][4][0];   // the face toward +Z
+        Assert.True(middle.B > 160, $"{middle}");
+    }
+
+    [SkippableFact]
+    public void The_rocks_follow_the_games_own_asteroids()
+    {
+        Require.Artwork();
+        var made = new SkyRockGround(0);
+        foreach (string stem in FamiliarRock.Stems)
+        {
+            var known = FamiliarRock.Read(Assets.AssetSources.Artwork, stem);
+            Assert.True(known is not null, stem);
+            var ground = new SkyRockGround(0, known);
+            Assert.InRange(ground.Points.Max(p => p.Length()), 0.75f, 1.1f);
+            // Not the made-up rock, and not a plain ball.
+            Assert.True(ground.Points.Zip(made.Points).Average(p => Vector3.Distance(p.First, p.Second)) > 0.02f, stem);
+            Assert.True(ground.Points.Max(p => p.Length()) - ground.Points.Min(p => p.Length()) > 0.05f, stem);
+        }
+    }
+
+    [Fact]
+    public void A_missing_asteroid_gives_a_made_up_rock()
+        => Assert.Null(FamiliarRock.Read(new Assets.DirectoryAssetSource(Path.GetTempPath()), "no-such-rock"));
 }

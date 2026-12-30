@@ -13,6 +13,7 @@ public sealed partial class Game1
     internal const float EclipseLight = 0.30f;
     private SkyBodiesRenderer? _skyBodies;
     private Action<SkyDraw>? _drawSkyBodies;
+    private Action<SkyDraw, bool>? _drawPlanetGroups;
 
     /// <summary>How much of the sun the rocks cover now, 0..1.</summary>
     private float SunEclipsed => _skyBodies?.Covered ?? 0f;
@@ -24,11 +25,12 @@ public sealed partial class Game1
         {
             _skyBodies?.Dispose();
             _skyBodies = null;
-            if (_proceduralSky is not null) _proceduralSky.Bodies = null;
+            if (_proceduralSky is not null) (_proceduralSky.Bodies, _proceduralSky.PlanetGroups) = (null, null);
             return;
         }
-        _skyBodies ??= new SkyBodiesRenderer(GraphicsDevice);
+        _skyBodies ??= new SkyBodiesRenderer(GraphicsDevice, _shaders?.Load(SkyRockGround.ShaderPath), _assets);
         _skyBodies.Prepare(look, EclipseClock ?? _session.World.MissionElapsedSeconds() ?? _nowSeconds, MathHelper.ToRadians(look.Sun.CoreDegrees));
+        _proceduralSky.PlanetGroups = !_visuals.IsOn(VisualFlags.PlanetsKey) ? null : _drawPlanetGroups ??= (sky, behind) => _skyBodies?.DrawGroups(sky, behind);
         _proceduralSky.Bodies = _drawSkyBodies ??= sky =>
         {
             _sun?.DrawCorona(sky, SunEclipsed);

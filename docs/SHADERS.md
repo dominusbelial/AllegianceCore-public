@@ -19,6 +19,7 @@ never needs a shader compiler.
 | `ShieldHit.fx` | The shield hit looks A and B (FX3): a curved patch on the ship's shield shape, one technique per look; it reads the scene's depth, so that the light fades where the shield dips into the hull. |
 | `NativePbrSun.fx` | The `NativePbr.fx` techniques plus a bright rim on surfaces seen against the sun; used with the new sun only (SU1). |
 | `Planet.fx` | The sector's planet (SK3B): ground, water, night glow, clouds with shadow and air along the view ray, one technique per world. |
+| `SkyRock.fx` | The large rocks that circle a planet in the sky, with craters from a cube map the client makes itself (`PlanetGroup.cs`, `SkyRockGround.cs`). |
 | `PlanetRust.fx` | `Planet.fx` built for Rust (SK3D): its storm's lightning, thin dust and the glint of salt, which the first three worlds do not have. |
 | `PlanetShatter.fx` | Shatter (SK3D): ground without air, walked through the height map, with relief shadows; and its ring, in two parts. |
 | `LinearDepth.fx` | Renders opaque scene geometry (ships/asteroids/stations) into an RGBA8 linear-depth target the soft-particle shader samples. |

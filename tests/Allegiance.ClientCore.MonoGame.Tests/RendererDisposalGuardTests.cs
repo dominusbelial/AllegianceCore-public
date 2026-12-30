@@ -66,7 +66,7 @@ public class RendererDisposalGuardTests
         "_shieldFlareRenderer",
         "_enhancedExplosionRenderer",
         "_volumetricRenderer",
-        "_volumetricNearRenderer",  // FX2 — near-quality raymarch of the ejecta look
+        "_volumetricNearRenderer", "_volumetricUltraRenderer",  // FX2 — near-quality raymarch of the ejecta look
         "_displacedRenderer",
         "_ejectaRenderer",          // FX1 — explosion ejecta
         "_shotLookRenderer",        // FX4 — shot looks a and b
