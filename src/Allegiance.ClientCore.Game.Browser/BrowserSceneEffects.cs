@@ -184,7 +184,7 @@ public sealed class BrowserSceneEffects
         bool drawGlow = true)
     {
         float radius = (hull?.Length ?? 2) * .5f;
-        int stateM = ship.Latest?.StateM ?? 0;
+        int stateM = ShipEffectRules.EngineState(ship.Latest?.StateM ?? 0, ship.Latest?.Power ?? 0f);
         float throttle = ship.Latest?.Controls.Throttle ?? 0f;
         // Browser has no granted loadout for remote ships (and no shop session for
         // the own ship): the desktop's remote path is the documented

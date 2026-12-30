@@ -251,7 +251,7 @@ public sealed partial class Game1
             if (RenderShipId(world) is not { } me) return false;
             if (!world.Ships.TryGetValue(me, out var mine)) return false;
             if (mine.Latest is not { } up) return false;
-            active = (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0;
+            active = (ShipEffectRules.EngineState(up.StateM, OwnBoosterPower(up)) & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0;
             mounted = OwnShipLoadoutHasAfterburner(mine);
             return true;
         }

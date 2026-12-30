@@ -22,7 +22,7 @@ public sealed class NG4CEngineGlowBrowserTests
     private const int W = ShipControlState.ForwardButton, S = ShipControlState.BackwardButton, Boost = ShipControlState.AfterburnerButton;
 
     private static Ship Flying(short id, int buttons, float throttle)
-        => new(id, Hull, SimVec.Zero, SimVec.Zero, Orientation.Identity) { Controls = new ControlData(0, 0, 0, throttle), StateM = buttons };
+        => new Ship(id, Hull, SimVec.Zero, SimVec.Zero, Orientation.Identity) { Controls = new ControlData(0, 0, 0, throttle), StateM = buttons }.WithFuel();
 
     /// <summary>Ship 2 as seen by its owner, or by ship 1 through the sector broadcast.</summary>
     private sealed class Viewer

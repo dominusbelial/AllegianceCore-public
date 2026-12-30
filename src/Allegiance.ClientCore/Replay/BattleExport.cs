@@ -388,7 +388,7 @@ public static class BattleExport
                 Vx = R(velocity.X), Vy = R(velocity.Y), Vz = R(velocity.Z),
                 Throttle = R3(latest.Controls.Throttle),
                 HullShare = R3(latest.HullFraction),
-                Booster = (latest.StateM & ShipControlState.AfterburnerButton) != 0,
+                Booster = latest.Power > 0f && (latest.StateM & ShipControlState.AfterburnerButton) != 0,
             };
         }
 

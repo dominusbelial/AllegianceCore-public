@@ -3029,7 +3029,8 @@ bool isThreat =
     private static void LoiterCombat(ActiveBot bot, double now)
     {
         var cs = bot.Cs!;
-        if (!TryCsPose(cs, bot.ShipId, out _, out _)) return;
+        if (!TryCsPose(cs, bot.ShipId, out var at, out _)) return;
+        if (LoitersTooFarOut(bot, cs, at)) { CombatFlyTo(bot, Vector3.Zero, 60f, 250f, 0); return; }
         double yaw = Math.Sin(now * bot.WeaveFreq + bot.WeavePhase) * bot.WeaveAmp;
         double throttle = 0.5 + 0.2 * Math.Sin(now * bot.WeaveFreq * 0.7 + bot.WeavePhase * 1.3);
         bot.CloakHeld = false; // This neutral loiter request ends the approach episode.

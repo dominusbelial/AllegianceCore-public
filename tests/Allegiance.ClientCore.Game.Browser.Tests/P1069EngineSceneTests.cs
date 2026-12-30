@@ -32,7 +32,22 @@ public sealed class P1069EngineSceneTests
         => new(id, Hull, position, new(0, 0, -100), Orientation.Identity)
         { StateM = stateM, Controls = new ControlData(0, 0, 0, throttle) };
     private static ServerShipUpdate Pose(short id, SimVec position, int stateM = 0, float throttle = 0)
-        => ServerShipUpdate.FromModel(id, Fixture(id, position, stateM, throttle), 100);
+        => ServerShipUpdate.FromModel(id, Fixture(id, position, stateM, throttle).WithFuel(), 100);
+
+    /// <summary>The key is held with an empty tank: no trail, and the glow of the throttle alone.</summary>
+    [Fact]
+    public void Held_booster_key_with_an_empty_tank_shows_no_flame()
+    {
+        float Power(bool fuel)
+        {
+            var ship = Fixture(1, SimVec.Zero, ShipControlState.AfterburnerButton, 1f);
+            var world = World(1);
+            world.Apply(new SetCluster { SectorId = 1, Ship = ServerShipUpdate.FromModel(1, fuel ? ship.WithFuel() : ship, 100) });
+            return ShipEffectRules.EngineState(world.Ships[1].Latest!.StateM, world.Ships[1].Latest!.Power) & ShipControlState.AfterburnerButton;
+        }
+        Assert.NotEqual(0f, Power(fuel: true));
+        Assert.Equal(0f, Power(fuel: false));
+    }
 
     private static ClientWorld World(int sectorShips = 2, int offSector = 0, int docked = 0, int dead = 0)
     {

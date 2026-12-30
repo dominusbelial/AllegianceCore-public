@@ -400,6 +400,8 @@ internal sealed partial class BotManager
     /// <summary>Beside the nearest friend, or through the aleph to it. On the way to the front not beside one who stands still.</summary>
     private static bool FlyWithTheWing(ActiveBot bot, ConnectionSession cs, short friend, short sector)
     {
+        // Two who follow each other would fly straight out of the sector: whoever is out too far turns back, the other one comes along.
+        if (TryCsPose(cs, bot.ShipId, out var at, out _) && LoitersTooFarOut(bot, cs, at)) return false;
         Vector3 place = default;
         List<short>? path = null;
         lock (cs.Gate)

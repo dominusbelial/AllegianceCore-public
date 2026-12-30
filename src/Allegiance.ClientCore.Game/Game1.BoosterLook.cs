@@ -92,4 +92,8 @@ public sealed partial class Game1
         if (!_nativeShipRefById.TryGetValue(id, out var nref) || nref?.ModelStem is not { } stem) return null;
         return _visuals.IsOn(VisualFlags.EngineHalfSphereKey) ? _nativeShipRenderer.SeatedExhaustsFor(stem, nref.Look) : _nativeShipRenderer.ExhaustsFor(stem, nref.Look);
     }
+
+    /// <summary>The power of the player's booster: their own simulation's, else the server's byte (recordings, gunners).</summary>
+    private float OwnBoosterPower(Allegiance.Core.Wire.ServerShipUpdate up) =>
+        HudFormat.AfterburnerPower(_ownShipPrediction && _ownSim.HaveHull && !Rewatching, _ownSim.Power, up.Power);
 }

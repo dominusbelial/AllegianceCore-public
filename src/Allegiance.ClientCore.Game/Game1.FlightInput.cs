@@ -2684,7 +2684,8 @@ public sealed partial class Game1
                     // outside the cockpit (the hull/afterburner aren't drawn in
                     // the internal cockpit view), matching the P297 gate.
                     bool ownAfterburner = OwnShipLoadoutHasAfterburner(mine);
-                    UpdateEngineTrail(me, ownAfterburner, (mineUp.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
+                    int ownEngines = ShipEffectRules.EngineState(mineUp.StateM, OwnBoosterPower(mineUp));
+                    UpdateEngineTrail(me, ownAfterburner, (ownEngines & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                         ownPos, mineUp.Velocity, ownOri, _myRenderRadius, updateDt,
                         !EyeInOwnShip);
                     // P365 — the local ship's engine-nozzle glow: gathered only
@@ -2692,7 +2693,7 @@ public sealed partial class Game1
                     // the P358 trail's gate. Driven by the real throttle +
                     // afterburner bit, so the glow appears and colour-shifts as
                     // the ship thrusts.
-                    UpdateNozzleGlow(me, mine.HullId, ownAfterburner, mineUp.StateM, mineUp.Controls.Throttle, ownPos, ownOri,
+                    UpdateNozzleGlow(me, mine.HullId, ownAfterburner, ownEngines, mineUp.Controls.Throttle, ownPos, ownOri,
                         _myRenderRadius, !EyeInOwnShip,
                         _session.World.TryGetSideColor(mine.SideId, out float glowR, out float glowG, out float glowB)
                             ? (glowR, glowG, glowB) : (.5f, .5f, .5f));
@@ -2934,10 +2935,11 @@ public sealed partial class Game1
             if (EyeInOwnShip && id == _turretCarrierId) _damageEmitters.Remove(id);
             bool remoteAfterburner = ShipEffectRules.HasAfterburner(false, false,
                 (ShipRoleBits(art.Hull) & DataHullTypeIGC.HabmLifepod) != 0);
-            UpdateEngineTrail(id, remoteAfterburner, (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
+            int engines = ShipEffectRules.EngineState(up.StateM, up.Power);
+            UpdateEngineTrail(id, remoteAfterburner, (engines & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                 pose.Position, up.Velocity, pose.Orientation, radius, updateDt, visible: true);
             var rgb = _shipSideRgbById.GetValueOrDefault(id, (0.5f, 0.5f, 0.5f));
-            UpdateNozzleGlow(id, art.Hull, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
+            UpdateNozzleGlow(id, art.Hull, remoteAfterburner, engines, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
             UpdateNavStrobes(id, pose.Position, pose.Orientation, radius, visible: true);
             var (trailFrames, trailScale) = NativeShipFramesFor(id);
             NativeScene.AppendMotionTrail(_motionTrail, id, pose.Position, pose.Orientation, radius,

@@ -393,6 +393,35 @@ public sealed partial class BotFixRegressionTests
         Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData _, out int _));
     }
 
+    /// <summary>A pilot with nothing to do does not leave the sector, and two who follow each other do not either (seen 2026-12-30: 65 km out).</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(1000f, false)] [InlineData(3900f, false)] [InlineData(4100f, true)] [InlineData(60000f, true)]
+    public void A_pilot_who_waits_turns_back_before_the_edge(float away, bool back)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        using var w = new Ap1dWorld();
+        Set(w.Brain, "Lease", null);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 1, 15, x: away);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 7, 15, x: away + 300);
+        using var _ = w.Lease.Enter();
+        Call("LoiterCombat", w.Bots, w.Brain, 100.0);
+        w.Lease.Beat(null);
+        Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData sent, out int _));
+        Assert.Equal(back, MathF.Abs(sent.Yaw) + MathF.Abs(sent.Pitch) > 0.2f);
+        Assert.Equal(!back, (bool)Call("FlyWithTheWing", w.Bots, w.Brain, Get<ConnectionSession>(w.Brain, "Cs"), (short)7, w.World.Ships[1].SectorId)!);
+    }
+
+    [Fact]
+    public void The_way_back_goes_well_inside_and_a_far_aleph_gives_more_room()
+    {
+        Assert.Equal(4000f, LoiterLeash.Reach(0));
+        Assert.Equal(9500f, LoiterLeash.Reach(8000));
+        Assert.False(LoiterLeash.Back(false, 3999, 4000));
+        Assert.True(LoiterLeash.Back(true, 2500, 4000));    // on its way back it goes on
+        Assert.False(LoiterLeash.Back(true, 2300, 4000));
+    }
+
     [Fact]
     public void AP1D_others_see_bot_at_the_name_and_the_bots_see_a_person()
     {

@@ -85,6 +85,16 @@ public sealed class P915ShipEffectsTests
         Assert.Equal(1, ShipEffectRules.NozzleGlow(false, button, 1));
     }
 
+    /// <summary>The key may be held with an empty tank: no flame, no trail, no booster glow (Igc/afterburnerIGC.cpp:127-161).</summary>
+    [Fact]
+    public void Held_booster_key_without_power_shows_nothing()
+    {
+        const int held = ShipControlState.AfterburnerButton | ShipControlState.ForwardButton;
+        Assert.Equal(ShipControlState.ForwardButton, ShipEffectRules.EngineState(held, 0f));
+        Assert.Equal(held, ShipEffectRules.EngineState(held, .05f));
+        Assert.Equal(ShipControlState.ForwardButton, ShipEffectRules.EngineState(ShipControlState.ForwardButton, 1f));
+    }
+
     [Fact]
     public void Mounted_afterburner_keeps_existing_ramp_glow_and_jiggle_gate()
     {
