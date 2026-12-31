@@ -11,6 +11,8 @@ public sealed class EndPictureTests
         Assert.True(EndPicture.Holds(replayComes: true, age: 5));
         Assert.True(EndPicture.Holds(replayComes: false, age: 0.02));
         Assert.False(EndPicture.Holds(replayComes: false, age: 1));      // the ship is simply gone
+        Assert.True(EndPicture.WaitsForResult(0.1));
+        Assert.False(EndPicture.WaitsForResult(1));                       // the match goes on after all
         Assert.Equal(1f, EndPicture.FadeLeft(0));
         Assert.InRange(EndPicture.FadeLeft(EndPicture.Fade / 2), 0.49f, 0.51f);
         Assert.Equal(0f, EndPicture.FadeLeft(3));

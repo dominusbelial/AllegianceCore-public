@@ -16,6 +16,7 @@ public sealed partial class Game1
     private int _endPictureLosses;
     private double _endPictureUntil, _endPictureAt, _endPictureFadeFrom = -1;
     private bool _endPictureReady;
+    private double _endPictureStopped = -1;
 
     /// <summary>Where the scene is finished while the match may be about to end; null otherwise.</summary>
     private RenderTarget2D? EndPictureTarget()
@@ -33,6 +34,14 @@ public sealed partial class Game1
             DropEndPicture();
             return null;
         }
+        // The ships of a side without a base are blown up together with the result (FedSrv/fsmission.cpp). Then the picture from
+        // just before stays, not the first flash of the own ship.
+        if (_endPictureReady && OwnShipEndsWithTheMatch())
+        {
+            if (_endPictureStopped < 0) _endPictureStopped = _nowSeconds;
+            if (EndPicture.WaitsForResult(_nowSeconds - _endPictureStopped)) return null;
+        }
+        else _endPictureStopped = -1;
         var screen = GraphicsDevice.PresentationParameters;
         if (_endPicture is null || _endPicture.Width != screen.BackBufferWidth || _endPicture.Height != screen.BackBufferHeight)
         {
@@ -41,6 +50,16 @@ public sealed partial class Game1
                 DepthFormat.Depth24Stencil8, screen.MultiSampleCount, RenderTargetUsage.PreserveContents);
         }
         return _endPicture;
+    }
+
+    private bool OwnShipEndsWithTheMatch()
+    {
+        var world = _session.World;
+        if (world.MyShipId is not { } me || world.MySideId is not { } side || !world.Ships.TryGetValue(me, out var own)) return false;
+        foreach (var station in world.Stations.Values) if (station.SideId == side) return false;
+        if (own.IsDead) return true;
+        foreach (var blast in _sceneExplosions) if (blast.ShipId == me && _frameTimeMs - blast.ReceivedLocalMs < 500) return true;
+        return false;
     }
 
     /// <summary>The scene is finished and nothing of the HUD is drawn yet.</summary>
@@ -52,6 +71,7 @@ public sealed partial class Game1
             DrawEndPicture(1f, 0);
             (_endPictureReady, _endPictureAt, _endPictureFadeFrom) = (true, _nowSeconds, -1);
         }
+        else if (_endPictureReady && _finalShot is null && _endPictureStopped >= 0) DrawEndPicture(1f, _nowSeconds - _endPictureAt);
         else if (_endPictureReady && _finalShot is not null)
         {
             if (_endPictureFadeFrom < 0) _endPictureFadeFrom = _nowSeconds;
@@ -85,5 +105,6 @@ public sealed partial class Game1
     {
         _endPicture?.Dispose();
         (_endPicture, _endPictureReady, _endPictureFadeFrom) = (null, false, -1);
+        _endPictureStopped = -1;
     }
 }

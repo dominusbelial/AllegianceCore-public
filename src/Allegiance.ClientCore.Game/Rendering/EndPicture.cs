@@ -8,6 +8,9 @@ public static class EndPicture
     /// <summary>It stays while the replay is made ready. Before anybody knows that, for a moment only: a ship can also just be gone.</summary>
     public static bool Holds(bool replayComes, double age) => replayComes || age < Unexplained;
 
+    /// <summary>The own ship went down with its side's last base: the result is due at once. If it does not come, the game goes on.</summary>
+    public static bool WaitsForResult(double seconds) => seconds < 0.8;
+
     /// <summary>1 when the replay begins, 0 when only the replay is left.</summary>
     public static float FadeLeft(double seconds) => 1f - (float)Math.Clamp(seconds / Fade, 0, 1);
 
