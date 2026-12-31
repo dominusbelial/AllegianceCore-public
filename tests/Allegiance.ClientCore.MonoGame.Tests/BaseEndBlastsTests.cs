@@ -39,6 +39,26 @@ public sealed class BaseEndBlastsTests
         Assert.All(left, blast => Assert.InRange(blast.ReceivedLocalMs, 0, 2000 + BaseEndBlasts.QuietMs + 16));
     }
 
+    [Fact]
+    public void Every_small_blast_is_heard_once_when_it_begins()
+    {
+        var end = new BaseEndBlasts(); end.Observe(Standing(0.9f), 1, 0);
+        var big = Big(100);
+        var heard = new List<(ExplosionEntity Blast, long At)>();
+        for (long now = 100; now < 8000; now += 16) { end.Follow([big], now); foreach (var blast in end.Begun(now)) heard.Add((blast, now)); }
+        Assert.Equal(BaseEndBlasts.LargeCount, heard.Count);
+        Assert.Equal(heard.Count, heard.Select(h => h.Blast).Distinct().Count());
+        Assert.All(heard, h => Assert.InRange(h.At - h.Blast.ReceivedLocalMs, 0, 16));
+    }
+
+    [Fact]
+    public void Switched_on_in_the_middle_the_blasts_of_before_stay_silent()
+    {
+        var end = new BaseEndBlasts(); end.Observe(Standing(0.9f), 1, 0);
+        end.Follow([Big(100)], 100);
+        Assert.InRange(end.Begun(6000).Count(), 0, 2);
+    }
+
     [Theory]
     [InlineData(ExplosionType.LargeStation, BaseEndBlasts.LargeCount)]
     [InlineData(ExplosionType.SmallStation, BaseEndBlasts.SmallCount)]

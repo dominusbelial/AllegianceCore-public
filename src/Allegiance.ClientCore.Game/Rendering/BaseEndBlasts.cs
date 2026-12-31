@@ -42,7 +42,17 @@ public sealed class BaseEndBlasts
     /// <summary>All blasts made so far that are not over, those still to come included.</summary>
     public IReadOnlyList<ExplosionEntity> Blasts => _blasts;
 
-    public void Reset() { _bases.Clear(); _known.Clear(); _blasts.Clear(); }
+    private long _heard = long.MinValue;
+
+    /// <summary>The blasts that begin between the last call and now, each once: for the ear.</summary>
+    public IEnumerable<ExplosionEntity> Begun(long now)
+    {
+        long since = Math.Max(_heard, now - 250);   // after a pause, or switched on late: not all at once
+        _heard = now;
+        foreach (var blast in _blasts) if (blast.ReceivedLocalMs > since && blast.ReceivedLocalMs <= now) yield return blast;
+    }
+
+    public void Reset() { _bases.Clear(); _known.Clear(); _blasts.Clear(); _heard = long.MinValue; }
 
     /// <summary>Once per frame and base, while it stands.</summary>
     public void Observe(in Base one, short sector, long now)

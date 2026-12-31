@@ -46,6 +46,7 @@
                ../Allegiance.ClientCore.Game/Audio/SoundManager.LookPacks.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundManager.BattleMix.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundManager.PortSounds.cs;
+               ../Allegiance.ClientCore.Game/Audio/SoundManager.Blasts.cs;
                ../Allegiance.ClientCore.Game/Audio/BattleMix.cs;
                ../Allegiance.ClientCore.Game/Audio/PeakLimiter.cs;
                ../Allegiance.ClientCore.Game/Audio/SoundMixer.cs;

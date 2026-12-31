@@ -32,7 +32,7 @@ public static class WholeLooks
         "subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,space.lightning=off,space.eclipses=off,"
         + "aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,aleph.look=classic,shots.look=classic,laserCannon.look=standard,"
         + "shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,"
-        + "stationRing.look=classic,explosions.light=standard,explosions.fire=standard,explosions.base=standard,explosions.debris=standard,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
+        + "stationRing.look=classic,explosions.light=standard,explosions.fire=standard,explosions.base=standard,explosions.debris=standard,explosions.sound=standard,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
         + "chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,"
         + "engine.halfSphere=off,explosions.ejecta=off,hud.preLock=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,"
         + "menu.picture=off,menu.sky=on";   // every look has a sky of its own

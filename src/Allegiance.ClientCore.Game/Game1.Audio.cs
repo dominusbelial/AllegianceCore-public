@@ -1194,6 +1194,7 @@ public sealed partial class Game1
     {
         var world = _session.World;
         if (_sound is not { } snd) return;
+        snd.BlastCharacter = _visuals.Choice(VisualFlags.ExplosionSoundKey);
 
         List<ExplosionSoundEntity> events;
         short? mySector;
@@ -1216,7 +1217,7 @@ public sealed partial class Game1
 
         foreach (var (eType, tier, volume, position) in Audio.ExplosionSoundRouter.Resolve(events, mySector, anchor))
         {
-            snd.PlayWorldExplosion(tier, volume, position);
+            snd.PlayWorldExplosion(tier, volume, position, Audio.BlastSounds.Of(eType));
             Console.WriteLine($"[monogame] audio: world explosion (type {eType}, tier {tier}, vol {volume:F3})");
         }
     }

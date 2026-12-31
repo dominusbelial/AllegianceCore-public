@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Allegiance.ClientCore.MonoGame.Audio;
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.State;
 using Microsoft.Xna.Framework;
@@ -36,6 +37,9 @@ public sealed partial class Game1
     private void AddBaseEnd(List<ExplosionEntity> draw, long now, Vector3 eye)
     {
         if (_baseEnd is not { Blasts.Count: > 0 } end) return;
+        if (_sound is { BlastCharacter: > 0 } sound)
+            foreach (var blast in end.Begun(now))
+                sound.PlayBaseStage(BlastSounds.Of(blast.Type), ExplosionSoundCurve.Volume((PoseConverter.ToXna(blast.Position) - eye).Length()), blast.Position);
         foreach (var blast in end.Blasts)
             if (blast.ReceivedLocalMs <= now && !OutsideRadialView(PoseConverter.ToXna(blast.Position), eye)) draw.Add(blast);
     }
