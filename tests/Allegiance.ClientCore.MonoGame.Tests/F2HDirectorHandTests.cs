@@ -232,6 +232,7 @@ public sealed class F2HDirectorHandTests
     {
         int room = Game1.AiPilotLine("Alt + P").Length;
         Assert.True(Game1.FilmHint.Length <= room);
+        Assert.True(Game1.FilmHintDrag.Length <= room);
         foreach (var shot in Enum.GetValues<HandShot>()) Assert.True(Game1.FilmLine(shot).Length <= room, Game1.FilmLine(shot));
     }
 

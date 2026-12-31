@@ -54,7 +54,7 @@ public sealed partial class Game1
     {
         if (!_directorActive) { _directorHud?.Lines.Step(_nowSeconds, false, 0); return 1f; }
         string? film = FilmLine();
-        int key = HashCode.Combine(AiPilotFlies ? _aiPilot!.Moment.Doing : null, _skirmish?.PlayerCommands, film == FilmHint ? null : film);
+        int key = HashCode.Combine(AiPilotFlies ? _aiPilot!.Moment.Doing : null, _skirmish?.PlayerCommands, film is FilmHint or FilmHintDrag ? null : film);
         float alpha = (_directorHud ??= new()).Lines.Step(_nowSeconds, true, key);
         return _hudSettings.Director == DirectorHudLevel.Full ? alpha : 0f;
     }

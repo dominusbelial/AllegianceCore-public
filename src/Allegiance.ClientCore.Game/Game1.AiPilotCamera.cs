@@ -95,9 +95,10 @@ public sealed partial class Game1
     /// Null: the usual line. Empty: none.</summary>
     private string? FilmLine() => !MouseFilms ? null
         : FilmDirector.Held ? _nowSeconds - _filmSaid < FilmLineSeconds ? FilmLine(FilmDirector.Shot) : ""
-        : _nowSeconds - _aiSince < AiPilotHintSeconds ? FilmHint : null;
+        : _nowSeconds - _aiSince < AiPilotHintSeconds ? HostPlatform.HoldsMouse ? FilmHint : FilmHintDrag : null;
 
     internal const string FilmHint = "AI PILOT - keys and mouse move the camera";
+    internal const string FilmHintDrag = "AI PILOT - keys or a drag move the camera";
 
     internal static string FilmLine(HandShot shot) => "CAMERA: " + shot switch
     {

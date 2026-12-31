@@ -18,6 +18,9 @@ internal static class HostPlatform
     /// The desktop keeps the original's rule: a held trigger or thruster ends the autopilot.</summary>
     public static bool PodIgnoresHeldKeys => OperatingSystem.IsBrowser();
 
+    /// <summary>The mouse can be held in the window. A page only sees the pointer, and its own buttons lie over the picture.</summary>
+    public static bool HoldsMouse => !OperatingSystem.IsBrowser();
+
     /// <summary>The desktop's SDL, OpenGL and OpenAL can be called beside the framework.</summary>
     public static bool HasDesktopLibraries => !OperatingSystem.IsAndroid() && !OperatingSystem.IsBrowser();
 }
