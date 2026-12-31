@@ -36,7 +36,7 @@ public sealed partial class Game1
         _quickSkirmish = false;
         // P1116 — a panel run uses the offline profile (in-process bots forced, only
         // the fleets its budget carries); a desktop run is the identity function.
-        options = SkirmishProfile.For(_offlinePanel).Apply(options);
+        options = SkirmishProfile.For(_offlinePanel).Apply(options).ForLook(original: _classicEffects);
         if (options.SideSeed is { } sideSeed)
             Console.WriteLine($"[skirmish] start={options.Start} size={options.Size} side={options.PlayerSide} ({SeatName(options.PlayerSide)}) side-seed={sideSeed} race={options.Core.RaceName(options.PlayerCiv)}");
         _skirmishCancel?.Dispose();

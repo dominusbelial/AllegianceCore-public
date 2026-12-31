@@ -104,6 +104,13 @@ public sealed record SkirmishOptions
     /// <summary>MA-037 — one seed for every random number of the server and of the bots' start. Unlike <see cref="Seed"/>
     /// it switches on no benchmark measurements and no admin commands. Null: random, as in every other skirmish.</summary>
     public int? StartSeed { get; init; }
+
+    /// <summary>Whether more than some 72 ships in one sector are hurt by it, as in the original (its core sets the number). The client
+    /// turns it off for a match that starts in one of the new looks; challenges, benchmarks and hosted games keep it.</summary>
+    public bool CrowdingDamage { get; init; } = true;
+
+    /// <summary>These choices as a match of the look on the screen plays them.</summary>
+    public SkirmishOptions ForLook(bool original) => original || HostLan || HostInternet || Challenge is not null || Seed is not null ? this : this with { CrowdingDamage = false };
     /// <summary>MA-037 — a generated map instead of <see cref="Map"/>.</summary>
     public MapGenConfig? MapGen { get; init; }
     /// <summary>MA-037 — pilots per side when they differ, the player included. <see cref="Size"/> must hold the larger side.</summary>
@@ -317,6 +324,7 @@ public sealed record SkirmishOptions
             },
             ArtPath = artwork ?? Allegiance.Core.ExternalPaths.Resolve(Allegiance.Core.ExternalResourceKind.Artwork),
             StaticCore = Core.FileName,
+            Sim = new() { CrowdingPenalty = CrowdingDamage ? "native" : "off" },
             Port = HostLan ? HostPort : 0, BindAddress = HostLan ? "0.0.0.0" : "127.0.0.1",
             Discovery = new() { Enabled = HostLan },
             SideSelectAutoSeatSeconds = Speed == SkirmishSpeed.Showcase ? ShowcaseSideSelectAutoSeatSeconds : null,
