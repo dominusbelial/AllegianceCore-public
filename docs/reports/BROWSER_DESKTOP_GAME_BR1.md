@@ -173,3 +173,24 @@ Headless Chrome needs 231 ms at 2500x2050 and 16.7 ms at 2560x2050; this was not
 - Passkey sign-in is offered in the menu but was never tried on the page; only guests were tested.
 - At 640x360, help, the key list and the leaderboard run off the right edge.
 - Not checked: other browsers, phones, a flight longer than about four minutes.
+
+## 1.0.2 on the page (2026-12-31)
+
+The page compiles the 1.0.2 work. It still starts in the original's look; `?look=new` shows the new one.
+
+| 25 a side, real card, headless | Result |
+|---|---|
+| At home and on the way | median 16.7, p95 16.8 ms; 7 to 10 ms of work |
+| In the fight, 41 to 46 ships in the sector | median 16.7, p95 16.8, worst 83 ms; 13 to 16 ms of work |
+| Join, server on the same computer | 3.7 s |
+| First load | 7,739,839 bytes |
+
+- The first run stood still for 1.4 s on the way to the front: the new engine glow measures the nozzles of every ship in the
+  background, and a page has one thread. A page does not measure them now, so the half spheres are missing in its new look until
+  they are measured ahead.
+- The original's cloud behind the menu is made ready in small steps, like the skies of the flight.
+- Packs: the fonts of the menu and the Classic HUD are in the first one; the new explosion sounds, all weapon sounds and a pack of
+  voices come behind the flight. 4 to 5 small files still came late in a battle.
+- The explosion sparks stay off on a page; their cost there is not measured.
+- Seen in the new look: menu picture, computed sky, shots; one frame of 483 ms after the launch. Not checked there: sky events, the new
+  explosions, asteroid hits, planets, new ships.
