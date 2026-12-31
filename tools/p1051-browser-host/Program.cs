@@ -262,7 +262,18 @@ try
             {
                 if (desktop.World.MissionGeneration != desktopReadyGeneration)
                 { desktop.SendPlayerReady(true, desktopId); desktopReadyGeneration = desktop.World.MissionGeneration; }
-                if (options.QuickPlayConfig is null && desktopShip.StationId >= 0 && desktop.World.Mission?.Stage == MissionStageMessage.StageStarted
+                // The file desktop-bomber: this person waits in the hangar in a bomber with two armed turrets, so that gunners come.
+                if (File.Exists(Path.Combine(scratch, "desktop-bomber")))
+                {
+                    if (desktopShip.StationId >= 0 && desktopShip.HullId != 125 && desktop.World.Mission?.Stage == MissionStageMessage.StageStarted
+                        && Environment.TickCount64 >= desktopNextLaunch)
+                    {
+                        desktop.SendBuyLoadout(125, fLaunch: false, parts: new (short Part, byte Mount)[] { (129, 0), (129, 1), (44, 0), (132, 2), (132, 3) }
+                            .Select(p => new ExpandedPartData { PartId = p.Part, MountId = p.Mount, Amount = short.MaxValue }).ToArray());
+                        desktopNextLaunch = Environment.TickCount64 + 3000;
+                    }
+                }
+                else if (options.QuickPlayConfig is null && desktopShip.StationId >= 0 && desktop.World.Mission?.Stage == MissionStageMessage.StageStarted
                     && Environment.TickCount64 >= desktopNextLaunch)
                 { desktop.SendDocked(); desktopNextLaunch = Environment.TickCount64 + 1000; }
                 desktopLaunched = desktopShip.StationId < 0;

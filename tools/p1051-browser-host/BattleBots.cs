@@ -50,7 +50,14 @@ internal sealed class BattleBots : IAsyncDisposable
     {
         await WaitFileAsync(_commands + ".ready");
         foreach (string name in new[] { "scenario.json", "inventory.json", "reserve.json" }) File.Delete(Path.Combine(_scratch, name));
-        Command("spawn_scenario", new { sides = new[] { new { count }, new { count } }, target_sector = target, staging = false, loadout_mode = "varied", loadout_seed = 1065 }, "scenario.json");
+        // P1051_SKIRMISH=1: the fleet and duties of a desktop skirmish (SkirmishBotsHost.SpawnArguments), with bombers, gunners and bomb runs.
+        // Otherwise a mix of ships that fights in one sector; it is mostly scouts, and scouts man no turrets.
+        if (Environment.GetEnvironmentVariable("P1051_SKIRMISH") == "1")
+            Command("spawn_scenario", new { preset = "showcase", count_a = count, count_b = count, staging = true, meeting_engagement = count <= 6,
+                base_truce_minutes = 8, hero_teams = 1, hero_escorts = 4, hero_nanites = 2, hero_wing = 2, bombers_per_side = 2,
+                bomb_missions = true, mission_escorts = 2, mission_nanites = 2, mission_wing = 2, teleports = true, bot_prizes = true }, "scenario.json");
+        else
+            Command("spawn_scenario", new { sides = new[] { new { count }, new { count } }, target_sector = target, staging = false, loadout_mode = "varied", loadout_seed = 1065 }, "scenario.json");
         using var scenario = await ResultAsync("scenario.json");
         Command("list_active_bots", new { }, "inventory.json");
         using var inventory = await ResultAsync("inventory.json");
