@@ -11,13 +11,17 @@ export async function open() {
         const slash = path.lastIndexOf("/");
         fileSystem.mkdirTree("/Content/" + path.slice(0, Math.max(0, slash)));
         const node = fileSystem.create("/Content/" + path, 0o666) && fileSystem.lookupPath("/Content/" + path).node;
-        const reading = node.stream_ops;
-        node.stream_ops = { ...reading, read(...at) { bring(path); return reading.read(...at); }, mmap(...at) { bring(path); return reading.mmap(...at); } };
-        Object.defineProperty(node, "usedBytes", { configurable: true, get: () => size });
-        nodes.set(path, { node, reading, size, hash });
+        register(path, node, node.stream_ops, size, hash);
     }
     globalThis.allegianceContent = { late };
     return index.version;
+}
+
+/** The file is known, with its size; its bytes come when it is read or asked for. */
+function register(path, node, reading, size, hash) {
+    node.stream_ops = { ...reading, read(...at) { bring(path); return reading.read(...at); }, mmap(...at) { bring(path); return reading.mmap(...at); } };
+    Object.defineProperty(node, "usedBytes", { configurable: true, get: () => size });
+    nodes.set(path, { node, reading, size, hash });
 }
 
 /** Loads one pack; resolves to false when the site has none of that name. */
@@ -47,11 +51,23 @@ export function here(path) {
     return false;
 }
 
+/** The game has read a large file and does not need it again soon. */
+export function letGo(path) {
+    const file = given.get(path);
+    if (!file) return;
+    given.delete(path); coming.delete(path);
+    file.node.contents = new Uint8Array(0);
+    register(path, file.node, file.reading, file.size, file.hash);
+}
+
+const given = new Map();   // large files that can be let go
+
 function put(path, bytes) {
     const file = nodes.get(path);
     if (!file) return;
     if (bytes.length !== file.size) throw Error("wrong size: " + path);
     nodes.delete(path);
+    if (path.startsWith("planets/")) given.set(path, file);
     file.node.contents = bytes;
     file.node.stream_ops = file.reading;
     Object.defineProperty(file.node, "usedBytes", { configurable: true, writable: true, value: bytes.length });

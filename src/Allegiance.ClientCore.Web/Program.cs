@@ -27,6 +27,8 @@ try
     await PageContent.Stage("menu");
     ContentFiles.Stage = PageContent.Stage;
     ContentFiles.Here = PageContent.Here;
+    ContentFiles.LetGo = PageContent.LetGo;
+    Allegiance.ClientCore.MonoGame.Rendering.HdCompressedUpload.UseOnPage();
     Allegiance.ClientCore.MonoGame.Audio.GameScore.DecodeMusic = PageContent.DecodeMusic;
     await PageSound.OpenAsync(folder[..(folder.LastIndexOf('/') + 1)]);
     var game = new Game1(new Game1.LaunchOptions

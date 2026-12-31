@@ -25,6 +25,7 @@ function effect(xnb) {
   for (const f of walk(options.artwork)) if (artwork.test(f)) files.set('Artwork/' + f, path.join(options.artwork, f));
   for (const f of walk(options.content)) if (!f.startsWith('Shaders/')) files.set(f, path.join(options.content, f));
   for (const f of walk(options.shaders)) if (f.endsWith('.xnb')) files.set(`Shaders/${path.basename(f, '.xnb')}.ogl.mgfxo`, effect(fs.readFileSync(path.join(options.shaders, f))));
+  if (options.planets) for (const f of walk(options.planets)) if (f.endsWith('.dds')) files.set('planets/' + f, path.join(options.planets, f));
   // These two are written without a shader compiler (derive.py), as GLSL that a page takes too.
   for (const n of ['ShotLook', 'AlephLook']) files.set(`Shaders/${n}.ogl.mgfxo`, path.join(options.content, `Shaders/${n}.ogl.mgfxo`));
   const read = f => { const from = files.get(f); return typeof from === 'string' ? fs.readFileSync(from) : from; };

@@ -55,6 +55,31 @@ public static class PlanetPack
         return maps;
     }
 
+    /// <summary>BR1 — where a map lies below a page's Content/. </summary>
+    internal static string PagePath(PlanetWorld world, int map) => $"planets/{PlanetNumbers.Of(world).Folder}/{Maps[map]}.dds";
+
+    /// <summary>BR1 — a page has one thread: the next map of a world that is not in <paramref name="maps"/> yet, one for each call. False
+    /// while files are missing or maps are left. The page lets go of each file.</summary>
+    internal static bool ReadNext(PlanetWorld world, PlanetMap?[] maps)
+    {
+        bool here = true;
+        for (int i = 0; i < maps.Length; i++) if (Has(world, i) && maps[i] is null) here &= ContentFiles.Here(PagePath(world, i));
+        if (!here) return false;
+        for (int i = 0; i < maps.Length; i++)
+        {
+            if (!Has(world, i) || maps[i] is not null) continue;
+            using (var file = ContentFiles.Open("Content/" + PagePath(world, i)))
+            {
+                var bytes = new byte[file.Length];
+                file.ReadExactly(bytes);
+                maps[i] = Check(Maps[i], bytes);
+            }
+            ContentFiles.LetGo(PagePath(world, i));
+            return false;
+        }
+        return true;
+    }
+
     internal static PlanetMap Check(string name, byte[] file)
     {
         int At(int offset) => BinaryPrimitives.ReadInt32LittleEndian(file.AsSpan(offset));

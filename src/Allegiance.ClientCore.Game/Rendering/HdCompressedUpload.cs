@@ -17,7 +17,7 @@ public sealed partial class HdCompressedUpload
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Parameter(uint target, uint name, int value);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate IntPtr StringAt(uint name, uint index);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate uint Error();
-    private readonly Proc _proc;
+    private readonly Proc? _proc;
     private readonly Integer _integer;
     private readonly Bind _bind;
     private readonly Upload _upload;
@@ -46,9 +46,19 @@ public sealed partial class HdCompressedUpload
         _swizzle = major > 3 || minor >= 3 || _extensions.Contains("GL_ARB_texture_swizzle") || _extensions.Contains("GL_EXT_texture_swizzle");
         Bptc = major > 4 || major == 4 && minor >= 2 || _extensions.Contains("GL_ARB_texture_compression_bptc");
     }
+    /// <summary>BR1 — a page calls the graphics library by name instead, and sets this.</summary>
+    internal static Func<HdCompressedUpload?>? OnPage { get; set; }
+
+    /// <summary>Runs a constructor of the framework's textures and remembers the number of what it made, where <see cref="NameOf"/> cannot read it.</summary>
+    private Func<Func<Texture>, Texture>? _named = null;
+    private Func<Texture, int>? _nameOf = null;
+    private T Named<T>(Func<T> make) where T : Texture => _named is { } named ? (T)named(make) : make();
+    private int NameOf(Texture texture) => _nameOf is { } name ? name(texture)
+        : (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle"));
+
     public static HdCompressedUpload? TryCreate()
     {
-        if (!HostPlatform.HasDesktopLibraries) return null;
+        if (!HostPlatform.HasDesktopLibraries) return OnPage?.Invoke();   // BR1
         foreach (string lib in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
         {
             if (!NativeLibrary.TryLoad(lib, out var handle)) continue;
@@ -79,8 +89,8 @@ public sealed partial class HdCompressedUpload
         {
             // Allocate a compressed placeholder, then redefine each level in its
             // real format. Even staging GPU storage remains compressed.
-            texture = new Texture2D(gd, Math.Max(1, dds.Width >> first), Math.Max(1, dds.Height >> first), true, SurfaceFormat.Dxt5);
-            int id = (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle"));
+            texture = Named(() => new Texture2D(gd, Math.Max(1, dds.Width >> first), Math.Max(1, dds.Height >> first), true, SurfaceFormat.Dxt5));
+            int id = NameOf(texture);
             _bind(0x0DE1, id);
             if (_error() != 0) throw new InvalidOperationException("GL error before BC upload");
             if (opaque) MakeOpaque();
@@ -107,11 +117,11 @@ public sealed partial class HdCompressedUpload
     public Texture2D Blank(GraphicsDevice gd, int bc, bool colorSrgb)
     {
         _integer(0x8069, out int previous);
-        var texture = new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5);
+        var texture = Named(() => new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5));
         var block = GCHandle.Alloc(new byte[16], GCHandleType.Pinned);
         try
         {
-            _bind(0x0DE1, (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle")));
+            _bind(0x0DE1, NameOf(texture));
             for (int level = 0; level < 3; level++)
                 _upload(0x0DE1, level, Format(bc, colorSrgb), 4 >> level, 4 >> level, 0, bc == 4 ? 8 : 16, block.AddrOfPinnedObject());
             return texture;
@@ -139,7 +149,7 @@ public sealed partial class HdCompressedUpload
             // first allocate a full DXT5 chain. Width/Height of the wrapper are therefore
             // meaningless, and the callers only bind it.
             var dds = maps[map];
-            var texture = Textures[map] = new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5);
+            var texture = Textures[map] = gl.Named(() => new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5));
             Bound(texture, () =>
             {
                 int first = firstLevels[map];
@@ -168,7 +178,7 @@ public sealed partial class HdCompressedUpload
 
         private void Bound(Texture2D texture, Action action)
         {
-            int id = (int)(TextureId?.GetValue(texture) ?? throw new NotSupportedException("MonoGame texture handle"));
+            int id = gl.NameOf(texture);
             gl._integer(0x8069, out int previous);
             try
             {

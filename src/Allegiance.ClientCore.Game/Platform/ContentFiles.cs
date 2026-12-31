@@ -18,5 +18,8 @@ public static class ContentFiles
     /// asks again in a later frame. Opening it instead would stop the game until it has come. The path is below Content/.</summary>
     public static Func<string, bool> Here { get; set; } = static _ => true;
 
+    /// <summary>The file has been read and is not needed again soon: a page keeps its bytes no longer. Asked for again, it comes again.</summary>
+    public static Action<string> LetGo { get; set; } = static _ => { };
+
     public static bool ArtworkHere(string stem) => !ComesInPacks || Here("Artwork/" + stem + ".mdl");
 }

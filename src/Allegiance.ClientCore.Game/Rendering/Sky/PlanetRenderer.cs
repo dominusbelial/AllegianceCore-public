@@ -60,6 +60,7 @@ public sealed class PlanetRenderer : IDisposable
     private PlanetWorld? _world;
     private CancellationTokenSource? _stop;
     private Task<(PlanetMap?[] Maps, Vec[]? Globe)>? _reading;
+    private PlanetMap?[]? _coming;   // BR1 — on a page: what has come so far
     private HdCompressedUpload.Cube?[]? _cubes;
     private long _began, _shown;
     private bool _complete;
@@ -159,6 +160,7 @@ public sealed class PlanetRenderer : IDisposable
             _world = world;
             if (world is not { } next) return;
             _began = Stopwatch.GetTimestamp();
+            if (ContentFiles.ComesInPacks) { _coming = new PlanetMap?[PlanetPack.Maps.Length]; return; }   // BR1
             _stop = new CancellationTokenSource();
             var (pack, stop) = (_pack, _stop.Token);
             _reading = Task.Run(() =>
@@ -170,6 +172,11 @@ public sealed class PlanetRenderer : IDisposable
         if (_world is not { } now || _complete) return;
         try
         {
+            if (_coming is { } coming && PlanetPack.ReadNext(now, coming))
+            {
+                _coming = null;
+                _reading = Task.FromResult((coming, now == PlanetWorld.Shatter ? ShatterMesh.Corners(coming[1]!, PlanetNumbers.Of(now).Shape.X) : null));
+            }
             if (_reading is { IsCompleted: true } done)
             {
                 _reading = null;
@@ -212,6 +219,7 @@ public sealed class PlanetRenderer : IDisposable
         (_stop, _reading, _world, _shown, _complete, TextureBytes) = (null, null, null, 0, false, 0);
         if (_cubes is not null) foreach (var cube in _cubes) cube?.Dispose();
         _cubes = null;
+        _coming = null;
         _shatter?.Dispose();
         _shatter = null;
         for (int i = 0; i < _ready.Length; i++)

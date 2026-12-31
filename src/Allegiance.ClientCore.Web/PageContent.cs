@@ -43,6 +43,9 @@ internal static partial class PageContent
     [JSImport("here", "content")]
     public static partial bool Here(string path);
 
+    [JSImport("letGo", "content")]
+    public static partial void LetGo(string path);
+
     [JSImport("stage", "content")]
     public static partial Task<bool> Stage(string pack);
 }

@@ -31,13 +31,14 @@ public sealed partial class HdCompressedUpload
 
     private void LoadForCubes()
     {
-        T Load<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(_proc(name));
+        if (_proc is not { } proc) return;   // BR1 — a page has set them all
+        T Load<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(proc(name));
         _enable ??= Load<Switch>("glEnable"); _disable ??= Load<Switch>("glDisable");
         if (!_storageTried)
         {
             _storageTried = true;
-            if (_proc("glTexStorage2D") is var at && at != IntPtr.Zero) _storage = Marshal.GetDelegateForFunctionPointer<Storage>(at);   // OpenGL 4.2
-            if (_proc("glCopyImageSubData") is var copy && copy != IntPtr.Zero) _copyImage = Marshal.GetDelegateForFunctionPointer<CopyImage>(copy);   // OpenGL 4.3
+            if (proc("glTexStorage2D") is var at && at != IntPtr.Zero) _storage = Marshal.GetDelegateForFunctionPointer<Storage>(at);   // OpenGL 4.2
+            if (proc("glCopyImageSubData") is var copy && copy != IntPtr.Zero) _copyImage = Marshal.GetDelegateForFunctionPointer<CopyImage>(copy);   // OpenGL 4.3
             _makeTexture = Load<Names>("glGenTextures"); _dropTexture = Load<Names>("glDeleteTextures");
         }
         _makeBuffer ??= Load<Names>("glGenBuffers"); _dropBuffer ??= Load<Names>("glDeleteBuffers");
@@ -49,6 +50,7 @@ public sealed partial class HdCompressedUpload
     /// default there. On only while a planet is drawn, so that nothing else changes.</summary>
     public void Seamless(bool on)
     {
+        if (_proc is null) return;   // BR1 — OpenGL ES always does
         LoadForCubes();
         (on ? _enable! : _disable!)(SeamlessCubes);
     }
@@ -73,7 +75,7 @@ public sealed partial class HdCompressedUpload
             (_gl, _map) = (gl, map);
             gl.LoadForCubes();
             // MonoGame owns the name; its own storage stays small, as for HdCompressedUpload.Streamed.
-            Texture = Flat ? new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5) : new TextureCube(gd, 4, true, SurfaceFormat.Dxt5);
+            Texture = gl.Named<Texture>(() => Flat ? new Texture2D(gd, 4, 4, true, SurfaceFormat.Dxt5) : new TextureCube(gd, 4, true, SurfaceFormat.Dxt5));
             try
             {
                 Bound(() =>
@@ -153,7 +155,7 @@ public sealed partial class HdCompressedUpload
 
         private void Bound(Action action)
         {
-            int id = _id = (int)(TextureId?.GetValue(Texture) ?? throw new NotSupportedException("MonoGame texture handle"));
+            int id = _id = _gl.NameOf(Texture);
             uint target = Flat ? 0x0DE1u : CubeMap;
             _gl._integer(Flat ? 0x8069u : CubeBinding, out int previous);
             try
