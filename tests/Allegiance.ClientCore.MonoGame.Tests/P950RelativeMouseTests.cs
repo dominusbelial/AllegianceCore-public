@@ -138,6 +138,22 @@ public sealed class P950RelativeMouseTests
         Assert.Equal(new[] { "[mouse] warp" }, logs);
     }
 
+    [Fact]
+    public void Where_the_pointer_cannot_be_put_back_only_the_way_since_the_last_place_counts()
+    {
+        using var mouse = new RelativeMouse(() => null, _ => { }, pointerMoves: false);
+        void Never(int x, int y) => Assert.Fail("warp");
+        for (int cycle = 0; cycle < 2; cycle++)
+        {
+            mouse.SetOwner(MouseCaptureOwner.Flight);
+            Assert.Equal((0, 0), mouse.ReadDelta(4000, 100, 2560, 720, Never));
+            Assert.Equal((0, 0), mouse.ReadDelta(4000, 100, 2560, 720, Never));
+            Assert.Equal((3, -2), mouse.ReadDelta(4003, 98, 2560, 720, Never));
+            Assert.Equal((0, 0), mouse.ReadDelta(4003, 98, 2560, 720, Never));
+            mouse.SetOwner(MouseCaptureOwner.None);
+        }
+    }
+
     [Theory]
     [InlineData(HudStyle.Classic)]
     [InlineData(HudStyle.Modern)]

@@ -71,8 +71,11 @@ public sealed partial class Game1
         if (middle && !_filmMiddle) { FilmDirector.NextShot(); _filmSaid = _nowSeconds; }
         (_filmMiddle, _filmRight) = (middle, right);
         if (mouse.LeftButton != ButtonState.Pressed || _relativeMouse.Owner == MouseCaptureOwner.Flight) { _filmPointer = null; return; }
-        if (_filmPointer is { } last) Film(() => FilmDirector.Turn(mouse.X - last.X, mouse.Y - last.Y));
-        _filmPointer = (mouse.X, mouse.Y);
+        // On a page the same drag across the window turns as far on every screen.
+        float share = HostPlatform.HoldsMouse ? 1f : Math.Min(1f, 1920f / Math.Max(1, GraphicsDevice.Viewport.Width));
+        var at = ((int)(mouse.X * share), (int)(mouse.Y * share));
+        if (_filmPointer is { } last) Film(() => FilmDirector.Turn(at.Item1 - last.X, at.Item2 - last.Y));
+        _filmPointer = at;
     }
 
     /// <returns>True when the motion was the camera's.</returns>

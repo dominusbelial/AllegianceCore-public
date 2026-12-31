@@ -6,7 +6,7 @@ namespace Allegiance.ClientCore.MonoGame;
 
 public sealed partial class Game1
 {
-    private readonly RelativeMouse _relativeMouse = new(SdlRelativeMouse.TryCreate, Console.WriteLine);
+    private readonly RelativeMouse _relativeMouse = new(SdlRelativeMouse.TryCreate, Console.WriteLine, HostPlatform.HoldsMouse);
     private bool _mouseCaptureExiting;
 
     private void SyncMouseCapture(bool composing = false)

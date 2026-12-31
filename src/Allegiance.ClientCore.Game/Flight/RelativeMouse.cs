@@ -33,8 +33,11 @@ internal interface IRelativeMouseBackend : IDisposable
 /// centre offsets have identical pixel units/signs; the flight controller is unchanged.
 /// Native intent: effect/efimage.cpp:182-209; engine/camera.cpp:408-425.
 /// </summary>
-internal sealed class RelativeMouse(Func<IRelativeMouseBackend?> createBackend, Action<string> log) : IDisposable
+/// <param name="pointerMoves">The pointer can be put back into the middle. Where it cannot (a page), the distance from the middle would count
+/// again with every small movement, so the motion is the way from the last place.</param>
+internal sealed class RelativeMouse(Func<IRelativeMouseBackend?> createBackend, Action<string> log, bool pointerMoves = true) : IDisposable
 {
+    private (int X, int Y)? _last;
     private IRelativeMouseBackend? _backend;
     private bool _loaded, _discardNext, _loggedRelative, _loggedWarp, _disposed;
     internal MouseCaptureOwner Owner { get; private set; }
@@ -49,6 +52,7 @@ internal sealed class RelativeMouse(Func<IRelativeMouseBackend?> createBackend, 
         IsRelative = false;
         Owner = owner;
         _discardNext = true;
+        _last = null;
         if (owner == MouseCaptureOwner.None) return true;
         if (!_loaded)
         {
@@ -69,8 +73,10 @@ internal sealed class RelativeMouse(Func<IRelativeMouseBackend?> createBackend, 
         Action<int, int> warp)
     {
         if (Owner == MouseCaptureOwner.None) return (0, 0);
-        var delta = IsRelative ? _backend!.ReadDelta() : (pointerX - centerX, pointerY - centerY);
-        if (!IsRelative) warp(centerX, centerY);
+        (int X, int Y) from = pointerMoves ? (centerX, centerY) : _last ?? (pointerX, pointerY);
+        _last = (pointerX, pointerY);
+        var delta = IsRelative ? _backend!.ReadDelta() : (pointerX - from.X, pointerY - from.Y);
+        if (!IsRelative && pointerMoves) warp(centerX, centerY);
         if (_discardNext) { _discardNext = false; return (0, 0); }
         _activity |= delta != (0, 0);
         return delta;
