@@ -14,6 +14,7 @@ public sealed partial class Game1
         if (VisualFlags.ExplosionFireActive(_visuals, ShownEffects)) LoadNearVolumes();
         if (_flightEffects.SyncEjecta(on) is not { } ejecta) return null;
         _ejectaRenderer ??= new ExplosionEjectaRenderer(GraphicsDevice, _post?.Soft, _shaders?.Load(SmokeUpscale.ShaderPath));
+        ejecta.Solid = _visuals.Choice(VisualFlags.ExplosionDebrisKey) == 1;
         ejecta.Observe(_drawExplosions, nowMs);
         ejecta.Gather(sector, eye, view, _upscaling.Effects,
             _radialViewActive ? _radialViewRange : float.PositiveInfinity, _benchmarkEffectsDensity);

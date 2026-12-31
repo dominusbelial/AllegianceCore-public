@@ -240,6 +240,9 @@ public static class VisualFlags
     /// <summary>UL2 — the end of a base: <c>standard</c> is one blast, <c>a</c> adds small ones on its hull before and after it
     /// (<see cref="BaseEndBlasts"/>). For looks only. Desktop only.</summary>
     public const string ExplosionBaseKey = "explosions.base";
+    /// <summary>UL2 — the pieces a blast throws out: <c>standard</c> is flat dark plates, <c>a</c> solid lit ones with glowing torn edges
+    /// (<see cref="WreckPieces"/>). Desktop only.</summary>
+    public const string ExplosionDebrisKey = "explosions.debris";
     /// <summary>RS1 — the Aleph Resonators, the heaviest missiles and the Nova Bomb: <see cref="HeavyWeaponsLook"/>.</summary>
     public const string HeavyWeaponsLookKey = "heavyWeapons.look";
 
@@ -539,6 +542,8 @@ public static class VisualFlags
             VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["Standard", "New"]),
         new VisualFlag(ExplosionBaseKey, "Base breaking up", "new: small blasts on it before and after the big one",
             VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["One blast", "New"]),
+        new VisualFlag(ExplosionDebrisKey, "Explosion debris", "new: solid pieces of hull, their torn edges glow",
+            VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["Flat", "New"]),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
         new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "new: Resonators, anti-base missiles, Nova Bombs glow",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),

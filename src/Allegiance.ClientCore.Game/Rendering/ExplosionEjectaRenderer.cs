@@ -26,6 +26,7 @@ public sealed class ExplosionEjectaRenderer : IDisposable
     /// texel of their mask is then no smaller than a low pixel, so nothing of it is lost.</summary>
     public const float LargePuffPixels = 4 * PuffSize;
     private const int LowScale = 4;
+    private readonly WreckPieces _pieces;   // UL2 — made at once, or the first blast would wait for it
     private readonly ParticleQuadBuffers _largeQuads = new();
     private readonly Effect? _upscale;
     private readonly SpriteBatch _batch;
@@ -42,16 +43,26 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         _spark = MakeSpark(gd);
         _chunk = MakeChunk(gd);
         _puffs = MakePuffs(gd);
+        _pieces = new WreckPieces(gd);
     }
 
     public void DrawBehind(ExplosionEjecta ejecta, Matrix view, Matrix projection, SectorLighting? light,
-        ParticleNearFade near, ParticleFarFade far, ChaseOccluder occluder, SoftParticleContext? soft) =>
+        ParticleNearFade near, ParticleFarFade far, ChaseOccluder occluder, SoftParticleContext? soft)
+    {
+        DrawPieces(ejecta.PiecesBehind, view, projection, light);
         DrawSmoke(ejecta.SmokeBehind, view, projection, light, near, far, occluder, soft);
+    }
+
+    private void DrawPieces(List<WreckPiece> pieces, Matrix view, Matrix projection, SectorLighting? light)
+    {
+        if (pieces.Count > 0) _pieces.Draw(pieces, view, projection, light, _batcher.Premultiplied);
+    }
 
     public void DrawInFront(ExplosionEjecta ejecta, Matrix view, Matrix projection, SectorLighting? light,
         ParticleNearFade near, ParticleFarFade far, ChaseOccluder occluder, SoftParticleContext? soft)
     {
         _batcher.DrawAxisQuads(ejecta.Debris, _chunk, view, projection, _batcher.Premultiplied);
+        DrawPieces(ejecta.PiecesInFront, view, projection, light);
         PassMarks.Done("debris");
         DrawSmoke(ejecta.SmokeInFront, view, projection, light, near, far, occluder, soft);
         PassMarks.Done("smoke in front");
@@ -300,5 +311,6 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         _puffs.Dispose();
         _batch.Dispose();
         _low?.Dispose();
+        _pieces.Dispose();
     }
 }

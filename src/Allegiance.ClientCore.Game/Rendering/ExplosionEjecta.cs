@@ -91,12 +91,19 @@ public sealed class ExplosionEjecta
     private long _pass;
     private ParticleDensityBudget _sparkBudget = new(0), _smokeBudget = new(0), _debrisBudget = new(0);
 
+    /// <summary>UL2 — <c>explosions.debris</c>: the pieces are solid bodies (<see cref="WreckPieces"/>) that burn on until the blast is over.</summary>
+    public bool Solid { get; set; }
+
     public int BurstCount => _bursts.Count;
 
     /// <summary>Additive velocity-stretched streaks, camera-relative.</summary>
     public List<AxisQuad> Sparks { get; } = [];
     /// <summary>Premultiplied dark chunks, camera-relative.</summary>
     public List<AxisQuad> Debris { get; } = [];
+    /// <summary>UL2 — solid pieces beyond their blast centre: drawn before the fireball. Empty unless <see cref="Solid"/>.</summary>
+    public List<WreckPiece> PiecesBehind { get; } = [];
+    /// <summary>UL2 — solid pieces nearer than their blast centre: drawn after it.</summary>
+    public List<WreckPiece> PiecesInFront { get; } = [];
     /// <summary>Puffs beyond their blast centre, far to near: drawn before the fireball.</summary>
     public List<SmokePuff> SmokeBehind { get; } = [];
     /// <summary>Puffs nearer than their blast centre, far to near: drawn after it.</summary>
@@ -110,7 +117,7 @@ public sealed class ExplosionEjecta
 
     private void ClearViews()
     {
-        Sparks.Clear(); Debris.Clear(); SmokeBehind.Clear(); SmokeInFront.Clear();
+        Sparks.Clear(); Debris.Clear(); PiecesBehind.Clear(); PiecesInFront.Clear(); SmokeBehind.Clear(); SmokeInFront.Clear();
     }
 
     public static float DetailScale(EffectsDetail detail) => detail switch
@@ -199,7 +206,7 @@ public sealed class ExplosionEjecta
         {
             AddSparks(b, scale, Share(ref sparkSum, SparkWant(b, scale), sparks, _sparkBudget.Capacity));
             AddSmoke(b, scale, forward, Share(ref smokeSum, SmokeWant(b, scale), smoke, _smokeBudget.Capacity));
-            AddDebris(b, Share(ref debrisSum, DebrisWant(b, scale), debris, _debrisBudget.Capacity));
+            AddDebris(b, forward, Share(ref debrisSum, DebrisWant(b, scale), debris, _debrisBudget.Capacity));
         }
         // Alpha-blended smoke lit differently puff by puff needs its order.
         _farToNear.Forward = forward;
@@ -235,18 +242,20 @@ public sealed class ExplosionEjecta
         !budget.IsFull && budget.TryAdmit(remaining);
 
     private static int Scaled(int count, float scale) => (int)MathF.Ceiling(count * scale);
-    private static int Burning(Burst b, float scale) => b.Age < MathF.Min(DebrisMaxLife, b.End) ? Scaled(b.Plan.Burning, scale) : 0;
+    /// <summary>How long pieces last at most.</summary>
+    private float PiecesEnd(Burst b) => Solid ? b.End : MathF.Min(DebrisMaxLife, b.End);
+    private int Burning(Burst b, float scale) => b.Age < PiecesEnd(b) ? Scaled(b.Plan.Burning, scale) : 0;
     private static int Streaks(Burst b, float scale) =>
         b.Age < SparkBirthWindow + SparkMaxLife ? Scaled(b.Plan.Sparks, scale) : 0;
     private static int Embers(Burst b, float scale) =>
         b.Age < MathF.Min(EmberBirthWindow + EmberMaxLife, b.End) ? Scaled(b.Plan.Embers, scale) : 0;
-    private static int SparkWant(Burst b, float scale) =>
+    private int SparkWant(Burst b, float scale) =>
         Streaks(b, scale) + Embers(b, scale) + Burning(b, scale) * TrailEmbers;
     /// <summary>One population's part of a blast's quota.</summary>
     private static int Part(int quota, int part, int want) => want <= quota ? part : (int)((long)quota * part / want);
-    private static int SmokeWant(Burst b, float scale) =>
+    private int SmokeWant(Burst b, float scale) =>
         (b.Age < LongestLife ? Scaled(b.Plan.Smoke, scale) : 0) + Burning(b, scale) * TrailPuffs;
-    private static int DebrisWant(Burst b, float scale) => b.Age < MathF.Min(DebrisMaxLife, b.End) ? Scaled(b.Plan.Debris, scale) : 0;
+    private int DebrisWant(Burst b, float scale) => b.Age < PiecesEnd(b) ? Scaled(b.Plan.Debris, scale) : 0;
 
     /// <summary>Independent random stream for one particle.</summary>
     private static uint Stream(uint seed, uint kind, int index)
@@ -353,7 +362,8 @@ public sealed class ExplosionEjecta
             float fade = (step + 1f) / (TrailEmbers + 1f);
             if (!Admit(_sparkBudget, 1f - fade)) return;
             var pos = b.CentreEye + c.Dir * (0.35f * r + Travel(c.Speed, DebrisDrag, t));
-            float half = c.Half * (0.85f - 0.6f * fade);
+            float half = c.Half * (0.85f - 0.6f * fade) * (Solid ? 0.7f : 1f);
+            if (Solid) pos -= c.Dir * (half * 2.2f);   // behind the piece, not through it
             Sparks.Add(Streak(pos, c.Dir, half * 2.2f, half, HotColor(MathF.Max(fade, b.Age / c.Life))));
         }
     }
@@ -418,21 +428,27 @@ public sealed class ExplosionEjecta
 
     private readonly record struct Chunk(Vector3 Dir, float Speed, float Life, float Half, float Spin, float Phase, Vector3 Axis);
 
-    private static Chunk ChunkAt(Burst b, int index)
+    private Chunk ChunkAt(Burst b, int index)
     {
         uint s = Stream(b.Seed, 5, index);
         float r = b.Plan.Radius;
-        return new Chunk(Direction(ref s), r * Between(ref s, 0.8f, 2.6f), Between(ref s, DebrisMinLife, DebrisMaxLife),
+        var c = new Chunk(Direction(ref s), r * Between(ref s, 0.8f, 2.6f), Between(ref s, DebrisMinLife, DebrisMaxLife),
             r * Between(ref s, 0.035f, 0.090f), Between(ref s, 2f, 8f), EnhancedVfx.Rand01(ref s) * MathF.Tau, Direction(ref s));
+        if (!Solid) return c;
+        // One in seven is a large section: slower, and it turns slowly.
+        bool section = index % 7 == 3;
+        float life = b.End * (section ? 1f : Between(ref s, 0.5f, 1f));
+        return section ? c with { Life = life, Half = 2.2f * c.Half, Speed = 0.5f * c.Speed, Spin = 0.25f * c.Spin } : c with { Life = life, Spin = 0.6f * c.Spin };
     }
 
-    private void AddDebris(Burst b, int quota)
+    private void AddDebris(Burst b, Vector3 forward, int quota)
     {
         for (int i = 0; i < quota; i++)
         {
             var c = ChunkAt(b, i);
             if (b.Age >= c.Life || b.Left <= 0f) continue;
             if (!Admit(_debrisBudget, 1f - b.Age / c.Life)) return;
+            if (Solid) { AddPiece(b, c, i, forward); continue; }
             // A flat plate spinning about its own axis: the quad foreshortens as it tumbles.
             var u = Vector3.Normalize(Vector3.Cross(c.Axis, MathF.Abs(c.Axis.Y) < 0.9f ? Vector3.Up : Vector3.Right));
             var v = Vector3.Cross(c.Axis, u);
@@ -445,5 +461,18 @@ public sealed class ExplosionEjecta
             Debris.Add(new AxisQuad(b.CentreEye + c.Dir * (0.35f * b.Plan.Radius + Travel(c.Speed, DebrisDrag, b.Age)),
                 c.Axis * c.Half, across * c.Half * 0.75f, new Color(rgb.X, rgb.Y, rgb.Z, alpha)));
         }
+    }
+
+    private void AddPiece(Burst b, in Chunk c, int index, Vector3 forward)
+    {
+        var way = c.Dir * (0.35f * b.Plan.Radius + Travel(c.Speed, DebrisDrag, b.Age));
+        uint s = Stream(b.Seed, 8, index);
+        // It tumbles about one axis and rolls about its own.
+        var turn = Matrix.CreateFromAxisAngle(Vector3.Up, c.Phase + 0.4f * c.Spin * b.Age) * Matrix.CreateFromAxisAngle(c.Axis, c.Phase + c.Spin * b.Age);
+        float left = b.Age / c.Life, far = way.LengthSquared() / (b.Plan.Radius * b.Plan.Radius);
+        var piece = new WreckPiece(b.CentreEye + way, turn, c.Half, (int)(s % WreckPieces.ShapeCount),
+            MathF.Max(0f, 1f - 1.1f * left) * Between(ref s, 0.7f, 1f), MathF.Exp(-0.55f * b.Age) / (1f + 0.25f * far), -c.Dir,
+            MathF.Min(MathHelper.Clamp((1f - left) / 0.2f, 0f, 1f), b.Left));
+        (Vector3.Dot(way, forward) > 0f ? PiecesBehind : PiecesInFront).Add(piece);
     }
 }

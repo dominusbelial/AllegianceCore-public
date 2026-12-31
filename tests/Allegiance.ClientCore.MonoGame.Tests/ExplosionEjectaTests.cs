@@ -30,6 +30,63 @@ public sealed class ExplosionEjectaTests
         ejecta.Gather(Sector, Vector3.Zero, LookAhead, detail);
     }
 
+    private static ExplosionEjecta Solid(long nowMs, params ExplosionEntity[] blasts)
+    {
+        var ejecta = new ExplosionEjecta { Solid = true };
+        Step(ejecta, nowMs, EffectsDetail.High, blasts);
+        return ejecta;
+    }
+
+    [Theory]
+    [InlineData(ExplosionType.SmallShip)] [InlineData(ExplosionType.LargeStation)]
+    public void Solid_pieces_replace_the_flat_plates_and_end_with_the_blast(int type)
+    {
+        var early = Solid(200, Blast(type));
+        Assert.Empty(early.Debris);
+        Assert.Equal(EjectaPlan.For(type).Debris, early.PiecesBehind.Count + early.PiecesInFront.Count);
+        Assert.All(early.PiecesBehind, p => Assert.True(-p.CentreEye.Z >= 1000f));
+        Assert.All(early.PiecesInFront, p => Assert.True(-p.CentreEye.Z <= 1000f));
+        float end = ExplosionPresets.For(type).TotalDurationSeconds;
+        var late = Solid((long)(1000 * end) + 1, Blast(type));
+        Assert.Empty(late.PiecesBehind.Concat(late.PiecesInFront));
+        var flat = At(200, EffectsDetail.High, Blast(type));
+        Assert.NotEmpty(flat.Debris);
+        Assert.Empty(flat.PiecesBehind.Concat(flat.PiecesInFront));
+    }
+
+    [Fact]
+    public void Torn_edges_cool_down()
+    {
+        static float Hottest(ExplosionEjecta e) => e.PiecesBehind.Concat(e.PiecesInFront).Max(p => p.Heat);
+        Assert.True(Hottest(Solid(100, Blast(ExplosionType.LargeStation))) > Hottest(Solid(3000, Blast(ExplosionType.LargeStation))));
+        Assert.Equal(Vector3.Zero, WreckPieces.Glow(0f));
+        var (hot, cool) = (WreckPieces.Glow(1f), WreckPieces.Glow(0.3f));
+        Assert.True(hot.Y / hot.X > 3 * (cool.Y / cool.X) && hot.X > cool.X);   // from white to dark red
+    }
+
+    [Fact]
+    public void Every_piece_has_a_whole_body()
+    {
+        Assert.Equal(WreckPieces.Corners, WreckPieces.Order.Length);
+        Assert.InRange((ExplosionEjecta.MaxDebris) * WreckPieces.Points, 1, short.MaxValue);
+        Assert.All(WreckPieces.Order, n => Assert.InRange(n, 0, WreckPieces.Points - 1));
+        foreach (var body in WreckPieces.Bodies)
+        {
+            Assert.All(body.At, p => Assert.InRange(p.Length(), 0f, 1.6f));
+            Assert.All(body.Normal, n => Assert.InRange(n.Length(), 0.99f, 1.01f));
+            Assert.All(body.Edge, e => Assert.InRange(e, 0f, 1f));
+        }
+        // Closed: every side of a triangle belongs to exactly two.
+        var sides = new Dictionary<(short, short), int>();
+        for (int i = 0; i < WreckPieces.Order.Length; i++)
+        {
+            short a = WreckPieces.Order[i], b = WreckPieces.Order[i % 3 == 2 ? i - 2 : i + 1];
+            var side = a < b ? (a, b) : (b, a);
+            sides[side] = sides.GetValueOrDefault(side) + 1;
+        }
+        Assert.All(sides.Values, n => Assert.Equal(2, n));
+    }
+
     private static int Smoke(ExplosionEjecta e) => e.SmokeBehind.Count + e.SmokeInFront.Count;
 
     [Fact]
