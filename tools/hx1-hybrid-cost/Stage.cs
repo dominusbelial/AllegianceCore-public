@@ -8,6 +8,7 @@ using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
 using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
+using DataStationIGC = Allegiance.Core.DataStationIGC;
 using Allegiance.SinglePlayer.Benchmark;
 using Microsoft.Xna.Framework;
 using SimVec = Allegiance.Core.Collision.Vector3;
@@ -145,6 +146,35 @@ internal sealed class Stage : IDisposable
         }
     }
 
+    private const short FallingBase = 900;
+
+    /// <summary>A base 1,700 units ahead loses its last hull in four seconds and is destroyed. Its kind is the first of the recorded
+    /// battle; without one, where the camera stays still, a Garrison.</summary>
+    public void Fall(int frame)
+    {
+        lock (Session.Gate)
+        {
+            var world = Session.World;
+            short sector = world.TelemetrySectorOverride ?? (world.MyShipId is { } id && world.Ships.TryGetValue(id, out var own) ? own.SectorId : (short)1);
+            if (frame == 0)
+            {
+                var c = Camera; var at = c.Eye + c.Forward * 1700f + c.Right * 150f;
+                var like = world.Stations.Count > 0 ? world.Stations.Values.OrderBy(s => s.StationId).First()
+                    : new DataStationIGC([0, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0, 0], 1, 1, FallingBase, 44, 255, 255, "Garrison");
+                Console.WriteLine($"HX1_FALL type {like.StationTypeId}");
+                world.Apply(new ExportStation { Station = like with { StationId = FallingBase, ClusterId = sector, Position = [at.X, at.Y, at.Z] } });
+            }
+            if (frame == 10) Thread.Sleep(3000);   // the shape of the hull is sorted on another thread; a match leaves it far more time
+            if (frame <= 240 && frame % 15 == 0 && world.Stations.ContainsKey(FallingBase))
+                world.Apply(new StationsUpdate { Entries = [new StationsUpdateEntry { StationId = FallingBase, BpHullFraction = (byte)(62 - frame / 4) }] });
+            if (frame != 240) return;
+            var place = world.Stations[FallingBase].Position;
+            world.Apply(new StationDestroyed { StationId = FallingBase, Launcher = -1 });
+            world.Apply(new ExplosionEvent { Type = ExplosionType.LargeStation, ClusterId = sector, Position = new(place[0], place[1], place[2]), Scale = 100 });
+            world.Explosions[^1].ReceivedLocalMs = Replay.Frame * 1000L / 60;
+        }
+    }
+
     /// <summary>Where a grown blast covers this share of the picture's height.</summary>
     public float DistanceFor(int type, float share) => ExplosionPresets.For(type).RadiusExplosion * 1.4f * Camera.M22 / share;
 
@@ -183,12 +213,14 @@ internal sealed record Scene(string Name, int Frames, int Skip)
     {
         "battle" or "calm" => new(name, 720, 300),
         "base" => new(name, 420, 0),
+        "fall" => new(name, 720, 0),
         _ => new(name, 390, 0),
     };
 
     public void Play(Stage stage, Random random)
     {
         if (Name == "battle") { Fight(stage, random); return; }
+        if (Name == "fall") { stage.Fall(stage.At); return; }
         if (stage.At != 0 || Name == "calm") return;
         int digit = Name.AsSpan().IndexOfAnyInRange('0', '9'), count = digit < 0 ? 1 : int.Parse(Name.AsSpan(digit));
         if (Name.StartsWith("far", StringComparison.Ordinal))

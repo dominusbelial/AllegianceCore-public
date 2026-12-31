@@ -47,4 +47,7 @@ public sealed class ExplosionEntity
     /// (<see cref="Environment.TickCount64"/>), set by
     /// <see cref="ClientWorld.Apply(ExplosionEvent)"/>.</summary>
     public long ReceivedLocalMs;
+
+    /// <summary>UL2 — made by this client to go with a real blast: it has no shock ring and stands for nothing.</summary>
+    public bool LooksOnly;
 }

@@ -507,6 +507,7 @@ public sealed partial class Game1
                     long lightNow = ClientNowMilliseconds;
                     short flashSector = _frame.Identity.Sector!.Value;
                     foreach (var blast in _sceneExplosions) _effectLights.Explosion(blast, flashSector, lightNow, cameraEye);
+                    if (_baseEnd is { } breaking) foreach (var blast in breaking.Blasts) _effectLights.Explosion(blast, flashSector, lightNow, cameraEye);
                     foreach (var hit in _lightImpacts) _effectLights.Impact(hit, flashSector, lightNow, cameraEye);
                 }
                 PrepareSceneGeometry(me, cameraEye);
@@ -1459,6 +1460,7 @@ public sealed partial class Game1
                 foreach (var ex in _sceneExplosions)
                     if (!OutsideRadialView(PoseConverter.ToXna(ex.Position), cameraEye))
                         _drawExplosions.Add(ex);
+                AddBaseEnd(_drawExplosions, nowLocalMs, cameraEye);
                 InjectVolumetricProof(_drawExplosions, ownSectorId, cameraEye, view, nowLocalMs);
                 PassMarks.Done("before");
                 // FX1 — runs without a live fireball too: the ejecta outlast it.

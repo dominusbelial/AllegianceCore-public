@@ -237,6 +237,9 @@ public static class VisualFlags
     /// <summary>UL2 — the fire itself: <c>standard</c> is the hybrid's, <c>a</c> has folds of a fixed size and shades its own smoke. Its
     /// size and times are native's in both. Desktop only.</summary>
     public const string ExplosionFireKey = "explosions.fire";
+    /// <summary>UL2 — the end of a base: <c>standard</c> is one blast, <c>a</c> adds small ones on its hull before and after it
+    /// (<see cref="BaseEndBlasts"/>). For looks only. Desktop only.</summary>
+    public const string ExplosionBaseKey = "explosions.base";
     /// <summary>RS1 — the Aleph Resonators, the heaviest missiles and the Nova Bomb: <see cref="HeavyWeaponsLook"/>.</summary>
     public const string HeavyWeaponsLookKey = "heavyWeapons.look";
 
@@ -534,6 +537,8 @@ public static class VisualFlags
         // UL2 — asked for by the owner on 2026-12-30, the second part of an Ultra look.
         new VisualFlag(ExplosionFireKey, "Explosion fire", "new: finer folds the larger the blast, darker smoke",
             VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["Standard", "New"]),
+        new VisualFlag(ExplosionBaseKey, "Base breaking up", "new: small blasts on it before and after the big one",
+            VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["One blast", "New"]),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
         new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "new: Resonators, anti-base missiles, Nova Bombs glow",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),

@@ -56,7 +56,7 @@ public sealed class ShockRingRenderer : IDisposable
         for (int i = 0; i < explosions.Count; i++)
         {
             var blast = explosions[i];
-            if (blast.ClusterId != sector || !ExplosionPresets.IsKnown(blast.Type)) continue;
+            if (blast.ClusterId != sector || blast.LooksOnly || !ExplosionPresets.IsKnown(blast.Type)) continue;
             var preset = ExplosionPresets.For(blast.Type);
             float elapsed = Math.Max(0f, (nowLocalMs - blast.ReceivedLocalMs) / 1000f);
             bool thick = heavy is not null && HeavyShockRing.For(blast.Type);

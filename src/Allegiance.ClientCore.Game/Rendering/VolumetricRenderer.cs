@@ -292,7 +292,8 @@ public sealed class VolumetricRenderer : IDisposable
                 float end = HybridLength.End(preset), fade = HybridLength.Fade(preset);
                 for (int i = before; i < all.Count; i++) all[i] = HybridLength.Fit(all[i], end, fade);
             }
-            if (all.Count > before) blasts++;
+            // UL2 — the small blasts that go with a real one are no crowd: they must not make the big fire coarser.
+            if (all.Count > before && !e.LooksOnly) blasts++;
         }
         if (_nearQuality)
             all.RemoveAll(static u => VolumetricNearQuality.Thin(u.Elapsed - u.Born, u.FilmLife) < VolumetricNearQuality.MinThin);
