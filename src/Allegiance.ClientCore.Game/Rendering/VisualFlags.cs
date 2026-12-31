@@ -243,7 +243,7 @@ public static class VisualFlags
     /// <summary>UL2 — the pieces a blast throws out: <c>standard</c> is flat dark plates, <c>a</c> solid lit ones with glowing torn edges
     /// (<see cref="WreckPieces"/>). Desktop only.</summary>
     public const string ExplosionDebrisKey = "explosions.debris";
-    /// <summary>SP2 — the sounds of ordinary blasts: <c>standard</c> is the original's three waves, <c>a</c> and <c>b</c> the port's own
+    /// <summary>SP2 — the sounds of ordinary blasts: <c>standard</c> is the original's three waves, <c>a</c> the port's own
     /// (<c>BlastSounds</c>), several for each size. Desktop only.</summary>
     public const string ExplosionSoundKey = "explosions.sound";
     /// <summary>RS1 — the Aleph Resonators, the heaviest missiles and the Nova Bomb: <see cref="HeavyWeaponsLook"/>.</summary>
@@ -547,9 +547,9 @@ public static class VisualFlags
             VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["One blast", "New"]),
         new VisualFlag(ExplosionDebrisKey, "Explosion debris", "new: solid pieces of hull, their torn edges glow",
             VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "standard", ChoiceNames: ["Flat", "New"]),
-        // SP2 — asked for by the owner on 2026-12-30. The order is that of BlastSounds.Characters.
+        // SP2 — a is the default: the owner chose it on 2026-12-31. The order is that of BlastSounds.Characters.
         new VisualFlag(ExplosionSoundKey, "Explosion sounds", "new: own ones for ships, rocks and bases",
-            VisualFlagKind.Choice, Choices: ["standard", "a", "b"], DefaultChoice: "standard", ChoiceNames: ["Original", "New", "New, sharp"]),
+            VisualFlagKind.Choice, Choices: ["standard", "a"], DefaultChoice: "a", ChoiceNames: ["Original", "New"]),
         // RS1 — native draws them like any missile or probe. The order is that of HeavyWeaponsLook.
         new VisualFlag(HeavyWeaponsLookKey, "Big weapons", "new: Resonators, anti-base missiles, Nova Bombs glow",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),

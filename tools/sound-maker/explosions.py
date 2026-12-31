@@ -2,6 +2,7 @@
 """SP2 - computes the explosion sounds of the New look. No recordings, everything from here is ours (MIT).
 
     python3 explosions.py <out folder> [character ...]     needs numpy; writes 48 kHz, 16-bit, mono WAV files
+    character: mix (the default, in the game), film or sharp
 
 A blast is made of layers: crack (the first milliseconds), body (roaring noise that darkens), boom (a falling low tone),
 metal (torn plates ringing and tumbling), rubble (rock), crackle, and a tail that ends when the picture ends.
@@ -137,8 +138,10 @@ SIZES = {
     "base": dict(loud=-9.5, seconds=7.65, variants=3, body=(6500, 130, 0.65), decay=1.60, boom=(110, 38, 0.24, 0.95), metal=(46, .20, 1.4, 70, 800, .45), crackle=(40, 2.2), rumble=0.34),
 }
 
-# How the layers weigh. film: deep, long, the boom leads. sharp: the crack and the torn metal lead, over sooner.
+# How the layers weigh. mix is what the game has: the long low boom of film under the bright crack of sharp.
+# film: deep, long, the boom leads. sharp: the crack and the torn metal lead, over sooner.
 CHARACTERS = {
+    "mix":   dict(crack=2.00, body=0.25, boom=0.55, metal=0.36, crackle=0.22, rumble=0.65, decay=1.08, dark=1.35, drive=1.0),
     "film":  dict(crack=0.70, body=0.27, boom=0.55, metal=0.20, crackle=0.13, rumble=0.7, decay=1.15, dark=0.80, drive=1.0),
     "sharp": dict(crack=1.10, body=0.25, boom=0.36, metal=0.36, crackle=0.22, rumble=0.35, decay=0.72, dark=1.35, drive=1.0),
 }
@@ -163,7 +166,7 @@ def blast(size, character, variant):
             add(out, crack(rng, bright=5000), at, 0.35 * c["crack"])
             add(out, boom(rng, 1.2, s["boom"][0] * .9, s["boom"][1], .08, .25), at, 0.35 * c["boom"])
     out += body * level * slow_random(rng, seconds, 17, .22) * slow_random(rng, seconds, 5, .15) * c["body"]
-    add(out, crack(rng, bright=11000 if character == "sharp" else 6500), 0, c["crack"])
+    add(out, crack(rng, bright=6500 if character == "film" else 11000), 0, c["crack"])
     top, bottom, fall, low_decay = s["boom"]
     out += boom(rng, seconds, top * rng.uniform(.9, 1.1), bottom * rng.uniform(.95, 1.08), fall, low_decay * c["decay"]) * c["boom"]
     if s["metal"]:
@@ -172,7 +175,7 @@ def blast(size, character, variant):
     if s["crackle"]:
         out += crackle(rng, seconds, *s["crackle"], 1200, 6500) * c["crackle"]
     if s.get("rubble"):
-        out += crackle(rng, seconds, *s["rubble"], 180, 1500) * (0.42 if character == "film" else 0.6)
+        out += crackle(rng, seconds, *s["rubble"], 180, 1500) * {"film": 0.42, "mix": 0.5, "sharp": 0.6}[character]
     # The tail: low, uneven, and gone with the picture.
     out += shaped_noise(rng, seconds, lambda _: 110, tilt=.2) * slow_random(rng, seconds, 7, .4) * s["rumble"] * c["rumble"] \
         * np.minimum(1, t / .15) * np.exp(-t / (seconds * .33))
@@ -210,7 +213,7 @@ def save(path, sound):
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    for character in sys.argv[2:] or CHARACTERS:
+    for character in sys.argv[2:] or ["mix"]:
         folder = Path(sys.argv[1]) / character
         folder.mkdir(parents=True, exist_ok=True)
         for size, s in SIZES.items():

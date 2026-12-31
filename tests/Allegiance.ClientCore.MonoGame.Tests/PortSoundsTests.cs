@@ -78,7 +78,7 @@ public sealed class PortSoundsTests
         while (!File.Exists(Path.Combine(root, "AllegianceCore.slnx"))) root = Path.GetDirectoryName(root)!;
         string content = Path.Combine(root, "src", "Allegiance.ClientCore.MonoGame", "Content"), list = File.ReadAllText(Path.Combine(content, "Content.mgcb"));
         var files = Directory.GetFiles(Path.Combine(content, "Sounds"), "port_*.ogg");
-        Assert.Equal(13 + 34, files.Length);
+        Assert.Equal(13 + 17, files.Length);
         Assert.All(files, f => Assert.Contains($"/build:Sounds/{Path.GetFileName(f)}", list));
     }
 }

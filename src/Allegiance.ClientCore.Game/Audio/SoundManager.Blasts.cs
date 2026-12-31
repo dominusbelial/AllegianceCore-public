@@ -11,7 +11,7 @@ public enum BlastKind { Pop, Ship, Big, Rock, Base }
 public static class BlastSounds
 {
     /// <summary>In the order of the choices; the first is the original's three waves.</summary>
-    public static readonly string[] Characters = ["", "film", "sharp"];
+    public static readonly string[] Characters = ["", "mix"];
 
     /// <summary>A blast on a base that is breaking up is part of the big one, and quieter.</summary>
     public const float StageDb = -11;
