@@ -242,6 +242,20 @@ public sealed class P651EquipmentRulesTests
     }
 
     [SkippableFact, Trait("Requires", "Artwork")]
+    public void PZ1_every_change_of_the_cargo_moves_the_version_that_exports_go_by()
+    {
+        Require.Artwork(); var m = Domain(); var s = Place(m);
+        void Pack() { s.MountPart(Part(new DataPartTypeIGC.Pack(0, 10)), 10, 0, 255); Assert.True(s.TrySwapPartWithCargo(EquipmentType.Pack, 0, -1)); }
+        void Moves(string what, Action change) { long before = s.LoadoutVersion; change(); Assert.True(s.LoadoutVersion > before, what); }
+        // A pack that was opened came back to the client with the next export: it was still in the cached snapshot.
+        Pack(); Moves("part of a pack", () => Assert.True(s.TryApplyReloadEntry(-1, 4)));
+        Moves("a whole pack", () => Assert.True(s.TryApplyReloadEntry(-1, -1)));
+        Pack(); Moves("dropped", () => Assert.True(s.TryRemoveCargoPart(-1, out _)));
+        Pack(); Moves("cleared", () => s.ClearCargoSlot(0));
+        Assert.Empty(s.ExportInventoryForAck());
+    }
+
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void P666_Cargo_launcher_reload_resets_readiness_and_keeps_free_provenance()
     {
         Require.Artwork(); var m = Domain(); var s = Place(m); var mt = MissileType(m);

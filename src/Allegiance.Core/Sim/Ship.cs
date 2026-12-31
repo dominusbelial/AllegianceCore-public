@@ -3935,6 +3935,7 @@ public sealed partial class Ship : Model, IShipIgc
             if (amountTransfered == -1)                  // NA → terminate the whole pack
             {
                 _cargo[slot] = null;                     // ppack->Terminate()
+                BumpLoadout();   // PZ1: the exported snapshot holds the cargo too, or the next export brings the used pack back
             }
             else
             {
@@ -4539,14 +4540,14 @@ public sealed partial class Ship : Model, IShipIgc
             FunctionalWeapon = p.FunctionalWeapon,
             FreeSpawn = p.FreeSpawn,
         };
-        ObserveStrategyInventory();
+        BumpLoadout();
     }
 
     /// <summary>Empty a cargo slot (native <c>ppart-&gt;Terminate()</c> on a
     /// fully-drained/NA cargo item, <c>FedSrv.CPP:6555,6614,6632</c>).</summary>
     public void ClearCargoSlot(int slot)
     {
-        if (slot >= 0 && slot < _cargo.Length) { _cargo[slot] = null; ObserveStrategyInventory(); }
+        if (slot >= 0 && slot < _cargo.Length) { _cargo[slot] = null; BumpLoadout(); }
     }
 
     /// <summary>The native <c>c_packAmmo</c> pack type (<c>Igc/igc.h:549</c>).</summary>
@@ -4759,8 +4760,9 @@ public sealed partial class Ship : Model, IShipIgc
         _cargo[slot] = null;
         dropped = part;
         // Native: a dropped cargo part is not an equipped mount, so no _parts /
-        // _weapons mutation and no loadout bump (the cargo bay is not part of
-        // the equipped LoadoutChange surface).
+        // _weapons mutation and no LoadoutChange. The snapshot of later exports
+        // holds the cargo, so its version moves (PZ1).
+        BumpLoadout();
         return true;
     }
 
