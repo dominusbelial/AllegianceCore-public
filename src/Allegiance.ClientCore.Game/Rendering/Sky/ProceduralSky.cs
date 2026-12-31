@@ -87,12 +87,17 @@ internal sealed class ProceduralSky
             rows[row] = Row(field, face, row / stride, row % stride, size, veil: true);
             yield return null;
         }
-        yield return Finish(look, size, field, faces, rows, cloudsOnly: false, veil: true);
+        foreach (var made in Finishing(look, size, field, faces, rows, cloudsOnly: false, veil: true)) yield return made;
     }
 
     private static ProceduralSky Finish(SectorLook look, int size, SkyField field, uint[][] faces, Vector3[][] rows, bool cloudsOnly, bool veil)
+        => Finishing(look, size, field, faces, rows, cloudsOnly, veil).Last()!;
+
+    private static IEnumerable<ProceduralSky?> Finishing(SectorLook look, int size, SkyField field, uint[][] faces, Vector3[][] rows, bool cloudsOnly, bool veil)
     {
-        var stars = cloudsOnly ? [] : MakeStars(look, field);
+        SkyStar[] stars = [];
+        if (!cloudsOnly)
+            foreach (var made in MakeStars(look, field)) { if (made is null) yield return null; else stars = made; }
         // Added up in a fixed order, so that thread timing cannot change the last bit.
         var light = new Vector3[9];
         foreach (var part in rows)
@@ -103,8 +108,8 @@ internal sealed class ProceduralSky
             var power = star.Colour * star.Colour * (star.Size * star.Size * 1.5e-6f);
             for (int i = 0; i < 9; i++) light[i] += power * SkyLight.Basis(i, star.Direction);
         }
-        if (veil && !cloudsOnly) stars = [.. stars, .. MakeFaintStars(look, field)];
-        return new ProceduralSky { Look = look, Size = size, Faces = faces, Stars = stars, Light = new SkyLight(light) };
+        if (veil && !cloudsOnly) { yield return null; stars = [.. stars, .. MakeFaintStars(look, field)]; yield return null; }
+        yield return new ProceduralSky { Look = look, Size = size, Faces = faces, Stars = stars, Light = new SkyLight(light) };
     }
 
     private static Vector3[] Row(SkyField field, uint[] face, int side, int row, int size, bool veil)
@@ -212,30 +217,39 @@ internal sealed class ProceduralSky
         return stars;
     }
 
-    private static SkyStar[] MakeStars(SectorLook look, SkyField field)
+    /// <summary>Null after each piece of the work, the stars last.</summary>
+    private static IEnumerable<SkyStar[]?> MakeStars(SectorLook look, SkyField field)
     {
         var random = new SkyRandom(SkyNoise.Avalanche(look.Seed ^ 0x2545F491));
         // Dust banks need a dense field behind them to be seen at all.
         // A multiple of 16, the widest group any processor takes: the random numbers must not depend on it.
         int count = look.Family == SkyFamily.Dust ? 64000 : 8000;
         var stars = new List<SkyStar>(count + 8);
-        int lanes = Vector<float>.Count;
-        Span<float> x = stackalloc float[lanes], y = stackalloc float[lanes], z = stackalloc float[lanes];
-        for (int start = 0; start < count; start += lanes)
+        for (int start = 0; start < count; start += 512)
         {
-            for (int k = 0; k < lanes; k++)
+            Some(start, Math.Min(start + 512, count));
+            yield return null;
+        }
+        void Some(int from, int to)
+        {
+            int lanes = Vector<float>.Count;
+            Span<float> x = stackalloc float[lanes], y = stackalloc float[lanes], z = stackalloc float[lanes];
+            for (int start = from; start < to; start += lanes)
             {
-                // Drawn for a whole group; one group per star would make the random numbers depend on its width.
-                var d = random.OnSphere();
-                // Three in four of the dust family's stars form a band all the way round, like that of a galaxy: a flat
-                // ellipsoid seen from inside, away from its middle, so it is densest along the cloud, thins out behind the
-                // viewer and has no edge anywhere.
-                if (look.Family == SkyFamily.Dust && ((start + k) & 3) != 0) d = field.WorldDirection(new Vector3(d.X, d.Y * 0.35f, d.Z - 0.4f));
-                (x[k], y[k], z[k]) = (d.X, d.Y, d.Z);
+                for (int k = 0; k < lanes; k++)
+                {
+                    // Drawn for a whole group; one group per star would make the random numbers depend on its width.
+                    var d = random.OnSphere();
+                    // Three in four of the dust family's stars form a band all the way round, like that of a galaxy: a flat
+                    // ellipsoid seen from inside, away from its middle, so it is densest along the cloud, thins out behind the
+                    // viewer and has no edge anywhere.
+                    if (look.Family == SkyFamily.Dust && ((start + k) & 3) != 0) d = field.WorldDirection(new Vector3(d.X, d.Y * 0.35f, d.Z - 0.4f));
+                    (x[k], y[k], z[k]) = (d.X, d.Y, d.Z);
+                }
+                field.Evaluate(new(x), new(y), new(z), out _, out _, out _, out var through);
+                for (int k = 0; k < lanes && start + k < count; k++)
+                    stars.Add(new(new(x[k], y[k], z[k]), new(through[k]), 0f));
             }
-            field.Evaluate(new(x), new(y), new(z), out _, out _, out _, out var through);
-            for (int k = 0; k < lanes && start + k < count; k++)
-                stars.Add(new(new(x[k], y[k], z[k]), new(through[k]), 0f));
         }
         for (int i = 0; i < stars.Count; i++)
         {
@@ -255,6 +269,6 @@ internal sealed class ProceduralSky
             for (int i = 0; i < 2; i++)
                 stars.Add(new(field.WorldDirection(new(random.Range(-0.45f, 0.45f), random.Range(-0.3f, 0.3f), 0f)), new(0.82f, 0.85f, 0.92f), 1.35f));
         }
-        return [.. stars];
+        yield return [.. stars];
     }
 }

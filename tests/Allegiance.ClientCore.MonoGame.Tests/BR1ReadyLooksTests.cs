@@ -64,10 +64,21 @@ public class BR1ReadyLooksTests
         using var to = new MemoryStream();
         Assert.True(ReadyShip.WriteSurface(to, model));
         to.Position = 0;
-        var surface = ReadyShip.ReadSurface(to);
+        var surface = RayMesh.Read(to);
         Assert.InRange(surface.Triangles, 1, 4 * ReadyShip.SurfaceTriangles);
         var file = MdlFile.Parse(model);
         if (file.Meshes.Sum(m => m.TriangleCount) <= ReadyShip.SurfaceTriangles) Assert.Equal(RayMesh.From(file.Meshes).Triangles, surface.Triangles);
+        // The same answer as from a surface made here, along a few lines into the model.
+        var made = RayMesh.From(file.LodLevels.Select(l => l.Meshes).Prepend(file.Meshes).First(m => m.Sum(p => p.TriangleCount) is > 0 and <= ReadyShip.SurfaceTriangles));
+        int hits = 0;
+        for (int i = 0; i < 40; i++)
+        {
+            var from = new Microsoft.Xna.Framework.Vector3(MathF.Sin(i), MathF.Cos(1.7f * i), MathF.Sin(0.6f * i)) * 1000f;
+            bool hit = made.Enter(from, -from, 1f, out float far, out var normal);
+            Assert.Equal((hit, far, normal), (surface.Enter(from, -from, 1f, out float alsoFar, out var alsoNormal), alsoFar, alsoNormal));
+            if (hit) hits++;
+        }
+        Assert.True(hits > 0);
     }
 
     [Fact]

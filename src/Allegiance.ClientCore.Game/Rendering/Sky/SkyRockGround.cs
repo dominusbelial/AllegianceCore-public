@@ -244,6 +244,8 @@ internal sealed class SkyRockRenderer : IDisposable
     }
 
     private bool _broken;
+    /// <summary>A page draws nothing until its files are here; making the plain rocks would hold its picture.</summary>
+    public bool Coming => ContentFiles.ComesInPacks && !_broken && _shapes is null;
 
     private (Mesh Full, Mesh Few, TextureCube Map, Vector3 Dark, Vector3 Bright) Shown(SkyRockGround ground)
     {

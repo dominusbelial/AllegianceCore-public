@@ -266,8 +266,6 @@ public sealed class RemodelledRocks : IDisposable
                 if (m == 0) _distance = mesh; else _close = mesh;
                 int stride = PbrVertex.Declaration.VertexStride;
                 Bytes += (long)vertexCount * stride + (long)indexCount * sizeof(uint);
-                var order = m == 0 ? new uint[indexCount] : null;
-                Vector3[]? places = m == 0 ? new Vector3[vertexCount] : null, normals = m == 0 ? new Vector3[vertexCount] : null;
                 mesh.Indices = new IndexBuffer(owner._gd, IndexElementSize.ThirtyTwoBits, indexCount, BufferUsage.WriteOnly);
                 int last = 0;
                 for (int at = 0, n; at < indexCount; at += n)
@@ -275,7 +273,6 @@ public sealed class RemodelledRocks : IDisposable
                     n = ReadyShip.ReadIndices(from, indexCount - at, corners, ref packed, ref last);
                     mesh.Indices.SetData(at * sizeof(uint), corners, 0, n);
                     owner._gd.Indices = mesh.Indices;   // as in PlanSlices
-                    if (order is not null) corners.AsSpan(0, n).CopyTo(order.AsSpan(at));
                     yield return HdUploadStep.Progress;
                 }
                 mesh.Vertices = new VertexBuffer(owner._gd, PbrVertex.Declaration, vertexCount, BufferUsage.WriteOnly);
@@ -283,11 +280,10 @@ public sealed class RemodelledRocks : IDisposable
                 {
                     n = ReadyShip.ReadVertices(from, vertexCount - at, points, bytes);
                     mesh.Vertices.SetData(at * stride, points, 0, n, stride);
-                    for (int i = 0; places is not null && i < n; i++) { places[at + i] = points[i].Position; normals![at + i] = points[i].Normal; }
                     yield return HdUploadStep.Progress;
                 }
-                if (order is not null) Surface = new(places!, normals!, order);
             }
+            Surface = RayMesh.Read(from);
             ContentFiles.LetGo(path);
             ContentFiles.LetGo(paint);
         }
@@ -377,6 +373,7 @@ public sealed class RemodelledRocks : IDisposable
         w.Write(data.TextureStem);
         foreach (var mesh in new[] { data.Distance, data.Close }) { w.Write(mesh.Points!.Length); w.Write(mesh.Order!.Length); w.Write(mesh.Radius); }
         foreach (var mesh in new[] { data.Distance, data.Close }) { ReadyShip.WriteIndices(w, mesh.Order!); ReadyShip.WriteVertices(w, mesh.Points!); }
+        data.Surface.Write(w);
     }
 
     private static (string Texture, (int Vertices, int Indices, float Radius)[] Meshes) ReadReady(Stream from)

@@ -103,34 +103,12 @@ internal static class ReadyShip
         var levels = file.LodLevels.Select(l => l.Meshes).Prepend(file.Meshes).Where(m => m.Sum(p => p.TriangleCount) > 0).ToArray();
         var chosen = levels.FirstOrDefault(m => m.Sum(p => p.TriangleCount) <= SurfaceTriangles) ?? levels.MinBy(m => m.Sum(p => p.TriangleCount));
         if (chosen is null || chosen.Sum(p => p.TriangleCount) > 4 * SurfaceTriangles) return false;
-        NativeShipRenderer.NativeShipGeometry.Merge(chosen, out var vertices, out var indices);
         using var w = new BinaryWriter(to, System.Text.Encoding.UTF8, leaveOpen: true);
-        w.Write(vertices.Length); w.Write(indices.Length);
-        WriteIndices(w, indices);
-        WriteVertices(w, PbrVertex.Build(vertices, indices));
+        RayMesh.From(chosen).Write(w);
         return true;
     }
 
     internal const int SurfaceTriangles = 6000;
-
-    public static RayMesh ReadSurface(Stream from)
-    {
-        Span<byte> counts = stackalloc byte[8];
-        from.ReadExactly(counts);
-        var points = new Vector3[BinaryPrimitives.ReadInt32LittleEndian(counts)];
-        var (normals, order) = (new Vector3[points.Length], new uint[BinaryPrimitives.ReadInt32LittleEndian(counts[4..])]);
-        byte[] bytes = VertexBytes(), packed = [];
-        var corners = new uint[IndexBlock];
-        var block = new PbrVertex[VertexBlock];
-        int last = 0;
-        for (int at = 0, n; at < order.Length; at += n) { n = ReadIndices(from, order.Length - at, corners, ref packed, ref last); corners.AsSpan(0, n).CopyTo(order.AsSpan(at)); }
-        for (int at = 0, n; at < points.Length; at += n)
-        {
-            n = ReadVertices(from, points.Length - at, block, bytes);
-            for (int i = 0; i < n; i++) (points[at + i], normals[at + i]) = (block[i].Position, block[i].Normal);
-        }
-        return new(points, normals, order);
-    }
 
     /// <summary>Neighbours in the list are close to each other, so the steps between them mostly fit in one byte.</summary>
     internal static void WriteIndices(BinaryWriter w, uint[] all)

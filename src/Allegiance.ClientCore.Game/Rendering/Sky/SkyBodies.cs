@@ -248,6 +248,7 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
                     Vector3.TransformNormal(new Vector3(sun.X, sun.Y, sun.Z), own), pale ? whiter * lit : _sunlight * lit * Glow, 0.02f, pale);
                 continue;
             }
+            if (_ground?.Coming == true) break;
             _effect.DirectionalLight0.DiffuseColor = whiter * lit;
             Put(RockOf(i % 4 == 1 ? SkyBodyForm.Shard : SkyBodyForm.Boulder, Groups[g].Seed + i, i < 5 ? 4 : 3), turn, at / away, rock.Size / away);
         }
@@ -314,6 +315,7 @@ internal sealed class SkyBodiesRenderer(GraphicsDevice gd, Effect? rockShader = 
                     i++;
                     continue;
                 }
+                if (_ground?.Coming == true) break;
                 // Every rock of a swarm is its own, or the triangles would have to be put in order again for each.
                 var rock = RockOf(body.Form, body.Seed + i, body.Form != SkyBodyForm.Swarm ? 5 : size > 0.35f ? 4 : 3);
                 var turn = i == 0 ? turned : turned * Matrix.CreateFromYawPitchRoll(i * 2.4f, i * 1.7f, i * 0.9f);

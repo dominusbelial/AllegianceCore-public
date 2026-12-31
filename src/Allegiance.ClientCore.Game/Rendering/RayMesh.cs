@@ -47,6 +47,26 @@ public sealed class RayMesh
 
     public int Triangles => _triangles.Length;
 
+    /// <summary>BR1 — sorted already, for a page: reading is only copying. In the byte order of the machines we build for.</summary>
+    public void Write(BinaryWriter to)
+    {
+        to.Write(_triangles.Length); to.Write(_nodes.Count);
+        to.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(_triangles.AsSpan()));
+        to.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_nodes)));
+    }
+
+    public static RayMesh Read(Stream from) => new(from);
+
+    private RayMesh(Stream from)
+    {
+        Span<int> counts = stackalloc int[2];
+        from.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(counts));
+        _triangles = new Triangle[counts[0]];
+        from.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(_triangles.AsSpan()));
+        System.Runtime.InteropServices.CollectionsMarshal.SetCount(_nodes, counts[1]);
+        from.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_nodes)));
+    }
+
     public static RayMesh From(IReadOnlyList<MdlMesh> meshes)
     {
         static Vector3 At(float[] v, int i) => new(v[3 * i], v[3 * i + 1], v[3 * i + 2]);

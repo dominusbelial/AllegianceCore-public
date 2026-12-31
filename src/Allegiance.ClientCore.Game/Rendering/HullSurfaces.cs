@@ -31,7 +31,7 @@ public sealed class HullSurfaces
         string path = $"remodel/{stem.ToLowerInvariant()}.hit";
         if (!ContentFiles.Here(path)) return null;
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
-        try { using var from = ContentFiles.Open("Content/" + path); surface = ReadyShip.ReadSurface(from); }
+        try { using var from = ContentFiles.Open("Content/" + path); surface = RayMesh.Read(from); }
         catch (Exception e) { Console.WriteLine($"[hull-hits] no surface for '{stem}' ({e.Message})"); }
         ContentFiles.LetGo(path);
         OneThread.Told($"the surface of '{stem}'", started);

@@ -18,7 +18,8 @@ namespace Allegiance.ClientCore.MonoGame.Rendering.Sky;
 public sealed class ProceduralSkyRenderer : ISkyRenderer
 {
     /// <summary>Side of a face of the small sky. The aleph glimpse needs no more for its 256-pixel picture.</summary>
-    internal const int PreviewSize = 256;
+    /// <para>Smaller on a page (BR1), which computes it between the pictures: there a quarter of the work means that it is ready in time.</para>
+    internal static int PreviewSize => HostPlatform.HasThreads ? 256 : 128;
     /// <summary>Full skies kept on the graphics card: the one in view, the next one and the one just left.</summary>
     internal const int MaxFull = 3;
     /// <summary>Upload per frame while flying. A full sky then takes about half a second.</summary>
@@ -62,6 +63,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     private readonly Thread? _thread;   // null on a page: Pump computes, a few milliseconds a frame
     private const double StepMilliseconds = 3;
     private (Entry Job, int Size, IEnumerator<ProceduralSky?> Steps, double Milliseconds)? _stepping;
+    private readonly List<(Entry Job, int Size, IEnumerator<ProceduralSky?> Steps, double Milliseconds)> _waiting = [];
     private Entry? _viewed, _next;
     private float _pixel = 0.0014f;
 
@@ -296,11 +298,22 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     {
         var watch = Stopwatch.StartNew();
         if (_stepping is { } old && !StillWanted(old.Job, old.Size)) _stepping = null;
+        // A small sky somebody may see soon goes first; what was begun waits and goes on afterwards.
+        lock (_gate)
+            if (_stepping is { } begun && NextJob() is ({ } urgent, var urgentSize) && urgentSize == PreviewSize && (urgent != begun.Job || urgentSize != begun.Size)
+                && (begun.Size != PreviewSize || urgent == _drawn || urgent == _viewed || urgent == _next))
+            {
+                _waiting.Add(begun);
+                _stepping = null;
+            }
+        _waiting.RemoveAll(w => !StillWanted(w.Job, w.Size));
         if (_stepping is null)
         {
             var (next, wantedSize) = NextJob();
             if (next is null) return;
-            _stepping = (next, wantedSize, ProceduralSky.CreateInSteps(next.Look, wantedSize).GetEnumerator(), 0);
+            int before = _waiting.FindIndex(w => w.Job == next && w.Size == wantedSize);
+            _stepping = before >= 0 ? _waiting[before] : (next, wantedSize, ProceduralSky.CreateInSteps(next.Look, wantedSize).GetEnumerator(), 0);
+            if (before >= 0) _waiting.RemoveAt(before);
         }
         var (job, size, steps, spent) = _stepping.Value;
         do steps.MoveNext();
@@ -337,6 +350,8 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
         static bool NoFull(Entry? e) => e is { FullData: null, Full: null };
         if (NoPreview(_drawn)) return (_drawn, PreviewSize);
         if (NoPreview(_viewed)) return (_viewed, PreviewSize);
+        if (_thread is null && NoPreview(_next)) return (_next, PreviewSize);
+        if (_thread is null && _skies.Values.FirstOrDefault(NoPreview) is { } unseen) return (unseen, PreviewSize);   // a page needs long for a full one
         if (NoFull(_viewed)) return (_viewed, _fullSize);
         if (NoPreview(_next)) return (_next, PreviewSize);
         if (NoFull(_next)) return (_next, _fullSize);
