@@ -229,6 +229,9 @@ public static class VisualFlags
     /// <summary>HH1 — how a hit that reaches the hull looks: <see cref="HullHitLook"/>. <c>classic</c> is native's flash and two bits
     /// (<c>effect/thinggeo.cpp:1324-1345</c>); a is the port's own. Which hits show does not read it. Desktop only.</summary>
     public const string HullHitsLookKey = "hullHits.look";
+    /// <summary>IB1 — what a hit throws off an asteroid: <c>classic</c> is native's flash and two bits
+    /// (<c>effect/thinggeo.cpp:1324-1345</c>); <c>a</c> is <see cref="RockHitRenderer"/>. Which hits show does not read it. Desktop only.</summary>
+    public const string RockHitsLookKey = "rockHits.look";
     /// <summary>The shock ring of a destroyed base: <c>classic</c> is native's; <c>a</c> is <see cref="HeavyShockRing"/>.</summary>
     public const string StationRingLookKey = "stationRing.look";
     /// <summary>UL1 — how an explosion lights the hulls and rocks around it (<see cref="EffectLights.Film"/>): <c>standard</c> is the
@@ -533,6 +536,9 @@ public static class VisualFlags
             VisualFlagKind.Choice, Choices: ["standard", "classic", "a", "b"], DefaultChoice: "a", ChoiceNames: ["One plume", "Original", "New", "Wild flames"]),
         // HH1 — the order is that of HullHitLook. No key: the help page has no room for one more line.
         new VisualFlag(HullHitsLookKey, "Hull hits", "with the shield down; new: sparks and electric arcs",
+            VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
+        // IB1 — chosen by the owner on 2026-12-31 out of six.
+        new VisualFlag(RockHitsLookKey, "Asteroid hits", "new: stones of the rock itself, dust and short sparks",
             VisualFlagKind.Choice, Choices: ["classic", "a"], DefaultChoice: "classic", ChoiceNames: ["Original", "New"]),
         // Asked for by the owner on 2026-12-26.
         new VisualFlag(StationRingLookKey, "Base blast ring", "the shock ring of a destroyed base; new: larger",

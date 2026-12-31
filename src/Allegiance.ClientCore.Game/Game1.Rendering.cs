@@ -1539,6 +1539,8 @@ public sealed partial class Game1
                 _drawHullHitFlashes.AddRange(_hullHitParticles.EnumerateFlashes());
                 _hullHitSparkRenderer.Draw(_drawHullHitViews, _drawHullHitFlashes, cameraEye, view, proj);
                 DrawHullHitLook(me, cameraEye, view, proj);   // HH1
+                AddRockBlasts(_sceneExplosions, nowLocalMs);   // IB1
+                DrawRockHits(cameraEye, view, proj);
 
                 // P463b / NG2 — shield flares (native ThingGeo::AddFlare,
                 // thinggeo.cpp:1243-1311). One per SHIELD_FLARE(222), on ships whose

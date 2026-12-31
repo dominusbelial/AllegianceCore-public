@@ -71,6 +71,7 @@ public class RendererDisposalGuardTests
         "_ejectaRenderer",          // FX1 — explosion ejecta
         "_shotLookRenderer",        // FX4 — shot looks a and b
         "_directorHudRenderer",     // DH1 — the lines of the director's small HUD
+        "_rockHitRenderer",         // IB1 — stones and dust off a hit asteroid
         "_hullHitLookRenderer",     // HH1 — sparks and arcs on a hit hull
         "_post",
         "_shaders",

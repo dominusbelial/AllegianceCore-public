@@ -205,6 +205,12 @@ public sealed class NativeAsteroidRenderer : IDisposable
         if (GeometryFor(modelStem) is null || !_parsed.TryGetValue(modelStem, out var mdl)) return null;
         return _surfaces[modelStem] = RayMesh.From(mdl.Meshes);
     }
+
+    /// <summary>IB1 — the source and name of the texture a rock is drawn with, or null when it has none.</summary>
+    public (Assets.IAssetSource Source, string Texture)? SkinOf(string modelStem, string? textureName, RockDetail detail) =>
+        detail != RockDetail.Classic && Remodel?.SkinOf(modelStem) is { } remodelled ? remodelled
+            : TextureStemFor(modelStem, textureName) is { } own ? (_assets, own) : null;
+
     private readonly Dictionary<string, RayMesh> _surfaces = new(StringComparer.OrdinalIgnoreCase);
 
     private void LogMissingModel(string stem, string why)

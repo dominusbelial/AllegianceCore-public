@@ -31,7 +31,7 @@ public static class WholeLooks
     public const string OriginalVisuals =
         "subtleDust=off,simStars=off,simGlare=off,starStreaks=off,space.simPalette=off,space.sun=off,space.skyLight=off,space.planets=off,space.lightning=off,space.eclipses=off,"
         + "aleph.glimpse=off,aleph.transitSwell=off,aleph.bombPulse=off,aleph.look=classic,shots.look=classic,laserCannon.look=standard,"
-        + "shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,"
+        + "shieldHits.look=classic,miningBeam.look=classic,damageFlash.look=off,booster.look=classic,hullHits.look=classic,rockHits.look=classic,"
         + "stationRing.look=classic,explosions.light=standard,explosions.fire=standard,explosions.base=standard,explosions.debris=standard,explosions.sound=standard,heavyWeapons.look=classic,modelLights.look=classic,factionArt.look=classic,launchView=classic,"
         + "chaff.look=classic,trail.perEngine=off,trail.softEnd=off,engine.factionTint=off,engine.glowFromThrust=off,engine.glowFade=off,"
         + "engine.halfSphere=off,explosions.ejecta=off,hud.preLock=off,ships.damageWear=off,stations.damageWear=off,asteroids.remodel=off,"
@@ -39,7 +39,7 @@ public static class WholeLooks
 
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =
-        "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,stationRing.look=a,explosions.light=a,heavyWeapons.look=a,"
+        "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,rockHits.look=a,stationRing.look=a,explosions.light=a,heavyWeapons.look=a,"
         + "engine.glowFromThrust=on,engine.glowFade=on,modelLights.look=b,factionArt.look=b,chaff.look=a,hud.preLock=on,ships.damageWear=on,stations.damageWear=on,"
         + "space.lightning=on,space.eclipses=on";
 
