@@ -36,6 +36,9 @@ public sealed class QuickPlayRun(IQuickPlayHost host)
     public enum Outcome { Running, Cancelling, Cancelled, NeedsSignIn, Failed, Hangar, Flight }
     private enum Phase { List, Join, Roster, Seat, Dock, Shop, Purchase, Start, Undock }
 
+    /// <summary>Start in a fighter where the station offers one, not in the first ship of its list.</summary>
+    public bool FighterFirst { get; init; }
+
     private readonly CancellationTokenSource _listCancellation = new();
     private Task<IReadOnlyList<ServerListing>>? _list;
     private Task<DelPositionReq?>? _join;
@@ -188,7 +191,7 @@ public sealed class QuickPlayRun(IQuickPlayHost host)
             case Phase.Shop:
                 if (host.DockedShop() is not { } shop || !QuickPlaySteps.ShopReady(session, shop))
                     return WaitOrRefuse(QuickPlayText.NoAnswer);
-                if (!QuickPlaySteps.SendDefaultPurchase(session, shop)) return Refuse(QuickPlaySteps.NoAffordableShip);
+                if (!QuickPlaySteps.SendDefaultPurchase(session, shop, FighterFirst)) return Refuse(QuickPlaySteps.NoAffordableShip);
                 Enter(Phase.Purchase);
                 return true;
             case Phase.Purchase:

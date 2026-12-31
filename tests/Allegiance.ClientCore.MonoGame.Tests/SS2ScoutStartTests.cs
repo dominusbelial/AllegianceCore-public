@@ -40,12 +40,13 @@ public sealed class SS2ScoutStartTests : IDisposable
         public long Skipped;
         public bool ShopOpen = true;
 
-        public Seat(int race, short side, Func<DataHullTypeIGC, bool>? isScout = null, Func<ShopModel, ShopModel>? change = null)
+        public Seat(int race, short side, Func<DataHullTypeIGC, bool>? isScout = null, Func<ShopModel, ShopModel>? change = null, string tech = "research")
         {
             Require.Artwork();
             Server.Boot(new ServerConfig
             {
                 ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
+                Showcase = new() { TechMode = tech },
                 Games = [new GameConfig { Name = "Scout", Map = "XXV_simple.igc", Teams = 2, CivIds = side == 0 ? [race, 3] : [3, race],
                     SideNames = ["Alpha", "Bravo"], AutoStart = false }],
             });
@@ -60,7 +61,7 @@ public sealed class SS2ScoutStartTests : IDisposable
             Until(() => Session.World.MySideId == side && Session.World.MyShipId is { } me && Session.World.Ships.ContainsKey(me), "seat");
         }
 
-        private ShopModel? Shop()
+        public ShopModel? Shop()
         {
             var world = Session.World;
             if (world.MyMoney is null || !world.Ships.TryGetValue(world.MyShipId!.Value, out var ship) || ship.StationId < 0) return null;
@@ -99,6 +100,22 @@ public sealed class SS2ScoutStartTests : IDisposable
         var rows = new TheoryData<int, short>();
         for (int i = 0; i < SkirmishOptions.Civilizations.Length; i++) rows.Add(SkirmishOptions.Civilizations[i].Id, (short)(i % 2));
         return rows;
+    }
+
+    [SkippableTheory, Trait("Requires", "Artwork")]
+    [MemberData(nameof(EveryRace))]
+    public void Who_comes_to_watch_starts_in_the_fighter_when_the_station_has_one(int race, short side)
+    {
+        using var seat = new Seat(race, side, tech: "unlocked");
+        ShopModel? shop = null;
+        seat.Until(() => (shop = seat.Shop()) is not null && QuickPlaySteps.ShopReady(seat.Session, shop), "shop");
+        lock (seat.Session.Gate) Assert.True(QuickPlaySteps.SendDefaultPurchase(seat.Session, shop!, fighterFirst: true));
+        seat.Until(() => QuickPlaySteps.PurchaseAnswer(seat.Session) is not null, "purchase");
+        Assert.True(QuickPlaySteps.PurchaseAnswer(seat.Session));
+        var ship = seat.Ship.HullType!;
+        if (shop!.BuyableHulls.Any(QuickPlaySteps.IsFighter)) Assert.True(QuickPlaySteps.IsFighter(ship), ship.Name);
+        else Assert.Equal(shop.BuyableHulls[0].HullId, ship.HullId);   // four races have none in their first base
+        if (race == 3) Assert.Equal("wc_gtfig", ship.ModelName, ignoreCase: true);
     }
 
     [SkippableTheory, Trait("Requires", "Artwork")]

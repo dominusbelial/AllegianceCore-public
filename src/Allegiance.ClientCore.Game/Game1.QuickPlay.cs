@@ -110,7 +110,7 @@ public sealed partial class Game1
         prefs.Save();
         StopIntroScan();
         _introView = IntroView.QuickPlay;
-        _quickPlay = new QuickPlayRun(new QuickPlayHost(this));
+        _quickPlay = new QuickPlayRun(new QuickPlayHost(this)) { FighterFirst = _watchBattle };   // who comes to watch sees a fighter
         Console.WriteLine($"[quickplay] started as '{_playerName}'");
     }
 

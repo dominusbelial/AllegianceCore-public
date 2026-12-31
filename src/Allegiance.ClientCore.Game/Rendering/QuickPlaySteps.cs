@@ -1,4 +1,5 @@
 using Allegiance.ClientCore.Session;
+using Allegiance.Core;
 using Allegiance.Core.Wire;
 
 namespace Allegiance.ClientCore.MonoGame.Rendering;
@@ -34,14 +35,29 @@ public static class QuickPlaySteps
 
     /// <summary>Choose native's default loadout (clintlib/clintlib.h:1850-1868) and buy it
     /// without launching. False when nothing at this station is affordable.</summary>
-    public static bool SendDefaultPurchase(ConnectionSession session, ShopModel shop)
+    /// <param name="fighterFirst">Not the first ship the station offers but a fighter, when it has one the pilot can pay.</param>
+    public static bool SendDefaultPurchase(ConnectionSession session, ShopModel shop, bool fighterFirst = false)
     {
-        if (!AutoLaunchLoadout.SelectDefault(shop)) return false;
+        if (!(fighterFirst && SelectFighter(shop)) && !AutoLaunchLoadout.SelectDefault(shop)) return false;
         // Reset immediately before sending: a dock-sync ACK is not a purchase receipt.
         session.ResetBuyLoadoutAcks();
         session.SendBuyLoadout(shop.EffectiveHullId, fLaunch: false, parts: shop.ChosenParts);
         return true;
     }
+
+    /// <summary>The shape of the Ga'Taraan fighter: who comes to watch sees it first.</summary>
+    private const string ShowFighter = "wc_gtfig";
+
+    /// <summary>The core has no mark for a fighter, only its names; a stealth fighter is another ship.</summary>
+    internal static bool IsFighter(DataHullTypeIGC hull) => IsShowFighter(hull)
+        || hull.Name.Contains("fighter", StringComparison.OrdinalIgnoreCase) && !hull.Name.Contains("st", StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsShowFighter(DataHullTypeIGC hull) => string.Equals(hull.ModelName, ShowFighter, StringComparison.OrdinalIgnoreCase);
+
+    private static bool SelectFighter(ShopModel shop)
+        => shop.AffordabilityKnown && shop.BuyableHulls.Where(h => IsFighter(h))
+            .OrderByDescending(IsShowFighter).ToArray()
+            .Any(h => shop.SelectDefaultLoadout(h.HullId) && shop.TryLaunch());
 
     /// <summary>Null while the purchase is unanswered, else whether everything was bought.</summary>
     public static bool? PurchaseAnswer(ConnectionSession session)
