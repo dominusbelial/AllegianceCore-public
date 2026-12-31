@@ -160,6 +160,15 @@ public sealed class DistantBattle
     }
 }
 
+/// <summary>The classic mix plays a signal once a frame. Native starts "new ship in sight" for every ship (<c>WinTrek/trekigc.cpp:2087-2094</c>);
+/// at a launch among forty friends that was one wave forty times on the same sample: no other sound, only far over full scale.</summary>
+public sealed class CuesOfAFrame
+{
+    private readonly HashSet<object> _started = new(ReferenceEqualityComparer.Instance);
+    public bool First(object cue) => _started.Add(cue);
+    public void NextFrame() => _started.Clear();
+}
+
 /// <summary>SD1 — "a new enemy is in sight" (native <c>newShipSound</c>, <c>WinTrek/trekigc.cpp:2087-2094</c>, where a comment
 /// already asks for a limit). It lasts two seconds, and in a battle ships come and go all the time, so it became a steady
 /// tone of 489 and 810 Hz. One contact sounds at once; more of them only after a pause that grows while they keep coming.</summary>

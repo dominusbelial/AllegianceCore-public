@@ -133,6 +133,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// screens where the ship's engine mixer is not updated.</summary>
     public void UpdateAudioFrame(float deltaSeconds)
     {
+        _cues.NextFrame();
         if (!IsLoaded) return;
         try
         {
@@ -727,6 +728,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
             { Stats.Asked[(int)cat]++; Stats.Merged[(int)cat]++; return; }
             _lastStart[sfx] = _mixClock;
         }
+        else if (cat == SoundCategory.Warning && !_serializedTemplates.ContainsKey(sfx) && !_cues.First(sfx)) return;
         if (_serializedTemplates.TryGetValue(sfx, out var cue))
             PlayVoice(cue with { GainDb = cue.GainDb + 20 * Math.Log10(Math.Max(volume, float.Epsilon)) });
         else
@@ -2371,7 +2373,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         if (!IsLoaded || _warpAmbients.ContainsKey(warpId)) return;
         var inst = NewVoice(NewEffects && _alephBed is { } own ? own : _warpAmbient);
         inst.IsLooped = true;
-        SetLoopVolume(inst, volume);
+        SetLoopVolume(inst, 0f);   // the voice budget lets it be heard
         Safe(inst.Play);
         _warpAmbients[warpId] = inst;
         Track(inst, SoundCategory.WorldAmbient, isLoop: true, essential: false,
@@ -2686,7 +2688,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         if (!IsLoaded || _probeAmbients.ContainsKey(probeId)) return;
         var inst = NewVoice(_probeAmbient);
         inst.IsLooped = true;
-        SetLoopVolume(inst, volume);
+        SetLoopVolume(inst, 0f);   // the voice budget lets it be heard
         Safe(inst.Play);
         _probeAmbients[probeId] = inst;
         Track(inst, SoundCategory.WorldAmbient, isLoop: true, essential: false,
@@ -2810,7 +2812,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         var inst = NewVoice(_stationAmbient);
         inst.Pitch = new PitchSoundTemplate(0.5f).Octaves();
         inst.IsLooped = true;
-        SetLoopVolume(inst, volume);
+        SetLoopVolume(inst, 0f);   // the voice budget lets it be heard
         Safe(inst.Play);
         _stationAmbients[stationId] = inst;
         Track(inst, SoundCategory.WorldAmbient, isLoop: true, essential: false,
@@ -2864,7 +2866,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         var inst = NewVoice(_stationAmbient);   // same shipout wave
         inst.IsLooped = true;
         Safe(() => inst.Pitch = new PitchSoundTemplate(0.35f).Octaves()); // native PitchSound(0.35)
-        SetLoopVolume(inst, volume);
+        SetLoopVolume(inst, 0f);   // the voice budget lets it be heard
         Safe(inst.Play);
         _asteroidAmbients[asteroidId] = inst;
         Track(inst, SoundCategory.WorldAmbient, isLoop: true, essential: false,
@@ -2909,7 +2911,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         if (!IsLoaded || _constructionHums.ContainsKey(site) || LoadVoice("constructionsound") is not { } sound) return;
         var inst = NewVoice(sound);
         inst.IsLooped = true;
-        SetLoopVolume(inst, volume);
+        SetLoopVolume(inst, 0f);   // the voice budget lets it be heard
         Safe(inst.Play);
         _constructionHums[site] = inst;
         Track(inst, SoundCategory.WorldAmbient, isLoop: true, essential: false,
@@ -3105,6 +3107,8 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
         return inst;
     }
 
+    /// <summary>A loop of the world starts with 0: the budget has already run in this frame, and at a launch all rocks of a sector start in
+    /// one. For that frame, often a long one, all of them would sound. The next frame gives the nearest their volume.</summary>
     private static void SetLoopVolume(AudioVoice inst, float volume) =>
         Safe(() => inst.Volume = Math.Clamp(volume, 0f, 1f));
 

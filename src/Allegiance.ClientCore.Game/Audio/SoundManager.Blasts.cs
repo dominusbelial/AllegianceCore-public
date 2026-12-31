@@ -47,6 +47,11 @@ public sealed partial class SoundManager
         set
         {
             if (value == _blastCharacter || !IsLoaded) return;
+            if (value > 0 && ContentFiles.ComesInPacks && !_portSoundsHere)
+            {   // reading them one by one stopped the picture for 2.8 s; the original's play until the pack has come
+                if (!NewEffects) WantPortSounds();
+                return;
+            }
             _blastCharacter = value > 0 && value < BlastSounds.Characters.Length ? value : 0;
             if (_blastCharacter > 0) LoadBlasts(_blastCharacter);
         }

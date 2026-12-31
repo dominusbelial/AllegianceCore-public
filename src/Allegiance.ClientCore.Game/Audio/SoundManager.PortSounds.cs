@@ -59,6 +59,7 @@ public sealed partial class SoundManager
         if (_portSoundsAsked) return;
         _portSoundsAsked = true;
         await ContentFiles.Stage!("portsounds");
+        _portSoundsHere = true;
         LoadPortSounds();
     }
 
@@ -67,7 +68,7 @@ public sealed partial class SoundManager
     {
         if (IsLoaded && ContentFiles.Stage is not null) _ = FetchPortSounds();
     }
-    private bool _portSoundsAsked;
+    private bool _portSoundsAsked, _portSoundsHere;
 
     /// <summary>The original's largest: a flight can begin without them.</summary>
     private void LoadLargeSounds()
