@@ -14,6 +14,7 @@
             <button id="page-open" type="button" title="Views, AI pilot, full screen" aria-controls="page-panel">&#9776;</button>
             <div id="page-panel" hidden>
                 <button id="page-full" type="button" title="All keys go to the game; hold Escape to leave">Full screen</button>
+                <button id="page-watch" type="button" title="The AI pilot flies your ship and the director films it; any flight key gives it back">Watch / fly</button>
                 <button type="button" data-action="MainMenu">Menu</button>
                 <button type="button" data-action="Help">Help</button>
                 <button type="button" data-action="ToggleAiPilot">AI pilot</button>
@@ -35,6 +36,7 @@
                 <button type="button" data-action="ViewTurret">Turrets</button>
             </div>
         </nav>
+        <div id="page-viewer" hidden><span id="page-silent">Click for sound</span><button id="page-take" type="button">Take the controls</button></div>
         <div id="page-progress" hidden><i></i><span></span></div>
         <section id="monogame-loading" aria-label="Allegiance loading">
             <div class="monogame-startup-panel">

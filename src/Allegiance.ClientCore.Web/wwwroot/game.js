@@ -21,6 +21,35 @@ WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
     return shaderSource.call(this, shader, source.replace(/uniform sampler3D/g, "uniform highp sampler3D").replace(/\btexture3D\(/g, "texture("));
 };
 
+// Preparing the graphics card's programs took up to 0.75 s in the middle of the first flight. shaders.json lists the programs of a recorded match
+// (tools/br1-shaders); they are prepared while the page loads, on a canvas of their own. The browser keeps the results, so the game finds them.
+// A program that is missing in the list, or no longer used, costs nothing but its own time.
+async function prepareShaders() {
+    const answer = await fetch("./shaders.json");
+    if (!answer.ok) return;
+    const { shaders, programs } = await answer.json(), began = performance.now();
+    const gl = new OffscreenCanvas(1, 1).getContext("webgl2"), parallel = gl?.getExtension("KHR_parallel_shader_compile");
+    if (!gl) return;
+    const made = shaders.map(([type, source]) => {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source); gl.compileShader(shader);
+        return shader;
+    });
+    const linked = programs.map(([vertex, fragment, inputs]) => {
+        const program = gl.createProgram();
+        gl.attachShader(program, made[vertex]); gl.attachShader(program, made[fragment]);
+        for (const [place, name] of inputs) gl.bindAttribLocation(program, place, name);
+        gl.linkProgram(program);
+        return program;
+    });
+    gl.flush();
+    if (parallel) for (const program of linked)
+        while (!gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) await new Promise(next => setTimeout(next, 20));
+    console.log(`[shaders] ${linked.length} programs prepared in ${Math.round(performance.now() - began)} ms`);
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+}
+void prepareShaders().catch(error => console.warn(`[shaders] ${error.message}`));
+
 try {
     const { start } = await import("./_monogame/monogame-web-host.js");
     start({

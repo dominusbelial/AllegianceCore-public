@@ -43,6 +43,9 @@ internal static partial class PageContent
     [JSImport("here", "content")]
     public static partial bool Here(string path);
 
+    [JSImport("showNewLook", "content")]
+    public static partial void ShowNewLook(int percent);
+
     [JSImport("letGo", "content")]
     public static partial void LetGo(string path);
 

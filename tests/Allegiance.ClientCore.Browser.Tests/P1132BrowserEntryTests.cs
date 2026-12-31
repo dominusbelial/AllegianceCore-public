@@ -33,4 +33,12 @@ public sealed class P1132BrowserEntryTests
     [InlineData("https://other.invalid", null, "/?play=1")]
     public void Quick_play_link_carries_only_the_closed_flags(string path, string? server, string expected) =>
         Assert.Equal(expected, BrowserEntry.ReturnTarget(path, server, play: true));
+
+    /// <summary>BR1 — the watch link starts quick play too; only the exact flag counts.</summary>
+    [Theory]
+    [InlineData("?watch=1", true)]
+    [InlineData("?play=1&watch=1", true)]
+    [InlineData("?play=1", false)]
+    [InlineData("?watch=yes", false)]
+    public void The_watch_link(string query, bool watch) => Assert.Equal(watch, BrowserEntry.Parse(query).Watch);
 }

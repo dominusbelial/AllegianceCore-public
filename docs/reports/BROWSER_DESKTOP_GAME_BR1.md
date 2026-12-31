@@ -194,3 +194,12 @@ The page compiles the 1.0.2 work. It still starts in the original's look; `?look
 - The explosion sparks stay off on a page; their cost there is not measured.
 - Seen in the new look: menu picture, computed sky, shots; one frame of 483 ms after the launch. Not checked there: sky events, the new
   explosions, asteroid hits, planets, new ships.
+
+## Changing over, watching, and the first minute (2026-12-31)
+
+- The page starts in the player's own look (new by default). The original's ships and sky stand in; each ship changes when its remodel has come,
+  sky, sun, light and planet change together (`Game1.NewSky.cs`). Over a simulated 50 Mbit/s line the first ship changed 11 s after the take-off, the sky after 19 s.
+- `?play=1` starts quick play, `?watch=1` quick play with the AI pilot and the director camera. The server has to allow the AI pilot.
+- Long pictures in the first minute did not come from the network. The 6,016 faint stars of a sky were placed in one step, 0.13 to 0.32 s for every
+  sky that got ready; stars and rows now come in pieces of 64, with the same result. The graphics programs of a recorded match are prepared while the
+  page loads (`tools/br1-shaders`, `shaders.json` beside `index.html`; without the file nothing changes).

@@ -1,8 +1,8 @@
 namespace Allegiance.ClientCore.Browser.Pages;
 
 /// <summary>The entry flags the browser client reads from its own URL: the
-/// <c>?online=1</c> round-trip marker, <c>?play=1</c> quick play and the <c>?server=</c> preselection.</summary>
-public readonly record struct BrowserEntryState(bool Online, string? Server, bool Play = false);
+/// <c>?online=1</c> round-trip marker, <c>?play=1</c> quick play, <c>?watch=1</c> quick play with the AI pilot and the director camera (the page's game only) and the <c>?server=</c> preselection.</summary>
+public readonly record struct BrowserEntryState(bool Online, string? Server, bool Play = false, bool Watch = false);
 
 /// <summary>
 /// P1062 — the browser client's URL contract for the lobby's "Play in browser"
@@ -22,7 +22,7 @@ public static class BrowserEntry
     /// <summary>Parses a query string (with or without the leading <c>?</c>).</summary>
     public static BrowserEntryState Parse(string? query)
     {
-        bool online = false, play = false;
+        bool online = false, play = false, watch = false;
         string? server = null;
         if (string.IsNullOrEmpty(query)) return new(online, server);
         foreach (string pair in query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
@@ -32,9 +32,10 @@ public static class BrowserEntry
             string value = separator < 0 ? "" : pair[(separator + 1)..];
             if (name == "online") online = value == "1";
             else if (name == "play") play = value == "1";
+            else if (name == "watch") watch = value == "1";
             else if (name == "server" && IsServerId(value)) server = value;
         }
-        return new(online || play, server, play);
+        return new(online || play, server, play, watch);
     }
 
     /// <summary>A listing id is a short token (the directory ids are GUIDs); anything

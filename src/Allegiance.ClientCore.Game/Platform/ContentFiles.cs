@@ -20,6 +20,8 @@ public static class ContentFiles
 
     /// <summary>The file has been read and is not needed again soon: a page keeps its bytes no longer. Asked for again, it comes again.</summary>
     public static Action<string> LetGo { get; set; } = static _ => { };
+    /// <summary>How much of the new look has come, in percent; 100 takes the page's line away.</summary>
+    public static Action<int> ShowNewLook { get; set; } = static _ => { };
 
     public static bool ArtworkHere(string stem) => !ComesInPacks || Here("Artwork/" + stem + ".mdl");
 }

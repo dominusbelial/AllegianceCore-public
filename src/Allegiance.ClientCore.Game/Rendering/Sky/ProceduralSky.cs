@@ -58,7 +58,8 @@ internal sealed class ProceduralSky
             {
                 if (wanted?.Invoke() == false) Volatile.Write(ref givenUp, true);
                 if (Volatile.Read(ref givenUp)) return;
-                rows[row] = Row(field, faces[row / stride], row / stride, row % stride, size, veil);
+                rows[row] = new Vector3[9];
+                Row(field, faces[row / stride], row / stride, row % stride, size, veil, rows[row], 0, stride);
             }
         }
         // Own threads instead of the thread pool: these run below normal priority, so a frame never waits for a sky.
@@ -74,7 +75,10 @@ internal sealed class ProceduralSky
         return Finish(look, size, field, faces, rows, cloudsOnly, veil);
     }
 
-    /// <summary>The same sky on the calling thread, a row a step: null until the last step brings it.</summary>
+    /// <summary>Columns of one step: a multiple of 16, the widest group any processor takes.</summary>
+    private const int StepColumns = 64;
+
+    /// <summary>The same sky on the calling thread, a part of a row a step: null until the last step brings it.</summary>
     public static IEnumerable<ProceduralSky?> CreateInSteps(SectorLook look, int size)
     {
         var field = new SkyField(look);
@@ -84,8 +88,12 @@ internal sealed class ProceduralSky
         for (int row = 0; row < rows.Length; row++)
         {
             var face = faces[row / stride] ??= new uint[stride * stride];
-            rows[row] = Row(field, face, row / stride, row % stride, size, veil: true);
-            yield return null;
+            rows[row] = new Vector3[9];
+            for (int from = 0; from < stride; from += StepColumns)
+            {
+                Row(field, face, row / stride, row % stride, size, veil: true, rows[row], from, Math.Min(from + StepColumns, stride));
+                yield return null;
+            }
         }
         foreach (var made in Finishing(look, size, field, faces, rows, cloudsOnly: false, veil: true)) yield return made;
     }
@@ -108,18 +116,23 @@ internal sealed class ProceduralSky
             var power = star.Colour * star.Colour * (star.Size * star.Size * 1.5e-6f);
             for (int i = 0; i < 9; i++) light[i] += power * SkyLight.Basis(i, star.Direction);
         }
-        if (veil && !cloudsOnly) { yield return null; stars = [.. stars, .. MakeFaintStars(look, field)]; yield return null; }
+        if (veil && !cloudsOnly)
+        {
+            yield return null;
+            foreach (var made in MakeFaintStars(look, field)) { if (made is null) yield return null; else stars = [.. stars, .. made]; }
+            yield return null;
+        }
         yield return new ProceduralSky { Look = look, Size = size, Faces = faces, Stars = stars, Light = new SkyLight(light) };
     }
 
-    private static Vector3[] Row(SkyField field, uint[] face, int side, int row, int size, bool veil)
+    /// <summary>The columns <paramref name="from"/> to <paramref name="to"/> of a row; their light is added to <paramref name="light"/>.</summary>
+    private static void Row(SkyField field, uint[] face, int side, int row, int size, bool veil, Vector3[] light, int from, int to)
     {
         int stride = size + 2 * Border, lanes = Vector<float>.Count;
         var (middle, right, down) = Sides[side];
         float v = (2 * (row - Border) + 1f) / size - 1f;
-        var light = new Vector3[9];
         Span<float> x = stackalloc float[lanes], y = stackalloc float[lanes], z = stackalloc float[lanes];
-        for (int start = 0; start < stride; start += lanes)
+        for (int start = from; start < to; start += lanes)
         {
             for (int k = 0; k < lanes; k++)
             {
@@ -129,7 +142,7 @@ internal sealed class ProceduralSky
             field.Evaluate(new(x), new(y), new(z), out var r, out var g, out var b, out var through);
             Vector<float> vr = default, vg = default, vb = default;
             if (veil) field.Veil(new(x), new(y), new(z), r * 0.2126f + g * 0.7152f + b * 0.0722f, through, out vr, out vg, out vb);
-            for (int k = 0; k < lanes && start + k < stride; k++)
+            for (int k = 0; k < lanes && start + k < to; k++)
             {
                 int column = start + k;
                 float shoulder = field.ShoulderAt(new(x[k], y[k], z[k]));
@@ -149,7 +162,6 @@ internal sealed class ProceduralSky
                 for (int i = 0; i < 9; i++) light[i] += weighted * SkyLight.Basis(i, new(x[k], y[k], z[k]));
             }
         }
-        return light;
     }
 
     private static Vector3 Direction(Vector3 middle, Vector3 right, Vector3 down, float u, float v)
@@ -193,29 +205,41 @@ internal sealed class ProceduralSky
         => new Vector3(t & 255, (t >> 8) & 255, (t >> 16) & 255) * (Scale / 255f);
 
     /// <summary>SK4: more small stars in all directions, from random numbers of their own, so that the others stay where they were.</summary>
-    private static List<SkyStar> MakeFaintStars(SectorLook look, SkyField field)
+    /// <summary>Null after each piece of the work, the stars last: all at once held a page's picture for up to 0.3 s (BR1).</summary>
+    private static IEnumerable<List<SkyStar>?> MakeFaintStars(SectorLook look, SkyField field)
     {
         var random = new SkyRandom(SkyNoise.Avalanche(look.Seed ^ 0x6A09E667));
         const int count = 6016;   // a multiple of 16, as in MakeStars
         var stars = new List<SkyStar>(count);
-        int lanes = Vector<float>.Count;
-        Span<float> x = stackalloc float[lanes], y = stackalloc float[lanes], z = stackalloc float[lanes];
-        Span<Vector3> colours = stackalloc Vector3[lanes];
-        for (int start = 0; start < count; start += lanes)
+        for (int start = 0; start < count; start += StarsPerStep)
         {
-            for (int k = 0; k < lanes; k++)
-            {
-                var d = random.OnSphere();
-                (x[k], y[k], z[k]) = (d.X, d.Y, d.Z);
-                float bright = 0.10f / (0.30f + 0.70f * random.Unit());
-                colours[k] = SkyMath.Lerp(new(1f, 0.86f, 0.72f), new(0.78f, 0.88f, 1f), random.Unit()) * bright;
-            }
-            field.Evaluate(new(x), new(y), new(z), out _, out _, out _, out var through);
-            for (int k = 0; k < lanes; k++)
-                if (colours[k].Y * through[k] > 0.045f) stars.Add(new(new(x[k], y[k], z[k]), colours[k] * through[k], 0.5f));
+            Some(start, Math.Min(start + StarsPerStep, count));
+            yield return null;
         }
-        return stars;
+        yield return stars;
+        void Some(int from, int to)
+        {
+            int lanes = Vector<float>.Count;
+            Span<float> x = stackalloc float[lanes], y = stackalloc float[lanes], z = stackalloc float[lanes];
+            Span<Vector3> colours = stackalloc Vector3[lanes];
+            for (int start = from; start < to; start += lanes)
+            {
+                for (int k = 0; k < lanes; k++)
+                {
+                    var d = random.OnSphere();
+                    (x[k], y[k], z[k]) = (d.X, d.Y, d.Z);
+                    float bright = 0.10f / (0.30f + 0.70f * random.Unit());
+                    colours[k] = SkyMath.Lerp(new(1f, 0.86f, 0.72f), new(0.78f, 0.88f, 1f), random.Unit()) * bright;
+                }
+                field.Evaluate(new(x), new(y), new(z), out _, out _, out _, out var through);
+                for (int k = 0; k < lanes; k++)
+                    if (colours[k].Y * through[k] > 0.045f) stars.Add(new(new(x[k], y[k], z[k]), colours[k] * through[k], 0.5f));
+            }
+        }
     }
+
+    /// <summary>Stars of one step: a multiple of 16, as the columns.</summary>
+    private const int StarsPerStep = 64;
 
     /// <summary>Null after each piece of the work, the stars last.</summary>
     private static IEnumerable<SkyStar[]?> MakeStars(SectorLook look, SkyField field)
@@ -225,9 +249,9 @@ internal sealed class ProceduralSky
         // A multiple of 16, the widest group any processor takes: the random numbers must not depend on it.
         int count = look.Family == SkyFamily.Dust ? 64000 : 8000;
         var stars = new List<SkyStar>(count + 8);
-        for (int start = 0; start < count; start += 512)
+        for (int start = 0; start < count; start += StarsPerStep)
         {
-            Some(start, Math.Min(start + 512, count));
+            Some(start, Math.Min(start + StarsPerStep, count));
             yield return null;
         }
         void Some(int from, int to)

@@ -20,7 +20,7 @@ public sealed partial class Game1
 
     private LookState LookNow() => new()
     {
-        Visuals = WholeLooks.Pick(_visuals), Sky = LaunchOptions.EffectiveSkyTier(_skyTier),
+        Visuals = WholeLooks.Pick(_visuals), Sky = _newSkyComing ? "procedural" : LaunchOptions.EffectiveSkyTier(_skyTier),
         Remodelled = _nativeShipRenderer?.Look == ShipLook.Remodelled,
         NewSoundMix = _newMixChosen ?? _optionsPrefs?.NewSoundMix ?? true, NewEffects = _sound?.NewEffects ?? _optionsPrefs?.NewEffects ?? true,
         ClassicEffects = _classicEffects, HudSkin = _hudSettings.Skin,
@@ -76,7 +76,7 @@ public sealed partial class Game1
             if (SoundManager.NewMixSupported) sound.NewMix = look.NewSoundMix;
             UseNewEffects(sound, look.NewEffects);
         }
-        if (LaunchOptions.EffectiveSkyTier(_skyTier) != "black" && look.Sky != _skyTier && _upscaling is not null) SaveSkyTier(look.Sky);
+        if (LaunchOptions.EffectiveSkyTier(_skyTier) != "black" && (look.Sky != _skyTier || _newSkyComing) && _upscaling is not null) SaveSkyTier(look.Sky);
         _hudSettings.Skin = WholeLooks.HudOf(look, _hudSettings.Skin);   // shown and saved at the next frame boundary (CommitHudSkinChange)
         bool remodels = HasShipLooks;
         ChangeSoundPreferences(prefs =>

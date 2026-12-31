@@ -45,35 +45,21 @@ export function here(path) {
     if (!file) return true;
     if (!coming.has(path)) {
         coming.add(path);
-        if (newLook(path)) { round.asked += file.size; showProgress(); }
-        fetched("packs/" + file.hash).then(async r => { put(path, new Uint8Array(await r.arrayBuffer())); if (newLook(path)) round.come += file.size; })
-            .catch(error => { console.warn(`[content] ${path}: ${error.message}`); if (newLook(path)) round.asked -= file.size; setTimeout(() => coming.delete(path), 5000); });
+        fetched("packs/" + file.hash).then(async r => { put(path, new Uint8Array(await r.arrayBuffer())); })
+            .catch(error => { console.warn(`[content] ${path}: ${error.message}`); setTimeout(() => coming.delete(path), 5000); });
     }
     return false;
 }
 
-// ---- a quiet line for the new ships and planets that come while the player flies ----
+/** Read once and given back: the new ships and planets. */
 const newLook = path => path.startsWith("planets/") || path.startsWith("remodel/");
-const round = { asked: 0, come: 0, shown: 0, since: 0 };   // one round ends when nothing is on its way
-let watching;
 
-function showProgress() {
-    watching ??= setInterval(() => {
-        const bar = document.getElementById("page-progress"), now = performance.now();
-        const left = round.asked - round.come;
-        round.since ||= now;
-        if (left <= 0 || now - round.since > 120000) {   // two minutes: a file that never comes must not leave the line standing
-            clearInterval(watching); watching = undefined;
-            Object.assign(round, { asked: 0, come: 0, shown: 0, since: 0 });
-            bar.hidden = true;
-            return;
-        }
-        if (now - round.since < 1000 || round.asked < 5e6) return;   // not for a few small ones
-        round.shown = Math.max(round.shown, Math.floor(100 * round.come / round.asked));   // more may be asked for on the way
-        bar.hidden = false;
-        bar.firstElementChild.style.width = round.shown + "%";
-        bar.lastElementChild.textContent = `New look ${round.shown}%`;
-    }, 250);
+/** A quiet line while the world changes over to the new look around the player. */
+export function showNewLook(percent) {
+    const line = document.getElementById("page-progress");
+    line.hidden = percent >= 100;
+    line.firstElementChild.style.width = percent + "%";
+    line.lastElementChild.textContent = `New look ${percent}%`;
 }
 
 /** The game has read a large file and does not need it again soon. */

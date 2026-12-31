@@ -21,6 +21,16 @@ internal static partial class PageKeys
         return modifiers + binding.Key;
     }
 
+    public static Action WatchBattle { get; set; } = () => { };
+
+    [JSExport]
+    internal static void Watch() => WatchBattle();
+
+    public static Func<bool> Watching { get; set; } = () => false;
+
+    [JSExport]
+    internal static bool IsWatching() => Watching();
+
     [JSExport]
     internal static bool MayNotClose() => InBattle();
 }

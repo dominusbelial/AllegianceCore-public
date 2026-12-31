@@ -112,7 +112,12 @@ public sealed partial class Game1
     private void SelectSkyTier(string tier)
     {
         tier = LaunchOptions.AvailableSkyTier(tier, HasSkyPack);
-        if (tier == _skyTier) return;
+        if (SkyWaits(ref tier)) return;   // BR1
+        if (tier != _skyTier) ShowSkyTier(tier);
+    }
+
+    private void ShowSkyTier(string tier)
+    {
         _skyTier = tier;
         Console.WriteLine($"[sky] tier: {tier}");
         if (_shaders is null) return;   // before the content is loaded: startup does the rest
@@ -128,7 +133,7 @@ public sealed partial class Game1
     /// <summary>Tell the sky which sectors exist and which one comes next (P862's warm-up calls this).</summary>
     private void PrepareProceduralSkies(bool ready, short ownSector, bool docked)
     {
-        if (!ProceduralSkyOn || !ready) return;
+        if (!ProceduralSkyOn && !_newSkyComing || !ready || _proceduralSky is null) return;
         lock (_session.Gate)
         {
             var clusters = _session.World.Clusters;

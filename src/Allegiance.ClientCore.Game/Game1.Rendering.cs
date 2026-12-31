@@ -372,6 +372,8 @@ public sealed partial class Game1
         UpdateFactionArt();   // FA1
         PrepareNextPlanet();
         StepPageSky();   // BR1
+        StepNewSky();
+        TellNewLook();
         try { DrawPreparedFrame(gameTime, renderScene, capThis); }
         catch (Exception ex) when (VrFrameBroken())
         {

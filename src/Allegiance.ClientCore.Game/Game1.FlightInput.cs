@@ -295,6 +295,7 @@ public sealed partial class Game1
             UpdateEffectLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX3
             CommitHudSkinChange();
             StepNativePanes(IsActive && !ReconnectBlocksInput);   // CH1
+            StepWatchBattle();   // BR1
             WatchAiPilot();   // AP1
             SyncMouseCapture();
         } // includes every menu/dock/observer early return

@@ -160,6 +160,7 @@ public sealed partial class Game1
     private void TakeShipBack(string by)
     {
         if (_aiPilot is not { } lease) return;
+        _watchBattle = false;
         var order = lease.OpenOrder;
         EndAiPilot(null);
         SayOpenOrder(order);   // AP1D

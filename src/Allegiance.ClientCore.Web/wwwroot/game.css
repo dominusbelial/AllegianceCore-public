@@ -232,3 +232,40 @@ body {
     margin-bottom: 2px;
     background: #6fc3ff;
 }
+
+/* For viewers of the watch link: how to hear and how to fly. */
+#page-viewer {
+    position: absolute;
+    z-index: 1;
+    left: 50%;
+    bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transform: translateX(-50%);
+    font: 14px system-ui, sans-serif;
+    color: #f7f5f5;
+    text-shadow: 0 1px 3px #000;
+    pointer-events: none;
+}
+
+#page-viewer[hidden],
+#page-viewer [hidden] {
+    display: none;
+}
+
+#page-take {
+    padding: 8px 16px;
+    border: 1px solid #6fc3ff90;
+    border-radius: 3px;
+    background: #0b1a24b0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+#page-take:hover,
+#page-take:focus-visible {
+    background: #1c4660e0;
+}

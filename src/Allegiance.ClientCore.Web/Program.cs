@@ -28,6 +28,7 @@ try
     ContentFiles.Stage = PageContent.Stage;
     ContentFiles.Here = PageContent.Here;
     ContentFiles.LetGo = PageContent.LetGo;
+    ContentFiles.ShowNewLook = PageContent.ShowNewLook;
     Allegiance.ClientCore.MonoGame.Rendering.HdCompressedUpload.UseOnPage();
     Allegiance.ClientCore.MonoGame.Audio.GameScore.DecodeMusic = PageContent.DecodeMusic;
     await PageSound.OpenAsync(folder[..(folder.LastIndexOf('/') + 1)]);
@@ -35,10 +36,9 @@ try
     var game = new Game1(new Game1.LaunchOptions
     {
         Intro = true, PlayerName = "pilot", LobbyUrl = origin, LobbyUrlExplicit = true,   // the page's own lobby, and no other
-        // For tests, until the page shows the new look by itself.
-        OriginalLook = !(location.GetPropertyAsString("search") ?? "").Contains("look="),
+        OriginalLook = (location.GetPropertyAsString("search") ?? "").Contains("look=original"),
         BestLook = (location.GetPropertyAsString("search") ?? "").Contains("look=best"),
-        QuickPlay = entry.Play,
+        QuickPlay = entry.Play, WatchBattle = entry.Watch,
     })
     {
         // The page asks for pictures at the screen's own rate: one update for each, as in VR. With a fixed step a
@@ -46,6 +46,8 @@ try
         IsFixedTimeStep = false,
     };
     PageKeys.InBattle = () => game.InBattle;
+    PageKeys.WatchBattle = game.ToggleWatchBattle;
+    PageKeys.Watching = () => game.WatchesBattle;
     await BrowserGame.RunAsync(game);
 }
 catch (Exception e) { Console.Error.WriteLine(e); throw; }   // the host page shows only the message

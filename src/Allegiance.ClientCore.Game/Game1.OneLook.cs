@@ -2,9 +2,9 @@ using Allegiance.ClientCore.MonoGame.Rendering;
 
 namespace Allegiance.ClientCore.MonoGame;
 
-/// <summary>BR1 — a web page does not carry the parts of the new look (planets, remodelled ships). Its game starts in the original's look as
-/// a whole: sky, planet pictures, sun, dust, ships, effects and effect sounds. The computed sky over the original's planet picture would be a mix
-/// of both. Not saved: what the player chose before comes back when the page can show it.</summary>
+/// <summary>BR1 — the look a web page starts in, from its address. Without one it is the player's own, as on the desktop: the original's
+/// ships and sky stand in until the new ones have come (<see cref="ShipLook"/> per ship, <see cref="StepNewSky"/> for the sky). There is no
+/// loading screen: the world changes over around the player. With <c>?look=original</c> all of the original's look, not saved.</summary>
 public sealed partial class Game1
 {
     public sealed partial class LaunchOptions
@@ -22,7 +22,9 @@ public sealed partial class Game1
     /// <summary>After the saved switches are read and before the first renderer reads them.</summary>
     private void StartInOneLook(LaunchOptions options)
     {
-        _quickPlayFromLink = options.QuickPlay;
+        _quickPlayFromLink = options.QuickPlay || options.WatchBattle;
+        _watchBattle = options.WatchBattle;
+        SkyWaits(ref _skyTier);
         if (options.BestLook)
         {
             _bestLook = true;
@@ -34,7 +36,7 @@ public sealed partial class Game1
         _originalLook = true;
         var look = WholeLooks.Of(WholeLook.Original);
         WholeLooks.Copy(look.Visuals, _visuals);
-        _skyTier = look.Sky;
+        (_skyTier, _newSkyComing) = (look.Sky, false);
         Console.WriteLine("[look] this page starts in the original's look");
     }
 }

@@ -47,6 +47,7 @@ bar.addEventListener("click", async event => {
     if (!button) return;
     if (button.id === "page-open") panel.hidden = !panel.hidden;
     else if (button.id === "page-full") await fullscreen();
+    else if (button.id === "page-watch") (await exported()).Watch();
     else await press(button.dataset.action);
     if (button.id !== "page-open") canvas.focus();
 });
@@ -65,4 +66,16 @@ addEventListener("beforeunload", event => { if (game?.MayNotClose()) event.preve
 export async function show() {
     await exported();
     bar.hidden = false;
+    setInterval(tellViewer, 500);
 }
+
+// Who came through the watch link sees a battle at once, but not how to join it, and hears nothing: a browser keeps a page silent until the first
+// click or key.
+const viewer = document.getElementById("page-viewer"), take = document.getElementById("page-take"), silent = document.getElementById("page-silent");
+function tellViewer() {
+    const watching = game.IsWatching(), sound = globalThis.allegianceSound?.context;
+    take.hidden = !watching;
+    silent.hidden = !watching || !sound || sound.state === "running";
+    viewer.hidden = take.hidden && silent.hidden;
+}
+take.addEventListener("click", () => { game.Watch(); canvas.focus(); tellViewer(); });
