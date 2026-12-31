@@ -1610,6 +1610,7 @@ public sealed partial class Game1
                 // raises ofInHangar (:6836), so the flight HUD yields to it.
                 if (!_directorActive && !_nativeHangarScreen)
                     DrawRadar(view, proj, cameraEye, gameTime.TotalGameTime.TotalSeconds);
+                AimDirectorHud(view, proj, cameraEye);   // DH1
                 GatherVrHudMarkers(view, proj, cameraEye, gameTime.TotalGameTime.TotalSeconds);   // VR (Game1.VrHud.cs)
 
                 // P576-B — the aleph destination-glimpse composites AFTER the
@@ -1663,6 +1664,7 @@ public sealed partial class Game1
         // Classic's chat/cargo/parts phase stays above the starmap. Modern
         // already composes these groups in its main HUD pass.
         if (!_directorActive) ActiveHud.DrawConsole(hudModel);
+        DrawDirectorHud();   // DH1
         DrawFlightCaptions(hudModel);   // MA-016 (Game1.VoiceCaptions.cs)
 
         // P759 — the runtime LOD slider overlay (native TK_ToggleLODSlider /

@@ -85,13 +85,15 @@ public sealed partial class Game1
     private void DrawSkirmishStatus()
     {
         if (_skirmishBar is not { } bar || SkirmishBarBare) return;
+        float alpha = bar.Spectating ? 1f : DirectorBarAlpha(string.Concat(bar.Rows), bar.Failed || _skirmish is { Paused: true });   // DH1
+        if (alpha <= 0f) return;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        if (bar.Across && !bar.Spectating && !PagesInHeadset) _spriteBatch.Draw(_whitePixel, bar.Box, Color.Black);
-        else if (!bar.Native) _spriteBatch.Draw(_whitePixel, bar.Box, new Color(0, 0, 0, 210));
+        if (bar.Across && !bar.Spectating && !PagesInHeadset) _spriteBatch.Draw(_whitePixel, bar.Box, Color.Black * alpha);
+        else if (!bar.Native) _spriteBatch.Draw(_whitePixel, bar.Box, new Color(0, 0, 0, 210) * alpha);
         for (int i = 0; i < bar.Rows.Length; i++)
         {
-            if (bar.Native) ClassicText(bar.Font, bar.Rows[i], new(SkirmishBarLayout.Left, 4f + i * bar.Line), bar.Failed ? Color.Red : HudInk.CortText, bar.Scale);
-            else _spriteBatch.DrawString(bar.Font, bar.Rows[i], new Vector2(SkirmishBarLayout.Left, 6 + i * bar.Line), bar.Failed ? Color.OrangeRed : HudInk.Cyan,
+            if (bar.Native) ClassicText(bar.Font, bar.Rows[i], new(SkirmishBarLayout.Left, 4f + i * bar.Line), (bar.Failed ? Color.Red : HudInk.CortText) * alpha, bar.Scale);
+            else _spriteBatch.DrawString(bar.Font, bar.Rows[i], new Vector2(SkirmishBarLayout.Left, 6 + i * bar.Line), (bar.Failed ? Color.OrangeRed : HudInk.Cyan) * alpha,
                 0, Vector2.Zero, bar.Scale, SpriteEffects.None, 0);
         }
         if (bar.Spectating) DrawSpectatorLines();
@@ -99,12 +101,15 @@ public sealed partial class Game1
     }
 
     private bool _aiLinesDrawn;
+    private float _aiLinesGone;   // DH1 — 0: they are there
+    private float AiLinesAlpha => 1f - _aiLinesGone;
 
     /// <summary>AP1, AC1 — the lines of the AI pilot and the AI commander, once in a frame: at the first place where the picture has come to them.</summary>
     private void DrawAiLines()
     {
         if (_aiLinesDrawn) return;
         _aiLinesDrawn = true;
+        _aiLinesGone = 1f - DirectorLinesAlpha();   // DH1
         DrawAiPilotLine();
         DrawAiCommanderLine();
     }

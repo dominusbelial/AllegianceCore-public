@@ -102,7 +102,7 @@ internal sealed partial class BotManager
                 PilotMoment doing = PilotMoment.Nothing;
                 ActiveBot? me = null;
                 lock (_gate) if (_bots.Count > 0) (target, doing, me) = (_bots[0].TargetId, ShownMoment(_bots[0]), _bots[0]);
-                lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session));
+                lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session), me is null ? (short)-1 : NextOnTheWay(me.Path, me.LastCluster));
             }
             catch (Exception ex) { RecordDecisionFailure(ex, null); }
             double ms = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
@@ -110,6 +110,13 @@ internal sealed partial class BotManager
             _loopCts.Token.WaitHandle.WaitOne((int)Math.Max(5, TargetDecisionIntervalMs - ms));
         }
         DropAdopted();
+    }
+
+    /// <summary>DH1 — the sector after <paramref name="sector"/> on the bot's way, for the small map of the director; -1 at its end or off it.</summary>
+    internal static short NextOnTheWay(IReadOnlyList<short> path, short sector)
+    {
+        for (int i = 1; i < path.Count; i++) if (path[i - 1] == sector) return path[i];
+        return -1;
     }
 
     private void DropAdopted() { lock (_gate) _bots.Clear(); }

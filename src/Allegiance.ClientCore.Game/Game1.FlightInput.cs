@@ -1878,7 +1878,13 @@ public sealed partial class Game1
         // levels). Classic ignores it (keeps native '.' = TK_CycleRadar above).
         // The key advances Full → Tactical → Combat → Cinematic → Auto → Full;
         // Auto then resolves from the in-sector ship count.
-        if (!composing && _hudSettings.Style == HudStyle.Modern)
+        if (!composing && _directorActive)   // DH1
+        {
+            bool cycle = ActionDown(ks, "CycleHudLevel");
+            if (cycle && !_cycleHudLevelKeyWasDown) CycleDirectorHud();
+            _cycleHudLevelKeyWasDown = cycle;
+        }
+        else if (!composing && _hudSettings.Style == HudStyle.Modern)
         {
             bool cycLevel = ActionDown(ks, "CycleHudLevel");
             if (cycLevel && !_cycleHudLevelKeyWasDown)

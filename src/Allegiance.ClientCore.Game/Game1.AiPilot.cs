@@ -284,7 +284,7 @@ public sealed partial class Game1
     private void DrawAiPilotLine()
     {
         _aiPilotBox = Rectangle.Empty;
-        if (!AiPilotFlies || _state != ClientState.Flying || _hudHidden || _frame.Result is not null || PageFillsWindow) return;
+        if (AiLinesAlpha <= 0f || !AiPilotFlies || _state != ClientState.Flying || _hudHidden || _frame.Result is not null || PageFillsWindow) return;
         bool modern = ActiveHud.Id == HudSkinIds.Modern;
         var ink = modern ? new Color(120, 220, 255) : PortLineInk;
         if (FilmLine() is { Length: 0 }) return;
@@ -297,10 +297,10 @@ public sealed partial class Game1
         // (HudConsoleFormat: 97 and 143). The foot of the screen belongs to the target, the head to the chat.
         _aiPilotBox = new Rectangle(12, 108, width, height);
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, _aiPilotBox, PortLinePlate(new Color(8, 12, 18, 210)));
-        if (!HudInk.Classic) _spriteBatch.Draw(_whitePixel, new Rectangle(_aiPilotBox.X, _aiPilotBox.Y, width, 1), ink);
-        _spriteBatch.Draw(_whitePixel, new Rectangle(_aiPilotBox.X + 9, _aiPilotBox.Y + height / 2 - 4, 8, 8), ink);
-        _spriteBatch.DrawString(_hudSmall, text, new Vector2(_aiPilotBox.X + 24, _aiPilotBox.Y + 3), modern ? Color.White : ink, 0f,
+        _spriteBatch.Draw(_whitePixel, _aiPilotBox, PortLinePlate(new Color(8, 12, 18, 210)) * AiLinesAlpha);
+        if (!HudInk.Classic) _spriteBatch.Draw(_whitePixel, new Rectangle(_aiPilotBox.X, _aiPilotBox.Y, width, 1), ink * AiLinesAlpha);
+        _spriteBatch.Draw(_whitePixel, new Rectangle(_aiPilotBox.X + 9, _aiPilotBox.Y + height / 2 - 4, 8, 8), ink * AiLinesAlpha);
+        _spriteBatch.DrawString(_hudSmall, text, new Vector2(_aiPilotBox.X + 24, _aiPilotBox.Y + 3), (modern ? Color.White : ink) * AiLinesAlpha, 0f,
             Vector2.Zero, scale, SpriteEffects.None, 0f);
         _spriteBatch.End();
     }

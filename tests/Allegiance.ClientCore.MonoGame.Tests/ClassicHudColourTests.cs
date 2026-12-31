@@ -27,6 +27,8 @@ public sealed partial class ClassicHudColourTests
         ["CommandGridRenderer.cs"] = "native's own blue grid",
         ["DockedScreenRenderer.cs"] = "green: the part fits",
         ["LoadoutV2Renderer.cs"] = "green: the part is better",
+        ["DirectorHud.cs"] = "the director's small HUD, the same in every style",
+        ["Game1.DirectorHud.cs"] = "a sector without a base: a neutral white",
         ["FactionArtRenderer.cs"] = "backdrop of a picture",
         ["HudRenderer.cs"] = "native's blue shield bars and green order arrow",
         ["LaserStreakRenderer.cs"] = "a shot",

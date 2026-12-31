@@ -18,6 +18,15 @@ public sealed class AP1DPilotOrdersTests
     private static Order Go(short to, short from = 2) => new(new(OrderChange.CidGoto, IgcObjectType.Station, to, from), "Ann");
 
     [Fact]
+    public void The_next_sector_on_the_way_is_told_and_none_at_its_end()   // DH1
+    {
+        Assert.Equal((short)5, BotManager.NextOnTheWay([3, 4, 5], 4));
+        Assert.Equal((short)-1, BotManager.NextOnTheWay([3, 4, 5], 5));
+        Assert.Equal((short)-1, BotManager.NextOnTheWay([3, 4, 5], 9));
+        Assert.Equal((short)-1, BotManager.NextOnTheWay([], 3));
+    }
+
+    [Fact]
     public void The_first_order_counts_at_once_and_the_newest_wins()
     {
         var orders = new PilotOrders();

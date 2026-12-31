@@ -70,6 +70,7 @@ public class RendererDisposalGuardTests
         "_displacedRenderer",
         "_ejectaRenderer",          // FX1 — explosion ejecta
         "_shotLookRenderer",        // FX4 — shot looks a and b
+        "_directorHudRenderer",     // DH1 — the lines of the director's small HUD
         "_hullHitLookRenderer",     // HH1 — sparks and arcs on a hit hull
         "_post",
         "_shaders",

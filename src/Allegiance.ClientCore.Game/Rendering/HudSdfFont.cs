@@ -161,6 +161,8 @@ public sealed class HudSdfFont : IDisposable
         _sizes.Add(scale, raster);
         return raster;
     }
+    /// <summary>Makes the glyphs of one size now, not at the first text.</summary>
+    public void Prepare(float scale) => AtScale(scale);
     public void ResetRasterCache() { foreach (var raster in _sizes.Values) raster.Texture.Dispose(); _sizes.Clear(); }
     public void Dispose() => ResetRasterCache();
 }
