@@ -228,6 +228,17 @@ public sealed class SD1LargeBattleSoundTests
         Assert.True(gate.Allow(103.1));
     }
 
+    [Fact]
+    public void Forty_friends_in_sight_at_once_are_one_signal_in_the_classic_mix()
+    {
+        var cues = new CuesOfAFrame();
+        object friend = new(), enemy = new();
+        Assert.Equal(1, Enumerable.Range(0, 40).Count(_ => cues.First(friend)));
+        Assert.True(cues.First(enemy));      // another signal is not held back
+        cues.NextFrame();
+        Assert.True(cues.First(friend));     // and the next ship is heard again
+    }
+
     // ── volumes and settings ────────────────────────────────────────────────
 
     [Fact]

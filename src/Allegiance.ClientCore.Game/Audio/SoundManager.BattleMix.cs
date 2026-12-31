@@ -19,6 +19,7 @@ public sealed partial class SoundManager
     private Task<SoundPcm[]>? _crowdWaves;
     private readonly ContactCueGate _enemyContact = new(), _friendContact = new();
     private readonly Dictionary<SoundEffect, double> _lastStart = new();
+    private readonly CuesOfAFrame _cues = new();
     private readonly Dictionary<short, double> _lastGun = new();
     private readonly Dictionary<ProjectileEntity, Bolt> _bolts = new();
     private readonly Stack<Bolt> _spareBolts = new();
