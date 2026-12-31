@@ -69,6 +69,10 @@ export async function show() {
     setInterval(tellViewer, 500);
 }
 
+// A button pressed on the picture belongs to it until it is let go, also when that happens over a page button or outside the window;
+// else the game never hears of it and goes on firing.
+canvas.addEventListener("pointerdown", event => { try { canvas.setPointerCapture(event.pointerId); } catch { } });
+
 // Who came through the watch link sees a battle at once, but not how to join it, and hears nothing: a browser keeps a page silent until the first
 // click or key.
 const viewer = document.getElementById("page-viewer"), take = document.getElementById("page-take"), silent = document.getElementById("page-silent");

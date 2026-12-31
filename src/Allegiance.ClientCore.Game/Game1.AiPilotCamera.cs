@@ -54,6 +54,29 @@ public sealed partial class Game1
         return film.Count == 0 ? keys : new KeyboardState(keys.GetPressedKeys().Where(k => !film.Contains(k)).ToArray());
     }
 
+    /// <summary>A button that turned the camera means nothing else until it is let go: the view can end while it is down (the pod is home, the
+    /// new ship leaves the base), and it would take the ship back and fire.</summary>
+    private FilmButtons _filmButtons;
+
+    [Flags] internal enum FilmButtons { None = 0, Left = 1, Middle = 2, Right = 4 }
+
+    internal static FilmButtons HeldButtons(in MouseState mouse) => (mouse.LeftButton == ButtonState.Pressed ? FilmButtons.Left : 0)
+        | (mouse.MiddleButton == ButtonState.Pressed ? FilmButtons.Middle : 0) | (mouse.RightButton == ButtonState.Pressed ? FilmButtons.Right : 0);
+
+    /// <returns>The mouse for everything but the camera.</returns>
+    private MouseState WithoutFilmButtons(in MouseState mouse) => WithoutFilmButtons(mouse, MouseFilms, ref _filmButtons);
+
+    internal static MouseState WithoutFilmButtons(in MouseState mouse, bool films, ref FilmButtons kept)
+    {
+        var held = HeldButtons(mouse);
+        kept = films ? held : kept & held;
+        if (kept == FilmButtons.None) return mouse;
+        var camera = kept;
+        ButtonState Free(ButtonState state, FilmButtons button) => (camera & button) != 0 ? ButtonState.Released : state;
+        return new(mouse.X, mouse.Y, mouse.ScrollWheelValue, Free(mouse.LeftButton, FilmButtons.Left), Free(mouse.MiddleButton, FilmButtons.Middle),
+            Free(mouse.RightButton, FilmButtons.Right), mouse.XButton1, mouse.XButton2, mouse.HorizontalScrollWheelValue);
+    }
+
     /// <summary>Once per frame, with the wheel turned since the last. A captured mouse reports its motion to <see cref="TurnFilmCamera"/>; a free
     /// pointer turns the camera while the left button is down.</summary>
     private void StepFilmCamera(MouseState mouse, int wheel, bool busy)

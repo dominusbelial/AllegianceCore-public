@@ -54,10 +54,13 @@ public sealed partial class Game1
     /// </summary>
     private int HandleFlightMouseButtons(MouseState ms)
     {
+        bool films = MouseFilms;
+        var all = ms;
+        ms = WithoutFilmButtons(ms);
         bool left = ms.LeftButton == ButtonState.Pressed;
         bool right = ms.RightButton == ButtonState.Pressed;
         bool middle = ms.MiddleButton == ButtonState.Pressed;
-        if (MouseFilms) { (_ptrLeftDown, _ptrRightDown, _ptrLeftWasDown, _ptrRightWasDown) = (false, false, left, right); return 0; }   // F2H
+        if (films) { (_ptrLeftDown, _ptrRightDown, _ptrLeftWasDown, _ptrRightWasDown) = (false, false, all.LeftButton == ButtonState.Pressed, all.RightButton == ButtonState.Pressed); return 0; }   // F2H
 
         if (_mouseFlightEnabled && !CommandCameraActive)
         {

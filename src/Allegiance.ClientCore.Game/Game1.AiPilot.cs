@@ -89,6 +89,7 @@ public sealed partial class Game1
     {
         if (!_proofEnabled && !IsActive) return AiPilotTakeover.Mouse.None;
         var mouse = _dockedActive ? HangarScriptMouse ?? ReadProofMouse() : ReadProofMouse();
+        mouse = WithoutFilmButtons(mouse);
         var hands = AiPilotTakeover.Mouse.None;
         bool steers = _mouseFlightEnabled && !_minimapExpanded && !SpectatorCameraActive && !CommandCameraActive;
         if (mouse.LeftButton == ButtonState.Pressed && (_dockedActive || steers)) hands |= AiPilotTakeover.Mouse.Left;
