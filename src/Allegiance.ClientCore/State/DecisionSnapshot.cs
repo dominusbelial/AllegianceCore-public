@@ -140,6 +140,8 @@ public struct DecisionShip
     public float R00, R01, R02, R10, R11, R12, R20, R21, R22;
 
     public bool IsVisible => (Flags & 1) != 0;
+    /// <summary>bit2 — my side or my own scanner sees it (<see cref="ShipEntity.Seen"/>): only such an enemy may be a target.</summary>
+    public bool IsSeen => (Flags & 4) != 0;
     /// <summary>bit1 — a pose (<c>Latest</c>) is available.</summary>
     public bool HasLatest => (Flags & 2) != 0;
     public Vector3 Position => new(PosX, PosY, PosZ);

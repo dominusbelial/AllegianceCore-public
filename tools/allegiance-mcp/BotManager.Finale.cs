@@ -67,7 +67,7 @@ internal sealed partial class BotManager
         internal ShowcaseFinale.StrikeLoadout? Loadout = loadout;
         // P896 — this side really observed its target (so its later disappearance
         // is evidence); whether the no-target line was logged; wave sizing inputs.
-        internal bool ObservedTarget = targetId >= 0, NoTargetLogged;
+        internal bool ObservedTarget = targetId != NoTarget, NoTargetLogged;
         // P896 — some world of this side still held the target at this second's
         // resolve pass. Exports reach a side's bots at different moments, so one
         // world lacking a station proves nothing while a teammate's still holds it.

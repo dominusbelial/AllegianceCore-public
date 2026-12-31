@@ -240,6 +240,7 @@ public sealed partial class ClientWorld
                 StationId = e.StationId,
                 Flags = e.IsNotVisible || (_botWorld is not null && e.StationId >= 0) ? (byte)0 : (byte)1,
             };
+            if (e.Seen) s.Flags |= 4;
             if (e.Latest is { } lu)
             {
                 s.Flags |= 2;   // bit1 = HasLatest (a pose is available)

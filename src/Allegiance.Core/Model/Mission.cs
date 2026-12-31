@@ -771,7 +771,9 @@ public sealed partial class Mission : IMissionIgc
     /// forward past any id currently held by a live model in this mission at
     /// allocation time. Owned by the mission so ids are unique across every
     /// model it creates, not just per weapon. When nothing collides the
-    /// sequence is identical to the old unchecked counter.</summary>
+    /// sequence is identical to the old unchecked counter.
+    /// <para>Never a negative one (2026-12-31): after some 27,000 objects the counter reached the negative half, where -1 means "none" and
+    /// a station's number below zero means "not docked". Pods no longer found their base then.</para></summary>
     /// <remarks>Public (rather than <c>internal</c>) so the owning Server — a
     /// separate assembly — can allocate an id for a treasure it places directly
     /// (the P411 flag respawned at a remote pedestal station, Server.Combat.cs).</remarks>
@@ -780,12 +782,12 @@ public sealed partial class Mission : IMissionIgc
         for (int attempt = 0; attempt < 65536; attempt++)
         {
             short candidate = unchecked((short)_nextObjectId++);
-            if (!IsObjectIdLive(candidate))
+            if (candidate >= 0 && !IsObjectIdLive(candidate))
                 return candidate;
         }
         // Pathological: the entire 16-bit space is occupied. Hand out the last
         // visited value rather than spinning forever.
-        return unchecked((short)(_nextObjectId - 1));
+        return (short)((_nextObjectId - 1) & short.MaxValue);
     }
 
     /// <summary>Whether <paramref name="id"/> is currently held by any live

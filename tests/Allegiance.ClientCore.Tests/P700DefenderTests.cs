@@ -162,6 +162,26 @@ public sealed partial class BotFixRegressionTests
         Assert.Null(Get<short?>(bot, "TargetId"));
     }
 
+    /// <summary>Domingo 2026-12-31: the AI pilot fired into empty sky. An enemy that nobody on the side sees any more is not on the screen.</summary>
+    [Trait("Requires", "Artwork")]   // loads PCore001.igc (artwork corpus)
+    [Theory]
+    [InlineData(true)] [InlineData(false)]
+    public void The_trigger_lets_go_when_the_enemy_is_no_longer_seen(bool seen)
+    {
+        using var reads = new DefenseLiveReads(); using var cs = Session(true);
+        var bot = Bot(cs); P700Weapon(bot); var sender = P700Sender(bot);
+        DefenseEnemy(cs.World); P700Move(cs.World, 9, new Vector3(0, 0, -100));
+        const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+        typeof(ClientWorld).GetProperty("MySideId", any)!.SetValue(cs.World, (short?)0);
+        typeof(ClientWorld).GetProperty("OwnSightActive", any)!.SetValue(cs.World, true);   // a player's client under the AI pilot
+        var enemy = cs.World.Ships[9];
+        typeof(ShipEntity).GetProperty("OwnSight", any)!.SetValue(enemy, seen);
+        typeof(ShipEntity).GetField("StatusSeen", any)!.SetValue(enemy, false);
+        Assert.Equal(seen, enemy.Visible);
+        Call("EngageShipAt", null, bot, cs, (short)9, 10.0, 1, 1, false);
+        Assert.Equal(seen, (P700LastControls(sender).Payload.StateM & ShipControlState.AllWeapons) != 0);
+    }
+
     [Trait("Requires", "Artwork")]   // loads PCore001.igc (artwork corpus)
     [Fact]
     public void P700_StationHitStartsDefense_OriginalHitTimeBoundsAllClear()

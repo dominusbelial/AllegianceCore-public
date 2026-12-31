@@ -300,7 +300,7 @@ internal sealed partial class BotManager
             var enemies = new List<GunnerPolicy.GunnerTarget>();
             foreach (var ship in world.Ships.Values)
             {
-                if (ship.IsNotVisible || ship.IsDead || ship.IsGone || ship.SideId == mySide || world.AreAllied(mySide, ship.SideId)) continue;
+                if (!ship.Visible || ship.SideId == mySide || world.AreAllied(mySide, ship.SideId)) continue;
                 if (ship.SectorId != sector || ship.ParentId >= 0) continue;
                 if (ship.Latest is not { } lu) continue;
                 if (CombatTargetSelector.ClassifyTargetId(ship.HullId) == BotTargetClass.MinerDrone) continue;
@@ -332,7 +332,7 @@ internal sealed partial class BotManager
                 float d = (m.Position - carrierPos).Length();
                 if (d < bestD) { bestD = d; targetPos = m.Position; targetVel = Vector3.Zero; targetId = m.MissileId; }
             }
-            if (targetId >= 0) { dist = bestD; return true; }
+            if (bestD < float.MaxValue) { dist = bestD; return true; }
         }
         return false;
     }

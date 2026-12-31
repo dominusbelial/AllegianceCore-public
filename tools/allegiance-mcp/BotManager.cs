@@ -2004,7 +2004,7 @@ internal sealed partial class BotManager : IDisposable
                                 if (st.SideId == b.Side && st.ClusterId == myCluster) { friendly = true; break; }
                             foreach (var ship in pcs.World.Ships.Values)
                             {
-                                if (ship.ShipId == b.ShipId || ship.IsNotVisible) continue;
+                                if (ship.ShipId == b.ShipId || !ship.Visible) continue;
                                 if (ship.SideId == b.Side) continue;
                                 if (ship.SectorId != myCluster) continue;
                                 if (ship.Latest is not { } lu) continue;
@@ -2025,7 +2025,7 @@ bool isThreat =
                         foreach (var ship in snapshot.VisibleShips)
                         {
                             if (ship.ShipId == b.ShipId) continue;
-                            if (ship.SideId == b.Side) continue;      // a DIFFERENT side only
+                            if (ship.SideId == b.Side || !ship.IsSeen) continue;      // a DIFFERENT side only
                             if (ship.SectorId != myCluster) continue;   // co-located
                             if (!ship.HasLatest) continue;
                             float d = (ship.Position - myPos).Length();
@@ -2405,7 +2405,7 @@ bool isThreat =
             bot.AcceptedQueuedOrder = pq;
             AnswerOrder(bot, now, pq.SenderId);
             NoteStationOrder(bot, pq, now);   // BM1
-            if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
+            if (pq.TargetId != NoObject && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {
                 long acceptance = Interlocked.Increment(ref bot.OrderAcceptance);
                 AcceptRaidOrder(bot, pq, acceptance);
@@ -2465,7 +2465,7 @@ bool isThreat =
         bool isFresh = pq.CommandId != OrderChange.CidNone
             && (acceptedQueuedId != pq.CommandId || acceptedQueuedOrder is { } accepted && accepted != pq);
 
-        if (pq.TargetType == IgcObjectType.Ship && pq.TargetId >= 0)
+        if (pq.TargetType == IgcObjectType.Ship && pq.TargetId != NoObject)
         {
             // A ship-target order IS the engage command: the bot must engage THAT
             // named ship, never "nearest enemy". A fresh one supersedes any prior
@@ -2480,7 +2480,7 @@ bool isThreat =
                 : new OrderDecision(false, currentOrderedTarget);
         }
 
-        if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
+        if (pq.TargetId != NoObject && pq.TargetType is IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             return new OrderDecision(isFresh, isFresh ? null : currentOrderedTarget);
 
         // A non-ship / targetless pending order (OT_invalid): the queued-order
@@ -3077,7 +3077,7 @@ bool isThreat =
             lock (cs.Gate)
             {
                 bool found = cs.World.Ships.TryGetValue(ordered, out var se);
-                engageable = found && !(se?.IsNotVisible ?? true) && (se?.SideId ?? bot.Side) != bot.Side && se?.Latest is not null;
+                engageable = found && se!.Visible && (se?.SideId ?? bot.Side) != bot.Side && se?.Latest is not null;
                 osector = found ? se!.SectorId : (short)-1;
             }
             bot.TargetId = ordered;
@@ -3178,7 +3178,7 @@ bool isThreat =
             return;
         }
         lock (cs.Gate)
-            if (!cs.World.Ships.TryGetValue(best, out var current) || current.IsNotVisible
+            if (!cs.World.Ships.TryGetValue(best, out var current) || !current.Visible
                 || current.SideId == bot.Side || current.SectorId != myCluster
                 || cs.World.MyShipId != bot.ShipId
                 || !cs.World.Ships.TryGetValue(bot.ShipId, out var ownCurrent) || ownCurrent.SectorId != myCluster)
@@ -3337,7 +3337,7 @@ bool isThreat =
             if (cs.World.MyShipId != bot.ShipId || !cs.World.Ships.TryGetValue(bot.ShipId, out var ownLife)
                 || ownLife.StationId >= 0) return;
             if (!stationTarget && !probeTarget && (!cs.World.Ships.TryGetValue(targetId, out var targetLife)
-                || targetLife.IsNotVisible || targetLife.SideId == bot.Side || targetLife.SectorId != ownLife.SectorId))
+                || !targetLife.Visible || targetLife.SideId == bot.Side || targetLife.SectorId != ownLife.SectorId))
             { LoiterCombat(bot, now); return; }
         }
         if (now - bot.LastTargetAt > 3)
@@ -3645,7 +3645,7 @@ bool isThreat =
             {
                 foreach (var ship in cs.World.Ships.Values)
                 {
-                    if (ship.ShipId == bot.ShipId || ship.ShipId == exclude || ship.IsNotVisible) continue;
+                    if (ship.ShipId == bot.ShipId || ship.ShipId == exclude || !ship.Visible) continue;
                     if (ship.SideId == bot.Side) continue;      // a DIFFERENT side only
                     if (ship.SectorId != myCluster) continue;   // co-located
                     if (ship.Latest is not { } lu) continue;
@@ -3662,7 +3662,7 @@ bool isThreat =
         foreach (var ship in snap.VisibleShips)
         {
             if (ship.ShipId == bot.ShipId || ship.ShipId == exclude) continue;
-            if (ship.SideId == bot.Side) continue;      // a DIFFERENT side only
+            if (ship.SideId == bot.Side || !ship.IsSeen) continue;      // a DIFFERENT side only
             if (ship.SectorId != myCluster) continue;   // co-located
             if (!ship.HasLatest) continue;
             float d = (ship.Position - myPos).Length();
@@ -4214,9 +4214,13 @@ bool isThreat =
             if ((probeEabm(tid) & 0x6000) == 0) continue;   // c_eabmRescue|RescueAny
             Consider(id, side, sector, pos, probe: true);
         }
-        return bestId < 0 ? null : new PodTargetPick(bestId, bestSector, bestCenter, bestIsProbe,
+        return bestHops == int.MaxValue ? null : new PodTargetPick(bestId, bestSector, bestCenter, bestIsProbe,
             bestHops, MathF.Sqrt(bestDist));
     }
+
+    /// <summary>No object. Only -1: a server up to 1.0.1 also gives out other numbers below zero in a long match, and a pod that saw such
+    /// a rescue probe forgot its base (2026-12-31).</summary>
+    internal const short NoObject = -1;
 
     /// <summary>P779b-1 — a pod autopilot target: a restart-capable friendly
     /// station or a friendly rescue-capable probe, with the route-aware ordering
@@ -4417,7 +4421,7 @@ bool isThreat =
         // destination was not picked here, so it is never replaced.
         short cur = CsSector(cs);
         if (cur < 0) return;
-        if ((bot.PodStationId < 0 && bot.PodProbeId < 0) || (bot.PodTargetAuto && now >= bot.PodRepickAt))
+        if ((bot.PodStationId == NoObject && bot.PodProbeId == NoObject) || (bot.PodTargetAuto && now >= bot.PodRepickAt))
         {
             bot.PodRepickAt = now + 1;
             RepickPodTarget(bot, cs, cur);
@@ -4437,7 +4441,7 @@ bool isThreat =
             }
         }
         if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur, now)) return;   // AP1B
-        if (bot.PodStationId < 0 && bot.PodProbeId < 0)
+        if (bot.PodStationId == NoObject && bot.PodProbeId == NoObject)
         {
             LoiterCombat(bot, now);   // no reachable friendly rescue target — hold, retry next tick
             return;
@@ -4448,7 +4452,7 @@ bool isThreat =
             // P779b-1 — a probe target is STATIC and rescues on TOUCH (P780: swept
             // sphere, pod 0.5*Length + probe Radius 6), so fly straight INTO its
             // position; the station bay-approach planner is for stations only.
-            if (bot.PodProbeId >= 0)
+            if (bot.PodProbeId != NoObject)
             {
                 if (TryCsPose(cs, bot.ShipId, out var probePos, out var probeOrient))
                 {
@@ -4486,13 +4490,14 @@ bool isThreat =
             {
                 // Plan once per sector/export topology, not at the 20Hz control
                 // cadence for every pod. Refresh when a partial export fills in.
-                if (bot.PodRouteSector != cur || bot.PodRouteWarpCount != cs.World.Warps.Count
+                if (bot.PodRouteSector != cur || bot.PodRouteTo != bot.PodStationSector || bot.PodRouteWarpCount != cs.World.Warps.Count
                     || !cs.World.Warps.ContainsKey(bot.PodRouteWarpId))
                 {
                     var pick = PodReturnNavigation.NextWarp(cs.World.Warps, cur, bot.PodStationSector,
                         pose.Position, bot.PodStationCenter);
                     bot.PodRouteWarpId = pick?.WarpId ?? (short)-1;
                     bot.PodRouteSector = cur;
+                    bot.PodRouteTo = bot.PodStationSector;   // another goal, another aleph
                     bot.PodRouteWarpCount = cs.World.Warps.Count;
                 }
                 if (cs.World.Warps.TryGetValue(bot.PodRouteWarpId, out var chosen)) warp = chosen;
@@ -4559,7 +4564,7 @@ bool isThreat =
             Console.WriteLine($"[p779b] pod bot {bot.Name} (ship {bot.ShipId}) -> rescue probe {pk.ObjectId} in sector {pk.SectorId} (hops {pk.Hops}, dist {pk.Distance:F0})");
             return;
         }
-        if (bot.PodProbeId < 0 && bot.PodStationId == pk.ObjectId && bot.PodStationSector == pk.SectorId) return;
+        if (bot.PodProbeId == NoObject && bot.PodStationId == pk.ObjectId && bot.PodStationSector == pk.SectorId) return;
         bot.PodStationId = pk.ObjectId;
         bot.PodProbeId = -1;
         bot.PodStationSector = pk.SectorId;
@@ -6617,10 +6622,11 @@ bool isThreat =
         public short PodStationId = -1;
         public bool PodRadiusLogged, PodFallbackLogged;
         public short PodStationSector = -1;
+        public short PodRouteTo = -1;
         public Vector3 PodStationCenter;
         // P779b-1 — a pod may also fly to a friendly RESCUE CAPABLE probe (native
         // eject autopilot mask c_ttProbe + rescue bits, clintlib/appmsg.cpp:230-237).
-        // PodProbeId >= 0 = the current target is that probe; PodTargetAuto =
+        // PodProbeId other than NoObject = the current target is that probe; PodTargetAuto =
         // this pod picked the target itself (so the once-per-second re-evaluation
         // may replace it; an explicit support/siege destination is never repicked).
         public short PodProbeId = -1;

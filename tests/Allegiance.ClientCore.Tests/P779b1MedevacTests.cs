@@ -76,6 +76,19 @@ public class P779b1PodTargetTests
         Assert.Equal(0, pick.Value.Hops);
     }
 
+    /// <summary>2026-12-31: a server up to 1.0.1 gives out numbers below zero in a long match. A pod near such a probe forgot its base too.</summary>
+    [Theory]
+    [InlineData(77, -18251, true)]
+    [InlineData(-18251, 77, true)]
+    [InlineData(-18251, -20099, false)]
+    public void A_number_below_zero_is_a_target_like_any_other(short station, short probe, bool probeNear)
+    {
+        var pick = BotManager.PickPodTarget([T(station, 0, 2, 5000, 0, 0, 1)], [T(probe, 0, probeNear ? (short)1 : (short)3, 900, 0, 0, 19)], 0, 1, Vector3.Zero,
+            Restart, OwnOnly, Eabm, Hops((1, 2), (2, 3)));
+        Assert.Equal(probeNear ? probe : station, pick!.Value.ObjectId);
+        Assert.Equal(probeNear, pick.Value.IsProbe);
+    }
+
     [Fact]
     public void Enemy_side_rescue_probe_is_ignored()
     {

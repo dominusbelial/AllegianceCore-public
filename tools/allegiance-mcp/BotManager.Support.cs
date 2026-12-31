@@ -679,7 +679,7 @@ internal sealed partial class BotManager
         lock (cs.Gate)
             foreach (var ship in cs.World.Ships.Values)
                 if (ship.SideId >= 0 && ship.SideId != bot.Side && !cs.World.AreAllied(bot.Side, ship.SideId) && ship.SectorId == sector
-                    && !ship.IsNotVisible && !ship.IsDead && !ship.IsGone && ship.StationId < 0 && ship.ParentId < 0 && !Catalog.IsLifepodHull(ship.HullId)
+                    && ship.Visible && ship.StationId < 0 && ship.ParentId < 0 && !Catalog.IsLifepodHull(ship.HullId)
                     && ship.Latest is { } pose && (pose.Position - pos).Length() is var far && far < best && (pose.Position - center).Length() < leash
                     && cs.World.PoseAgeSeconds(ship.ShipId) <= MaxSnapshotAgeSeconds)
                 {

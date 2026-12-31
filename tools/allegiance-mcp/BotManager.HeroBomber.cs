@@ -312,6 +312,13 @@ internal sealed partial class BotManager
         return true;
     }
 
+    /// <summary>Whom the guards may go for: only ships their side sees. The server also tells the position of the others, and the AI pilot
+    /// fired at a ship that was not on the player's screen (Domingo 2026-12-31).</summary>
+    internal static List<ShowcaseFinale.EscortEnemy> HeroEnemies(ClientWorld world, short side, short sector, Vector3 bomber) =>
+        [.. world.Ships.Values.Where(s => s.SideId >= 0 && s.SideId != side && !world.AreAllied(side, s.SideId) && s.Visible
+                && s.SectorId == sector && s.Latest is not null && !Catalog.IsLifepodHull(s.HullId))
+            .Select(s => new ShowcaseFinale.EscortEnemy(s.ShipId, s.Latest!.Position, s.Latest.Velocity, (s.Latest.Position - bomber).Length() < 700f))];
+
     /// <summary>The nearest enemy ship with people in its turrets that can reach the bomber: it does more harm than any fighter. The caller holds the gate.</summary>
     private static short? HeroDanger(ClientWorld world, List<ShowcaseFinale.EscortEnemy> enemies, Vector3 bomber)
     {
@@ -408,10 +415,7 @@ internal sealed partial class BotManager
                 place = at + pose.Orientation.GetRight() * spot.X + pose.Orientation.GetUp() * spot.Y + pose.Orientation.GetBackward() * spot.Z + velocity;
             }
             if (goal == sector && !bot.HeroNanite)
-                foreach (var enemy in cs.World.Ships.Values)
-                    if (enemy.SideId >= 0 && enemy.SideId != bot.Side && !cs.World.AreAllied(bot.Side, enemy.SideId) && !enemy.IsNotVisible && !enemy.IsDead && !enemy.IsGone
-                        && enemy.SectorId == sector && enemy.Latest is { } e && !Catalog.IsLifepodHull(enemy.HullId))
-                        enemies.Add(new(enemy.ShipId, e.Position, e.Velocity, (e.Position - at).Length() < 700f));
+                enemies = HeroEnemies(cs.World, bot.Side, sector, at);
             if (goal == sector && !bot.HeroNanite) danger = HeroDanger(cs.World, enemies, at);
             if (goal == sector) place = AroundFields(pos, place, EnemyFields(cs.World, bot.Side, sector));
         }

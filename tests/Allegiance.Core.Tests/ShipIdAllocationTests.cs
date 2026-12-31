@@ -258,6 +258,19 @@ public class ShipIdWraparoundUnitTests
         Assert.Equal((short)2, second);
     }
 
+    /// <summary>2026-12-31: late in a long match pods no longer found their base, because a probe had a number below zero.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableFact]
+    public void NextObjectId_never_goes_below_zero()
+    {
+        Require.Artwork();
+        var mission = Mission.Assemble(Core.Value, Map.Value.Map, TwoSides(), new NullIgcSite());
+        SetNextObjectId(mission, 65536 + short.MaxValue);
+        Assert.Equal(short.MaxValue, mission.NextObjectId());
+        Assert.Equal((short)0, mission.NextObjectId());
+        Assert.Equal((short)1, mission.NextObjectId());
+    }
+
     [Trait("Requires", "Artwork")]
     [SkippableFact]
     public void NextObjectId_sequence_is_unchanged_when_nothing_collides()
