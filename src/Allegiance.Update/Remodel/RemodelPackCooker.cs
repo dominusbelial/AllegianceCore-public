@@ -197,7 +197,8 @@ public static class RemodelPackCooker
     private static float Single(byte[] data, int at) => BinaryPrimitives.ReadSingleLittleEndian(data.AsSpan(at));
 
     /// <summary>A mesh begins here: two counts, then points of eight floats (place, texture place, normal) and 16-bit numbers of points. Every
-    /// point and every number is looked at, so nothing else is taken for one.</summary>
+    /// point and every number is looked at, so nothing else is taken for one. The small whole
+    /// numbers in front of a mesh can line up with its first points; read as fractions they are smaller than anything in a mesh.</summary>
     private static (int Vertices, int Indices)? MeshAt(byte[] mdl, int at)
     {
         uint vertices = BinaryPrimitives.ReadUInt32LittleEndian(mdl.AsSpan(at)), indices = BinaryPrimitives.ReadUInt32LittleEndian(mdl.AsSpan(at + 4));
@@ -207,6 +208,7 @@ public static class RemodelPackCooker
         for (int i = 0; i < vertices; i++)
         {
             int p = at + 8 + i * 32;
+            for (int n = 0; n < 8; n++) if (float.IsSubnormal(Single(mdl, p + n * 4))) return null;
             for (int n = 0; n < 5; n++) if (!(Math.Abs(Single(mdl, p + n * 4)) < 1e5f)) return null;
             float x = Single(mdl, p + 20), y = Single(mdl, p + 24), z = Single(mdl, p + 28), length = x * x + y * y + z * z;
             if (!(length is > 0.9f and < 1.1f or 0f)) return null;
