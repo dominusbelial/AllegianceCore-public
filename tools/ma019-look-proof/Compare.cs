@@ -123,7 +123,7 @@ internal sealed class Compare(string work)
         string profile = Environment.GetEnvironmentVariable("ALLEGIANCE_PLAYER_SETTINGS")!;
 
         // Black behind the ships: the faction's picture (FA1) is not the same on the left and on the right.
-        Open([1280, 720], "classic", "off", "factionArt.look=off");
+        Open([1280, 720], "modern", "off", "factionArt.look=off");
         using var client = _client;
         Console.WriteLine("MA022 models: " + string.Join(' ', Shop.Catalog.Hulls.Select(h => $"{h.HullId}:{Model(h)}")));
         string before = File.Exists(profile) ? File.ReadAllText(profile) : "";
@@ -133,6 +133,7 @@ internal sealed class Compare(string work)
             foreach (float spin in new[] { 0f, .8f, 2.5f })
             {
                 Show(stem);
+                _client.Until(() => View.State != LookComparisonState.Loading, 10);   // a click now would close it
                 if (View.State != LookComparisonState.Open) OpenView();
                 var (left, right) = Halves(client.Still(spin));
                 int drawn = left.Count(p => p != Color.Black), different = Differ(left, right);
