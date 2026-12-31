@@ -22,6 +22,9 @@
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Allegiance.ClientCore.Browser/Pages/BrowserEntry.cs" Link="BrowserEntry.cs" />
+  </ItemGroup>
+  <ItemGroup>
     <TrimmerRootAssembly Include="Allegiance.ClientCore.Web" />
   </ItemGroup>
   <ItemGroup>

@@ -31,12 +31,14 @@ try
     Allegiance.ClientCore.MonoGame.Rendering.HdCompressedUpload.UseOnPage();
     Allegiance.ClientCore.MonoGame.Audio.GameScore.DecodeMusic = PageContent.DecodeMusic;
     await PageSound.OpenAsync(folder[..(folder.LastIndexOf('/') + 1)]);
+    var entry = Allegiance.ClientCore.Browser.Pages.BrowserEntry.Parse(location.GetPropertyAsString("search"));
     var game = new Game1(new Game1.LaunchOptions
     {
         Intro = true, PlayerName = "pilot", LobbyUrl = origin, LobbyUrlExplicit = true,   // the page's own lobby, and no other
         // For tests, until the page shows the new look by itself.
         OriginalLook = !(location.GetPropertyAsString("search") ?? "").Contains("look="),
         BestLook = (location.GetPropertyAsString("search") ?? "").Contains("look=best"),
+        QuickPlay = entry.Play,
     })
     {
         // The page asks for pictures at the screen's own rate: one update for each, as in VR. With a fixed step a

@@ -13,6 +13,8 @@ public sealed partial class Game1
         public bool OriginalLook;
         /// <summary>Start in <see cref="WholeLook.Best"/>, whatever is saved, with its HUD and sounds (<see cref="LoadWholeLook"/>).</summary>
         public bool BestLook;
+        /// <summary>The quick play link (<c>?play=1</c>): the main menu presses its own QUICK PLAY once.</summary>
+        public bool QuickPlay;
     }
 
     private bool _originalLook, _bestLook;
@@ -20,6 +22,7 @@ public sealed partial class Game1
     /// <summary>After the saved switches are read and before the first renderer reads them.</summary>
     private void StartInOneLook(LaunchOptions options)
     {
+        _quickPlayFromLink = options.QuickPlay;
         if (options.BestLook)
         {
             _bestLook = true;

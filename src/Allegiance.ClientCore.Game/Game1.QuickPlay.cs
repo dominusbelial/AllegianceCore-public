@@ -24,6 +24,8 @@ public sealed partial class Game1
 {
     private QuickPlayRun? _quickPlay;
     private bool _quickPlayFocused;
+    /// <summary>The player came through a quick play link and the menu has not acted on it yet.</summary>
+    private bool _quickPlayFromLink;
     private int _quickPlayRow;
     private QuickPlayScreenModel.Command[]? _quickPlayRows;
     /// <summary>The command chosen while the last connection was still closing.</summary>
@@ -49,6 +51,7 @@ public sealed partial class Game1
     private bool UpdateQuickPlayEntry(KeyboardState ks, bool up, bool down, bool enter)
     {
         if (!QuickPlayOffered) return false;
+        if (_quickPlayFromLink) { _quickPlayFromLink = false; StartQuickPlay(); return true; }
         var (w, h) = _quickPlayWindow;
         var button = w > 0 ? QuickPlayScreenModel.Entry(w, h, IntroEntries) : null;
         if (w > 0 && button is null) { _quickPlayFocused = false; return false; }   // no room beside the column
