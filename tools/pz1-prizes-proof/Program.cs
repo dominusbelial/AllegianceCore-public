@@ -135,7 +135,7 @@ string json = JsonSerializer.Serialize(new
     decisionPassMsMean = Middle(passes), decisionPassMsP95 = Middle(p95), decisionRateHz = Middle(rates),
 }, new JsonSerializerOptions { WriteIndented = true });
 File.WriteAllText(outPath, json);
-foreach (string file in Directory.GetFiles(host.DirectoryPath, "*.log")) 
+foreach (string file in Directory.GetFiles(host.DirectoryPath, "*.log"))
 {
     using var from = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);   // the driver still writes to it
     using var to = File.Create(Path.ChangeExtension(outPath, "." + Path.GetFileName(file)));

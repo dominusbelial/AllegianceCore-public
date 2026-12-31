@@ -3,7 +3,7 @@ using Allegiance.ClientCore.MonoGame.Rendering;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
 
-/// <summary>EG1 — a look saved by 1.0.0 stays that look when the look gets something new.</summary>
+/// <summary>EG1 — a look saved by 1.0.0 or 1.0.1 stays that look when the look gets something new.</summary>
 public sealed class SavedLooksTests
 {
     private static readonly WholeLook[] Ready = [WholeLook.New, WholeLook.Best, WholeLook.Original];
@@ -104,6 +104,52 @@ public sealed class SavedLooksTests
             Assert.Equal(WholeLook.Best, Reads(second.Visuals!, WholeLook.Best));
         }
         finally { File.Delete(path); }
+    }
+
+    private static string Json101(WholeLook look, params (string Key, object Value)[] changed)
+    {
+        var all = SavedLooks.Before(look, v101: true).ToDictionary(p => p.Key, p => VisualFlags.Find(p.Key) is { Kind: VisualFlagKind.Choice } ? p.Value : (object)(p.Value == "on"));
+        foreach (var (key, value) in changed) all[key] = value;
+        return JsonSerializer.Serialize(all);
+    }
+
+    [Theory]
+    [InlineData(WholeLook.New)] [InlineData(WholeLook.Best)] [InlineData(WholeLook.Original)]
+    public void A_look_of_1_0_1_is_that_look_today(WholeLook look)
+    {
+        var read = JsonSerializer.Deserialize<VisualOptions>(Json101(look))!;
+        Assert.Equal(look, Reads(read, look));
+        string fire = VisualOptions.ChoiceName(VisualFlags.Find(VisualFlags.ExplosionFireKey)!, read);
+        Assert.Equal(look == WholeLook.Best ? "a" : "standard", fire);
+        var again = JsonSerializer.Deserialize<VisualOptions>(JsonSerializer.Serialize(read))!;
+        Assert.Null(again.MovedTo);
+        Assert.Equal(look, Reads(again, look));
+    }
+
+    [Theory]
+    [InlineData(WholeLook.New)] [InlineData(WholeLook.Best)] [InlineData(WholeLook.Original)]
+    public void One_option_of_1_0_1_changed_by_hand_and_everything_stays(WholeLook look)
+    {
+        foreach (var (key, value) in SavedLooks.Before(look, v101: true))
+        {
+            var flag = VisualFlags.Find(key)!;
+            object other = flag.Kind == VisualFlagKind.Toggle ? value != "on" : flag.Choices!.Last(c => c != value);
+            var read = JsonSerializer.Deserialize<VisualOptions>(Json101(look, (key, other)))!;
+            Assert.True(read.MovedTo is null, key);
+            Assert.Equal("standard", VisualOptions.ChoiceName(VisualFlags.Find(VisualFlags.ExplosionFireKey)!, read));
+        }
+    }
+
+    /// <summary>Copied from tag v1.0.1: <c>VisualFlagsTests</c>, <c>WholeLooks.OriginalVisuals</c> and <c>BestVisuals</c>.</summary>
+    [Fact]
+    public void The_second_table_is_what_1_0_1_wrote()
+    {
+        var plain = SavedLooks.Before(WholeLook.New, v101: true); var best = SavedLooks.Before(WholeLook.Best, v101: true);
+        var original = SavedLooks.Before(WholeLook.Original, v101: true);
+        Assert.Equal((38, 38, 38), (plain.Count, best.Count, original.Count));
+        Assert.Equal(("on", "on", "on"), (plain["engine.halfSphere"], plain["explosions.ejecta"], plain["menu.picture"]));
+        Assert.Equal(("on", "on", "b"), (best["engine.glowFromThrust"], best["hud.preLock"], best["modelLights.look"]));
+        Assert.Equal("menu.sky", Assert.Single(original, p => p.Value == "on").Key);
     }
 
     /// <summary>Written out from the version that is out, so that a change of the table cannot pass unnoticed.</summary>

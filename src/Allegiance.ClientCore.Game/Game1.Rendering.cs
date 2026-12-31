@@ -1537,7 +1537,7 @@ public sealed partial class Game1
                 _drawHullHitViews.AddRange(_hullHitParticles.Enumerate());
                 _drawHullHitFlashes.Clear();
                 _drawHullHitFlashes.AddRange(_hullHitParticles.EnumerateFlashes());
-                _hullHitSparkRenderer.Draw(_drawHullHitViews, _drawHullHitFlashes, cameraEye, view, proj);
+                _hullHitSparkRenderer.Draw(_drawHullHitViews, _drawHullHitFlashes, cameraEye, view, proj, _classicEffects ? null : _sectorLighting);
                 DrawHullHitLook(me, cameraEye, view, proj);   // HH1
                 AddRockBlasts(_sceneExplosions, nowLocalMs);   // IB1
                 DrawRockHits(cameraEye, view, proj);

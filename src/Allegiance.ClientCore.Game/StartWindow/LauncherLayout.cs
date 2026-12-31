@@ -192,7 +192,7 @@ public static class LauncherSections
     [
         ("menu.", Sky), ("space.", Sky), ("sim", Sky), ("starStreaks", Sky), ("subtleDust", Sky), ("viewRange", Sky), ("radialVisibility", Sky), ("asteroids.", Sky),
         ("ships.", Ships), ("engine.", Ships), ("trail.", Ships), ("booster.", Ships), ("modelLights.", Ships), ("remoteTimeline", Ships), ("launchView", Ships),
-        ("shots.", Weapons), ("laserCannon.", Weapons), ("shieldHits.", Weapons), ("miningBeam.", Weapons), ("damageFlash.", Weapons), ("hullHits.", Weapons), ("heavyWeapons.", Weapons),
+        ("shots.", Weapons), ("laserCannon.", Weapons), ("shieldHits.", Weapons), ("miningBeam.", Weapons), ("damageFlash.", Weapons), ("hullHits.", Weapons), ("rockHits.", Weapons), ("heavyWeapons.", Weapons),
         ("explosions.", Weapons), ("chaff.", Weapons), ("crystalLance", Weapons),
         ("aleph.", Bases), ("station", Bases), ("constructionHandoff", Bases),
         ("hud.", Screens), ("compactHud", Screens), ("hangar.", Screens), ("cockpit-", Screens), ("contacts.", Screens), ("sectorMap.", Screens), ("factionArt.", Screens), ("finalShot", Screens),

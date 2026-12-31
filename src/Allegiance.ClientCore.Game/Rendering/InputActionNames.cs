@@ -83,7 +83,7 @@ public static partial class InputActionNames
         ["VrRecenter"] = "VR: recenter the view",
         ["VrSnapLeft"] = "VR: turn the view one step left",
         ["VrSnapRight"] = "VR: turn the view one step right",
-        ["CycleHudLevel"] = "HUD: how much it shows (Modern, director)",
+        ["CycleHudLevel"] = "HUD: how much it shows",
         ["ToggleLODSlider"] = "Show or hide the slider for detail",
         ["LODUp"] = "Slider for detail: more",
         ["LODDown"] = "Slider for detail: less",

@@ -39,7 +39,8 @@ public static class WholeLooks
 
     /// <summary>What <see cref="WholeLook.Best"/> adds to the defaults.</summary>
     public const string BestVisuals =
-        "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,rockHits.look=a,stationRing.look=a,explosions.light=a,heavyWeapons.look=a,"
+        "aleph.glimpse=on,aleph.transitSwell=on,aleph.bombPulse=on,hullHits.look=a,rockHits.look=a,stationRing.look=a,explosions.light=a,explosions.fire=a,"
+        + "explosions.base=a,explosions.debris=a,heavyWeapons.look=a,"
         + "engine.glowFromThrust=on,engine.glowFade=on,modelLights.look=b,factionArt.look=b,chaff.look=a,hud.preLock=on,ships.damageWear=on,stations.damageWear=on,"
         + "space.lightning=on,space.eclipses=on";
 

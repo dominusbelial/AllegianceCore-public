@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Allegiance.ClientCore.MonoGame.Assets;
 using Allegiance.Core;
 using Allegiance.Core.Model;
+using Allegiance.Core.Rendering;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using XnaVec = Microsoft.Xna.Framework.Vector3;
@@ -115,13 +116,14 @@ public sealed class HullHitSparkRenderer : IDisposable
     /// <summary>
     /// Draw every live surface flash (fx11/f103, additive, growing) and every
     /// live debris bit (utl10, lit). <paramref name="cameraEye"/> is subtracted
-    /// so vertex positions stay small (the P207 lesson).
+    /// so vertex positions stay small (the P207 lesson). <paramref name="lighting"/>: the sector's
+    /// light for the bits; null keeps the fixed three-light rig (the Original look).
     /// </summary>
     public void Draw(IReadOnlyList<HullHitSparkView> bits, IReadOnlyList<HullHitFlashView> flashes,
-        Vector3 cameraEye, Matrix view, Matrix projection)
+        Vector3 cameraEye, Matrix view, Matrix projection, SectorLighting? lighting = null)
     {
         DrawFlashes(flashes, cameraEye, view, projection);
-        DrawBits(bits, cameraEye, view, projection);
+        DrawBits(bits, cameraEye, view, projection, lighting);
     }
 
     // ── Surface flash (native HullHitGeoImpl::Render, efgeo.cpp:711-748) ──
@@ -170,7 +172,7 @@ public sealed class HullHitSparkRenderer : IDisposable
     }
 
     // ── Debris bits (native BitsGeo, efgeo.cpp:795-846; utl10 geometry) ─────
-    private void DrawBits(IReadOnlyList<HullHitSparkView> bits, Vector3 cameraEye, Matrix view, Matrix projection)
+    private void DrawBits(IReadOnlyList<HullHitSparkView> bits, Vector3 cameraEye, Matrix view, Matrix projection, SectorLighting? lighting)
     {
         if (bits.Count == 0 || _bitTriangleCount == 0) return;
 
@@ -192,7 +194,8 @@ public sealed class HullHitSparkRenderer : IDisposable
             _bitEffect.World = world;
             _bitEffect.View = view;
             _bitEffect.Projection = projection;
-            _bitEffect.EnableDefaultLighting();
+            if (lighting is { } sector) SectorLightingEffect.Apply(_bitEffect, sector);
+            else _bitEffect.EnableDefaultLighting();
             _bitEffect.CurrentTechnique.Passes[0].Apply();
 
             var gd = _bitEffect.GraphicsDevice;
