@@ -191,6 +191,7 @@ public sealed class SkirmishBotsHost : IAsyncDisposable
             int side = counts.Max(), bombers = Math.Min(40, ShareOfSide(side, BombersAt200, 2)) * NanitesPerBomber + 1;
             if (side > 12) args["support_share"] = JsonSerializer.SerializeToElement(Math.Round(Math.Min(0.25, (bombers + 0.1 * (side - bombers)) / side), 3));
         }
+        if (startSeed is null) args["bot_prizes"] = JsonSerializer.SerializeToElement(true);   // PZ1 — not in a challenge either
         if (startSeed is { } seed) args["start_seed"] = JsonSerializer.SerializeToElement(seed);
         return args;
     }

@@ -789,6 +789,7 @@ internal sealed partial class BotManager : IDisposable
         var cs = ownership.Own(new ConnectionSession(BotWorlds(side)));
         cs.World.CountOnlyProjectiles = true;
         cs.World.ReckonRemotes = false;   // P633 — headless bot harness: no render consumption of dead-reckoners
+        WirePrizes(cs);   // PZ1
         ConnectBotTransport(cs, name, _host, _port, botId + _transportBotOffset);
         cs.SendLogonRequest(Request(name));
         if (!WaitUntil(() => cs.Ack is { FValidated: true }, 12000))
@@ -5321,12 +5322,14 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
+        if (PrizeInPassing(bot) && TryTakePrize(bot, cs, defenseSector, now)) return;   // PZ1: a loaded bomber, only what lies on its way
         if (bot.Lease is not null && (TryDrivePilotOrder(bot, cs, now) || TryDriveMoment(bot, cs, now))) return;   // AP1B, AP1D
         if (TryLeadBombMission(bot, cs, now)) return;   // BM1
         if (TryHoldCarrier(bot, cs, defenseSector, now)) return;   // CR1
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;
+        if (TryTakePrize(bot, cs, defenseSector, now)) return;   // PZ1
         if (TryDriveObjective(bot, cs, now)) return;
         if (bot.Departure is not null && DriveHomeDeparture(bot, cs, defenseSector, now, prep)) return;
         // P798 — scouts explore the opening before the fleet commits anywhere.

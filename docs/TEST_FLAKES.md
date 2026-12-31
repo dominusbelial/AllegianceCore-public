@@ -17,6 +17,16 @@ One Fast sweep, 22,707 cases, 808 s: 7 failed, 37 over the time limit (none of R
 
 Before that, both classes together ran three times: 8/8, 8/8, 7/8. Which test failed in the third run was not recorded.
 
+## PZ1 — bots pick up prizes (2026-12-26)
+
+One Fast sweep, 22,694 cases: 6 failed, 43 over the time limit (16.0 s in this run; none of PZ1's; the machine was loaded).
+
+| Method | Sweep | Alone |
+| --- | --- | --- |
+| `P1098SkyTests.Sky_and_both_HUDs_match_through_glimpse_warp_and_resize` black, native, hd | the same three hashes as under FX4 | fail 3/3; ledgered |
+| `P1091HudOverlapTests.Painted_mount_rows_and_entity_readouts_are_distinct` 1920/default Classic and Modern | RGBA goldens `C100F69A43C7A4E8` / `1093B39B5B9BA161` | fail 3/3; ledgered golden mismatch |
+| `LiveShieldRegenBroadcastTests.Stationary_ship_streams_its_regenerating_shield_over_the_wire` | target shield never dropped below 0.74 | pass 3/3; ledgered |
+
 ## FS2 — final shot for every end (2026-12-26)
 
 One Fast sweep, 22,522 cases: 8 failed, 39 over the time limit (none of FS2's; other work ran on the machine).

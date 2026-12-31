@@ -117,6 +117,7 @@ internal static partial class McpTools
                         hero_nanites = new { type = "integer", @default = 3, minimum = 0, maximum = 20, description = "With hero_teams: nanite pilots for every bomber on a run, one more for a person's. They repair nothing but the bomber." },
                         hero_wing = new { type = "integer", @default = 0, minimum = 0, maximum = 40, description = "With hero_teams: so many bombers, the person's included, fly together. The bots' bombers wait outside the base of a person's docked bomber, fly around it and attack the enemy base it leads them to, also during a base truce." },
                         bomb_missions = new { type = "boolean", @default = false, description = "Showcase preset: the bot commander of a side orders one pilot after another to lead a bomb run on one enemy base, after the base truce and with a pause between two runs. The leader gets gunners, escorts, nanite pilots and a wing. While a person commands the side, that person orders the runs." },
+                        bot_prizes = new { type = "boolean", @default = false, description = "Pilots pick up prizes on their way, fetch ammunition and fuel packs when they are short, and go home when their guns are empty and no pack is nearer. ALLEGIANCE_BOT_PRIZES=off or on overrides it." },
                         mission_escorts = new { type = "integer", @default = 4, minimum = 0, maximum = 20, description = "With bomb_missions: escorts of the leader when hero_teams gives none." },
                         mission_nanites = new { type = "integer", @default = 2, minimum = 0, maximum = 20, description = "With bomb_missions: nanite pilots for every bomber on the run, one more for a person's, when hero_teams gives none." },
                         teleports = new { type = "boolean", @default = false, description = "Showcase preset: each side builds a Teleport base in its home sector when no research plan does, and scouts drop teleport probes there until it stands. Damaged bots ripcord to them." },
@@ -678,6 +679,7 @@ internal static partial class McpTools
         var heroTeams = BotManager.ReadHeroTeams(args);
         var bombMissions = BotManager.ReadBombMissions(args);
         bool teleports = BotManager.ReadTeleports(args);
+        bool prizes = BotManager.ReadPrizes(args);
         var finaleSettings = preset is "flags" or "artifacts" or "conquest" or "kills" ? new ShowcaseFinale.Settings(AfterMinutes: 0)
             : ReadFinaleSettings(args, preset == "showcase");
         var finaleNames = new List<string>();
@@ -936,6 +938,7 @@ internal static partial class McpTools
         mgr.SetHeroTeams(heroTeams);
         mgr.SetBombMissions(bombMissions.On, bombMissions.Team);
         mgr.SetTeleports(teleports);
+        mgr.SetPrizes(prizes);
         var finale = mgr.ConfigureFinale(finaleSettings, finaleNames);
         var (faRep, fbRep) = BuildFleetReport(core, slots, batch);
         var summary = new

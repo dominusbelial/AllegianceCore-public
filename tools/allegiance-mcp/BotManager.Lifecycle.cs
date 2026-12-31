@@ -68,6 +68,9 @@ internal sealed partial class BotManager
                 lock (finale.Sync) finale.StrikeStartedAt ??= now;
         }
         bot.Routines?.NewLife();
+        DropPrize(bot, "begins a new life");
+        bot.TriedPrizes.Clear();
+        (bot.DryGoesHome, bot.DrySince, bot.PrizeParts) = (false, double.NaN, null);
         bot.RoutinePurchaseAt = double.NegativeInfinity;
         bot.IsPod = bot.PodDocked = bot.PodRestarted = false;
         bot.FlagTask = FlagDuty.None;

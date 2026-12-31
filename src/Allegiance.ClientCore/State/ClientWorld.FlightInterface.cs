@@ -14,7 +14,10 @@ public sealed partial class ClientWorld
         if (!InGame || !_ships.TryGetValue(message.ShipID, out var ship) || ship.ParentId != -1
             || ResolveInterfacePart(message.NewPartData.PartId) is not { } type) return;
         var part = message.NewPartData;
-        if (unchecked((sbyte)part.MountId) < -5 || part.Amount <= 0) return;
+        // PZ1 — native adds the part whatever its amount (appmsg.cpp:1384-1409), and a gun or a shield from a wreck comes with amount 0.
+        // Only a magazine or a pack without content adds nothing.
+        if (unchecked((sbyte)part.MountId) < -5 || part.Amount < 0
+            || part.Amount == 0 && (TreasureMountPicker.IsLauncher(type) || type.Type is DataPartTypeIGC.Pack)) return;
         var inventory = (ship.Loadout ?? []).Concat(ship.Cargo ?? []).ToList();
         int index = inventory.FindIndex(p => p.MountId == part.MountId
             && (unchecked((sbyte)part.MountId) < 0 || ResolveInterfacePart(p.PartId)?.EquipmentType == type.EquipmentType));

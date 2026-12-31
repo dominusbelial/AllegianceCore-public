@@ -3222,6 +3222,10 @@ list in **reverse**.
   `src/Allegiance.ClientCore.Game/Rendering/BombRunPopup.cs`. Tests: `tests/Allegiance.ClientCore.Tests/BM1BombMissionTests.cs`,
   `tests/Allegiance.ClientCore.MonoGame.Tests/BM1BombRunPopupTests.cs`; proof: `tools/bm1-bomb-missions-proof/`; report:
   `docs/reports/BOMB_MISSIONS_BM1.md`.
+- **Prize, ammunition pack, empty ship (PZ1)** — a *prize* is native's treasure: money, a part, a refill or a pack that floats in space.
+  Bots take what lies on their way, fetch a pack when they are short, and go home when their guns are empty. What a prize is worth, where a
+  part goes and which of two pilots takes it: `tools/allegiance-mcp/PrizePolicy.cs`. The pilot: `tools/allegiance-mcp/BotManager.Prizes.cs`.
+  Tests: `tests/Allegiance.ClientCore.Tests/PZ1PrizeTests.cs`; proof: `tools/pz1-prizes-proof/`; report: `docs/reports/PRIZES_PZ1.md`.
 
 ## 4. Client & HUD (`src/Allegiance.ClientCore`, `ClientCore.Game/Rendering`)
 
