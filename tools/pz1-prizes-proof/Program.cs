@@ -22,6 +22,7 @@ var size = Enum.Parse<SkirmishSize>(Arg("--size", "Epic"));
 int team = SkirmishOptions.TeamSizeOf(size);
 using var host = await SkirmishHost.StartAsync(new SkirmishOptions
 {
+    TechMode = "unlocked", PlayerCiv = 3, EnemyCiv = 18,   // bombers from the start
     Size = size, Start = SkirmishStart.Watch, BotCounts = [team, team], SideSizes = [team, team],
     StartCountdownSeconds = 15,   // no start seed: with one the match counts as a challenge and its bots get no bomb missions
 }, driverPath: SkirmishHost.FindDriver());
@@ -134,6 +135,11 @@ string json = JsonSerializer.Serialize(new
     decisionPassMsMean = Middle(passes), decisionPassMsP95 = Middle(p95), decisionRateHz = Middle(rates),
 }, new JsonSerializerOptions { WriteIndented = true });
 File.WriteAllText(outPath, json);
-foreach (string file in Directory.GetFiles(host.DirectoryPath, "*.log")) File.Copy(file, Path.ChangeExtension(outPath, "." + Path.GetFileName(file)), true);
+foreach (string file in Directory.GetFiles(host.DirectoryPath, "*.log")) 
+{
+    using var from = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);   // the driver still writes to it
+    using var to = File.Create(Path.ChangeExtension(outPath, "." + Path.GetFileName(file)));
+    from.CopyTo(to);
+}
 Console.Error.WriteLine(json);
 return host.Failure is null ? 0 : 1;

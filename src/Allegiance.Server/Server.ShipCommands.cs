@@ -2925,7 +2925,13 @@ public sealed partial class Server
                 // P1030 — native CreateAndAddPart leaves m_mountedFraction = 0
                 // (Igc/shipIGC.h:1490-1512): a salvage pickup mounts over the
                 // normal 1/MountRate instead of arriving armed.
-                if (ship.MountPart(partType, offer.Amount, mount, fractionMounted: 0) is null)
+                // PZ1 — native answers with ADD_PART(164) alone (FedSrv.CPP:6120-6138). A LOADOUT_CHANGE before it
+                // already holds the new part, and the client then adds its amount a second time.
+                MountedPart? fresh;
+                _loadoutCommandDepth++;
+                try { fresh = ship.MountPart(partType, offer.Amount, mount, fractionMounted: 0); }
+                finally { _loadoutCommandDepth--; }
+                if (fresh is null)
                 {
                     Console.WriteLine($"[treasureack] {from} ship {ship.Id}: REFUSED fresh mount of part {offer.PartTypeId} at mount {mount} — ship already at the 255-part wire ceiling; offer dropped");
                             return;

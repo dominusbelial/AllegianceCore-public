@@ -3982,7 +3982,7 @@ public sealed partial class Ship : Model, IShipIgc
         {
             short amount = part.Amount;
             if (mounted is null || mounted.PartId != part.PartId || amountTransfered <= 0 || amountTransfered > amount) return false;  // boot
-            if (amount == amountTransfered) _cargo[slot] = null;            // terminate cargo launcher
+            if (amount == amountTransfered) ClearCargoSlot(slot);           // terminate cargo launcher
             else SetCargoPartAmount(slot, (short)(amount - amountTransfered));
             SetPartAmount(mounted, (int)mounted.Amount + amountTransfered);  // add to equipped
             ResetEquippedFraction(launcherType);         // mounted-fraction reset (FedSrv.CPP:6637)
