@@ -45,18 +45,19 @@ public static class QuickPlaySteps
         return true;
     }
 
-    /// <summary>The shape of the Ga'Taraan fighter: who comes to watch sees it first.</summary>
-    private const string ShowFighter = "wc_gtfig";
+    /// <summary>The shapes of the Ga'Taraan fighter and of what a base sells in its place once it is researched: who comes to watch sees them first.</summary>
+    private static readonly string[] ShowFighters = ["wc_gtfig", "wc_gtadv"];
 
-    /// <summary>The core has no mark for a fighter, only its names; a stealth fighter is another ship.</summary>
-    internal static bool IsFighter(DataHullTypeIGC hull) => IsShowFighter(hull)
+    /// <summary>The core's own fighter mark is on miners and builders too, so the name decides; a stealth fighter is another ship.</summary>
+    internal static bool IsFighter(DataHullTypeIGC hull) => ShowPlace(hull) < ShowFighters.Length
         || hull.Name.Contains("fighter", StringComparison.OrdinalIgnoreCase) && !hull.Name.Contains("st", StringComparison.OrdinalIgnoreCase);
 
-    private static bool IsShowFighter(DataHullTypeIGC hull) => string.Equals(hull.ModelName, ShowFighter, StringComparison.OrdinalIgnoreCase);
+    private static int ShowPlace(DataHullTypeIGC hull)
+        => Array.FindIndex(ShowFighters, s => string.Equals(hull.ModelName, s, StringComparison.OrdinalIgnoreCase)) is >= 0 and var at ? at : ShowFighters.Length;
 
     private static bool SelectFighter(ShopModel shop)
         => shop.AffordabilityKnown && shop.BuyableHulls.Where(h => IsFighter(h))
-            .OrderByDescending(IsShowFighter).ToArray()
+            .OrderBy(ShowPlace).ToArray()
             .Any(h => shop.SelectDefaultLoadout(h.HullId) && shop.TryLaunch());
 
     /// <summary>Null while the purchase is unanswered, else whether everything was bought.</summary>
