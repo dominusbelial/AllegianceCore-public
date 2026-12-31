@@ -1,5 +1,6 @@
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
 
@@ -225,6 +226,24 @@ public sealed class F2HDirectorHandTests
         Assert.True(close.M22 > wide.M22 * 2.5f);
         d.LetGo();
         Assert.Equal(wide.M22, Step(d, default).Lens.M22, 3);
+    }
+
+    [Fact]
+    public void A_button_that_turned_the_camera_does_not_fire_when_the_view_ends_under_it()
+    {
+        static MouseState Mouse(bool left, bool right = false) => new(5, 6, 7, left ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released,
+            right ? ButtonState.Pressed : ButtonState.Released, ButtonState.Released, ButtonState.Released);
+        Game1.FilmButtons kept = default;
+        Game1.WithoutFilmButtons(Mouse(true), films: true, ref kept);
+        for (int frame = 0; frame < 3; frame++)
+        {
+            var seen = Game1.WithoutFilmButtons(Mouse(true, right: frame > 0), films: false, ref kept);
+            Assert.Equal(ButtonState.Released, seen.LeftButton);
+            Assert.Equal(frame > 0 ? ButtonState.Pressed : ButtonState.Released, seen.RightButton);   // a new press counts
+            Assert.Equal((5, 6, 7), (seen.X, seen.Y, seen.ScrollWheelValue));
+        }
+        Assert.Equal(ButtonState.Released, Game1.WithoutFilmButtons(Mouse(false), films: false, ref kept).LeftButton);
+        Assert.Equal(ButtonState.Pressed, Game1.WithoutFilmButtons(Mouse(true), films: false, ref kept).LeftButton);   // let go once: the trigger again
     }
 
     [Fact]
