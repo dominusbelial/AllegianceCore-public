@@ -224,3 +224,12 @@ failed. I did not note which. 64 tests were over the suite's time limit on the b
 - On the Sound page, M switches the music twice, so nothing happens.
 - In today's mix, any shot fired within 150 m of you counts as your own and plays your gun at full level.
 - The plan's P7 line about the voice limit was right but incomplete; I added that it acts one frame late.
+
+## The burst at a launch, classic mix (2026-12-31)
+
+At the launch every friend near the base came into sight in one frame, and the classic mix started `newtargetenemy` once for each: one wave many
+times on the same sample. In two recordings of large skirmishes the sound stood at full scale (-1 dB) for 0.45 s after -35 dB. The classic mix now
+starts the same signal once a frame. Loops of the world (rocks, alephs, stations, probes, construction) start silent and get their volume from the
+voice budget in the next frame; before, all rocks of a sector sounded for the first frame, because the budget had already run.
+
+One launch with 25 pilots a side, sound written to a file: first 0.2 s -5.2 dB before, -10.0 dB after; the signal's gain 1.10 before, 0.55 after.
