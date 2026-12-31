@@ -40,13 +40,14 @@ public sealed class SS2ScoutStartTests : IDisposable
         public long Skipped;
         public bool ShopOpen = true;
 
-        public Seat(int race, short side, Func<DataHullTypeIGC, bool>? isScout = null, Func<ShopModel, ShopModel>? change = null, string tech = "research")
+        public Seat(int race, short side, Func<DataHullTypeIGC, bool>? isScout = null, Func<ShopModel, ShopModel>? change = null, string tech = "research", string[]? keep = null)
         {
             Require.Artwork();
             Server.Boot(new ServerConfig
             {
                 ArtPath = ExternalPaths.Resolve(ExternalResourceKind.Artwork), StaticCore = "PCore001.igc", Port = 0, UpdatesPerSecond = 20,
                 Showcase = new() { TechMode = tech },
+                LiveSettings = new() { TestUnlock = new() { Enabled = keep is not null, Money = 500000, KeepShips = keep ?? [] } },
                 Games = [new GameConfig { Name = "Scout", Map = "XXV_simple.igc", Teams = 2, CivIds = side == 0 ? [race, 3] : [3, race],
                     SideNames = ["Alpha", "Bravo"], AutoStart = false }],
             });
@@ -116,6 +117,19 @@ public sealed class SS2ScoutStartTests : IDisposable
         if (shop!.BuyableHulls.Any(QuickPlaySteps.IsFighter)) Assert.True(QuickPlaySteps.IsFighter(ship), ship.Name);
         else Assert.Equal(shop.BuyableHulls[0].HullId, ship.HullId);   // four races have none in their first base
         if (race == 3) Assert.Equal("wc_gtfig", ship.ModelName, ignoreCase: true);
+    }
+
+    [SkippableTheory, Trait("Requires", "Artwork")]
+    [InlineData(true, "wc_gtfig"), InlineData(false, "wc_gtadv")]
+    public void With_everything_unlocked_a_base_can_go_on_selling_the_first_fighter_and_has_bombers_too(bool keep, string shape)
+    {
+        using var seat = new Seat(3, 0, tech: "unlocked", keep: keep ? ["wc_gtfig"] : []);
+        ShopModel? shop = null;
+        seat.Until(() => (shop = seat.Shop()) is not null && QuickPlaySteps.ShopReady(seat.Session, shop), "shop");
+        Assert.Contains(shop!.BuyableHulls, h => h.Name.Contains("Bomber") && h.ModelName.StartsWith("wc_gt", StringComparison.OrdinalIgnoreCase));
+        lock (seat.Session.Gate) Assert.True(QuickPlaySteps.SendDefaultPurchase(seat.Session, shop, fighterFirst: true));
+        seat.Until(() => QuickPlaySteps.PurchaseAnswer(seat.Session) is not null, "purchase");
+        Assert.Equal(shape, seat.Ship.HullType!.ModelName, ignoreCase: true);
     }
 
     [SkippableTheory, Trait("Requires", "Artwork")]

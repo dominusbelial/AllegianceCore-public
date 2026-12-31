@@ -778,6 +778,10 @@ public sealed class TestUnlockConfig
     /// money), so a fresh side's garrison economy can never price a tester out
     /// of a hull. Purchases still pay the real price through the real debit path.</summary>
     public int Money { get; set; }
+
+    /// <summary>Shapes of ships (<c>wc_gtfig</c>) that the bases must go on selling: what only their successors need stays locked, since a base
+    /// stops selling a ship as soon as it can sell the next one (P488).</summary>
+    public string[] KeepShips { get; set; } = [];
 }
 
 /// <summary>

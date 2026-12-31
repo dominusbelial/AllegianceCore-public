@@ -282,6 +282,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Test unlock | tooling | `server.liveSettings.testUnlock.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:705` | `docs/reports/P509_TEST_UNLOCK.md` |
 | Test unlock all-tech | tooling | `server.liveSettings.testUnlock.allTech` | true when enabled | `src/Allegiance.Server/ServerConfig.cs:713` | `docs/reports/P509_TEST_UNLOCK.md` |
 | Test unlock wallet | tooling | `server.liveSettings.testUnlock.money` | 0 | `src/Allegiance.Server/ServerConfig.cs:723` | `docs/reports/P509_TEST_UNLOCK.md` |
+| Test unlock keeps ships | tooling | `server.liveSettings.testUnlock.keepShips` | none | `src/Allegiance.Server/ServerConfig.cs:784` | `docs/reports/BROWSER_DESKTOP_GAME_BR1.md` |
 | Admin relocate cheat | tooling | `server.liveSettings.adminCheats.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:747` | `docs/reports/P554_NETWORKED_ARENA.md` |
 | Admin cheat names | tooling | `server.liveSettings.adminCheats.allowNames` | empty | `src/Allegiance.Server/ServerConfig.cs:754` | `docs/reports/P554_NETWORKED_ARENA.md` |
 | Admin cheat secret | tooling | `server.liveSettings.adminCheats.secret` | null | `src/Allegiance.Server/ServerConfig.cs:759` | `docs/reports/P554_NETWORKED_ARENA.md` |

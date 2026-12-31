@@ -1818,6 +1818,14 @@ public sealed partial class Server
         if (tu is not { Enabled: true }) return;
 
         var union = mission.Core.ComputeRequiredTechUnion();
+        foreach (var hull in mission.Core.HullTypes.Values)
+            if (tu.KeepShips.Contains(hull.ModelName, StringComparer.OrdinalIgnoreCase))
+            {
+                // Every later stage: a base that sells the third stage does not sell the first either.
+                var next = hull;
+                for (int stage = 0; stage < 16 && mission.Core.HullTypes.TryGetValue(next.SuccessorHullId, out next!); stage++)
+                    union = Without(union, next.TtbmRequired, hull.TtbmRequired);
+            }
         foreach (var side in mission.Sides)
         {
             var before = side.DevelopmentTechs;
@@ -1833,6 +1841,14 @@ public sealed partial class Server
             if (_peerShips.Any(kv => ReferenceEquals(kv.Value.Ship.Mission, mission) && kv.Value.Ship.SideId == side.Id))
                 BroadcastSideTechChange(mission, side);
         }
+    }
+
+    /// <returns>The techs without those that <paramref name="next"/> needs and <paramref name="kept"/> does not.</returns>
+    private static TechTreeBitMask Without(TechTreeBitMask techs, byte[] next, byte[] kept)
+    {
+        var bits = techs.ToBytes();
+        for (int i = 0; i < bits.Length; i++) bits[i] &= (byte)~(next[i] & ~kept[i]);
+        return new(bits);
     }
 
     /// <summary>Simulation work milliseconds, excluding cadence sleep.</summary>

@@ -91,7 +91,8 @@ var hostConfig = QuickPlayProof.Configure(options, new ServerConfig
     {
         DebugMode = true,
         TestHarness = new() { Enabled = true, CharacterNamePrefix = "mcp-", Money = 500000, IgnoreTechGate = true },
-        TestUnlock = new() { Enabled = true, AllTech = Environment.GetEnvironmentVariable("P1051_FIRST_SHIPS") != "1", Money = 500000 },   // 1: only what a base sells at the start
+        TestUnlock = new() { Enabled = true, AllTech = true, Money = 500000,
+            KeepShips = Environment.GetEnvironmentVariable("P1051_KEEP_SHIPS")?.Split(',') ?? [] },   // shapes of ships the bases go on selling
         AdminCheats = new() { Enabled = true, AllowNames = ["mcp-*"] },
     },
     Reconnect = new() { Enabled = true, GraceSeconds = 10 },
