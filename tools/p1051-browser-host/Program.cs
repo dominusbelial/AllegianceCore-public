@@ -82,6 +82,8 @@ var hostConfig = QuickPlayProof.Configure(options, new ServerConfig
     // no plaintext loopback exception, enforced minimum client version.
     MinimumClientVersion = ClientVersion,
     AllowAiPilot = options.AiPilot,
+    // How often every ship's position goes out at least; a skirmish on the desktop has 20.
+    Broadcast = new() { MinUpdateHz = double.TryParse(Environment.GetEnvironmentVariable("P1051_MIN_UPDATE_HZ"), System.Globalization.CultureInfo.InvariantCulture, out double hz) ? hz : 2 },
     Discovery = new() { Enabled = false },
     WebSocket = new() { Enabled = true, Port = 0, BindAddress = "127.0.0.1", AllowedOrigins = [origin],
         KnownProxies = ["127.0.0.1"], AllowLoopbackDevelopment = false, PublicUrl = $"wss://localhost:{options.HttpsPort}/game" },
@@ -201,6 +203,7 @@ var lastControls = new Dictionary<short, (ControlData, int)>();
 try
 {
     Console.WriteLine("P1051_HOST_READY");
+    long nextRound = Environment.TickCount64;
     while (!stopping && Environment.TickCount64 < finishAt && !File.Exists(Path.Combine(scratch, "stop")))
     {
         server.TickSim();
@@ -372,7 +375,10 @@ try
         // No credentials in proof evidence.
         string temp = Path.Combine(scratch, "state.tmp");
         await File.WriteAllTextAsync(temp, JsonSerializer.Serialize(state)); File.Move(temp, Path.Combine(scratch, "state.json"), true);
-        await Task.Delay(50);
+        // One round every 50 ms, with the work inside them: a wait of 50 ms after the work made the game's clock 8 % slow,
+        // and the page showed every ship up to half a second away from where the server had it.
+        nextRound = Math.Max(nextRound + 50, Environment.TickCount64 - 250);
+        if (nextRound - Environment.TickCount64 is > 0 and var rest) await Task.Delay((int)rest);
     }
 }
 finally { await battleBots.DisposeAsync(); stale.Dispose(); if (!proxy.HasExited) { proxy.Kill(); await proxy.WaitForExitAsync(); } }

@@ -51,6 +51,14 @@ bar.addEventListener("click", async event => {
     if (button.id !== "page-open") canvas.focus();
 });
 
+// Alt with a letter, an arrow or Home opens the browser's own menus and pages (Alt+E, Alt+F, Alt+D, Alt+Left); in the game it is the
+// game's. AltGr stays: it writes characters. New tab, new window and close tab (Ctrl+T, Ctrl+N, Ctrl+W) are the browser's outside full screen,
+// no page may take them; the buttons do the same.
+for (const type of ["keydown", "keyup"])
+    addEventListener(type, event => {
+        if (!event.target.closest?.("input, textarea") && (event.altKey || event.key === "Alt") && !event.getModifierState("AltGraph")) event.preventDefault();
+    }, { capture: true });
+
 addEventListener("beforeunload", event => { if (game?.MayNotClose()) event.preventDefault(); });
 
 /** After the first picture: the game can be asked now. */

@@ -32,6 +32,8 @@ public sealed partial class Game1
     {
         _classicEffects = _originalLook || IntroPreferences.Load(_playerPrefsPath).ClassicEffects;
         ShowClassicEffects();
+        // A page asked for Best: what an earlier visit left behind (the classic HUD, the other side of the look key) must not mix with it.
+        if (_bestLook) ApplyLook(WholeLooks.Of(WholeLook.Best), prefs => prefs.OtherLook = null);
     }
 
     /// <summary>The look key: the other side, told by the ships.</summary>
