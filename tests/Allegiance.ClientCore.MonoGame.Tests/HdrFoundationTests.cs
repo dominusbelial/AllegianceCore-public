@@ -293,10 +293,10 @@ public sealed class HdrFoundationTests
         Assert.Null(menu.Activate(state));
         Assert.Equal(OptionsMenuModel.Page.Visuals, menu.Current);
         var rows = menu.Rows(state);
-        Assert.Contains(rows, r => r.Label.StartsWith("HDR scene: on - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("ACES output curve: off - "));
-        int hdrRow = rows.ToList().FindIndex(r => r.Label.StartsWith("HDR scene: "));
-        int acesRow = rows.ToList().FindIndex(r => r.Label.StartsWith("ACES output curve: "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Wide light range (HDR): on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Film-like contrast: off - "));
+        int hdrRow = rows.ToList().FindIndex(r => r.Label.StartsWith("Wide light range (HDR): "));
+        int acesRow = rows.ToList().FindIndex(r => r.Label.StartsWith("Film-like contrast: "));
         Assert.Equal(VisualFlags.HdrPipelineKey, menu.VisualKeyAt(hdrRow, state));
         Assert.Equal(VisualFlags.HdrAcesKey, menu.VisualKeyAt(acesRow, state));
         Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleVisualFlag, rows[hdrRow].Command);

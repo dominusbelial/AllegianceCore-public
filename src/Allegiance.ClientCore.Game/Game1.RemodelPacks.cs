@@ -106,7 +106,7 @@ public sealed partial class Game1
         var status = _remodels!.Status;
         string then = _state == ClientState.Intro ? "   (> opens)" : status.Phase == RemodelPhase.PausedForMatch ? "   (> go on now)"
             : status.Phase == RemodelPhase.Paused ? "   (> go on)" : status.Busy ? "   (> pause)" : "";
-        return "Remodelled ships: " + RemodelPackScreenModel.Short(status) + then;
+        return "Remodelled ships: " + RemodelPackScreenModel.Short(status, UsesBundledRemodel) + then;
     }
 
     /// <summary>In the menus the row opens the screen; in a match it is the choice to go on, or to pause again.</summary>
@@ -121,14 +121,14 @@ public sealed partial class Game1
     /// <summary>ENTER or a click on the row in the panel. Left and right come with the panel's other rows.</summary>
     private void UpdateRemodelRow(KeyboardState keys)
     {
-        var mouse = HudMouse();
+        var mouse = PageMouse(HudMouse());
         bool click = mouse.LeftButton == ButtonState.Pressed && !_panelMouseDown;
         _panelMouseDown = mouse.LeftButton == ButtonState.Pressed;
         if (_remodels is null) return;
         int row = GraphicsRowFor(RemodelRow), place = row - _graphicsFirstRow;
-        int panel = Math.Min(GraphicsPanelHeight(PanelRowCount), GraphicsDevice.Viewport.Height - 64);
+        int panel = Math.Min(GraphicsPanelHeight(PanelRowCount), PageViewport.Height - 64);
         bool hit = click && place >= 0 && place < Math.Max(1, (panel - 105) / 46)
-            && new Rectangle(44, 74 + place * 46, Math.Min(760, GraphicsDevice.Viewport.Width - 48) - 24, 28).Contains(mouse.Position);
+            && new Rectangle(44, 74 + place * 46, Math.Min(760, PageViewport.Width - 48) - 24, 28).Contains(mouse.Position);
         if (hit) _graphicsRow = row;
         if (hit || _graphicsRow == row && keys.IsKeyDown(Keys.Enter) && !_graphicsPrevious.IsKeyDown(Keys.Enter)) UseRemodelRow();
     }
@@ -138,7 +138,7 @@ public sealed partial class Game1
     private (string Label, IntroRect Place)[] RemodelOffer(float w, float h)
     {
         if (_remodels is null || w <= 0 || !QuickPlayOffered) return [];
-        var (label, dismissable) = RemodelPackScreenModel.MainMenu(_remodels.Status, _remodelDismissed);
+        var (label, dismissable) = RemodelPackScreenModel.MainMenu(_remodels.Status, _remodelDismissed || UsesBundledRemodel);
         if (label is null) return [];
         var places = RemodelPackScreenModel.MainMenuPlaces(w, h, IntroEntries, dismissable ? 2 : 1);
         return places.Length == 0 ? [] : dismissable ? [(label, places[0]), (RemodelPackScreenModel.DismissLabel, places[1])] : [(label, places[0])];
@@ -207,7 +207,7 @@ public sealed partial class Game1
         if (_remodels is not { } packs) return;
         _remodelFromOptions = fromOptions;
         packs.Look();   // the player asks: look again, also when it was in vain before
-        _remodelScreen = new() { LookKey = HasShipLooks ? KeyOf(InputActionCatalog.SwitchShipLook).Label : "" };
+        _remodelScreen = new() { CameWithGame = UsesBundledRemodel, LookKey = HasShipLooks ? KeyOf(InputActionCatalog.SwitchShipLook).Label : "" };
         _remodelScreen.Open(packs.Status);
         _remodelWindow = default;
         _introView = IntroView.Remodels;
@@ -283,7 +283,7 @@ public sealed partial class Game1
 
         if (screen.Bar is { } share)
         {
-            plates.Add(new(new RectangleF(bar.X, bar.Bottom, bar.Width, 2), ScreenPlateRole.UnderlineIdle, new Color(0.2f, 0.45f, 0.45f)));
+            plates.Add(new(new RectangleF(bar.X, bar.Bottom, bar.Width, 2), ScreenPlateRole.UnderlineIdle, HudInk.Of(new Color(0.2f, 0.45f, 0.45f))));
             if (share > 0) plates.Add(new(new RectangleF(bar.X, bar.Y, bar.Width * share, bar.Height), ScreenPlateRole.UnderlineActive, title));
         }
         for (int i = 0; i < screen.Buttons.Count; i++)
@@ -291,7 +291,7 @@ public sealed partial class Game1
             bool selected = i == screen.Selected;
             var place = screen.Row(i, w, h);
             var band = new RectangleF(place.X, place.Y, place.Width, place.Height);
-            plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f) * (selected ? 1f : 0.35f)));
+            plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f)) * (selected ? 1f : 0.35f)));
             string label = screen.Buttons[i].Label;
             rows.Add(BandedRow(label, label, band.X + (band.Width - _hudSmall.MeasureString(label).X) / 2f, band.Y + 4f, band, selected,
                 selected ? ScreenInkRole.Title : ScreenInkRole.Body, selected ? title : text));

@@ -295,6 +295,8 @@ public sealed partial class Game1
         _whitePixel.SetData(new[] { Color.White });
         _hudSmall = Content.Load<SpriteFont>("HUD");
         _hudBig = Content.Load<SpriteFont>("HUDLarge");
+        LoadPageFonts();   // LA1
+        LoadClassicFonts();   // CH1
         // P241 — decode the six real original-game *Gaugebmp.mdl gauges from the
         // artwork tree at startup (same runtime .mdl convention as the missile
         // model). Graceful: any missing gauge falls back to procedural bars.
@@ -383,7 +385,7 @@ public sealed partial class Game1
 
         // P249 — whole-mission starmap overlay pane (same SpriteBatch/font
         // plumbing as the HUD and chat overlays).
-        _starmapRenderer = new StarmapRenderer(_spriteBatch, _whitePixel, _hudSmall, GraphicsDevice, _assets);
+        _starmapRenderer = new StarmapRenderer(_spriteBatch, _whitePixel, _hudSmall, GraphicsDevice, _assets, nativeFonts);
         // P272 — its per-cluster info pane (mirrors native's separate
         // SectorInfoPane class, sectormap.cpp:139).
         _sectorInfoPaneRenderer = new SectorInfoPaneRenderer(_spriteBatch, _whitePixel, _hudSmall);

@@ -121,6 +121,10 @@ public sealed class IntroPreferences
     /// <summary>GM3 — the music plays in online matches, too. Needs <see cref="Music"/>. Off by default.</summary>
     public bool OnlineMusic { get; set; }
 
+    /// <summary>LA1 — VR: play in the headset. The start window's switch; <c>--vr</c> does the same for one start without this.
+    /// A port addition, off by default.</summary>
+    public bool VrHeadset { get; set; }
+
     /// <summary>MA-031 — VR: darken the edges of the view while the ship turns or
     /// accelerates hard, and how much. A port addition, off by default.</summary>
     public Vr.VrVignetteLevel VrVignette { get; set; }
@@ -189,9 +193,28 @@ public sealed class IntroPreferences
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Rendering.LookState? OwnLook { get; set; }
 
+    /// <summary>The ships that came with the game (complete edition) have been shown once: from then on the player's own choice counts.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BundledShipsShown { get; set; }
+
     /// <summary>RP1 — the player does not want the main menu to offer the remodelled ships. The options still have them.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool RemodelOfferDismissed { get; set; }
+
+#if !SMALLGAME
+    /// <summary>LA1 — the window the player chose in the start window. Absent: borderless on the monitor the start window is on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public StartWindow.WindowChoice? Window { get; set; }
+    /// <summary>LA1 — the graphics settings the player had made before choosing a preset, offered again beside the presets.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Rendering.QualityState? OwnQuality { get; set; }
+#endif
+    /// <summary>LA1 — the start window's colours, <c>Light</c> or <c>Dark</c>. Absent, or anything else: as the desktop has it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? LauncherTheme { get; set; }
+    /// <summary>LA1 — "do not show again" in the start window.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SkipStartWindow { get; set; }
 
     /// <summary>MA-047 — the look packs that are on, by folder name, in the order they were turned on: the last one wins.
     /// Absent when there are none. A pack that is away for now stays listed.</summary>
@@ -238,6 +261,14 @@ public sealed class IntroPreferences
             if (string.IsNullOrWhiteSpace(json)) return new IntroPreferences();
             var prefs = JsonSerializer.Deserialize<IntroPreferences>(json, JsonOptions) ?? new IntroPreferences();
             prefs.Normalize();
+#if !SMALLGAME
+            // EG1 — once: the saved profile then has the new switches.
+            if ((prefs.Visuals?.MovedTo ?? prefs.OtherLook?.Visuals?.MovedTo) is { } look)
+            {
+                Console.WriteLine($"[look] the profile had the look \"{Rendering.WholeLooks.Name(look)}\" of an older version; it now has that look as it is today");
+                prefs.Save(path, storage);
+            }
+#endif
             return prefs;
         }
         catch (Exception)

@@ -17,17 +17,21 @@ public readonly record struct LoadoutV2Palette(Color Better, Color Worse, Color 
 /// selection and semantic inks; layout owns all bounds and hover hit targets.
 /// Game1 draws the real P519 hull model in ShipPreview before this overlay.
 /// </summary>
-public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, SpriteFont small, SpriteFont big) : IDisposable
+public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, SpriteFont portSmall, SpriteFont portBig) : IDisposable
 {
+    // CH1 — the Classic HUD has its own.
+    private SpriteFont small => HudInk.Font(portSmall);
+    private SpriteFont big => HudInk.Font(portBig);
+
     // Existing ModernHudRenderer cyan/muted/orange; Classic docked screen gold,
     // pale blue and grey. Better/worse reuse the old loadout's fit/no-fit inks.
     public static Color ColorFor(LoadoutV2Ink ink, HudStyle style) => ink switch
     {
         LoadoutV2Ink.Better => new Color(.42f, 1f, .55f),
         LoadoutV2Ink.Worse => new Color(1f, .45f, .42f),
-        LoadoutV2Ink.Accent => style == HudStyle.Modern ? new Color(83, 225, 219) : new Color(255, 217, 115),
-        LoadoutV2Ink.Muted => style == HudStyle.Modern ? new Color(162, 189, 201) : new Color(158, 168, 179),
-        _ => style == HudStyle.Modern ? new Color(224, 236, 238) : new Color(242, 247, 250),
+        LoadoutV2Ink.Accent => style == HudStyle.Modern ? HudInk.Of(new Color(83, 225, 219)) : new Color(255, 217, 115),
+        LoadoutV2Ink.Muted => style == HudStyle.Modern ? HudInk.Of(new Color(162, 189, 201)) : HudInk.Of(new Color(158, 168, 179)),
+        _ => style == HudStyle.Modern ? HudInk.Of(new Color(224, 236, 238)) : HudInk.Of(new Color(242, 247, 250)),
     };
 
     /// <summary>P1042 — the active skin's re-ink; null = the Classic/Modern constants.</summary>
@@ -49,7 +53,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
     {
         _palette = palette;
         var accent = InkColor(LoadoutV2Ink.Accent, style);
-        var background = palette?.Background ?? new Color(.03f, .042f, .058f, .98f);
+        var background = palette?.Background ?? HudInk.Of(new Color(.03f, .042f, .058f, .98f));
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp);
         try
         {
@@ -60,7 +64,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
                 Outline(region, accent * .35f);
             }
             Outline(layout.ShipPreview, accent * .35f);
-            if (layout.OfferCapacity > 0) Fill(layout.OfferViewport, new Color(24, 39, 48));
+            if (layout.OfferCapacity > 0) Fill(layout.OfferViewport, HudInk.Of(new Color(24, 39, 48)));
             foreach (var element in layout.Elements)
             {
                 var bounds = element.TextBounds;
@@ -132,7 +136,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
             Overflow(layout.SlotList, layout.SlotScroll, layout.SlotCapacity - layout.OfferCapacity, frame.Slots.Count, style, layout.Scale);
         }
         finally { batch.End(); }
-        if (hardpoint is not null) DrawHardpoint(hardpoint, layout, style);
+        if (hardpoint is not null) DrawHardpoint(hardpoint, hardpoint.Area ?? layout.CompareArea, layout.Scale, style);
     }
 
     /// <summary>MA-010: so that <see cref="ShopTexts.MaxLength"/> characters fit from 640x480 up.</summary>
@@ -153,16 +157,14 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
 
     public void Dispose() => _previewClip.Dispose();
 
-    private void DrawHardpoint(LoadoutV2HardpointMarker marker, LoadoutV2Layout layout, HudStyle style)
+    internal void DrawHardpoint(LoadoutV2HardpointMarker marker, TouchRect preview, float scale, HudStyle style)
     {
         var device = batch.GraphicsDevice;
         var savedClip = device.ScissorRectangle;
         var savedRasterizer = device.RasterizerState;
-        var preview = marker.Area ?? layout.CompareArea;
-        device.ScissorRectangle = new Rectangle((int)preview.X + 1, (int)preview.Y + 1,
+        device.ScissorRectangle = new Rectangle(device.Viewport.X + (int)preview.X + 1, device.Viewport.Y + (int)preview.Y + 1,
             (int)preview.Width - 2, (int)preview.Height - 2);
         var accent = InkColor(LoadoutV2Ink.Accent, style) * (marker.Occluded ? .4f : 1f);
-        float scale = layout.Scale;
         batch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,
             DepthStencilState.None, _previewClip);
         try
@@ -187,7 +189,7 @@ public sealed class LoadoutV2Renderer(SpriteBatch batch, Texture2D white, Sprite
             float x = Math.Clamp(marker.Point.X + 14 * scale, preview.X + 8 * scale, preview.Right - labelWidth - 8 * scale);
             float y = Math.Clamp(marker.Point.Y - 27 * scale, preview.Y + 8 * scale, preview.Bottom - 54 * scale);
             var bounds = new TouchRect(x, y, labelWidth, 25 * scale);
-            Fill(bounds, new Color(8, 12, 16) * .85f);
+            Fill(bounds, HudInk.Of(new Color(8, 12, 16)) * .85f);
             Text(new(label, marker.Occluded ? LoadoutV2Ink.Muted : LoadoutV2Ink.Accent), bounds, style, .8f * scale);
             if (marker.IsTurret)
             {

@@ -1580,6 +1580,9 @@ public sealed class ShopModel
         BlockReason = null;
     }
 
+    /// <summary>CH1 — the parts the hull comes with: what the original's screen calls "factory spec" (load.cpp:521-533, :1455-1457).</summary>
+    internal IReadOnlyList<ExpandedPartData> FactoryParts => EffectiveHull is { } hull ? [.. DefaultLoadoutFor(hull)] : [];
+
     /// <summary>
     /// P1010 — the Loadout V2 "Revert" action: drop every pending edit and go
     /// back to the docked ship's real loadout. This is the state the shop opens

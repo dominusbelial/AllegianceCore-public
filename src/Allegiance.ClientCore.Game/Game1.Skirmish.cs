@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.MonoGame.Diagnostics;
 using Allegiance.SinglePlayer;
 using Microsoft.Xna.Framework;
@@ -36,7 +37,7 @@ public sealed partial class Game1
         _quickSkirmish = false;
         // P1116 — a panel run uses the offline profile (in-process bots forced, only
         // the fleets its budget carries); a desktop run is the identity function.
-        options = SkirmishProfile.For(_offlinePanel).Apply(options);
+        options = SkirmishProfile.For(_offlinePanel).Apply(options).ForLook(original: _classicEffects);
         if (options.SideSeed is { } sideSeed)
             Console.WriteLine($"[skirmish] start={options.Start} size={options.Size} side={options.PlayerSide} ({SeatName(options.PlayerSide)}) side-seed={sideSeed} race={options.Core.RaceName(options.PlayerCiv)}");
         _skirmishCancel?.Dispose();
@@ -119,9 +120,9 @@ public sealed partial class Game1
     /// </summary>
     private bool HandleIntroTaps()
     {
-        var taps = TouchReleasedPointsNow();
+        var taps = PageTaps();
         if (taps.Count == 0) return false;
-        var vp = HudViewport;
+        var vp = PageViewport;
         foreach (var (x, y) in taps)
         {
             switch (_introView)
@@ -192,6 +193,8 @@ public sealed partial class Game1
             // proof (e.g. Epic for the recorder on/off A-B measurement).
             if (Enum.TryParse<SkirmishSize>(Environment.GetEnvironmentVariable("ALLEGIANCE_SKIRMISH_SIZE"), ignoreCase: true, out var proofSize))
                 observerOptions = observerOptions with { Size = proofSize };
+            if (Environment.GetEnvironmentVariable("ALLEGIANCE_SKIRMISH_TECH") is { Length: > 0 } proofTech)   // CR1 — "unlocked" and so on
+                observerOptions = observerOptions with { TechMode = proofTech };
             BeginSkirmish(observerOptions);
         }
         if (_skirmishStart is { IsCompleted: true } start)
@@ -382,9 +385,10 @@ public sealed partial class Game1
         _skirmishStop.GetAwaiter().GetResult();
     }
 
-    private void DrawSkirmishStatus()
+    /// <summary>What the line at the top says; null without one.</summary>
+    private string? SkirmishStatusText()
     {
-        if (_skirmish is null || _finalShot is not null || _benchmark is not null || (LocalSpectating && (_helpVisible || _keyBindVisible || _creditsVisible))) return;
+        if (_skirmish is null || _finalShot is not null || _benchmark is not null || (LocalSpectating && (_helpVisible || _keyBindVisible || _creditsVisible))) return null;
         string status = _skirmish.Failure ?? _skirmish.Notice ?? (_skirmish.Paused ? "PAUSED"
             : $"Skirmish [{_skirmish.Options.Speed} speed] - " + (_skirmish.PlayerCommands   // AC1
                 ? "You command | I invest | F3 command view" : "AI commander active"));
@@ -396,24 +400,22 @@ public sealed partial class Game1
         else status += LocalSpectating
             ? "   Ctrl+1 Join Alpha   Ctrl+2 Join Bravo   Ctrl+P Pause   Ctrl+F10 End"
             : (_skirmish.Options.Challenge is null ? "   Esc menu: change seat" : "") + "   Ctrl+P Pause   Ctrl+F10 End";
-        _spriteBatch.Begin();
-        _spriteBatch.Draw(_whitePixel, new Rectangle(0, 0, GraphicsDevice.Viewport.Width, LocalSpectating ? 126 : 30), new Color(0, 0, 0, 210));
-        float scale = Math.Min(1f, (GraphicsDevice.Viewport.Width - 24) / _hudSmall.MeasureString(status).X);
-        _spriteBatch.DrawString(_hudSmall, status, new Vector2(12, 6), _skirmish.Failure is null ? Color.Cyan : Color.OrangeRed, 0, Vector2.Zero, scale, SpriteEffects.None, 0);
-        if (LocalSpectating && _observation is { } frame)
+        return status;
+    }
+
+    private void DrawSpectatorLines()
+    {
+        if (_observation is not { } frame) return;
+        _spriteBatch.DrawString(_hudSmall, $"SPECTATING  {_skirmishCamera.Mode}  {TimeSpan.FromSeconds(frame.Seconds):hh\\:mm\\:ss}  {frame.Stage}  | V camera, PgUp/PgDn subject, F8 free, F9 action, F1 help", new Vector2(12, 30), Color.White);
+        for (int i = 0; i < frame.Sides.Length; i++)
         {
-            _spriteBatch.DrawString(_hudSmall, $"SPECTATING  {_skirmishCamera.Mode}  {TimeSpan.FromSeconds(frame.Seconds):hh\\:mm\\:ss}  {frame.Stage}  | V camera, PgUp/PgDn subject, F8 free, F9 action, F1 help", new Vector2(12, 30), Color.White);
-            for (int i = 0; i < frame.Sides.Length; i++)
-            {
-                var side = frame.Sides[i];
-                string research = side.Research.Length > 0 ? side.Research : "No active research";
-                string line = $"{(side.Id == 0 ? "Alpha" : "Bravo")} ({side.Name})   Kills {side.Kills} / Deaths {side.Deaths}   {research}";
-                if (line.Length > 155) line = line[..155];
-                _spriteBatch.DrawString(_hudSmall, line, new Vector2(12, 52 + i * 22), i == 0 ? Color.Cyan : Color.Orange);
-            }
-            string skill = SkirmishSkillCounters(_skirmish.Stats);
-            if (skill.Length > 0) _spriteBatch.DrawString(_hudSmall, skill, new Vector2(12, 98), Color.LightGreen);
+            var side = frame.Sides[i];
+            string research = side.Research.Length > 0 ? side.Research : "No active research";
+            string line = $"{(side.Id == 0 ? "Alpha" : "Bravo")} ({side.Name})   Kills {side.Kills} / Deaths {side.Deaths}   {research}";
+            if (line.Length > 155) line = line[..155];
+            _spriteBatch.DrawString(_hudSmall, line, new Vector2(12, 52 + i * 22), i == 0 ? HudInk.Cyan : Color.Orange);
         }
-        _spriteBatch.End();
+        string skill = SkirmishSkillCounters(_skirmish!.Stats);
+        if (skill.Length > 0) _spriteBatch.DrawString(_hudSmall, skill, new Vector2(12, 98), HudInk.Of(Color.LightGreen));
     }
 }

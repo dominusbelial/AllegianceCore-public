@@ -38,6 +38,16 @@
     <ProjectReference Include="../Allegiance.ClientCore.Vr/Allegiance.ClientCore.Vr.csproj" />
   </ItemGroup>
 
+  <!-- Windows has no OpenXR loader of its own and a headset's program does not put one where the game would find it, so
+       VR could not start there. The loader is Khronos' build (Apache 2.0); it finds the active runtime by itself. -->
+  <ItemGroup>
+    <PackageReference Include="OpenXR.Loader" Version="1.0.10.2" ExcludeAssets="all" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RuntimeIdentifier)' == 'win-x64' or ('$(RuntimeIdentifier)' == '' and '$(OS)' == 'Windows_NT')">
+    <None Include="$(PkgOpenXR_Loader)/native/x64/release/bin/openxr_loader.dll" Link="openxr_loader.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <None Include="../Allegiance.ClientCore.Vr/Native/LICENSE-OpenXR-Loader.txt" Link="LICENSE-OpenXR-Loader.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- P217 — the real quick-chat (SonicChat) system is parsed at runtime from
          the original's own data files, shipped verbatim as raw text into the
@@ -62,6 +72,8 @@
     <None Update="Content/Vfx/README.md" CopyToOutputDirectory="PreserveNewest" />
     <!-- GM1 — the port's own music, read as it is by GameScore. -->
     <None Update="Content/Music/*" CopyToOutputDirectory="PreserveNewest" />
+    <!-- LA1 — the picture behind the main menu (credit: CREDITS.md). -->
+    <None Update="Content/Menu/*" CopyToOutputDirectory="PreserveNewest" />
 
     <!-- P547 — the compiled shader bytecode (.ogl.mgfxo) is OUR data (built
          from src/Allegiance.ClientCore.Game/Shaders/*.fx by

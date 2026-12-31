@@ -24,6 +24,7 @@ public sealed partial class Game1
             _pageSky = null;
             return;
         }
+        if (_menuSky == _nativeSky && PreparePageSky(OriginalMenuSector)) return;
         if (_frame.Sky is { } here && PreparePageSky(here)) return;
         DataClusterIGC? next = null;
         lock (_session.Gate)

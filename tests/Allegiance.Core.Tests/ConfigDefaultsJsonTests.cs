@@ -107,6 +107,7 @@ public sealed class ConfigDefaultsJsonTests
             Assert.Equal("auto", c.LiveSettings.TimeDilation);
             Assert.True(c.LiveSettings.AutoNextMatch.Enabled);
             Assert.Equal(30, c.LiveSettings.AutoNextMatch.IntermissionSeconds);
+            Assert.False(c.LiveSettings.AutoNextMatch.SingleMatch);
             // Exercise the native payday gate with the values from JSON. With
             // either lost AllowDevelopments initializer no side receives income.
             mission.Stage = Allegiance.Core.Sim.MissionStage.Started;

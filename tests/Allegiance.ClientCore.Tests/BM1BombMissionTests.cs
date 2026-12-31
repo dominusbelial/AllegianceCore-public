@@ -255,7 +255,7 @@ public sealed class BM1BombMissionTests
     }
 
     [Theory]
-    [InlineData(200, 10, 4, 8)] [InlineData(60, 3, 2, 3)] [InlineData(5, 1, 1, 2)]
+    [InlineData(200, 10, 2, 8)] [InlineData(60, 3, 2, 3)] [InlineData(5, 1, 2, 2)]
     public void Every_skirmish_has_them_with_a_team_for_its_size_but_no_challenge(int side, int escorts, int nanites, int wing)
     {
         var args = SkirmishBotsHost.SpawnArguments([side, side], paceHome: false, earlyStrikeDeadline: null);

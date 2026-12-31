@@ -162,6 +162,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
     private readonly VertexPositionColorTexture[] _disc = new VertexPositionColorTexture[DiscSections * 12];
     private BasicEffect? _quadEffect;
     private BasicEffect? _flareEffect;
+    private BasicEffect? _rimEffect;
     private long _frame;
 
     private sealed class Entry
@@ -710,7 +711,11 @@ public sealed class AlephGlimpseRenderer : IDisposable
         float sy = (0.5f - p.Y / p.W * 0.5f) * h;
         if (sx < 0 || sx > w || sy < 0 || sy > h) return;       // off screen → no flare
         float viewDepth = -(Vector3.Transform(center, view).Z); // positive view depth
-        if (flareOccluded(v.WarpId, (int)sx, (int)sy, viewDepth)) return; // hidden behind geometry
+        if (flareOccluded(v.WarpId, (int)sx, (int)sy, viewDepth)) // hidden behind geometry
+        {
+            DrawRimLight(view, projection, center, v);
+            return;
+        }
 
         float s = v.Strength;
         var prevBlend = _gd.BlendState;
@@ -743,6 +748,39 @@ public sealed class AlephGlimpseRenderer : IDisposable
 
         _gd.BlendState = prevBlend;
         _gd.SamplerStates[0] = prevSampler;
+    }
+
+    /// <summary>How far the light of a hidden flash reaches: warp radii, and at least this share of the distance.</summary>
+    public const float RimReachRadii = 5f, RimReachDistance = 0.14f, RimStrength = 0.85f;
+    /// <summary>The bright part close to the outline, as a share of the reach.</summary>
+    public const float RimCore = 0.55f;
+
+    /// <summary>The light of a flash behind a rock: a soft glow at the aleph's own distance, tested against the scene's
+    /// depth, so that the rock stays dark and the light stands round its outline. Only with a new look, which draws inside
+    /// the scene.</summary>
+    private void DrawRimLight(Matrix view, Matrix projection, Vector3 center, in Visible v)
+    {
+        if (AlephLookShape.Of(Visuals) == AlephLook.Classic) return;
+        _rimEffect ??= new BasicEffect(_gd) { TextureEnabled = true, Texture = _flareTexture, VertexColorEnabled = true };
+        (_rimEffect.World, _rimEffect.View, _rimEffect.Projection) = (Matrix.Identity, view, projection);
+        float half = Math.Max(v.WarpRadius * RimReachRadii, v.Dist * RimReachDistance);
+        var up = Math.Abs(Vector3.Dot(v.Direction, Vector3.Up)) > 0.99f ? Vector3.Forward : Vector3.Up;
+        var right = Vector3.Normalize(Vector3.Cross(up, v.Direction));
+        var upv = Vector3.Cross(v.Direction, right);
+        var ink = new Color(0.72f, 0.86f, 1f, v.Strength * RimStrength);
+        var (blend, depth, raster) = (_gd.BlendState, _gd.DepthStencilState, _gd.RasterizerState);
+        (_gd.BlendState, _gd.DepthStencilState, _gd.RasterizerState) = (BlendState.Additive, DepthStencilState.DepthRead, RasterizerState.CullNone);
+        for (int pass = 0; pass < _rimEffect.CurrentTechnique.Passes.Count; pass++)
+        {
+            _rimEffect.CurrentTechnique.Passes[pass].Apply();
+            for (int layer = 0; layer < 2; layer++)
+            {
+                FillQuad(center, right, upv, layer == 0 ? half : half * RimCore, 1f);
+                for (int k = 0; k < _quad.Length; k++) _quad[k].Color = ink;
+                _gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _quad, 0, _quad.Length, QuadIndices, 0, 2);
+            }
+        }
+        (_gd.BlendState, _gd.DepthStencilState, _gd.RasterizerState) = (blend, depth, raster);
     }
 
     private void DrawQuad(BasicEffect effect, Vector2 center, float halfW, float halfH, Color color)
@@ -824,6 +862,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
         _roundMask?.Dispose();
         _quadEffect?.Dispose();
         _flareEffect?.Dispose();
+        _rimEffect?.Dispose();
         // The sky tiers are owned by Game1 (see SkySource) — never disposed here.
     }
 }

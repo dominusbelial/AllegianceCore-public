@@ -58,7 +58,7 @@ public sealed class IncrementalSurface
                 byte g = (byte)MathF.Round(((v & _green) >> 5) / 63f * 255f);
                 byte b = (byte)MathF.Round((v & _blue) / 31f * 255f);
                 int d = (y * Width + x) * 4;
-                bool transparent = colorKey && (r * 299 + g * 587 + b * 114) / 1000 <= 10;
+                bool transparent = colorKey && MdlTextureDecoder.IsSkyBacking(r, g, b, x == 0 || x == Width - 1 || Row + y == 0 || Row + y == Height - 1);
                 rgba[d] = transparent ? (byte)0 : r; rgba[d + 1] = transparent ? (byte)0 : g;
                 rgba[d + 2] = transparent ? (byte)0 : b; rgba[d + 3] = transparent ? (byte)0 : (byte)255;
             }

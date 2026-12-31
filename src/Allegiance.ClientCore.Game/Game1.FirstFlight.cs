@@ -114,11 +114,11 @@ public sealed partial class Game1
         _firstFlightPromptBox = box;
         int inset = _dockedActive ? 16 : 10;
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, box, new Color(4, 14, 20, 225));
+        _spriteBatch.Draw(_whitePixel, box, HudInk.Of(new Color(4, 14, 20, 225)));
         for (int i = 0; i < lines.Count; i++)
             _spriteBatch.DrawString(font, lines[i],
                 new Vector2(box.X + inset, box.Y + (_dockedActive ? 8 : 7) + i * font.LineSpacing * scale),
-                Color.LightCyan, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+                HudInk.LightCyan, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         _spriteBatch.End();
     }
 
@@ -140,7 +140,7 @@ public sealed partial class Game1
         _skirmishError = "";
         _handoffMouseDown = true;            // a held button or key from the lesson is not a choice
         _iEnter = _iEsc = _iUp = _iDown = true;
-        _handoffMouse = PointerMouse.Position;
+        _handoffMouse = PageMouse(PointerMouse).Position;
         IsMouseVisible = true;
         _introView = IntroView.TrainingHandoff;
         _state = ClientState.Intro;
@@ -149,7 +149,7 @@ public sealed partial class Game1
 
     private void UpdateTrainingHandoff(KeyboardState ks, bool up, bool down, bool enter, bool esc)
     {
-        var mouse = _proofEnabled && _proofMouse is { } scripted ? scripted : PointerMouse;
+        var mouse = PageMouse(_proofEnabled && _proofMouse is { } scripted ? scripted : PointerMouse);
         bool pressed = mouse.LeftButton == ButtonState.Pressed;
         bool click = pressed && !_handoffMouseDown && (IsActive || _proofEnabled);
         _handoffMouseDown = pressed;
@@ -160,7 +160,7 @@ public sealed partial class Game1
         }
         if (up && !_iUp) _handoff.Move(-1);
         if (down && !_iDown) _handoff.Move(1);
-        var vp = GraphicsDevice.Viewport;
+        var vp = PageViewport;
         int hit = IntroScreenModel.HitRow(
             IntroLayout.Compute(vp.Width, vp.Height, TrainingHandoffModel.RowCount).Rows, mouse.X, mouse.Y);
         if (hit >= 0 && (click || mouse.Position != _handoffMouse)) _handoff.Selected = hit;

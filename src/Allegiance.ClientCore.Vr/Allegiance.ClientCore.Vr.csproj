@@ -6,8 +6,8 @@
        the MonoGame reference below is PrivateAssets="All", the repo's shared
        library pattern, so the head keeps supplying its own framework (Android)
        and no DesktopGL native payload rides along into the APK. Silk.NET ships
-       the managed bindings only: the native openxr_loader comes from the user's
-       OpenXR runtime install on the desktop (ALLEGIANCE_OPENXR_LOADER, see
+       the managed bindings only: the native openxr_loader is Khronos' own on Windows
+       (below), comes from the system on Linux (ALLEGIANCE_OPENXR_LOADER, see
        VrOptions) and from the Khronos Android AAR in the APK on the Quest. -->
 
   <PropertyGroup>

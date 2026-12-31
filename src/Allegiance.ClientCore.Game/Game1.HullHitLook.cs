@@ -20,13 +20,14 @@ public sealed partial class Game1
     /// <summary>Android stays classic: nobody has measured it there.</summary>
     private bool HullHitLookOn => HullHitShape.Of(_visuals) != HullHitLook.Classic && !OperatingSystem.IsAndroid();
 
-    /// <summary>Takes one hit that reached the hull. False: draw it the classic way. That is also the answer for a rock: there is no plating
-    /// to throw sparks and no current to run over it.</summary>
+    /// <summary>Takes one hit that reached the hull. False: draw it the classic way. A rock has no plating to throw sparks and no current to
+    /// run over it: <see cref="AddRockHit"/> takes those.</summary>
     private bool AddHullHitLook(HullHitEntity hit, short me, Vector3 cameraEye, in Matrix view, in Matrix projection)
     {
-        if (!HullHitLookOn) return false;
+        if (!HullHitLookOn && !RockHitsOn) return false;
         var kind = HullOf(hit);
-        if (kind is null) return false;
+        if (kind is null) return AddRockHit(hit);   // IB1
+        if (!HullHitLookOn) return false;
         if (VrRepeatPass) return true;
         BurstAt(kind.Value, hit.TargetId, PoseConverter.ToXna(hit.Position), PoseConverter.ToXna(hit.Normal),
             hit.Radius > 0f ? hit.Radius : HullHitSparkParticles.ShipRadiusDefault, HitStrength(hit), me, cameraEye, view, projection);

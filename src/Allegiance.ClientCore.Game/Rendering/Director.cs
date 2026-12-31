@@ -13,6 +13,8 @@ public enum ShotKind
     FlyByTarget,  // native cmExternalFlyByTarget generic external framing the subject
     Target,       // native cmExternalTarget
     Station,      // native cmExternalStation
+    Hold,         // AP1B: the F11 view, behind the ship on the line to its target
+    Launch,       // AP1B: ahead of the ship, with what it left behind it
     Pass,         // P565 InspectorFlyBy cinematic pass path along the subject
 }
 
@@ -31,7 +33,11 @@ public enum SubjectCategory
 /// caller's interest score (higher = more compelling). The caller (Game1)
 /// gathers and scores these from the live world each frame.</summary>
 public readonly record struct DirectorSubject(
-    Vector3 Position, SubjectCategory Category, float Interest, string Label);
+    Vector3 Position, SubjectCategory Category, float Interest, string Label)
+{
+    /// <summary>F2H — what it is, not where it stands in the list, which is made anew for every frame; 0 when unknown.</summary>
+    public long Key { get; init; }
+}
 
 /// <summary>The per-frame world facts the director needs to decide. Pure and
 /// free of the Game's world types so the planner is unit-testable.</summary>
@@ -74,6 +80,9 @@ public sealed partial class Director
     // current editorial state
     private ShotKind _kind = ShotKind.Orbit;
     private int _subjectIndex = -1;          // index into the most recent snapshot
+    private long _subjectKey;                // F2H: the same subject in the next one
+    private Vector3 _anchor;                 // what the rig rode along with in the last frame
+    private (ShotKind Kind, long Key) _anchored;
     private double _timeInShot;              // seconds in the current shot
     private double _dwell;                   // seconds before the next shot
 
@@ -91,6 +100,7 @@ public sealed partial class Director
         _timeInShot = 0.0;
         _dwell = 4.0;
         _subjectIndex = -1;
+        _subjectKey = 0;
         _havePose = false;
         ShotChanges = 0;
     }
@@ -124,6 +134,9 @@ public sealed partial class Director
     /// <see cref="Update"/> (testable; -1 = no subject, chasing the ship).</summary>
     public int SubjectIndex => _subjectIndex;
 
+    /// <summary>The key of what the current shot films, 0 for none.</summary>
+    internal long SubjectOnFilm => _subjectKey;
+
     /// <summary>Total accumulated dwell of the current shot (testable).</summary>
     public double TimeInShot => _timeInShot;
 
@@ -152,10 +165,13 @@ public sealed partial class Director
 
         _timeInShot += dt;
         bool shotChanged = false;
+        if (_subjectKey != 0) _subjectIndex = IndexOfKey(snap, _subjectKey);   // gone: the next shot
         if (_timeInShot >= _dwell || _subjectIndex < 0 || _subjectIndex >= snap.Subjects.Count)
         {
             PickShot(snap, ref shotChanged);
+            _subjectKey = _subjectIndex >= 0 && _subjectIndex < snap.Subjects.Count ? snap.Subjects[_subjectIndex].Key : 0;
         }
+        RideAlong(snap);
 
         var (targetEye, targetLook, targetUp) = BuildTarget(snap, shipBackward, ownRadius);
 
@@ -225,6 +241,24 @@ public sealed partial class Director
             if (roll <= acc) return i;
         }
         return snap.Subjects.Count - 1;
+    }
+
+    private static int IndexOfKey(DirectorSnapshot snap, long key)
+    {
+        for (int i = 0; i < snap.Subjects.Count; i++)
+            if (snap.Subjects[i].Key == key) return i;
+        return -1;
+    }
+
+    /// <summary>F2H — the rig moves with what it films, so that it does not trail behind a fast ship. A leap (an aleph, a launch) is no motion.</summary>
+    private void RideAlong(DirectorSnapshot snap)
+    {
+        bool subject = _subjectKey != 0 && _kind is (ShotKind.Target or ShotKind.FlyByTarget or ShotKind.Station or ShotKind.Pass);
+        var at = subject ? snap.Subjects[_subjectIndex].Position : snap.OwnPosition;
+        var what = (_kind, subject ? _subjectKey : 0);
+        var moved = at - _anchor;
+        if (_havePose && what == _anchored && moved.LengthSquared() < Leap * Leap) { _eye += moved; _lookAt += moved; }
+        (_anchor, _anchored) = (at, what);
     }
 
     private static int IndexOfBest(DirectorSnapshot snap, SubjectCategory cat)

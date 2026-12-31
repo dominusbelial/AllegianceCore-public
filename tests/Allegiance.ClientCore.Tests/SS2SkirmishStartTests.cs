@@ -31,6 +31,17 @@ public sealed class SS2SkirmishStartTests
         Assert.Equal(2, Enumerable.Range(0, 64).Select(_ => new SkirmishOptions().OnDrawnSide().PlayerSide).Distinct().Count());
     }
 
+    [Fact]
+    public void A_full_sector_hurts_only_in_the_original_look_and_where_others_or_a_result_count()
+    {
+        static string Rule(SkirmishOptions options, bool original) => options.ForLook(original).CreateConfig("artwork").Sim.CrowdingPenalty;
+        Assert.Equal("off", Rule(new(), original: false));
+        Assert.Equal("native", Rule(new(), original: true));
+        Assert.Equal("native", Rule(new() { HostLan = true }, original: false));
+        Assert.Equal("native", Rule(new() { Seed = 7 }, original: false));
+        Assert.Equal("native", new SkirmishOptions().CreateConfig("artwork").Sim.CrowdingPenalty);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(1)]

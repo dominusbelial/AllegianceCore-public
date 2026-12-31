@@ -129,6 +129,7 @@ internal sealed partial class BotManager
             else if (double.IsNaN(bot.FlyingSince))
             {
                 bot.FlyingSince = now;
+                bot.MissionGathersSince = double.NaN;   // each bomber waits for its own wing
                 bot.RoleChosen = bot.MannedLastLife = false;
                 bot.Wait = HangarWait.None;
                 bot.Role = "fighter";   // it was for the shop; which moments follow is for the ship to say
@@ -196,6 +197,16 @@ internal sealed partial class BotManager
             }
             if (bomber >= 0 && bomberHops < 0) bomberHops = Hops(world.Ships[bomber].SectorId);
 
+            int guards = 0;
+            if (bomber >= 0 && world.Ships[bomber] is { Latest: { } hers } escorted)
+            {
+                float mine = escorted.SectorId == sector ? (hers.Position - at).LengthSquared() : float.MaxValue;
+                foreach (var ship in world.Ships.Values)
+                    if (ship.ShipId != my && ship.ShipId != bomber && ship.SideId == bot.Side && ship.SectorId == escorted.SectorId && ship is { StationId: < 0, ParentId: < 0, IsDead: false, Latest: { } theirs }
+                        && !Catalog.IsLifepodHull(ship.HullId) && !FliesBomber(ship.HullId) && CombatTargetSelector.ClassifyTargetId(ship.HullId) != BotTargetClass.MinerDrone
+                        && (theirs.Position - hers.Position).LengthSquared() < mine) guards++;
+            }
+
             int crowd = 0;
             foreach (var middle in enemies)
             {
@@ -222,6 +233,7 @@ internal sealed partial class BotManager
                     && (mate.SectorId != sector || mate.Latest is not { } its || its.Velocity.Length() >= StandsStill),
                 CanRescue = HullCan(me.HullId, DataHullTypeIGC.HabmRescue), Pod = pod, PodDistance = podAt,
                 HasNanite = HasNanite(bot), Bomber = bomber, BomberHops = bomber < 0 ? 0 : bomberHops, BomberHull = bomberHull, BomberAtBase = bomberAtBase,
+                BomberGuards = guards, BomberDistance = bomber >= 0 && world.Ships[bomber] is { Latest: { } there } guarded && guarded.SectorId == sector ? (there.Position - at).Length() : float.MaxValue,
                 FliesBomber = FliesBomber(me.HullId),
                 Base = target?.StationId ?? -1, BaseHere = far == 0,
                 BaseHull = far == 0 && world.StationLive.TryGetValue(target!.Value.StationId, out var live) ? live.HullFraction : 1f,
@@ -257,7 +269,7 @@ internal sealed partial class BotManager
         {
             KeyMoment.FlightHome => FlyHomeForRepairs(bot, cs, now),
             KeyMoment.EscortBomber or KeyMoment.HealBomber or KeyMoment.BombRun when !bot.Facts.FliesBomber => WithTheBomber(bot, cs, subject, now),
-            KeyMoment.BombRun => LeadTheBombRun(bot, cs, subject, sector, now, bot.Facts.Wing, double.PositiveInfinity),
+            KeyMoment.BombRun => LeadTheBombRun(bot, cs, subject, sector, now, bot.Facts.Wing, HeroWingPatience),
             KeyMoment.BaseKill => HitTheBase(bot, cs, subject, now),
             KeyMoment.Duel => Engage(bot, cs, subject, now),
             KeyMoment.NovaBomb => FlyInto(bot, bot.CrowdAt),
@@ -266,8 +278,26 @@ internal sealed partial class BotManager
             _ => false,
         };
         if (!flown && bot.HeroShip is null && bot.Facts.HasNanite) flown = ServeWithNanites(bot, cs, sector, now);
+        if (!flown && bot.Facts.FliesBomber && !bot.EconomyFree && !KillsGame(cs)) flown = PushOn(bot, cs, sector, now);
         if (flown) bot.LastCluster = sector;
         return flown;
+    }
+
+    /// <summary>A bomber between two moments, or while no enemy base is known: on towards the base or the front, else beside a friend. It never
+    /// turns to a fighter; what follows in the decision pass would.</summary>
+    private bool PushOn(ActiveBot bot, ConnectionSession cs, short sector, double now)
+    {
+        if (bot.Facts.Base >= 0 && LeadTheBombRun(bot, cs, bot.Facts.Base, sector, now, bot.Facts.Wing, HeroWingPatience)) return true;
+        bot.TargetId = null;
+        if (bot.TargetSector is { } goal && goal != sector)
+        {
+            List<short>? path;
+            lock (cs.Gate) path = cs.World.Graph?.FindShortestPath(sector, goal);
+            if (path is { Count: >= 2 } && TransitWarp(cs, bot, sector, path[1])) return true;
+        }
+        if (bot.Facts.Friend >= 0 && FlyWithTheWing(bot, cs, bot.Facts.Friend, sector)) return true;
+        LoiterCombat(bot, now);
+        return true;
     }
 
     private bool FlyHomeForRepairs(ActiveBot bot, ConnectionSession cs, double now)
@@ -329,16 +359,18 @@ internal sealed partial class BotManager
 
     private bool FetchPod(ActiveBot bot, ConnectionSession cs, short pod, Vector3 at, Orientation facing, double now, double lasted, double most)
     {
-        Vector3 goal;
+        ShipState mine, its;
         lock (cs.Gate)
         {
-            if (!cs.World.Ships.TryGetValue(pod, out var ship) || ship.Latest is not { } pose || !Catalog.IsLifepodHull(ship.HullId)) return false;
-            goal = pose.Position + MeetingPoint(pose.Position - at, pose.Velocity, MaxSpeed(ActualHullId(bot)));
+            if (!cs.World.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } own
+                || !cs.World.Ships.TryGetValue(pod, out var ship) || ship.Latest is not { } pose || !Catalog.IsLifepodHull(ship.HullId)) return false;
+            mine = new(own.Position, own.Orientation, own.Velocity);
+            its = new(pose.Position, pose.Orientation, pose.Velocity);
         }
         if (lasted > most) { bot.TriedPods.Add(pod); return false; }   // missed it: no second try
         bot.TargetId = null;
         if (TryDodgeGoal(cs, bot, at, out var dodge)) CombatFlyTo(bot, dodge, 15f, 200f, 0);
-        else cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
+        else cs.CommandControls(FlyToMeet(ActualHullId(bot), mine, its), 0);
         return true;
     }
 
@@ -368,6 +400,8 @@ internal sealed partial class BotManager
     /// <summary>Beside the nearest friend, or through the aleph to it. On the way to the front not beside one who stands still.</summary>
     private static bool FlyWithTheWing(ActiveBot bot, ConnectionSession cs, short friend, short sector)
     {
+        // Two who follow each other would fly straight out of the sector: whoever is out too far turns back, the other one comes along.
+        if (TryCsPose(cs, bot.ShipId, out var at, out _) && LoitersTooFarOut(bot, cs, at)) return false;
         Vector3 place = default;
         List<short>? path = null;
         lock (cs.Gate)
@@ -449,14 +483,15 @@ internal sealed partial class BotManager
     /// aleph the pod has to fly through anyway. True when it flies to such a ship.</summary>
     private bool PodCallsForLift(ActiveBot bot, ConnectionSession cs, short sector, double now)
     {
-        Vector3 at, goal = default;
-        Orientation facing;
+        Vector3 at;
+        ShipState mine, lift = default;
         short rescuer = -1, asks = -1;
         lock (cs.Gate)
         {
             var world = cs.World;
             if (!world.Ships.TryGetValue(bot.ShipId, out var me) || me.Latest is not { } pose) return false;
-            (at, facing) = (pose.Position, pose.Orientation);
+            at = pose.Position;
+            mine = new(at, pose.Orientation, pose.Velocity);
             float speed = MathF.Max(40f, MaxSpeed(me.HullId)), best = PodCallsWithin / speed;
             if (sector == bot.PodStationSector) best = MathF.Min(best, (bot.PodStationCenter - at).Length() / speed);
             float nearest = float.MaxValue;
@@ -476,7 +511,7 @@ internal sealed partial class BotManager
                 float closing = speed - (d > 1f ? its.Velocity * offset / d : 0f), time = d / MathF.Max(closing, 1f);
                 if (closing < speed * 0.5f || time >= best) continue;
                 (best, rescuer) = (time, ship.ShipId);
-                goal = its.Position + MeetingPoint(offset, its.Velocity, speed);
+                lift = new(its.Position, its.Orientation, its.Velocity);
             }
         }
         if (bot.Calls.MayCall(CallPickup, now)) QuickCall(bot, cs, CallPickup);
@@ -488,7 +523,7 @@ internal sealed partial class BotManager
         bot.SeeksLift = rescuer >= 0;
         if (rescuer < 0) return false;
         if (TryDodgeGoal(cs, bot, at, out var dodge)) CombatFlyTo(bot, dodge, 15f, 200f, 0);
-        else cs.CommandControls(AutopilotSteering.Pursue(at, facing, goal), 0);
+        else cs.CommandControls(FlyToMeet(ActualHullId(bot), mine, lift), 0);
         return true;
     }
 

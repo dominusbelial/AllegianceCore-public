@@ -397,15 +397,16 @@ public sealed class FlareOcclusionProbe
         _reportLatency = 0;
     }
 
-    /// <summary>Map a top-left-origin screen pixel onto the linear-depth target
-    /// (OpenGL render targets are bottom-left origin, hence the Y flip).</summary>
+    /// <summary>Map a top-left-origin screen pixel onto the linear-depth target. The row is
+    /// not mirrored: MonoGame stores render targets top row first
+    /// (<see cref="DepthTextureBinding.RowsMirrored"/>).</summary>
     public static bool TryPixel(int screenX, int screenY, int viewWidth, int viewHeight,
         int depthWidth, int depthHeight, out int x, out int y)
     {
         x = y = -1;
         if (viewWidth <= 0 || viewHeight <= 0 || depthWidth <= 0 || depthHeight <= 0) return false;
         x = (int)(screenX * (double)depthWidth / viewWidth);
-        y = depthHeight - 1 - (int)(screenY * (double)depthHeight / viewHeight);
+        y = (int)(screenY * (double)depthHeight / viewHeight);
         if (x < 0 || y < 0 || x >= depthWidth || y >= depthHeight) return false;
         return true;
     }

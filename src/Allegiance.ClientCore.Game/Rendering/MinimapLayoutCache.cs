@@ -10,14 +10,14 @@ public sealed class MinimapLayoutCache
     private readonly List<StarmapLayout.ClusterSite> _sites = [];
     private readonly List<ClusterInfo.WarpEdge> _edges = [];
     private MinimapLayout? _layout;
-    private (short? Current, float Width, float Height, string Key) _key;
+    private (short? Current, float Width, float Height, string Key, bool Classic, bool Native) _key;
     private Func<string, Vector2>? _measure;
 
     public MinimapLayout Get(IReadOnlyList<StarmapLayout.ClusterSite> sites,
         IReadOnlyList<ClusterInfo.WarpEdge> edges, short? current, float width, float height,
         Func<string, Vector2> measure, string expandKey = "TAB")
     {
-        var key = (current, width, height, expandKey);
+        var key = (current, width, height, expandKey, HudInk.Classic, HudInk.NativePlaces);   // CH1 — another font, another place
         if (_layout is not null && _key == key && ReferenceEquals(measure, _measure)
             && Same(_sites, sites) && Same(_edges, edges)) return _layout;
         _key = key; _measure = measure;

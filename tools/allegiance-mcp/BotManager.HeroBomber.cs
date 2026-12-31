@@ -17,7 +17,10 @@ internal sealed partial class BotManager
     private const float HeroGuardRadius = 1500f, HeroLeash = 2500f, HeroRepairReach = 1200f, HeroDockRing = 700f, HeroWingAhead = 1500f, HeroWingLead = 200f, HeroWingEnters = 1200f, HeroWingSees = 6000f, HeroDangerRadius = 2500f;
     private const double HeroWingPatience = 45;
 
-    private int _heroTeams, _heroAllEscorts, _heroAllNanites, _heroWing;
+    /// <summary>Below this a repair of a bomber counts as one: smaller damage comes and goes with every bump.</summary>
+    private const float BomberRepairStart = 0.97f;
+
+    private int _heroTeams, _heroAllEscorts, _heroNanites, _heroWing;
     private readonly Dictionary<short, (double Since, bool Few, bool Most)> _heroWingAsked = [];   // since when a person's bomber is docked, and what it was told
     private double _heroCheckAt = double.NegativeInfinity;
 
@@ -43,9 +46,9 @@ internal sealed partial class BotManager
         int index = Partition?.Index ?? 0, count = Partition?.Count ?? 1;
         _heroTeams = teams.Teams;
         _heroWing = teams.Wing;
-        (_heroAllEscorts, _heroAllNanites) = (teams.Teams * teams.Escorts, teams.Teams * teams.Nanites);
+        (_heroAllEscorts, _heroNanites) = (teams.Teams * teams.Escorts, teams.Nanites);
         if (teams.Teams > 0)
-            Console.WriteLine($"[hero] {teams.Teams} bomber(s) of each side get {teams.Escorts} escort(s) and {teams.Nanites} nanite pilot(s); from this program {HeroShare(_heroAllEscorts, index, count)} and {HeroShare(_heroAllNanites, index, count)}");
+            Console.WriteLine($"[hero] {teams.Teams} bomber(s) of each side get {teams.Escorts} escort(s), from this program {HeroShare(_heroAllEscorts, index, count)}; every bomber on a run gets {teams.Nanites} nanite pilot(s), a person's one more");
     }
 
     internal static int HeroShare(int total, int index, int count) => total / count + (index < total % count ? 1 : 0);
@@ -54,6 +57,19 @@ internal sealed partial class BotManager
     /// so that the teams come out equal.</summary>
     internal static int HeroTeamOf(int total, int index, int count, int n, int teams) =>
         (Enumerable.Range(0, index).Sum(i => HeroShare(total, i, count)) + n) % teams;
+
+    /// <summary>The nanite pilots program <paramref name="index"/> brings: <paramref name="each"/> for every bomber and one more for a person's.
+    /// The first pilots of all bombers come before the second ones, and the first bomber before the others. A place belongs to the same program
+    /// for as long as its bomber lives.</summary>
+    internal static List<short> HeroNanitePlaces(IReadOnlyList<short> bombers, short? person, int each, int index, int count)
+    {
+        var places = new List<short>();
+        if (each > 0)
+            for (int n = 0; n <= each; n++)
+                foreach (short id in bombers)
+                    if ((n < each || id == person) && ((ushort)id + n) % count == index) places.Add(id);
+        return places;
+    }
 
     private static bool HeroPerson(ClientWorld world, ShipEntity ship) => ship.Player is { IsHuman: true } && !KnownBot(world, ship);
 
@@ -83,19 +99,27 @@ internal sealed partial class BotManager
                 short leader = MissionLeader(side.Key);   // BM1
                 int teams = _heroTeams > 0 ? _heroTeams : leader >= 0 ? 1 : 0;
                 if (teams == 0 && !side.Any(b => b.HeroShip is not null)) continue;
-                List<short> heroes;
+                List<short> heroes, bombers;
+                bool flown;   // the first is a person's
                 var sectors = new Dictionary<short, short>();
                 bool Lives(short id) { lock (eyes.Gate) return eyes.World.Ships.TryGetValue(id, out var ship) && HeroBomber(eyes.World, ship, side.Key, leader); }
                 short? person = null;   // a mission's leader, or else a person: it comes before all others
                 lock (eyes.Gate)
                 {
                     heroes = HeroBombers(eyes.World, side.Key, teams, leader);
-                    foreach (short id in heroes) sectors[id] = HeroSector(eyes.World, eyes.World.Ships[id]);
+                    bombers = HeroBombers(eyes.World, side.Key, Math.Max(teams, HeroWingSize(side.Key, heroes.Count > 0 ? heroes[0] : (short)-1)), leader);
+                    foreach (short id in bombers) sectors[id] = HeroSector(eyes.World, eyes.World.Ships[id]);
+                    flown = heroes.Count > 0 && HeroPerson(eyes.World, eyes.World.Ships[heroes[0]]);
                     if (heroes.Count > 0 && (heroes[0] == leader || HeroPerson(eyes.World, eyes.World.Ships[heroes[0]]))) person = heroes[0];
                 }
                 foreach (var bot in side)
-                    if (bot.HeroShip is { } old && (bot.HeroWing ? !HeroWingServes(bot) || old != person && bot.HeroWingBase is null : !HeroServes(bot) || !Lives(old) || _heroTeams == 0 && old != leader))
+                    if (bot.HeroShip is { } old && (bot.HeroWing ? !HeroWingServes(bot) || old != person && bot.HeroWingBase is null : !HeroServes(bot) || !Lives(old) || _heroTeams == 0 && (leader < 0 || !bot.HeroNanite && old != leader)))
                         (bot.HeroShip, bot.HeroWing, bot.HeroWingBase) = (null, false, null);
+                float Way(ActiveBot bot, short hero)   // the closest pilot goes
+                {
+                    if (!TryCsPose(bot.Cs!, bot.ShipId, out var here, out _)) return float.MaxValue;
+                    lock (eyes.Gate) return eyes.World.Ships.TryGetValue(hero, out var ship) && ship.StationId < 0 && ship.Latest is { } pose ? (pose.Position - here).LengthSquared() : 0f;
+                }
                 bool Near(ActiveBot bot, short hero)
                 {
                     lock (eyes.Gate)
@@ -106,10 +130,11 @@ internal sealed partial class BotManager
                 if (heroes.Count == 0) continue;
                 foreach (bool nanite in new[] { true, false })
                 {
-                    int all = HeroAll(nanite), index = Partition?.Index ?? 0, count = Partition?.Count ?? 1;
-                    int total = HeroShare(all, index, count);
+                    int all = _heroTeams == 0 ? _missionTeam.Escorts : _heroAllEscorts, index = Partition?.Index ?? 0, count = Partition?.Count ?? 1;
                     var free = side.Where(b => HeroServes(b) && (nanite ? IsSupport(b) && HasNanite(b) : !IsSupport(b) && IsFinaleFighter(b))).ToList();
-                    var wanted = Enumerable.Range(0, total).Select(n => HeroTeamOf(all, index, count, n, teams))
+                    var places = nanite ? HeroNanitePlaces(bombers, flown ? heroes[0] : null, _heroTeams == 0 ? _missionTeam.Nanites : _heroNanites, index, count) : [];
+                    int total = nanite ? places.Count : HeroShare(all, index, count);
+                    var wanted = nanite ? places : Enumerable.Range(0, total).Select(n => HeroTeamOf(all, index, count, n, teams))
                         .Where(team => team < heroes.Count).Select(team => heroes[team]).ToList();   // the other places stay open for the next bombers
                     foreach (var bot in free) if (bot.HeroShip is { } has) wanted.Remove(has);
                     int members = free.Count(b => b.HeroShip is not null);
@@ -117,7 +142,8 @@ internal sealed partial class BotManager
                     {
                         if (members >= total && hero != person) break;
                         var pick = free.Where(b => b.HeroShip is null || members >= total && b.HeroShip != person).Where(b => Near(b, hero))
-                            .OrderBy(b => b.HeroShip is null ? 0 : 1).ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? 0 : 1).ThenBy(b => b.ShipId).FirstOrDefault();
+                            .OrderBy(b => b.HeroShip is null ? 0 : 1).ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? 0 : 1)
+                            .ThenBy(b => CsSector(b.Cs!) == sectors[hero] ? Way(b, hero) : 0f).ThenBy(b => b.ShipId).FirstOrDefault();
                         if (pick is null) continue;
                         if (pick.HeroShip is null) members++;
                         pick.HeroShip = hero; pick.HeroNanite = nanite; pick.TargetId = null;
@@ -182,8 +208,6 @@ internal sealed partial class BotManager
             || bot.OrderedCommand is { } order && (leader < 0 || bot.PlayerOrder == order)) return false;
         lock (cs.Gate) return cs.World.Ships.TryGetValue(bot.ShipId, out var own) && own.StationId < 0 && HeroBomber(cs.World, own, bot.Side);
     }
-
-    private int HeroAll(bool nanite) => _heroTeams == 0 ? nanite ? _missionTeam.Nanites : _missionTeam.Escorts : nanite ? _heroAllNanites : _heroAllEscorts;
 
     private static bool HeroServes(ActiveBot bot)
     {
@@ -288,6 +312,13 @@ internal sealed partial class BotManager
         return true;
     }
 
+    /// <summary>Whom the guards may go for: only ships their side sees. The server also tells the position of the others, and the AI pilot
+    /// fired at a ship that was not on the player's screen (Domingo 2026-12-31).</summary>
+    internal static List<ShowcaseFinale.EscortEnemy> HeroEnemies(ClientWorld world, short side, short sector, Vector3 bomber) =>
+        [.. world.Ships.Values.Where(s => s.SideId >= 0 && s.SideId != side && !world.AreAllied(side, s.SideId) && s.Visible
+                && s.SectorId == sector && s.Latest is not null && !Catalog.IsLifepodHull(s.HullId))
+            .Select(s => new ShowcaseFinale.EscortEnemy(s.ShipId, s.Latest!.Position, s.Latest.Velocity, (s.Latest.Position - bomber).Length() < 700f))];
+
     /// <summary>The nearest enemy ship with people in its turrets that can reach the bomber: it does more harm than any fighter. The caller holds the gate.</summary>
     private static short? HeroDanger(ClientWorld world, List<ShowcaseFinale.EscortEnemy> enemies, Vector3 bomber)
     {
@@ -325,6 +356,25 @@ internal sealed partial class BotManager
             foreach (short to in exits.Values.Distinct().Where(d => next is { } n ? d == n : d != sector).Order())
                 if (TryFindWarpTo(cs, sector, to, exits, out var at, out _) && (mouth is not { } best || (at - home).Length() < (best - home).Length())) mouth = at;
         return mouth is { } m && (m - home).Length() > 1f ? (m - home).Normalize() : new Vector3(0, 0, -1);
+    }
+
+    /// <summary>The repairs of a bomber's own nanite pilots, counted and written down like all others.</summary>
+    private void NoteBomberRepair(ActiveBot bot, short bomber, short sector, float hull, bool near, double now)
+    {
+        bot.SupportHoldSeen = now;
+        if (bot.SupportHoldTarget is { } held && (held != bomber || hull >= 1f))
+        {
+            if (held == bomber)
+            {
+                SupportCompleted(bot, now - bot.SupportHoldSince);
+                Console.WriteLine(FormattableString.Invariant($"[support] {bot.Name} ship={bot.ShipId} side={bot.Side} repaired=team-bomber target={bomber} seconds={now - bot.SupportHoldSince:F0} from={bot.SupportHoldLast:F3}"));
+            }
+            bot.SupportHoldTarget = null;
+        }
+        if (bot.SupportHoldTarget is not null || !near || hull is <= 0f or >= BomberRepairStart) return;
+        (bot.SupportHoldTarget, bot.SupportHoldSince, bot.SupportHoldLast) = (bomber, now, hull);
+        SupportStarted(bot);
+        Console.WriteLine(FormattableString.Invariant($"[support] {bot.Name} ship={bot.ShipId} side={bot.Side} repair=team-bomber target={bomber} sector={sector} hull={hull:F3}"));
     }
 
     private bool TryDriveHeroTeam(ActiveBot bot, ConnectionSession cs, double now)
@@ -365,10 +415,7 @@ internal sealed partial class BotManager
                 place = at + pose.Orientation.GetRight() * spot.X + pose.Orientation.GetUp() * spot.Y + pose.Orientation.GetBackward() * spot.Z + velocity;
             }
             if (goal == sector && !bot.HeroNanite)
-                foreach (var enemy in cs.World.Ships.Values)
-                    if (enemy.SideId >= 0 && enemy.SideId != bot.Side && !cs.World.AreAllied(bot.Side, enemy.SideId) && !enemy.IsNotVisible && !enemy.IsDead && !enemy.IsGone
-                        && enemy.SectorId == sector && enemy.Latest is { } e && !Catalog.IsLifepodHull(enemy.HullId))
-                        enemies.Add(new(enemy.ShipId, e.Position, e.Velocity, (e.Position - at).Length() < 700f));
+                enemies = HeroEnemies(cs.World, bot.Side, sector, at);
             if (goal == sector && !bot.HeroNanite) danger = HeroDanger(cs.World, enemies, at);
             if (goal == sector) place = AroundFields(pos, place, EnemyFields(cs.World, bot.Side, sector));
         }
@@ -381,9 +428,10 @@ internal sealed partial class BotManager
         if (bot.HeroNanite)
         {
             bot.TargetId = whole < 1f ? id : null;
+            NoteBomberRepair(bot, id, sector, whole, (at - pos).Length() < HeroRepairReach, now);
             if (whole is > 0f and < 1f && (at - pos).Length() < HeroRepairReach)
                 FlyRepairTarget(bot, cs, new(id, false, sector, at, velocity, radius, HullFraction: whole));
-            else CombatFlyTo(bot, place, 15f, 120f, 0);
+            else if (!TryGuardFire(bot, cs, pos, sector, at, HeroRepairReach)) CombatFlyTo(bot, place, 15f, 120f, 0);
             return true;
         }
         // Half of the guards take the ship with gunners; the others keep the fighters away.

@@ -23,6 +23,7 @@ public sealed partial class Game1
             foreach (var blast in world.Explosions)
                 if (blast.ClusterId == sector) _sceneExplosions.Add(blast);
             _ejectBlasts.AppendExplosions(world, _sceneExplosions);
+            PrepareBaseEnd(world, sector, now);
             _ejectSoundEvents.Clear();
             _ejectBlasts.TakeSoundEvents(world, _ejectSoundEvents);
             _ejectBlastCueCount += _ejectSoundEvents.Count;
@@ -43,6 +44,7 @@ public sealed partial class Game1
     private void ResetEjectBlasts()
     {
         _ejectBlasts.Reset();
+        _baseEnd?.Reset();
         _sceneExplosions.Clear();
         _ejectSoundEvents.Clear();
     }

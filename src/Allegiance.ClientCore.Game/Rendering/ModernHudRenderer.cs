@@ -865,6 +865,12 @@ public partial class ModernHudRenderer : HudRenderer, IDisposable
             Mark("Ripcord countdown");
         }
     }
+    /// <summary>DH1 — one run in the large font, sharp at every size; <paramref name="height"/> is that of a line in pixels. Inside the
+    /// caller's batch.</summary>
+    internal void DrawSharp(string text, Vector2 at, Color ink, float height) => _bigSdf.Draw(_sb, text, at, ink, height * 1.2f / _big.LineSpacing);
+    internal void PrepareSharp(float height) => _bigSdf.Prepare(height * 1.2f / _big.LineSpacing);
+    internal float MeasureSharp(string text, float height) => text.Length == 0 ? 0f : _big.MeasureString(text).X * height * 1.2f / _big.LineSpacing;
+
     public void Dispose() { _smallSdf.Dispose(); _bigSdf.Dispose(); }
 }
 

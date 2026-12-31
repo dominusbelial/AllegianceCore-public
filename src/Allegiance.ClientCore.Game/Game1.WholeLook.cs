@@ -22,7 +22,7 @@ public sealed partial class Game1
     {
         Visuals = WholeLooks.Pick(_visuals), Sky = LaunchOptions.EffectiveSkyTier(_skyTier),
         Remodelled = _nativeShipRenderer?.Look == ShipLook.Remodelled,
-        NewSoundMix = _sound?.NewMix ?? _optionsPrefs?.NewSoundMix ?? true, NewEffects = _sound?.NewEffects ?? _optionsPrefs?.NewEffects ?? true,
+        NewSoundMix = _newMixChosen ?? _optionsPrefs?.NewSoundMix ?? true, NewEffects = _sound?.NewEffects ?? _optionsPrefs?.NewEffects ?? true,
         ClassicEffects = _classicEffects, HudSkin = _hudSettings.Skin,
     };
 
@@ -34,11 +34,15 @@ public sealed partial class Game1
         ShowClassicEffects();
     }
 
-    /// <summary>The look key: the other side, with whatever the player had changed there.</summary>
+    /// <summary>The look key: the other side, told by the ships.</summary>
     private void SwitchWholeLook()
     {
-        if (!HasShipLooks) return;
-        bool toOriginal = _nativeShipRenderer.Look == ShipLook.Remodelled;
+        if (HasShipLooks) ShowSide(toOriginal: _nativeShipRenderer.Look == ShipLook.Remodelled);
+    }
+
+    /// <summary>One side, with whatever the player had changed there. LA1's start window asks for it by name, also without a remodel pack.</summary>
+    private void ShowSide(bool toOriginal)
+    {
         var left = LookNow();
         var next = IntroPreferences.Load(_playerPrefsPath).OtherLook ?? WholeLooks.Of(toOriginal ? WholeLook.Original : WholeLook.New);
         next.Remodelled = !toOriginal;   // the side is told by the ships
@@ -64,6 +68,7 @@ public sealed partial class Game1
         _classicEffects = look.ClassicEffects;
         ShowClassicEffects();
         if (HasShipLooks) ShowShipLook(look.Remodelled ? ShipLook.Remodelled : ShipLook.Classic);
+        _newMixChosen = look.NewSoundMix;
         if (_sound is { } sound)
         {
             if (SoundManager.NewMixSupported) sound.NewMix = look.NewSoundMix;
@@ -89,6 +94,7 @@ public sealed partial class Game1
 
     private void ShowClassicEffects()
     {
+        if (_upscaling is not null) SyncHdMaterialMode();   // no detailed textures in the original look; the player's setting stays
         if (_trailRenderer is not null) _trailRenderer.Classic = _classicEffects;
         if (_damageDebrisRenderer is not null) _damageDebrisRenderer.Classic = _classicEffects;
         if (_engineTrailRenderer is not null) _engineTrailRenderer.Classic = _classicEffects;

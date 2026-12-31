@@ -19,17 +19,19 @@ public sealed class SideSelectOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
-    private static readonly Color Backdrop = new(0.006f, 0.009f, 0.013f, 0.968f);
-    private static readonly Color PanelBg = new(0.022f, 0.034f, 0.050f, 0.952f);
-    private static readonly Color PanelBorder = new(0.72f, 0.80f, 0.50f);
-    private static readonly Color TitleColor = new(0.94f, 0.96f, 0.86f);
-    private static readonly Color ItemColor = new(0.88f, 0.92f, 0.88f);
-    private static readonly Color HighlightColor = new(0.60f, 1.00f, 0.66f);
-    private static readonly Color MutedColor = new(0.50f, 0.55f, 0.55f);
-    private static readonly Color HintColor = new(0.60f, 0.68f, 0.64f);
+    private static readonly HudInk Backdrop = new(0.006f, 0.009f, 0.013f, 0.968f);
+    private static readonly HudInk PanelBg = new(0.022f, 0.034f, 0.050f, 0.952f);
+    private static readonly HudInk PanelBorder = new(0.72f, 0.80f, 0.50f);
+    private static readonly HudInk TitleColor = new(0.94f, 0.96f, 0.86f);
+    private static readonly HudInk ItemColor = new(0.88f, 0.92f, 0.88f);
+    private static readonly HudInk HighlightColor = new(0.60f, 1.00f, 0.66f);
+    private static readonly HudInk MutedColor = new(0.50f, 0.55f, 0.55f);
+    private static readonly HudInk HintColor = new(0.60f, 0.68f, 0.64f);
 
     private const float Padding = 24f;
     private const float LineGap = 3f;
@@ -39,8 +41,8 @@ public sealed class SideSelectOverlayRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the side-select panel for the given
@@ -67,7 +69,7 @@ public sealed class SideSelectOverlayRenderer
         float panelX = MathF.Max(12f, (w - panelW) / 2f);
         float panelY = MathF.Max(12f, (h - panelH) / 2f);
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(0, 0, w, h, Backdrop);
@@ -82,7 +84,7 @@ public sealed class SideSelectOverlayRenderer
                 bool isTitle = r.Kind == SideSelectLayout.Kind.Title;
                 var f = isTitle ? _big : _small;
                 var c = ColorFor(r);
-                _sb.DrawString(f, r.Text, new Vector2(panelX + Padding, y), c, 0f,
+                _sb.Text(f, r.Text, new Vector2(panelX + Padding, y), c, 0f,
                     Vector2.Zero, 1f, SpriteEffects.None, 0f);
                 y += f.LineSpacing + LineGap;
             }

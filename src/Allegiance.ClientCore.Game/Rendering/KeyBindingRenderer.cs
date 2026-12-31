@@ -20,18 +20,19 @@ public sealed class KeyBindingRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
     private readonly KeyBindingController _ctl;
 
-    private static readonly Color PanelBg = new(0.012f, 0.028f, 0.038f, 0.96f);
-    private static readonly Color PanelBorder = new(0.16f, 0.42f, 0.40f);
-    private static readonly Color HeaderColor = new(0.42f, 0.94f, 0.88f);
-    private static readonly Color GroupTitleColor = new(0.50f, 0.90f, 0.78f);
-    private static readonly Color KeyColor = new(1.00f, 0.90f, 0.55f);
-    private static readonly Color DescColor = new(0.85f, 0.93f, 0.92f);
-    private static readonly Color SelBg = new(0.06f, 0.30f, 0.28f, 0.55f);
-    private static readonly Color WarnColor = new(1.00f, 0.62f, 0.30f);
-    private static readonly Color NoteColor = new(0.58f, 0.74f, 0.72f);
+    private static readonly HudInk PanelBg = new(0.012f, 0.028f, 0.038f, 0.96f);
+    private static readonly HudInk PanelBorder = new(0.16f, 0.42f, 0.40f);
+    private static readonly HudInk HeaderColor = new(0.42f, 0.94f, 0.88f);
+    private static readonly HudInk GroupTitleColor = new(0.50f, 0.90f, 0.78f);
+    private static readonly HudInk KeyColor = new(1.00f, 0.90f, 0.55f);
+    private static readonly HudInk DescColor = new(0.85f, 0.93f, 0.92f);
+    private static readonly HudInk SelBg = new(0.06f, 0.30f, 0.28f, 0.55f);
+    private static readonly HudInk WarnColor = new(1.00f, 0.62f, 0.30f);
+    private static readonly HudInk NoteColor = new(0.58f, 0.74f, 0.72f);
 
     public const float RowHeight = 20f;
     private const float Padding = 18f;
@@ -41,7 +42,7 @@ public sealed class KeyBindingRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
+        _smallPort = small;
         _ctl = ctl;
     }
 
@@ -58,7 +59,7 @@ public sealed class KeyBindingRenderer
         float innerTop = panelY + 52f;
         float innerBottom = panelY + panelH - 46f;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -92,6 +93,7 @@ public sealed class KeyBindingRenderer
             for (int i = 0; i < rows.Count; i++)
                 if (!rows[i].Header && rows[i].Action == _ctl.CurrentAction) { selRow = i; break; }
 
+            float column = KeyColumn(_small, _ctl);
             int visRows = Math.Max(1, (int)MathF.Floor((innerBottom - innerTop) / RowHeight));
             int firstRow = Math.Max(0, selRow - visRows / 2);
             for (int i = firstRow; i < Math.Min(firstRow + visRows, rows.Count); i++)
@@ -105,14 +107,14 @@ public sealed class KeyBindingRenderer
                 string action = rows[i].Action!;
                 if (i == selRow)
                     FillRect(innerX - 4f, ry, panelW - 2f * Padding + 8f, RowHeight - 2f, SelBg);
-                Draw(action.Replace("TK_", ""), new Vector2(innerX, ry), DescColor, 1f);
+                Draw(_ctl.TitleOf(action), new Vector2(innerX, ry), DescColor, 1f);
                 // P941 — the label carries the mouse/wheel binding too
                 // (native mouseButtonCommandMap, defaultinputmap.mdl:109-116).
                 var label = _ctl.Map.LabelOf(action);
                 var kl = _small.MeasureString(label);
-                Draw(label, new Vector2(innerX + 330f, ry), KeyColor, 1f);
-                Draw(_ctl.DefinitionOf(action).Description,
-                    new Vector2(innerX + 330f + kl.X + 16f, ry), NoteColor, 0.82f);
+                Draw(label, new Vector2(innerX + column, ry), KeyColor, 1f);
+                Draw(Description(_small, _ctl.ExplanationOf(action), panelX + panelW - Padding - (innerX + column + kl.X + 16f)),
+                    new Vector2(innerX + column + kl.X + 16f, ry), NoteColor, 0.82f);
             }
 
             // Footer: phase message + nav hint.
@@ -129,11 +131,38 @@ public sealed class KeyBindingRenderer
         KeyBindPhase.Browse =>
             "CONTROLS - pick a command, press Enter to rebind (Esc closes)",
         KeyBindPhase.Capture =>
-            $"REBIND {_ctl.CapturingAction} - press the new key (Esc cancels)",
+            $"REBIND {_ctl.TitleOf(_ctl.CapturingAction!)} - press the new key (Esc cancels)",
         KeyBindPhase.Conflict => "CONFLICT - that key is taken",
         KeyBindPhase.ConfirmReset => "RESET KEY BINDINGS",
         _ => "CONTROLS",
     };
+
+    /// <summary>What the keys do, in fewer words where the long line would leave the panel.</summary>
+    public static string Hint(SpriteFont small, float room)
+    {
+        string[] lines =
+        [
+            "Up/Down = move   Enter = pick   P = layout preset   R = reset to defaults   Space = OK (save)   Esc = cancel (discard)",
+            "Up/Down = move   Enter = pick   P = preset   R = reset   Space = OK   Esc = cancel",
+            "Enter = pick  P = preset  R = reset  Space = OK  Esc = cancel",
+        ];
+        // Both screens centre the line at its full width and draw it at 0.9.
+        return Array.Find(lines, line => small.MeasureString(line).X <= room) ?? lines[^1];
+    }
+
+    /// <summary>LA1 — where the keys stand: right of the longest name, so that no name runs into its key.</summary>
+    public static float KeyColumn(SpriteFont small, KeyBindingController ctl)
+    {
+        float column = 330f;
+        foreach (string action in ctl.Actions) column = MathF.Max(column, small.MeasureString(ctl.TitleOf(action)).X + 14f);
+        return column;
+    }
+
+    /// <summary>An explanation as far as it fits into the panel; it is drawn at <see cref="DescriptionScale"/>.</summary>
+    public static string Description(SpriteFont small, string text, float room)
+        => ChatLineTruncationCache.FitToWidth(text, room, t => small.MeasureString(t).X * DescriptionScale);
+
+    public const float DescriptionScale = 0.82f;
 
     private void DrawFooter(float panelX, float panelY, float panelH, float w)
     {
@@ -144,13 +173,13 @@ public sealed class KeyBindingRenderer
         bool warn = _ctl.Phase is KeyBindPhase.Conflict or KeyBindPhase.ConfirmReset;
         Draw(msg, new Vector2((w - sz.X) / 2f, my), warn ? WarnColor : NoteColor, 1f);
 
-        string hint = "Up/Down = move   Enter = pick   P = layout preset   R = reset to defaults   Space = OK (save)   Esc = cancel (discard)";
+        string hint = Hint(_small, w * 0.72f - 2f * Padding);
         var hz = _small.MeasureString(hint);
         Draw(hint, new Vector2((w - hz.X) / 2f, panelY + panelH - 40f), NoteColor, 0.9f);
     }
 
     private void Draw(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_small, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_small, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void FillRect(float x, float y, float w, float h, Color color) =>

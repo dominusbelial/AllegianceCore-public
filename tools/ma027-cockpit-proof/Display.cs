@@ -312,7 +312,7 @@ sealed partial class CockpitProof
         Redraw();
         var lost = Pixels();
         Check(State == CockpitInteriorState.Drawn, $"{at} display: a lost target leaves the cabin ({State})");
-        Check(Flat(lost, corners), $"{at} display: a plain dark panel without a target");
+        Check(Flat(lost, corners, $"{at} without a target"), $"{at} display: a plain dark panel without a target");
         Check(!Flat(good, corners), $"{at} display: text with one");
         Fly("a lost target");
         Check(Panel.TargetsMade == targets + 1, $"{at} display: one new target after a loss, not {Panel.TargetsMade - targets}");
@@ -327,7 +327,7 @@ sealed partial class CockpitProof
         AllowDisplayUpdate();
         Redraw();
         var failed = Pixels();
-        Check(State == CockpitInteriorState.Drawn && Panel.Screen is null && Flat(failed, corners), $"{at} display: a plain dark panel after an error ({State})");
+        Check(State == CockpitInteriorState.Drawn && Panel.Screen is null && Flat(failed, corners, $"{at} after an error"), $"{at} display: a plain dark panel after an error ({State})");
         font.SetValue(Panel, kept2);
         // A working one for the checks that follow.
         Panel.Dispose();
@@ -338,13 +338,19 @@ sealed partial class CockpitProof
     }
 
     /// <summary>One colour, but for the soft edge of a hole: nothing brighter than the dark panel.</summary>
-    private bool Flat(Color[] pixels, Vector2[] corners)
+    private bool Flat(Color[] pixels, Vector2[] corners, string? wanted = null)
     {
         for (int y = (int)corners[0].Y + 3; y < corners[2].Y - 3; y++)
             for (int x = (int)corners[0].X + 3; x < corners[2].X - 3; x++)
             {
                 var p = pixels[y * Size.X + x];
-                if (p.R > 14 || p.G > 20 || p.B > 24) return false;
+                if (p.R <= 14 && p.G <= 20 && p.B <= 24) continue;
+                if (wanted is not null)   // what is there instead, for whoever reads the failure
+                {
+                    Console.WriteLine($"MA028 {wanted}: {p} at {x},{y}");
+                    Save("bright-" + wanted.Replace(' ', '-'), pixels);
+                }
+                return false;
             }
         return true;
     }

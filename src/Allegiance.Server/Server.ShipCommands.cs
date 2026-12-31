@@ -101,6 +101,7 @@ public sealed partial class Server
     /// </summary>
     private void HandleBoardShip(ConnectionId from, LiveShip live, BoardShip req)
     {
+        if (live.Ship.Mission is { } match && InFinishedMatch(match)) return;   // see ApplyLoadout
         var ship = live.Ship;
         var mission = ship.Mission;
         if (mission is null || mission.Stage != MissionStage.Started)
@@ -2924,7 +2925,13 @@ public sealed partial class Server
                 // P1030 — native CreateAndAddPart leaves m_mountedFraction = 0
                 // (Igc/shipIGC.h:1490-1512): a salvage pickup mounts over the
                 // normal 1/MountRate instead of arriving armed.
-                if (ship.MountPart(partType, offer.Amount, mount, fractionMounted: 0) is null)
+                // PZ1 — native answers with ADD_PART(164) alone (FedSrv.CPP:6120-6138). A LOADOUT_CHANGE before it
+                // already holds the new part, and the client then adds its amount a second time.
+                MountedPart? fresh;
+                _loadoutCommandDepth++;
+                try { fresh = ship.MountPart(partType, offer.Amount, mount, fractionMounted: 0); }
+                finally { _loadoutCommandDepth--; }
+                if (fresh is null)
                 {
                     Console.WriteLine($"[treasureack] {from} ship {ship.Id}: REFUSED fresh mount of part {offer.PartTypeId} at mount {mount} — ship already at the 255-part wire ceiling; offer dropped");
                             return;
@@ -2980,6 +2987,14 @@ public sealed partial class Server
         public short Amount { get; set; }
     }
 
+    /// <summary>A match that is over, whose players have not all been moved to the next one yet.</summary>
+    private bool InFinishedMatch(Mission mission)
+    {
+        foreach (var tail in _pendingRotations)
+            if (ReferenceEquals(tail.Old, mission)) return true;
+        return false;
+    }
+
     private void ApplyLoadout(ConnectionId from, LiveShip live, BuyLoadoutRequest buy)
     {
         var ship = live.Ship;
@@ -2987,6 +3002,13 @@ public sealed partial class Server
         if (mission is null)
         {
             Console.WriteLine($"[loadout] {from} ship {ship.Id}: no mission (ship not placed) — cannot apply loadout");
+            return;
+        }
+        // The hand-over to the next match takes several ticks. A ship bought and launched in the finished one meanwhile was
+        // announced to clients that had already cleared their ships, and stayed there as a ghost that pilots escorted.
+        if (InFinishedMatch(mission))
+        {
+            ConsoleLog.Write($"[loadout] {from} ship {ship.Id}: its match is over — ignored");
             return;
         }
 

@@ -322,8 +322,8 @@ public sealed partial class Game1
         buttons.Clear();
         if (_bombPopup is not { IsOpen: true } popup || _state != ClientState.Flying || _hudHidden || _frame.Result is not null) return;
         bool modern = ActiveHud.Id == HudSkinIds.Modern;
-        var ink = modern ? new Color(120, 220, 255) : new Color(255, 200, 60);
-        var plain = modern ? Color.White : new Color(255, 236, 190);
+        var ink = modern ? new Color(120, 220, 255) : PortLineInk;
+        var plain = modern ? Color.White : HudInk.Classic ? Color.White : new Color(255, 236, 190);
         var vp = GraphicsDevice.Viewport;
         float scale = 0.8f * Math.Clamp(vp.Height / 1080f, 1f, 2f);
         int line = (int)MathF.Ceiling(_hudSmall.LineSpacing * scale) + 4, pad = (int)(10 * scale);
@@ -342,7 +342,7 @@ public sealed partial class Game1
 
         void Write(string text, int x, int y, Color colour) => _spriteBatch.DrawString(_hudSmall, HudFormat.Printable(text), new Vector2(x, y + 2), colour, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-        _spriteBatch.Draw(_whitePixel, _bombBox, new Color(8, 12, 18, 225));
+        _spriteBatch.Draw(_whitePixel, _bombBox, PortLinePlate(new Color(8, 12, 18, 225)));
         _spriteBatch.Draw(_whitePixel, new Rectangle(_bombBox.X, _bombBox.Y, width, 2), ink);
         if (popup.Left(_nowSeconds) is not null)   // the time as a bar as well: seen without reading
             _spriteBatch.Draw(_whitePixel, new Rectangle(_bombBox.X, _bombBox.Bottom - 3, (int)(width * popup.Share(_nowSeconds)), 3), ink);

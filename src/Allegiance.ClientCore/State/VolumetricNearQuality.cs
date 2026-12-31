@@ -17,6 +17,9 @@ public static class VolumetricNearQuality
     /// <summary>The compiled near shader (<c>Shaders/VolumetricNear.fx</c>).</summary>
     public const string ShaderPath = "Content/Shaders/VolumetricNear.ogl.mgfxo";
 
+    /// <summary>UL2 — the fire of the Ultra look (<c>Shaders/VolumetricUltra.fx</c>), sampled by the same rules.</summary>
+    public const string UltraShaderPath = "Content/Shaders/VolumetricUltra.ogl.mgfxo";
+
     /// <summary>EDGE in the shader: the share of a volume's radius that can hold anything visible.</summary>
     public const float Edge = 0.85f;
 
@@ -75,10 +78,10 @@ public static class VolumetricNearQuality
     }
 
     /// <summary>Resolution and steps for every volume, with the total within
-    /// <paramref name="budget"/> wherever the ladder allows it.</summary>
-    public static Choice[] Plan(IReadOnlyList<Volume> volumes, float viewportHeight, float budget)
+    /// <paramref name="budget"/> wherever the ladder allows it. <paramref name="into"/>: an array of that size to use again.</summary>
+    public static Choice[] Plan(IReadOnlyList<Volume> volumes, float viewportHeight, float budget, Choice[]? into = null)
     {
-        var plan = new Choice[volumes.Count];
+        var plan = into is not null && into.Length == volumes.Count ? into : new Choice[volumes.Count];
         foreach (var rung in Ladder)
         {
             for (int i = 0; i < plan.Length; i++) plan[i] = At(volumes[i], viewportHeight, rung);

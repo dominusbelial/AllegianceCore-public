@@ -67,7 +67,7 @@ public sealed partial class Server
             Environment.GetEnvironmentVariable("ALLEGIANCE_BROADCAST_SNAPSHOT")) || _broadcastInterestTiersEnabled;
         _broadcastEncodeOnceEnabled = ResolveEncodeOnceFlag(_config.Broadcast?.EncodeOnce ?? true,
             Environment.GetEnvironmentVariable("ALLEGIANCE_BROADCAST_ENCODE_ONCE"), _broadcastSnapshotEnabled) || _broadcastInterestTiersEnabled;
-        _broadcastPendingStreamIndex = ResolvePendingStreamIndexFlag(_config.Broadcast?.PendingStreamIndex ?? false,
+        _broadcastPendingStreamIndex = ResolvePendingStreamIndexFlag(_config.Broadcast?.PendingStreamIndex ?? true,
             Environment.GetEnvironmentVariable("ALLEGIANCE_BROADCAST_PENDING_STREAM_INDEX"));
         Console.WriteLine($"[boot] broadcast.pendingStreamIndex = {_broadcastPendingStreamIndex}");
         Console.WriteLine($"[boot] broadcast.interestTiers = {_broadcastInterestTiersEnabled}");

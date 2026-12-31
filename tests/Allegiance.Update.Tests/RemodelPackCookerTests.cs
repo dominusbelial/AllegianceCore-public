@@ -144,4 +144,43 @@ public sealed class RemodelPackCookerTests : IDisposable
         var error = Record.Exception(action);
         return (error as RemodelPackException ?? (error as AggregateException)?.InnerExceptions.OfType<RemodelPackException>().FirstOrDefault())?.Message ?? "no refusal";
     }
+
+    /// <summary>Two parts that touch, some bytes in front, and a picture that must stay.</summary>
+    [Fact]
+    public void Rounded_meshes_keep_their_shape_and_parts_that_touch_still_do()
+    {
+        var random = new Random(5);
+        var file = new List<byte>(new byte[52]);
+        float[] shared = [12.3456789f, -7.654321f, 3.1415927f];
+        for (int part = 0; part < 2; part++)
+        {
+            file.AddRange(BitConverter.GetBytes(30)); file.AddRange(BitConverter.GetBytes(90));
+            for (int i = 0; i < 30; i++)
+            {
+                float a = random.NextSingle() * 6f, scale = part == 0 ? 100f : 3f;
+                float[] v = [random.NextSingle() * scale, random.NextSingle() * scale, random.NextSingle() * scale, random.NextSingle(), random.NextSingle(), MathF.Cos(a), MathF.Sin(a), 0f];
+                if (i == 0) shared.CopyTo(v, 0);
+                foreach (float one in v) file.AddRange(BitConverter.GetBytes(one));
+            }
+            for (int i = 0; i < 90; i++) file.AddRange(BitConverter.GetBytes((ushort)random.Next(30)));
+        }
+        byte[] old = [.. file], now = RemodelPackCooker.RoundMeshes(old);
+        Assert.Equal(old.Length, now.Length);
+        const int first = 60, second = 60 + 30 * 32 + 180 + 8;
+        Assert.Equal(now[first..(first + 12)], now[second..(second + 12)]);
+        int changed = 0;
+        foreach (int start in new[] { first, second })
+        {
+            for (int i = 0; i < 240; i++)
+            {
+                float a = BitConverter.ToSingle(old, start + i * 4), b = BitConverter.ToSingle(now, start + i * 4);
+                Assert.True(MathF.Abs(a - b) <= (i % 8 < 3 ? 100f / 65536 : i % 8 < 5 ? 1f / 16384 : 1f / 512) * 1.01f);
+                if (a != b) changed++;
+            }
+            Assert.Equal(old[(start + 960)..(start + 1140)], now[(start + 960)..(start + 1140)]);
+        }
+        Assert.True(changed > 300);
+        byte[] picture = Picture(64, 0x8410);
+        Assert.Same(picture, RemodelPackCooker.RoundMeshes(picture));
+    }
 }

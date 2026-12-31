@@ -56,11 +56,17 @@ public sealed partial class Game1
             _sunTest?.Forget();
         }
         PreparePlanet();   // SK3B — it may cover the sun
+        PrepareEclipse();
         if (_sun is not null) _sun.Seen = _planetSunSeen;
         _sunRim = on && !_sun!.Cheap && _sunLook is { HasSun: true } look && SunLimits.GlowShare(_sun.Glare) is > 0f and var share
-            ? SunRim.For(look, share * _planetSunSeen) : null;
+            ? SunRim.For(look, share * _planetSunSeen * (1f - SunEclipsed)) : null;
         _sunTested = on && !_sun!.Cheap && _sun.Glare != SunGlare.Off && _sunLook is { HasSun: true }
             && _post?.LinearDepthEffect is not null && Vector3.Dot(SunToward, Matrix.Invert(_frameCamera.View).Forward) > -0.5f;
+        if (!_sunTested && SunEclipsed > 0f)   // no outline to measure: the estimate
+        {
+            if (_sun is not null) _sun.Seen *= 1f - SunEclipsed;
+            if (_proceduralSky is not null) _proceduralSky.SunSeen *= 1f - SunEclipsed;
+        }
         if (!_sunTested) _sunTest?.Forget();   // the glow is out of sight, or there is no test
     }
 
@@ -85,6 +91,7 @@ public sealed partial class Game1
         // Everything is nearer than this near plane, so the depth shader writes 0 for all of it: black.
         const float near = 1e9f, far = near + 1000f;
         _sunTest.Begin();
+        _skyBodies?.DrawBlack(view, projection);
         foreach (int i in _sunShips)
         {
             var (geo, world, scale, stem) = _drawNativeShipDepth[i];

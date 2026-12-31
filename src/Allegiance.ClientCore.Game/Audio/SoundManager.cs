@@ -2520,11 +2520,11 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// <c>ThreeDSound(minDistance)</c>: 1000/400/200, sounddef.mdl:268-270).
     /// No-op when audio is not loaded or the tier has no asset.</summary>
     public void PlayMissileExplosion(ExplosionSoundTier tier, float volume,
-        Allegiance.Core.Collision.Vector3? position = null)
+        Allegiance.Core.Collision.Vector3? position = null, BlastKind kind = BlastKind.Pop)
     {
         if (!IsLoaded) return;
         if (_explosions.TryGetValue(tier, out var sfx))
-            PlayPositionalOneShot(sfx, ExplosionTierCategory(tier), ExplosionTierRole(tier),
+            PlayPositionalOneShot(BlastWave(kind) ?? sfx, ExplosionTierCategory(tier), ExplosionTierRole(tier),
                 position, curveVolume: volume);
     }
 
@@ -2559,7 +2559,7 @@ public sealed partial class SoundManager : IDisposable, IUiSoundSink, ISoundIdEv
     /// detonation) is explicit and auditable. No-op when audio is not loaded or
     /// the tier has no asset.</summary>
     public void PlayWorldExplosion(ExplosionSoundTier tier, float volume,
-        Allegiance.Core.Collision.Vector3? position = null) => PlayMissileExplosion(tier, volume, position);
+        Allegiance.Core.Collision.Vector3? position = null, BlastKind kind = BlastKind.Pop) => PlayMissileExplosion(tier, volume, position, kind);
 
     /// <summary>P463 — play one of the four projectile hit one-shots (native
     /// <c>ThingSite::RegisterHit</c> choosing myShield/myHull/otherShield/otherHull,

@@ -789,6 +789,7 @@ internal sealed partial class BotManager : IDisposable
         var cs = ownership.Own(new ConnectionSession(BotWorlds(side)));
         cs.World.CountOnlyProjectiles = true;
         cs.World.ReckonRemotes = false;   // P633 — headless bot harness: no render consumption of dead-reckoners
+        WirePrizes(cs);   // PZ1
         ConnectBotTransport(cs, name, _host, _port, botId + _transportBotOffset);
         cs.SendLogonRequest(Request(name));
         if (!WaitUntil(() => cs.Ack is { FValidated: true }, 12000))
@@ -1878,6 +1879,7 @@ internal sealed partial class BotManager : IDisposable
                 foreach (var b in snap)
                     if (IsParticipating(b) && !b.SpawnPending && !b.InScenario && b.Cs is { } lifeCs) RefreshLife(b, lifeCs, now);
                 BombMissionTick(snap, now);   // BM1
+                TeleportTick(snap, now);   // CR1
                 if (_commandMoves > 0) SettleCommand(snap, now);   // AC1
                 else if (!string.IsNullOrEmpty(_humanCommanderName) && now >= _nextHumanDonation)
                 {
@@ -2003,7 +2005,7 @@ internal sealed partial class BotManager : IDisposable
                                 if (st.SideId == b.Side && st.ClusterId == myCluster) { friendly = true; break; }
                             foreach (var ship in pcs.World.Ships.Values)
                             {
-                                if (ship.ShipId == b.ShipId || ship.IsNotVisible) continue;
+                                if (ship.ShipId == b.ShipId || !ship.Visible) continue;
                                 if (ship.SideId == b.Side) continue;
                                 if (ship.SectorId != myCluster) continue;
                                 if (ship.Latest is not { } lu) continue;
@@ -2024,7 +2026,7 @@ bool isThreat =
                         foreach (var ship in snapshot.VisibleShips)
                         {
                             if (ship.ShipId == b.ShipId) continue;
-                            if (ship.SideId == b.Side) continue;      // a DIFFERENT side only
+                            if (ship.SideId == b.Side || !ship.IsSeen) continue;      // a DIFFERENT side only
                             if (ship.SectorId != myCluster) continue;   // co-located
                             if (!ship.HasLatest) continue;
                             float d = (ship.Position - myPos).Length();
@@ -2402,9 +2404,9 @@ bool isThreat =
                 cc.SendOrderChange(shipId, pq.CommandId, OrderChange.CmdQueued, pq.TargetType, pq.TargetId);
             bot.AcceptedQueuedId = pq.CommandId;
             bot.AcceptedQueuedOrder = pq;
-            AnswerOrder(bot, now);
+            AnswerOrder(bot, now, pq.SenderId);
             NoteStationOrder(bot, pq, now);   // BM1
-            if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
+            if (pq.TargetId != NoObject && pq.TargetType is IgcObjectType.Ship or IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             {
                 long acceptance = Interlocked.Increment(ref bot.OrderAcceptance);
                 AcceptRaidOrder(bot, pq, acceptance);
@@ -2464,7 +2466,7 @@ bool isThreat =
         bool isFresh = pq.CommandId != OrderChange.CidNone
             && (acceptedQueuedId != pq.CommandId || acceptedQueuedOrder is { } accepted && accepted != pq);
 
-        if (pq.TargetType == IgcObjectType.Ship && pq.TargetId >= 0)
+        if (pq.TargetType == IgcObjectType.Ship && pq.TargetId != NoObject)
         {
             // A ship-target order IS the engage command: the bot must engage THAT
             // named ship, never "nearest enemy". A fresh one supersedes any prior
@@ -2479,7 +2481,7 @@ bool isThreat =
                 : new OrderDecision(false, currentOrderedTarget);
         }
 
-        if (pq.TargetId >= 0 && pq.TargetType is IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
+        if (pq.TargetId != NoObject && pq.TargetType is IgcObjectType.Station or IgcObjectType.Asteroid or IgcObjectType.Warp)
             return new OrderDecision(isFresh, isFresh ? null : currentOrderedTarget);
 
         // A non-ship / targetless pending order (OT_invalid): the queued-order
@@ -3028,7 +3030,8 @@ bool isThreat =
     private static void LoiterCombat(ActiveBot bot, double now)
     {
         var cs = bot.Cs!;
-        if (!TryCsPose(cs, bot.ShipId, out _, out _)) return;
+        if (!TryCsPose(cs, bot.ShipId, out var at, out _)) return;
+        if (LoitersTooFarOut(bot, cs, at)) { CombatFlyTo(bot, Vector3.Zero, 60f, 250f, 0); return; }
         double yaw = Math.Sin(now * bot.WeaveFreq + bot.WeavePhase) * bot.WeaveAmp;
         double throttle = 0.5 + 0.2 * Math.Sin(now * bot.WeaveFreq * 0.7 + bot.WeavePhase * 1.3);
         bot.CloakHeld = false; // This neutral loiter request ends the approach episode.
@@ -3075,7 +3078,7 @@ bool isThreat =
             lock (cs.Gate)
             {
                 bool found = cs.World.Ships.TryGetValue(ordered, out var se);
-                engageable = found && !(se?.IsNotVisible ?? true) && (se?.SideId ?? bot.Side) != bot.Side && se?.Latest is not null;
+                engageable = found && se!.Visible && (se?.SideId ?? bot.Side) != bot.Side && se?.Latest is not null;
                 osector = found ? se!.SectorId : (short)-1;
             }
             bot.TargetId = ordered;
@@ -3113,8 +3116,7 @@ bool isThreat =
             short? station;
             lock (cs.Gate) station = FinaleStationTarget(bot, myCluster)
                 ?? PickEnemyStation(cs.World.Stations.Values, bot.Side, myCluster, myPos);
-            bool attacked = HasVisibleAttacker(bot, cs, myCluster, now);
-            if (station is { } id && (!attacked || bot.FinaleBomberActive))
+            if (station is { } id && (bot.FinaleBomberActive || LeavesFightersToGunners(bot, cs) || !HasVisibleAttacker(bot, cs, myCluster, now)))
             {
                 bot.TargetId = id;
                 EngageShipAt(bot, cs, id, now, 0, 0, stationTarget: true);
@@ -3139,6 +3141,16 @@ bool isThreat =
             EngageShipAt(bot, cs, victim, now, chasers, chasers);
             return;
         }
+
+        // No base to attack here (or the truce holds): a bomber stays with the fighters, its gunners shoot.
+        if (LeavesFightersToGunners(bot, cs))
+        {
+            bot.TargetId = null;
+            if (NearestFighterFriend(bot, cs, myPos, myCluster) is not { } friend || !FlyWithTheWing(bot, cs, friend, myCluster)) LoiterCombat(bot, now);
+            return;
+        }
+
+        if (TryShootRescueProbe(bot, cs, myPos, myCluster, now)) return;
 
         // P622 measurement switch (DEFAULT OFF): when ALLEGIANCE_P622_LEGACY_NEAREST
         // is set, revert to the pre-P622 per-bot nearest-enemy pick so the P622
@@ -3167,7 +3179,7 @@ bool isThreat =
             return;
         }
         lock (cs.Gate)
-            if (!cs.World.Ships.TryGetValue(best, out var current) || current.IsNotVisible
+            if (!cs.World.Ships.TryGetValue(best, out var current) || !current.Visible
                 || current.SideId == bot.Side || current.SectorId != myCluster
                 || cs.World.MyShipId != bot.ShipId
                 || !cs.World.Ships.TryGetValue(bot.ShipId, out var ownCurrent) || ownCurrent.SectorId != myCluster)
@@ -3178,6 +3190,28 @@ bool isThreat =
         int newCount = (_tickEngagers.TryGetValue(best, out var prev) ? prev : 0) + 1;
         _tickEngagers[best] = newCount;
         EngageShipAt(bot, cs, best, now, newCount, engagerRank: newCount);
+    }
+
+    /// <summary>Port addition (Domingo 2026-12-30): a pilot in a bomber keeps pushing and leaves fighters to its gunners and its escort. Not in
+    /// games without bases to bomb, not for the hive, and not while a pilot of this role flies a borrowed fighter. An order to attack a ship counts more.</summary>
+    private static bool LeavesFightersToGunners(ActiveBot bot, ConnectionSession cs) =>
+        string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase) && !bot.EconomyFree && bot.Zombie is null
+        && !ConquestGame(cs) && !KillsGame(cs)
+        && Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var hull) && Showcase.ClassifyHull(hull) == Showcase.HullRole.Bomber;
+
+    /// <summary>The nearest friendly ship in this sector that can fight and is no bomber.</summary>
+    private static short? NearestFighterFriend(ActiveBot bot, ConnectionSession cs, Vector3 at, short sector)
+    {
+        short? best = null; float nearest = float.MaxValue;
+        lock (cs.Gate)
+            foreach (var ship in cs.World.Ships.Values)
+            {
+                if (ship.ShipId == bot.ShipId || ship.SideId != bot.Side || ship.SectorId != sector || ship.StationId >= 0 || ship.IsDead || ship.IsGone
+                    || ship.Latest is not { } pose || CombatTargetSelector.ClassifyTargetId(ship.HullId) is BotTargetClass.MinerDrone or BotTargetClass.Bomber) continue;
+                float d = (pose.Position - at).LengthSquared();
+                if (d < nearest) { nearest = d; best = ship.ShipId; }
+            }
+        return best;
     }
 
     /// <summary>P622 — the pre-P622 per-bot NEAREST different-side co-located
@@ -3296,20 +3330,20 @@ bool isThreat =
     /// weapon range (the P556 root cause). Shared by the nearest-enemy and P431
     /// commanded-target paths.</summary>
     private static void EngageShipAt(ActiveBot bot, ConnectionSession cs, short targetId, double now,
-        int engagerCount, int engagerRank, bool stationTarget = false, bool? boostOverride = null)
+        int engagerCount, int engagerRank, bool stationTarget = false, bool? boostOverride = null, bool probeTarget = false)
     {
         using var frameScope = new DecisionFrameScope(cs);
         lock (cs.Gate)
         {
             if (cs.World.MyShipId != bot.ShipId || !cs.World.Ships.TryGetValue(bot.ShipId, out var ownLife)
                 || ownLife.StationId >= 0) return;
-            if (!stationTarget && (!cs.World.Ships.TryGetValue(targetId, out var targetLife)
-                || targetLife.IsNotVisible || targetLife.SideId == bot.Side || targetLife.SectorId != ownLife.SectorId))
+            if (!stationTarget && !probeTarget && (!cs.World.Ships.TryGetValue(targetId, out var targetLife)
+                || !targetLife.Visible || targetLife.SideId == bot.Side || targetLife.SectorId != ownLife.SectorId))
             { LoiterCombat(bot, now); return; }
         }
         if (now - bot.LastTargetAt > 3)
         {
-            cs.SendOrderChange(bot.ShipId, OrderChange.CmdQueued, OrderChange.CmdCurrent, (stationTarget ? IgcObjectType.Station : IgcObjectType.Ship), targetId);
+            cs.SendOrderChange(bot.ShipId, OrderChange.CmdQueued, OrderChange.CmdCurrent, stationTarget ? IgcObjectType.Station : probeTarget ? IgcObjectType.Probe : IgcObjectType.Ship, targetId);
             bot.LastTargetAt = now;
         }
         if (!TryCsPose(cs, bot.ShipId, out var myPos0, out var orient0)) return;
@@ -3335,6 +3369,24 @@ bool isThreat =
                 targetSector = station.ClusterId;
                 targetHullId = -1;
                 if (Catalog.RepresentativeCore().StationTypes.TryGetValue(station.StationTypeId, out var type))
+                    stationRadius = type.Radius;
+            }
+        }
+        else if (probeTarget)
+        {
+            lock (cs.Gate)
+            {
+                if (!cs.World.Probes.TryGetValue(targetId, out var probe) || probe.ClusterId != CsSector(cs)
+                    || !cs.World.Ships.TryGetValue(bot.ShipId, out var own) || own.Latest is not { } ownPose)
+                { LoiterCombat(bot, now); return; }
+                myPos = ownPose.Position;
+                orient = ownPose.Orientation;
+                myVel = ownPose.Velocity;
+                targetPos = probe.Position;
+                targetVel = Vector3.Zero;
+                targetSector = probe.ClusterId;
+                targetHullId = -1;
+                if (Catalog.RepresentativeCore().ProbeTypes.TryGetValue(probe.ProbetypeId, out var type))
                     stationRadius = type.Radius;
             }
         }
@@ -3387,7 +3439,7 @@ bool isThreat =
         // The ballistics of the bot's LEAD weapon (first mounted gun) from the
         // REAL part/projectile data — never a literal.
         float projSpeed = 0f, weaponRange = 0f, lifespan = 0f; bool abs = false;
-        var lances = stationTarget ? null : LancesAt(bot, cs, targetId, now);   // P1171b — hive bots only
+        var lances = stationTarget || probeTarget ? null : LancesAt(bot, cs, targetId, now);   // P1171b — hive bots only
         if ((lances is { Only: true } lance ? lance.Part : bot.WeaponPartId) is { } wp) TryWeaponBallistics(wp, out projSpeed, out weaponRange, out lifespan, out abs);
         if (projSpeed <= 0f || lifespan <= 0f) { LoiterCombat(bot, now); return; }
 
@@ -3407,7 +3459,7 @@ bool isThreat =
 
         // Lead aim: where the round actually intercepts the moving target
         // (native solveForLead → the intercept time `t` powers the bands).
-        float targetR = stationTarget ? stationRadius : HullRadius(targetHullId);
+        float targetR = stationTarget || probeTarget ? stationRadius : HullRadius(targetHullId);
         // Difficulty is host policy. Normal (accuracy=1) preserves the existing lead exactly.
         targetR /= bot.Difficulty.Accuracy;
         Vector3 aim = Vector3.Zero;
@@ -3442,7 +3494,8 @@ bool isThreat =
 
         // Turn to face the LEAD direction; angleToLead = the residual angle by
         // which the nose still misses the lead (native turnToFace's return).
-        var (yaw, pitch, angleToLead) = SteerTowardDirection(orient, aimDir);
+        var (yaw, pitch, angleToLead) = stationTarget || probeTarget ? SteerTowardDirection(orient, aimDir)
+            : SteerWithTarget(bot, cs, orient, aimDir, targetPos - myPos, targetVel - myVel);
 
         // Throttle law (shipIGC.cpp:2474): "fly hard" — 0.5 (angled away) …
         // 1.0 (nose on the lead).
@@ -3557,6 +3610,28 @@ bool isThreat =
         return (yaw, pitch, angle);
     }
 
+    /// <summary>The same for a target that moves: the nose also turns as fast as the line to the target does. Native's <c>turnToFace</c>
+    /// (common.cpp:152-255) turns as fast as it must; the law above alone always stays behind, and most rounds passed behind a crossing ship.</summary>
+    /// <param name="offset">From the ship to the target.</param>
+    /// <param name="motion">The target's velocity less the ship's.</param>
+    /// <param name="maxYaw">Radians a second.</param>
+    internal static (float Yaw, float Pitch, float AngleToLead) SteerWithTarget(Orientation orient, Vector3 dir, Vector3 offset, Vector3 motion, float maxYaw, float maxPitch)
+    {
+        var (yaw, pitch, angle) = SteerTowardDirection(orient, dir);
+        float distance2 = offset.LengthSquared();
+        if (angle >= MathF.PI * .5f || distance2 < 1f || maxYaw <= 0f || maxPitch <= 0f) return (yaw, pitch, angle);
+        var spin = orient.TimesInverse(Vector3.CrossProduct(offset, motion) / distance2);
+        var body = orient.TimesInverse(Vector3.CrossProduct(orient.GetForward(), dir));
+        return (Math.Clamp(2f * body.Y + spin.Y / maxYaw, -1f, 1f), Math.Clamp(-2f * body.X - spin.X / maxPitch, -1f, 1f), angle);
+    }
+
+    private static (float Yaw, float Pitch, float AngleToLead) SteerWithTarget(ActiveBot bot, ConnectionSession cs, Orientation orient, Vector3 dir, Vector3 offset, Vector3 motion)
+    {
+        if (!Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var hull)) return SteerTowardDirection(orient, dir);
+        float rate = cs.World.GlobalAttributesFor(bot.Side).Get(GlobalAttributeSet.TurnRate);
+        return SteerWithTarget(orient, dir, offset, motion, hull.MaxTurnRates[ControlData.AxisYaw] * rate, hull.MaxTurnRates[ControlData.AxisPitch] * rate);
+    }
+
     /// <summary>P558 — the nearest DIFFERENT-side ship co-located in the bot's
     /// cluster, excluding itself and <paramref name="exclude"/> (the escaped
     /// target), for the native target-switch on a Lost-band escape
@@ -3571,7 +3646,7 @@ bool isThreat =
             {
                 foreach (var ship in cs.World.Ships.Values)
                 {
-                    if (ship.ShipId == bot.ShipId || ship.ShipId == exclude || ship.IsNotVisible) continue;
+                    if (ship.ShipId == bot.ShipId || ship.ShipId == exclude || !ship.Visible) continue;
                     if (ship.SideId == bot.Side) continue;      // a DIFFERENT side only
                     if (ship.SectorId != myCluster) continue;   // co-located
                     if (ship.Latest is not { } lu) continue;
@@ -3588,7 +3663,7 @@ bool isThreat =
         foreach (var ship in snap.VisibleShips)
         {
             if (ship.ShipId == bot.ShipId || ship.ShipId == exclude) continue;
-            if (ship.SideId == bot.Side) continue;      // a DIFFERENT side only
+            if (ship.SideId == bot.Side || !ship.IsSeen) continue;      // a DIFFERENT side only
             if (ship.SectorId != myCluster) continue;   // co-located
             if (!ship.HasLatest) continue;
             float d = (ship.Position - myPos).Length();
@@ -4140,9 +4215,13 @@ bool isThreat =
             if ((probeEabm(tid) & 0x6000) == 0) continue;   // c_eabmRescue|RescueAny
             Consider(id, side, sector, pos, probe: true);
         }
-        return bestId < 0 ? null : new PodTargetPick(bestId, bestSector, bestCenter, bestIsProbe,
+        return bestHops == int.MaxValue ? null : new PodTargetPick(bestId, bestSector, bestCenter, bestIsProbe,
             bestHops, MathF.Sqrt(bestDist));
     }
+
+    /// <summary>No object. Only -1: a server up to 1.0.1 also gives out other numbers below zero in a long match, and a pod that saw such
+    /// a rescue probe forgot its base (2026-12-31).</summary>
+    internal const short NoObject = -1;
 
     /// <summary>P779b-1 — a pod autopilot target: a restart-capable friendly
     /// station or a friendly rescue-capable probe, with the route-aware ordering
@@ -4177,6 +4256,12 @@ bool isThreat =
         }
 
         var aim = warpPos;
+        float radius = 0f;
+        var facing = default(Vector3);
+        lock (cs.Gate)
+            foreach (var w in cs.World.Warps.Values)
+                if (w.Position is { Length: 3 } p && (Vec3(p) - warpPos).LengthSquared() < 3e-6f)
+                { radius = w.Radius; if (w.Forward is { Length: 3 } f) facing = Vec3(f); break; }
 
         // P610 — travel spacing: softly sidestep nearby same-side teammates so big
         // fleets stream instead of rubbing and the reactive dodge rarely has to
@@ -4190,9 +4275,24 @@ bool isThreat =
         // per-bot point on the disc) with a light queue (yield when a teammate is
         // already just ahead in the funnel) so the fleet streams through the aleph
         // instead of converging on one point and grinding.
-        aim = StaggeredAlephAim(bot, cs, pos, aim, warpPos);
+        aim = StaggeredAlephAim(bot, cs, pos, aim, warpPos, facing, radius);
 
-        cs.CommandControls(AutopilotSteering.Pursue(pos, orient, aim), CloakApproach(bot, cs, 0));
+        cs.CommandControls(Catalog.RepresentativeCore().HullTypes.TryGetValue(ActualHullId(bot), out var type)
+            ? WarpLegControls(pos, orient, aim, warpPos, type.Speed, type.MaxTurnRates[0]) : AutopilotSteering.Pursue(pos, orient, aim), CloakApproach(bot, cs, 0));
+    }
+
+    /// <summary>Full speed into the aleph, but close to it never faster than the ship can turn towards its place there. At full speed a
+    /// heavy bomber flew round the mouth for minutes (Domingo 2026-12-30, "aleph dancing").</summary>
+    internal static ControlData WarpLegControls(Vector3 pos, Orientation orient, Vector3 aim, Vector3 aleph, float speed, float turnRate)
+    {
+        const float close = 800f, straight = 0.12f, turnRoom = 1.5f, least = 0.15f;
+        var controls = AutopilotSteering.Pursue(pos, orient, aim);
+        var way = aim - pos;
+        float far = way.Length();
+        if (far < 1f || speed < 1f || turnRate <= 0f || (aleph - pos).LengthSquared() > close * close) return controls;
+        float angle = MathF.Acos(Math.Clamp(orient.GetForward() * way / far, -1f, 1f));
+        if (angle < straight) return controls;
+        return controls with { Throttle = 2f * Math.Clamp(far * turnRate / (angle * turnRoom * speed), least, 1f) - 1f };
     }
 
     /// <summary>P610 — the entry-stagger + light-queue aim for a warp leg: spread
@@ -4202,30 +4302,28 @@ bool isThreat =
     /// ring point so the bot yields instead of piling on the same converging
     /// point. Falls back to the plain warp position when the aleph radius is
     /// unknown (defensive — never worse than the old behaviour).</summary>
-    private static Vector3 StaggeredAlephAim(ActiveBot bot, ConnectionSession cs, Vector3 pos, Vector3 fallback, Vector3 warpPos)
+    private static Vector3 StaggeredAlephAim(ActiveBot bot, ConnectionSession cs, Vector3 pos, Vector3 fallback, Vector3 warpPos, Vector3 facing, float radius)
     {
-        // Aleph radius from the bot's own world (authoritative DataWarpIGC.Radius).
-        float radius = 0f;
-        lock (cs.Gate)
-        {
-            foreach (var w in cs.World.Warps.Values)
-                if (w.Position is { Length: 3 } p &&
-                    MathF.Abs(p[0] - warpPos.X) < 1e-3f &&
-                    MathF.Abs(p[1] - warpPos.Y) < 1e-3f &&
-                    MathF.Abs(p[2] - warpPos.Z) < 1e-3f)
-                { radius = w.Radius; break; }
-        }
         if (radius <= 0f) return fallback;
 
-        var aim = EntryAimPoint(warpPos, radius, bot.ShipId, EntrySpreadFraction);
+        var aim = InTheMouth(EntryAimPoint(warpPos, radius, bot.ShipId, EntrySpreadFraction), warpPos, facing);
 
         // Light queue: a same-side mate already in the funnel just ahead and near
         // this bot's aim → deflect to a wider, distinct ring point (re-seeded) so
         // both don't converge on the same mouth region.
         if (FunnelMates(cs, bot, pos, warpPos) is { Count: > 0 } funnel &&
             EntryQueueYield(pos, aim, warpPos, radius, funnel, EntryQueueLookahead, EntryQueueFunnelWidth))
-            aim = EntryAimPoint(warpPos, radius, (short)(bot.ShipId ^ 0x5A5A), MathF.Min(EntrySpreadFraction + 0.2f, 0.9f));
+            aim = InTheMouth(EntryAimPoint(warpPos, radius, (short)(bot.ShipId ^ 0x5A5A), MathF.Min(EntrySpreadFraction + 0.2f, 0.9f)), warpPos, facing);
         return aim;
+    }
+
+    /// <summary>The same place on the aleph's own disc: native's aleph is a disc with a cone behind it (<c>_Utility/HitTest.cpp:254-283</c>),
+    /// and a point before the disc is outside. <see cref="EntryAimPoint"/> does not know which way the aleph faces.</summary>
+    internal static Vector3 InTheMouth(Vector3 aim, Vector3 aleph, Vector3 facing)
+    {
+        if (facing.LengthSquared() < 1e-6f) return aim;
+        var axis = facing.Normalize();
+        return aim - axis * ((aim - aleph) * axis);
     }
 
     /// <summary>P610 — gather same-side teammates in the bot's sector within
@@ -4324,13 +4422,27 @@ bool isThreat =
         // destination was not picked here, so it is never replaced.
         short cur = CsSector(cs);
         if (cur < 0) return;
-        if ((bot.PodStationId < 0 && bot.PodProbeId < 0) || (bot.PodTargetAuto && now >= bot.PodRepickAt))
+        if ((bot.PodStationId == NoObject && bot.PodProbeId == NoObject) || (bot.PodTargetAuto && now >= bot.PodRepickAt))
         {
             bot.PodRepickAt = now + 1;
             RepickPodTarget(bot, cs, cur);
         }
-        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur)) return;   // AP1B
-        if (bot.PodStationId < 0 && bot.PodProbeId < 0)
+        if (bot.IsPod)      // out of the aleph first: a goal behind it would lead the pod straight back in
+        {
+            RecordCombatSectorTransition(bot, cs, cur, now);
+            bot.LastCluster = cur;
+            if (bot.ExitClearFrom is { } mouthLeft && TryCsPose(cs, bot.ShipId, out var outAt, out var outFacing))
+            {
+                if (!IsClearOfAleph(outAt, mouthLeft, bot.ExitClearRadius, ExitClearMargin))
+                {
+                    cs.CommandControls(AutopilotSteering.Pursue(outAt, outFacing, ExitClearGoal(outAt, mouthLeft, bot.ExitClearRadius, ExitClearMargin)), 0);
+                    return;
+                }
+                bot.ExitClearFrom = null;
+            }
+        }
+        if (bot.Lease is not null ? bot.IsPod && PodCallsForLift(bot, cs, cur, now) : PodSeeksRescuer(bot, cs, cur, now)) return;   // AP1B
+        if (bot.PodStationId == NoObject && bot.PodProbeId == NoObject)
         {
             LoiterCombat(bot, now);   // no reachable friendly rescue target — hold, retry next tick
             return;
@@ -4341,11 +4453,14 @@ bool isThreat =
             // P779b-1 — a probe target is STATIC and rescues on TOUCH (P780: swept
             // sphere, pod 0.5*Length + probe Radius 6), so fly straight INTO its
             // position; the station bay-approach planner is for stations only.
-            if (bot.PodProbeId >= 0)
+            if (bot.PodProbeId != NoObject)
             {
                 if (TryCsPose(cs, bot.ShipId, out var probePos, out var probeOrient))
-                    cs.CommandControls(Allegiance.ClientCore.Flight.AutopilotSteering.Pursue(
-                        probePos, probeOrient, bot.PodStationCenter), 0);
+                {
+                    Vector3 drift;
+                    lock (cs.Gate) drift = cs.World.Ships.TryGetValue(bot.ShipId, out var self) && self.Latest is { } moving ? moving.Velocity : Vector3.Zero;
+                    cs.CommandControls(FlyIntoIt(probePos, probeOrient, drift, bot.PodStationCenter), 0);
+                }
                 return;
             }
             // P575 — in the home sector, use the SHARED native bay-approach
@@ -4376,13 +4491,14 @@ bool isThreat =
             {
                 // Plan once per sector/export topology, not at the 20Hz control
                 // cadence for every pod. Refresh when a partial export fills in.
-                if (bot.PodRouteSector != cur || bot.PodRouteWarpCount != cs.World.Warps.Count
+                if (bot.PodRouteSector != cur || bot.PodRouteTo != bot.PodStationSector || bot.PodRouteWarpCount != cs.World.Warps.Count
                     || !cs.World.Warps.ContainsKey(bot.PodRouteWarpId))
                 {
                     var pick = PodReturnNavigation.NextWarp(cs.World.Warps, cur, bot.PodStationSector,
                         pose.Position, bot.PodStationCenter);
                     bot.PodRouteWarpId = pick?.WarpId ?? (short)-1;
                     bot.PodRouteSector = cur;
+                    bot.PodRouteTo = bot.PodStationSector;   // another goal, another aleph
                     bot.PodRouteWarpCount = cs.World.Warps.Count;
                 }
                 if (cs.World.Warps.TryGetValue(bot.PodRouteWarpId, out var chosen)) warp = chosen;
@@ -4449,7 +4565,7 @@ bool isThreat =
             Console.WriteLine($"[p779b] pod bot {bot.Name} (ship {bot.ShipId}) -> rescue probe {pk.ObjectId} in sector {pk.SectorId} (hops {pk.Hops}, dist {pk.Distance:F0})");
             return;
         }
-        if (bot.PodProbeId < 0 && bot.PodStationId == pk.ObjectId && bot.PodStationSector == pk.SectorId) return;
+        if (bot.PodProbeId == NoObject && bot.PodStationId == pk.ObjectId && bot.PodStationSector == pk.SectorId) return;
         bot.PodStationId = pk.ObjectId;
         bot.PodProbeId = -1;
         bot.PodStationSector = pk.SectorId;
@@ -5090,9 +5206,9 @@ bool isThreat =
     /// <summary>Keep warp telemetry and arrival clearance on both objective and defence legs.</summary>
     private static void RecordCombatSectorTransition(ActiveBot bot, ConnectionSession cs, short cur, double now)
     {
-        if (!bot.IsPod && bot.LastCluster >= 0 && cur != bot.LastCluster)
+        if (bot.LastCluster >= 0 && cur != bot.LastCluster)
         {
-            if (bot.WarpHops.Count == 0 || bot.WarpHops[^1].To != cur)
+            if (!bot.IsPod && (bot.WarpHops.Count == 0 || bot.WarpHops[^1].To != cur))
                 bot.WarpHops.Add((now, bot.LastCluster, cur));   // cross-check vs server [warp] lines
 
             // P610 — remember the arrival aleph for EXIT CLEAR-OUT: the warp IN the
@@ -5140,6 +5256,7 @@ bool isThreat =
         // P539 — tally this bot's REAL combat stats (hits/kills) from its own
         // wire/world events each tick.
         SampleCombatStats(bot, cs, my, now);
+        ReleaseForgottenHold(bot, now);
         WatchBaseTruce(bot, cs.World, now);
         Speak(bot, cs, now);
         UpdateInfectionHunt(bot, cs, now);
@@ -5167,9 +5284,11 @@ bool isThreat =
         // branch reads it (1 Hz per bot, own world only).
         _ = BotEconomyFree(bot, now);
 
+        bot.DropsTeleportProbes = _teleports;
         MaybeUseDispensers(bot, cs, now);
 
         if (TryDriveInfectionRetreat(bot, cs, now)) return;
+        if (TryDriveRefill(bot, cs, now)) return;   // CR1
 
         // P1133 — an economy-free deathmatch runs no finale, siege, aleph-field or
         // research-refit duty: those target stations/alephs the match does not pay
@@ -5203,11 +5322,14 @@ bool isThreat =
             return;
         }
         bot.ExitClearFrom = null;
+        if (PrizeInPassing(bot) && TryTakePrize(bot, cs, defenseSector, now)) return;   // PZ1: a loaded bomber, only what lies on its way
         if (bot.Lease is not null && (TryDrivePilotOrder(bot, cs, now) || TryDriveMoment(bot, cs, now))) return;   // AP1B, AP1D
         if (TryLeadBombMission(bot, cs, now)) return;   // BM1
+        if (TryHoldCarrier(bot, cs, defenseSector, now)) return;   // CR1
         if (TryAnswerCrewCall(bot, cs, now)) return;
         if (TryDriveHeroTeam(bot, cs, now)) return;
         if (TryPickUpPod(bot, cs, defenseSector, now)) return;
+        if (TryTakePrize(bot, cs, defenseSector, now)) return;   // PZ1
         if (TryDriveObjective(bot, cs, now)) return;
         if (bot.Departure is not null && DriveHomeDeparture(bot, cs, defenseSector, now, prep)) return;
         // P798 — scouts explore the opening before the fleet commits anywhere.
@@ -5275,7 +5397,7 @@ bool isThreat =
         // engage it instead of flying past (the P727 live test's two nine-bot
         // fleets crossed the map without a shot). Large fleets keep the P539d
         // staging/transit discipline untouched.
-        if (bot.MeetingEngagement && !HasFinaleDestination(bot) && VisibleEnemyInSector(bot, cs, cur) is not null)
+        if (bot.MeetingEngagement && !HasFinaleDestination(bot) && !LeavesFightersToGunners(bot, cs) && VisibleEnemyInSector(bot, cs, cur) is not null)
         {
             EngageCombat(bot, now, prep);
             bot.LastCluster = cur;
@@ -5286,6 +5408,7 @@ bool isThreat =
         // must not pin the strike wing in a transit sector. Escort duty handles threats.
         if (string.Equals(bot.Role, "bomber", StringComparison.OrdinalIgnoreCase)
             && !(bot.FinaleBomberActive && ResearchFinale(bot))
+            && !LeavesFightersToGunners(bot, cs)
             && HasVisibleAttacker(bot, cs, cur, now))
         {
             EngageCombat(bot, now, prep);
@@ -6502,10 +6625,11 @@ bool isThreat =
         public short PodStationId = -1;
         public bool PodRadiusLogged, PodFallbackLogged;
         public short PodStationSector = -1;
+        public short PodRouteTo = -1;
         public Vector3 PodStationCenter;
         // P779b-1 — a pod may also fly to a friendly RESCUE CAPABLE probe (native
         // eject autopilot mask c_ttProbe + rescue bits, clintlib/appmsg.cpp:230-237).
-        // PodProbeId >= 0 = the current target is that probe; PodTargetAuto =
+        // PodProbeId other than NoObject = the current target is that probe; PodTargetAuto =
         // this pod picked the target itself (so the once-per-second re-evaluation
         // may replace it; an explicit support/siege destination is never repicked).
         public short PodProbeId = -1;
@@ -6569,6 +6693,8 @@ bool isThreat =
         // drop. Reset in ResetNewLife.
         public short? SupportHoldTarget;
         public double SupportHoldSince;
+        /// <summary>When the hold was last looked at; see ReleaseForgottenHold.</summary>
+        public double SupportHoldSeen;
         public float SupportHoldLast = 1f;
         public double SupportHoldImproveAt;
         public short SupportCooldownTarget = -1;
@@ -6612,6 +6738,7 @@ bool isThreat =
         public short TurretMount = -1;          // the turret slot it crews
         public Orientation TurretOrientation = new();
         public bool TurretSeeded;
+        public short GunnerTarget = -1;        // whom this gunner shoots at
         public double GunnerSeekSince = double.NegativeInfinity;  // board-initiate time
         public long GunnerBoardRev = -1;        // BoardFailureRevision at last initiate
         // P814b scope 3 — a docked gunner parks (defers its own launch) while a

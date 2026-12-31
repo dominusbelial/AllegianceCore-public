@@ -43,6 +43,7 @@ public static class InventoryPaneLayout
     public static float BottomY(float viewportW, float viewportH)
     {
         float native = NativeBottomY(viewportH);
+        if (HudInk.NativePlaces) return native;   // CH1 — the map stands on the other side, as in the original
         var (mx, my, _, _) = MinimapGeometry.CornerPanel(viewportW, viewportH);
         float clearY = my - MinimapGeometry.Margin;
         return Math.Min(native, clearY);

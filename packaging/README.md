@@ -214,6 +214,16 @@ key once, outside the repo (the publish guard scans for secrets):
   arguments prints the usage). `--verify` re-downloads the produced feed
   through the real client code path against `--base-url`.
 
+## Complete edition
+
+One download with everything in it, for players who do not want to fetch the ships later:
+
+1. `dotnet run --project tools/remodel-pack -- cook --folder <standard pack folder> --out <new folder> --round-meshes`. The rounding clears digits
+   nobody can see; that is what keeps the file below GitHub's 2 GiB.
+2. `packaging/package.py` as usual, with `--remodel-path <new folder>`. The pack goes into `remodel/` beside the game.
+
+The game shows these ships from the first start and offers no small download. A pack the player downloads (the full one) is used instead.
+
 ## Publishing a remodel pack (RP1)
 
 The remodelled ships are not in any installer. Players get them from the game's menu, which reads one fixed GitHub release:

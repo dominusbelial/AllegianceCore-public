@@ -21,6 +21,8 @@ public sealed class RemodelPackScreenModel
     public IReadOnlyList<Button> Buttons { get; private set; } = [];
     public int Selected { get; private set; }
     /// <summary>The key that switches between the two looks, as the player bound it.</summary>
+    /// <summary>The ships are in the game itself (complete edition).</summary>
+    public bool CameWithGame { get; init; }
     public string LookKey { get; set; } = "";
     /// <summary>Cancel or Remove while the player is asked whether they mean it.</summary>
     public Command Asking { get; private set; }
@@ -193,6 +195,7 @@ public sealed class RemodelPackScreenModel
             if (s.RestartNeeded) Say("Close the game and start it again: then your ships have the new look.", Tone.Warning);
             else if (s.Damage.Length == 0 && LookKey.Length > 0) Say($"{LookKey} changes between the new and the original look of the whole game, also in a match.");
         }
+        else if (CameWithGame && !s.RestartNeeded) Say("The new ships came with the game. Only the full pack adds something: larger textures.", Tone.Strong);
         else if (s.RestartNeeded) Say("The pack is removed. After the next start of the game all ships have the classic look.", Tone.Strong);
         Say(s.Problem, Tone.Warning);
         if (s.Newer is { } newer) Say($"A newer version is there: {newer.Version}", Tone.Strong);
@@ -249,7 +252,7 @@ public sealed class RemodelPackScreenModel
     // ── the short forms ─────────────────────────────────────────────────────
 
     /// <summary>The state in a few words, for the options row and the graphics panel.</summary>
-    public static string Short(RemodelStatus s) => s switch
+    public static string Short(RemodelStatus s, bool cameWithGame = false) => s switch
     {
         { OwnFolder: true } => "your own folder",
         { Phase: RemodelPhase.Paused } => $"paused at {Percent(s)} %",
@@ -261,6 +264,7 @@ public sealed class RemodelPackScreenModel
         { Damage.Length: > 0 } => "damaged",
         { Newer: not null } => "newer version available",
         { Installed: { } have } => $"{KindName(have.PackKind).ToLowerInvariant()} installed",
+        _ when cameWithGame => "came with the game",
         { Look: RemodelLook.NotPublished } => "not published yet",
         { Look: RemodelLook.NoKey } => "not in this version",
         { Look: RemodelLook.Unreachable } => "cannot be reached",

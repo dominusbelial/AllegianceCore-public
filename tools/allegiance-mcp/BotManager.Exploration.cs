@@ -853,7 +853,7 @@ internal sealed partial class BotManager
                 + $"pos=({pos.X:F0},{pos.Y:F0},{pos.Z:F0}) ringR={sweepR:F0} "
                 + $"sweep={bot.SweepSector}:{bot.SweepWaypoint}({now - bot.SweepStartedAt:F0}s) "
                 + $"lane={(bot.ExploreLane is { } l ? $"{l.From}->{l.To}" : "-")} "
-                + $"recon={(bot.ReconTarget?.ToString() ?? "-")} target={bot.TargetId} staging={bot.StagingSector} phase={bot.StagePhase}");
+                + $"recon={(bot.ReconTarget?.ToString() ?? "-")} target={bot.TargetId} staging={bot.StagingSector} phase={bot.StagePhase} reach={SectorReach(cs, sector):F0}{(bot.LoiterBackIn >= 0 ? " back" : "")}");
         }
     }
 

@@ -56,7 +56,7 @@ def find_window(window, depth=0):
             free(children)
     name = P()
     if fetch(display, window, c.byref(name)) and name:
-        if c.string_at(name) == b"Allegiance ClientCore MonoGame (Mouse pilot)":
+        if c.string_at(name) == b"Allegiance":
             matches.append((depth, window))
         free(name)
     return matches
@@ -70,6 +70,8 @@ while not matches and time.monotonic() < deadline:
     matches = find_window(root)
 if not matches:
     raise RuntimeError("Proof window not found; refusing to inject into another application")
+if sum(depth == max(matches)[0] for depth, _ in matches) > 1:
+    raise RuntimeError("More than one window called Allegiance; close the other game first")
 window = max(matches)[1]
 xo, yo, width, height, border, bits, root_out = I(), I(), U(), U(), U(), U(), X()
 geometry(display, window, c.byref(root_out), c.byref(xo), c.byref(yo), c.byref(width), c.byref(height), c.byref(border), c.byref(bits))

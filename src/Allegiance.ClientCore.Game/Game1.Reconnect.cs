@@ -140,8 +140,12 @@ public partial class Game1
         if (_introProofKeys is not null || IsActive)
         {
             if ((left || right) && !_reconnectMoveDown) _reconnectSelected = (_reconnectSelected + (left ? count - 1 : 1)) % count;
-            int under = _hudSmall is not null && GraphicsDevice is { } device
-                ? ReconnectScreenFrames.Hit(ReconnectScreenFrames.Build(device.Viewport, _hudSmall, _hudBig, notice, _reconnectSelected), mouse.X, mouse.Y) : -1;
+            int under = -1;
+            if (_hudSmall is not null && GraphicsDevice is not null)
+            {
+                var at = PageMouse(mouse);
+                under = ReconnectScreenFrames.Hit(ReconnectScreenFrames.Build(PageViewport, _hudSmall, _hudBig, notice, _reconnectSelected), at.X, at.Y);
+            }
             bool pressed = mouse.LeftButton == ButtonState.Pressed;
             // On release, so that no held button is left for the screen that follows.
             if (_reconnectMouseDown && !pressed && _reconnectPressedOn >= 0 && under == _reconnectPressedOn) clicked = under;
@@ -238,7 +242,8 @@ public partial class Game1
             _spriteBatch.End();
         }
         if (_reconnectLoading is not null) notice = notice with { Message = "The connection is back. Loading the game...", Actions = [] };
-        ActiveScreen.DrawPanel(ReconnectScreenFrames.Build(viewport, _hudSmall, _hudBig, notice, _reconnectSelected));
+        using var page = PageScale();   // LA1
+        ActiveScreen.DrawPanel(ReconnectScreenFrames.Build(PageViewport, _hudSmall, _hudBig, notice, _reconnectSelected));
         return true;
     }
 }

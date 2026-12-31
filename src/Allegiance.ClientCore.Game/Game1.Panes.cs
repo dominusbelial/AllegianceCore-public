@@ -701,17 +701,7 @@ public sealed partial class Game1
                 // native OnInvest: put in min(price - invested, wallet)
                 // (loadout.cpp:807-826). The server debits the wallet via
                 // MONEY_CHANGE — we do not locally subtract (P442, P487).
-                if (inv.TryInvest(out var bid, out var amt))
-                {
-                    PlayerBuys();   // AC1
-                    _session.SendBucketDonate(bid, amt);
-                    Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
-                }
-                else
-                {
-                    PlayerWantsToBuy(inv, partial: false);   // AC1
-                    Console.WriteLine("[monogame] INVEST blocked (not investable)");
-                }
+                InvestIn(inv);
             }
             if (rKey && !_invRWasDown)
             {
@@ -746,11 +736,26 @@ public sealed partial class Game1
         return _investActive;
     }
 
+    private void InvestIn(Rendering.InvestmentPaneModel inv)
+    {
+        if (inv.TryInvest(out var bid, out var amt))
+        {
+            PlayerBuys();   // AC1
+            _session.SendBucketDonate(bid, amt);
+            Console.WriteLine($"[monogame] INVEST bucket {bid} -> BUCKET_DONATE ${amt} (server MONEY_CHANGE is the debit)");
+        }
+        else
+        {
+            PlayerWantsToBuy(inv, partial: false);   // AC1
+            Console.WriteLine("[monogame] INVEST blocked (not investable)");
+        }
+    }
+
     private void HandleInvestmentTouch(Rendering.InvestmentPaneModel model)
     {
-        if (!TouchAvailable()) return;
-        var vp = HudViewport;
-        foreach (var (x, y) in TouchReleasedPointsNow())
+        if (NativePaneShown || !TouchAvailable()) return;   // CH1 — the original's pane has its own click places
+        var vp = PagesWindow;
+        foreach (var (x, y) in TapsBelowBar())
         {
             if (Rendering.DockedTouchZones.InvestRect(vp.Width, vp.Height).Contains(x, y))
             { _investActive = false; return; }
@@ -788,8 +793,8 @@ public sealed partial class Game1
             RunShopHover(null);
             return;
         }
-        var mouse = ReadProofMouse();
-        var vp = HudViewport;
+        var mouse = BelowBar(ReadProofMouse());
+        var vp = PagesWindow;
         int idx = Rendering.DockedTouchZones.RowIndex(vp.Width, vp.Height, _shopModel.RowCount, mouse.X, mouse.Y);
         RunShopHover(idx < 0 ? null : idx);
     }
@@ -821,10 +826,10 @@ public sealed partial class Game1
 
     private void HandleDockedTouch(ShipEntity mySe)
     {
-        if (!TouchAvailable()) return;
-        var vp = HudViewport;
+        if (NativePaneShown || !TouchAvailable()) return;   // CH1
+        var vp = PagesWindow;
         float w = vp.Width, h = vp.Height;
-        var taps = TouchReleasedPointsNow();
+        var taps = TapsBelowBar();
         if (taps.Count == 0) return;
 
         bool active = !_launchSent && !_chatActive && !_qcMenuOpen;
@@ -1320,6 +1325,21 @@ public sealed partial class Game1
     /// </list>
     /// Reads world state under the session lock; the state-machine transition
     /// happens on the single rendering/input thread.</summary>
+    private bool _rcAnotherWasDown;
+
+    private void AskForNewMatch()
+    {
+        Console.WriteLine("[monogame] game-over: asks for one more match");
+        _session.SendStartGame();
+    }
+
+    /// <summary>The server said that it holds after its single match, and no countdown runs yet.</summary>
+    private bool NewMatchOffered()
+    {
+        if (_frame.Countdown is not null) return false;
+        lock (_session.Gate) return _session.World.Events.Chats.Any(Allegiance.Core.Wire.SingleMatchNotice.Is);
+    }
+
     private void HandleGameOverBack()
     {
         int? stage;
@@ -1384,13 +1404,23 @@ public sealed partial class Game1
     /// <see cref="Rendering.GameOverScreenRenderer"/>'s last draw.</summary>
     private void HandleGameOverTableClick()
     {
-        var mouse = ReadProofMouse();
+        var mouse = PageMouse(ReadProofMouse());
         bool down = mouse.LeftButton == Microsoft.Xna.Framework.Input.ButtonState.Pressed;
         bool edge = down && !_gameOverHeaderClickWasDown;
         _gameOverHeaderClickWasDown = down;
         ScrollGameOverList(mouse.ScrollWheelValue);
         if (!edge) return;
 
+        if (_gameOverScreenRenderer.LastNewMatchButtonRect.Contains(mouse.X, mouse.Y))
+        {
+            AskForNewMatch();
+            return;
+        }
+        if (_gameOverScreenRenderer.LastBackButtonRect.Contains(mouse.X, mouse.Y))
+        {
+            HandleGameOverBack();
+            return;
+        }
         foreach (var (column, rect) in _gameOverScreenRenderer.LastSideHeaderRects)
         {
             if (rect.Contains(mouse.X, mouse.Y))
@@ -1568,8 +1598,8 @@ public sealed partial class Game1
         // without a keyboard or pad.
         if (TouchAvailable() && count > 0)
         {
-            var vp = HudViewport;
-            foreach (var (tx, ty) in TouchReleasedPointsNow())
+            var vp = PageViewport;
+            foreach (var (tx, ty) in PageTaps())
             {
                 int idx = Rendering.PreFlightTaps.SideBand(vp.Width, vp.Height, count, tx, ty);
                 if (idx < 0) continue;
@@ -1614,6 +1644,7 @@ public sealed partial class Game1
     /// SIDE_ROSTER snapshot (P864b).</para></summary>
     private void DrawSideSelect()
     {
+        using var page = PageScale();
         IReadOnlyList<Rendering.SideSelectLayout.Row> rows;
         lock (_session.Gate)
         {
@@ -1645,7 +1676,7 @@ public sealed partial class Game1
         // P1042c — the side-select panel goes through the screen-chrome boundary; the
         // frame carries the resolved panel/row boxes and every run at its own anchor.
         DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.SideSelectFrame(
-            rows, GraphicsDevice.Viewport, _hudSmall, _hudBig, backdrop: !DrawFactionLobby()));
+            rows, PageViewport, _hudSmall, _hudBig, backdrop: !DrawFactionLobby()));
     }
 
     /// <summary>P802 — a side's civilization name for the side-select roster
@@ -1771,6 +1802,10 @@ public sealed partial class Game1
             Console.WriteLine($"[monogame] ready-check: toggled own ready -> {_ownReady} (PLAYER_READY ship {pid})");
         }
         _rcYWasDown = y;
+
+        bool another = ActionDown(ks, "PlayAnotherMatch");
+        if (another && !_rcAnotherWasDown && NewMatchOffered()) AskForNewMatch();
+        _rcAnotherWasDown = another;
 
         bool o = ActionDown(ks, "ForceReady") || nav.X;
         if (o && !_rcOWasDown) ToggleTeamReady();
@@ -1990,10 +2025,10 @@ public sealed partial class Game1
         // FORCE READY to toggle their team-ready flag.
         if (TouchAvailable())
         {
-            var vp = HudViewport;
+            var vp = PageViewport;
             var toggle = Rendering.PreFlightTaps.ReadyToggleRect(vp.Width, vp.Height);
             var force = Rendering.PreFlightTaps.ForceReadyRect(vp.Width, vp.Height);
-            foreach (var (tx, ty) in TouchReleasedPointsNow())
+            foreach (var (tx, ty) in PageTaps())
             {
                 if (toggle.Contains(tx, ty))
                 {
@@ -2217,7 +2252,7 @@ public sealed partial class Game1
 
         var rows = Rendering.ReadyCheckLayout.Build(
             sideName, _ownReady, players, agg, forced, canForce, launchCountdown,
-            lobby, canAcceptLobbyRequest, amOwner);
+            lobby, canAcceptLobbyRequest, amOwner, NewMatchOffered() ? KeyOf("PlayAnotherMatch").Label : null);
         string civIconStem;
         lock (_session.Gate)
         {
@@ -2274,13 +2309,14 @@ public sealed partial class Game1
 
     private void DrawReadyCheck()
     {
+        using var page = PageScale();
         // P1042c — the ready-check panel (roster, civ picker, team-name edit, chat hint all
         // arrive as rows) goes through the boundary with its native civ icon as content.
         bool art = DrawFactionLobby();   // FA1
         // Under the result of the last match only the background: two lists over each other cannot be read.
         bool result = _frame.Result is not null && !ResultWaitsForFinalShot;
         DrawLobbyPanel(Rendering.Screens.PanelScreenFrames.ReadyCheckFrame(
-            result ? [] : _readyRows, GraphicsDevice.Viewport, _hudSmall, _hudBig, result ? null : CivIconFor(_readyCiv), backdrop: !art));
+            result ? [] : _readyRows, PageViewport, _hudSmall, _hudBig, result ? null : CivIconFor(_readyCiv), backdrop: !art));
         DrawReadyCheckChat(art);
     }
 
@@ -2293,7 +2329,7 @@ public sealed partial class Game1
     private void DrawReadyCheckChat(bool overArt)
     {
         var lines = _readyChat;
-        var vp = GraphicsDevice.Viewport;
+        var vp = PageViewport;
         const int MaxLines = 8;
         int first = Math.Max(0, lines.Count - MaxLines);
         int shown = lines.Count - first;
@@ -2302,29 +2338,29 @@ public sealed partial class Game1
         float bh = 24f + Math.Max(1, shown) * lh;
         float bx = 16f;
         float by = vp.Height - bh - 16f;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, (int)bh),
                 new Color(0.01f, 0.02f, 0.03f, overArt ? 0.90f : 0.72f));
             _spriteBatch.Draw(_whitePixel, new Rectangle((int)bx, (int)by, (int)bw, 1),
-                new Color(0.42f, 0.72f, 0.95f));
+                HudInk.Of(new Color(0.42f, 0.72f, 0.95f)));
             string head = "TEAM CHAT  TAB: " + _lobbyChatTarget.ToString().ToUpperInvariant()
                 + "  (" + (_chatPlayerChatsOnly ? "PLAYERS" : "ALL") + ")";
-            _spriteBatch.DrawString(_hudSmall, Rendering.TeamPaneRenderer.Fit(head, _hudSmall, bw - 16f),
-                new Vector2(bx + 8f, by + 4f), new Color(0.55f, 0.85f, 0.82f));
+            _spriteBatch.Text(_hudSmall, Rendering.TeamPaneRenderer.Fit(head, _hudSmall, bw - 16f),
+                new Vector2(bx + 8f, by + 4f), HudInk.Of(new Color(0.55f, 0.85f, 0.82f)));
             if (shown == 0)
             {
-                _spriteBatch.DrawString(_hudSmall, "(no chat yet)",
-                    new Vector2(bx + 8f, by + 6f + lh), new Color(0.48f, 0.64f, 0.62f));
+                _spriteBatch.Text(_hudSmall, "(no chat yet)",
+                    new Vector2(bx + 8f, by + 6f + lh), HudInk.Of(new Color(0.48f, 0.64f, 0.62f)));
             }
             else
             {
                 for (int i = 0; i < shown; i++)
                 {
                     string line = Rendering.TeamPaneRenderer.Fit(lines[first + i], _hudSmall, bw - 16f);
-                    _spriteBatch.DrawString(_hudSmall, line,
-                        new Vector2(bx + 8f, by + 6f + lh + i * lh), new Color(0.88f, 0.96f, 0.95f));
+                    _spriteBatch.Text(_hudSmall, line,
+                        new Vector2(bx + 8f, by + 6f + lh + i * lh), HudInk.Of(new Color(0.88f, 0.96f, 0.95f)));
                 }
             }
         }

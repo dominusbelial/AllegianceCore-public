@@ -2555,6 +2555,7 @@ public sealed partial class Server
     /// </summary>
     private void PerformUndock(ConnectionId from, LiveShip live)
     {
+        if (live.Ship.Mission is { } match && InFinishedMatch(match)) return;   // see ApplyLoadout
         // P799 — native ghost launch gate (FedSrv.CPP:7048, the FM_C_DOCKED
         // handler head): `(pfmDocked->stationID == NA) &&
         // !pfsPlayer->GetIGCShip()->IsGhost()` — a ghost's undock request falls

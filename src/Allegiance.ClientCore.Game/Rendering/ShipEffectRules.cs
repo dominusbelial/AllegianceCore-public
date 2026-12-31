@@ -27,6 +27,11 @@ public static class ShipEffectRules
     public static bool HasAfterburner(bool ownShip, bool ownMounted, bool lifepod)
         => !lifepod && (!ownShip || ownMounted);
 
+    /// <summary>The state bits the engine effects may use: the booster's bit counts only while the booster has power. With an empty tank
+    /// the key can be held and nothing burns (<c>Igc/afterburnerIGC.cpp:127-161</c>, <c>WinTrek/WinTrek.cpp:7999-8006</c>).</summary>
+    public static int EngineState(int stateM, float power)
+        => power > 0f ? stateM : stateM & ~Allegiance.Core.Sim.ShipControlState.AfterburnerButton;
+
     /// <summary>No residual ramp survives removal of the part (e.g. ejection).
     /// Native sets thrust power directly to zero when absent (WinTrek.cpp:8005-8006).
     /// The existing client ramp for mounted parts is preserved.</summary>

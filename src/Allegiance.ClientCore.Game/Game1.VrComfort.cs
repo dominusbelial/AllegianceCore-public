@@ -279,21 +279,28 @@ public sealed partial class Game1
     {
         if (!VrCanRetry) return;
         Console.WriteLine("[vr] trying the headset again");
+        if (AttachVrNow()) ShowVrNotice(VrFallbackNotice.Trying, 6);
+    }
+
+    /// <summary>While the game runs. False: the player was told that it goes on flat.</summary>
+    private bool AttachVrNow()
+    {
         try
         {
             var sink = VrSinkAgain!();
             bool vsync = _graphics.SynchronizeWithVerticalRetrace;
-            _vrHost!.Attach(sink);
-            _vrHost.UseStickClicksForSnapTurn(_vrSnapTurn);
+            AttachVrFrameSink(sink);
+            _vrHost!.UseStickClicksForSnapTurn(_vrSnapTurn);
             // The window's vsync would hold the headset to the window's rate.
             if (vsync) _graphics.ApplyChanges();
-            ShowVrNotice(VrFallbackNotice.Trying, 6);
+            return true;
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"[vr] the headset could not be tried again: {ex.GetType().Name}: {ex.Message}");
-            if (_vrHost!.Attached) _vrHost.Abandon("the retry failed");
+            Console.WriteLine($"[vr] the headset could not be attached: {ex.GetType().Name}: {ex.Message}");
+            if (_vrHost is { Attached: true } host) host.Abandon("it could not be attached");
             else OnVrStopped(VrStop.Headset);
+            return false;
         }
     }
 

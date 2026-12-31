@@ -93,8 +93,9 @@ public sealed class PilotLease
     }
 
     /// <summary>The brain is alive. Without a new order it means "go on like that", as the server reads a bot's silence.</summary>
-    public void Beat(short? target, PilotMoment? moment = null, PilotOrder? order = null)
+    public void Beat(short? target, PilotMoment? moment = null, PilotOrder? order = null, short next = -1)
     {
+        _next = next;
         _openOrder = order;
         if (moment is not null && moment != _moment) _moment = moment;
         Volatile.Write(ref _target, target ?? -1);
@@ -104,6 +105,10 @@ public sealed class PilotLease
     private volatile PilotMoment _moment = PilotMoment.Nothing;
     /// <summary>AP1B — what the ship is doing, for the line and the director camera.</summary>
     public PilotMoment Moment => _moment;
+
+    private volatile short _next = -1;
+    /// <summary>DH1 — the next sector on the way of the ship; -1 when it stays where it is.</summary>
+    public short NextSector => _next;
 
     private volatile PilotOrder? _openOrder;
     /// <summary>AP1D — a person's order that is not done yet. After the end it stays as it was then.</summary>

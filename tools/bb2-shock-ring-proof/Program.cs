@@ -67,6 +67,8 @@ sealed class Proof(Game1 game, StaticCore core, string output, string tier, (str
     private int _scene, _frames;
     private T Get<T>(string name) => (T)typeof(Game1).GetField(name, Hidden)!.GetValue(game)!;
     private void Set(string name, object value) => typeof(Game1).GetField(name, Hidden)!.SetValue(game, value);
+    /// <summary>The game's own switch: it also loads what the sky needs.</summary>
+    private void Sky(string tier) => typeof(Game1).GetMethod("SelectSkyTier", Hidden)!.Invoke(game, [tier]);
     private static SimVec S(Vector3 v) => new(v.X, v.Y, v.Z);
 
     /// <summary>A level body turned 30 degrees: its plane is the horizontal one.</summary>
@@ -123,7 +125,7 @@ sealed class Proof(Game1 game, StaticCore core, string output, string tier, (str
 
     private void Aim(ShipEntity own, string what, string from)
     {
-        Set("_briefingDismissed", true); Set("_hideHud", true); Set("_skyTier", "black");
+        Set("_briefingDismissed", true); Set("_hideHud", true); Sky("black");
         Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SubtleDustKey, false);
         float pitch = from switch { "above" => -MathHelper.PiOver2 + 0.02f, "side" => 0f, _ => -MathHelper.PiOver4 };
         float distance = what == "station" ? 1500 : 130;

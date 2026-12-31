@@ -226,19 +226,23 @@ public sealed partial class Game1
     {
         _quickPlayNoticeBox = Rectangle.Empty;
         if ((_quickPlayNotice ?? _reconnectToast ?? ScoutStartLine ?? RemodelWaitLine()) is not { } text || _state is not (ClientState.Flying or ClientState.ReadyCheck)) return;
-        var vp = GraphicsDevice.Viewport;
+        // In flight it is one of the HUD's lines, which have a size of their own.
+        if (_state == ClientState.ReadyCheck) BeginPagesBelowBar();
+        using var page = MenuZoom.Use(_state == ClientState.ReadyCheck ? PageZoom : 1f);
+        var vp = _state == ClientState.ReadyCheck ? PageViewport : GraphicsDevice.Viewport;
         var lines = WrapText(text, vp.Width - 72f);
-        float y = 36f;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        float y = _belowBar ? 36f : MathF.Max(36f, _pageTop + 6f);   // CH1
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         _quickPlayNoticeBox = new Rectangle(16, (int)y - 6, vp.Width - 32, lines.Count * 22 + 12);
-        _spriteBatch.Draw(_whitePixel, _quickPlayNoticeBox, new Color(12, 30, 40, 235));
+        _spriteBatch.Draw(_whitePixel, _quickPlayNoticeBox, HudInk.Of(new Color(12, 30, 40, 235)));
         foreach (string line in lines)
         {
             string safe = FontText.Safe(_hudSmall, line);
-            _spriteBatch.DrawString(_hudSmall, safe, new Vector2((vp.Width - _hudSmall.MeasureString(safe).X) / 2f, y), Color.Orange);
+            _spriteBatch.Text(_hudSmall, safe, new Vector2((vp.Width - _hudSmall.MeasureString(safe).X) / 2f, y), Color.Orange);
             y += 22f;
         }
         _spriteBatch.End();
+        EndPagesBelowBar();
     }
 
     // ── drawing (every screen skin, through the shared sub-view frame) ─────
@@ -275,7 +279,7 @@ public sealed partial class Game1
             var size = _hudSmall.MeasureString(label);
             rows.Add(new(label, label, new Vector2((w - size.X) / 2f, band.Y + (band.Height - size.Y) / 2f), band, 1f, selected,
                 selected ? ScreenInkRole.Title : ScreenInkRole.Body, selected ? titleCol : textCol));
-            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+            if (selected) plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
         }
         Centred(failed ? _quickPlayPending is null ? "UP/DOWN choose   ENTER select   ESC main menu" : "Leaving the server..."
             : "ESC cancel", h - 40f, ScreenInkRole.Dim, dimCol);
@@ -288,7 +292,7 @@ public sealed partial class Game1
     private (Point At, bool Moved, bool Click) ReadQuickPlayPointer()
     {
         if (_quickPlayWindow.W <= 0) return (Point.Zero, false, false);
-        var mouse = _quickPlayMouse ?? PointerMouse;
+        var mouse = PageMouse(_quickPlayMouse ?? PointerMouse);
         bool down = mouse.LeftButton == ButtonState.Pressed;
         var at = new Point(mouse.X, mouse.Y);
         bool moved = at != _quickPlayMouseAt, click = down && !_quickPlayMouseDown;

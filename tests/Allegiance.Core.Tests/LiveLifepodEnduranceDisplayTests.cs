@@ -183,7 +183,7 @@ public class LiveLifepodEnduranceDisplayTests
             var lifepodIds = new HashSet<short> { sideA.Civilization.Lifepod };
             DataHullTypeIGC hull = core.HullTypes.Values
                 .Where(h => !lifepodIds.Contains(h.HullId) && !h.HasCapability(DataHullTypeIGC.HabmLifepod))
-                .OrderBy(h => h.HullId).First();
+                .OrderBy(h => h.HullId).First() with { MaxFuel = 100f };   // a full tank before it is a pod
             Vector3 pos = new[] { new Vector3(3000f, 0f, 0f), new Vector3(3000f, 0f, 300f), new Vector3(3000f, 0f, -300f) }[spawnIndex];
             var ship = new Ship(id, hull, pos, Vector3.Zero, Orientation.Identity) { SideId = (short)(spawnIndex == 0 ? sideA.Id : -1) };
             mission.PlaceShip(ship, noStationSector);

@@ -15,24 +15,26 @@ namespace Allegiance.ClientCore.MonoGame.Rendering;
 /// </summary>
 public sealed class QuickChatMenuRenderer
 {
-    private static readonly Color PanelBg = new(0.010f, 0.035f, 0.036f, 0.72f);
-    private static readonly Color BorderDim = new(0.14f, 0.34f, 0.32f);
-    private static readonly Color Accent = new(0.09f, 0.92f, 0.83f);
-    private static readonly Color TextMain = new(0.88f, 0.96f, 0.95f);
-    private static readonly Color TextDim = new(0.48f, 0.64f, 0.62f);
-    private static readonly Color LeafCol = new(0.96f, 0.96f, 0.90f);
+    private static readonly HudInk PanelBg = new(0.010f, 0.035f, 0.036f, 0.72f);
+    private static readonly HudInk BorderDim = new(0.14f, 0.34f, 0.32f);
+    private static readonly HudInk Accent = new(0.09f, 0.92f, 0.83f);
+    private static readonly HudInk TextMain = new(0.88f, 0.96f, 0.95f);
+    private static readonly HudInk TextDim = new(0.48f, 0.64f, 0.62f);
+    private static readonly HudInk LeafCol = new(0.96f, 0.96f, 0.90f);
 
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _font;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _fontPort;
+    private SpriteFont _font => HudInk.Font(_fontPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
     public QuickChatMenuRenderer(SpriteBatch spriteBatch, Texture2D whitePixel, SpriteFont font, SpriteFont big)
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _font = font;
-        _big = big;
+        _fontPort = font;
+        _bigPort = big;
     }
 
     /// <summary>

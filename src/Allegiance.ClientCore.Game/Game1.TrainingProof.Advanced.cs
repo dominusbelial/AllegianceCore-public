@@ -19,7 +19,7 @@ public sealed partial class Game1
     private long _proofClickCycle = -1;
     private int _proofClickX, _proofClickY;
     // Everybody but the open wing menu reads the mouse here (CB2).
-    private MouseState ReadProofMouse() => WithoutBombRunClick(WingMenu.Filter(ReadRawMouse()));   // BM1
+    private MouseState ReadProofMouse() => WithoutBombRunClick(WithoutPaneClick(WingMenu.Filter(ReadRawMouse())));   // BM1, CH1
     private MouseState ReadRawMouse() => _proofEnabled
         ? _proofMouse ?? new MouseState(GraphicsDevice.Viewport.Width / 2, GraphicsDevice.Viewport.Height / 2,
             0, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released, ButtonState.Released)
@@ -237,8 +237,7 @@ public sealed partial class Game1
                 float w = MathF.Min(vp.Width * .8f, 1040), h = MathF.Min(vp.Height * .66f, 640);
                 layout = StarmapLayout.Fit(sites, (vp.Width - w) / 2, (vp.Height - h) / 2, w, h, 26);
             }
-            else layout = MinimapLayout.Build(sites, graph.Warps, CurrentOwnSector(), vp.Width, vp.Height,
-                text => { var size = _hudSmall.MeasureString(text); return new(size.X, size.Y); }).Map;
+            else layout = MinimapLayout.Build(sites, graph.Warps, CurrentOwnSector(), vp.Width, vp.Height, _starmapRenderer.MeasureMini).Map;
             if (layout.TryGetPoint(sector, out var point)) ProofClickAt($"sector:{sector}", (int)point.X, (int)point.Y);
         }
     }

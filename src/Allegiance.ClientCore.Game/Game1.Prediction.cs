@@ -35,6 +35,7 @@ public sealed partial class Game1
 {
     private Allegiance.Core.Wire.ExpandedPartData? _ownBoostPart;
     private short _ownBoostHull = -1;
+    private float _ownFuelSeen;
     /// <summary>P1003 — the own ship's mounted afterburner PART TYPE, the source
     /// of native's <c>GetAfterburnerSoundID</c> (its <c>InteriorSound</c> /
     /// <c>ExteriorSound</c>, <c>WinTrek/trekigc.cpp:1115-1130</c>). Null when no
@@ -48,7 +49,14 @@ public sealed partial class Game1
         Allegiance.Core.Wire.ExpandedPartData? mounted = null;
         foreach (var part in mine.Loadout ?? [])
             if (ResolveFlightPart(part.PartId)?.EquipmentType == EquipmentType.Afterburner) { mounted = part; break; }
-        if (_ownBoostHull == mine.HullId && mounted == _ownBoostPart && !mine.HasPendingReset) return;
+        // The game burns its own fuel between the updates; only a refill may raise it.
+        bool refilled = update.FuelFraction > _ownFuelSeen + .02f;
+        _ownFuelSeen = update.FuelFraction;
+        if (_ownBoostHull == mine.HullId && mounted == _ownBoostPart && !mine.HasPendingReset)
+        {
+            if (refilled && _ownBoostType is not null) _ownSim.Refuel(update.FuelFraction * (_shopCatalog?.Hulls.FirstOrDefault(h => h.HullId == mine.HullId).MaxFuel ?? 0));
+            return;
+        }
         _ownBoostPart = mounted;
         _ownBoostHull = mine.HullId;
         var hull = _shopCatalog?.Hulls.FirstOrDefault(h => h.HullId == mine.HullId);

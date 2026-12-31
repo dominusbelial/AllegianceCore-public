@@ -134,6 +134,8 @@ public class P547ShaderTests
                 Path.Combine(outDir, "LinearDepth.ogl.mgfxo"), Path.Combine(outDir, "LinearDepth.fx.sha256")),
             ("Planet", Path.Combine(shaderDir, "Planet.fx"),   // SK3B
                 Path.Combine(outDir, "Planet.ogl.mgfxo"), Path.Combine(outDir, "Planet.fx.sha256")),
+            ("SkyRock", Path.Combine(shaderDir, "SkyRock.fx"),
+                Path.Combine(outDir, "SkyRock.ogl.mgfxo"), Path.Combine(outDir, "SkyRock.fx.sha256")),
             ("PlanetRust", Path.Combine(shaderDir, "PlanetRust.fx"),   // SK3D
                 Path.Combine(outDir, "PlanetRust.ogl.mgfxo"), Path.Combine(outDir, "PlanetRust.fx.sha256")),
             ("PlanetShatter", Path.Combine(shaderDir, "PlanetShatter.fx"),   // SK3D

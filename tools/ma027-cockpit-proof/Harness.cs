@@ -4,6 +4,7 @@ using System.Reflection;
 using Allegiance.ClientCore.MonoGame;
 using Allegiance.ClientCore.MonoGame.Flight;
 using Allegiance.ClientCore.MonoGame.Rendering;
+using Allegiance.ClientCore.MonoGame.Rendering.Sky;
 using Allegiance.ClientCore.MonoGame.Rendering.Skins;
 using Allegiance.ClientCore.Session;
 using Allegiance.ClientCore.State;
@@ -164,6 +165,16 @@ sealed partial class CockpitProof(Game1 game, string output, Point[] sizes, stri
         lock (Session.Gate) return (bool)Call("CaptureRenderSnapshot", new GameTime(TimeSpan.FromSeconds(100), TimeSpan.Zero))!;
     }
 
+    /// <summary>Waits for the sky and the planet, which load in the background and fade in by the clock.</summary>
+    private IEnumerable<int> SkyComplete(string at)
+    {
+        bool Complete() => Get<ProceduralSkyRenderer?>("_proceduralSky") is not { Settled: false }
+            && (Get<PlanetRenderer?>("_planets") is not { } planet
+                || Equals(typeof(PlanetRenderer).GetProperty("Wanted", Hidden)!.GetValue(planet), typeof(PlanetRenderer).GetProperty("Loaded", Hidden)!.GetValue(planet)));
+        for (long end = Environment.TickCount64 + 20_000; !Complete() && Environment.TickCount64 < end;) yield return 1;
+        Check(Complete(), $"{at}: the sky and the planet are complete");
+    }
+
     /// <summary>The prepared frame, drawn again to the window. No time passes, so nothing in it moves.</summary>
     private Color[] DrawFrame(bool contacts = true, bool hud = true)
     {
@@ -187,6 +198,13 @@ sealed partial class CockpitProof(Game1 game, string output, Point[] sizes, stri
             frame.Missiles.Clear(); frame.Mines.Clear(); frame.Probes.Clear(); rounds.Clear();
         }
         Set("_hideHud", !hud);
+        // The planets turn with the mission, which goes on while the world here is stopped, and fade in by the clock.
+        foreach (string planets in new[] { "_planets", "_nextPlanets" })
+            if (Get<PlanetRenderer?>(planets) is { } renderer)
+            {
+                foreach (string clock in new[] { "Turned", "Clock" }) typeof(PlanetRenderer).GetProperty(clock, Hidden)!.SetValue(renderer, 0d);
+                typeof(PlanetRenderer).GetMethod("Arrive", Hidden)!.Invoke(renderer, null);
+            }
         Get<List<HudContact>>("_drawRadarContacts").Clear();
         Get<List<ShipSideTagRenderer.ShipTag>>("_drawShipTags").Clear();
         Set("_hudFrame", unchecked(Get<uint>("_hudFrame") + 1));

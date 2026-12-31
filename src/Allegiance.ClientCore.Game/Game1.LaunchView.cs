@@ -68,6 +68,7 @@ public sealed partial class Game1
     /// <summary>The hangar is left. The view begins with the first pose outside, <see cref="BeginLaunchView"/>.</summary>
     private void ArmLaunchView(ShipEntity own)
     {
+        if (_hangarOf is { } left && own.ParentId < 0) FilmLaunch(left.Position, left.Station, -1);   // AP1B
         if (_hangarOf is { } hangar && own.ParentId < 0 && LaunchViewAllowed()) _launchPending = (hangar.Position, -1, _nowSeconds + PendingSeconds);
         (_hangarOf, _hangarShapesAsked) = (null, 0);
     }
@@ -75,6 +76,7 @@ public sealed partial class Game1
     /// <summary>The carrier put the ship out again. False: the port's own camera of before LV1 does it.</summary>
     private bool ArmCarrierLaunchView(short carrier, Allegiance.Core.Collision.Vector3 at)
     {
+        if (FilmLaunch(PoseConverter.ToXna(at), -1, carrier)) return true;   // AP1B
         if (!LaunchViewAllowed()) return false;
         _launchPending = (PoseConverter.ToXna(at), carrier, _nowSeconds + PendingSeconds);
         return true;
@@ -84,6 +86,7 @@ public sealed partial class Game1
     /// throttle), in a recording or a proof run.</summary>
     private bool LaunchViewAllowed() =>
         LaunchView.Of(_visuals) != LaunchViewLook.Off && _state == ClientState.Flying
+        && !(AiPilotFlies && _aiWatchDirector)   // the director has its own, FilmLaunch
         && !VrRequested && !LocalSpectating && !SpectatorCameraActive && !_directorActive && !Rewatching && !TrainingActive
         && _captureSpec is null && _benchmark is null && !_benchmarkApplied && _autoPlan is not { AnyActive: true };
 

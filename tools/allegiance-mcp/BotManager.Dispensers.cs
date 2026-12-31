@@ -82,6 +82,18 @@ internal sealed partial class BotManager
                 && !s.IsNotVisible && s.SectorId == sector && s.Latest is not null
                 && CombatTargetSelector.ClassifyTargetId(s.HullId) != BotTargetClass.MinerDrone);
 
+            if (bot.DropsTeleportProbes && home && dispenser.Type is DataPartTypeIGC.ProbeLauncher teleport && core.ProbeTypes.TryGetValue(teleport.ExpendableTypeId, out var anchor)
+                && anchor.DtRipcord >= 0 && bot.Role.Equals("scout", StringComparison.OrdinalIgnoreCase) && now - bot.LastProbeAt >= Math.Max(8, anchor.LoadTime)
+                && WantsTeleportProbe(world, core, bot.Side, sector, position, enemy))
+            {
+                cs.SendFireExpendable(EquipmentType.Dispenser);
+                bot.LastProbeAt = now;
+                bot.ProbeLaunchers.Add(bot.ShipId);
+                WeaponCoverage.Global.RecordDispenserDrop(bot.ShipId, dispenser.PartId);
+                Console.WriteLine($"[teleport] side={bot.Side} {bot.Name} (ship {bot.ShipId}) drops a teleport probe at home, sector {sector}");
+                return;
+            }
+
             if (dispenser.Type is DataPartTypeIGC.ProbeLauncher p && core.ProbeTypes.TryGetValue(p.ExpendableTypeId, out var probe)
                 && bot.Role.Equals("scout", StringComparison.OrdinalIgnoreCase) && probe.ScannerRange > 0 && probe.Lifespan > 0
                 && (probe.EabmCapabilities & 0x6000) == 0 // rescue devices are not scouting probes (Igc/igc.h:781-782)

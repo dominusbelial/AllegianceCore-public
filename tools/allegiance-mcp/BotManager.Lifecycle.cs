@@ -68,6 +68,9 @@ internal sealed partial class BotManager
                 lock (finale.Sync) finale.StrikeStartedAt ??= now;
         }
         bot.Routines?.NewLife();
+        DropPrize(bot, "begins a new life");
+        bot.TriedPrizes.Clear();
+        (bot.DryGoesHome, bot.DrySince, bot.PrizeParts) = (false, double.NaN, null);
         bot.RoutinePurchaseAt = double.NegativeInfinity;
         bot.IsPod = bot.PodDocked = bot.PodRestarted = false;
         bot.FlagTask = FlagDuty.None;
@@ -106,6 +109,7 @@ internal sealed partial class BotManager
         bot.GunnerCarrierId = null;
         bot.TurretMount = -1;
         bot.TurretSeeded = false;
+        bot.GunnerTarget = -1;
         bot.TurretOrientation = new Orientation();
         bot.GunnerSeekSince = double.NegativeInfinity;
         bot.GunnerBoardRev = -1;

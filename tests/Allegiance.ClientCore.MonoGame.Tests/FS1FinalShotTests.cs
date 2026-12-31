@@ -1,6 +1,7 @@
 using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.State;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Xunit;
 
 namespace Allegiance.ClientCore.MonoGame.Tests;
@@ -99,8 +100,33 @@ public sealed class FS1FinalShotTests
         Assert.Equal(-0.005f, from, 5); Assert.Equal(0.005f, to, 5);
     }
 
+    [Theory]
+    [InlineData(Keys.Escape), InlineData(Keys.Enter)]
+    public void Escape_or_enter_skips_it_once_the_key_is_up_again(Keys key)
+    {
+        var skip = new FinalShotSkip(new KeyboardState());
+        Assert.False(skip.Step(new(), true, 0.02));
+        Assert.False(skip.Step(new(key), true, 0.02));
+        Assert.False(skip.Step(new(key), true, 0.02));   // still down: the result screen must not see it
+        Assert.True(skip.Step(new(), true, 0.02));
+        var held = new FinalShotSkip(new KeyboardState());
+        Assert.False(held.Step(new(key), true, 0.02));
+        Assert.True(held.Step(new(key), true, 0.5));     // not waited for any longer
+    }
+
     [Fact]
-    public void The_final_shot_is_off_until_it_is_chosen() => Assert.False(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
+    public void The_keys_of_a_pilot_who_is_still_fighting_do_not_skip_it()
+    {
+        var skip = new FinalShotSkip(new KeyboardState(Keys.Enter));
+        Assert.False(skip.Step(new(Keys.Enter), true, 0.02));   // was down before
+        Assert.False(skip.Step(new(Keys.W, Keys.Space, Keys.LeftShift, Keys.LeftControl, Keys.F12), true, 0.02));
+        Assert.False(skip.Step(new(), true, 1));
+        Assert.False(skip.Step(new(Keys.Escape), false, 0.02));   // typed into another window
+        Assert.False(skip.Step(new(), true, 0.02));
+    }
+
+    [Fact]
+    public void A_new_player_sees_the_final_shot() => Assert.True(new VisualOptions().IsOn(VisualFlags.FinalShotKey));
 
     [Theory]
     [InlineData("Raptor_bot", "Your last base was destroyed by Raptor_bot")]

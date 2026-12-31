@@ -39,6 +39,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
         public float StarPixel;
         public VertexStar[]? Tails;
         public SkyLight? Light;
+        public Vec[] StormPlaces = [];
         public long PreviewShown, FullShown;               // when each was first drawn
         public long Used;
     }
@@ -71,11 +72,28 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     public Action<SkyDraw>? SunDisc { get; set; }
     /// <summary>Between the disc and its glow, so that a planet can cover the sun (SK3B, <see cref="PlanetRenderer"/>). Empty while its flag is off.</summary>
     public Action<SkyDraw>? Planet { get; set; }
+    /// <summary>The rocks around the planet: called with true before the planet for those beyond it, with false after it.</summary>
+    public Action<SkyDraw, bool>? PlanetGroups { get; set; }
+    /// <summary>The rocks that pass the sun (<see cref="SkyBody"/>), over the planet. Empty while their flag is off.</summary>
+    public Action<SkyDraw>? Bodies { get; set; }
     /// <summary>The part of the sun's glow that lies in the sky, over a planet.</summary>
     public Action<SkyDraw>? SunGlow { get; set; }
 
     /// <summary>SK3B — how much of the present sector's sun its planet leaves uncovered.</summary>
     public float SunSeen { get; set; } = 1f;
+
+    /// <summary>Flashes in the clouds (<see cref="VisualFlags.SkyLightningKey"/>), or null.</summary>
+    internal SkyLightningRenderer? Lightning { get; private set; }
+    /// <summary>For films and tests: a clock and a chance of their own.</summary>
+    internal double? LightningClock { get; set; }
+    internal int? LightningSeed { get; set; }
+    internal bool AlwaysSprites { get; set; }
+    /// <summary>Call before <see cref="Draw"/>.</summary>
+    public void SetLightning(bool on, double now)
+    {
+        if (!on) { Lightning = null; return; }
+        (Lightning ??= new SkyLightningRenderer(_gd, LightningSeed ?? Environment.TickCount) { AlwaysSprites = AlwaysSprites }).Now = LightningClock ?? now;
+    }
 
     /// <summary>SU1 — draw this sun instead of SK1's simple one; null brings that back.</summary>
     internal void UseSun(SunRenderer? sun)
@@ -148,6 +166,20 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
             if (_viewed is { FullShown: 0, Full: not null, FullData: null }) _viewed.FullShown = 1;
         }
         SetCluster(cluster);
+    }
+
+    /// <summary>This sky will not be needed again (LA1, the one behind the menu).</summary>
+    public void Forget(DataClusterIGC cluster)
+    {
+        lock (_gate)
+        {
+            if (!_skies.Remove(SectorLook.From(cluster), out var entry)) return;
+            if (_viewed == entry) _viewed = null;
+            if (_next == entry) _next = null;
+            if (_drawn == entry) _drawn = null;
+            Release(entry);
+            (entry.PreviewData, entry.FullData) = (null, null);
+        }
     }
 
     /// <summary>The sector the player is likely to enter next.</summary>
@@ -284,6 +316,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     private void Take(Entry job, int size, ProceduralSky sky)
     {
         var vertices = size == PreviewSize ? StarQuads(sky.Stars, _pixel) : null;
+        var storm = size == PreviewSize ? SkyStorm.PlacesOf(sky) : [];
         lock (_gate)
         {
             if (size == PreviewSize)
@@ -291,6 +324,7 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
                 job.Stars = sky.Stars;
                 (job.StarVertices, job.StarPixel) = (vertices, _pixel);
                 job.Light = sky.Light;
+                job.StormPlaces = storm;
                 job.PreviewData = sky;
             }
             else (job.FullData, job.FullRows) = (sky, 0);
@@ -398,12 +432,16 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
             float all = glimpse ? 1f : Fade(ref entry.PreviewShown);
             if (full < 1f) DrawFaces(entry.Preview, view, skyProjection, all, opaque: all >= 1f);
             if (full > 0f) DrawFaces(entry.Full!, view, skyProjection, full * all, opaque: full * all >= 1f);
+            if (Lightning is { } lightning && !glimpse) lightning.Draw(entry.StormPlaces, full >= 1f ? entry.Full! : entry.Preview, _effect, view, skyProjection, Distance);
             DrawStars(entry, view, skyProjection, all, keep: glimpse);
             if (frame.Streaks && !glimpse) DrawTails(entry, view, skyProjection, frame);
 
             var body = new SkyDraw(view, skyProjection, entry.Look, entry.Light!, glimpse, glimpse ? 1f : SunSeen);
             SunDisc?.Invoke(body);
+            PlanetGroups?.Invoke(body, true);
             Planet?.Invoke(body);
+            PlanetGroups?.Invoke(body, false);
+            Bodies?.Invoke(body);
             SunGlow?.Invoke(body);
         }
         finally

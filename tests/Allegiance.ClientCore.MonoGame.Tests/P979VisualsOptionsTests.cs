@@ -55,14 +55,14 @@ public sealed class P979VisualsOptionsTests
         // rows: derived from the table so a new visuals flag only has to add its
         // row (P1107 added `compactHud`).
         Assert.Equal(VisualFlags.Definitions.Count(d => !d.NeedsRockPack) + 2, rows.Count);   // AS2: that row needs a pack
-        Assert.Contains(rows, r => r.Label.StartsWith("Radial visibility: on - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("Remote timeline: off - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("Loadout V2: on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Even view distance: on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Smoother ship movement: off - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("New loadout screen: on - "));
         // P1035 — the Jet skin's flag row (default OFF while it is in development).
         Assert.Contains(rows, r => r.Label == "Jet HUD: off - military vector HUD — in development");
-        Assert.Contains(rows, r => r.Label.StartsWith("View range: 10000 m - "));
-        Assert.Contains(rows, r => r.Label == "Raise View range to 11000 m");
-        Assert.Contains(rows, r => r.Label == "Lower View range to 9000 m");
+        Assert.Contains(rows, r => r.Label.StartsWith("View distance: 10000 m - "));
+        Assert.Contains(rows, r => r.Label == "Raise View distance to 11000 m");
+        Assert.Contains(rows, r => r.Label == "Lower View distance to 9000 m");
         Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleVisualFlag, rows[0].Command);
         Assert.Equal('R', rows[0].Hotkey);
         Assert.Equal(OptionsMenuModel.OptionsCommand.ToggleVisualFlag, rows[1].Command);
@@ -83,11 +83,11 @@ public sealed class P979VisualsOptionsTests
         visuals.SetValue(VisualFlags.ViewRangeKey, 12000f);
         var state = State(visuals);
         var rows = OpenVisualsPage(state).Rows(state);
-        Assert.Contains(rows, r => r.Label.StartsWith("Radial visibility: on - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("Remote timeline: on - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("View range: 12000 m - "));
-        Assert.Contains(rows, r => r.Label == "Raise View range to 13000 m");
-        Assert.Contains(rows, r => r.Label == "Lower View range to 11000 m");
+        Assert.Contains(rows, r => r.Label.StartsWith("Even view distance: on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Smoother ship movement: on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("View distance: 12000 m - "));
+        Assert.Contains(rows, r => r.Label == "Raise View distance to 13000 m");
+        Assert.Contains(rows, r => r.Label == "Lower View distance to 11000 m");
     }
 
     [Fact]
@@ -104,11 +104,11 @@ public sealed class P979VisualsOptionsTests
         var max = new VisualOptions();
         max.SetValue(VisualFlags.ViewRangeKey, 50000f);
         var maxRows = menu.Rows(State(max));
-        Assert.Contains(maxRows, r => r.Label == "Raise View range (highest)");
+        Assert.Contains(maxRows, r => r.Label == "Raise View distance (highest)");
         var min = new VisualOptions();
         min.SetValue(VisualFlags.ViewRangeKey, 1000f);
         var minRows = menu.Rows(State(min));
-        Assert.Contains(minRows, r => r.Label == "Lower View range (lowest)");
+        Assert.Contains(minRows, r => r.Label == "Lower View distance (lowest)");
     }
 
     [Fact]
@@ -144,11 +144,11 @@ public sealed class P979VisualsOptionsTests
         var rows = menu.Rows(state);
         // One row per toggle + the numeric flag's value/raise/lower rows.
         Assert.Equal(VisualFlags.Definitions.Count(d => !d.NeedsRockPack) + 2, rows.Count);   // AS2: that row needs a pack
-        Assert.Contains(rows, r => r.Label.StartsWith("Radial visibility: on - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("Remote timeline: off - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("Loadout V2: on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Even view distance: on - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("Smoother ship movement: off - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("New loadout screen: on - "));
         Assert.Contains(rows, r => r.Label.StartsWith("Jet HUD: off - "));
-        Assert.Contains(rows, r => r.Label.StartsWith("View range: 10000 m - "));
+        Assert.Contains(rows, r => r.Label.StartsWith("View distance: 10000 m - "));
         Assert.Equal(VisualFlags.RadialVisibilityKey, menu.VisualKeyAt(0, state));
         Assert.Equal(VisualFlags.RemoteTimelineKey, menu.VisualKeyAt(1, state));
         Assert.Equal(VisualFlags.ViewRangeKey, menu.VisualKeyAt(2, state));

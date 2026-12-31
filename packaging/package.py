@@ -125,6 +125,15 @@ def validate_inventory_path(name):
         raise ValueError(f'Unsafe inventory path: {name}')
 
 
+def drop_foreign_programs(bundle: Path, rid: str) -> None:
+    """A Windows bundle built on Linux gets the bot programs twice (NETSDK1152 above): the .exe and the build machine's own."""
+    if rid != 'win-x64':
+        return
+    for name in ('Allegiance.Bot', 'allegiance-mcp'):
+        if (bundle / f'{name}.exe').is_file():
+            (bundle / name).unlink(missing_ok=True)
+
+
 def mac_app(bundle):
     """Keep runtime and assets together in Resources for executable-relative lookup."""
     contents = bundle / 'AllegianceCore.app/Contents'
@@ -174,7 +183,7 @@ def archive_bundle(bundle, archive, rid):
         window = [{'id': lzma.FILTER_LZMA2, 'preset': 6, 'dict_size': 128 << 20}]
         with lzma.open(archive, 'wb', filters=window) as packed, tarfile.open(fileobj=packed, mode='w|') as tar:
             tar.add(bundle, arcname=bundle.name, recursive=False)
-            for path in sorted(bundle.iterdir(), key=lambda p: (p.name in ('artwork', 'planets'), p.name)):
+            for path in sorted(bundle.iterdir(), key=lambda p: (p.name in ('artwork', 'planets', 'remodel'), p.name)):
                 tar.add(path, arcname=f'{bundle.name}/{path.name}')
 
 
@@ -184,7 +193,7 @@ def required_content():
     # excluded. Scanning the live manager catches new references after merges.
     sound_manager = REPO / 'src/Allegiance.ClientCore.Game/Audio/SoundManager.cs'
     sounds = set(re.findall(r'"Sounds/([A-Za-z0-9_]+)"', sound_manager.read_text()))
-    return ['HUD.xnb', 'HUDLarge.xnb', 'quickchat.mdl', 'sounddef.mdl'] + [
+    return ['HUD.xnb', 'HUDLarge.xnb', 'quickchat.mdl', 'sounddef.mdl', 'Menu/menu-background.jpg'] + [
         f'Sounds/{name}.xnb' for name in sorted(sounds)]
 
 
@@ -382,6 +391,7 @@ def build(args):
                 raise ValueError(f'Skirmish assembly missing: {name}')
         if not (bundle / 'benchmarks/battle.alr').is_file():
             raise ValueError('Bundled benchmark battle missing')
+        drop_foreign_programs(bundle, args.rid)
         # Rename only the apphost; its embedded managed entry point stays intact.
         original = bundle / ('Allegiance.ClientCore.MonoGame.exe' if args.rid == 'win-x64' else 'Allegiance.ClientCore.MonoGame')
         original.rename(bundle / ('Allegiance.exe' if args.rid == 'win-x64' else 'Allegiance'))
@@ -392,6 +402,10 @@ def build(args):
             target = bundle / 'planets' / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(planet_root / name, target)
+        if args.remodel_path:
+            if not (args.remodel_path / 'hd/manifest.json').is_file() or any(p.is_symlink() for p in args.remodel_path.rglob('*')):
+                raise ValueError('--remodel-path must be a cooked pack: hd/manifest.json and no links')
+            shutil.copytree(args.remodel_path, bundle / 'remodel')
         for name in ('LICENSE', 'NOTICE', 'CREDITS.md'):
             shutil.copyfile(REPO / name, bundle / name)
         for name in ('README-PLAYERS.txt', 'artwork-manifest.txt', 'artwork-roots.txt'):
@@ -413,7 +427,7 @@ def build(args):
         # Validate that compiled content actually made it through dotnet publish.
         validate_content(bundle)
         inventory = []
-        for folder in ('artwork', 'planets', 'Content', 'bot-driver', 'showcase-plans'):
+        for folder in ('artwork', 'planets', 'remodel', 'Content', 'bot-driver', 'showcase-plans'):
             for p in sorted((bundle / folder).rglob('*')):
                 if p.is_file():
                     inventory.append(f'{checksum(p)}  {p.relative_to(bundle).as_posix()}\n')
@@ -443,5 +457,6 @@ if __name__ == '__main__':
     parser.add_argument('--appimage-runtime', type=Path, help='Pinned type2-runtime runtime-x86_64')
     parser.add_argument('--artwork-path', type=Path)
     parser.add_argument('--planets-path', type=Path, help='Folder with the half-size planets and their LICENSE')
+    parser.add_argument('--remodel-path', type=Path, help='Complete edition: a cooked remodel pack that goes into the bundle')
     parser.add_argument('--nuget-source', help='Offline NuGet source, e.g. ~/.nuget/packages')
     build(parser.parse_args())

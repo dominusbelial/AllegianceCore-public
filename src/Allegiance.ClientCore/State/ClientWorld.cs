@@ -240,6 +240,7 @@ public sealed partial class ClientWorld
                 StationId = e.StationId,
                 Flags = e.IsNotVisible || (_botWorld is not null && e.StationId >= 0) ? (byte)0 : (byte)1,
             };
+            if (e.Seen) s.Flags |= 4;
             if (e.Latest is { } lu)
             {
                 s.Flags |= 2;   // bit1 = HasLatest (a pose is available)
@@ -4316,8 +4317,12 @@ public sealed partial class ClientWorld
     /// The station type is retained in the queued event before it leaves the world
     /// table, which also ends its exterior ambient loop via the station-sound
     /// planner's disappearance pass.</summary>
+    /// <summary>How many bases have fallen or changed hands: the match may be about to end.</summary>
+    public int BaseLosses { get; private set; }
+
     private void Apply(StationDestroyed destroyed)
     {
+        BaseLosses++;
         // WinTrek/trekigc.cpp:4351: retain both ids before removing the station.
         TrainingStationDestroyed?.Invoke(destroyed, _stations.TryGetValue(destroyed.StationId, out var trainingStation) ? trainingStation : null);
         RemoveLastBase(destroyed.StationId);
@@ -4343,6 +4348,7 @@ public sealed partial class ClientWorld
     {
         RemoveLastBase(capture.StationId);
         MarkSnapshotDirty();
+        BaseLosses++;
         if (!_stations.TryGetValue(capture.StationId, out var st)) return;
         // Native appmsg.cpp:674-679: old friendly side takes precedence;
         // unrelated captures are silent, but still change ownership.
@@ -5388,9 +5394,14 @@ public sealed partial class ClientWorld
     /// by another ship (appmsg.cpp:311-340). Previously ignored by the client;
     /// now produces the rescuer/rescuee feedback lines. The pod's flight is
     /// unaffected — docking (P575) and the eject autopilot (P540/P571) carry on.</summary>
+    private short? _rescuer;
+    /// <summary>The ship that picked up this player's pod, once after each rescue. The caller holds the gate.</summary>
+    public short? TakeRescuer() { var by = _rescuer; _rescuer = null; return by; }
+
     private void Apply(PlayerRescued m)
     {
         short me = MyShipId ?? -1;
+        if (m.ShipIdRescuee == me) _rescuer = m.ShipIdRescuer;
         var line = EjectFeedback.ForPlayerRescued(
             m, me, DisplayNameFor(m.ShipIdRescuer), DisplayNameFor(m.ShipIdRescuee));
         if (line is null) return;
@@ -5641,12 +5652,7 @@ public sealed partial class ClientWorld
         e.NewContactSounded = false;
         if (m.Sdr is ShipDelete.SdrKilled or ShipDelete.SdrTerminate)
             e.IsDead = true;
-        // P585 — a ship that WARPED OUT of the viewer's sector (SDR_LEFTSECTOR,
-        // the only departure-with-a-warp reason) crossed an aleph here; signal
-        // the nearest warp to its last known position so the opt-in transit
-        // pulse can flare that aleph. (Docking/logger are not warp crossings.)
-        if (m.Sdr == ShipDelete.SdrLeftSector)
-            MaybeSignalDeparture(e);
+        // A ship that leaves through an aleph gives no transit signal: only arrivals flash.
     }
 
     /// <summary>Changes on every SET_CLUSTER, including same-sector re-seats,
@@ -6523,8 +6529,8 @@ public sealed partial class ClientWorld
     /// velocity is essentially PARALLEL to the radial-outward direction (dot ≈
     /// 1; only the tiny ±5u lateral jitter perturbs it). 0.5 (cos 60°) is a
     /// deliberately generous cone that still rejects a ship crossing the sector
-    /// tangentially or flying IN toward the aleph (an imminent departure, cued
-    /// by SDR_LEFTSECTOR, not an arrival).
+    /// tangentially or flying IN toward the aleph (an imminent departure,
+    /// not an arrival).
     /// </summary>
     private const float ArrivalOutwardMinDot = 0.5f;
 
@@ -6546,19 +6552,6 @@ public sealed partial class ClientWorld
             if (dsq < bestDsq) { bestDsq = dsq; best = w; }
         }
         return bestDsq == float.MaxValue ? null : best;
-    }
-
-    /// <summary>P585 — a ship DEPARTED the viewer's sector via an aleph: signal
-    /// the nearest warp to its last known position (the sector it left = the
-    /// viewer's own sector, since SDR_LEFTSECTOR is only addressed to peers
-    /// flying in it).</summary>
-    private void MaybeSignalDeparture(ShipEntity e)
-    {
-        if (e.Latest?.Position is not Vector3 p) return;
-        if (MyShipId is not { } me || !_ships.TryGetValue(me, out var own)) return;
-        var warp = NearestWarpInSector(own.SectorId, p);
-        if (warp is not null)
-            SignalAlephTransit(warp.Value.WarpId, e.ShipId, NowSeconds());
     }
 
     /// <summary>P585/P599 — a ship ARRIVED into the viewer's sector near an aleph
@@ -6587,13 +6580,13 @@ public sealed partial class ClientWorld
 }
 
 /// <summary>
-/// P585/P599 — a client-detected aleph transit: some ship crossed the aleph
-/// <see cref="WarpId"/> in the viewer's current sector at monotonic clock
+/// P585/P599 — a client-detected aleph arrival: some ship came out of the aleph
+/// <see cref="WarpId"/> into the viewer's current sector at monotonic clock
 /// <see cref="Time"/> (seconds). Carries the triggering <see cref="ShipId"/> so
 /// the renderer can log WHOSE transit pulsed (the ship's side vs the viewer's),
 /// the objective evidence the live proof uses to show an ENEMY (not a
 /// teammate) crossing. Recorded by <see cref="ClientWorld"/> from the wire
-/// signals (SHIP_DELETE SDR_LEFTSECTOR for departures, SET_CLUSTER for the
+/// signals (SET_CLUSTER for the
 /// own arrival, re-sighting for other arrivals) and drained each frame by the
 /// renderer to drive the opt-in transit pulse.
 /// </summary>

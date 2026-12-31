@@ -1,83 +1,61 @@
-AllegianceCore 1.0.0: the space battles of the year 2000, with the original's rules and a new look.
+AllegianceCore 1.0.1: a start window, better engines and explosions, and a complete classic HUD.
 
-## The game has a new look, and the old one is one key away
+![A fighter in the middle of a battle, in the Best looking look](https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/v1.0.1/docs/images/battle-1.0.1.jpg)
 
-![The same flight in the new look and, one key later, in the original look](https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/v1.0.0/docs/images/look-switch-1.0.0.jpg)
+## New
 
-- **New sky, sun and planets** for everybody. Each sector has its own computed sky with a glowing sun that ships and
-  stations can hide, and a planet that turns. The sky colours the ships, stations and rocks in it.
-- **New effects:** weapon shots, shield hits, mining beams, booster exhaust, ship lights, alephs and explosions.
-- **Remodelled ships, stations, missiles, probes and asteroids** of all factions, in their original paint, as a free
-  extra download from the game's own menu (see below).
-- **Options → Look** changes everything at once: **New**, **Best looking** (every effect, for a strong graphics card) or
-  **Original** (ships, sky, effects, sounds and HUD as in 2000). With a remodel pack, **Alt+L** does it at any moment,
-  also in the middle of a battle.
-- The look never changes the rules: sizes, weapon mounts, docking places and collisions are the original's in both.
-- If you played an earlier version, your own settings stay. Choose **Options → Look → New** to get the new look.
+- **A start window.** Choose Modern or Classic and press Play, or open the settings first: quality, window, sound, keys
+  and VR. It shows the version you have, and tells you when there is a newer one.
+- **Engines that show what you do.** Every exhaust has a glowing core. In the Best looking look it follows your thrust: brighter with
+  W, darker with S.
+- **New explosions for everybody.** Fire, smoke, sparks and debris, as long as in the original and much lighter for the
+  graphics card. At Low quality you get the fire alone.
+- **A new picture in the main menu.** The original look keeps its sky, and your own `menu.jpg` still comes first.
+- **The final shot is on for everybody.** Esc or Enter skips it, for you alone.
+- **A sign when a missile would already reach**, now part of the Best looking look.
+- **Light around the asteroids.** In the Best looking look, the flash of a ship coming out of an aleph behind a rock
+  glows around the rock's outline.
+- **The AI pilot helps in the battle beside you** instead of leaving for a far bomb run.
+- **Bots shoot enemy rescue probes**, and an enemy probe now says so in its label.
+- **One match only, if you like.** A server can stop after a single match. The result screen then has "Play another match".
 
-## Remodelled ships: which pack for which card
+## The classic HUD is complete
 
-| Your graphics card | What to get |
-| --- | --- |
-| 2 GB | the game as it is: original ships with the new sky, planets and effects |
-| 4 GB | the **standard pack**, about 2 GB to download |
-| 6 GB, or 8 GB for a 4K screen | the **full pack** with the largest textures, about 8 GB to download |
+- In the classic HUD every panel now looks like the original's: loadout, investments, team, teleport, keys, menus,
+  chat and the result of the match. Before, many stayed modern.
+- Alt+L and Shift+F12 change all of them at once.
+- The original look no longer shows detailed textures. Your setting stays for the new look.
+- Planets in the original look have smooth edges again.
 
-Get it from the main menu, **Options**. The game shows the exact size, checks every file, and goes on where it stopped
-when a download is interrupted. The packs unpack to more than twice their download size.
+## Fixed
 
-## Single player
+- **The booster no longer runs forever.** The server always reported a full tank. With an empty one your ship kept
+  jumping between boosting and not boosting, and seemed to slide. Now the fuel gauge goes down, the booster stops
+  when the fuel and the spares are gone, and the original's low-fuel warnings work.
+- **The end of a big match arrives at once.** With 400 players it could take almost half a minute.
+- **Distant ships keep their shape.** Far away they used to turn into small squares.
+- **Orders about a base reach your teammates.** "Repair" for your own base and "capture" for an enemy one, sent to another
+  player, were silently dropped, and "attack" was accepted for your own base.
+- The server browser has a way back to the main menu: Back or Esc.
+- A right click takes a station anywhere on it, not only near its middle.
+- No black screen before the final shot, and the result window grows with your screen.
+- Nobody can launch into a match that is already over. Such a ship stayed as a ghost for the whole next match, and
+  others followed it.
+- VR on Windows: the file that finds the headset was missing from the download.
+- The star of an aleph no longer shines through asteroids, and an aleph flashes only for ships that come in.
+- The Back button on the result screen can be clicked.
+- Panels no longer cover each other in the loadout and beside the weapon list.
+- Borderless now covers the whole screen.
+- Changing the look while no sound device was connected switched the new sound mix off for good.
+- Long names on the keys page no longer run into their keys.
 
-- **Quick Skirmish** on the main menu puts you straight into a scout in a small battle.
-- **First Flight**, a short first lesson that leads into an easy skirmish.
-- **AI pilot (Alt+P):** a bot flies your ship and leads bomb runs or escorts bombers while you watch. Any flight key gives
-  you the ship back. **AI commander (Alt+E)** hands over your side's command and takes it back.
-- **Your team works with you.** Bots man the turrets of your bomber, escort it, talk in the chat and answer. They have
-  pilot names that end in `_bot`.
-- The bots leave the bases alone for the first eight minutes of a skirmish.
-- **A weekly challenge** against bots: three come with the game, and you can add your own as files.
-- **The final shot:** the moment that decides a match is shown again from outside before the result.
+## If you come from 1.0.0
 
-## Battles
+Your settings stay. If you had picked New, Best looking or Original, you get everything new in that look by itself. A mix of
+your own stays as you made it; **Options → Look** gives you the new things.
 
-- Stations and big rocks are solid where you see them, and your ship bounces off them at once.
-- Other ships are drawn where the server has them, and appear when they enter your scanner range, as in the original.
-- Alephs move at the start of every game, as in the original, and no longer end up inside asteroids.
-- Ships, probes, shots, missiles and asteroids are drawn at the original's size.
-- A marker shows when a missile fired now would reach your target, and a warning when your side sees an enemy Nova Bomb.
-- The sector map shows ships, ripcord targets, orders and build sites.
-- When you are hit, the edges of the screen turn red and the middle stays clear.
-
-## Sound
-
-- **Music** in the menu, the hangar and in skirmishes (Options → Sound turns it off). In online matches it is off until you
-  switch it on.
-- A new sound mix for large battles, and separate volumes for effects, your own ship, voices and music.
-- New sounds for the Nova Bomb and the aleph blast. The original's sounds are one switch away.
-
-## Your own setup
-
-- Joysticks are set up on screen instead of in a file.
-- Record your matches and watch them again (off until you switch it on).
-- Your own HUD skins, models, textures and sounds from folders. Only you see and hear them.
-- Long lists scroll, and pages with many options fit into small windows.
-
-## For people who run servers
-
-All of these are off until you switch them on: humans against AI in three levels, zombie games with infection and cure,
-holding the ship of a player whose connection drops, a battle log, a report of unusual movement, and messages to a chat
-channel. The settings are in `docs/GUIDE.md` and `docs/PORT_ADDITIONS.md`.
-
-## Good to know
-
-- **Skirmishes are still easy.** The bots fight and bomb bases, but good pilots will beat them. Better bots are the next step.
-- Epic (60 against 60) needs a strong computer; Grand (200 against 200) runs in slow motion on most.
-- If the game is slow, turn off **Planets**, **New sun** and **Sky light** under Options, Visuals, or set **Effects detail**
-  to Low (Ctrl+F6).
-- One rare crash at the start comes from .NET itself. The game avoids it with a setting; if you still see it, start the
-  game again.
-- This game has its own servers. Playing on servers of the original Allegiance is not tested.
-- The browser client is a preview, and Android and Quest have no download yet.
+If you run a server, update it too: the fuel, the match end, the ghost ships and the orders are fixed on the
+server's side.
 
 ## Downloads (all self-contained, with native artwork and the new sky and planets):
 

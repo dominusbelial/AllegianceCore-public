@@ -134,7 +134,11 @@ public sealed record InputActionDef(
     string Description,
     KeyBinding Default,
     KeyBinding? NativeDefault = null,
-    IReadOnlyList<KeyBinding>? Alternate = null);
+    IReadOnlyList<KeyBinding>? Alternate = null)
+{
+    /// <summary>What a player reads (<see cref="InputActionNames"/>). <see cref="Name"/> is for the settings file and the code.</summary>
+    public string Title { get; } = InputActionNames.Of(Name, Description);
+}
 
 /// <summary>
 /// P625/P941 - the live, data-driven action map. Owns the current binding of every
@@ -313,6 +317,9 @@ public sealed partial class ActionMap
         _current[a] = kb;
         _current[b] = ka;
     }
+
+    /// <summary>Whether some action has another key than the layout gives it.</summary>
+    public bool HasOwnKeys => _current.Any(kv => kv.Value != _defaults[kv.Key]);
 
     /// <summary>Restore every action to the CURRENT layout's default (the Port
     /// preset for a fresh profile, native's stock map when the player picked

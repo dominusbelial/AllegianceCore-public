@@ -362,4 +362,38 @@ public class P860RotationWorldExportBoundaryTests
                 $"[{Describe(newMission, recipientSide)}]");
         }
     }
+
+    /// <summary>The hand-over of many players takes several ticks. Whoever launches in the finished match meanwhile must stay in
+    /// the hangar: the clients have cleared their ships by then and would keep the launched one as a ghost.</summary>
+    [SkippableFact]
+    public void Nobody_launches_in_a_match_that_is_over()
+    {
+        Require.Artwork();
+        const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        using var server = new Srv();
+        server.Boot(Config());
+        var bots = Enumerable.Range(0, 10).Select(_ => new FltBot()).ToArray();   // more than one batch
+        try
+        {
+            for (int i = 0; i < bots.Length; i++) Seat(server, bots[i], $"Late{i}");
+            var old = server.Missions[0];
+            old.Stage = MissionStage.Started;
+            var late = server.Ships.Last();
+            Assert.NotNull(late.Ship.StationId);
+            typeof(Srv).GetMethod("RotateMissionAfterGameOver", Hidden)!.Invoke(server, [old]);
+            Assert.NotSame(old, server.Missions[0]);
+            Assert.Same(old, late.Ship.Mission);         // not moved yet
+
+            var peer = typeof(Srv).GetField("_peerShips", Hidden)!.GetValue(server) is System.Collections.IDictionary map ? map.Keys.Cast<object>().First(k => ReferenceEquals(map[k], late)) : null;
+            typeof(Srv).GetMethod("ApplyLoadout", Hidden)!.Invoke(server, [peer, late,
+                new BuyLoadoutRequest { HullId = late.Ship.HullType.HullId, FLaunch = true, Parts = late.Ship.ExportInventoryForAck().ToArray() }]);
+            Assert.NotNull(late.Ship.StationId);
+            typeof(Srv).GetMethod("PerformUndock", Hidden)!.Invoke(server, [peer, late]);
+            Assert.NotNull(late.Ship.StationId);
+
+            int moved = PumpUntil(server, () => server.Ships.Count == bots.Length && server.Ships.All(s => ReferenceEquals(s.Ship.Mission, server.Missions[0])), 2000);
+            Assert.True(moved < 2000, "the players were not moved to the next match");
+        }
+        finally { foreach (var bot in bots) bot.Dispose(); }
+    }
 }

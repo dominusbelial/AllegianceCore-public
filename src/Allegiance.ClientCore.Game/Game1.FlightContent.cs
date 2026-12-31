@@ -57,7 +57,7 @@ public sealed partial class Game1
     /// game for a round trip; the large ones are asked for with <see cref="ContentFiles.Here"/>.</summary>
     private async Task FetchSmallFiles()
     {
-        try { await _soundPack!; await ContentFiles.Stage!("beds"); await ContentFiles.Stage("small"); }
+        try { await _soundPack!; await ContentFiles.Stage!("beds"); await ContentFiles.Stage("small"); await ContentFiles.Stage("voices"); }
         catch (Exception e) { Console.WriteLine($"[content] small files: {e.Message}"); }
     }
 

@@ -93,8 +93,8 @@ public sealed class BombMissionBook
         var (command, type, target) = leader.ShipId == world.MyShipId
             ? (own ?? world.MyAcceptedCommand) is { } mine ? (mine.CommandId, mine.TargetType, mine.TargetId) : (OrderChange.CidNone, default, (short)-1)
             : (leader.AcceptedCommandId, (IgcObjectType)(leader.AcceptedTargetType ?? -1), leader.AcceptedTargetId);
-        bool holds = command == OrderChange.CidAttack && type == IgcObjectType.Station && target >= 0 && (open.Base < 0 || target == open.Base);
-        if (holds && open.Base < 0) open.Base = target;
+        bool holds = command == OrderChange.CidAttack && type == IgcObjectType.Station && target != BotManager.NoObject && (open.Base == BotManager.NoObject || target == open.Base);
+        if (holds && open.Base == BotManager.NoObject) open.Base = target;
         bool there = open.Base >= 0 && world.Stations.TryGetValue(open.Base, out var enemy) && Enemy(world, side, enemy);
         if (open.SawBase && !there) { Finish(open, BombMissionEnd.BaseGone, now); return; }
         open.SawBase |= there;

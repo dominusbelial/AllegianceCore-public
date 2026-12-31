@@ -57,6 +57,14 @@ internal sealed class TeamPaneControls
 
     internal int Selection => _selection;
 
+    // CH1 — buttons of the original's pane that were clicked since the last step; they do what the key of that name does.
+    private readonly HashSet<string> _clicked = [];
+    internal void Click(string action) => _clicked.Add(action);
+    internal void Select(int row) => _selection = row;
+
+    /// <summary>CH1 — a click on a heading: that column, and a second click gives the first order back.</summary>
+    internal void SortBy(TeamPaneSort.Key key) => SortKey = SortKey == key ? TeamPaneSort.Key.Leader : key;
+
     /// <summary>P761 — the pane's current radio sort column (native's
     /// <c>m_sortPlayers</c>, teampane.cpp:1395-1456): the pane's display order
     /// AND this selection cursor walk the same order. Default
@@ -156,7 +164,8 @@ internal sealed class TeamPaneControls
     internal Result Step(KeyboardState keys, ActionMap map, ClientWorld world, bool active, bool ballotActive,
         Func<short, string>? hullName = null)
     {
-        bool Edge(string action) => _edges.Observe(action, map.IsDownMostSpecific(keys, action), !active);
+        bool clicked = _clicked.Count > 0;
+        bool Edge(string action) => _edges.Observe(action, map.IsDownMostSpecific(keys, action), !active) | _clicked.Remove(action);
         bool next = Edge("TeamPaneNextPilot");
         bool act = Edge("TeamPaneAct");
         bool training = world.TrainingChatRecipient is not null;
@@ -186,7 +195,7 @@ internal sealed class TeamPaneControls
             _selection = NextSelection(_selection, rows.Count);
             return new Result(SelectionChanged: true);
         }
-        if (!active || _selection < 0 || _selection >= rows.Count)
+        if (!active && !clicked || _selection < 0 || _selection >= rows.Count)
             return default;
         var row = rows[_selection];
 

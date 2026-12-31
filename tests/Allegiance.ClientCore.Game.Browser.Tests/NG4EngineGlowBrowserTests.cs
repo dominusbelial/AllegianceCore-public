@@ -87,7 +87,7 @@ public sealed class NG4EngineGlowBrowserTests
     public void Thrust_key_glow_is_the_same_for_the_owner_and_a_viewer(int buttons, bool option, int glows)
     {
         var flying = new Ship(2, Hull, SimVec.Zero, SimVec.Zero, Orientation.Identity)
-        { Controls = new ControlData(0, 0, 0, -1f), StateM = buttons };
+        { Controls = new ControlData(0, 0, 0, -1f), StateM = buttons }.WithFuel();
 
         // Owner: this ship's own record. Viewer: ship 1, who gets it in the sector broadcast.
         var ownerWorld = new ClientWorld();

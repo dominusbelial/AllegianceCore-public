@@ -948,6 +948,8 @@ public sealed partial class Game1
                 _directBuf.Append(c);
             else if (_introView == IntroView.CreateGame)
                 _createGame.TypeName(c.ToString());   // P871 — game-name edit box
+            else if (_introView == IntroView.Start)
+                TypeInStartWindow(c);   // LA1 — the search on the Controls tab
             return;
         }
 

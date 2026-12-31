@@ -18,6 +18,8 @@ public sealed class FlightEffectPools
     public ShieldFlareParticles Shields { get; } = new();
     /// <summary>HH1 — empty unless <c>visuals.hullHits.look</c> is a.</summary>
     public HullHitBursts HullBursts { get; } = new();
+    /// <summary>IB1 — empty unless <c>visuals.rockHits.look</c> is a.</summary>
+    public RockHits RockHits { get; } = new();
     public Flight.OwnShotEcho OwnShots { get; } = new();
     public WarpPulseController WarpPulses { get; } = new();
     /// <summary>FX3 — empty unless <c>visuals.miningBeam.look</c> is a or b.</summary>
@@ -48,6 +50,7 @@ public sealed class FlightEffectPools
         Motion.Reset();
         HullHits.Reset();
         HullBursts.Reset();
+        RockHits.Reset();
         Shields.Reset();
         // A held trigger keeps firing through an aleph, as on the server: only the
         // rounds belong to the old sector.
@@ -71,6 +74,7 @@ public sealed class FlightEffectPools
         Motion.Advance(dt);
         HullHits.Update(dt);
         HullBursts.Update(dt);
+        RockHits.Update(dt);
         Shields.Update(dt);
     }
 }

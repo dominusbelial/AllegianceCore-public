@@ -69,8 +69,8 @@ public sealed partial class Game1
         if (ActiveScreen.Id == Rendering.Skins.HudSkinIds.Jet && !(frame.Fills.Count > 0 && frame.Fills[0].Id == "backdrop"))
         {
             var panel = frame.Panel;
-            _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
-            _spriteBatch.Draw(_whitePixel, new Rectangle((int)panel.X - 3, (int)panel.Y - 3, (int)panel.Width + 6, (int)panel.Height + 6), new Color(5, 8, 13, 243));
+            _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+            _spriteBatch.Draw(_whitePixel, new Rectangle((int)panel.X - 3, (int)panel.Y - 3, (int)panel.Width + 6, (int)panel.Height + 6), HudInk.Of(new Color(5, 8, 13, 243)));
             _spriteBatch.End();
         }
         ActiveScreen.DrawPanel(frame);

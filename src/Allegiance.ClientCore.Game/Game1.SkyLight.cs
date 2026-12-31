@@ -24,7 +24,7 @@ public sealed partial class Game1
     /// <summary>Once per frame, after <see cref="PrepareSun"/> has found the sector's look.</summary>
     private void PrepareHullLight()
     {
-        _hullLighting = _sectorLighting;
+        _hullLighting = Eclipsed(_sectorLighting);
         if (!SkyLightOn || _sunLook is not { } look || _sectorLighting is not { } native)
         {
             (_hullLightFrom, _hullLightStrength) = (null, 0f);
@@ -45,6 +45,6 @@ public sealed partial class Game1
             if (entered) _hullLightStrength = 1f;   // it was ready: the new sector starts with its own light
         }
         _hullLightStrength = Math.Min(1f, _hullLightStrength + step);
-        _hullLighting = _hullLightStrength >= 1f ? _hullLightFull : HullLight.For(native, light, _hullLightStrength);
+        _hullLighting = Eclipsed(_hullLightStrength >= 1f ? _hullLightFull : HullLight.For(native, light, _hullLightStrength));
     }
 }

@@ -94,7 +94,7 @@ public sealed class SectorTexturePool : IDisposable
                     {
                         var decoded = NativeStationTexture.Decode(device, _base, mdl);
                         return NativeStationTexture.Upload(device, decoded.Width, decoded.Height,
-                            Allegiance.Core.MdlTextureDecoder.ToPremultipliedRgba(decoded, 10));
+                            Allegiance.Core.MdlTextureDecoder.ToSkyRgba(decoded));
                     };
                 }
             }

@@ -294,6 +294,7 @@ public sealed partial class Game1
             UpdateShotLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX4
             UpdateEffectLookInput(_hudSkinKeysRead ? _hudSkinKeys : Keyboard.GetState(), IsActive && !ReconnectBlocksInput);   // FX3
             CommitHudSkinChange();
+            StepNativePanes(IsActive && !ReconnectBlocksInput);   // CH1
             WatchAiPilot();   // AP1
             SyncMouseCapture();
         } // includes every menu/dock/observer early return
@@ -388,6 +389,7 @@ public sealed partial class Game1
         {
             _volumetricRenderer?.ObserveFrame(gameTime.ElapsedGameTime.TotalMilliseconds);
             _volumetricNearRenderer?.ObserveFrame(gameTime.ElapsedGameTime.TotalMilliseconds);   // FX2
+            _volumetricUltraRenderer?.ObserveFrame(gameTime.ElapsedGameTime.TotalMilliseconds);   // UL2
             EnsureVolumetricBudget(gameTime.ElapsedGameTime.TotalSeconds);
         }
         // P508 — keep the own-ship server clock fed in every state so a
@@ -650,7 +652,7 @@ public sealed partial class Game1
                     break;
                 case EscapeUiAction.Credits: _creditsVisible = false; break;
                 case EscapeUiAction.ToggleMainMenu:
-                    if (_state == ClientState.Lobby && _filterActive) { ClearFilter(); break; }
+                    if (_state == ClientState.Lobby && BackFromLobby()) break;
                     ToggleMainMenu();
                     break;
                 case EscapeUiAction.None:
@@ -817,7 +819,7 @@ public sealed partial class Game1
         // transient connecting state don't run any flight logic; only Flying does.
         if (_state != ClientState.Flying)
         {
-            if (_state == ClientState.Lobby) UpdateLobby(ks);
+            if (_state == ClientState.Lobby && !ClickLobbyBack()) UpdateLobby(ks);
             else if (_state == ClientState.ConnectFailed) UpdateConnectFailed(ks);
             // P731 — the intro screen (no command-line args).
             else if (_state == ClientState.Intro) UpdateIntro(ks);
@@ -1785,13 +1787,14 @@ public sealed partial class Game1
             _wheelQueue += (int)FlightInput.NormalizeWheelDelta(rawDelta);
         }
         _lastWheelValue = wheelValue;
+        StepFilmCamera(ReadProofMouse(), _wheelQueue, composing);   // F2H
 
         if (_cameraMode == CameraMode.Command)
         {
             if (!composing && !_ptrLeftDown && !ActionDown(ks, "ZoomIn") && !ActionDown(ks, "ZoomOut") && _wheelQueue != 0) _commandCamera.ZoomWheel((float)_wheelQueue / FlightInput.WheelNotch);
             _wheelQueue = 0;
         }
-        else if (SpectatorCameraActive) _wheelQueue = 0;   // there the wheel zooms
+        else if (SpectatorCameraActive || MouseFilms) _wheelQueue = 0;   // there the wheel zooms
         else if (_session.World.GameOverResult is not null) _wheelQueue = 0;   // there it moves the result's list
         else if (LaunchShotRunning && _launchView!.Look == LaunchViewLook.Classic) _wheelQueue = 0;   // LV1 — native's wheel is deaf too
         else if (!composing)
@@ -1876,7 +1879,13 @@ public sealed partial class Game1
         // levels). Classic ignores it (keeps native '.' = TK_CycleRadar above).
         // The key advances Full → Tactical → Combat → Cinematic → Auto → Full;
         // Auto then resolves from the in-sector ship count.
-        if (!composing && _hudSettings.Style == HudStyle.Modern)
+        if (!composing && _directorActive)   // DH1
+        {
+            bool cycle = ActionDown(ks, "CycleHudLevel");
+            if (cycle && !_cycleHudLevelKeyWasDown) CycleDirectorHud();
+            _cycleHudLevelKeyWasDown = cycle;
+        }
+        else if (!composing && _hudSettings.Style == HudStyle.Modern)
         {
             bool cycLevel = ActionDown(ks, "CycleHudLevel");
             if (cycLevel && !_cycleHudLevelKeyWasDown)
@@ -1944,6 +1953,7 @@ public sealed partial class Game1
             (mouseDx, mouseDy) = _proofEnabled ? (ms.X - centerX, ms.Y - centerY)
                 : _relativeMouse.ReadDelta(ms.X, ms.Y, centerX, centerY, Mouse.SetPosition);
 
+            if (TurnFilmCamera(mouseDx, mouseDy)) (mouseDx, mouseDy) = (0, 0);   // F2H
             if (AiPilotFlies) _mouseFlight.Settle((float)gameTime.ElapsedGameTime.TotalSeconds);
             var defl = _mouseFlight.Update(mouseDx, mouseDy);
 
@@ -2686,7 +2696,8 @@ public sealed partial class Game1
                     // outside the cockpit (the hull/afterburner aren't drawn in
                     // the internal cockpit view), matching the P297 gate.
                     bool ownAfterburner = OwnShipLoadoutHasAfterburner(mine);
-                    UpdateEngineTrail(me, ownAfterburner, (mineUp.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
+                    int ownEngines = ShipEffectRules.EngineState(mineUp.StateM, OwnBoosterPower(mineUp));
+                    UpdateEngineTrail(me, ownAfterburner, (ownEngines & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                         ownPos, mineUp.Velocity, ownOri, _myRenderRadius, updateDt,
                         !EyeInOwnShip);
                     // P365 — the local ship's engine-nozzle glow: gathered only
@@ -2694,7 +2705,7 @@ public sealed partial class Game1
                     // the P358 trail's gate. Driven by the real throttle +
                     // afterburner bit, so the glow appears and colour-shifts as
                     // the ship thrusts.
-                    UpdateNozzleGlow(me, mine.HullId, ownAfterburner, mineUp.StateM, mineUp.Controls.Throttle, ownPos, ownOri,
+                    UpdateNozzleGlow(me, mine.HullId, ownAfterburner, ownEngines, mineUp.Controls.Throttle, ownPos, ownOri,
                         _myRenderRadius, !EyeInOwnShip,
                         _session.World.TryGetSideColor(mine.SideId, out float glowR, out float glowG, out float glowB)
                             ? (glowR, glowG, glowB) : (.5f, .5f, .5f));
@@ -2936,10 +2947,11 @@ public sealed partial class Game1
             if (EyeInOwnShip && id == _turretCarrierId) _damageEmitters.Remove(id);
             bool remoteAfterburner = ShipEffectRules.HasAfterburner(false, false,
                 (ShipRoleBits(art.Hull) & DataHullTypeIGC.HabmLifepod) != 0);
-            UpdateEngineTrail(id, remoteAfterburner, (up.StateM & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
+            int engines = ShipEffectRules.EngineState(up.StateM, up.Power);
+            UpdateEngineTrail(id, remoteAfterburner, (engines & Allegiance.Core.Sim.ShipControlState.AfterburnerButton) != 0,
                 pose.Position, up.Velocity, pose.Orientation, radius, updateDt, visible: true);
             var rgb = _shipSideRgbById.GetValueOrDefault(id, (0.5f, 0.5f, 0.5f));
-            UpdateNozzleGlow(id, art.Hull, remoteAfterburner, up.StateM, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
+            UpdateNozzleGlow(id, art.Hull, remoteAfterburner, engines, up.Controls.Throttle, pose.Position, pose.Orientation, radius, visible: true, rgb);
             UpdateNavStrobes(id, pose.Position, pose.Orientation, radius, visible: true);
             var (trailFrames, trailScale) = NativeShipFramesFor(id);
             NativeScene.AppendMotionTrail(_motionTrail, id, pose.Position, pose.Orientation, radius,

@@ -794,16 +794,17 @@ public sealed partial class Game1
         if (target.Kind != TargetKind.Probe) return target;
         lock (_session.Gate)
             return _session.World.Probes.TryGetValue(target.Id, out var probe) && _shopCatalog?.ProbeTypes is { } types
-                && types.TryGetValue(probe.ProbetypeId, out var type) && ProbeName(type.LauncherName, type.EabmCapabilities) is { } name
+                && types.TryGetValue(probe.ProbetypeId, out var type) && ProbeName(type.LauncherName, type.EabmCapabilities,
+                    probe.SideId >= 0 && _session.World.MySideId is { } mine && probe.SideId != mine && !_session.World.AreAllied(probe.SideId, mine)) is { } name
                 ? target with { Name = name } : target;
     }
 
-    internal static string? ProbeName(string? launcher, short abilities)
+    internal static string? ProbeName(string? launcher, short abilities, bool enemy = false)
     {
         string name = launcher?.Trim('\0', ' ') ?? "";
         if (name.Length == 0) return null;
-        return (abilities & DataProbeTypeIGC.EabmRescueAny) != 0 ? $"{name} (rescues any pod)"
-            : (abilities & DataProbeTypeIGC.EabmRescue) != 0 ? $"{name} (rescues your pods)" : name;
+        return (abilities & DataProbeTypeIGC.EabmRescueAny) != 0 ? $"{(enemy ? "Enemy " : "")}{name} (rescues any pod)"
+            : (abilities & DataProbeTypeIGC.EabmRescue) != 0 ? enemy ? $"Enemy {name} (rescues their pods)" : $"{name} (rescues your pods)" : name;
     }
 
     /// <summary>The P769/SIM-0197 TargetKilled retarget decision: whether native

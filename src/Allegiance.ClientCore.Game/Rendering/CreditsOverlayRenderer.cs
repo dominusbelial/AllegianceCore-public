@@ -21,14 +21,15 @@ public sealed class CreditsOverlayRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
 
-    private static readonly Color PanelBg = new(0.015f, 0.026f, 0.052f, 0.95f);
-    private static readonly Color PanelBorder = new(0.30f, 0.50f, 0.88f);
-    private static readonly Color HeaderColor = new(0.62f, 0.82f, 1.00f);
-    private static readonly Color BodyColor = new(0.86f, 0.92f, 0.97f);
-    private static readonly Color AccentColor = new(1.00f, 0.85f, 0.45f);
-    private static readonly Color NoteColor = new(0.58f, 0.68f, 0.80f);
+    private static readonly HudInk PanelBg = new(0.015f, 0.026f, 0.052f, 0.95f);
+    private static readonly HudInk PanelBorder = new(0.30f, 0.50f, 0.88f);
+    private static readonly HudInk HeaderColor = new(0.62f, 0.82f, 1.00f);
+    private static readonly HudInk BodyColor = new(0.86f, 0.92f, 0.97f);
+    private static readonly HudInk AccentColor = new(1.00f, 0.85f, 0.45f);
+    private static readonly HudInk NoteColor = new(0.58f, 0.68f, 0.80f);
 
     private const float LineHeight = 20f;
     private float _scroll = 0f;
@@ -44,11 +45,18 @@ public sealed class CreditsOverlayRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
+        _smallPort = small;
     }
     private static readonly string[] Body =
     [
         "CREDITS / LICENCES  (F12 TOGGLE)",
+        "",
+        "--- MAIN MENU PICTURE ---",
+        "Rendered for this project with a remodelled ship.",
+        "Sky: NGC 6357 / Pismis 24 - NASA, ESA and Jesus Maiz Apellaniz",
+        "  (Instituto de Astrofisica de Andalucia, Spain).",
+        "  Acknowledgement: Davide De Martin (ESA/Hubble). CC BY 4.0, modified.",
+        "  https://esahubble.org/images/heic0619a/",
         "",
         "The HD sky tier (P577) is built from real telescope public data.",
         "Derived assets are credited per source; CC BY requires this visible",
@@ -90,6 +98,13 @@ public sealed class CreditsOverlayRenderer
     [
         "CREDITS / LICENCES  (F12 TOGGLE)",
         "",
+        "--- MAIN MENU PICTURE ---",
+        "Rendered for this project with a remodelled ship.",
+        "Sky: NGC 6357 / Pismis 24 - NASA, ESA and Jesus Maiz Apellaniz",
+        "  (Instituto de Astrofisica de Andalucia, Spain).",
+        "  Acknowledgement: Davide De Martin (ESA/Hubble). CC BY 4.0, modified.",
+        "  https://esahubble.org/images/heic0619a/",
+        "",
         "The current sky tier (black/native) uses ONLY Allegiance's own native",
         "game art — the seeded point stars, the planet posters (nebplntNNbmp.mdl",
         "and the environment domes (globeN.mdl / environmentNbmp.mdl) when the",
@@ -109,6 +124,10 @@ public sealed class CreditsOverlayRenderer
         "sky-hd.json (HD tier) and docs/reports/P592_assets/ (giant objects).",
         "ESA/Hubble/Webb images: CC BY 4.0. NASA/JPL/Caltech: public domain.",
     ];
+
+    /// <summary>CH1 — the text and how far the keys moved it, for the original's own pane.</summary>
+    internal IReadOnlyList<string> Text => ShowHdCredits ? Body : NonHdBody;
+    internal float Scrolled => _scroll;
 
     /// <summary>Feed keyboard input so the text can be scrolled when long.</summary>
     public void Scroll(float delta)
@@ -137,7 +156,7 @@ public sealed class CreditsOverlayRenderer
         float maxScroll = Math.Max(0f, totalBody - avail);
         if (_scroll > maxScroll) _scroll = maxScroll;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -147,7 +166,7 @@ public sealed class CreditsOverlayRenderer
             // Header
             string header = "CREDITS / LICENCES  (F12 TOGGLE)";
             var hs = _small.MeasureString(header);
-            _sb.DrawString(_small, header,
+            _sb.Text(_small, header,
                 new Vector2((w - hs.X) / 2f, panelY + 8f), HeaderColor);
 
             // Body (scrolled)
@@ -161,7 +180,7 @@ public sealed class CreditsOverlayRenderer
                         ? AccentColor
                         : line.StartsWith("--") ? HeaderColor : BodyColor;
                     if (y + lineH > panelY + 8f)
-                        _sb.DrawString(_small, FontSafe(_small, line), new Vector2(panelX + pad, y), c);
+                        _sb.Text(_small, FontSafe(_small, line), new Vector2(panelX + pad, y), c);
                 }
                 y += lineH;
             }
@@ -171,7 +190,7 @@ public sealed class CreditsOverlayRenderer
                 ? "Wheel / PageUp / PageDown to scroll. Esc or F12 to close."
                 : "Esc or F12 to close.";
             var nsz = _small.MeasureString(note);
-            _sb.DrawString(_small, note,
+            _sb.Text(_small, note,
                 new Vector2((w - nsz.X) / 2f, panelY + panelH - 24f), NoteColor);
         }
         finally

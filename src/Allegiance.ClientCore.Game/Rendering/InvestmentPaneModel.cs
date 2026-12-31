@@ -219,6 +219,10 @@ public sealed class InvestmentPaneModel
         Cursor = Math.Clamp(Cursor + delta, 0, n - 1);
     }
 
+    /// <summary>Whether there is a rock left for this station (loadout.cpp:209-222).</summary>
+    public bool HasBuildSpot(InvestmentBucket b) => _stationCanBuild(b.StationTypeId);
+    public int DronesOf(InvestmentBucket b) => _droneCountByTypeId?.GetValueOrDefault(b.DroneTypeId) ?? 0;
+
     public void ToggleShowAll() { ShowAll = !ShowAll; ClampCursor(); }
     public void ToggleHideCompleted() { HideCompleted = !HideCompleted; ClampCursor(); }
 

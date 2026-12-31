@@ -344,6 +344,12 @@ public sealed partial class Ship : Model, IShipIgc
         return 1.0f;
     }
 
+    /// <summary>The FUEL slot of a ship update: what is left in the tank, as native sends it (<c>SetFuel(GetMaxFuel(), m_fuel)</c>,
+    /// shipIGC.h:1122,1145; igc.h:2381), 0 for a hull without a tank. A pod has no fuel: its owner reads the oxygen here, everyone else 1.</summary>
+    internal float FuelSlotFraction(bool carryEndurance)
+        => HullType.HasCapability(DataHullTypeIGC.HabmLifepod) ? (carryEndurance ? LifepodEnduranceFraction(Mission?.LastUpdate ?? 0.0) : 1f)
+            : HullType.MaxFuel > 0f ? Math.Clamp(Fuel / HullType.MaxFuel, 0f, 1f) : 0f;
+
     /// <summary>
     /// Replace the ship's base hull — the port of
     /// <c>CshipIGC::SetBaseHullType</c> (<c>shipIGC.cpp:1352</c>) used by the
@@ -1877,16 +1883,8 @@ public sealed partial class Ship : Model, IShipIgc
     /// <para>
     /// <b>Explicit, sourced simplification:</b> the native test drives the
     /// lander's real oriented hit-test extremes, <c>pht-&gt;GetMinExtreme(...)</c>
-    /// (<c>shipIGC.cpp:4421</c>). This port's extreme primitive for a ship is
-    /// the <c>0.5 × HullType.Length</c> sphere established by P113's ripcord
-    /// teleport margin (and <c>ServerHost</c>'s spawn offsets) — so the lander's
-    /// extreme point is taken as its swept sphere centre minus
-    /// <c>direction × 0.5·Length</c>, exactly the sphere branch of
-    /// <see cref="Collider.GetMinExtreme"/> (<c>Collider.cs:193</c>). The port
-    /// <i>does</i> already possess real oriented extremes
-    /// (<see cref="Collider.GetMinExtreme(int, Vector3, Orientation, Vector3)"/>),
-    /// so upgrading this to full hitbox geometry later is a drop-in; the sphere
-    /// keeps the foundation slice testable against bare kinematic ships.
+    /// (<c>shipIGC.cpp:4421</c>), through <see cref="Collision.HullLandingBayGeometry.Holds"/> as for a station.
+    /// A ship without a model falls back to the <c>0.5 × HullType.Length</c> sphere.
     /// </para>
     /// </remarks>
     public bool InGarage(Ship lander, float tCollision)
@@ -1910,28 +1908,11 @@ public sealed partial class Ship : Model, IShipIgc
 
         var dp = (lander.Position - Position)
                + (lander.Velocity - Velocity) * tCollision;     // shipIGC.cpp:4407-4408
-        var landerRadius = 0.5f * lander.HullType.Length;        // documented sphere simplification
-        var orientationStation = Orientation;                    // GetOrientation(), shipIGC.cpp:4404
-
-        for (var i = bay.LandSlots.Count - 1; i >= 0; i--)       // shipIGC.cpp:4386,4410 (slot loop, descending)
-        {
-            var slot = bay.LandSlots[i];
-            var j = slot.Planes.Count - 1;
-            do                                                   // shipIGC.cpp:4413 (plane loop, descending)
-            {
-                var plane = slot.Planes[j];
-                var direction = plane.Direction * orientationStation;  // shipIGC.cpp:4415
-                var point = plane.Position * orientationStation;       // shipIGC.cpp:4416
-                var pMin = dp - direction * landerRadius;              // sphere GetMinExtreme, shipIGC.cpp:4421
-                if ((pMin - point) * direction < 0.0f)                 // shipIGC.cpp:4422
-                    break;
-            } while (j-- > 0);
-
-            if (j == -1)                                     // all planes passed → bInside=true (shipIGC.cpp:4432-4436)
-                return true;
-        }
-
-        return false;
+        // The lander's real shape (shipIGC.cpp:4390-4401,4421): a ball does not fit a flat bay such as cap500's.
+        var hull = lander.Sector?.CollisionHulls is { } cache ? cache.Resolve(lander.HullType.ModelName) : lander.Hull;
+        var body = new Collision.Collider(lander, Vector3.Zero, Vector3.Zero, lander.Orientation,
+            hull, 0.5f * lander.HullType.Length, isStatic: false);
+        return bay.Holds(body, dp, Orientation, fighter: true);  // a carrier has no capital bays: every slot counts
     }
 
     private Model? _commandTarget;
@@ -3954,6 +3935,7 @@ public sealed partial class Ship : Model, IShipIgc
             if (amountTransfered == -1)                  // NA → terminate the whole pack
             {
                 _cargo[slot] = null;                     // ppack->Terminate()
+                BumpLoadout();   // PZ1: the exported snapshot holds the cargo too, or the next export brings the used pack back
             }
             else
             {
@@ -4000,7 +3982,7 @@ public sealed partial class Ship : Model, IShipIgc
         {
             short amount = part.Amount;
             if (mounted is null || mounted.PartId != part.PartId || amountTransfered <= 0 || amountTransfered > amount) return false;  // boot
-            if (amount == amountTransfered) _cargo[slot] = null;            // terminate cargo launcher
+            if (amount == amountTransfered) ClearCargoSlot(slot);           // terminate cargo launcher
             else SetCargoPartAmount(slot, (short)(amount - amountTransfered));
             SetPartAmount(mounted, (int)mounted.Amount + amountTransfered);  // add to equipped
             ResetEquippedFraction(launcherType);         // mounted-fraction reset (FedSrv.CPP:6637)
@@ -4558,14 +4540,14 @@ public sealed partial class Ship : Model, IShipIgc
             FunctionalWeapon = p.FunctionalWeapon,
             FreeSpawn = p.FreeSpawn,
         };
-        ObserveStrategyInventory();
+        BumpLoadout();
     }
 
     /// <summary>Empty a cargo slot (native <c>ppart-&gt;Terminate()</c> on a
     /// fully-drained/NA cargo item, <c>FedSrv.CPP:6555,6614,6632</c>).</summary>
     public void ClearCargoSlot(int slot)
     {
-        if (slot >= 0 && slot < _cargo.Length) { _cargo[slot] = null; ObserveStrategyInventory(); }
+        if (slot >= 0 && slot < _cargo.Length) { _cargo[slot] = null; BumpLoadout(); }
     }
 
     /// <summary>The native <c>c_packAmmo</c> pack type (<c>Igc/igc.h:549</c>).</summary>
@@ -4778,8 +4760,9 @@ public sealed partial class Ship : Model, IShipIgc
         _cargo[slot] = null;
         dropped = part;
         // Native: a dropped cargo part is not an equipped mount, so no _parts /
-        // _weapons mutation and no loadout bump (the cargo bay is not part of
-        // the equipped LoadoutChange surface).
+        // _weapons mutation and no LoadoutChange. The snapshot of later exports
+        // holds the cargo, so its version moves (PZ1).
+        BumpLoadout();
         return true;
     }
 
@@ -9290,12 +9273,19 @@ public sealed partial class Ship : Model, IShipIgc
 
         byte pt = PilotType;
 
+        // An order chat names a station, rock or aleph through the EquipmentTarget
+        // wrapper; the rules below ask what is inside it (native GetObjectType).
+        if (target is EquipmentTarget wrapped) target = wrapped.Body;
+        bool isStation = target is DataStationIGC or Station;
+
         // shipIGC.h:1621-1622 — bFriendly = same side or allied. Managed target
         // types without a side (asteroid/warp/buoy) are never "friendly".
         bool Friendly() => target switch
         {
             Ship s => IsFriendlySide(s.SideId),
             DataStationIGC st => IsFriendlySide(st.SideId),
+            Station st => IsFriendlySide(st.SideId),
+            Model m when EquipmentTarget.SideOf(m) is { } side => IsFriendlySide(side),
             _ => false,
         };
 
@@ -9308,13 +9298,13 @@ public sealed partial class Ship : Model, IShipIgc
             case OrderChange.CidGoto:
                 // NPCs cannot goto an enemy station; players may (shipIGC.h:1631-1636).
                 if (pt >= PilotTypePlayer) return true;
-                return target is not DataStationIGC || Friendly();
+                return !isStation || Friendly();
 
             case OrderChange.CidAttack:
                 // (Wingman||Player) && !warp && !treasure && !friendly (1638-1647).
                 // Attack on a station is legal; warp/treasure stand-ins are not.
                 if (!(pt == PilotTypeWingman || pt >= PilotTypePlayer)) return false;
-                if (target is GotoOrder or LayerBuildGoal) return false;
+                if (target is GotoOrder or LayerBuildGoal or ResolvedWarp or Treasure) return false;
                 if (Friendly()) return false;
                 if (target is Ship es)
                 {
@@ -9325,7 +9315,7 @@ public sealed partial class Ship : Model, IShipIgc
                 return true;                                          // station/asteroid attack is legal
 
             case OrderChange.CidCapture:
-                return pt >= PilotTypePlayer && target is DataStationIGC && !Friendly();  // 1649-1654
+                return pt >= PilotTypePlayer && isStation && !Friendly();  // 1649-1654
 
             case OrderChange.CidDefend:
                 return pt == PilotTypeWingman || pt >= PilotTypePlayer;   // 1655-1659
@@ -9342,12 +9332,12 @@ public sealed partial class Ship : Model, IShipIgc
                     bool myPod = HullType.HasCapability(DataHullTypeIGC.HabmLifepod);
                     return (targetPod && myRescue) || (targetRescue && myPod);
                 }
-                return false;                                          // this port has no treasure target
+                return target is Treasure;                             // type != OT_treasure -> illegal (1672-1673)
 
             case OrderChange.CidRepair:
                 // (Wingman||Player) && (ship||station) && friendly (1680-1686).
                 if (!(pt == PilotTypeWingman || pt >= PilotTypePlayer)) return false;
-                if (target is not Ship && target is not DataStationIGC) return false;
+                if (target is not Ship && !isStation) return false;
                 return Friendly();
 
             case OrderChange.CidJoin:
@@ -9355,7 +9345,7 @@ public sealed partial class Ship : Model, IShipIgc
 
             case OrderChange.CidBuild:
                 if (pt == PilotTypeLayer)
-                    return target is LayerBuildGoal;                    // native Buoy/Warp (1697-1698)
+                    return target is LayerBuildGoal or Buoy or ResolvedWarp;  // native Buoy/Warp (1697-1698)
                 if (pt == PilotTypeBuilder)
                 {
                     if (target is not Asteroid a) return false;        // 1701

@@ -17,6 +17,9 @@ public sealed class RemodelPackCookOptions
     public int MaxSurfaceMap { get; init; }
     /// <summary>The largest side of the plain 16-bit pictures (<c>*bmp.mdl</c>) that are drawn without HD maps; 0 keeps them.</summary>
     public int MaxPicture { get; init; }
+    /// <summary>Rounds the points of the meshes (<see cref="RemodelPackCooker.RoundMeshes"/>): nothing moves by more than a 65,000th of the
+    /// model, and the pack gets about a fifth smaller to download.</summary>
+    public bool RoundMeshes { get; init; }
     /// <summary>Without the <c>planets</c> folder.</summary>
     public bool SkipPlanets { get; init; }
     /// <summary>Texts that go beside the models (LICENSE.txt, README.txt).</summary>
@@ -28,7 +31,7 @@ public sealed record RemodelPackCooked(int Files, long BytesBefore, long BytesAf
 
 /// <summary>RP2 — makes the folder that is published out of the folder that is worked with: links become files, and for the standard pack the
 /// textures get smaller. An HD map already holds its own smaller sizes (mip levels), so the large ones are cut off; nothing is compressed again,
-/// and the picture is exactly the one the game shows from farther away. The meshes are never touched.</summary>
+/// and the picture is exactly the one the game shows from farther away. The meshes stay as they are, or are rounded.</summary>
 public static class RemodelPackCooker
 {
     private const int DdsHeader = 148;
@@ -79,15 +82,17 @@ public static class RemodelPackCooker
                 bool map = part is ["hd", "textures", _, _] && name.EndsWith(".dds", StringComparison.OrdinalIgnoreCase);
                 if (map) data = CutMap(name, old, SurfaceMaps.Contains(stem) && o.MaxSurfaceMap != 0 ? o.MaxSurfaceMap : o.MaxMap);
                 else if (part.Length == 1 && o.MaxPicture != 0) data = CutPicture(old, o.MaxPicture);
+                bool picture16 = data != old && !map;
+                if (part.Length == 1 && o.RoundMeshes && !picture16 && name.EndsWith(".mdl", StringComparison.OrdinalIgnoreCase)) data = RoundMeshes(old);
                 string target = Path.Combine(output, name);
                 Directory.CreateDirectory(Path.GetDirectoryName(target)!);
                 File.WriteAllBytes(target, data);
                 lock (gate)
                 {
                     before += old.Length; after += data.Length;
-                    if (data != old) { if (map) maps++; else pictures++; }
+                    if (data != old) { if (map) maps++; else if (picture16) pictures++; }
                     // The game compares the plain picture with this checksum before it uses the HD maps.
-                    if (!map && part.Length == 1 && data != old && Entry(textures, stem) is { } picture)
+                    if (picture16 && part.Length == 1 && Entry(textures, stem) is { } picture)
                     {
                         if (!string.Equals((string?)picture["native"]?["TextureSha256"], RemodelPackFormat.Hash(old), StringComparison.OrdinalIgnoreCase))
                             throw new RemodelPackException($"{name} is not the picture hd/manifest.json was made for.");
@@ -153,6 +158,62 @@ public static class RemodelPackCooker
         BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(20), (int)Level(width, height, block));
         BinaryPrimitives.WriteInt32LittleEndian(result.AsSpan(28), mips - cut);
         return result;
+    }
+
+    /// <summary>Rounds every mesh in a model: places to a 32,768th of the model's size, normals to 1/256, texture places to 1/8192. The numbers
+    /// stay 32-bit floats and the file its length, but their last digits, which nobody can see and nothing can compress, are zero. All meshes of a
+    /// file share one step, so parts that touch still do.</summary>
+    internal static byte[] RoundMeshes(byte[] mdl)
+    {
+        const int Vertex = 32;
+        var found = new List<(int At, int Count)>();
+        float size = 0f;
+        for (int at = 0; at + 8 <= mdl.Length;)
+        {
+            if (MeshAt(mdl, at) is not { } mesh) { at += 4; continue; }
+            found.Add((at + 8, mesh.Vertices));
+            for (int axis = 0; axis < 3; axis++)
+            {
+                float low = float.MaxValue, high = float.MinValue;
+                for (int i = 0; i < mesh.Vertices; i++) { float v = Single(mdl, at + 8 + i * Vertex + axis * 4); low = Math.Min(low, v); high = Math.Max(high, v); }
+                size = Math.Max(size, high - low);
+            }
+            at += 8 + mesh.Vertices * Vertex + mesh.Indices * 2;
+        }
+        if (found.Count == 0 || !(size > 0f)) return mdl;
+        double step = Math.Pow(2, Math.Floor(Math.Log2(size / 32768.0)));
+        byte[] result = (byte[])mdl.Clone();
+        foreach (var (at, count) in found)
+            for (int i = 0; i < count; i++)
+                for (int n = 0; n < 8; n++)
+                {
+                    int place = at + i * Vertex + n * 4;
+                    double unit = n < 3 ? step : n < 5 ? 1.0 / 8192 : 1.0 / 256;
+                    BinaryPrimitives.WriteSingleLittleEndian(result.AsSpan(place), (float)(Math.Round(Single(mdl, place) / unit) * unit) + 0f);
+                }
+        return result;
+    }
+
+    private static float Single(byte[] data, int at) => BinaryPrimitives.ReadSingleLittleEndian(data.AsSpan(at));
+
+    /// <summary>A mesh begins here: two counts, then points of eight floats (place, texture place, normal) and 16-bit numbers of points. Every
+    /// point and every number is looked at, so nothing else is taken for one.</summary>
+    private static (int Vertices, int Indices)? MeshAt(byte[] mdl, int at)
+    {
+        uint vertices = BinaryPrimitives.ReadUInt32LittleEndian(mdl.AsSpan(at)), indices = BinaryPrimitives.ReadUInt32LittleEndian(mdl.AsSpan(at + 4));
+        if (vertices is < 3 or > 65536 || indices < 3 || indices % 3 != 0) return null;
+        long end = at + 8L + vertices * 32L + indices * 2L;
+        if (end > mdl.Length) return null;
+        for (int i = 0; i < vertices; i++)
+        {
+            int p = at + 8 + i * 32;
+            for (int n = 0; n < 5; n++) if (!(Math.Abs(Single(mdl, p + n * 4)) < 1e5f)) return null;
+            float x = Single(mdl, p + 20), y = Single(mdl, p + 24), z = Single(mdl, p + 28), length = x * x + y * y + z * z;
+            if (!(length is > 0.9f and < 1.1f or 0f)) return null;
+        }
+        for (long i = at + 8L + vertices * 32L; i < end; i += 2)
+            if (BinaryPrimitives.ReadUInt16LittleEndian(mdl.AsSpan((int)i)) >= vertices) return null;
+        return ((int)vertices, (int)indices);
     }
 
     /// <summary>Halves a plain 16-bit (5-6-5) picture until it is small enough. Every other file comes back as it is.</summary>

@@ -124,7 +124,7 @@ public class Hud19CentreHudTests
         // GraphicsRowCount = 20; native's Debris cycle made it 21; P897 transport makes it 22;
         // P948's two persisted mouse-option rows make it 24.
         var gpu = Src("Game1.GpuBudget.cs");
-        Assert.Contains("\"Joystick indicator: ", gpu);
+        Assert.Contains("\"Joystick marker: ", gpu);
         Assert.Contains("GraphicsRowCount = 24", gpu);
         Assert.Contains("case 12: _hudSettings.ShowJoystickIndicator", gpu);
         Assert.Contains("case 13: _hudSettings.ShowCenterHud", gpu);

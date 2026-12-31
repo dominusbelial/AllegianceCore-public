@@ -44,11 +44,11 @@ public sealed partial class Game1
     private void DrawIntroTitle(float w, string title, string sub, Color titleCol, Color dimCol)
     {
         var tsz = _hudBig.MeasureString(title);
-        _spriteBatch.DrawString(_hudBig, title, new Vector2((w - tsz.X) / 2f, 28f), titleCol);
+        _spriteBatch.Text(_hudBig, title, new Vector2((w - tsz.X) / 2f, 28f), titleCol);
         if (sub.Length > 0)
         {
             var ssz = _hudSmall.MeasureString(sub);
-            _spriteBatch.DrawString(_hudSmall, sub, new Vector2((w - ssz.X) / 2f, 82f), dimCol);
+            _spriteBatch.Text(_hudSmall, sub, new Vector2((w - ssz.X) / 2f, 82f), dimCol);
         }
     }
 
@@ -92,7 +92,7 @@ public sealed partial class Game1
     private IntroViewFrame BuildViewFrame(string view, string title, string subtitle,
         List<ScreenRow> rows, List<ScreenTextRun> lines, List<ScreenPlate> plates,
         Color titleCol, Color dimCol, Color textCol)
-        => new(GraphicsDevice.Viewport, view, title, subtitle, rows, lines, plates,
+        => new(PageViewport, view, title, subtitle, rows, lines, plates,
             new ScreenInks(titleCol, textCol, dimCol, Color.Orange));
 
     /// <summary>A centred, IntroLayout-resolved list row (chooser/skirmish/training).</summary>
@@ -127,7 +127,7 @@ public sealed partial class Game1
         string hint = IntroScreenModel.MainHint(tabAllowed);
         var fsz = _hudSmall.MeasureString(hint);
         float hintScale = Math.Min(1f, (w - 40f) / Math.Max(1f, fsz.X));
-        return new IntroMainFrame(GraphicsDevice.Viewport,
+        return new IntroMainFrame(PageViewport,
             "ALLEGIANCE", HostPlatform.HasSockets ? "Choose how to play  -  Single Player or Multiplayer" : "Play online with other pilots",
             IntroEntries.Select(e => e.Label).ToArray(), lay, _introIndex,
             _identityScreen.PilotLabel(pilotText), pilotText, pilotFocus,

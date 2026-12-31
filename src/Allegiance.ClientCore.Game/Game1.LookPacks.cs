@@ -68,7 +68,7 @@ public sealed partial class Game1
                 while (shown.Length > 1 && !Fits(shown + " ...")) shown = shown[..^1];
                 shown += " ...";
             }
-            _spriteBatch.DrawString(_hudSmall, shown, new Vector2(70, 78 + row * 46 + line), color);
+            _spriteBatch.Text(_hudSmall, shown, new Vector2(70, 78 + row * 46 + line), color);
         }
         if (selected is not { } full) return;
         // Over the rows below, or above when the panel ends there.
@@ -76,6 +76,6 @@ public sealed partial class Game1
         if (top + height > bottom) top = Math.Max(40, 78 + full.Row * 46 - height);
         _spriteBatch.Draw(_whitePixel, new Rectangle(44, top, width - 24, height), new Color(38, 24, 10));
         for (int i = 0; i < full.Lines.Count; i++)
-            _spriteBatch.DrawString(_hudSmall, full.Lines[i], new Vector2(70, top + 4 + i * line), full.Color);
+            _spriteBatch.Text(_hudSmall, full.Lines[i], new Vector2(70, top + 4 + i * line), full.Color);
     }
 }

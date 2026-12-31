@@ -30,12 +30,14 @@ public sealed partial class Game1
     private readonly HudSettings _hudSettings = LoadHudSettings(HudSkinFolder.DefaultPath, HudSettings.DefaultPath);
 
     /// <summary>MA-048 — the player's own skins are read first, so that a saved choice of one is known.
-    /// A saved skin that is gone falls back to Modern, and the options screen says so.</summary>
-    internal static HudSettings LoadHudSettings(string skinFolder, string settingsPath)
+    /// A saved skin that is gone falls back to Modern, and the options screen says so.
+    /// Without saved HUD settings the HUD is Modern, unless the player chose the original look. (That a <c>player.json</c> exists says nothing:
+    /// the launch scripts write one before the first start.)</summary>
+    internal static HudSettings LoadHudSettings(string skinFolder, string settingsPath, string? playerPath = null)
     {
         var catalog = HudSkinFolder.LoadCatalog(skinFolder);
         var settings = HudSettings.Load(settingsPath,
-            File.Exists(IntroPreferences.FilePath) || File.Exists(UpscalingSettings.DefaultPath) || File.Exists(KeyBindingStore.ResolvePath()),
+            File.Exists(settingsPath) || IntroPreferences.Load(playerPath ?? IntroPreferences.FilePath).ClassicEffects,
             null, catalog);
         if (MissingSkinNotice(settings) is { } notice) catalog.Report(notice);
         return settings;
@@ -127,6 +129,35 @@ public sealed partial class Game1
         }
         InstallScreenSkins(new ScreenSkinRegistry(classicScreen, modernScreen, jetScreen));
         _screenSkins!.Publish(_hudSkins.Active.Renderer.Id, JetSkinEnabled());
+        ShowHudInk();
+    }
+
+    private SpriteFont? _portSmall, _portBig;
+
+    /// <summary>CH1 — the fonts of the Classic HUD. Without them it writes in the port's.</summary>
+    private void LoadClassicFonts()
+    {
+        (_portSmall, _portBig) = (_hudSmall, _hudBig);
+        try
+        {
+            foreach (var (port, name) in new[] { (_hudSmall, "Small"), (_hudBig, "Big") })
+            {
+                var classic = Content.Load<SpriteFont>("Fonts/Classic/" + name);
+                MenuZoom.Register(classic, Content.Load<SpriteFont>($"Fonts/Classic/{name}133"), Content.Load<SpriteFont>($"Fonts/Classic/{name}200"));
+                HudInk.Pair(port, classic);
+            }
+        }
+        catch (Microsoft.Xna.Framework.Content.ContentLoadException e) { Console.WriteLine($"[hud] no classic fonts: {e.Message}"); }
+    }
+
+    /// <summary>CH1 — colours, fonts and places of everything that is drawn the same way in each skin. Set in every frame before anything is
+    /// drawn or laid out, on the thread that draws, so a switch leaves nothing behind.</summary>
+    private void ShowHudInk()
+    {
+        // The player's own skins have an id of their own: they keep the port's colours.
+        HudInk.Show(_hudSkins?.Active.Definition.Id == HudSkinIds.Classic, nativePlaces: !PagesInHeadset);
+        if (_portSmall is null || _portBig is null) return;
+        (_hudSmall, _hudBig) = (HudInk.Font(_portSmall), HudInk.Font(_portBig));
     }
 
     /// <summary>P1035 — the live <c>hud.jetSkin</c> gate. Read at the update
@@ -164,6 +195,7 @@ public sealed partial class Game1
         // request; either change saves and announces exactly once.
         bool skinChanged = _hudSkins?.ApplyPending() == true;
         bool paletteChanged = _jetPalettes?.ApplyPending() == true;
+        ShowHudInk();   // CH1
         // P1042 — the screen chrome is published in this same call, so the frame draws
         // the new HUD and the new intro/hangar/loadout chrome together (P972 §2.5:
         // no half-switched frame). The palette needs no republish: the Jet screen
@@ -248,8 +280,6 @@ public sealed partial class Game1
     {
         try { _hudSettings.Save(HudSettings.DefaultPath); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[hud2] cannot save HUD preferences: {e.Message}"); }
-        _nativeShipRenderer.HdTexturesEnabled = _upscaling.HdTextures;
-        _nativeShipRenderer.HdPbrEnabled = _upscaling.HdPbr;
         SyncHdMaterialMode();
         _hdMaterials.Flashes = _effectLights;
         _fsr = new(GraphicsDevice, _shaders!);
@@ -279,7 +309,9 @@ public sealed partial class Game1
     private void SyncHdMaterialMode()
     {
         if (_hdMaterials is not null)
-            _hdMaterials.Mode = HdMaterialRenderer.ModeFor(_upscaling.HdTextures, _upscaling.HdPbr);
+            _hdMaterials.Mode = HdMaterialRenderer.ModeFor(_upscaling.HdTextures, _upscaling.HdPbr, _classicEffects);
+        if (_nativeShipRenderer is { } ships)
+            (ships.HdTexturesEnabled, ships.HdPbrEnabled) = (_upscaling.HdTextures && !_classicEffects, _upscaling.HdPbr);
     }
     private void EnableFrameTelemetry()
     {
@@ -338,10 +370,36 @@ public sealed partial class Game1
         if (Press(Keys.Down)) _graphicsRow = (_graphicsRow + 1) % PanelRowCount;
         if (Press(Keys.Up)) _graphicsRow = (_graphicsRow + PanelRowCount - 1) % PanelRowCount;
         int direction = Press(Keys.Right) ? 1 : Press(Keys.Left) ? -1 : 0;
+        bool changed = ChangeGraphicsRow(_graphicsRow, direction);
+        UpdateRemodelRow(ks);   // RP1
+        var mouse = PageMouse(HudMouse());
+        var slider = new Rectangle(52, 198, 300, 14);
+        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && slider.Contains(mouse.Position))
+        {
+            _graphicsRow = 2;
+            float sharpness = Math.Clamp((mouse.X - slider.X) / (float)slider.Width, 0, 1);
+            changed |= sharpness != _upscaling.Sharpness;
+            _upscaling.Sharpness = sharpness;
+        }
+        // P1041 — the HUD-size slider follows the size row when the Jet variant
+        // row shifts it down one slot.
+        var hudSlider = HudSizeSliderRect();
+        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && hudSlider.Contains(mouse.Position))
+        {
+            _graphicsRow = GraphicsRowFor(7); changed = true;
+            _hudSettings.Size = .75f + .75f * Math.Clamp((mouse.X - hudSlider.X) / (float)hudSlider.Width, 0, 1);
+        }
+        if (changed) SaveGraphicsPanel();
+        _graphicsPrevious = ks;
+        return true;
+    }
+    /// <summary>One step of a panel row, for the panel and (LA1) the start window. True when the two files below have to be saved.</summary>
+    private bool ChangeGraphicsRow(int row, int direction)
+    {
         bool changed = direction != 0;
         bool paletteRow = JetPaletteRowVisible();
-        int semanticRow = paletteRow && _graphicsRow > GraphicsRowPalette ? _graphicsRow - 1 : _graphicsRow;
-        if (changed && paletteRow && _graphicsRow == GraphicsRowPalette)
+        int semanticRow = paletteRow && row > GraphicsRowPalette ? row - 1 : row;
+        if (changed && paletteRow && row == GraphicsRowPalette)
         {
             // P1041 — the variant selector, next to the HUD style row and with the
             // same Left/Right behaviour the skin row uses. The request is queued
@@ -427,38 +485,19 @@ public sealed partial class Game1
                 case 1: _upscaling.Preset = (FsrPreset)(((int)_upscaling.Preset + direction + 4) % 4); break;
                 case 2: _upscaling.Sharpness = Math.Clamp(_upscaling.Sharpness + direction * .05f, 0, 1); break;
                 case 3: _upscaling.DynamicResolution = !_upscaling.DynamicResolution; break;
-                case 5: _upscaling.HdTextures = !_upscaling.HdTextures; _nativeShipRenderer.HdTexturesEnabled = _upscaling.HdTextures; SyncHdMaterialMode(); break;
-                case 10: _upscaling.HdPbr = !_upscaling.HdPbr; _nativeShipRenderer.HdPbrEnabled = _upscaling.HdPbr; SyncHdMaterialMode(); break;
+                case 5: _upscaling.HdTextures = !_upscaling.HdTextures; SyncHdMaterialMode(); break;
+                case 10: _upscaling.HdPbr = !_upscaling.HdPbr; SyncHdMaterialMode(); break;
                 case 4: _upscaling.TargetFrameMs = Math.Clamp(_upscaling.TargetFrameMs + direction, 8, 100); break;
             }
         }
-        UpdateRemodelRow(ks);   // RP1
-        var mouse = HudMouse();
-        var slider = new Rectangle(52, 198, 300, 14);
-        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && slider.Contains(mouse.Position))
-        {
-            _graphicsRow = 2;
-            float sharpness = Math.Clamp((mouse.X - slider.X) / (float)slider.Width, 0, 1);
-            changed |= sharpness != _upscaling.Sharpness;
-            _upscaling.Sharpness = sharpness;
-        }
-        // P1041 — the HUD-size slider follows the size row when the Jet variant
-        // row shifts it down one slot.
-        var hudSlider = HudSizeSliderRect();
-        if (_graphicsFirstRow == 0 && mouse.LeftButton == ButtonState.Pressed && hudSlider.Contains(mouse.Position))
-        {
-            _graphicsRow = GraphicsRowFor(7); changed = true;
-            _hudSettings.Size = .75f + .75f * Math.Clamp((mouse.X - hudSlider.X) / (float)hudSlider.Width, 0, 1);
-        }
-        if (changed)
-        {
-            if (_upscaling.DynamicResolution) EnableFrameTelemetry();
-            _resolutionController.Reset(UpscalingSettings.Scale(_upscaling.Preset));
-            try { _hudSettings.Save(HudSettings.DefaultPath); _upscaling.Save(UpscalingSettings.DefaultPath); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[p643] cannot save graphics settings: {e.Message}"); }
-        }
-        _graphicsPrevious = ks;
-        return true;
+        return changed;
+    }
+    private void SaveGraphicsPanel()
+    {
+        if (_upscaling.DynamicResolution) EnableFrameTelemetry();
+        _resolutionController.Reset(UpscalingSettings.Scale(_upscaling.Preset));
+        try { _hudSettings.Save(HudSettings.DefaultPath); _upscaling.Save(UpscalingSettings.DefaultPath); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Console.WriteLine($"[p643] cannot save graphics settings: {e.Message}"); }
     }
     /// <summary>P1041 proof — the panel row list is logged once per open (only under
     /// the proof env), so the "Options unchanged" check compares TEXT.</summary>
@@ -480,7 +519,7 @@ public sealed partial class Game1
         if (selected)
             _spriteBatch.Draw(_whitePixel, new Rectangle(44, top, width - 24, lines.Count * line + 8), new Color(38, 24, 10));
         for (int i = 0; i < lines.Count; i++)
-            _spriteBatch.DrawString(_hudSmall, lines[i], new Vector2(60, top + (selected ? 4 : 0) + i * line), Color.Orange);
+            _spriteBatch.Text(_hudSmall, lines[i], new Vector2(60, top + (selected ? 4 : 0) + i * line), Color.Orange);
     }
 
     /// <summary>The text of <see cref="DrawSkinProblems"/>, wrapped, never more than <paramref name="room"/> lines.</summary>
@@ -517,6 +556,57 @@ public sealed partial class Game1
         }
         return lines;
     }
+    /// <summary>What the panel says, for itself and (LA1) the start window.</summary>
+    private List<string> GraphicsPanelRows()
+    {
+        var rows = new List<string>(PanelRowCount) {
+            $"Draw smaller, then enlarge: {(_upscaling.Upscaling == UpscalingMode.Off ? "Off" : "On")}",
+            $"Drawing size: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
+            $"Sharpness after enlarging: {_upscaling.Sharpness:P0}",
+            $"Drawing size follows speed: {(_upscaling.DynamicResolution ? "On" : "Off")}",
+            $"Wanted time per picture: {_upscaling.TargetFrameMs:F1} ms",
+            $"Detailed textures: {(!_upscaling.HdTextures ? "Off" : _classicEffects ? "On, but not in the original look" : "On")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F0} MB in use)",
+            HudStyleRowLabel(_hudSkins!.Active.Definition.Name),
+        };
+        // P1041 — the Jet variant selector sits directly under the skin row and
+        // exists only while Jet is active with hud.jetSkin on (hidden, not
+        // disabled, on Classic/Modern or with the gate off; the stored palette
+        // is kept either way).
+        if (JetPaletteRowVisible()) rows.Add(JetPaletteRow.Label(_jetPalettes?.Active.Id));
+        rows.AddRange(new[] {
+            $"HUD size: {_hudSettings.Size:P0}",
+            $"Colour-blind safe palette: {(_hudSettings.ColorBlindSafe ? "On" : "Off")}",
+            $"Effects quality: {_upscaling.Effects}",
+            $"Detailed lighting (experimental): {(_upscaling.HdPbr ? "On" : "Off")}",
+            $"Round radar border: {(_hudSettings.RoundRadar ? "On" : "Off")}",
+            $"Joystick marker: {(_hudSettings.ShowJoystickIndicator ? "On" : "Off")}",
+            $"HUD in the middle: {(_hudSettings.ShowCenterHud ? "On" : "Off")}",
+            $"Target display: {(_hudSettings.ShowTargetHud ? "On" : "Off")}",
+            $"Chat history: {(_chatHistoryVisible ? "On" : "Off")}",
+            // P828 (Modern-HUD visual option; Classic stays exactly native).
+            $"Fewer radar labels: {(_hudSettings.RadarDeclutterOn ? "On" : "Off")} (Modern default)",
+            $"Radar labels shown: {_hudSettings.RadarLabelMax} (nearest, after priority)",
+            $"Radar label counters: {(_hudSettings.RadarLabelTelemetry ? "On" : "Off")}",
+            // P836 — the Modern-HUD density level (Full/Tactical/Combat/
+            // Cinematic/Auto; Classic ignores it). Shows the resolved level
+            // too when Auto is active.
+            $"HUD detail: {_hudSettings.Level}{( _hudSettings.Level == Rendering.HudLevel.Auto ? $" → {_hudSettings.ActiveLevel}" : "")}",
+            "Space dust: " + Rendering.DebrisGeo.MenuLabel(_debrisGeo.Density).Replace("Debris ", ""),
+            $"Network connection: {_hudSettings.Transport} (next connection); active: {_session.ActiveTransportProtocol.ToUpperInvariant()}",
+            // P948 — persisted mouse options (player.json): the invert-Y toggle
+            // and the sensitivity row native's Game Options carry.
+            $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
+            $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
+        if (HasShipLooks)
+        {
+            rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
+            rows.Add(TextureMemory.Label(_textureMemoryAsked, _upscaling.TextureMemoryMib, _hdMaterials.BudgetBytes, _hdMaterials.ResidentBytes));
+        }
+        AddVrSettingsRows(rows);
+        for (int i = 0; i < LookPackRowCount; i++) rows.Add(_lookPacks!.Row(i).Label);   // MA-047
+        if (RemodelRowCount > 0) rows.Add(RemodelRowLabel());   // RP1
+        return rows;
+    }
     private void DrawGpuBudgetOverlay()
     {
         if (_flightContent is not null) return;   // Game1.FlightContent.cs
@@ -526,56 +616,13 @@ public sealed partial class Game1
         if (_budgetCapture is not null) return;
         if (Environment.GetEnvironmentVariable("ALLEGIANCE_BENCHMARK_FRAME") is { Length: > 0 }) return;
         if (!_graphicsSettingsVisible && _frameTelemetry is null) return;
-        _spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
+        BeginPagesBelowBar();   // CH1
+        using var page = PageScale();
+        _spriteBatch.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp);
         if (_graphicsSettingsVisible)
         {
             (int Top, int Width)? skinNotes = null;
-            var rows = new List<string>(PanelRowCount) {
-                $"Upscaling: {_upscaling.Upscaling}",
-                $"Preset: {_upscaling.Preset} ({UpscalingSettings.Scale(_upscaling.Preset):P0})",
-                $"RCAS sharpness: {_upscaling.Sharpness:P0}",
-                $"Dynamic resolution: {(_upscaling.DynamicResolution ? "On" : "Off")}",
-                $"Target frame time: {_upscaling.TargetFrameMs:F1} ms",
-                $"HD textures: {(_upscaling.HdTextures ? "On" : "Off")} ({_nativeShipRenderer.HdResidentBytes / 1048576.0:F1} MiB resident)",
-                HudStyleRowLabel(_hudSkins!.Active.Definition.Name),
-            };
-            // P1041 — the Jet variant selector sits directly under the skin row and
-            // exists only while Jet is active with hud.jetSkin on (hidden, not
-            // disabled, on Classic/Modern or with the gate off; the stored palette
-            // is kept either way).
-            if (JetPaletteRowVisible()) rows.Add(JetPaletteRow.Label(_jetPalettes?.Active.Id));
-            rows.AddRange(new[] {
-                $"HUD size: {_hudSettings.Size:P0}",
-                $"Colour-blind safe palette: {(_hudSettings.ColorBlindSafe ? "On" : "Off")}",
-                $"Effects quality: {_upscaling.Effects}",
-                $"HD lighting (PBR, experimental): {(_upscaling.HdPbr ? "On" : "Off")}",
-                $"Round radar border: {(_hudSettings.RoundRadar ? "On" : "Off")}",
-                $"Joystick indicator: {(_hudSettings.ShowJoystickIndicator ? "On" : "Off")}",
-                $"Center HUD: {(_hudSettings.ShowCenterHud ? "On" : "Off")}",
-                $"Target HUD: {(_hudSettings.ShowTargetHud ? "On" : "Off")}",
-                $"Chat history: {(_chatHistoryVisible ? "On" : "Off")}",
-                // P828 (Modern-HUD visual option; Classic stays exactly native).
-                $"Radar label declutter: {(_hudSettings.RadarDeclutterOn ? "On" : "Off")} (Modern default)",
-                $"Radar labels kept: {_hudSettings.RadarLabelMax} (nearest, after priority)",
-                $"Radar label telemetry: {(_hudSettings.RadarLabelTelemetry ? "On" : "Off")}",
-                // P836 — the Modern-HUD density level (Full/Tactical/Combat/
-                // Cinematic/Auto; Classic ignores it). Shows the resolved level
-                // too when Auto is active.
-                $"HUD level: {_hudSettings.Level}{( _hudSettings.Level == Rendering.HudLevel.Auto ? $" → {_hudSettings.ActiveLevel}" : "")}",
-                Rendering.DebrisGeo.MenuLabel(_debrisGeo.Density),
-                $"Multiplayer transport: {_hudSettings.Transport} (next connection); active: {_session.ActiveTransportProtocol.ToUpperInvariant()}",
-                // P948 — persisted mouse options (player.json): the invert-Y toggle
-                // and the sensitivity row native's Game Options carry.
-                $"Invert mouse Y: {(_mouseFlight.InvertPitch ? "On" : "Off")}",
-                $"Mouse sensitivity: {Flight.MouseOptions.Percent(_mouseFlight.MouseSensitivity)}" });
-            if (HasShipLooks)
-            {
-                rows.Add(ShipLookRowLabel(_nativeShipRenderer.Look));
-                rows.Add(TextureMemory.Label(_textureMemoryAsked, _upscaling.TextureMemoryMib, _hdMaterials.BudgetBytes, _hdMaterials.ResidentBytes));
-            }
-            AddVrSettingsRows(rows);
-            for (int i = 0; i < LookPackRowCount; i++) rows.Add(_lookPacks!.Row(i).Label);   // MA-047
-            if (RemodelRowCount > 0) rows.Add(RemodelRowLabel());   // RP1
+            var rows = GraphicsPanelRows();
             // P1041 proof — log the exact row list once per open so the "options screen
             // unchanged with hud.jetSkin off" check compares TEXT, not a translucent
             // panel's live-scene bleed. Never printed outside the proof env.
@@ -584,36 +631,37 @@ public sealed partial class Game1
                 _panelRowsLogged = true;
                 Console.WriteLine("[hud.panel] " + string.Join(" | ", rows));
             }
-            int panelHeight = Math.Min(GraphicsPanelHeight(rows.Count), GraphicsDevice.Viewport.Height - 64);
-            _spriteBatch.Draw(_whitePixel, new Rectangle(32, 32, Math.Min(760, GraphicsDevice.Viewport.Width - 48), panelHeight), new Color(5, 15, 22, 245));
-            _spriteBatch.DrawString(_hudSmall, "Settings - Graphics / HUD / Mouse (Ctrl+F6); arrows change, Esc closes", new Vector2(48, 44), Color.White);
+            int panelHeight = Math.Min(GraphicsPanelHeight(rows.Count), PageViewport.Height - 64);
+            _spriteBatch.Draw(_whitePixel, new Rectangle(32, 32, Math.Min(760, PageViewport.Width - 48), panelHeight), HudInk.Of(new Color(5, 15, 22, 245)));
+            _spriteBatch.Text(_hudSmall, "Settings - Graphics / HUD / Mouse (Ctrl+F6); arrows change, Esc closes", new Vector2(48, 44), Color.White);
             int visibleRows = Math.Max(1, (panelHeight - 105) / 46);
             int firstRow = Math.Clamp(_graphicsRow - visibleRows + 1, 0, Math.Max(0, rows.Count - visibleRows));
             _graphicsFirstRow = firstRow;
             for (int i = firstRow; i < Math.Min(rows.Count, firstRow + visibleRows); i++)
-                _spriteBatch.DrawString(_hudSmall, (_graphicsRow == i ? "> " : "  ") + rows[i], new Vector2(48, 78 + (i - firstRow) * 46), _graphicsRow == i ? Color.Yellow : Color.White);
+                _spriteBatch.Text(_hudSmall, (_graphicsRow == i ? "> " : "  ") + rows[i], new Vector2(48, 78 + (i - firstRow) * 46), _graphicsRow == i ? Color.Yellow : Color.White);
             int skinRow = 6 - firstRow;
             if (skinRow >= 0 && skinRow < visibleRows)
-                skinNotes = (78 + skinRow * 46 + _hudSmall.LineSpacing, Math.Min(760, GraphicsDevice.Viewport.Width - 48));
+                skinNotes = (78 + skinRow * 46 + _hudSmall.LineSpacing, Math.Min(760, PageViewport.Width - 48));
             if (firstRow == 0)
             {
                 _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, 300, 8), Color.Gray);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, (int)(300 * _upscaling.Sharpness), 8), Color.Cyan);
+                _spriteBatch.Draw(_whitePixel, new Rectangle(52, 198, (int)(300 * _upscaling.Sharpness), 8), HudInk.Cyan);
                 Rectangle hudSlider = HudSizeSliderRect();
                 _spriteBatch.Draw(_whitePixel, hudSlider, Color.Gray);
-                _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), Color.Cyan);
+                _spriteBatch.Draw(_whitePixel, new Rectangle(hudSlider.X, hudSlider.Y, (int)(hudSlider.Width * (_hudSettings.Size - .75f) / .75f), hudSlider.Height), HudInk.Cyan);
             }
-            _spriteBatch.DrawString(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
-            DrawLookPackNotes(firstRow, visibleRows, Math.Min(760, GraphicsDevice.Viewport.Width - 48), 32 + panelHeight - 34);
+            _spriteBatch.Text(_hudSmall, _fsr is { Ready: true } ? "FSR1 ready; HUD stays at native resolution" : "FSR1 unavailable: using native resolution", new Vector2(48, 32 + panelHeight - 30), Color.White);
+            DrawLookPackNotes(firstRow, visibleRows, Math.Min(760, PageViewport.Width - 48), 32 + panelHeight - 34);
             if (skinNotes is { } notes) DrawSkinProblems(notes.Top, notes.Width, 32 + panelHeight - 34);
         }
         if (_frameTelemetry is not null)
         {
-            int y = Math.Max(0, GraphicsDevice.Viewport.Height - 92);
-            _spriteBatch.Draw(_whitePixel, new Rectangle(0, y, GraphicsDevice.Viewport.Width, 92), new Color(0, 0, 0, 205));
-            _spriteBatch.DrawString(_hudSmall, _frameTelemetry.Overlay, new Vector2(8, y), Color.White);
+            int y = Math.Max(0, PageViewport.Height - 92);
+            _spriteBatch.Draw(_whitePixel, new Rectangle(0, y, PageViewport.Width, 92), new Color(0, 0, 0, 205));
+            _spriteBatch.Text(_hudSmall, _frameTelemetry.Overlay, new Vector2(8, y), Color.White);
         }
         _spriteBatch.End();
+        EndPagesBelowBar();
     }
     protected override void EndDraw()
     {

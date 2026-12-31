@@ -199,7 +199,7 @@ public static class MdlTextureDecoder
     /// this port's 3-D scene would smear the view, so the near-black surround is
     /// keyed to alpha 0 (pixels whose luminance is ≤ <paramref name="keyBelow"/>),
     /// and surviving pixels are premultiplied for <c>BlendState.AlphaBlend</c>.
-    /// Pure and testable; returns RGBA bytes (r,g,b,a per pixel).
+    /// 0 keys exact black alone. Pure and testable; returns RGBA bytes (r,g,b,a per pixel).
     /// </summary>
     public static byte[] ToPremultipliedRgba(MdlTexture tex, int keyBelow = 40)
     {
@@ -216,7 +216,7 @@ public static class MdlTextureDecoder
         {
             byte r = src[i], g = src[i + 1], b = src[i + 2];
             int lum = (r * 299 + g * 587 + b * 114) / 1000; // Rec.601 luminance
-            if (lum <= keyBelow)
+            if (keyBelow == 0 ? (r | g | b) == 0 : lum <= keyBelow)
             {
                 outBuf[i] = outBuf[i + 1] = outBuf[i + 2] = outBuf[i + 3] = 0;
             }
@@ -228,6 +228,34 @@ public static class MdlTextureDecoder
                 outBuf[i + 3] = 255;
             }
         }
+    }
+
+    /// <summary>
+    /// CH1 — whether a pixel of a sky picture (planet, moon, nebula) belongs to its black backing. Native keys exact black alone
+    /// (<c>engine/VRAMManager.cpp:432</c>, key 0xFF000000; <c>engine/modeler.cpp:726-734</c>, Color(0,0,0)): the night side of a planet is
+    /// painted a little lighter than that and hides the stars. A limit of 10 cut it off along a ragged line. The outermost
+    /// pixels are backing up to that limit: a few pictures (nebplnt08, 43) have a stray line there.
+    /// </summary>
+    public static bool IsSkyBacking(byte r, byte g, byte b, bool outermost)
+        => (r | g | b) == 0 || (outermost && (r * 299 + g * 587 + b * 114) / 1000 <= 10);
+
+    /// <summary>A sky picture with its backing transparent, premultiplied. <paramref name="outBuf"/> may be <paramref name="src"/>.</summary>
+    public static void WriteSkyRgba(byte[] src, byte[] outBuf, int width, int height)
+    {
+        for (int y = 0, i = 0; y < height; y++)
+            for (int x = 0; x < width; x++, i += 4)
+            {
+                bool backing = IsSkyBacking(src[i], src[i + 1], src[i + 2], x == 0 || y == 0 || x == width - 1 || y == height - 1);
+                (outBuf[i], outBuf[i + 1], outBuf[i + 2], outBuf[i + 3]) = backing ? default : (src[i], src[i + 1], src[i + 2], (byte)255);
+            }
+    }
+
+    /// <inheritdoc cref="WriteSkyRgba"/>
+    public static byte[] ToSkyRgba(MdlTexture tex)
+    {
+        var outBuf = new byte[tex.ByteCount];
+        WriteSkyRgba(tex.Rgba, outBuf, tex.Width, tex.Height);
+        return outBuf;
     }
 
     private static uint ReadU32(byte[] d, ref int pos)

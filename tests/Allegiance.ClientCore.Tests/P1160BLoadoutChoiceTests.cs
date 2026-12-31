@@ -13,10 +13,10 @@ namespace Allegiance.ClientCore.Tests;
 [Trait("Requires", "Artwork")]
 public sealed class P1160BLoadoutChoiceTests(P1160BExpansion expansion) : IClassFixture<P1160BExpansion>
 {
-    /// <summary>Made with the driver as it was before P1160b, on PCore001.igc.</summary>
+    /// <summary>Made with the driver as it was before P1160b, on PCore001.igc. Races 2 and 3 since CR1: their repair ships carry a normal gun on the spare mount.</summary>
     private static readonly Dictionary<short, string> Before = new()
     {
-        [1] = "DCA7FC7ED1DD37C8", [2] = "0B047ACF82213F86", [3] = "6EB689D32EA22ACD", [4] = "2C1E2CF19E3092FF",
+        [1] = "DCA7FC7ED1DD37C8", [2] = "39104AE5D45BDF56", [3] = "2857CF98E200FC31", [4] = "2C1E2CF19E3092FF",
         [5] = "0FD9E56C787F6CE9", [18] = "7C80A7718BC0B80D", [25] = "24F7F21E17C6D565", [35] = "2F90E87A40A187DF",
         [101] = "A49BC1CC9BEE7C91", [201] = "4A46415912C6EDDE",
     };

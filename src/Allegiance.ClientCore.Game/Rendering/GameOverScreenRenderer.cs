@@ -28,23 +28,25 @@ public sealed class GameOverScreenRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
     // High-contrast palette on the teal HUD-accent family: a very dark backdrop
     // panel edged in bright teal, a gold title banner (gold = the starmap's
     // "you are here" highlight color) so the eye lands on it instantly.
-    private static readonly Color PanelBg = new(0.008f, 0.018f, 0.026f, 0.965f);
-    private static readonly Color PanelBorder = new(0.24f, 0.72f, 0.66f);
-    private static readonly Color TopAccent = new(0.32f, 0.96f, 0.86f);
-    private static readonly Color TitleVictory = new(1.00f, 0.90f, 0.34f);
-    private static readonly Color TitleDefeat = new(1.00f, 0.58f, 0.48f);
-    private static readonly Color TitleDraw = new(0.85f, 0.86f, 0.88f);
-    private static readonly Color WinnerColor = new(0.40f, 0.94f, 0.88f);
-    private static readonly Color ReasonColor = new(0.94f, 0.97f, 0.96f);
-    private static readonly Color SubColor = new(0.60f, 0.76f, 0.74f);
-    private static readonly Color PositionDim = new(0.66f, 0.70f, 0.69f);
-    private static readonly Color CommanderColor = new(1.00f, 0.93f, 0.55f);
+    private static readonly HudInk PanelBg = new(0.008f, 0.018f, 0.026f, 0.965f);
+    private static readonly HudInk PanelBorder = new(0.24f, 0.72f, 0.66f);
+    private static readonly HudInk TopAccent = new(0.32f, 0.96f, 0.86f);
+    private static readonly HudInk TitleVictory = new(1.00f, 0.90f, 0.34f);
+    private static readonly HudInk TitleDefeat = new(1.00f, 0.58f, 0.48f);
+    private static readonly HudInk TitleDraw = new(0.85f, 0.86f, 0.88f);
+    private static readonly HudInk WinnerColor = new(0.40f, 0.94f, 0.88f);
+    private static readonly HudInk ReasonColor = new(0.94f, 0.97f, 0.96f);
+    private static readonly HudInk SubColor = new(0.60f, 0.76f, 0.74f);
+    private static readonly HudInk PositionDim = new(0.66f, 0.70f, 0.69f);
+    private static readonly HudInk CommanderColor = new(1.00f, 0.93f, 0.55f);
 
     /// <summary>The two tables plus their sort states, as built by
     /// <see cref="GameOverTablesLayout"/> from the live wire snapshot.</summary>
@@ -60,8 +62,8 @@ public sealed class GameOverScreenRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Column-header hit rectangles recorded by the most recent
@@ -76,7 +78,7 @@ public sealed class GameOverScreenRenderer
     public int PlayerListFirst { get; set; }
 
     /// <summary>Rows of the player table the last <see cref="Draw"/> had room for.</summary>
-    public int PlayerListVisible { get; private set; } = 1;
+    public int PlayerListVisible { get; internal set; } = 1;
 
     /// <summary>Where the last <see cref="Draw"/> put the player table; empty without one.</summary>
     public Rectangle LastPlayerListRect { get; private set; }
@@ -84,7 +86,11 @@ public sealed class GameOverScreenRenderer
     /// <summary>P789 — the native Back button's rect from the most recent
     /// <see cref="Draw"/>, exposed so the additive performance panel (and its
     /// layout tests) can prove it never covers a native control.</summary>
-    public Rectangle LastBackButtonRect { get; private set; }
+    public Rectangle LastBackButtonRect { get; internal set; }
+
+    /// <summary>The server holds after a single match: draw the button that asks for one more.</summary>
+    public bool OfferNewMatch { get; set; }
+    public Rectangle LastNewMatchButtonRect { get; internal set; }
 
     /// <summary>Draw the game-over result panel for the current viewport: the
     /// winner/reason header plus the P752 side-totals and player-results
@@ -120,7 +126,7 @@ public sealed class GameOverScreenRenderer
         float titleScale = System.MathF.Min(1f, (panelW - 2f * pad) / tsz.X);
         float titleX = panelX + (panelW - tsz.X * titleScale) / 2f;
 
-        _sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
         try
         {
             FillRect(panelX, panelY, panelW, panelH, PanelBg);
@@ -184,15 +190,26 @@ public sealed class GameOverScreenRenderer
             // screen. The port is keyboard-driven, so Backspace triggers it;
             // the button is drawn to match native's on-screen affordance.
             float btnW = 220f, btnH = 30f;
-            float btnX = panelX + (panelW - btnW) / 2f;
+            float btnX = panelX + (panelW - btnW) / 2f + (OfferNewMatch ? btnW / 2f + 10f : 0f);
             float btnY = panelY + panelH - 46f;
-            FillRect(btnX, btnY, btnW, btnH, PanelBorder * 0.22f);
-            OutlineRect(btnX, btnY, btnW, btnH, PanelBorder, 1.5f);
+            FillRect(btnX, btnY, btnW, btnH, PanelBorder * 0.45f);
+            OutlineRect(btnX, btnY, btnW, btnH, TopAccent, 2f);
             string backLabel = "BACK  (BACKSPACE)";
             var backSz = _small.MeasureString(backLabel);
             DrawSmall(backLabel, new Vector2(btnX + (btnW - backSz.X) / 2f, btnY + (btnH - backSz.Y) / 2f),
-                SubColor, 1f);
+                TitleVictory, 1f);
             LastBackButtonRect = new Rectangle((int)btnX, (int)btnY, (int)btnW, (int)btnH);
+            LastNewMatchButtonRect = Rectangle.Empty;
+            if (OfferNewMatch)
+            {
+                float newX = btnX - btnW - 20f;
+                FillRect(newX, btnY, btnW, btnH, PanelBorder * 0.45f);
+                OutlineRect(newX, btnY, btnW, btnH, TopAccent, 2f);
+                const string newLabel = "PLAY ANOTHER MATCH";
+                var newSz = _small.MeasureString(newLabel);
+                DrawSmall(newLabel, new Vector2(newX + (btnW - newSz.X) / 2f, btnY + (btnH - newSz.Y) / 2f), TitleVictory, 1f);
+                LastNewMatchButtonRect = new Rectangle((int)newX, (int)btnY, (int)btnW, (int)btnH);
+            }
 
             // P789 — the additive performance panel, LAST, strictly outside the
             // native panel and every native hit rect. Hidden (not drawn) when
@@ -202,7 +219,7 @@ public sealed class GameOverScreenRenderer
                 var nativeRect = new Rectangle((int)panelX, (int)panelY, (int)panelW, (int)panelH);
                 var protectedRects = new List<Rectangle>(LastSideHeaderRects.Count + LastPlayerHeaderRects.Count + 2)
                 {
-                    nativeRect, LastBackButtonRect
+                    nativeRect, LastBackButtonRect, LastNewMatchButtonRect
                 };
                 foreach (var (_, rect) in LastSideHeaderRects) protectedRects.Add(rect);
                 foreach (var (_, rect) in LastPlayerHeaderRects) protectedRects.Add(rect);
@@ -215,6 +232,15 @@ public sealed class GameOverScreenRenderer
         {
             _sb.End();
         }
+    }
+
+    /// <summary>CH1 — the performance panel beside the original's own screen, where there is room for it.</summary>
+    internal void DrawPerfBeside(Viewport viewport, Rectangle screen, GameOverPerfPanel perf)
+    {
+        if (GameOverPerfPanelLayout.Compute(viewport.Width, viewport.Height, screen, [screen]) is not { } rect) return;
+        _sb.BeginPage(SpriteSortMode.Deferred, BlendState.AlphaBlend);
+        try { DrawPerfPanel(rect, perf); }
+        finally { _sb.End(); }
     }
 
     /// <summary>P789 — draw the additive performance panel inside its
@@ -397,7 +423,7 @@ public sealed class GameOverScreenRenderer
         {
             // Beside the Back button, in the footer; without the keys where the panel is narrow.
             string count = $"{PlayerListFirst + 1}-{last} OF {total}", note = count + "   WHEEL / PAGE UP / PAGE DOWN";
-            if (_small.MeasureString(note).X > maxWidth / 2f - 120f) note = count;
+            if (_small.MeasureString(note).X > maxWidth / 2f - (OfferNewMatch ? 240f : 120f)) note = count;
             DrawSmall(note, new Vector2(x, bottom + 18f), SubColor, 1f);
             float track = bottom - rowY, thumb = System.MathF.Max(16f, track * PlayerListVisible / total);
             float at = (track - thumb) * PlayerListFirst / (total - PlayerListVisible);
@@ -467,11 +493,11 @@ public sealed class GameOverScreenRenderer
     }
 
     private void DrawSmall(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_small, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_small, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void DrawBig(string text, Vector2 pos, Color color, float scale) =>
-        _sb.DrawString(_big, text, pos, color, 0f, Vector2.Zero, scale,
+        _sb.Text(_big, text, pos, color, 0f, Vector2.Zero, scale,
             SpriteEffects.None, 0f);
 
     private void FillRect(float x, float y, float w, float h, Color color) =>

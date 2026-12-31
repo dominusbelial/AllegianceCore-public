@@ -47,6 +47,7 @@ public static class MinimapGeometry
     public static (float X, float Y, float Width, float Height) CornerPanel(
         float viewportW, float viewportH, float? coreScale = null)
     {
+        if (HudInk.NativePlaces && coreScale is null) return NativePanel(viewportH);
         float k = coreScale ?? 1f;
         float w = MathF.Min(viewportW * WidthFraction * k, MaxWidth * k);
         float h = MathF.Min(viewportH * HeightFraction * k, MaxHeight * k);
@@ -59,4 +60,15 @@ public static class MinimapGeometry
         float y = viewportH - Margin - h;
         return (x, y, w, h);
     }
+
+    /// <summary>CH1 — the original's small map, <c>SideBottomLeft(49,36)</c> with <c>minimappanel.png</c> (151x141, dialog.mdl), at the scale
+    /// of the inventory pane that stands across from it. Everything that asks <see cref="CornerPanel"/> follows: the drawing, what is kept
+    /// free for it, and the mouse.</summary>
+    private static (float X, float Y, float Width, float Height) NativePanel(float viewportH)
+    {
+        float s = InventoryPaneLayout.Scale(viewportH);
+        return (NativeX * s, viewportH - (NativeY + NativeHeight) * s, NativeWidth * s, NativeHeight * s);
+    }
+
+    public const float NativeX = 49f, NativeY = 36f, NativeWidth = 151f, NativeHeight = 141f;
 }

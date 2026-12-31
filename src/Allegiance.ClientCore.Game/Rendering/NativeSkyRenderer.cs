@@ -297,6 +297,15 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
         return TextureFor(stem) is null ? -1 : 1;
     }
 
+    /// <summary>LA1 — give back the pictures and domes; the next <see cref="SetCluster"/> reads what it needs again.</summary>
+    public void ReleasePictures()
+    {
+        foreach (var picture in _textures.Values) picture.Dispose();
+        _textures.Clear();
+        _domes.Clear();
+        (_activeDome, _activePoster, _activeEnvTexture) = (null, null, null);
+    }
+
     /// <summary>P862 — how many native sky textures are resident.</summary>
     public int LoadedTextureCount => _textures.Count;
 
@@ -370,9 +379,9 @@ public sealed class NativeSkyRenderer : ISkyRenderer, IDisposable
                 return null;
             }
             var mdlTex = MdlTextureDecoder.Decode(AssetSources.ReadAllBytes(_assets, stem + ".mdl"), flipVertical: false);
-            // Colour-key the near-black surround (the nebula art sits on a
+            // Colour-key the black surround (the nebula art sits on a
             // black backing; native keys it transparent via the surface colorkey).
-            var rgba = MdlTextureDecoder.ToPremultipliedRgba(mdlTex, 10);
+            var rgba = MdlTextureDecoder.ToSkyRgba(mdlTex);
             var surf = new Texture2D(_gd, mdlTex.Width, mdlTex.Height, false, SurfaceFormat.Color);
             // P862 — upload the premultiplied RGBA bytes straight (RGBA8 surface).
             surf.SetData(rgba);

@@ -149,6 +149,8 @@ public sealed class HudSettings
     /// UI. Classic ignores it and keeps native <c>.</c> = <c>TK_CycleRadar</c>.
     /// Default Tactical = P828's shipped Modern behaviour.</summary>
     public HudLevel Level { get; set; } = HudLevel.Tactical;
+    /// <summary>DH1 — how much the director (F2) shows over its picture; the key of the HUD level changes it there.</summary>
+    public DirectorHudLevel Director { get; set; } = DirectorHudLevel.Full;
     /// <summary>P836 — the RESOLVED concrete level for this frame. When
     /// <see cref="Level"/> is <see cref="HudLevel.Auto"/>, Game1 runs
     /// <see cref="HudAutoLevel"/> on the in-sector ship count and writes the
@@ -199,6 +201,7 @@ public sealed class HudSettings
         // P836 — Level persists any member incl. Auto; ActiveLevel is the runtime
         // resolved concrete level and must never be Auto.
         if (!Enum.IsDefined(Level)) Level = HudLevel.Tactical;
+        if (!Enum.IsDefined(Director)) Director = DirectorHudLevel.Full;
         if (!Enum.IsDefined(ActiveLevel) || ActiveLevel == HudLevel.Auto) ActiveLevel = HudLevel.Tactical;
     }
 

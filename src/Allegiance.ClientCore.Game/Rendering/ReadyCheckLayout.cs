@@ -81,11 +81,13 @@ public static class ReadyCheckLayout
         int? launchCountdown = null,
         IReadOnlyList<LobbyRow>? lobby = null,
         bool canAcceptLobbyRequest = false,
-        bool amMissionOwner = false)
+        bool amMissionOwner = false,
+        string? newMatchKey = null)
     {
         var rows = new List<Row>();
 
         rows.Add(Row.Of(Kind.Title, "READY CHECK"));
+        if (newMatchKey is not null) rows.Add(Row.Of(Kind.Hint, $"{newMatchKey}  PLAY ANOTHER MATCH"));
         rows.Add(Row.Of(Kind.Hint, "Y TOGGLE READY"));
         if (canForceTeamReady) rows.Add(Row.Of(Kind.Hint, "O TOGGLE TEAM READY"));
         // P864d — the team screen's other owner/leader controls: native's

@@ -29,6 +29,8 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
     public float Fill { get; init; } = 0.32f;
     public Vector2 Offset { get; init; } = new(-0.28f, -0.12f);
     public Vec At { get; init; } = new(0, 0, 4000);
+    /// <summary>The rocks around the planet, and the match clock of the first picture; a film runs at <see cref="ClockSpeed"/>.</summary>
+    public double? Groups { get; init; }
     /// <summary>Do not wait for the full size: for checks of what exists, not of how it looks.</summary>
     public bool SmallSkyIsEnough { get; init; }
 
@@ -55,6 +57,10 @@ internal sealed record Shot(string Name, short Sector, Vec Forward)
     public double ClockSpeed { get; init; } = 1;
     public double TurnPerFrame { get; init; }
     public EffectsDetail? Effects { get; init; }
+    /// <summary>Lightning in the sky, with this chance; in a film it runs at real speed.</summary>
+    public int? Storm { get; init; }
+    /// <summary>A rock before the sun, and the match clock of the first picture; a film runs at <see cref="ClockSpeed"/>.</summary>
+    public (SkyBody Body, double Clock)? Eclipse { get; init; }
     /// <summary>More ships, stations and rocks, placed from the pilot; the message id is the place in the list.</summary>
     public IReadOnlyList<Body> Bodies { get; init; } = [];
     /// <summary>A film: this many pictures, 1/30 s apart, each with its own view and bodies.</summary>
@@ -184,6 +190,23 @@ internal static class Views
                 Get<UpscalingSettings>("_upscaling").SunGlare = shot.Glare;
             }
             if (shot.SkyLight is { } lit) Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SkyLightKey, lit);
+            if (shot.Storm is { } storm && Get<ProceduralSkyRenderer?>("_proceduralSky") is { } stormy)
+            {
+                Get<VisualOptions>("_visuals").SetToggle(VisualFlags.SkyLightningKey, true);
+                stormy.AlwaysSprites = shot.Name.StartsWith("sprites", StringComparison.Ordinal);
+                (stormy.LightningSeed, stormy.LightningClock) = (storm, Environment.GetEnvironmentVariable("STORM_CLOCK") == "game" ? null : timing ? 100 + _count / 15.0 : 100 + _filmed / 30.0);   // measured: a storm four times as fast
+            }
+            if (shot.Eclipse is { } eclipse)
+            {
+                Get<VisualOptions>("_visuals").SetToggle(VisualFlags.EclipsesKey, true);
+                game.EclipseClock = eclipse.Clock + (timing ? _count / 60.0 : 0) + _filmed / 30.0 * shot.ClockSpeed;
+                if (Get<SkyBodiesRenderer?>("_skyBodies") is { } rocks && !(rocks.Given is [var was] && was == eclipse.Body)) rocks.Given = [eclipse.Body];
+            }
+            if (shot.Groups is { } groups)
+            {
+                Get<VisualOptions>("_visuals").SetToggle(VisualFlags.EclipsesKey, true);
+                game.EclipseClock = groups + _filmed / 30.0 * shot.ClockSpeed;
+            }
             if (shot.Planet is { } planets) Get<VisualOptions>("_visuals").SetToggle(VisualFlags.PlanetsKey, planets);
             if (shot.Effects is { } effects) Get<UpscalingSettings>("_upscaling").Effects = effects;
             if (shot.PlanetPicture && Get<PlanetRenderer?>("_planets") is { } shown) { _globe = shown; Set("_planets", null!); }
@@ -308,7 +331,7 @@ internal static class Views
             after?.Invoke(game, shot);
             var sorted = _frames.Skip(timing && shot.Bodies.Count > 50 ? 8 : 30).Order().ToArray();
             Console.WriteLine($"[sk1] {shot.Name} sector {shot.Sector} {shot.Tier}: settled {settled} after {seconds:0.0} s, frames {sorted.Length}, "
-                + $"median {sorted[sorted.Length / 2]:0.0} ms, worst {_frames.Max():0.0} ms, first {string.Join(' ', _frames.Take(6).Select(x => x.ToString("0")))}, sky on card {(sky?.TextureBytes ?? 0) / 1048576.0:0.0} MB, allocated per frame {_allocated.TakeLast(20).Order().ElementAt(Math.Min(10, _allocated.Count - 1))} bytes");
+                + $"median {sorted[sorted.Length / 2]:0.00} ms, p95 {sorted[sorted.Length * 95 / 100]:0.00}, p99 {sorted[sorted.Length * 99 / 100]:0.00}, worst {_frames.Max():0.0} ms, first {string.Join(' ', _frames.Take(6).Select(x => x.ToString("0")))}, sky on card {(sky?.TextureBytes ?? 0) / 1048576.0:0.0} MB, allocated per frame {_allocated.TakeLast(20).Order().ElementAt(Math.Min(10, _allocated.Count - 1))} bytes");
             var session = Get<ConnectionSession>("_session");
             lock (session.Gate)
                 for (short i = Id; i < Id + 5; i++)

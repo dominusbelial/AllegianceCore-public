@@ -18,6 +18,15 @@ public sealed class AP1DPilotOrdersTests
     private static Order Go(short to, short from = 2) => new(new(OrderChange.CidGoto, IgcObjectType.Station, to, from), "Ann");
 
     [Fact]
+    public void The_next_sector_on_the_way_is_told_and_none_at_its_end()   // DH1
+    {
+        Assert.Equal((short)5, BotManager.NextOnTheWay([3, 4, 5], 4));
+        Assert.Equal((short)-1, BotManager.NextOnTheWay([3, 4, 5], 5));
+        Assert.Equal((short)-1, BotManager.NextOnTheWay([3, 4, 5], 9));
+        Assert.Equal((short)-1, BotManager.NextOnTheWay([], 3));
+    }
+
+    [Fact]
     public void The_first_order_counts_at_once_and_the_newest_wins()
     {
         var orders = new PilotOrders();
@@ -325,6 +334,106 @@ public sealed partial class BotFixRegressionTests
         Assert.Empty(w.Wire.Sent);
         Assert.NotNull(w.World.MyQueuedCommand);                                          // the player's to answer
         Assert.Equal((short)200, w.World.MyAcceptedCommand!.Value.TargetId);
+    }
+
+    /// <summary>An enemy fighter shoots at the ship in open space and no friend is near. A bomber flies on, with and without a known enemy base,
+    /// in every moment and between them; a fighter in the same place turns to fight.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(true, true)] [InlineData(true, false)] [InlineData(false, true)]
+    public void AP1B_a_bomber_pushes_on_and_leaves_fighters_to_its_gunners(bool bomber, bool knowsBase)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        using var w = new Ap1dWorld();
+        if (bomber) w.Ship(1, 0, "probe", 0, Catalog.RepresentativeCore().HullTypes.Values.First(h => h.Name == "Bomber").HullId);
+        foreach (short friend in new[] { Mate, Second, BotMate })
+            w.World.Apply(new ShipStatusMessage { ShipId = friend, HullId = 15, SectorId = -1, StationId = 100, ParentId = -1 });
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 1, w.World.Ships[1].HullId);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, Enemy, 15, x: 900);
+        if (!knowsBase) w.World.Apply(new ExportStation { Station = Station(200, 0, 3) });
+        Set(w.Brain, "ObjectivesPending", false); Set(w.Brain, "MeetingEngagement", true); Set(w.Brain, "Role", "fighter"); Set(w.Brain, "TargetSector", (short?)3);
+        var attackers = Get<IDictionary<short, double>>(w.Brain, "RecentAttackers");
+        bool fought = false;
+        for (double now = 100; now < 200; now += 0.5)
+        {
+            attackers[Enemy] = now;
+            using var _ = w.Lease.Enter();
+            Call("UpdateMoment", w.Bots, w.Brain, w.Cs, now);
+            Call("DriveCombat", w.Bots, w.Brain, now, null);
+            fought |= Get<short?>(w.Brain, "TargetId") == Enemy;
+            w.Lease.Beat(null);
+        }
+        Assert.Equal(!bomber, fought);
+        Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData _, out int _));   // it did fly
+    }
+
+    /// <summary>The same for the bots' own bombers: on the way, beside an enemy base and in a battle without a base. A pilot of that role in a
+    /// borrowed fighter still turns to fight.</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(true, "way", false)] [InlineData(true, "way", true)] [InlineData(true, "base", false)] [InlineData(true, "battle", false)]
+    [InlineData(false, "way", false)] [InlineData(false, "battle", false)]
+    public void Bots_bombers_keep_pushing_and_leave_fighters_to_their_gunners(bool bomber, string place, bool small)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        using var w = new Ap1dWorld();
+        Set(w.Brain, "Lease", null);   // an ordinary bot, not the AI pilot
+        short hull = bomber ? Catalog.RepresentativeCore().HullTypes.Values.First(h => h.Name == "Bomber").HullId : (short)15;
+        w.Ship(1, 0, "probe", 0, hull);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 1, hull);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, Enemy, 15, x: 900);
+        short here = w.World.Ships[1].SectorId;
+        w.World.Apply(new ExportStation { Station = Station(200, 1, place == "base" ? here : (short)3) });
+        Set(w.Brain, "ObjectivesPending", false); Set(w.Brain, "MeetingEngagement", small); Set(w.Brain, "Role", "bomber"); Set(w.Brain, "HullId", hull);
+        Set(w.Brain, "TargetSector", (short?)(place == "way" ? (short)3 : here));
+        var attackers = Get<IDictionary<short, double>>(w.Brain, "RecentAttackers");
+        bool fought = false, bombed = false;
+        for (double now = 100; now < 130; now += 0.5)
+        {
+            attackers[Enemy] = now;
+            using var _ = w.Lease.Enter();
+            Call("DriveCombat", w.Bots, w.Brain, now, null);
+            fought |= Get<short?>(w.Brain, "TargetId") == Enemy;
+            bombed |= Get<short?>(w.Brain, "TargetId") == 200;
+            w.Lease.Beat(null);
+        }
+        Assert.Equal(!bomber, fought);
+        Assert.Equal(bomber && place == "base", bombed);
+        Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData _, out int _));
+    }
+
+    /// <summary>A pilot with nothing to do does not leave the sector, and two who follow each other do not either (seen 2026-12-30: 65 km out).</summary>
+    [Trait("Requires", "Artwork")]
+    [SkippableTheory]
+    [InlineData(1000f, false)] [InlineData(3900f, false)] [InlineData(4100f, true)] [InlineData(60000f, true)]
+    public void A_pilot_who_waits_turns_back_before_the_edge(float away, bool back)
+    {
+        Allegiance.TestInfra.Require.Artwork();
+        using var w = new Ap1dWorld();
+        Set(w.Brain, "Lease", null);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 1, 15, x: away);
+        Allegiance.TestInfra.BM1BombRunWorld.Flying(w.World, 7, 15, x: away + 300);
+        using var _ = w.Lease.Enter();
+        Call("LoiterCombat", w.Bots, w.Brain, 100.0);
+        w.Lease.Beat(null);
+        Assert.True(w.Lease.TryRead(Environment.TickCount64, out ControlData sent, out int _));
+        Assert.Equal(back, MathF.Abs(sent.Yaw) + MathF.Abs(sent.Pitch) > 0.2f);
+        Assert.Equal(!back, (bool)Call("FlyWithTheWing", w.Bots, w.Brain, Get<ConnectionSession>(w.Brain, "Cs"), (short)7, w.World.Ships[1].SectorId)!);
+    }
+
+    [Theory]
+    [InlineData("/x/bin/Release/net10.0/", "Release")] [InlineData("C:\\x\\bin\\Release\\net10.0\\", "Release")] [InlineData("/x/bin/Debug/net10.0/", "Debug")]
+    public void A_skirmish_starts_the_bots_of_its_own_build(string running, string first) =>
+        Assert.Equal(first, Allegiance.SinglePlayer.SkirmishHost.DriverBuilds(running)[0]);
+
+    [Fact]
+    public void The_way_back_goes_well_inside_and_a_far_aleph_gives_more_room()
+    {
+        Assert.Equal(4000f, LoiterLeash.Reach(0));
+        Assert.Equal(9500f, LoiterLeash.Reach(8000));
+        Assert.False(LoiterLeash.Back(false, 3999, 4000));
+        Assert.True(LoiterLeash.Back(true, 2500, 4000));    // on its way back it goes on
+        Assert.False(LoiterLeash.Back(true, 2300, 4000));
     }
 
     [Fact]

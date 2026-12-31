@@ -87,7 +87,7 @@ public sealed partial class Game1
             {
                 var line = lines[i];
                 var size = _hudSmall.MeasureString(line);
-                _spriteBatch.DrawString(_hudSmall, line, new Vector2((GraphicsDevice.Viewport.Width - size.X) / 2, y), Color.Cyan);
+                _spriteBatch.DrawString(_hudSmall, line, new Vector2((GraphicsDevice.Viewport.Width - size.X) / 2, y), HudInk.Cyan);
                 y += size.Y + 4;
             }
         }

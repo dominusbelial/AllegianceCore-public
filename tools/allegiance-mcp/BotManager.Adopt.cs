@@ -129,12 +129,19 @@ internal sealed partial class BotManager
             PilotMoment doing = PilotMoment.Nothing;
             ActiveBot? me = null;
             lock (_gate) if (_bots.Count > 0) (target, doing, me) = (_bots[0].TargetId, ShownMoment(_bots[0]), _bots[0]);
-            lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session));
+            lease.Beat(target, doing, me is null ? null : ShownOrder(me, lease.Session), me is null ? (short)-1 : NextOnTheWay(me.Path, me.LastCluster));
         }
         catch (Exception ex) { RecordDecisionFailure(ex, null); }
         double ms = Stopwatch.GetElapsedTime(began).TotalMilliseconds;
         lock (_adoptPassMs) _adoptPassMs[_adoptPasses++ % _adoptPassMs.Length] = ms;
         return Math.Max(5, TargetDecisionIntervalMs - ms);
+    }
+
+    /// <summary>DH1 — the sector after <paramref name="sector"/> on the bot's way, for the small map of the director; -1 at its end or off it.</summary>
+    internal static short NextOnTheWay(IReadOnlyList<short> path, short sector)
+    {
+        for (int i = 1; i < path.Count; i++) if (path[i - 1] == sector) return path[i];
+        return -1;
     }
 
     private void DropAdopted() { lock (_gate) _bots.Clear(); }
@@ -260,7 +267,7 @@ internal sealed partial class BotManager
             if (!cs.World.Ships.TryGetValue(carrierId, out var carrier) || carrier.Latest is not { } pose) { cs.CommandControls(still); return; }
             (from, velocity) = (pose.Position, pose.Velocity);
         }
-        if (!TryPickGunnerTarget(cs, carrierId, bot.Side, out var at, out var moves, out short target, out float distance))
+        if (!TryPickGunnerTarget(cs, carrierId, bot.Side, range, bot.TargetId ?? -1, out var at, out var moves, out short target, out float distance))
         { bot.TargetId = null; cs.CommandControls(still); return; }
         bot.TargetId = target;
         var aim = GunnerPolicy.TryLead(from, velocity, at, moves, speed, out var lead, out _) && lead.LengthSquared() > 1e-6f ? lead : at - from;

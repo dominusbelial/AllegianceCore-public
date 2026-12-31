@@ -4115,6 +4115,108 @@
 /processorParam:Quality=Best
 /build:Sounds/port_aleph.ogg
 
+#begin Sounds/port_blast_mix_base1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_base1.ogg
+
+#begin Sounds/port_blast_mix_base2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_base2.ogg
+
+#begin Sounds/port_blast_mix_base3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_base3.ogg
+
+#begin Sounds/port_blast_mix_big1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_big1.ogg
+
+#begin Sounds/port_blast_mix_big2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_big2.ogg
+
+#begin Sounds/port_blast_mix_big3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_big3.ogg
+
+#begin Sounds/port_blast_mix_pop1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_pop1.ogg
+
+#begin Sounds/port_blast_mix_pop2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_pop2.ogg
+
+#begin Sounds/port_blast_mix_pop3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_pop3.ogg
+
+#begin Sounds/port_blast_mix_pop4.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_pop4.ogg
+
+#begin Sounds/port_blast_mix_rock1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_rock1.ogg
+
+#begin Sounds/port_blast_mix_rock2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_rock2.ogg
+
+#begin Sounds/port_blast_mix_rock3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_rock3.ogg
+
+#begin Sounds/port_blast_mix_ship1.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_ship1.ogg
+
+#begin Sounds/port_blast_mix_ship2.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_ship2.ogg
+
+#begin Sounds/port_blast_mix_ship3.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_ship3.ogg
+
+#begin Sounds/port_blast_mix_ship4.ogg
+/importer:OggImporter
+/processor:SoundEffectProcessor
+/processorParam:Quality=Best
+/build:Sounds/port_blast_mix_ship4.ogg
+
 #begin Sounds/port_charge1.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor
@@ -4186,3 +4288,241 @@
 /processor:SoundEffectProcessor
 /processorParam:Quality=Best
 /build:Sounds/port_warpblast3.ogg
+
+#begin Fonts/Menu/Small133.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Small133.spritefont
+
+#begin Fonts/Menu/Small200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Small200.spritefont
+
+#begin Fonts/Menu/Big133.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Big133.spritefont
+
+#begin Fonts/Menu/Big200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Menu/Big200.spritefont
+
+#begin Fonts/Launcher/Text100.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Text100.spritefont
+
+#begin Fonts/Launcher/Bold100.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Bold100.spritefont
+
+#begin Fonts/Launcher/Title100.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Title100.spritefont
+
+#begin Fonts/Launcher/Text125.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Text125.spritefont
+
+#begin Fonts/Launcher/Bold125.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Bold125.spritefont
+
+#begin Fonts/Launcher/Title125.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Title125.spritefont
+
+#begin Fonts/Launcher/Text150.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Text150.spritefont
+
+#begin Fonts/Launcher/Bold150.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Bold150.spritefont
+
+#begin Fonts/Launcher/Title150.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Title150.spritefont
+
+#begin Fonts/Launcher/Text200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Text200.spritefont
+
+#begin Fonts/Launcher/Bold200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Bold200.spritefont
+
+#begin Fonts/Launcher/Title200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Title200.spritefont
+
+#begin Fonts/Launcher/Text250.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Text250.spritefont
+
+#begin Fonts/Launcher/Bold250.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Bold250.spritefont
+
+#begin Fonts/Launcher/Title250.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Title250.spritefont
+
+#begin Fonts/Launcher/Text300.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Text300.spritefont
+
+#begin Fonts/Launcher/Bold300.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Bold300.spritefont
+
+#begin Fonts/Launcher/Title300.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Title300.spritefont
+
+#begin Fonts/Launcher/Name100.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Name100.spritefont
+
+#begin Fonts/Launcher/Name125.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Name125.spritefont
+
+#begin Fonts/Launcher/Name150.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Name150.spritefont
+
+#begin Fonts/Launcher/Name200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Name200.spritefont
+
+#begin Fonts/Launcher/Name250.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Name250.spritefont
+
+#begin Fonts/Launcher/Name300.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:Fonts/Launcher/Name300.spritefont
+
+#begin Fonts/Classic/Small.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Classic/Small.spritefont
+
+#begin Fonts/Classic/Small133.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Classic/Small133.spritefont
+
+#begin Fonts/Classic/Small200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Classic/Small200.spritefont
+
+#begin Fonts/Classic/Big.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Classic/Big.spritefont
+
+#begin Fonts/Classic/Big133.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Classic/Big133.spritefont
+
+#begin Fonts/Classic/Big200.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Compressed
+/build:Fonts/Classic/Big200.spritefont

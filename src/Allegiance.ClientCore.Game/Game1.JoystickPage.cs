@@ -62,6 +62,7 @@ public partial class Game1
 
         if (page.Phase != JoystickPagePhase.Closed) return;
         _joystickPage = null;
+        if (_state == ClientState.Intro && _introView == IntroView.Start) (_keyBindVisible, _iEsc) = (false, true);   // LA1 — back to the launcher, which must not take the same ESC
         DisarmJoystick();   // a button pressed on the page must not fire on the way out
     }
 }

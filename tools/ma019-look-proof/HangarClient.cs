@@ -21,7 +21,7 @@ internal sealed class HangarClient : IDisposable
     private readonly int[] _window;
     private readonly string _hud;
 
-    public HangarClient(string work, int[] window, string hud, int civ = 1, bool ready = true)
+    public HangarClient(string work, int[] window, string hud, int civ = 1, bool ready = true, string? visuals = null)
     {
         (_window, _hud) = (window, hud);
         foreach (string name in new[] { "GRAPHICS", "HUD" }) Environment.SetEnvironmentVariable($"ALLEGIANCE_{name}_SETTINGS", Path.Combine(work, name + ".json"));
@@ -37,7 +37,7 @@ internal sealed class HangarClient : IDisposable
         if (!Directory.Exists(content)) Program.CopyContent(content);
         Game = new Game1(new Game1.LaunchOptions
         {
-            PlayerName = "Pilot", DirectHost = "127.0.0.1", DirectPort = Server.BoundPort, WindowWidth = window[0], WindowHeight = window[1],
+            PlayerName = "Pilot", DirectHost = "127.0.0.1", DirectPort = Server.BoundPort, WindowWidth = window[0], WindowHeight = window[1], VisualsOverride = visuals,
             AutoProof = new Allegiance.ClientCore.MonoGame.LiveProof.AutoProofPlan { AutoSide = 0, AutoReady = ready },
         });
         Game.Content.RootDirectory = content;

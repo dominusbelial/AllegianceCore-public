@@ -99,7 +99,7 @@ public static class LobbyBandLayout
             : filterActive
                 ? ["TYPE to filter", "BACKSPACE delete", "UP/DOWN select", "ENTER join", "ESC clear"]
                 : ["UP/DOWN", "ENTER join", "F find", "L filters", "P player", "I details",
-                   "C reset", "ARROWS+SPACE sort", "R refresh", "ESC"];
+                   "C reset", "ARROWS+SPACE sort", "R refresh", "ESC back"];
 
     /// <summary>The hints that may be dropped, least important first (see the
     /// class summary for the rationale). Never contains a kept hint.</summary>

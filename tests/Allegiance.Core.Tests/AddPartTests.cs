@@ -295,7 +295,7 @@ public class AddPartTests
         short pidW = WeaponForMount0(pickup);
 
         PlacePartTreasure(server, pickup.Position, pidW, 7, 9940);
-        foreach (var b in bots) { b.ResetDestroyTreasures(); b.ResetAcquireTreasures(); b.ResetAddParts(); }
+        foreach (var b in bots) { b.ResetDestroyTreasures(); b.ResetAcquireTreasures(); b.ResetAddParts(); b.ResetLoadoutChanges(); }
 
         int n = PumpUntil(server, () => bots[0].AcquireTreasures.Count >= 1, 3000);
         Assert.True(n < 3000, "pickup did not offer in time");
@@ -318,6 +318,8 @@ public class AddPartTests
         Assert.Equal(pidW, ap.NewPartData.PartId);
         Assert.Equal((short)7, ap.NewPartData.Amount);
         Assert.Equal((byte)0, ap.NewPartData.MountId);
+        // PZ1 — nothing else: the whole parts list before it made the client count the new amount twice.
+        foreach (var b in bots) Assert.DoesNotContain(b.LoadoutChanges, m => m.SidShip == pickup.Id);
 
         Console.WriteLine($"ADDPART-FRESH: picker {pickup.Id} touched part {pidW}x7 -> ack mount0 -> FRESH part mounted (amount 7), ADD_PART(164) sector-wide");
     }

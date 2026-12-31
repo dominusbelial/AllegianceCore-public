@@ -155,6 +155,7 @@ public sealed partial class Game1
             _skySectorProcedural = sky;
             _proceduralSky!.View(sky.Value);
         }
+        _proceduralSky!.SetLightning(_visuals.IsOn(VisualFlags.SkyLightningKey), _nowSeconds);
         NativeScene.DrawSky(_proceduralSky!, view, projection, cameraEye, _spaceVisualFrame);
     }
 

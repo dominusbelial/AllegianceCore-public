@@ -315,6 +315,10 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         return Task.CompletedTask;
     }
 
+    /// <summary>The bots of the build that runs come first: a leftover of the other one can be days old (2026-12-30).</summary>
+    internal static string[] DriverBuilds(string running) =>
+        running.Split('/', '\\').Contains("Release") ? ["Release", "Debug"] : ["Debug", "Release"];
+
     public static string FindDriver()
     {
         string name = OperatingSystem.IsWindows() ? "allegiance-mcp.exe" : "allegiance-mcp";
@@ -323,7 +327,7 @@ public sealed partial class SkirmishHost : IDisposable, ISkirmishBotsObserver
         foreach (var origin in new[] { AppContext.BaseDirectory, Environment.CurrentDirectory })
             for (var root = new DirectoryInfo(origin); root is not null; root = root.Parent)
                 if (File.Exists(Path.Combine(root.FullName, "AllegianceCore.slnx")))
-                    foreach (var configuration in new[] { "Debug", "Release" })
+                    foreach (var configuration in DriverBuilds(AppContext.BaseDirectory))
                     {
                         string path = Path.Combine(root.FullName, "tools", "allegiance-mcp", "bin", configuration, "net10.0", name);
                         if (File.Exists(path)) return path;

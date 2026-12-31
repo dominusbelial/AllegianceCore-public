@@ -8,8 +8,8 @@ using XnaVec = Microsoft.Xna.Framework.Vector3;
 namespace Allegiance.ClientCore.MonoGame.Rendering;
 
 /// <summary>One nozzle's glow decal for a frame: its world position (already offset to the nozzle), the quad's half-extent in world units, and the
-/// linear RGB tint from <see cref="EngineNozzleGlow.Compute"/>.</summary>
-public readonly record struct EngineGlowView(SimVec Position, float HalfExtent, Vector3 Rgb);
+/// linear RGB tint from <see cref="EngineNozzleGlow.Compute"/>. <paramref name="TowardEye"/> as for <see cref="EngineHaloView"/>.</summary>
+public readonly record struct EngineGlowView(SimVec Position, float HalfExtent, Vector3 Rgb, float TowardEye = 0f);
 
 /// <summary>
 /// P545 — draws the engine-nozzle glow (P365) the native way: the real
@@ -42,26 +42,40 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
     private readonly NativeEffectTextures _native;
     private readonly ParticleBillboardBatcher _batcher;
     private readonly List<ParticleBillboard> _items = new(256);
-    private readonly List<ParticleBillboardBatcher.AxisQuad> _quads = new(64);
-    private Texture2D? _disc;
+    private Texture2D? _white;
+    private readonly EngineBulbMesh _bulbMesh = new();
+    private readonly Action<VertexPositionColorTexture[], int, short[], int> _submitBulbs, _submitRims;
+    private readonly BlendState _multiply = new() { ColorSourceBlend = Blend.Zero, ColorDestinationBlend = Blend.SourceColor, AlphaSourceBlend = Blend.Zero, AlphaDestinationBlend = Blend.One };
+    private Matrix _view, _projection;
 
     public EngineNozzleGlowRenderer(GraphicsDevice gd, NativeEffectTextures native)
     {
         _native = native;
         _batcher = new ParticleBillboardBatcher(gd);
+        _submitBulbs = (vertices, count, indices, triangles) =>
+            _batcher.DrawTriangles(vertices, count, indices, triangles, _white!, _view, _projection, BlendState.NonPremultiplied);
+        _submitRims = (vertices, count, indices, triangles) =>
+            _batcher.DrawTriangles(vertices, count, indices, triangles, _white!, _view, _projection, _multiply);
     }
 
     /// <summary>
     /// Draw every glow as a camera-facing textured quad tinted by its HSB colour, in one additive batch
     /// (solid alpha; the f101 artwork supplies the glow's shape). See <see cref="MissileTrailRenderer.Draw"/>
     /// for the camera-relative / view conventions. <paramref name="halos"/> are the side-coloured halos of
-    /// <see cref="EngineFactionGlow"/> and <see cref="EngineCalmGlow"/>, one alpha-blended batch behind the rest;
-    /// <paramref name="discs"/> are the lit nozzle openings of <see cref="EngineCalmGlow"/>. Both are empty while
-    /// those options are off.
+    /// <see cref="EngineFactionGlow"/> and <see cref="EngineBulb"/>, one alpha-blended batch behind the rest;
+    /// <paramref name="bulbs"/> are the lit half spheres of <see cref="EngineBulb"/>, between the halos and the glows. Both are empty
+    /// while those options are off.
     /// </summary>
     public void Draw(List<EngineGlowView> glows, List<EngineHaloView> halos, XnaVec cameraEye, Matrix view, Matrix projection,
-        List<EngineDiscView>? discs = null)
+        List<EngineBulbView>? bulbs = null)
     {
+        float pixelsPerUnit = 0.5f * _batcher.GraphicsDevice.Viewport.Height * MathF.Abs(projection.M22);
+        if (bulbs is { Count: > 0 })
+        {
+            if (_white is null) { _white = new Texture2D(_batcher.GraphicsDevice, 1, 1); _white.SetData([Color.White]); }
+            (_view, _projection) = (view, projection);
+            _bulbMesh.DrawRims(bulbs, cameraEye, pixelsPerUnit, _submitRims);   // before any light is added
+        }
         if (halos.Count > 0)
         {
             _items.Clear();
@@ -72,42 +86,40 @@ public sealed class EngineNozzleGlowRenderer : IDisposable
                     centre *= 1f - h.TowardEye / distance;
                 _items.Add(new ParticleBillboard(centre, h.HalfExtent, new Color(h.Rgb.X, h.Rgb.Y, h.Rgb.Z, h.Opacity), 0f));
             }
+            if (bulbs is not null) AddFarBulbs(bulbs, cameraEye, pixelsPerUnit);
             _batcher.Draw(_items, _native.SoftFallback, view, projection, BlendState.NonPremultiplied);
         }
-        if (discs is { Count: > 0 })
-        {
-            _quads.Clear();
-            foreach (var d in discs)
-                _quads.Add(new(new XnaVec(d.Position.X, d.Position.Y, d.Position.Z) - cameraEye,
-                    new XnaVec(d.AxisA.X, d.AxisA.Y, d.AxisA.Z), new XnaVec(d.AxisB.X, d.AxisB.Y, d.AxisB.Z),
-                    new Color(d.Rgb.X, d.Rgb.Y, d.Rgb.Z, d.Opacity)));
-            _batcher.DrawAxisQuads(_quads, _disc ??= DiscTexture(_batcher.GraphicsDevice), view, projection, BlendState.NonPremultiplied);
-        }
+        if (bulbs is { Count: > 0 }) _bulbMesh.Draw(bulbs, cameraEye, pixelsPerUnit, _submitBulbs);
         if (glows.Count == 0) return;
         _items.Clear();
         foreach (var g in glows)
-            _items.Add(new ParticleBillboard(new XnaVec(g.Position.X, g.Position.Y, g.Position.Z) - cameraEye,
-                g.HalfExtent, new Color(g.Rgb.X, g.Rgb.Y, g.Rgb.Z, 1f), 0f));
+        {
+            var centre = new XnaVec(g.Position.X, g.Position.Y, g.Position.Z) - cameraEye;
+            if (g.TowardEye > 0f && centre.Length() is var distance && distance > 2f * g.TowardEye)
+                centre *= 1f - g.TowardEye / distance;
+            _items.Add(new ParticleBillboard(centre, g.HalfExtent, new Color(g.Rgb.X, g.Rgb.Y, g.Rgb.Z, 1f), 0f));
+        }
         _batcher.Draw(_items, _native.TextureFor(NativeEffectTextures.GlowStrobeStem) ?? _native.SoftFallback, view, projection);
     }
 
-    private static Texture2D DiscTexture(GraphicsDevice gd)
+    /// <summary>EG1 — half spheres of a few pixels, as soft spots on their halos and in the same draw call.</summary>
+    private void AddFarBulbs(List<EngineBulbView> bulbs, XnaVec cameraEye, float pixelsPerUnit)
     {
-        const int size = 64;
-        var texture = new Texture2D(gd, size, size);
-        var pixels = new Color[size * size];
-        for (int i = 0; i < pixels.Length; i++)
+        foreach (var b in bulbs)
         {
-            float x = (i % size + .5f) * 2f / size - 1f, y = (i / size + .5f) * 2f / size - 1f;
-            pixels[i] = new Color(1f, 1f, 1f, EngineCalmGlow.DiscCoverage(MathF.Sqrt(x * x + y * y)));
+            var at = new XnaVec(b.Base.X, b.Base.Y, b.Base.Z) - cameraEye;
+            float share = EngineBulbMesh.FarShare(EngineBulbMesh.Pixels(b, at, pixelsPerUnit)) * b.Opacity;
+            if (share <= 0f) continue;
+            float half = MathF.Sqrt(b.AxisA.Length() * b.AxisB.Length()), distance = at.Length();
+            if (distance > 4f * half) at *= 1f - half / distance;
+            _items.Add(new ParticleBillboard(at, 1.7f * half, new Color(b.Centre.X, b.Centre.Y, b.Centre.Z, share), 0f));
         }
-        texture.SetData(pixels);
-        return texture;
     }
 
     public void Dispose()
     {
-        _disc?.Dispose();
+        _white?.Dispose();
+        _multiply.Dispose();
         _batcher.Dispose();
     }
 }

@@ -8,6 +8,7 @@ from pathlib import Path
 import tempfile
 import os
 import plistlib
+import re
 import struct
 import shutil
 import time
@@ -96,6 +97,17 @@ class PackagingTests(unittest.TestCase):
         self.assertNotIn('powershell.exe', batch)
         self.assertIn("'Allegiance.exe') @args", (package.REPO / 'packaging/play.ps1').read_text())
 
+    def test_a_windows_bundle_keeps_only_the_windows_bot_programs(self):
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder)
+            names = ['Allegiance.Bot', 'Allegiance.Bot.exe', 'allegiance-mcp']
+            for name in names:
+                (bundle / name).write_bytes(b'x')
+            package.drop_foreign_programs(bundle, 'linux-x64')
+            self.assertEqual(sorted(names), sorted(p.name for p in bundle.iterdir()))
+            package.drop_foreign_programs(bundle, 'win-x64')   # never the only copy
+            self.assertEqual(['Allegiance.Bot.exe', 'allegiance-mcp'], sorted(p.name for p in bundle.iterdir()))
+
     def test_manifest_rejects_unsafe_duplicate_and_empty_entries(self):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / 'manifest.txt'
@@ -134,6 +146,13 @@ class PackagingTests(unittest.TestCase):
             (bundle / 'Content/Sounds/payday.xnb').unlink()
             with self.assertRaisesRegex(ValueError, 'Content/Sounds/payday.xnb'):
                 package.validate_content(bundle)
+
+    def test_the_ship_of_the_start_window_is_in_the_artwork(self):
+        source = (package.REPO / 'src/Allegiance.ClientCore.Game/StartWindow/LauncherShip.cs').read_text()
+        model = re.search(r'const string Model = "(\w+)"', source).group(1)
+        manifest = package.paths(package.REPO / 'packaging/artwork-manifest.txt')
+        for name in (f'{model}.cvh', f'{model}.mdl', f'{model}bmp.mdl'):
+            self.assertIn(name, manifest)
 
     def test_planets_come_from_a_folder_or_the_pinned_archive(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.Training;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -56,7 +57,7 @@ public sealed partial class Game1
             foreach (var line in WrapText(op.Text, op.Width))
             {
                 float x = op.LeftJustify ? left : CentreX(line);
-                _spriteBatch.DrawString(_hudSmall, line, new Vector2(x, y), Color.White,
+                _spriteBatch.Text(_hudSmall, line, new Vector2(x, y), Color.White,
                     0f, Vector2.Zero, transform.Scale, SpriteEffects.None, 0f);
                 y += lineHeight;
             }
@@ -85,7 +86,7 @@ public sealed partial class Game1
         for (int i = 0; i < lines.Count; i++)
         {
             var size = _hudSmall.MeasureString(lines[i]);
-            _spriteBatch.DrawString(_hudSmall, lines[i], new Vector2((w - size.X) / 2f, top + i * (first.Y + 6f)), textCol);
+            _spriteBatch.Text(_hudSmall, lines[i], new Vector2((w - size.X) / 2f, top + i * (first.Y + 6f)), textCol);
         }
     }
 }

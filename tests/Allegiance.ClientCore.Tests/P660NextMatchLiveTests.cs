@@ -85,6 +85,63 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
         Assert.Equal(0, server.SimPassStageFailures);
     }
 
+    /// <summary>autoNextMatch.singleMatch: with everybody ready, by the timer or by the owner's START_GAME, no second match begins.
+    /// The first one is not held back, and everybody stays connected.</summary>
+    [SkippableTheory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_single_match_is_not_followed_by_another(bool enabled)
+    {
+        Require.Artwork();
+        using var server = new Srv();
+        server.SpawnInitialMinersAtBoot = false;
+        var config = Config(enabled, "off", 1);
+        config.LiveSettings!.AutoNextMatch.SingleMatch = true;
+        server.Boot(config);
+        using var a = Connect(server, "mcp-single-A", 10571);
+        using var b = Connect(server, "single-B", 10572);
+        void ReadyAll()
+        {
+            var flags = (System.Collections.IDictionary)typeof(Srv).GetField("_playerReady", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+            var peers = (System.Collections.IDictionary)typeof(Srv).GetField("_peerShips", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+            foreach (var key in peers.Keys) flags[key] = true;
+            foreach (var side in server.Missions[0].Sides) side.Ready = true;
+            typeof(Srv).GetMethod("TryAutoStart", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(server, [server.Missions[0]]);
+        }
+        ReadyAll();
+        Assert.Equal(MissionStage.Starting, server.Missions[0].Stage);   // the one match does start
+        Pump(server, () => server.Missions[0].Stage == MissionStage.Started);
+
+        var played = server.Missions[0];
+        End(server);
+        var fresh = server.Missions[0];
+        Assert.NotSame(played, fresh);
+        double ended = server.SimNow;
+        Pump(server, () => server.SimNow > ended + 3);
+        ReadyAll();
+        typeof(Srv).GetMethod("StartCountdown", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(server, [fresh, 15f]);   // what START_GAME ends in
+        Pump(server, () => server.SimNow > ended + 40);
+        Assert.Same(fresh, server.Missions[0]);
+        Assert.Equal(MissionStage.NotStarted, fresh.Stage);
+        Assert.All(new[] { a, b }, peer => Assert.True(Read(peer, () => peer.World.MyShipId is not null)));
+        Assert.All(new[] { a, b }, peer => Assert.True(Read(peer, () => peer.World.Events.Chats.Any(SingleMatchNotice.Is))));
+
+        // A person has to ask for one more, not a bot; that one is single again.
+        a.SendStartGame();
+        ended = server.SimNow;
+        Pump(server, () => server.SimNow > ended + 3);
+        Assert.Equal(MissionStage.NotStarted, fresh.Stage);
+        b.SendStartGame();
+        Pump(server, () => fresh.Stage == MissionStage.Started);
+        End(server);
+        var third = server.Missions[0];
+        Assert.NotSame(fresh, third);
+        ended = server.SimNow;
+        Pump(server, () => server.SimNow > ended + 40);
+        Assert.Equal(MissionStage.NotStarted, third.Stage);
+        Assert.Equal(0, server.SimPassStageFailures);
+    }
+
     internal static bool Read(ConnectionSession peer, Func<bool> predicate)
     { lock (peer.Gate) return predicate(); }
 
@@ -96,6 +153,14 @@ public sealed class P660NextMatchLiveTests(ITestOutputHelper output)
             server.TickSim(); Thread.Sleep(tickSleepMs);
         }
         Assert.True(done(), "loopback condition timed out");
+    }
+
+    internal static Ship ServerShip(Srv server, short id)
+    {
+        var peers = (System.Collections.IDictionary)typeof(Srv).GetField("_peerShips", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(server)!;
+        foreach (var live in peers.Values)
+            if (live!.GetType().GetProperty("Ship")!.GetValue(live) is Ship ship && ship.Id == id) return ship;
+        throw new InvalidOperationException($"no player ship {id}");
     }
 
     internal static ConnectionSession Connect(Srv server, string name, ulong id)

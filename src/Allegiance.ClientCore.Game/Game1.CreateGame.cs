@@ -1,3 +1,4 @@
+using Allegiance.ClientCore.MonoGame.Rendering;
 using Allegiance.ClientCore.MonoGame.Games;
 using Allegiance.ClientCore.MonoGame.Rendering.Jet;
 using Allegiance.ClientCore.MonoGame.Rendering.Skins;
@@ -123,7 +124,7 @@ public sealed partial class Game1
             bool selected = _createGame.Cursor == field;
             var band = new RectangleF(50, y - 4, w - 100f, 30);
             if (selected)
-                plates.Add(new(band, ScreenPlateRole.Selection, new Color(0.08f, 0.35f, 0.33f, 0.55f)));
+                plates.Add(new(band, ScreenPlateRole.Selection, HudInk.Of(new Color(0.08f, 0.35f, 0.33f, 0.55f))));
             rows.Add(BandedRow(label, (selected ? "> " : "  ") + label, 64f, y, band, selected,
                 selected ? ScreenInkRole.Title : ScreenInkRole.Body, selected ? titleCol : textCol));
             y += 36f;

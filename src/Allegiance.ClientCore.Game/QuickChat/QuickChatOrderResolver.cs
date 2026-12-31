@@ -135,7 +135,7 @@ internal static class QuickChatOrderResolver
     private static (IgcObjectType, short)? FromQueuedCommand(QueuedCommandState? q)
     {
         if (q is not { } queued) return null;
-        if (queued.CommandId == OrderChange.CidNone || queued.TargetId < 0) return null;
+        if (queued.CommandId == OrderChange.CidNone || queued.TargetId == -1) return null;
         return (queued.TargetType, queued.TargetId);
     }
 

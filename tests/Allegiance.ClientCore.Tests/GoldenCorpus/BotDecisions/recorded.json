@@ -15703,7 +15703,7 @@
     "outputs": {
       "hullId": 114,
       "hullName": "Scout",
-      "partCount": 2,
+      "partCount": 3,
       "parts": [
         {
           "amount": 1,
@@ -15714,10 +15714,15 @@
           "amount": 1,
           "mountId": 0,
           "partId": 21
+        },
+        {
+          "amount": 1,
+          "mountId": 0,
+          "partId": 33
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=33; stable ID ties; hull=114 \u0027Scout\u0027; cost=0; Weapon@1=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=33; stable ID ties; hull=114 \u0027Scout\u0027; cost=0; Weapon@1=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1, Weapon@0=33 \u0027PW Gat Gun 1\u0027 x1"
     }
   },
   {
@@ -15749,7 +15754,7 @@
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=38; stable ID ties; hull=410 \u0027Scout\u0027; cost=0; Weapon@0=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=38; stable ID ties; hull=410 \u0027Scout\u0027; cost=0; Weapon@0=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1"
     }
   },
   {
@@ -15781,7 +15786,7 @@
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=39; stable ID ties; hull=410 \u0027Scout\u0027; cost=0; Weapon@0=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=39; stable ID ties; hull=410 \u0027Scout\u0027; cost=0; Weapon@0=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1"
     }
   },
   {
@@ -15799,7 +15804,7 @@
     "outputs": {
       "hullId": 114,
       "hullName": "Scout",
-      "partCount": 2,
+      "partCount": 3,
       "parts": [
         {
           "amount": 1,
@@ -15810,10 +15815,15 @@
           "amount": 1,
           "mountId": 0,
           "partId": 21
+        },
+        {
+          "amount": 1,
+          "mountId": 0,
+          "partId": 33
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=33; stable ID ties; hull=114 \u0027Scout\u0027; cost=0; Weapon@1=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=33; stable ID ties; hull=114 \u0027Scout\u0027; cost=0; Weapon@1=91 \u0027ER Nanite 1\u0027 x1, Shield@0=21 \u0027Sm Shield 1\u0027 x1, Weapon@0=33 \u0027PW Gat Gun 1\u0027 x1"
     }
   },
   {
@@ -61098,8 +61108,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 87,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61115,11 +61125,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=87 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61135,9 +61145,9 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
-      "partCount": 3,
+      "hullId": 120,
+      "hullName": "Hvy Scout",
+      "partCount": 4,
       "parts": [
         {
           "amount": 1,
@@ -61152,11 +61162,16 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
+        },
+        {
+          "amount": 1,
+          "mountId": 1,
+          "partId": 197
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=120 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1, Weapon@1=197 \u0027PE Vul Can 2\u0027 x1"
     }
   },
   {
@@ -61172,8 +61187,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 87,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61189,11 +61204,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=87 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61209,8 +61224,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 87,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61226,11 +61241,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=87 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61246,8 +61261,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 85,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61263,11 +61278,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=85 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61283,8 +61298,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 85,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61300,11 +61315,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=85 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61320,8 +61335,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 85,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61337,11 +61352,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=85 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61357,9 +61372,9 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
-      "partCount": 3,
+      "hullId": 120,
+      "hullName": "Hvy Scout",
+      "partCount": 4,
       "parts": [
         {
           "amount": 1,
@@ -61374,11 +61389,16 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
+        },
+        {
+          "amount": 1,
+          "mountId": 1,
+          "partId": 197
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=120 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1, Weapon@1=197 \u0027PE Vul Can 2\u0027 x1"
     }
   },
   {
@@ -61394,8 +61414,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 85,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61411,11 +61431,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=85 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {
@@ -61431,8 +61451,8 @@
       "techMask": "//////////////////////////////////////////////////////////////////8="
     },
     "outputs": {
-      "hullId": 15,
-      "hullName": "Adv Fighter",
+      "hullId": 87,
+      "hullName": "Hvy Scout",
       "partCount": 3,
       "parts": [
         {
@@ -61448,11 +61468,11 @@
         {
           "amount": 1,
           "mountId": 0,
-          "partId": 174
+          "partId": 208
         }
       ],
       "price": 0,
-      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull; techBits=400; stable ID ties; hull=15 \u0027Adv Fighter\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=174 \u0027Hvy Booster\u0027 x1"
+      "reason": "role=Support; negative-power lead gun; cheapest legal nonobsolete human hull, scouts first; techBits=400; stable ID ties; hull=87 \u0027Hvy Scout\u0027; cost=0; Weapon@0=84 \u0027ER Hvy Nanite\u0027 x1, Shield@0=42 \u0027Sm Shield 3\u0027 x1, Afterburner@0=208 \u0027Retro Booster\u0027 x1"
     }
   },
   {

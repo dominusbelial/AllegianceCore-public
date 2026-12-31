@@ -66,10 +66,12 @@ public class RendererDisposalGuardTests
         "_shieldFlareRenderer",
         "_enhancedExplosionRenderer",
         "_volumetricRenderer",
-        "_volumetricNearRenderer",  // FX2 — near-quality raymarch of the ejecta look
+        "_volumetricNearRenderer", "_volumetricUltraRenderer",  // FX2 — near-quality raymarch of the ejecta look
         "_displacedRenderer",
         "_ejectaRenderer",          // FX1 — explosion ejecta
         "_shotLookRenderer",        // FX4 — shot looks a and b
+        "_directorHudRenderer",     // DH1 — the lines of the director's small HUD
+        "_rockHitRenderer",         // IB1 — stones and dust off a hit asteroid
         "_hullHitLookRenderer",     // HH1 — sparks and arcs on a hit hull
         "_post",
         "_shaders",

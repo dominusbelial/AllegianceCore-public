@@ -126,6 +126,7 @@ sealed partial class CockpitProof
                 AddShips(1);
                 yield return 6;
                 string at = $"{size.X}x{size.Y} {skin}";
+                foreach (var step in SkyComplete(at)) yield return step;
                 if (Has("--only-display"))
                 {
                     foreach (var step in Display(at, skin)) yield return step;
@@ -375,7 +376,7 @@ sealed partial class CockpitProof
                     case "rounds":
                         var flight = i % 2 == 0 ? new SimVec(500, 0, 0) : new SimVec(0, 300, 400);
                         rounds.Add(Activator.CreateInstance(roundType, where, flight, flight.Normalize(), (short)(i % 5 + 1), Environment.TickCount64,
-                            where, (short)-1)!);   // spawn point, no launching ship
+                            where, (short)-1, 2f)!);   // spawn point, no launching ship, two seconds to fly
                         break;
                     case "missiles":
                         frame.Missiles.Add(new((short)(21000 + i), 34, where, new SimVec(1, 0, 0), (short)(1 - side), false, 1.0));

@@ -49,6 +49,7 @@ sampler DepthSampler = sampler_state
 float4 DecodeFloatRGBA(float4 rgba)
 { return dot(rgba, float4(1.0, 1.0/255.0, 1.0/65025.0, 1.0/16581375.0)); }
 
+#if __GLES__
 // ---------------------------------------------------------------------------
 // ALU 3D value noise (GLES2-safe: no texture fetches, works everywhere).
 // ---------------------------------------------------------------------------
@@ -84,6 +85,24 @@ float Fbm(float3 p)
     float n4 = Noise(p*freq)*amp;            sum += n4;
     return sum / (0.5+0.25+0.125+0.0625);
 }
+
+#else
+// HX1 — the same four octaves of value noise from a texture (ExplosionNoise.cs): it holds two of them, and is read at two
+// scales. Computed, they took 32 hashes a step and most of the time of a blast.
+texture NoiseTexture;
+sampler3D NoiseSampler = sampler_state
+{
+    Texture = <NoiseTexture>;
+    MinFilter = LINEAR; MagFilter = LINEAR; MipFilter = NONE;
+    AddressU = Wrap; AddressV = Wrap; AddressW = Wrap;
+};
+#define NOISE_CELLS 16.0
+float Fbm(float3 p)
+{
+    p *= 1.618 / NOISE_CELLS;
+    return 0.8 * tex3Dlod(NoiseSampler, float4(p, 0.0)).x + 0.2 * tex3Dlod(NoiseSampler, float4(p * 4.26, 0.0)).x;
+}
+#endif
 
 // Per-sub-volume vertex attributes (repeated across the quad's 4 verts).
 struct VS_IN
@@ -232,9 +251,10 @@ float4 March(PIXEL_INPUT i, float2 pixel, int steps)
 {
     float3 rd = normalize(i.WorldPos - EyePos);
     float t0, t1;
-    if (!RaySphere(EyePos, rd, i.Center, i.Radius, t0, t1)) clip(-1);
+    bool seen = RaySphere(EyePos, rd, i.Center, i.Radius, t0, t1);
     float scene = DecodeFloatRGBA(tex2D(DepthSampler, pixel * InvViewportSize)).x;
-    if (!ClampVisible(rd, scene, t0, t1)) clip(-1);
+    seen = ClampVisible(rd, scene, t0, t1) && seen;
+    clip(seen ? 1.0 : -1.0);
     float span = max(t1 - t0, 1e-4);
     float thin = saturate(1.0 - (i.Age - i.Life) / TAIL_SECONDS);
     float stepShare = thin * thin * span * EDGE / (2.0 * i.Radius) / steps;  // this step's share of a full diameter
@@ -245,7 +265,9 @@ float4 March(PIXEL_INPUT i, float2 pixel, int steps)
     float churn = lerp(3.2, 0.8, tn) * Time;
 
     float3 acc = 0.0;
-    float trans = 1.0;
+    // HX1 — a pixel that is discarded still walks the loop, because its neighbours need its texture reads. With nothing left to
+    // shine through it leaves after one step; balls hidden behind a hull cost ten times as much without this.
+    float trans = seen ? 1.0 : 0.0;
     #if __GLES__
     [loop]
     #endif

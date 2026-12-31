@@ -37,23 +37,25 @@ public sealed class DockedScreenRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
-    private static readonly Color PanelBg = new(0.030f, 0.042f, 0.058f, 0.96f);
-    private static readonly Color PanelBorder = new(0.90f, 0.62f, 0.22f);
-    private static readonly Color TitleColor = new(1.00f, 0.85f, 0.45f);
-    private static readonly Color SectionColor = new(0.55f, 0.85f, 1.00f);
-    private static readonly Color InfoColor = new(0.95f, 0.97f, 0.98f);
-    private static readonly Color ItemColor = new(0.88f, 0.93f, 0.92f);
-    private static readonly Color HighlightColor = new(0.62f, 1.00f, 0.80f);
-    private static readonly Color MutedColor = new(0.45f, 0.48f, 0.52f);
-    private static readonly Color HintColor = new(0.62f, 0.66f, 0.70f);
+    private static readonly HudInk PanelBg = new(0.030f, 0.042f, 0.058f, 0.96f);
+    private static readonly HudInk PanelBorder = new(0.90f, 0.62f, 0.22f);
+    private static readonly HudInk TitleColor = new(1.00f, 0.85f, 0.45f);
+    private static readonly HudInk SectionColor = new(0.55f, 0.85f, 1.00f);
+    private static readonly HudInk InfoColor = new(0.95f, 0.97f, 0.98f);
+    private static readonly HudInk ItemColor = new(0.88f, 0.93f, 0.92f);
+    private static readonly HudInk HighlightColor = new(0.62f, 1.00f, 0.80f);
+    private static readonly HudInk MutedColor = new(0.45f, 0.48f, 0.52f);
+    private static readonly HudInk HintColor = new(0.62f, 0.66f, 0.70f);
     private static readonly Color FitColor = new(0.42f, 1.00f, 0.55f);
-    private static readonly Color NoFitColor = new(1.00f, 0.45f, 0.42f);
+    private static readonly HudInk NoFitColor = new(1.00f, 0.45f, 0.42f);
 
     /// <summary>P1042 — the Classic/Modern panel inks (unchanged values).</summary>
-    public static readonly DockedScreenPalette NativePalette = new(PanelBg, PanelBorder, TitleColor,
+    public static DockedScreenPalette NativePalette => new(PanelBg, PanelBorder, TitleColor,
         SectionColor, InfoColor, ItemColor, HighlightColor, MutedColor, HintColor, FitColor, NoFitColor);
 
     /// <summary>The active skin's re-ink; the native palette unless a caller passes one.</summary>
@@ -102,8 +104,8 @@ public sealed class DockedScreenRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>Draw the docked screen for the given <see cref="ShopLayout"/> rows,

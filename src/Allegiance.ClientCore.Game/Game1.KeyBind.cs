@@ -50,7 +50,7 @@ public partial class Game1
             Rendering.KeyBindingStore.Instance.Map,
             onCommit: () => Rendering.KeyBindingStore.Instance.Save(),
             onDiscard: () => Rendering.KeyBindingStore.Instance.Reload());
-        _keyBindRenderer = new KeyBindingRenderer(sb, _whitePixel, _hudSmall, _keyBindController);
+        _keyBindRenderer = new KeyBindingRenderer(sb, _whitePixel, _portSmall ?? _hudSmall, _keyBindController);
         _keyBindPrevKs = Keyboard.GetState();
 
         // P941/P949 — the virtual-joystick default follows the LAYOUT: native's
@@ -70,14 +70,15 @@ public partial class Game1
 
     private void DrawKeyBindingOverlay()
     {
-        if (_keyBindVisible)
+        if (_keyBindVisible && !(_joystickPage is null && DrawNativeInputMap()))   // CH1
         {
+            using var zoom = PageScale();
             // P1042c — the rebind popup's chrome goes through the boundary; the capture /
             // conflict / reset flow is the controller's and is untouched.
             ActiveScreen.DrawPanel(_joystickPage is { } page
-                ? Rendering.Screens.PanelScreenFrames.JoystickFrame(page, GraphicsDevice.Viewport, _hudSmall)
+                ? Rendering.Screens.PanelScreenFrames.JoystickFrame(page, PageViewport, _hudSmall)
                 : Rendering.Screens.PanelScreenFrames.KeyBindFrame(
-                    _keyBindController, GraphicsDevice.Viewport, _hudSmall, JoystickLine));
+                    _keyBindController, PageViewport, _hudSmall, JoystickLine));
         }
     }
 
@@ -93,6 +94,7 @@ public partial class Game1
         if (!_keyBindVisible)
         {
             _keyBindVisible = true;
+            _keyBindController.Open();   // OK and Cancel close the list; it took no key when the page was opened again
             _joystickPage = null;
             _helpVisible = false;
             Console.WriteLine("[keymap] Controls open");
@@ -174,6 +176,11 @@ public partial class Game1
 
         _keyBindPrevKs = ks;
 
+        FollowKeyLayout();
+    }
+
+    private void FollowKeyLayout()
+    {
         // P941 — a preset switch inside the popup (P) re-applies the layout's
         // virtual-joystick default: native's map assumes the mouse as a virtual
         // joystick (training text "left click to fire"), the port preset keeps the

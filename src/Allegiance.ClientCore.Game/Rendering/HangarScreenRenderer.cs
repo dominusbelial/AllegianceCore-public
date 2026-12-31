@@ -30,7 +30,8 @@ public sealed class HangarScreenRenderer : IDisposable
 {
     private readonly SpriteBatch _spriteBatch;
     private readonly Texture2D _whitePixel;
-    private readonly SpriteFont _fallbackFont;
+    private readonly SpriteFont _fallbackFontPort;
+    private SpriteFont _fallbackFont => HudInk.Font(_fallbackFontPort);   // CH1
     private readonly NativeFonts? _nativeFonts;
     private readonly GraphicsDevice _graphics;
     private readonly IAssetSource _assets;
@@ -48,7 +49,7 @@ public sealed class HangarScreenRenderer : IDisposable
     {
         _spriteBatch = spriteBatch;
         _whitePixel = whitePixel;
-        _fallbackFont = fallbackFont;
+        _fallbackFontPort = fallbackFont;
         _nativeFonts = nativeFonts;
         _graphics = graphics;
         _assets = assets;
@@ -148,7 +149,7 @@ public sealed class HangarScreenRenderer : IDisposable
     /// clickable at its native rectangle (the fallback never hides a verb).</summary>
     private void DrawFallbackPane(Rectangle rect, HangarAction action, bool hovered)
     {
-        _spriteBatch.Draw(_whitePixel, rect, hovered ? new Color(30, 100, 105) : new Color(12, 30, 40));
+        _spriteBatch.Draw(_whitePixel, rect, hovered ? HudInk.Of(new Color(30, 100, 105)) : HudInk.Of(new Color(12, 30, 40)));
         string text = action.ToString();
         float scale = MathF.Min(1f, (rect.Width - 8) / MathF.Max(1f, _fallbackFont.MeasureString(text).X));
         _spriteBatch.DrawString(_fallbackFont, text, new Vector2(rect.X + 4, rect.Y + 3), Color.White,
@@ -162,9 +163,9 @@ public sealed class HangarScreenRenderer : IDisposable
         foreach (var (action, label) in new[] { (HangarAction.Buy, "Buy"), (HangarAction.Default, "Def") })
         {
             var rect = HangarScreen.PortVerbRect(viewport.Width, viewport.Height, action == HangarAction.Default);
-            _spriteBatch.Draw(_whitePixel, rect, hover == action ? new Color(30, 100, 105) : new Color(10, 22, 30));
+            _spriteBatch.Draw(_whitePixel, rect, hover == action ? HudInk.Of(new Color(30, 100, 105)) : HudInk.Of(new Color(10, 22, 30)));
             float scale = MathF.Min(1f, (rect.Width - 4) / MathF.Max(1f, _fallbackFont.MeasureString(label).X));
-            _spriteBatch.DrawString(_fallbackFont, label, new Vector2(rect.X + 2, rect.Y + 1), Color.LightCyan,
+            _spriteBatch.DrawString(_fallbackFont, label, new Vector2(rect.X + 2, rect.Y + 1), HudInk.LightCyan,
                 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
             // P1042b — report the label as CONTENT at the control the chrome also draws.
             _audit?.Content(ScreenActions.Hangar, ScreenActions.HangarElement(action),

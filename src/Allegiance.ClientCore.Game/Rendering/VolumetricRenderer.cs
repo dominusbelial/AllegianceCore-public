@@ -86,6 +86,7 @@ public sealed class VolumetricRenderer : IDisposable
     /// <summary>FX2 — the effect is <c>VolumetricNear.fx</c>: steps and resolution follow
     /// <see cref="VolumetricNearQuality"/>, and near folds partly hide far ones.</summary>
     private readonly bool _nearQuality;
+    private readonly Effect? _upscale;
     private readonly BlendState _over;
 
     // Effect parameters (all set from code every frame — GL ignores defaults).
@@ -94,6 +95,9 @@ public sealed class VolumetricRenderer : IDisposable
     /// <summary>P834b — camera forward axis uniform; null with a pre-P834b
     /// compiled shader (see the constructor).</summary>
     private readonly EffectParameter? _pViewForward;
+    /// <summary>HX1 — only the near-quality shader has it.</summary>
+    private readonly EffectParameter? _pNoise;
+    private readonly Texture3D? _noise;
 
     private readonly XnaVec[] _quadCorners = { new(-1,-1,0), new(1,-1,0), new(-1,1,0), new(1,1,0) };
     private readonly short[] _quadIndices = { 0,1,2, 1,3,2 };
@@ -106,6 +110,12 @@ public sealed class VolumetricRenderer : IDisposable
     /// combat blown-out stays ≪ the ≤20 % P546 budget (0.10 % vs Enhanced's
     /// 1.45 %). Overridable via <c>ALLEGIANCE_VOL_BRIGHTNESS</c>.</summary>
     public const float BrightnessDefault = 30f;
+
+    /// <summary>HX1 — the shader moves a ball's noise by this clock times a rate that falls over its film. With the game's own clock, as
+    /// Volumetric.fx still has it, the fire boils faster the longer the game runs, and after ten minutes every frame shows another
+    /// pattern. This is the clock of a game twenty seconds old: from inside a
+    /// blast one minute already flickers.</summary>
+    private const float ChurnSeconds = 20f;
 
     /// <summary>P579 — a volume whose projected diameter (px, at the 1440p
     /// reference height) is at least this is rendered at half resolution (¼ the
@@ -131,6 +141,17 @@ public sealed class VolumetricRenderer : IDisposable
     private readonly List<VolumeVertex>[] _halfBuckets = NewBuckets();
     private readonly List<VolumeVertex>[] _quarterBuckets = NewBuckets();
 
+    // Reused from frame to frame.
+    private readonly List<VolumetricSubUnit> _units = [];
+    private readonly List<(VolumetricSubUnit Unit, float DistSq)> _kept = [];
+    private VolumeBudget.VolumeCost[] _costs = [];
+    private VolumetricNearQuality.Volume[] _near = [];
+    private VolumetricNearQuality.Choice[] _plan = [];
+    private VolumeLod.Level[] _levels = [];
+    private static T[] Sized<T>(ref T[] kept, int count) => kept.Length == count ? kept : kept = new T[count];
+    private VolumeVertex[] _vertices = [];
+    private short[] _indices = [];
+
     private readonly VolumeBudgetController _budget = new();
 
     /// <summary>P834 — the adaptive budget controller (bounded scale driven by
@@ -149,9 +170,11 @@ public sealed class VolumetricRenderer : IDisposable
 
     /// <param name="nearQuality">FX2 — true when <paramref name="effect"/> is the near-quality
     /// shader (<see cref="VolumetricNearQuality.ShaderPath"/>).</param>
-    public VolumetricRenderer(Effect effect, bool nearQuality = false)
+    /// <param name="upscale">UL1 — SmokeUpscale.fx, owned by the caller. Without it the small pictures are stretched.</param>
+    public VolumetricRenderer(Effect effect, bool nearQuality = false, Effect? upscale = null)
     {
         _effect = effect;
+        _upscale = SmokeUpscale.Usable(upscale);
         _nearQuality = nearQuality;
         _over = new BlendState
         {
@@ -196,6 +219,8 @@ public sealed class VolumetricRenderer : IDisposable
                               + "the near/scene clamp falls back to the shader's own view axis");
         _pLight = Param("LightDir"); _pTime = Param("Time"); _pDepth = Param("DepthTexture");
         _pBrightness = Param("Brightness");
+        _pNoise = Param("NoiseTexture");
+        if (_pNoise is not null) _noise = ExplosionNoise.Make(effect.GraphicsDevice);
     }
 
     private EffectParameter Param(string n) => _effect.Parameters[n];
@@ -247,7 +272,8 @@ public sealed class VolumetricRenderer : IDisposable
         var vp = view * projection;
 
         // ---- Gather sub-volumes across all live explosions -----------------
-        var all = new List<VolumetricSubUnit>();
+        var all = _units;
+        all.Clear();
         int blasts = 0;
         for (int ei = 0; ei < explosions.Count; ei++)
         {
@@ -260,19 +286,28 @@ public sealed class VolumetricRenderer : IDisposable
             var pos = new SimVec(e.Position.X, e.Position.Y, e.Position.Z);
             var vel = new SimVec(e.Velocity.X, e.Velocity.Y, e.Velocity.Z);
             int before = all.Count;
-            all.AddRange(VolumetricExplosionSampler.SampleUnits(preset, elapsed, pos, vel));
-            if (all.Count > before) blasts++;
+            VolumetricExplosionSampler.AddUnits(all, preset, elapsed, pos, vel);
+            if (_nearQuality)
+            {
+                float end = HybridLength.End(preset), fade = HybridLength.Fade(preset);
+                for (int i = before; i < all.Count; i++) all[i] = HybridLength.Fit(all[i], end, fade);
+            }
+            // UL2 — the small blasts that go with a real one are no crowd: they must not make the big fire coarser.
+            if (all.Count > before && !e.LooksOnly) blasts++;
         }
         if (_nearQuality)
             all.RemoveAll(static u => VolumetricNearQuality.Thin(u.Elapsed - u.Born, u.FilmLife) < VolumetricNearQuality.MinThin);
         // FS1 — what lies behind the camera must not take a place from what is seen.
         var eye = new SimVec(cameraEye.X, cameraEye.Y, cameraEye.Z);
         var ahead = VolumetricGeometry.ViewForward(view.M13, view.M23, view.M33);
-        all.RemoveAll(u => (u.Center - eye) * ahead < -u.PeakRadius);
+        int seen = 0;
+        for (int i = 0; i < all.Count; i++)
+            if ((all[i].Center - eye) * ahead >= -all[i].PeakRadius) all[seen++] = all[i];
+        all.RemoveRange(seen, all.Count - seen);
         if (all.Count == 0) return;
 
         // ---- Volume cap (largest in the picture first) ---------------------
-        var kept = VolumeBudget.TrimLargest(all, eye);
+        var kept = VolumeBudget.TrimLargest(all, eye, _kept);
 
         // Camera billboard basis + projected-diameter scale.
         // Right/up = world axes of the view basis = COLUMNS of the lookAt matrix
@@ -284,8 +319,8 @@ public sealed class VolumetricRenderer : IDisposable
         // ---- P834: coverage → (render scale, nominal LOD); pixel budget -----
         int viewportW = gd.Viewport.Width, viewportH = gd.Viewport.Height;
         float viewportPixels = Math.Max(1f, (float)viewportW * viewportH);
-        var costs = new VolumeBudget.VolumeCost[kept.Count];
-        var near = _nearQuality ? new VolumetricNearQuality.Volume[kept.Count] : null;
+        var costs = Sized(ref _costs, kept.Count);
+        var near = _nearQuality ? Sized(ref _near, kept.Count) : null;
         if (near is not null) kept.Sort(static (a, b) => b.DistSq.CompareTo(a.DistSq));   // far to near
         for (int i = 0; i < kept.Count; i++)
         {
@@ -314,8 +349,8 @@ public sealed class VolumetricRenderer : IDisposable
         if (near is not null)
         {
             LastBudget = budget = BudgetOverride ?? VolumetricNearQuality.BudgetFor(viewportW, viewportH, blasts) * _budget.Scale;
-            var plan = VolumetricNearQuality.Plan(near, viewportH, budget);
-            levels = new VolumeLod.Level[plan.Length];
+            var plan = VolumetricNearQuality.Plan(near, viewportH, budget, Sized(ref _plan, kept.Count));
+            levels = Sized(ref _levels, plan.Length);
             for (int i = 0; i < plan.Length; i++)
             {
                 levels[i] = plan[i].Level;
@@ -425,16 +460,20 @@ public sealed class VolumetricRenderer : IDisposable
             _pViewForward.SetValue(new XnaVec(forward.X, forward.Y, forward.Z));
         }
         _pLight.SetValue(XnaVec.Normalize(new XnaVec(0.35f, 0.6f, -0.72f)));
-        _pTime.SetValue(time);
+        _pTime.SetValue(_nearQuality ? ChurnSeconds : time);
         _pBrightness.SetValue(_brightness);
+        _pNoise?.SetValue(_noise);
         _pDepth.SetValue(soft.Depth ?? (_farDepth ??= _MakeFarDepth(gd)));
 
         // ---- Small/far volumes: full-res into the current target ------------
+        PassMarks.Done("fire plan");
         RenderBuckets(gd, _fullBuckets, soft.Depth);
+        PassMarks.Done("fire full");
 
         // ---- Near/large volumes: half- and quarter-res + additive upsample --
-        RenderScaledPass(gd, _halfBuckets, EnsureHalfRes(gd), soft.Depth, "volumetric half-res pass");
-        RenderScaledPass(gd, _quarterBuckets, EnsureQuarterRes(gd), soft.Depth, "volumetric quarter-res pass");
+        RenderScaledPass(gd, _halfBuckets, 2, soft, vp, "volumetric half-res pass");
+        PassMarks.Done("fire half");
+        RenderScaledPass(gd, _quarterBuckets, 4, soft, vp, "volumetric quarter-res pass");
 
         // ---- Restore pinned state (P568) -----------------------------------
         gd.BlendState = BlendState.Opaque;
@@ -472,23 +511,21 @@ public sealed class VolumetricRenderer : IDisposable
             if (tech is null) continue;
             _effect.CurrentTechnique = tech;
 
-            var arr = verts.ToArray();
-            int quads = arr.Length / 4;
-
             gd.BlendState = _nearQuality ? _over : _additive;
             gd.RasterizerState = _cullNone;
             gd.DepthStencilState = _depthRead;
             _effect.CurrentTechnique.Passes[0].Apply();
             if (mirrored) DepthTextureBinding.WrapDepthSampler(gd, depth!);
 
-            var quadVerts = new VolumeVertex[4];
-            for (int q = 0; q < quads; q++)
+            // HX1 — all of them in one draw. The card draws the triangles of one call in their order, so the picture is that of one call each.
+            if (_vertices.Length < verts.Count)
             {
-                Array.Copy(arr, q * 4, quadVerts, 0, 4);
-                gd.DrawUserIndexedPrimitives(
-                    PrimitiveType.TriangleList, quadVerts, 0, 4,
-                    _quadIndices, 0, 2);
+                _vertices = new VolumeVertex[VolumeBudget.MaxVolumes * 4];
+                _indices = new short[VolumeBudget.MaxVolumes * 6];
+                for (int i = 0; i < _indices.Length; i++) _indices[i] = (short)(i / 6 * 4 + _quadIndices[i % 6]);
             }
+            verts.CopyTo(_vertices);
+            gd.DrawUserIndexedPrimitives(PrimitiveType.TriangleList, _vertices, 0, verts.Count, _indices, 0, verts.Count / 2);
         }
     }
 
@@ -497,7 +534,7 @@ public sealed class VolumetricRenderer : IDisposable
     /// half- and quarter-res excursions: the ACTUAL previous render targets are
     /// saved and restored (never hardcoded null), the DEBUG guard asserts the
     /// restore is lossless, and the caller's viewport is restored.</summary>
-    private void RenderScaledPass(GraphicsDevice gd, List<VolumeVertex>[] buckets, RenderTarget2D target, Texture2D? depth, string context)
+    private void RenderScaledPass(GraphicsDevice gd, List<VolumeVertex>[] buckets, int scale, SoftParticleContext soft, Matrix worldToClip, string context)
     {
         bool any = false;
         for (int li = 0; li < VolumeLod.LevelCount; li++) if (buckets[li].Count > 0) { any = true; break; }
@@ -514,10 +551,14 @@ public sealed class VolumetricRenderer : IDisposable
         // restore rule (identical binding + preserving).
         bool noFix = System.Environment.GetEnvironmentVariable("ALLEGIANCE_BW_NOFIX") == "1";
         var savedTargets = noFix ? Array.Empty<RenderTargetBinding>() : gd.GetRenderTargets();
+        // UL1 — as fine as the picture it goes into: 8 bits cut the white of the fire off and draw steps in thin smoke.
+        var format = _nearQuality && savedTargets.Length > 0 && savedTargets[0].RenderTarget is RenderTarget2D { Format: SurfaceFormat.HalfVector4 }
+            ? SurfaceFormat.HalfVector4 : SurfaceFormat.Color;
+        var target = scale == 2 ? EnsureHalfRes(gd, format) : EnsureQuarterRes(gd, format);
         gd.SetRenderTarget(target);
         gd.Viewport = new Viewport(0, 0, target.Width, target.Height);
         gd.Clear(Color.Transparent);
-        RenderBuckets(gd, buckets, depth);
+        RenderBuckets(gd, buckets, soft.Depth);
         // Retained A/B: ALLEGIANCE_BW_NOFIX=1 reproduces the ORIGINAL bug
         // (restore to null + DiscardContents backbuffer → opaque scene wiped).
         if (noFix) gd.SetRenderTarget(null);
@@ -527,6 +568,13 @@ public sealed class VolumetricRenderer : IDisposable
             RenderTargetGuard.AssertColourTargetRestored(gd, savedTargets, context);
         gd.Viewport = savedViewport;
 
+        if (_nearQuality && _upscale is not null && soft.Depth is not null)
+        {
+            SmokeUpscale.Draw(_scaleBatch ??= new SpriteBatch(gd), _upscale, target, soft, _over, Covered(buckets, worldToClip));
+            gd.Viewport = savedViewport;
+            return;
+        }
+
         // Composite up, raw-additive (One, One); FX2's premultiplied volumes keep their alpha.
         (_scaleBatch ??= new SpriteBatch(gd)).Begin(SpriteSortMode.Deferred, _nearQuality ? _over : _addOneOne);
         _scaleBatch.Draw(target, new Rectangle(0, 0, savedViewport.Width, savedViewport.Height), Color.White);
@@ -534,16 +582,32 @@ public sealed class VolumetricRenderer : IDisposable
         gd.Viewport = savedViewport;
     }
 
+    /// <summary>UL1 — the part of the picture the volumes cover, in clip space (left, bottom, right, top).</summary>
+    private static Vector4 Covered(List<VolumeVertex>[] buckets, Matrix worldToClip)
+    {
+        var all = new Vector4(-1f, -1f, 1f, 1f);
+        float x0 = 1f, y0 = 1f, x1 = -1f, y1 = -1f;
+        foreach (var bucket in buckets)
+            foreach (var v in bucket)
+            {
+                var at = Vector4.Transform(new Vector4(v.Position, 1f), worldToClip);
+                if (at.W <= 1e-3f) return all;   // behind the eye: no bound
+                (x0, x1) = (MathF.Min(x0, at.X / at.W), MathF.Max(x1, at.X / at.W));
+                (y0, y1) = (MathF.Min(y0, at.Y / at.W), MathF.Max(y1, at.Y / at.W));
+            }
+        return new Vector4(MathF.Max(x0, -1f), MathF.Max(y0, -1f), MathF.Min(x1, 1f), MathF.Min(y1, 1f));
+    }
+
     /// <summary>Create (or re-create on resize) the half-resolution target the
     /// near volumes render into. Cleared by the caller each frame.</summary>
-    private RenderTarget2D EnsureHalfRes(GraphicsDevice gd)
+    private RenderTarget2D EnsureHalfRes(GraphicsDevice gd, SurfaceFormat format = SurfaceFormat.Color)
     {
         int w = Math.Max(1, gd.Viewport.Width / 2);
         int h = Math.Max(1, gd.Viewport.Height / 2);
-        if (_halfRes is null || _halfResW != w || _halfResH != h)
+        if (_halfRes is null || _halfRes.Format != format || _halfResW != w || _halfResH != h)
         {
             _halfRes?.Dispose();
-            _halfRes = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None);
+            _halfRes = new RenderTarget2D(gd, w, h, false, format, DepthFormat.None);
             _halfResW = w; _halfResH = h;
         }
         return _halfRes;
@@ -552,14 +616,14 @@ public sealed class VolumetricRenderer : IDisposable
     /// <summary>P834 — the quarter-resolution target for screen-filling volumes
     /// (1/16 the marched pixels). Created on the same resize rule as the
     /// half-res target.</summary>
-    private RenderTarget2D EnsureQuarterRes(GraphicsDevice gd)
+    private RenderTarget2D EnsureQuarterRes(GraphicsDevice gd, SurfaceFormat format = SurfaceFormat.Color)
     {
         int w = Math.Max(1, gd.Viewport.Width / 4);
         int h = Math.Max(1, gd.Viewport.Height / 4);
-        if (_quarterRes is null || _quarterResW != w || _quarterResH != h)
+        if (_quarterRes is null || _quarterRes.Format != format || _quarterResW != w || _quarterResH != h)
         {
             _quarterRes?.Dispose();
-            _quarterRes = new RenderTarget2D(gd, w, h, false, SurfaceFormat.Color, DepthFormat.None);
+            _quarterRes = new RenderTarget2D(gd, w, h, false, format, DepthFormat.None);
             _quarterResW = w; _quarterResH = h;
         }
         return _quarterRes;
@@ -629,6 +693,7 @@ public sealed class VolumetricRenderer : IDisposable
         _addOneOne.Dispose();
         _over.Dispose();
         _farDepth?.Dispose();
+        _noise?.Dispose();
         _halfRes?.Dispose();
         _quarterRes?.Dispose();
         _scaleBatch?.Dispose();

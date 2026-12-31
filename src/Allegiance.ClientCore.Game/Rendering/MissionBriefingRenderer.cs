@@ -28,17 +28,19 @@ public sealed class MissionBriefingRenderer
 {
     private readonly SpriteBatch _sb;
     private readonly Texture2D _white;
-    private readonly SpriteFont _small;
-    private readonly SpriteFont _big;
+    private readonly SpriteFont _smallPort;
+    private SpriteFont _small => HudInk.Font(_smallPort);   // CH1
+    private readonly SpriteFont _bigPort;
+    private SpriteFont _big => HudInk.Font(_bigPort);   // CH1
 
-    private static readonly Color PanelBg = new(0.016f, 0.030f, 0.045f, 0.935f);
-    private static readonly Color PanelBorder = new(0.16f, 0.45f, 0.44f);
-    private static readonly Color HeaderColor = new(0.40f, 0.88f, 0.84f);
-    private static readonly Color TitleColor = new(0.92f, 0.96f, 0.97f);
-    private static readonly Color BodyColor = new(0.84f, 0.92f, 0.92f);
-    private static readonly Color CountdownColor = new(1.00f, 0.78f, 0.30f);
-    private static readonly Color PreparingColor = new(0.52f, 0.72f, 0.70f);
-    private static readonly Color HintColor = new(0.62f, 0.74f, 0.74f);
+    private static readonly HudInk PanelBg = new(0.016f, 0.030f, 0.045f, 0.935f);
+    private static readonly HudInk PanelBorder = new(0.16f, 0.45f, 0.44f);
+    private static readonly HudInk HeaderColor = new(0.40f, 0.88f, 0.84f);
+    private static readonly HudInk TitleColor = new(0.92f, 0.96f, 0.97f);
+    private static readonly HudInk BodyColor = new(0.84f, 0.92f, 0.92f);
+    private static readonly HudInk CountdownColor = new(1.00f, 0.78f, 0.30f);
+    private static readonly HudInk PreparingColor = new(0.52f, 0.72f, 0.70f);
+    private static readonly HudInk HintColor = new(0.62f, 0.74f, 0.74f);
 
     private const string Header = "MISSION BRIEFING";
     private const string Hint = "(PRESS ENTER OR ESC TO DISMISS)";
@@ -48,8 +50,8 @@ public sealed class MissionBriefingRenderer
     {
         _sb = spriteBatch;
         _white = whitePixel;
-        _small = small;
-        _big = big;
+        _smallPort = small;
+        _bigPort = big;
     }
 
     /// <summary>

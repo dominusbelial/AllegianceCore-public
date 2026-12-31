@@ -35,6 +35,10 @@ internal readonly record struct MomentFacts()
     /// <summary>A friendly bomber in flight, how many alephs away, and whether an enemy base we know stands in its sector.</summary>
     public short Bomber { get; init; } = -1;
     public int BomberHops { get; init; }
+    /// <summary>Armed friends, no bombers, that are closer to it than we are.</summary>
+    public int BomberGuards { get; init; }
+    /// <summary>Metres to it while it is in this sector.</summary>
+    public float BomberDistance { get; init; } = float.MaxValue;
     public float BomberHull { get; init; } = 1f;
     public bool BomberAtBase { get; init; }
     /// <summary>The own ship is a bomber.</summary>
@@ -55,6 +59,8 @@ internal readonly record struct MomentFacts()
 
     /// <summary>More of them than of us, so that one ship more does not turn the fight.</summary>
     public bool Outnumbered => FoesNear >= 3 && FoesNear > 2 * (Wing + 1);
+    /// <summary>Several enemies and friends fight around the ship.</summary>
+    public bool InBattle => FoesNear >= 3 && Wing >= 2 && Foe >= 0 && FoeDistance < KeyMoments.DuelRange;
     /// <summary>There is somebody here to fight, or to fly with.</summary>
     public bool BattleHere => Friends > 0 || Foes > 0;
 }
@@ -73,7 +79,8 @@ internal sealed class KeyMoments
 {
     internal const double MinHold = 6, Grace = 3, Rest = 12, HungryAfter = 25, LongestGap = 40;
     internal const int Margin = 10;
-    internal const float WingRange = 4000f, DuelRange = 2500f, RescueRange = 2500f, RescueQuiet = 1500f;
+    internal const float WingRange = 4000f, DuelRange = 2500f, RescueRange = 2500f, RescueQuiet = 1500f, GuardRange = 1500f;
+    internal const int EnoughGuards = 4;
     internal const float HomeHull = 0.35f, DyingBase = 0.12f, HealBelow = 0.9f;
 
     internal readonly record struct Choice(KeyMoment Kind, short Subject);
@@ -154,9 +161,13 @@ internal sealed class KeyMoments
         if (f.Bomber >= 0)
         {
             if (f.HasNanite && f.BomberHops == 0 && f.BomberHull < HealBelow) Add(KeyMoment.HealBomber, f.Bomber);
-            if (!f.FliesBomber && f.BomberHops <= 2) Add(f.BomberAtBase ? KeyMoment.BombRun : KeyMoment.EscortBomber, f.Bomber);
+            // A fighter beside a battle helps there first; it leaves only a bomber that is close by not alone (Domingo 2026-12-29).
+            // Nor does it cross the map for a bomber that enough others are closer to.
+            bool helps = fights && f.BomberDistance > GuardRange && (f.InBattle || f.BomberGuards >= EnoughGuards);
+            if (!f.FliesBomber && f.BomberHops <= 2) Add(f.BomberAtBase ? KeyMoment.BombRun : KeyMoment.EscortBomber, f.Bomber, helps && !f.BomberAtBase ? -30 : 0);
         }
-        if (f.FliesBomber && f.Base >= 0 && (f.BaseHere || f.Wing >= 2)) Add(KeyMoment.BombRun, f.Base);
+        // The bomber pushes on whatever comes at it: the fighters are for its gunners and its escort (Domingo 2026-12-30). For its wing it waits on the way.
+        if (f.FliesBomber && f.Base >= 0) Add(KeyMoment.BombRun, f.Base);
         if (f.CanRescue && f.Pod >= 0 && f.PodDistance < RescueRange && f.FoeDistance > RescueQuiet) Add(KeyMoment.PodRescue, f.Pod);
         if ((!f.CrossedAleph || hungry) && f.AlephDistance < 3000f) Add(KeyMoment.FirstAleph);
         if (fights && f.Foe >= 0 && (hungry || f.FoeDistance < DuelRange)) Add(KeyMoment.Duel, f.Foe);

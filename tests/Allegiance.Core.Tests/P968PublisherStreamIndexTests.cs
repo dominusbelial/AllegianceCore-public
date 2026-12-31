@@ -138,13 +138,13 @@ public sealed class P968PublisherStreamEquivalenceTests(ITestOutputHelper output
         => Assert.Equal(expected, Srv.ResolvePendingStreamIndexFlag(configured, env));
 
     [Fact]
-    public void Pending_index_defaults_off_and_binds_using_production_json_contract()
+    public void Pending_index_defaults_on_and_binds_using_production_json_contract()
     {
-        Assert.False(new BroadcastConfig().PendingStreamIndex);
-        var config = JsonSerializer.Deserialize("""{"broadcast":{"pendingStreamIndex":true}}""",
+        Assert.True(new BroadcastConfig().PendingStreamIndex);
+        var config = JsonSerializer.Deserialize("""{"broadcast":{"pendingStreamIndex":false}}""",
             ServerJsonContext.Default.ServerConfig)!;
-        Assert.True(config.Broadcast!.PendingStreamIndex);
-        Assert.False(JsonSerializer.Deserialize("""{"broadcast":{}}""",
+        Assert.False(config.Broadcast!.PendingStreamIndex);
+        Assert.True(JsonSerializer.Deserialize("""{"broadcast":{}}""",
             ServerJsonContext.Default.ServerConfig)!.Broadcast!.PendingStreamIndex);
         Assert.Throws<InvalidDataException>(() => Srv.ResolvePendingStreamIndexFlag(false, "yes"));
     }

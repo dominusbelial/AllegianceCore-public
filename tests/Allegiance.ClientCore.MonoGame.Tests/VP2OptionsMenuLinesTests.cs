@@ -143,7 +143,7 @@ public sealed class VP2OptionsMenuLinesTests(ITestOutputHelper output)
         Assert.NotEmpty(cut);
         if (width == 800f)
             // The brief's own example: the thrust-key row runs out of the window.
-            Assert.Contains(cut, l => l.StartsWith("Glow from thrust keys"));
+            Assert.Contains(cut, l => l.StartsWith("Engine glow follows thrust"));
     }
 
     [Fact]

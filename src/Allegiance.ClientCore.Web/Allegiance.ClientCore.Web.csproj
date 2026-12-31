@@ -14,7 +14,7 @@
     <!-- CA1416 lists every thread, socket and process call that a page does not have, whether it is reached or not. HostPlatform keeps
          the game away from them. IL20xx: this assembly is kept whole, so JSON by reflection finds its members;
          MonoGame.Framework itself has such warnings (IL2104). -->
-    <NoWarn>$(NoWarn);CA1416;IL2026;IL2075;IL2104</NoWarn>
+    <NoWarn>$(NoWarn);CA1416;IL2026;IL2070;IL2075;IL2104</NoWarn>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <TrimMode>partial</TrimMode>
     <UseSystemResourceKeys>false</UseSystemResourceKeys>

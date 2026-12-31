@@ -1,6 +1,6 @@
 # AllegianceCore
 
-![The same flight in the new look and, one key later, in the original look](docs/images/look-switch-1.0.0.jpg)
+![A fighter opens fire in front of a planet, in the middle of a battle](docs/images/battle-1.0.1.jpg)
 
 **AllegianceCore** is a from-scratch C#/.NET 10 port of **Microsoft's
 _Allegiance_** — the 2000 space-combat RTS/team shooter Microsoft released as
@@ -15,6 +15,17 @@ download), a **browser client** (WebAssembly + WebGL, served by the lobby at
 missions, spectating), a **dedicated TCP server**, a **lobby**, **autonomous
 bots** and an **MCP bot driver**. Everything is cross-checked against the
 445k-line native C++ source (`src/`), with wire messages byte-exact.
+
+## See it in action
+
+- [**200 vs 200 Space Battle**](https://www.youtube.com/watch?v=vcMQk9N3xCw): the trailer, recorded in the game
+- [**No One Said It Was Going to Be Easy**](https://www.youtube.com/watch?v=11mko1k4nJY): one fighter in a battle of about 120 pilots, in 5K
+- [**Press F2 – The Game Films Itself**](https://www.youtube.com/watch?v=AbAvuj8sF58): the automatic camera
+- [**Watch Yourself Fly**](https://www.youtube.com/watch?v=iEG8ekVaTrg): V, Shift+V and F11, three ways to see your own ship
+
+The new look and the original one are one key apart (Alt+L, with a remodel pack):
+
+![The same flight in the new look and, one key later, in the original look](docs/images/look-switch-1.0.0.jpg)
 
 ## What works today
 
@@ -71,6 +82,10 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
 - **Two looks, one game**: the new look is the default, with a computed sky, a sun and a planet that turns in each
   sector, and new shots, shields, engines, alephs, explosions and sounds. **Options → Look** goes through New, Best looking and
   Original, which has the ships, sky, effects, sounds and HUD of 2000. Rules, sizes and collisions are the original's in both.
+- **A start window** comes first, light or dark like your desktop: Play starts at once, Modern or Classic is one click, and Settings holds quality, window,
+  resolution, monitor, VR headset, sound and mouse, with a Controls tab for every key, an Advanced tab for every other switch and a way back to the defaults. The game fills your monitor
+  without a border unless you choose otherwise. `--start-window` brings a switched-off start window back; `--safe-settings` helps when a
+  picture does not work.
 - **Remodelled ships, stations, missiles, probes and asteroids** come as a free pack that the game downloads itself
   (main menu, Options): a standard pack for 4 GB graphics cards and a full pack for 6 GB and more. With a pack, **Alt+L**
   changes the whole look at any moment, also in a battle.
@@ -79,7 +94,7 @@ bots** and an **MCP bot driver**. Everything is cross-checked against the
   The in-flight panel (Ctrl+F6) has effects detail, antialiasing (Off/2×/4×/8×), upscaling and texture memory.
 - **AI pilot and AI commander**: Alt+P lets a bot fly your ship while you watch, Alt+E hands over your side's command in a
   skirmish. A weekly challenge, match recordings, and your own HUD skins, models and sounds from folders.
-- Keyboard, mouse, joystick and gamepad, all rebindable (F6). F1 shows every key.
+- Keyboard, mouse, joystick and gamepad, all rebindable (F6, or Controls in the start window). F1 shows every key.
 - Crash-safe: a rolling log plus a crash log on every run, and missing
   optional art never takes the game down.
 
@@ -413,6 +428,8 @@ and left off are in [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
   **[public perpetual battle](docs/PUBLIC_PERPETUAL_BATTLE.md)** — serving the browser client
   and running the always-on public game.
 - **[Modern Allegiance: the plan](docs/plans/MODERN_ALLEGIANCE_PLAN.md)** — where the project goes next: phases, tasks and good first issues.
+- **[Sound design: vision, roadmap and pipeline](docs/SOUND_PIPELINE.md)** — new sounds are next. How they get made and chosen, and how to
+  try your own in the game today.
 - **[Contributing](CONTRIBUTING.md)** — build/test steps, the native-reference
   rule, coding conventions, PR checklist.
 - **[Security](SECURITY.md)** — reporting and the server's known non-hardened
