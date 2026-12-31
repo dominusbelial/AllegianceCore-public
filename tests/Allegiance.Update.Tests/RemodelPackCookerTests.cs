@@ -183,4 +183,19 @@ public sealed class RemodelPackCookerTests : IDisposable
         byte[] picture = Picture(64, 0x8410);
         Assert.Same(picture, RemodelPackCooker.RoundMeshes(picture));
     }
+
+    /// <summary>One lifepod of the pack has these numbers in front of its mesh. They were taken for a mesh of three points and set to zero, and
+    /// the game could not read the model any more.</summary>
+    [Fact]
+    public void Small_whole_numbers_in_front_of_a_mesh_are_not_taken_for_one()
+    {
+        const int Points = 30, Front = 11 * 4;
+        var file = new List<byte>(new[] { 5, 3, 5, 1, 9, 7, 9, 5, 7, Points, 3 }.SelectMany(BitConverter.GetBytes));
+        for (int i = 0; i < Points; i++)
+            foreach (float one in new[] { i, 1.2345678f, i * 0.1f, 0.3f, 0f, MathF.Cos(i), MathF.Sin(i), 0f }) file.AddRange(BitConverter.GetBytes(one));
+        file.AddRange(new byte[6]);
+        byte[] old = [.. file], now = RemodelPackCooker.RoundMeshes(old);
+        Assert.Equal(old[..Front], now[..Front]);
+        Assert.NotEqual(old[Front..], now[Front..]);
+    }
 }

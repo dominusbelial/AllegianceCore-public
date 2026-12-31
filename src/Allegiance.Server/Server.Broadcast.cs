@@ -2615,22 +2615,21 @@ public sealed partial class Server
         return null;
     }
 
+    private readonly TickPace _pace = new();
+
     /// <summary>Shared by Tick() and (optionally) a caller wishing to hold real
-    /// cadence on top of its own N sim advances. Sleeps the remainder of the
-    /// period, or logs an overrun if the pass cost already exceeded it.</summary>
+    /// cadence on top of its own N sim advances. Sleeps until the next tick is due
+    /// (<see cref="TickPace"/>), and logs an overrun if the pass cost exceeded the period.</summary>
     private void SyncCadence(double cost)
     {
-        double budget = _period - cost;
-        if (budget > 0)
-        {
-            Thread.Sleep(TimeSpan.FromSeconds(budget));
-        }
-        else
+        double wait = _pace.Wait(System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency, cost, _period);
+        if (cost >= _period)
         {
             lock (_statsLock) _overruns++;
             Console.WriteLine($"[overrun] tick cost {cost * 1000:0.##} ms exceeded period {_period * 1000:0.##} ms " +
                               $"by {(cost - _period) * 1000:0.##} ms (sim continues at full rate)");
         }
+        if (wait > 0) Thread.Sleep(TimeSpan.FromSeconds(wait));
     }
 
     /// <summary>
