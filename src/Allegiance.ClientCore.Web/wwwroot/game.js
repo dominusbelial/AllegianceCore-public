@@ -14,6 +14,13 @@ function showError(message) {
     errorScreen.hidden = false;
 }
 
+// MonoGame's shader compiler gives sampler3D no precision and reads it with texture3D. WebGL2 has no default for the first and not the
+// second: the shader of the fire would not compile.
+const shaderSource = WebGL2RenderingContext.prototype.shaderSource;
+WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
+    return shaderSource.call(this, shader, source.replace(/uniform sampler3D/g, "uniform highp sampler3D").replace(/\btexture3D\(/g, "texture("));
+};
+
 try {
     const { start } = await import("./_monogame/monogame-web-host.js");
     start({

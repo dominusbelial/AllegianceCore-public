@@ -36,9 +36,32 @@ public static class ExplosionNoise
         return MathHelper.Lerp(MathHelper.Lerp(Row(y0, z0), Row(y1, z0), fy), MathHelper.Lerp(Row(y0, z1), Row(y1, z1), fy), fz);
     }
 
+    /// <summary>BR1 — where a page finds the texels made ahead (<see cref="Write"/>); making them holds its picture for a quarter of a second.</summary>
+    internal const string ReadyPath = "remodel/explosion.noise";
+
+    internal static void Write(Stream to) => to.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(Texels().AsSpan()));
+
+    internal static Color[] Read(Stream from)
+    {
+        var texels = new Color[Size * Size * Size];
+        from.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(texels.AsSpan()));
+        return texels;
+    }
+
     public static Texture3D Make(GraphicsDevice gd)
     {
         long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        Color[] texels;
+        if (ContentFiles.ComesInPacks && File.Exists("Content/" + ReadyPath)) { using var file = ContentFiles.Open("Content/" + ReadyPath); texels = Read(file); }
+        else texels = Texels();
+        var texture = new Texture3D(gd, Size, Size, Size, false, SurfaceFormat.Color);
+        texture.SetData(texels);
+        if (!HostPlatform.HasThreads) OneThread.Told("the explosion noise", started);
+        return texture;
+    }
+
+    private static Color[] Texels()
+    {
         var texels = new Color[Size * Size * Size];
         Parallel.For(0, Size, z =>
         {
@@ -58,9 +81,6 @@ public static class ExplosionNoise
                 for (int x = 0; x < Size; x++)
                     texels[Place(x, y, z)] = new Color(first[Place(x, y, z)], first[Place(x + 19, y + 37, z + 11)], first[Place(x + 41, y + 7, z + 29)], first[Place(x + 5, y + 23, z + 47)]);
         });
-        var texture = new Texture3D(gd, Size, Size, Size, false, SurfaceFormat.Color);
-        texture.SetData(texels);
-        if (!HostPlatform.HasThreads) OneThread.Told("the explosion noise", started);
-        return texture;
+        return texels;
     }
 }

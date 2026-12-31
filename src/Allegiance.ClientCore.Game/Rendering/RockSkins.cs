@@ -27,7 +27,44 @@ public sealed class RockSkins(GraphicsDevice gd) : IDisposable
     public void Request(string key, IAssetSource source, string texture)
     {
         if (_skins.ContainsKey(key)) return;
+        if (ContentFiles.ComesInPacks) { RequestReady(key, texture); return; }
         _skins[key] = new() { Preparing = OneThread.Run("rock skin", () => Prepare(source, texture)) };
+    }
+
+    /// <summary>BR1 — where a page finds a skin made ahead (<see cref="WriteReady"/>); making one holds its picture for a seventh of a second.</summary>
+    internal static string ReadyPath(string texture) => $"remodel/{texture.ToLowerInvariant()}.skin";
+
+    private void RequestReady(string key, string texture)
+    {
+        string path = ReadyPath(texture);
+        if (!File.Exists("Content/" + path)) { _skins[key] = new(); return; }   // grey stones
+        if (!ContentFiles.Here(path)) return;
+        try { using var from = ContentFiles.Open("Content/" + path); _skins[key] = new() { Preparing = Task.FromResult(ReadReady(from)) }; }
+        catch (Exception e) { _skins[key] = new() { Preparing = Task.FromException<(List<Rgba32[]>, int, int, Vector3)>(e) }; }
+        ContentFiles.LetGo(path);
+    }
+
+    internal static void WriteReady(Stream to, IAssetSource source, string texture)
+    {
+        var (levels, width, height, mean) = Prepare(source, texture);
+        using var w = new BinaryWriter(to, System.Text.Encoding.UTF8, leaveOpen: true);
+        w.Write(width); w.Write(height); w.Write(mean.X); w.Write(mean.Y); w.Write(mean.Z); w.Write(levels.Count);
+        foreach (var level in levels) { w.Write(level.Length); w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(level.AsSpan())); }
+    }
+
+    internal static (List<Rgba32[]> Levels, int Width, int Height, Vector3 Mean) ReadReady(Stream from)
+    {
+        using var r = new BinaryReader(from, System.Text.Encoding.UTF8, leaveOpen: true);
+        int width = r.ReadInt32(), height = r.ReadInt32();
+        var mean = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+        var levels = new List<Rgba32[]>();
+        for (int left = r.ReadInt32(); left > 0; left--)
+        {
+            var level = new Rgba32[r.ReadInt32()];
+            from.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(level.AsSpan()));
+            levels.Add(level);
+        }
+        return (levels, width, height, mean);
     }
 
     public Skin Of(string key)

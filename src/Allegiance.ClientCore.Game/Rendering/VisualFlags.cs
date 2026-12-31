@@ -319,7 +319,7 @@ public static class VisualFlags
     /// ejecta (effect/explosion.cpp:149-202 draws decals and the shock ring only). Effective
     /// only on the Volumetric effects tier: <see cref="ExplosionEjectaActive"/>.</summary>
     public const string ExplosionEjectaKey = "explosions.ejecta";
-#if BROWSER
+#if SMALLGAME
     private const bool EjectaByDefault = false;
 #else
     private const bool EjectaByDefault = true;

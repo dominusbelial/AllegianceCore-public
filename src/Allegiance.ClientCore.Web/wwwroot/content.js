@@ -45,10 +45,35 @@ export function here(path) {
     if (!file) return true;
     if (!coming.has(path)) {
         coming.add(path);
-        fetched("packs/" + file.hash).then(async r => put(path, new Uint8Array(await r.arrayBuffer())))
-            .catch(error => { console.warn(`[content] ${path}: ${error.message}`); setTimeout(() => coming.delete(path), 5000); });
+        if (newLook(path)) { round.asked += file.size; showProgress(); }
+        fetched("packs/" + file.hash).then(async r => { put(path, new Uint8Array(await r.arrayBuffer())); if (newLook(path)) round.come += file.size; })
+            .catch(error => { console.warn(`[content] ${path}: ${error.message}`); if (newLook(path)) round.asked -= file.size; setTimeout(() => coming.delete(path), 5000); });
     }
     return false;
+}
+
+// ---- a quiet line for the new ships and planets that come while the player flies ----
+const newLook = path => path.startsWith("planets/") || path.startsWith("remodel/");
+const round = { asked: 0, come: 0, shown: 0, since: 0 };   // one round ends when nothing is on its way
+let watching;
+
+function showProgress() {
+    watching ??= setInterval(() => {
+        const bar = document.getElementById("page-progress"), now = performance.now();
+        const left = round.asked - round.come;
+        round.since ||= now;
+        if (left <= 0 || now - round.since > 120000) {   // two minutes: a file that never comes must not leave the line standing
+            clearInterval(watching); watching = undefined;
+            Object.assign(round, { asked: 0, come: 0, shown: 0, since: 0 });
+            bar.hidden = true;
+            return;
+        }
+        if (now - round.since < 1000 || round.asked < 5e6) return;   // not for a few small ones
+        round.shown = Math.max(round.shown, Math.floor(100 * round.come / round.asked));   // more may be asked for on the way
+        bar.hidden = false;
+        bar.firstElementChild.style.width = round.shown + "%";
+        bar.lastElementChild.textContent = `New look ${round.shown}%`;
+    }, 250);
 }
 
 /** The game has read a large file and does not need it again soon. */
@@ -67,7 +92,7 @@ function put(path, bytes) {
     if (!file) return;
     if (bytes.length !== file.size) throw Error("wrong size: " + path);
     nodes.delete(path);
-    if (path.startsWith("planets/") || path.startsWith("remodel/")) given.set(path, file);
+    if (newLook(path)) given.set(path, file);
     file.node.contents = bytes;
     file.node.stream_ops = file.reading;
     Object.defineProperty(file.node, "usedBytes", { configurable: true, writable: true, value: bytes.length });

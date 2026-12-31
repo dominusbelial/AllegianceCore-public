@@ -35,7 +35,17 @@ public sealed class DirectoryAssetSource : IAssetSource, IAssetNameResolver
     /// <summary>The absolute filesystem root this source serves.</summary>
     public string Root => _root;
 
-    public bool Exists(string relativePath) =>
+    public bool Exists(string relativePath)
+    {
+        if (!ContentFiles.ComesInPacks) return OnDisk(relativePath);
+        // BR1 — a page's files never change, and asking its file system is slow: 2 ms of every picture in a battle.
+        if (!_known.TryGetValue(relativePath, out bool there)) _known[relativePath] = there = OnDisk(relativePath);
+        return there;
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _known = new();
+
+    private bool OnDisk(string relativePath) =>
         File.Exists(ToAbsolute(relativePath)) || ResolveCaseBlind(relativePath) is not null;
 
     public Stream OpenRead(string relativePath)

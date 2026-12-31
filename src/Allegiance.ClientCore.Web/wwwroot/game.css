@@ -207,3 +207,28 @@ body {
 #page-open:hover {
     opacity: 1;
 }
+
+/* New ships and planets on their way while the player flies: a thin line, never in the way. */
+#page-progress {
+    position: absolute;
+    z-index: 1;
+    top: 6px;
+    left: 36px;
+    width: 110px;
+    font: 11px sans-serif;
+    color: #f7f5f5;
+    opacity: .5;
+    pointer-events: none;
+}
+
+#page-progress[hidden] {
+    display: none;
+}
+
+#page-progress i {
+    display: block;
+    width: 0;
+    height: 2px;
+    margin-bottom: 2px;
+    background: #6fc3ff;
+}

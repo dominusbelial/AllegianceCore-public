@@ -81,6 +81,31 @@ public class BR1ReadyLooksTests
         Assert.True(hits > 0);
     }
 
+    [SkippableFact]
+    public void The_skin_of_a_rock_comes_back_from_its_file()
+    {
+        Require.Artwork();
+        var made = RockSkins.Prepare(Assets.AssetSources.Artwork, "bgrnd03bmp");
+        using var file = new MemoryStream();
+        RockSkins.WriteReady(file, Assets.AssetSources.Artwork, "bgrnd03bmp");
+        file.Position = 0;
+        var read = RockSkins.ReadReady(file);
+        Assert.Equal(file.Length, file.Position);
+        Assert.Equal((made.Width, made.Height, made.Mean), (read.Width, read.Height, read.Mean));
+        Assert.Equal(made.Levels, read.Levels);
+    }
+
+    [Fact]
+    public void The_noise_of_the_fire_comes_back_from_its_file()
+    {
+        using var file = new MemoryStream();
+        ExplosionNoise.Write(file);
+        file.Position = 0;
+        var read = ExplosionNoise.Read(file);
+        Assert.Equal(file.Length, file.Position);
+        Assert.Equal((byte)MathF.Round(255f * ExplosionNoise.At(5, 9, 33)), read[(33 * ExplosionNoise.Size + 9) * ExplosionNoise.Size + 5].R);
+    }
+
     [Fact]
     public void Block_paint_stays_close_to_the_picture()
     {

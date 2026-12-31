@@ -61,7 +61,10 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     private readonly CancellationTokenSource _stop = new();
     private readonly AutoResetEvent _work = new(false);
     private readonly Thread? _thread;   // null on a page: Pump computes, a few milliseconds a frame
-    private const double StepMilliseconds = 3;
+    /// <summary>Less while the pictures come slowly: in a battle the sky is not what a player waits for.</summary>
+    private double StepMilliseconds => _slow ? 1 : 3;
+    private bool _slow;
+    private long _lastStep;
     private (Entry Job, int Size, IEnumerator<ProceduralSky?> Steps, double Milliseconds)? _stepping;
     private readonly List<(Entry Job, int Size, IEnumerator<ProceduralSky?> Steps, double Milliseconds)> _waiting = [];
     private Entry? _viewed, _next;
@@ -297,6 +300,9 @@ public sealed class ProceduralSkyRenderer : ISkyRenderer
     private void Step()
     {
         var watch = Stopwatch.StartNew();
+        double since = _lastStep == 0 ? 0 : Stopwatch.GetElapsedTime(_lastStep).TotalMilliseconds;
+        _lastStep = Stopwatch.GetTimestamp();
+        _slow = since > 25 && _drawn is not { Preview: null, PreviewData: null };
         if (_stepping is { } old && !StillWanted(old.Job, old.Size)) _stepping = null;
         // A small sky somebody may see soon goes first; what was begun waits and goes on afterwards.
         lock (_gate)

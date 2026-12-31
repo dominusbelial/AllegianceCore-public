@@ -35,6 +35,8 @@ Parallel.ForEach(files.Where(f => !Rock(f.Key) || !f.Key.EndsWith("_lod") && !f.
                 texture => files.ContainsKey(texture.ToLowerInvariant()) || original.ContainsKey(texture.ToLowerInvariant()));
         }
         File.WriteAllBytes(Path.Combine(output, file.Key + ".mdl"), to.ToArray());
+        if (Rock(file.Key) && textures.Contains(file.Key))
+            using (var skin = File.Create(Path.Combine(output, file.Key + ".skin"))) RockSkins.WriteReady(skin, look, file.Key);
         Interlocked.Add(ref before, source.Length); Interlocked.Add(ref after, to.Length);
     }
     catch (Exception e) { failures.Add($"{file.Key}: {e.Message}"); }
@@ -47,6 +49,7 @@ Parallel.For(0, Allegiance.ClientCore.MonoGame.Rendering.Sky.SkyRockGround.Shape
     if (Allegiance.ClientCore.MonoGame.Rendering.Sky.FamiliarRock.Read(classic, stem, look) is { } rock) new Allegiance.ClientCore.MonoGame.Rendering.Sky.SkyRockGround(shape, rock).Write(to);
     else failures.Add(stem + ": no rock for the sky");
 });
+using (var noise = File.Create(Path.Combine(output, "explosion.noise"))) Allegiance.ClientCore.MonoGame.Rendering.ExplosionNoise.Write(noise);
 var ready = new JsonObject();
 foreach (var (stem, entry) in listed)
 {

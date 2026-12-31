@@ -135,7 +135,7 @@ public sealed class RemodelledRocks : IDisposable
     public RayMesh? SurfaceOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready ? rock.Surface : null;
 
     /// <summary>IB1 — where the texture of a loaded rock comes from.</summary>
-    public (IAssetSource Source, string Texture)? SkinOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready && !ContentFiles.ComesInPacks ? (_pack, rock.TextureStem) : null;
+    public (IAssetSource Source, string Texture)? SkinOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready ? (_pack, rock.TextureStem) : null;
 
     private void DrawMesh(Mesh mesh)
     {
