@@ -52,7 +52,7 @@ public sealed class RemodelledRocks : IDisposable
 
     public static bool PackHasRocks(LookAssetSource pack) => pack.Enumerate(".").Select(Path.GetFileNameWithoutExtension)
         .Any(stem => stem!.StartsWith("bgrnd", StringComparison.OrdinalIgnoreCase)
-            && pack.Provides(stem + ".mdl") && pack.Provides(stem + "_lod.mdl"));
+            && pack.Provides(stem + ".mdl") && (ContentFiles.ComesInPacks || pack.Provides(stem + "_lod.mdl")));
 
     /// <summary>The flag. Off frees every loaded rock.</summary>
     public bool Enabled
@@ -135,7 +135,7 @@ public sealed class RemodelledRocks : IDisposable
     public RayMesh? SurfaceOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready ? rock.Surface : null;
 
     /// <summary>IB1 — where the texture of a loaded rock comes from.</summary>
-    public (IAssetSource Source, string Texture)? SkinOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready ? (_pack, rock.TextureStem) : null;
+    public (IAssetSource Source, string Texture)? SkinOf(string stem) => _rocks.TryGetValue(stem, out var rock) && rock.Ready && !ContentFiles.ComesInPacks ? (_pack, rock.TextureStem) : null;
 
     private void DrawMesh(Mesh mesh)
     {
@@ -196,10 +196,20 @@ public sealed class RemodelledRocks : IDisposable
         public HdUploadPriority Priority { get; set; }
         public bool Drawable => false;
 
+        private IEnumerator<HdUploadStep>? _ready;
+
         public HdUploadStep Step()
         {
             try
             {
+                if (ContentFiles.ComesInPacks)
+                {
+                    _ready ??= FromReady().GetEnumerator();
+                    if (_ready.MoveNext()) return _ready.Current;
+                    Ready = true;
+                    owner._hd.Warm(stem, TextureStem, HdMaterialRenderer.WarmProjectedPixels, owner._maps);
+                    return HdUploadStep.Finished;
+                }
                 if (_preparing is null) Start();
                 if (!_preparing!.IsCompleted) return HdUploadStep.Waiting;
                 if (_close is null) PlanSlices(_preparing.GetAwaiter().GetResult());
@@ -231,6 +241,55 @@ public sealed class RemodelledRocks : IDisposable
             _preparing = owner._worker.ContinueWith(_ => Prepare(pack, stem, nativeRadius), CancellationToken.None,
                 TaskContinuationOptions.None, TaskScheduler.Default);
             owner._worker = _preparing.ContinueWith(static t => { _ = t.Exception; }, TaskScheduler.Default);
+        }
+
+        /// <summary>BR1 — a page's rock (<see cref="WriteReady"/>), a block for each step.</summary>
+        private IEnumerable<HdUploadStep> FromReady()
+        {
+            string path = $"remodel/{stem.ToLowerInvariant()}.mdl";
+            while (!ContentFiles.Here(path)) yield return HdUploadStep.Waiting;
+            using var from = ContentFiles.Open("Content/" + path);
+            var (texture, meshes) = ReadReady(from);
+            TextureStem = texture;
+            string paint = $"remodel/{texture.ToLowerInvariant()}.mdl";
+            while (!ContentFiles.Here(paint)) yield return HdUploadStep.Waiting;
+            _ = owner._maps.ReverseMeshV(texture);   // reads the file, and remembers
+            foreach (bool _ in ReadyShip.Upload(owner._gd, "Content/" + paint, t => Texture = t)) yield return HdUploadStep.Progress;
+            Bytes += (long)Texture!.Width * Texture.Height * 2 / 3;
+            var corners = new uint[ReadyShip.IndexBlock];
+            var points = new PbrVertex[ReadyShip.VertexBlock];
+            byte[] bytes = ReadyShip.VertexBytes(), packed = [];
+            for (int m = 0; m < 2; m++)
+            {
+                var (vertexCount, indexCount, radius) = meshes[m];
+                var mesh = new Mesh { Points = null, Order = null, Triangles = indexCount / 3, Radius = radius };
+                if (m == 0) _distance = mesh; else _close = mesh;
+                int stride = PbrVertex.Declaration.VertexStride;
+                Bytes += (long)vertexCount * stride + (long)indexCount * sizeof(uint);
+                var order = m == 0 ? new uint[indexCount] : null;
+                Vector3[]? places = m == 0 ? new Vector3[vertexCount] : null, normals = m == 0 ? new Vector3[vertexCount] : null;
+                mesh.Indices = new IndexBuffer(owner._gd, IndexElementSize.ThirtyTwoBits, indexCount, BufferUsage.WriteOnly);
+                int last = 0;
+                for (int at = 0, n; at < indexCount; at += n)
+                {
+                    n = ReadyShip.ReadIndices(from, indexCount - at, corners, ref packed, ref last);
+                    mesh.Indices.SetData(at * sizeof(uint), corners, 0, n);
+                    owner._gd.Indices = mesh.Indices;   // as in PlanSlices
+                    if (order is not null) corners.AsSpan(0, n).CopyTo(order.AsSpan(at));
+                    yield return HdUploadStep.Progress;
+                }
+                mesh.Vertices = new VertexBuffer(owner._gd, PbrVertex.Declaration, vertexCount, BufferUsage.WriteOnly);
+                for (int at = 0, n; at < vertexCount; at += n)
+                {
+                    n = ReadyShip.ReadVertices(from, vertexCount - at, points, bytes);
+                    mesh.Vertices.SetData(at * stride, points, 0, n, stride);
+                    for (int i = 0; places is not null && i < n; i++) { places[at + i] = points[i].Position; normals![at + i] = points[i].Normal; }
+                    yield return HdUploadStep.Progress;
+                }
+                if (order is not null) Surface = new(places!, normals!, order);
+            }
+            ContentFiles.LetGo(path);
+            ContentFiles.LetGo(paint);
         }
 
         private void PlanSlices(Prepared data)
@@ -281,6 +340,8 @@ public sealed class RemodelledRocks : IDisposable
         public void Dispose()
         {
             Ready = false;
+            _ready?.Dispose();   // closes its file
+            _ready = null;
             _slices.Clear();
             Texture?.Dispose();
             foreach (var mesh in new[] { _close, _distance }) { mesh?.Vertices?.Dispose(); mesh?.Indices?.Dispose(); }
@@ -306,6 +367,22 @@ public sealed class RemodelledRocks : IDisposable
         for (int count = MipmapChain.LevelCount(width, height); levels.Count < count; MipmapChain.NextLevelSize(width, height, out width, out height))
             levels.Add(MipmapChain.Downsample(levels[^1], width, height));
         return new(close, distance, texture, pixels.Width, pixels.Height, levels, Surface(distance));
+    }
+
+    /// <summary>BR1 — the far and the close mesh of a rock in one file (<see cref="ReadyShip"/>), checked against the native rock's size.</summary>
+    internal static void WriteReady(Stream to, LookAssetSource pack, string stem, float nativeRadius)
+    {
+        var data = Prepare(pack, stem, nativeRadius);
+        using var w = new BinaryWriter(to, System.Text.Encoding.UTF8, leaveOpen: true);
+        w.Write(data.TextureStem);
+        foreach (var mesh in new[] { data.Distance, data.Close }) { w.Write(mesh.Points!.Length); w.Write(mesh.Order!.Length); w.Write(mesh.Radius); }
+        foreach (var mesh in new[] { data.Distance, data.Close }) { ReadyShip.WriteIndices(w, mesh.Order!); ReadyShip.WriteVertices(w, mesh.Points!); }
+    }
+
+    private static (string Texture, (int Vertices, int Indices, float Radius)[] Meshes) ReadReady(Stream from)
+    {
+        using var r = new BinaryReader(from, System.Text.Encoding.UTF8, leaveOpen: true);
+        return (r.ReadString(), [(r.ReadInt32(), r.ReadInt32(), r.ReadSingle()), (r.ReadInt32(), r.ReadInt32(), r.ReadSingle())]);
     }
 
     private static RayMesh Surface(Mesh mesh) => new(Array.ConvertAll(mesh.Points!, p => p.Position), Array.ConvertAll(mesh.Points!, p => p.Normal), mesh.Order!);

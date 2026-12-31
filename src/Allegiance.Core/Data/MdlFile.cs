@@ -145,6 +145,11 @@ public sealed class MdlFile
             .Select(m => new MdlMesh { Positions = [], TexCoords = [], Normals = [], Indices = [], TextureStem = m.TextureStem }).ToArray();
     }
 
+    /// <summary>BR1 — such a file without geometry, from the parts that were kept.</summary>
+    public static MdlFile Named(IReadOnlyList<string> namespaces, IReadOnlyList<string> imports, IReadOnlyList<string> exports, IReadOnlyList<MdlFrame> frames,
+        IReadOnlyList<MdlLight> lights, IReadOnlyList<MdlMesh> meshes, IReadOnlyList<MdlLodLevel> levels)
+        => new() { Namespaces = namespaces, Imports = imports, Exports = exports, Frames = frames, Lights = lights, Meshes = meshes, LodLevels = levels };
+
     /// <summary>Parse a <c>.mdl</c> model file from disk.</summary>
     public static MdlFile Parse(string path) => Parse(File.ReadAllBytes(path));
 

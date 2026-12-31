@@ -81,6 +81,14 @@ public sealed class NativeMaterialParts : IDisposable
         _reread = reread;
     }
 
+    /// <summary>BR1 — the same from a ready file, which has the vertices with reversed rows only.</summary>
+    internal NativeMaterialParts(NativeStationPart[] parts, float radius, VertexBuffer reversed, Func<(VertexPositionNormalTexture[], uint[])> reread)
+    {
+        _parts = parts; _radius = radius;
+        _legacyPbr = _legacyClassic = reversed;
+        _reread = reread;
+    }
+
     /// <summary>MA-022 — take HD vertex buffers that were built ahead, except those a draw has made already. Returns
     /// the ones taken.</summary>
     internal IEnumerable<VertexBuffer> Adopt(VertexBuffer? pbr, VertexBuffer? legacyPbr, VertexBuffer? legacyClassic)

@@ -127,7 +127,8 @@ public sealed partial class Game1
         return (null, 1f);
 
         bool Remodelled(string model) => _nativeShipRenderer.ShownLook(model) == Assets.ShipLook.Remodelled;
-        RayMesh? SurfaceIn(string model, Assets.ShipLook look) => _nativeShipRenderer.MeshesOf(model, look) is { } parts
+        RayMesh? SurfaceIn(string model, Assets.ShipLook look) => ContentFiles.ComesInPacks && look == Assets.ShipLook.Remodelled ? _hullSurfaces.OfReady(model)
+            : _nativeShipRenderer.MeshesOf(model, look) is { } parts
             ? _hullSurfaces.Of(parts, _nativeShipRenderer.MeshReader(model, look)) : null;
     }
 

@@ -18,14 +18,30 @@ public sealed class HullSurfaces
     /// <param name="read">For a model that keeps no geometry in main memory (a loaded remodel): reads it again, on another thread.</param>
     public RayMesh? Of(IReadOnlyList<MdlMesh> model, Func<IReadOnlyList<MdlMesh>>? read = null)
     {
-        if (!_made.TryGetValue(model, out var task)) _made[model] = task = read is null ? Start(model) : Task.Run(() => RayMesh.From(read()));
+        if (!_made.TryGetValue(model, out var task)) _made[model] = task = read is null ? Start(model) : OneThread.Run("hull surface", () => RayMesh.From(read()));
         return task.IsCompletedSuccessfully && task.Result.Triangles > 0 ? task.Result : null;
+    }
+
+    private readonly Dictionary<string, RayMesh?> _ready = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>BR1 — a page's surface of a remodel, from a small file made ahead (<see cref="ReadyShip.WriteSurface"/>). Null until it is here.</summary>
+    public RayMesh? OfReady(string stem)
+    {
+        if (_ready.TryGetValue(stem, out var surface)) return surface;
+        string path = $"remodel/{stem.ToLowerInvariant()}.hit";
+        if (!ContentFiles.Here(path)) return null;
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { using var from = ContentFiles.Open("Content/" + path); surface = ReadyShip.ReadSurface(from); }
+        catch (Exception e) { Console.WriteLine($"[hull-hits] no surface for '{stem}' ({e.Message})"); }
+        ContentFiles.LetGo(path);
+        OneThread.Told($"the surface of '{stem}'", started);
+        return _ready[stem] = surface is { Triangles: > 0 } ? surface : null;
     }
 
     private static Task<RayMesh> Start(IReadOnlyList<MdlMesh> model)
     {
         int corners = 0;
         foreach (var mesh in model) corners += mesh.Indices.Length;
-        return corners <= AtOnce ? Task.FromResult(RayMesh.From(model)) : Task.Run(() => RayMesh.From(model));
+        return corners <= AtOnce ? Task.FromResult(RayMesh.From(model)) : OneThread.Run("hull surface", () => RayMesh.From(model));
     }
 }

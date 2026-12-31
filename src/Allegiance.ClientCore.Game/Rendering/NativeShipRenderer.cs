@@ -213,6 +213,7 @@ public sealed partial class NativeShipRenderer : IDisposable
         bool remodelled = look != ShipLook.Classic && _remodel is not null && RemodelHasTexture(textureStem);
         var key = new LookKey(remodelled ? look : ShipLook.Classic, textureStem);
         if (_textures.TryGetValue(key, out var t)) return t;
+        if (remodelled && ContentFiles.ComesInPacks) return WaitingSurface.Of(_gd);   // BR1 — it comes with its ship
         if (remodelled) return _textures[key] = LoadTexture(textureStem, _remodel!);   // normally loaded with its ship
         if (_missingTextureLogged.Contains(textureStem)) return null;
         if (!ContentFiles.ArtworkHere(textureStem)) return WaitingSurface.Of(_gd);

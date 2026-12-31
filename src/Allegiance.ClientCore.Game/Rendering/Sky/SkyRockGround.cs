@@ -20,7 +20,8 @@ internal sealed class SkyRockGround
     public ushort[] FewTriangles { get; }
     private readonly FamiliarRock? _familiar;
     /// <summary>Its dark and its light stone.</summary>
-    public (Vec Dark, Vec Bright) Colours => _familiar?.Colours ?? (new(0.05f, 0.04f, 0.035f), new(0.26f, 0.20f, 0.16f));
+    public (Vec Dark, Vec Bright) Colours => _colours ?? _familiar?.Colours ?? (new(0.05f, 0.04f, 0.035f), new(0.26f, 0.20f, 0.16f));
+    private readonly (Vec, Vec)? _colours;
     /// <summary>For each size of the cube map, from the largest: its six faces.</summary>
     public Color[][][] Maps { get; }
 
@@ -50,6 +51,51 @@ internal sealed class SkyRockGround
         var maps = new List<Color[][]> { faces };
         for (int side = Side; side > 1; side /= 2) maps.Add([.. maps[^1].Select(f => Half(f, side))]);
         Maps = [.. maps];
+    }
+
+    /// <summary>BR1 — where a page finds the rock of this shape. Making all of them takes its only thread six seconds.</summary>
+    public static string ReadyPath(int shape) => $"remodel/skyrock{shape}.sky";
+
+    public void Write(Stream to)
+    {
+        using var w = new BinaryWriter(to, System.Text.Encoding.UTF8, leaveOpen: true);
+        foreach (var c in new[] { Colours.Dark, Colours.Bright }) { w.Write(c.X); w.Write(c.Y); w.Write(c.Z); }
+        foreach (var (points, triangles) in new[] { (Points, Triangles), (FewPoints, FewTriangles) })
+        {
+            w.Write(points.Length); w.Write(triangles.Length);
+            w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(points.AsSpan()));
+            w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(triangles.AsSpan()));
+        }
+        w.Write(Maps.Length);
+        foreach (var level in Maps)
+        {
+            w.Write(level[0].Length);
+            foreach (var face in level) w.Write(System.Runtime.InteropServices.MemoryMarshal.AsBytes(face.AsSpan()));
+        }
+    }
+
+    /// <summary>As <see cref="Write"/> left it.</summary>
+    public SkyRockGround(Stream from)
+    {
+        using var r = new BinaryReader(from, System.Text.Encoding.UTF8, leaveOpen: true);
+        Vec Colour() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+        T[] Many<T>(int count) where T : struct
+        {
+            var all = new T[count];
+            from.ReadExactly(System.Runtime.InteropServices.MemoryMarshal.AsBytes(all.AsSpan()));
+            return all;
+        }
+        (Vector3[], ushort[]) Shape() { int points = r.ReadInt32(), corners = r.ReadInt32(); return (Many<Vector3>(points), Many<ushort>(corners)); }
+        _craters = [];
+        _colours = (Colour(), Colour());
+        (Points, Triangles) = Shape();
+        (FewPoints, FewTriangles) = Shape();
+        Maps = new Color[r.ReadInt32()][][];
+        for (int level = 0; level < Maps.Length; level++)
+        {
+            int texels = r.ReadInt32();
+            Maps[level] = [.. Enumerable.Range(0, 6).Select(_ => Many<Color>(texels))];
+        }
     }
 
     private (Vector3[], ushort[]) Mesh(int cuts)
@@ -159,7 +205,7 @@ internal sealed class SkyRockRenderer : IDisposable
         (_gd, _effect) = (gd, effect);
         EffectParameter P(string name) => effect.Parameters[name] ?? throw new InvalidOperationException($"the rock shader has no {name}");
         (_place, _sun, _light, _dark, _bright, _map) = (P("Place"), P("Sun"), P("Light"), P("Dark"), P("Bright"), P("GroundTexture"));
-        _making = Task.Run(() => Enumerable.Range(0, SkyRockGround.Shapes).Select(i => new SkyRockGround(i, assets is null ? null : FamiliarRock.Read(assets, FamiliarRock.Stems[i], look))).ToArray());
+        if (!ContentFiles.ComesInPacks) _making = OneThread.Run("sky rocks", () => Enumerable.Range(0, SkyRockGround.Shapes).Select(i => new SkyRockGround(i, assets is null ? null : FamiliarRock.Read(assets, FamiliarRock.Stems[i], look))).ToArray());
     }
 
     /// <summary>The sector has changed: other rocks.</summary>
@@ -173,17 +219,39 @@ internal sealed class SkyRockRenderer : IDisposable
     public bool Ready()
     {
         if (_shapes is not null) return true;
+        if (ContentFiles.ComesInPacks) return ReadyOnPage();
         if (_making is not { IsCompletedSuccessfully: true }) return false;
-        _shapes = [.. _making.Result.Select(ground =>
-        {
-            var map = new TextureCube(_gd, (int)Math.Sqrt(ground.Maps[0][0].Length), true, SurfaceFormat.Color);
-            for (int level = 0; level < Math.Min(map.LevelCount, ground.Maps.Length); level++)
-                for (int face = 0; face < 6; face++) map.SetData((CubeMapFace)face, level, null, ground.Maps[level][face], 0, ground.Maps[level][face].Length);
-            var (dark, bright) = ground.Colours;
-            return (MeshOf(ground.Points, ground.Triangles), MeshOf(ground.FewPoints, ground.FewTriangles), map, new Vector3(dark.X, dark.Y, dark.Z), new Vector3(bright.X, bright.Y, bright.Z));
-        })];
+        _shapes = [.. _making.Result.Select(Shown)];
         _making = null;   // with it the asteroids' pictures, 16 MB each
         return true;
+    }
+
+    private readonly List<(Mesh Full, Mesh Few, TextureCube Map, Vector3 Dark, Vector3 Bright)> _arrived = [];
+
+    /// <summary>One shape at a time, as their files arrive.</summary>
+    private bool ReadyOnPage()
+    {
+        string path = SkyRockGround.ReadyPath(_arrived.Count);
+        if (_broken || !ContentFiles.Here(path)) return false;
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        try { using var from = ContentFiles.Open("Content/" + path); _arrived.Add(Shown(new SkyRockGround(from))); }
+        catch (Exception e) { _broken = true; Console.WriteLine($"[sky] no rocks round the planets ({e.Message})"); }
+        ContentFiles.LetGo(path);
+        OneThread.Told("a sky rock", started);
+        if (_arrived.Count < SkyRockGround.Shapes) return false;
+        _shapes = [.. _arrived];
+        return true;
+    }
+
+    private bool _broken;
+
+    private (Mesh Full, Mesh Few, TextureCube Map, Vector3 Dark, Vector3 Bright) Shown(SkyRockGround ground)
+    {
+        var map = new TextureCube(_gd, (int)Math.Sqrt(ground.Maps[0][0].Length), true, SurfaceFormat.Color);
+        for (int level = 0; level < Math.Min(map.LevelCount, ground.Maps.Length); level++)
+            for (int face = 0; face < 6; face++) map.SetData((CubeMapFace)face, level, null, ground.Maps[level][face], 0, ground.Maps[level][face].Length);
+        var (dark, bright) = ground.Colours;
+        return (MeshOf(ground.Points, ground.Triangles), MeshOf(ground.FewPoints, ground.FewTriangles), map, new Vector3(dark.X, dark.Y, dark.Z), new Vector3(bright.X, bright.Y, bright.Z));
     }
 
     private static readonly Vector3 Pale = new(0.50f, 0.465f, 0.43f);

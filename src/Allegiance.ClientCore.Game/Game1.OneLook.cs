@@ -11,6 +11,8 @@ public sealed partial class Game1
     {
         /// <summary>Start in <see cref="WholeLook.Original"/>, whatever is saved. The HUD skin and the sound mix stay as they are.</summary>
         public bool OriginalLook;
+        /// <summary>Start in <see cref="WholeLook.Best"/>, whatever is saved: for tests of a page.</summary>
+        public bool BestLook;
     }
 
     private bool _originalLook;
@@ -18,6 +20,12 @@ public sealed partial class Game1
     /// <summary>After the saved switches are read and before the first renderer reads them.</summary>
     private void StartInOneLook(LaunchOptions options)
     {
+        if (options.BestLook)
+        {
+            WholeLooks.Copy(WholeLooks.Of(WholeLook.Best).Visuals, _visuals);
+            Console.WriteLine("[look] this page starts in the best look");
+            return;
+        }
         if (!options.OriginalLook) return;
         _originalLook = true;
         var look = WholeLooks.Of(WholeLook.Original);

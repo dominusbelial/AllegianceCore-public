@@ -75,6 +75,9 @@ public sealed class DirectoryAssetSource : IAssetSource, IAssetNameResolver
         return null;
     }
 
+    /// <summary>BR1 — lists the folder now, while a page still loads, and not in the middle of a flight.</summary>
+    public void ListNow() => _ = _caseBlind.Value;
+
     private string? ResolveCaseBlindDirectory(string relativePath)
     {
         if (_caseBlind.Value.TryResolveDirectory(relativePath, out string? resolved, out string? ambiguity)) return resolved;

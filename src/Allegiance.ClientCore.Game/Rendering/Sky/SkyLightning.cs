@@ -243,7 +243,7 @@ internal sealed class SkyLightningRenderer(GraphicsDevice gd, int seed)
         if (_storm.Strike is not { } strike) return;
         if (_coming is { IsCompletedSuccessfully: true }) (_mesh, _coming) = (_coming.Result, null);
         else if (_coming is { IsCompleted: true }) _coming = null;
-        if (_mesh is null || _mesh.Strike != strike || _mesh.Low != low) _coming ??= Task.Run(() => Build(strike, low, distance));
+        if (_mesh is null || _mesh.Strike != strike || _mesh.Low != low) Prepare(strike, low, distance);
         if (_mesh?.Strike != strike) return;
         var (_, _, lit, line, halo) = _mesh;
         gd.BlendState = BlendState.Additive;
@@ -279,9 +279,29 @@ internal sealed class SkyLightningRenderer(GraphicsDevice gd, int seed)
         }
     }
 
-    private static Mesh Build(SkyStrike strike, float low, float distance)
+    private IEnumerator<Mesh?>? _steps;
+    private (SkyStrike, float) _stepsOf;
+
+    /// <summary>On another thread; where there is none (BR1), a few milliseconds of it in each picture.</summary>
+    private void Prepare(SkyStrike strike, float low, float distance)
+    {
+        if (HostPlatform.HasThreads) { _coming ??= Task.Run(() => Steps(strike, low, distance).Last()!); return; }
+        if (_steps is null || _stepsOf != (strike, low)) (_steps, _stepsOf) = (Steps(strike, low, distance).GetEnumerator(), (strike, low));
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
+        while (System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds < 3)
+        {
+            _steps.MoveNext();
+            if (_steps.Current is not { } made) continue;
+            (_mesh, _steps) = (made, null);
+            return;
+        }
+    }
+
+    /// <summary>The mesh, last of all; null between two pieces of the work.</summary>
+    private static IEnumerable<Mesh?> Steps(SkyStrike strike, float low, float distance)
     {
         _ = strike.Sprite;
+        yield return null;
         var lit = new VertexPositionColorTexture[6][];
         float edge = MathF.Cos(Math.Min(1.4f, strike.Reach * 1.6f));
         int bends = (int)(strike.Start * 1000) & 0xFFFF;
@@ -293,20 +313,26 @@ internal sealed class SkyLightningRenderer(GraphicsDevice gd, int seed)
             Vec Point(int x, int y) => middle + right * (2f * x / Grid - 1f) + down * (2f * y / Grid - 1f);
             bool any = false;
             for (int y = 0; y <= Grid; y++)
+            {
                 for (int x = 0; x <= Grid; x++)
                 {
                     float w = Weight(Vec.Normalize(Point(x, y)));
                     weight[y * (Grid + 1) + x] = w;
                     any |= w > 0f;
                 }
+                if (y % 4 == 3) yield return null;
+            }
             if (any)
                 for (int y = 0; y < Grid; y++)
+                {
+                    if (y % 8 == 7) yield return null;
                     for (int x = 0; x < Grid; x++)
                     {
                         if (At(x, y) + At(x + 1, y) + At(x, y + 1) + At(x + 1, y + 1) <= 0f) continue;
                         Corner(x, y); Corner(x + 1, y); Corner(x, y + 1);
                         Corner(x, y + 1); Corner(x + 1, y); Corner(x + 1, y + 1);
                     }
+                }
             lit[f] = [.. list];
 
             float At(int x, int y) => weight[y * (Grid + 1) + x];
@@ -317,7 +343,10 @@ internal sealed class SkyLightningRenderer(GraphicsDevice gd, int seed)
                 list.Add(new(new Vector3(p.X, p.Y, p.Z), new Color(w, w, w, 1f), new Vector2(low + span * x / Grid, low + span * y / Grid)));
             }
         }
-        return new(strike, low, lit, Ribbon(strike.Bolt, 1f, 0f, distance), [.. strike.Glow.SelectMany(g => Soft(g.Line, g.Width * 16f, distance))]);
+        yield return null;
+        var line = Ribbon(strike.Bolt, 1f, 0f, distance);
+        yield return null;
+        yield return new(strike, low, lit, line, [.. strike.Glow.SelectMany(g => Soft(g.Line, g.Width * 16f, distance))]);
 
         // Not a round lamp: slow noise bends the edge, so the light fills the cloud unevenly.
         float Weight(Vec d)

@@ -41,6 +41,9 @@ public sealed partial class HdMaterialRenderer
     /// <summary>Until then, pre-warmed sets drawn small give their detail back.</summary>
     private double _pressureUntil = double.NegativeInfinity;
 
+    /// <summary>BR1 — a page draws the plain look with the ship's own paint (<see cref="ReadyShip.WriteTexture"/>), not with this map.</summary>
+    private static bool Painted(HdPack.Material material, bool unlit) => unlit && material.Sizes is not null;
+
     private bool Streams(HdPack.Material material) => Streaming && material.Compressed && CompressedAvailable();
 
     /// <summary>Streaming verifies native files (a SHA-256 of up to 8 MB) off the drawing
@@ -64,6 +67,7 @@ public sealed partial class HdMaterialRenderer
 
     private Texture2D[]? StreamedMapsFor(HdPack.Material material, string key, int quality, bool unlit)
     {
+        if (Painted(material, unlit)) return null;
         if (!_resident.TryGetValue(key, out var hit))
         {
             Request(material, key, quality, unlit, HdUploadPriority.Visible);
@@ -85,7 +89,7 @@ public sealed partial class HdMaterialRenderer
     private bool RequestWarm(HdPack.Material material, float projectedPixels, bool unlit)
     {
         string key = material.Key + (unlit ? "|unlit" : "");
-        return !_resident.ContainsKey(key)
+        return !Painted(material, unlit) && !_resident.ContainsKey(key)
             && Request(material, key, QualityFor(projectedPixels), unlit, HdUploadPriority.Sector);
     }
 
@@ -103,7 +107,7 @@ public sealed partial class HdMaterialRenderer
         string lookup = unlit ? "" : model;   // as ClassicColor and TryDraw ask
         // The pack's check may end between these two lines: a material found only now is not "there are none".
         if (Find(lookup, texture, source) is not { } material) return source.Pack.TryGetResolved(lookup, texture, out var late) && late is null;
-        if (!Streams(material)) return true;
+        if (!Streams(material) || Painted(material, unlit)) return true;
         string key = material.Key + (unlit ? "|unlit" : "");
         if (_resident.ContainsKey(key) || _failed.Contains(key)
             || _deferredUntil.TryGetValue(key, out double until) && _seconds() < until) return true;
@@ -204,7 +208,7 @@ public sealed partial class HdMaterialRenderer
                 .Concat(textures().Select(t => (t.Model, t.Texture, _main))))
             {
                 if (Volatile.Read(ref _prewarmGeneration) != generation) break;
-                if (source.Pack.Resolve(model, texture, source.OpenNative) is not { Compressed: true } material || found.ContainsKey(material.Key)) continue;
+                if (source.Pack.Resolve(model, texture, source.OpenNative) is not { Compressed: true } material || found.ContainsKey(material.Key) || Painted(material, unlit)) continue;
                 try
                 {
                     var headers = new StreamHeaders([], ReadHeaders(material, names));
@@ -355,6 +359,7 @@ public sealed partial class HdMaterialRenderer
                 var headers = _headers.GetAwaiter().GetResult();
                 if (_stream is null)
                 {
+                    if (!FilesHere(headers.Paths)) return HdUploadStep.Waiting;
                     long bytes = headers.Bytes(Quality);
                     if (!owner.Reserve(this, bytes)) { owner._jobs.Remove(key); return HdUploadStep.Finished; }
                     _bytes = bytes;
@@ -368,6 +373,7 @@ public sealed partial class HdMaterialRenderer
                 if (_published is null && (_stream.Complete || _stream.Drawable && !owner._resident.ContainsKey(key))) Publish(headers);
                 if (!_stream.Complete) return HdUploadStep.Progress;
                 _stream.Dispose();
+                LetGo(headers.Paths);
                 owner._jobs.Remove(key);
                 owner.Uploads.Set(_bytes);
                 Log($"'{key}' resident: {Mib(_bytes)} MiB; total {Mib(owner.ResidentBytes)}/{Mib(owner._budget, 0)} MiB (all mips); "
@@ -384,6 +390,22 @@ public sealed partial class HdMaterialRenderer
                 return HdUploadStep.Finished;
             }
         }
+
+        /// <summary>BR1 — a page asks for them all at once and waits.</summary>
+        private static bool FilesHere(string[] paths)
+        {
+            if (!ContentFiles.ComesInPacks) return true;
+            bool here = true;
+            foreach (string path in paths) here &= ContentFiles.Here(path[ContentRoot.Length..]);
+            return here;
+        }
+
+        private static void LetGo(string[] paths)
+        {
+            if (ContentFiles.ComesInPacks) foreach (string path in paths) ContentFiles.LetGo(path[ContentRoot.Length..]);
+        }
+
+        private const string ContentRoot = "/Content/";
 
         private void Publish(StreamHeaders headers)
         {

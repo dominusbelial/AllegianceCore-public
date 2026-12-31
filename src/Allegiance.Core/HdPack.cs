@@ -16,10 +16,15 @@ public sealed class HdPack
     private readonly Dictionary<string, Dictionary<string, float>> _tuning = new(StringComparer.OrdinalIgnoreCase);
     private readonly Action<string> _log;
     private int _schema;
-    private sealed record Entry(string Model, string Texture, string TextureHash, string ModelHash, bool Accepted, bool DamageAlpha);
+    private bool _ready;
+    private sealed record Entry(string Model, string Texture, string TextureHash, string ModelHash, bool Accepted, bool DamageAlpha,
+        IReadOnlyDictionary<string, (int Width, int Height, int Bc)>? Sizes);
     /// <param name="DamageAlpha">DW1 — alpha is data, not opacity: the edge-wear mask in
     /// <c>basecolor</c>, the panel-seam mask in <c>emission</c> (manifest <c>damageAlpha</c>, schema 3).</param>
-    public sealed record Material(string Model, string Directory, bool Compressed = false, bool DamageAlpha = false)
+    /// <param name="Sizes">BR1 — a page's pack (manifest <c>ready</c>) names the size of every map, because its files come later. They were
+    /// checked when the pack was made.</param>
+    public sealed record Material(string Model, string Directory, bool Compressed = false, bool DamageAlpha = false,
+        IReadOnlyDictionary<string, (int Width, int Height, int Bc)>? Sizes = null)
     {
         // Directory identifies the material in both schemas. Atlas materials are
         // shared across every model using that texture, including different kinds.
@@ -42,6 +47,7 @@ public sealed class HdPack
             var manifest = doc.RootElement;
             _schema = manifest.GetProperty("schema").GetInt32();
             if (_schema is not (1 or 2 or 3)) throw new InvalidDataException("unsupported manifest schema");
+            _ready = _schema == 3 && manifest.TryGetProperty("ready", out var ready) && ready.ValueKind == JsonValueKind.True;
             foreach (var model in manifest.GetProperty(_schema >= 2 ? "textures" : "models").EnumerateObject())
             {
                 if (!SafeStem(model.Name)) continue;
@@ -60,7 +66,8 @@ public sealed class HdPack
                             review.ValueKind == JsonValueKind.True;
                     _entries[model.Name] = new(model.Name, texture, native.GetProperty("TextureSha256").GetString() ?? "",
                         _schema >= 2 ? "" : native.GetProperty("ModelSha256").GetString() ?? "", accepted,
-                        _schema == 3 && model.Value.TryGetProperty("damageAlpha", out var masks) && masks.ValueKind == JsonValueKind.True);
+                        _schema == 3 && model.Value.TryGetProperty("damageAlpha", out var masks) && masks.ValueKind == JsonValueKind.True,
+                        !_ready ? null : model.Value.GetProperty("maps").EnumerateObject().ToDictionary(m => m.Name, m => (m.Value[0].GetInt32(), m.Value[1].GetInt32(), m.Value[2].GetInt32())));
                 }
                 catch (Exception e) when (e is KeyNotFoundException or InvalidOperationException) { }
             }
@@ -93,6 +100,9 @@ public sealed class HdPack
     /// <summary>MA-020 — a map file of any material in a compressed pack, to learn its format; null when there is none.</summary>
     public string? AnyCompressedMap(string name) => _schema != 3 ? null : _entries.Values
         .Select(e => Path.Combine(_root, "textures", e.Model, name + ".dds")).FirstOrDefault(File.Exists);
+
+    /// <summary>BR1 — the format of that map in a pack that names it, else null: then the file tells.</summary>
+    public int? FormatOf(string name) => _entries.Values.FirstOrDefault(e => e.Sizes is not null)?.Sizes![name].Bc;
 
     /// <summary>True when <see cref="Resolve"/> has an answer that needs no file access:
     /// already verified, or not in the pack at all.</summary>
@@ -127,12 +137,12 @@ public sealed class HdPack
             if (!entry.Accepted) throw new InvalidDataException("review rejected or incomplete");
             if (!string.Equals(texture, entry.Texture, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("native texture override differs");
-            Verify(texture, entry.TextureHash);
+            if (!_ready) Verify(texture, entry.TextureHash);
             if (_schema == 1) Verify(model, entry.ModelHash);
             string directory = Path.Combine(_root, _schema >= 2 ? "textures" : "models", entry.Model);
             if (MapNames.Any(name => !File.Exists(Path.Combine(directory, name + (_schema == 3 ? ".dds" : ".png")))))
                 throw new InvalidDataException("incomplete map set");
-            material = new(entry.Model, directory, _schema == 3, entry.DamageAlpha);
+            material = new(entry.Model, directory, _schema == 3, entry.DamageAlpha, entry.Sizes);
         }
         catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         {

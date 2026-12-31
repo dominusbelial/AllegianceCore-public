@@ -35,7 +35,14 @@ public sealed class RayMesh
             all.Add(new(points[a], points[b], points[c], n));
         }
         _triangles = [.. all];
-        if (_triangles.Length > 0) Build(0, _triangles.Length);
+        if (_triangles.Length == 0) return;
+        // Numbers are sorted, not triangles: many times faster, above all on a page (BR1).
+        var middles = Array.ConvertAll(_triangles, t => t.Middle);
+        var places = new int[_triangles.Length];
+        for (int i = 0; i < places.Length; i++) places[i] = i;
+        Build(0, places.Length, places, middles, new float[places.Length]);
+        var given = (Triangle[])_triangles.Clone();
+        for (int i = 0; i < places.Length; i++) _triangles[i] = given[places[i]];
     }
 
     public int Triangles => _triangles.Length;
@@ -53,12 +60,12 @@ public sealed class RayMesh
         return new(points, normals, order);
     }
 
-    private int Build(int first, int count)
+    private int Build(int first, int count, int[] places, Vector3[] middles, float[] keys)
     {
         Vector3 min = new(float.MaxValue), max = new(float.MinValue);
         for (int i = first; i < first + count; i++)
         {
-            ref readonly var t = ref _triangles[i];
+            ref readonly var t = ref _triangles[places[i]];
             min = Vector3.Min(min, Vector3.Min(t.A, Vector3.Min(t.A + t.B, t.A + t.C)));
             max = Vector3.Max(max, Vector3.Max(t.A, Vector3.Max(t.A + t.B, t.A + t.C)));
         }
@@ -68,10 +75,11 @@ public sealed class RayMesh
         if (count <= Leaf) return at;
         var size = max - min;
         int axis = size.X >= size.Y && size.X >= size.Z ? 0 : size.Y >= size.Z ? 1 : 2;
-        Array.Sort(_triangles, first, count, Comparer<Triangle>.Create((l, r) => Axis(l.Middle, axis).CompareTo(Axis(r.Middle, axis))));
+        for (int i = first; i < first + count; i++) keys[i] = Axis(middles[places[i]], axis);
+        Array.Sort(keys, places, first, count);
         int half = count / 2;
-        Build(first, half);
-        node.Right = Build(first + half, count - half);
+        Build(first, half, places, middles, keys);
+        node.Right = Build(first + half, count - half, places, middles, keys);
         node.Count = 0;
         _nodes[at] = node;
         return at;

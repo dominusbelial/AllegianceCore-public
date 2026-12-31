@@ -251,6 +251,17 @@ public sealed class PlanetGroupTests
         Assert.Single(ground.Maps[^1][0]);
         var middle = ground.Maps[^1][4][0];   // the face toward +Z
         Assert.True(middle.B > 160, $"{middle}");
+
+        // BR1 — a page reads it from a file.
+        using var file = new MemoryStream();
+        ground.Write(file);
+        file.Position = 0;
+        var read = new SkyRockGround(file);
+        Assert.Equal(file.Length, file.Position);
+        Assert.Equal((ground.Points, ground.Triangles, ground.FewPoints, ground.FewTriangles), (read.Points, read.Triangles, read.FewPoints, read.FewTriangles),
+            (a, b) => a.Item1.SequenceEqual(b.Item1) && a.Item2.SequenceEqual(b.Item2) && a.Item3.SequenceEqual(b.Item3) && a.Item4.SequenceEqual(b.Item4));
+        Assert.Equal(ground.Colours, read.Colours);
+        Assert.Equal(ground.Maps, read.Maps);
     }
 
     [SkippableFact]

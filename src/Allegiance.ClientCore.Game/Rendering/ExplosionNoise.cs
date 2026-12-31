@@ -38,6 +38,7 @@ public static class ExplosionNoise
 
     public static Texture3D Make(GraphicsDevice gd)
     {
+        long started = System.Diagnostics.Stopwatch.GetTimestamp();
         var texels = new Color[Size * Size * Size];
         Parallel.For(0, Size, z =>
         {
@@ -59,6 +60,7 @@ public static class ExplosionNoise
         });
         var texture = new Texture3D(gd, Size, Size, Size, false, SurfaceFormat.Color);
         texture.SetData(texels);
+        if (!HostPlatform.HasThreads) OneThread.Told("the explosion noise", started);
         return texture;
     }
 }

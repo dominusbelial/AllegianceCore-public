@@ -81,7 +81,16 @@ public sealed partial class Game1
         {
             _lookPreloadFor = (core, mission, key);
             _lookShips = [];
-            _lookShipsPlan = Task.Run(() => HdPrewarm.ModelsFor(core, civs).Where(m => m.Ship).Select(m => m.Stem).Distinct().ToArray());
+            static string[] Ships(IEnumerable<HdPrewarm.Model> models) => models.Where(m => m.Ship).Select(m => m.Stem).Distinct().ToArray();
+            _lookShipsPlan = HostPlatform.HasThreads ? Task.Run(() => Ships(HdPrewarm.ModelsFor(core, civs))) : OneByOne();
+
+            // BR1 — a page draws pictures between the sides.
+            async Task<string[]> OneByOne()
+            {
+                var models = new List<HdPrewarm.Model>();
+                foreach (short civ in civs) { await Task.Delay(30); models.AddRange(HdPrewarm.ModelsFor(core, [civ])); }
+                return Ships(models);
+            }
         }
         if (_lookShipsPlan is { IsCompleted: true } plan)
         {

@@ -303,7 +303,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
         var maps = new List<Texture2D>();
         try
         {
-            foreach (string name in HdPack.MapNames) maps.Add(BlankMap(look?.Pack.AnyCompressedMap(name) ?? _main.Pack.AnyCompressedMap(name), name));
+            foreach (string name in HdPack.MapNames) maps.Add(BlankMap(look?.Pack.FormatOf(name), look?.Pack.AnyCompressedMap(name) ?? _main.Pack.AnyCompressedMap(name), name));
             using var vertices = new VertexBuffer(_gd, typeof(PbrVertex), 3, BufferUsage.WriteOnly);
             using var indices = new IndexBuffer(_gd, IndexElementSize.ThirtyTwoBits, 3, BufferUsage.WriteOnly);
             vertices.SetData(PbrVertex.Build([
@@ -348,10 +348,11 @@ public sealed partial class HdMaterialRenderer : IDisposable
         Console.WriteLine($"[look] HD lighting shader warmed in {System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds:F0} ms");
     }
 
-    private Texture2D BlankMap(string? example, string name)
+    private Texture2D BlankMap(int? format, string? example, string name)
     {
         try
         {
+            if (format is { } bc && CompressedAvailable()) return _compressed!.Blank(_gd, bc, colorSrgb: true);   // BR1
             if (example is not null && CompressedAvailable()) return _compressed!.Blank(_gd, HdDds.Read(example, name).Bc, colorSrgb: true);
         }
         catch (Exception problem) when (IsMapError(problem)) { }   // the first draw reports a damaged file
@@ -472,7 +473,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
     /// <see cref="CompressedAvailable"/> has succeeded on it.</summary>
     private HdDds[] ReadHeaders(HdPack.Material material, string[] names)
     {
-        var headers = names.Select(name => HdDds.Read(MapPath(material, name), name)).ToArray();
+        var headers = names.Select(name => material.Sizes is { } sizes ? HdDds.Of(sizes[name].Width, sizes[name].Height, sizes[name].Bc) : HdDds.Read(MapPath(material, name), name)).ToArray();
         if (!_compressed!.Bptc && headers.Any(h => h.Bc == 7))
             throw new InvalidDataException("BC7 unavailable; install the BC3 release zip");
         return headers;

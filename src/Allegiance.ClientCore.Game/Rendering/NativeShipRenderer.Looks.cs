@@ -24,7 +24,7 @@ public sealed partial class NativeShipRenderer
 
     private readonly Dictionary<string, ShipLook> _shown = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<LookKey, HdUploadPriority> _lookQueue = new();
-    private readonly Dictionary<LookKey, LookJob> _lookJobs = new();
+    private readonly Dictionary<LookKey, LookJobBase> _lookJobs = new();
     private readonly HashSet<string> _classicPrepared = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<LookKey, string[]> _lookStems = new();
 
@@ -62,6 +62,7 @@ public sealed partial class NativeShipRenderer
         // Without its HD maps the ship would flash up in its plain texture. Keep the old look until they are there.
         if (seen && !MapsSettled(modelStem, wanted)) return shown;
         _shown[modelStem] = wanted;
+        if (seen) Console.WriteLine($"[look] '{modelStem}' shown {(wanted == ShipLook.Remodelled ? "remodelled" : "classic")}");
         if (seen) ShownRevision++;
         return wanted;
     }
@@ -119,7 +120,9 @@ public sealed partial class NativeShipRenderer
             var (key, priority) = _lookQueue.MaxBy(q => q.Value);
             _lookQueue.Remove(key);
             var overrides = Overrides(key.Stem);
-            var job = new LookJob(this, key, Task.Run(() => Prepare(key, overrides))) { Priority = priority };
+            LookJobBase job = ContentFiles.ComesInPacks && key.Look == ShipLook.Remodelled ? new ReadyJob(this, key, overrides)
+                : new LookJob(this, key, Task.Run(() => Prepare(key, overrides)));
+            job.Priority = priority;
             _lookJobs[key] = job;
             _hd.AddUpload(job);
         }
@@ -180,7 +183,7 @@ public sealed partial class NativeShipRenderer
 
     /// <summary>Every smaller size of a texture. Without them a distant ship takes single texels at random and its paint breaks up into
     /// bright dots; native makes them too (<c>SetEnableMipMapGeneration(true)</c>, trekigc.cpp:4936).</summary>
-    private static Rgba32[][] SmallerLevels(MdlTexture texture)
+    internal static Rgba32[][] SmallerLevels(MdlTexture texture)
     {
         int width = texture.Width, height = texture.Height;
         var levels = new Rgba32[MipmapChain.LevelCount(width, height) - 1][];
@@ -287,19 +290,18 @@ public sealed partial class NativeShipRenderer
     // ── on the drawing thread ───────────────────────────────────────────
 
     /// <summary>One remodel, or what the classic look still lacks (MA-022), on its way to the GPU. Nothing is visible to the caches until it is complete.</summary>
-    private sealed class LookJob(NativeShipRenderer owner, LookKey own, Task<PreparedShip> prepared) : IHdUploadJob, IDisposable
+    private sealed class LookJob(NativeShipRenderer owner, LookKey own, Task<PreparedShip> prepared) : LookJobBase(owner, own)
     {
-        public HdUploadPriority Priority { get; set; } = HdUploadPriority.Visible;
-        public bool Drawable => false;
-        private readonly string stem = own.Stem;
-        private bool Classic => own.Look == ShipLook.Classic;
+        private NativeShipRenderer owner => Owner;
+        private LookKey own => Own;
+        private string stem => Own.Stem;
+        private bool Classic => Own.Look == ShipLook.Classic;
         private Task<PreparedShip>? _prepared = prepared;
         private IEnumerator<bool>? _upload;
-        private readonly List<GraphicsResource> _made = [];
         private double _read, _milliseconds, _worst;
         private int _slices;
 
-        public HdUploadStep Step()
+        public override HdUploadStep Step()
         {
             if (_prepared is { IsCompleted: false }) return HdUploadStep.Waiting;
             long started = Stopwatch.GetTimestamp();
@@ -326,8 +328,6 @@ public sealed partial class NativeShipRenderer
             Dispose();
             return HdUploadStep.Finished;
         }
-
-        private T Made<T>(T resource) where T : GraphicsResource { _made.Add(resource); return resource; }
 
         private IEnumerator<bool> Upload(PreparedShip ship)
         {
@@ -370,7 +370,7 @@ public sealed partial class NativeShipRenderer
                 foreach (bool _ in Fill(ship.Mesh.LegacyClassic, b => legacyClassic = b)) yield return true;
                 // Whatever a draw has made in the meantime stays; the spare one goes with this job.
                 Keep(textures);
-                foreach (var used in owner._models[own].Materials.Adopt(pbr, legacyPbr, legacyClassic)) _made.Remove(used);
+                foreach (var used in owner._models[own].Materials.Adopt(pbr, legacyPbr, legacyClassic)) Taken(used);
                 yield break;
             }
             NativeShipGeometry? mesh = null;
@@ -389,14 +389,14 @@ public sealed partial class NativeShipRenderer
             owner._lookStems[own] = ship.Stems;
             owner._lodLevels[own] = levels;
             owner._models[own] = mesh!;
-            _made.RemoveAll(r => r is not Texture2D);
+            KeepBuffers();
         }
 
         /// <summary>Another ship may have brought a shared texture in the meantime; the spare one goes with this job.</summary>
         private void Keep(Dictionary<LookKey, Texture2D> textures)
         {
             foreach (var (key, texture) in textures)
-                if (owner._textures.TryAdd(key, texture)) _made.Remove(texture);
+                if (owner._textures.TryAdd(key, texture)) Taken(texture);
         }
 
         private IEnumerable<bool> Buffers(PreparedMesh mesh, int level, Action<NativeShipGeometry> done)
@@ -440,12 +440,9 @@ public sealed partial class NativeShipRenderer
             done(buffer);
         }
 
-        /// <summary>Drop what did not make it into the caches.</summary>
-        public void Dispose()
+        public override void Dispose()
         {
-            if (owner._lookJobs.TryGetValue(own, out var listed) && ReferenceEquals(listed, this)) owner._lookJobs.Remove(own);
-            foreach (var resource in _made) resource.Dispose();
-            _made.Clear();
+            base.Dispose();
             _upload = null; _prepared = null;
         }
     }

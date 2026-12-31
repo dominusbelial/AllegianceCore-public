@@ -72,7 +72,7 @@ public static class AssetSources
 
     /// <summary>The complete edition brings its ships along: the folder <c>remodel</c> beside the game. A downloaded pack wins, because it is newer
     /// or has larger textures.</summary>
-    public static string? BundledRemodel => ExternalPaths.BundledRemodelPack(AppContext.BaseDirectory);
+    public static string? BundledRemodel => ExternalPaths.BundledRemodelPack(ContentFiles.ComesInPacks ? "/Content" : AppContext.BaseDirectory);
 
     /// <summary>RP1 — looked up once: a pack that is installed or removed while the game runs counts from the next start, so that no part of
     /// the game sees another pack than the rest. A pack with missing files is not used, and the second value says so.</summary>
@@ -81,8 +81,13 @@ public static class AssetSources
 
     /// <summary>MA-019 — the remodelled look over <paramref name="classic"/>, or null without a remodel
     /// pack. Only the ship renderer reads it; everything else keeps reading <paramref name="classic"/>.</summary>
-    public static LookAssetSource? RemodelOver(IAssetSource classic) =>
-        RemodelPackRoot is { } root ? new LookAssetSource(new DirectoryAssetSource(root), classic) : null;
+    public static LookAssetSource? RemodelOver(IAssetSource classic)
+    {
+        if (RemodelPackRoot is not { } root) return null;
+        var pack = new DirectoryAssetSource(root);
+        if (ContentFiles.ComesInPacks) pack.ListNow();
+        return new LookAssetSource(pack, classic);
+    }
 
     /// <summary>Reads a whole file's bytes through an <see cref="IAssetSource"/>,
     /// disposing the stream. Helper for the <c>.mdl</c>/<c>.igc</c> binary

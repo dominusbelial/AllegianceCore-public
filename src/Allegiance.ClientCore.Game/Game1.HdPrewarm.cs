@@ -63,6 +63,8 @@ public sealed partial class Game1
         // A team that changes its civilization, or a random one that is drawn, plans again;
         // maps already resident are kept.
         var wanted = (core, mission, _hdMaterials.Mode, string.Join(", ", civs), HasShipLooks ? _nativeShipRenderer.Look : ShipLook.Classic);
+        // BR1 — a page draws the classic look from the original's files, and nobody wants to wait for ships that are not shown.
+        if (ContentFiles.ComesInPacks && (!HasShipLooks || _nativeShipRenderer.Look == ShipLook.Classic)) return;
         if (HasShipLooks && !PreloadShipLooks(core, mission, wanted.Item4, civs)) return;
         if (_hdPrewarmFor == wanted && !LookPrewarmAgain()) return;
         _hdPrewarmFor = wanted;
@@ -71,6 +73,7 @@ public sealed partial class Game1
         var remodelled = RemodelledShips();
         _hdMaterials.BeginPrewarm(() =>
         {
+            if (ContentFiles.ComesInPacks) return [];   // there is no second pack
             var models = HdPrewarm.ModelsFor(core, civs);
             var textures = HdPrewarm.TexturesFor(remodelled.Count == 0 ? models : models.Where(m => !m.Ship || !remodelled.Contains(m.Stem)), assets);
             Console.WriteLine($"[hd] prewarm: civilizations {wanted.Item4}: {models.Count} hull and station models, {textures.Count} textures");

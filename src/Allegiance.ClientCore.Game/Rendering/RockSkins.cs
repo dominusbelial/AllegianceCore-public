@@ -27,7 +27,7 @@ public sealed class RockSkins(GraphicsDevice gd) : IDisposable
     public void Request(string key, IAssetSource source, string texture)
     {
         if (_skins.ContainsKey(key)) return;
-        _skins[key] = new() { Preparing = Task.Run(() => Prepare(source, texture)) };
+        _skins[key] = new() { Preparing = OneThread.Run("rock skin", () => Prepare(source, texture)) };
     }
 
     public Skin Of(string key)

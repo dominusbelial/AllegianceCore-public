@@ -12,6 +12,8 @@ public sealed record HdDds(int Width, int Height, int Levels, int Bc)
     public long BytesFrom(int first) => Enumerable.Range(first, Levels - first).Sum(i => (long)LevelBytes(i));
     /// <summary>File position of a level: the 148-byte header, then every finer level.</summary>
     public long LevelOffset(int level) => 148 + BytesFrom(0) - BytesFrom(level);
+    /// <summary>BR1 — a map with every level, whose file has not come yet.</summary>
+    public static HdDds Of(int width, int height, int bc) => new(width, height, 1 + (int)Math.Log2(Math.Max(width, height)), bc);
     public static HdDds Read(string path, string map)
     {
         using var stream = File.OpenRead(path);

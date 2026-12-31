@@ -67,7 +67,7 @@ function put(path, bytes) {
     if (!file) return;
     if (bytes.length !== file.size) throw Error("wrong size: " + path);
     nodes.delete(path);
-    if (path.startsWith("planets/")) given.set(path, file);
+    if (path.startsWith("planets/") || path.startsWith("remodel/")) given.set(path, file);
     file.node.contents = bytes;
     file.node.stream_ops = file.reading;
     Object.defineProperty(file.node, "usedBytes", { configurable: true, writable: true, value: bytes.length });

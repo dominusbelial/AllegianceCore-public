@@ -175,7 +175,14 @@ public sealed class PlanetRenderer : IDisposable
             if (_coming is { } coming && PlanetPack.ReadNext(now, coming))
             {
                 _coming = null;
-                _reading = Task.FromResult((coming, now == PlanetWorld.Shatter ? ShatterMesh.Corners(coming[1]!, PlanetNumbers.Of(now).Shape.X) : null));
+                if (now == PlanetWorld.Shatter) _globe = (coming, ShatterMesh.Steps(coming[1]!, PlanetNumbers.Of(now).Shape.X).GetEnumerator());
+                else _reading = Task.FromResult((coming, (System.Numerics.Vector3[]?)null));
+            }
+            if (_globe is { } making)
+            {
+                if (!making.Steps.MoveNext() || making.Steps.Current is not { } corners) return;   // one piece in each picture
+                _globe = null;
+                _reading = Task.FromResult((making.Maps, (System.Numerics.Vector3[]?)corners));
             }
             if (_reading is { IsCompleted: true } done)
             {
@@ -211,6 +218,7 @@ public sealed class PlanetRenderer : IDisposable
             Free();
         }
     }
+    private (PlanetMap?[] Maps, IEnumerator<System.Numerics.Vector3[]?> Steps)? _globe;
     private readonly Texture?[] _ready = new Texture?[PlanetPack.Maps.Length];
 
     private void Free()
@@ -219,7 +227,7 @@ public sealed class PlanetRenderer : IDisposable
         (_stop, _reading, _world, _shown, _complete, TextureBytes) = (null, null, null, 0, false, 0);
         if (_cubes is not null) foreach (var cube in _cubes) cube?.Dispose();
         _cubes = null;
-        _coming = null;
+        (_coming, _globe) = (null, null);
         _shatter?.Dispose();
         _shatter = null;
         for (int i = 0; i < _ready.Length; i++)

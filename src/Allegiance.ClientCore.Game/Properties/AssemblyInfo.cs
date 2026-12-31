@@ -9,6 +9,7 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("P256Verify")]
 [assembly: InternalsVisibleTo("p1090-smoke-proof")]
 [assembly: InternalsVisibleTo("hud2-proof")]
+[assembly: InternalsVisibleTo("br1-ready-looks")]
 [assembly: InternalsVisibleTo("sm1-sector-map-proof")]
 [assembly: InternalsVisibleTo("sk1-sky-proof")]
 [assembly: InternalsVisibleTo("ma031-vr-comfort-proof")]
