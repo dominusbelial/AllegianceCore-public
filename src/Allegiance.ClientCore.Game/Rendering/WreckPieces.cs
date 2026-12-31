@@ -118,7 +118,7 @@ public sealed class WreckPieces : IDisposable
         int count = Math.Min(pieces.Count, ExplosionEjecta.MaxDebris);
         if (count == 0) return;
         if (_points.Length < count * Points) Grow(count);
-        var toKey = light is { } l ? new Vector3(l.KeyDirection.X, l.KeyDirection.Y, l.KeyDirection.Z) : Vector3.Up;
+        var toKey = light is { } l ? -new Vector3(l.KeyDirection.X, l.KeyDirection.Y, l.KeyDirection.Z) : Vector3.Up;   // KeyDirection is the way the light travels
         var key = light is { } k ? new Vector3(k.KeyColor.X, k.KeyColor.Y, k.KeyColor.Z) : Vector3.One;
         var around = light is { } m ? new Vector3(m.Ambient.X, m.Ambient.Y, m.Ambient.Z) : new Vector3(0.25f);
         int drawn = 0;

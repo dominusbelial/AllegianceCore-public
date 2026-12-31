@@ -97,7 +97,7 @@ public sealed class ExplosionEjectaRenderer : IDisposable
         var right = new Vector3(view.M11, view.M21, view.M31);
         var up = new Vector3(view.M12, view.M22, view.M32);
         var cool = EnhancedVfx.LitSmokeTint(light);
-        var toKey = light is { } l ? new Vector3(l.KeyDirection.X, l.KeyDirection.Y, l.KeyDirection.Z) : Vector3.Up;
+        var toKey = light is { } l ? -new Vector3(l.KeyDirection.X, l.KeyDirection.Y, l.KeyDirection.Z) : Vector3.Up;   // KeyDirection is the way the light travels
         int plain = 0;
         foreach (var p in puffs)
         {
