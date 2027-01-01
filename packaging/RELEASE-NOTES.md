@@ -1,6 +1,8 @@
 AllegianceCore 1.0.2: explosions that light the battle, a sky where things happen, and a Host page for your friends.
 
-![A fighter in the middle of a battle, in the Best looking look](https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/v1.0.2/docs/images/battle-1.0.1.jpg)
+<img src="https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/master/docs/images/browser-phone-1.0.2.jpg" width="460" alt="A fighter in front of a planet: the game in a phone's browser">
+
+*Not the desktop: this is the game in the browser of a phone.*
 
 ## New
 
