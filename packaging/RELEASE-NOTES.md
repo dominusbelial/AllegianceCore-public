@@ -1,61 +1,51 @@
-AllegianceCore 1.0.1: a start window, better engines and explosions, and a complete classic HUD.
+AllegianceCore 1.0.2: explosions that light the battle, a sky where things happen, and a Host page for your friends.
 
-![A fighter in the middle of a battle, in the Best looking look](https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/v1.0.1/docs/images/battle-1.0.1.jpg)
+![A fighter in the middle of a battle, in the Best looking look](https://raw.githubusercontent.com/dominusbelial/AllegianceCore-public/v1.0.2/docs/images/battle-1.0.1.jpg)
 
 ## New
 
-- **A start window.** Choose Modern or Classic and press Play, or open the settings first: quality, window, sound, keys
-  and VR. It shows the version you have, and tells you when there is a newer one.
-- **Engines that show what you do.** Every exhaust has a glowing core. In the Best looking look it follows your thrust: brighter with
-  W, darker with S.
-- **New explosions for everybody.** Fire, smoke, sparks and debris, as long as in the original and much lighter for the
-  graphics card. At Low quality you get the fire alone.
-- **A new picture in the main menu.** The original look keeps its sky, and your own `menu.jpg` still comes first.
-- **The final shot is on for everybody.** Esc or Enter skips it, for you alone.
-- **A sign when a missile would already reach**, now part of the Best looking look.
-- **Light around the asteroids.** In the Best looking look, the flash of a ship coming out of an aleph behind a rock
-  glows around the rock's outline.
-- **The AI pilot helps in the battle beside you** instead of leaving for a far bomb run.
-- **Bots shoot enemy rescue probes**, and an enemy probe now says so in its label.
-- **One match only, if you like.** A server can stop after a single match. The result screen then has "Play another match".
+- **Host a game.** A new button in the start window opens a game for friends, with you in it or without. Home network, or over a
+  lobby for friends elsewhere. 5 against 5 up to 60 against 60, with bots. On a computer without a screen: `--serve`.
+- **Explosions that light everything around them** (Best looking). Fire with dark smoke, glowing torn pieces of hull, and a base that breaks up in
+  stages before the big blast. New explosion sounds in Modern.
+- **A sky where things happen** (Best looking). Lightning in far clouds, rocks that circle the planet, and eclipses. Everybody in a match sees them
+  at the same time.
+- **Asteroids break where you hit them** (Best looking): stones of the rock itself, with its colours.
+- **Repair scouts and carriers.** Bots repair damaged friends in the battle, and land on carriers for repair, fuel and ammunition.
+- **The director camera is yours while the AI pilot flies.** F2, then move it with mouse or keys. A small, quiet display tells what
+  the ship is doing.
+- **The game in a browser is now the real game**: the same code, ships, sky, cameras and AI pilot as on the desktop.
+- **The complete edition**: one download with all new ships and the sharpest textures, nothing to load later.
 
-## The classic HUD is complete
+## Better bots
 
-- In the classic HUD every panel now looks like the original's: loadout, investments, team, teleport, keys, menus,
-  chat and the result of the match. Before, many stayed modern.
-- Alt+L and Shift+F12 change all of them at once.
-- The original look no longer shows detailed textures. Your setting stays for the new look.
-- Planets in the original look have smooth edges again.
+- Bombers keep pushing to the enemy base, and gunners guard the bomber first.
+- Bots fly round their own station to the landing bay, as in the original, and no longer get stuck behind it.
+- Bots get through alephs more reliably, and no longer drift away into empty space.
+- Bots pick up prizes and say more that matters on the radio.
 
 ## Fixed
 
-- **The booster no longer runs forever.** The server always reported a full tank. With an empty one your ship kept
-  jumping between boosting and not boosting, and seemed to slide. Now the fuel gauge goes down, the booster stops
-  when the fuel and the spares are gone, and the original's low-fuel warnings work.
-- **The end of a big match arrives at once.** With 400 players it could take almost half a minute.
-- **Distant ships keep their shape.** Far away they used to turn into small squares.
-- **Orders about a base reach your teammates.** "Repair" for your own base and "capture" for an enemy one, sent to another
-  player, were silently dropped, and "attack" was accepted for your own base.
-- The server browser has a way back to the main menu: Back or Esc.
-- A right click takes a station anywhere on it, not only near its middle.
-- No black screen before the final shot, and the result window grows with your screen.
-- Nobody can launch into a match that is already over. Such a ship stayed as a ghost for the whole next match, and
-  others followed it.
-- VR on Windows: the file that finds the headset was missing from the download.
-- The star of an aleph no longer shines through asteroids, and an aleph flashes only for ships that come in.
-- The Back button on the result screen can be clicked.
-- Panels no longer cover each other in the loadout and beside the weapon list.
-- Borderless now covers the whole screen.
-- Changing the look while no sound device was connected switched the new sound mix off for good.
-- Long names on the keys page no longer run into their keys.
+- **The server's clock keeps real time.** It ran a little slow, so ships were drawn off their place and shots missed. Server owners: please update.
+- **A screen with touch crashed the game** when the touch buttons were drawn, and a narrow window could freeze in the director camera.
+- Pods find their way home late in a long match.
+- A used-up pack no longer comes back into the cargo list, and a picked-up part counts once.
+- In the classic sound mix, many equal signals at the same moment are one signal, no longer a very loud one.
+- The booster's flame ends with the fuel.
+- **Computers that write numbers with a comma** (German, French, Spanish and many more) read the solid shapes of ships and stations wrong, or could not start a match.
+- The cargo line no longer shows x32767 for a single part.
+- A mouse button that turned the camera no longer fires.
+- Your own skirmish in Modern has no damage from crowding. The Classic look keeps the original's rule.
 
-## If you come from 1.0.0
+## For people who run a server
 
-Your settings stay. If you had picked New, Best looking or Original, you get everything new in that look by itself. A mix of
-your own stays as you made it; **Options → Look** gives you the new things.
+- Update for the clock, and for the shapes if your server's language writes numbers with a comma. Give the server **and** your bots the same `.cvh` files. Without them a station is a plain ball and ships miss the landing bay;
+  the server now says so when it starts.
 
-If you run a server, update it too: the fuel, the match end, the ghost ships and the orders are fixed on the
-server's side.
+## If you come from 1.0.1
+
+Your settings stay. If you had picked Modern, Best looking or Original, you get everything new in that look by itself. A mix of your own stays as you made
+it; **Options → Look** gives you the new things.
 
 ## Downloads (all self-contained, with native artwork and the new sky and planets):
 
@@ -64,6 +54,11 @@ server's side.
 - Linux x64 AppImage: `Allegiance-linux-x64.AppImage` (chmod +x, then run).
 - Linux x64 portable: `Allegiance-linux-x64.tar.xz`.
 - macOS Apple silicon, macOS 14+: `Allegiance-osx-arm64.zip` (contains the .app).
+
+**The complete edition**, with all new ships and the sharpest textures inside, nothing to load later (each about 1.8 GiB, graphics card with 6 GB or more advised):
+
+- Windows x64 installer: `Allegiance-win-x64-complete-setup.exe`.
+- Linux x64 portable: `Allegiance-linux-x64-complete.tar.xz`.
 
 Extract the entire archive and run `allegiance.sh` (Linux) or `play.bat`
 (Windows), or open `AllegianceCore.app` (macOS 14+). .NET, native FreeAllegiance artwork, the new sky and the planets are included.
