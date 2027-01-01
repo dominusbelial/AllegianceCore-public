@@ -153,7 +153,23 @@ public static class DockApproach
         // common.cpp:1540-1542 — the same line the carrier case adds at :1494).
         if (step.IsEnter())
             return step with { Mask = step.Mask | Mask.Roll };
-        return step;
+        return (step.Mask & (Mask.Pivot | Mask.KillThrottle)) == 0 ? AroundTheStation(step, myPosition, stationCenter, distanceRest, totalRadius) : step;
+    }
+
+    /// <summary>
+    /// Native flies round the station itself while the bay is on its far side: the line-up leaves <c>*ppmodelSkip</c> NULL
+    /// (<c>Igc/common.cpp:1260</c>), so the station is an obstacle like any other (<c>common.cpp:2136-2226</c>). Without it a ship
+    /// that comes from behind presses against the back of the station for good.
+    /// </summary>
+    private static Step AroundTheStation(in Step step, in Vector3 myPosition, in Vector3 stationCenter, float distanceRest, float totalRadius)
+    {
+        Vector3 path = step.Goal - myPosition;
+        var station = new NativeGotoPlan.Obstacle(0, NativeGotoPlan.Kind.Station, stationCenter, Vector3.Zero, totalRadius - 10);
+        Vector3 round = NativeGotoPlan.Divert(new NativeGotoPlan.Mover { Position = myPosition }, path, [station], int.MinValue);
+        if ((round - path).LengthSquared() == 0) return step;
+        // The throttle looks at the way to the bay, not at the next piece of the way round (common.cpp:2231-2309).
+        uint mask = path.LengthSquared() >= distanceRest * distanceRest ? step.Mask | Mask.Fast : step.Mask;
+        return step with { Mask = mask, Goal = myPosition + round };
     }
 
     /// <summary>

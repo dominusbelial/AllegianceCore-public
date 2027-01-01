@@ -18,6 +18,10 @@ internal sealed partial class BotManager
         public bool Fetches; public double FetchLookAt = double.NegativeInfinity, PickupUntil;
         public short LiftShip = -1; public double LiftSince; public readonly Dictionary<short, double> TriedLifts = []; }
 
+    /// <summary>A ship that is really there. The world keeps the last place of one that was shot down, docked or boarded another; pods
+    /// flew to a carrier's wreck and waited at it for as long as their air lasted.</summary>
+    internal static bool InFlight(ShipEntity ship) => !ship.IsNotVisible && ship.StationId < 0 && ship.ParentId < 0;
+
     /// <summary>On the way: ahead within 30 degrees of the flight, or close by and not behind. A pilot who misses a pod flies on.</summary>
     internal static bool PodOnTheWay(Vector3 offset, Vector3 velocity)
     {
@@ -85,7 +89,7 @@ internal sealed partial class BotManager
             float speed = MaxSpeed(ActualHullId(bot)), nearest = float.MaxValue;
             foreach (var (id, ship) in cs.World.Ships)
             {
-                if (ship.SectorId != sector || ship.Latest is not { } l || l.HullFraction <= 0f) continue;
+                if (ship.SectorId != sector || !InFlight(ship) || ship.Latest is not { } l || l.HullFraction <= 0f) continue;
                 var offset = l.Position - at;
                 float d = offset.Length();
                 if (ship.SideId != bot.Side) { if (d < PickupEnemyRange && !HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod)) return false; continue; }   // a fight comes first
@@ -129,7 +133,7 @@ internal sealed partial class BotManager
     private static bool NearerRescuer(ConnectionSession cs, ActiveBot bot, short sector, Vector3 pod, float mine)
     {
         foreach (var (id, ship) in cs.World.Ships)
-            if (id != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && ship.Latest is { } l && l.HullFraction > 0f
+            if (id != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && InFlight(ship) && ship.Latest is { } l && l.HullFraction > 0f
                 && (l.Position - pod).Length() < mine && HullCan(ship.HullId, DataHullTypeIGC.HabmRescue)) return true;
         return false;
     }
@@ -143,12 +147,12 @@ internal sealed partial class BotManager
         ShipEntity? pod = null;
         float nearest = FetchRange;
         foreach (var ship in world.Ships.Values)
-            if (ship.SideId == bot.Side && ship.SectorId == sector && ship.ShipId != bot.ShipId && ship.Latest is { HullFraction: > 0f } l
+            if (ship.SideId == bot.Side && ship.SectorId == sector && InFlight(ship) && ship.ShipId != bot.ShipId && ship.Latest is { HullFraction: > 0f } l
                 && HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod) && !bot.TriedPods.Contains(ship.ShipId) && (l.Position - at).Length() is var d && d < nearest)
                 (pod, nearest) = (ship, d);
         if (pod?.Latest is not { } pose || EnemyNear(world, bot.Side, sector, pose.Position)) return null;
         foreach (var ship in world.Ships.Values)
-            if (ship.ShipId != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && ship.Latest is { HullFraction: > 0f } l
+            if (ship.ShipId != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && InFlight(ship) && ship.Latest is { HullFraction: > 0f } l
                 && (l.Position - pose.Position).Length() < nearest && HullCan(ship.HullId, DataHullTypeIGC.HabmRescue)
                 && !HullCan(ship.HullId, DataHullTypeIGC.HabmCarrier) && !EnemyNear(world, bot.Side, sector, l.Position)) return null;   // that one goes
         return pod;
@@ -190,7 +194,7 @@ internal sealed partial class BotManager
             if (sector == bot.PodStationSector) nearest = way = (bot.PodStationCenter - at).Length();
             foreach (var (id, ship) in cs.World.Ships)
             {
-                if (id == bot.ShipId || ship.SideId != bot.Side || ship.SectorId != sector || ship.Latest is not { } l || l.HullFraction <= 0f
+                if (id == bot.ShipId || ship.SideId != bot.Side || ship.SectorId != sector || !InFlight(ship) || ship.Latest is not { } l || l.HullFraction <= 0f
                     || !HullCan(ship.HullId, DataHullTypeIGC.HabmRescue)) continue;
                 var offset = l.Position - at;
                 float d = offset.Length();
@@ -226,7 +230,7 @@ internal sealed partial class BotManager
     private static bool NearerPod(ClientWorld world, ActiveBot bot, short sector, Vector3 at, float mine)
     {
         foreach (var ship in world.Ships.Values)
-            if (ship.ShipId != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && ship.Latest is { HullFraction: > 0f } l
+            if (ship.ShipId != bot.ShipId && ship.SideId == bot.Side && ship.SectorId == sector && InFlight(ship) && ship.Latest is { HullFraction: > 0f } l
                 && HullCan(ship.HullId, DataHullTypeIGC.HabmLifepod) && (l.Position - at).Length() < mine) return true;
         return false;
     }

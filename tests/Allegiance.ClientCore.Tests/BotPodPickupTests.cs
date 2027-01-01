@@ -41,6 +41,21 @@ public sealed class BotPodPickupTests
         Assert.False(ClientAutopilotDodge.IsRescue(0, pod));
     }
 
+    /// <summary>The world keeps the last place of a ship that was shot down. Three pods once flew to a carrier's wreck and waited at it.</summary>
+    [Theory]
+    [InlineData(false, false, -1, -1, true)]
+    [InlineData(true, true, -1, -1, false)]     // shot down
+    [InlineData(false, true, -1, -1, false)]    // gone from view
+    [InlineData(false, false, 3, -1, false)]    // docked
+    [InlineData(false, false, -1, 40, false)]   // aboard another ship
+    public void Only_a_ship_in_flight_rescues(bool dead, bool gone, short station, short parent, bool there)
+    {
+        var ship = new Allegiance.ClientCore.State.ShipEntity { ShipId = 7 };
+        void Set(string name, object value) => ship.GetType().GetProperty(name)!.SetValue(ship, value);
+        Set("IsDead", dead); Set("IsGone", gone); Set("StationId", station); Set("ParentId", parent);
+        Assert.Equal(there, BotManager.InFlight(ship));
+    }
+
     /// <summary>A pod reaches a rescue probe of 6 m from every side; with full speed all the way some circled it for good.</summary>
     [Fact]
     public void A_pod_does_not_circle_a_rescue_probe()
