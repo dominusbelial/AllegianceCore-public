@@ -1336,6 +1336,9 @@ public sealed partial class Server
         // HitTest::Create falls back to htsDefault.
         var collisionHulls = new CollisionHullCache(LoadHull);
         _collisionHulls = collisionHulls;
+        if (core.StationTypes.Values.All(t => collisionHulls.Resolve(t.ModelName) is null))
+            Console.WriteLine("[boot] WARNING: the artwork folder holds no station shapes (.cvh). Every station is a plain ball without bays here, "
+                + "and a pilot who steers for the real entrance often cannot land.");
 
         // P465c — the per-hull weapon-muzzle (hardpoint) offset cache, sharing
         // the landing-bay loader (the same <artPath>/<modelName>.cvh root), so
