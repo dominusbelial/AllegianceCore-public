@@ -35,6 +35,9 @@ docker compose -f docker/public/docker-compose.yml up -d server
 docker compose -f docker/public/docker-compose.yml stop server
 ```
 
+Give the server **and** the bot host the same `.cvh` files (the solid shapes of ships and stations, beside `PCore001.igc` in the artwork folder). Without them every station is a
+plain ball: the server warns when it starts, and ships miss the landing bays. With the files on one of the two only, bots aim at a door the server does not have.
+
 Build the external driver on the bot workstation, then run its wrapper there. `SERVER` and `PORT` are operator-supplied arguments, not repository values. Artwork must be available on the bot host through the existing artwork resolver. The wrapper uses the Release assembly; it does not build or install packages:
 
 ```sh

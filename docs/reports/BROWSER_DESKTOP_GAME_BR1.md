@@ -210,3 +210,14 @@ The page compiles the 1.0.2 work. It still starts in the original's look; `?look
   battle no picture over 0.1 s, except one of 0.27 s, the first, under the start picture as it fades.
 - One start picture stays from the first moment until the director's first picture or a menu, with a line from the game (`Game1.LoadingLine`). The same picture
   is the preview of a shared link; it needs the public address: `tools/br1-web-site.cjs --address https://HOST/play/`.
+
+## Phones, and one code for both (2027-01-01)
+
+- On a phone the game stopped while it loaded: the touch button for less throttle had a sign the fonts do not hold, and on a narrow upright picture the
+  director's line was shortened for ever. Both are mended for every version (`Game1.Touch.cs`, `DirectorHudView.Shortened`).
+- The touch buttons show up with the first finger on the glass, not because a screen could be touched (`HostPlatform.TouchButtonsWaitForFinger`).
+- The watcher's buttons stand above the director's chat line, and each stays on one line (`game.css`).
+- Checked at 360x680 with three device pixels to a point, and at 1600x900: each joined a real match and ran 45 s without a stop. The public page was flown on one real
+  phone. Texts and buttons are still laid out for a computer there.
+- `ContentFiles.Open` names MonoGame only when a file is opened, so that programs without it can use the class.
+- Desktop, page and the Host page (HO1) are one code since this day.
