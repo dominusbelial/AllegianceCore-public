@@ -21,6 +21,10 @@ internal static class HostPlatform
     /// <summary>The mouse can be held in the window. A page only sees the pointer, and its own buttons lie over the picture.</summary>
     public static bool HoldsMouse => !OperatingSystem.IsBrowser();
 
+    /// <summary>The flight buttons for fingers come with the first touch. A page cannot tell a phone from a laptop that has a touch
+    /// screen and a mouse.</summary>
+    public static bool TouchButtonsWaitForFinger => OperatingSystem.IsBrowser();
+
     /// <summary>The desktop's SDL, OpenGL and OpenAL can be called beside the framework.</summary>
     public static bool HasDesktopLibraries => !OperatingSystem.IsAndroid() && !OperatingSystem.IsBrowser();
 }

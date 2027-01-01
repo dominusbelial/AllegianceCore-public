@@ -400,4 +400,12 @@ public class DockedTouchZonesTests
         Assert.Equal(-1, Rendering.DockedTouchZones.RowIndex(w, h, 0, w / 2f, top));                  // no rows
         Assert.Equal(-1, Rendering.DockedTouchZones.RowIndex(w, h, 2, w / 2f, top + 2 * bandH + 5f)); // below
     }
+
+    /// <summary>The fonts hold ASCII only, and SpriteBatch throws on anything else: a real minus sign ended the game on phones.</summary>
+    [Fact]
+    public void Every_button_label_can_be_drawn()
+    {
+        foreach (var button in Enum.GetValues<TouchButton>())
+            Assert.All(Game1.TouchButtonLabel(button), c => Assert.InRange(c, ' ', '~'));
+    }
 }

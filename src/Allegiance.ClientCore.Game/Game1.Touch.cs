@@ -209,6 +209,8 @@ public sealed partial class Game1
     private static readonly HudInk TouchButtonBg = new(0.08f, 0.10f, 0.14f, 0.5f);
     private static readonly HudInk TouchButtonActive = new(0.34f, 0.48f, 0.74f, 0.78f);
 
+    private bool _fingerSeen;
+
     /// <summary>Draw the transparent sticks + buttons over the HUD. Hidden when a
     /// gamepad is connected (touch input is inactive then anyway) and skipped on
     /// platforms with no touch. Called from the Flying HUD pass.</summary>
@@ -216,6 +218,8 @@ public sealed partial class Game1
     {
         if (!TouchAvailable()) return;
         if (CurrentPadState() is { IsConnected: true }) return;
+        // BR1: a laptop with a touch screen flies with the mouse; the buttons come with the first finger.
+        if (HostPlatform.TouchButtonsWaitForFinger && !(_fingerSeen |= TouchPanel.GetState().Count > 0)) return;
         EnsureTouchLayout();
         if (_touchLayout is not { } layout) return;
 
@@ -273,7 +277,7 @@ public sealed partial class Game1
             down ? Color.White : HudInk.Of(new Color(0.90f, 0.93f, 0.97f, 0.9f)));
     }
 
-    private static string TouchButtonLabel(TouchButton kind) => kind switch
+    internal static string TouchButtonLabel(TouchButton kind) => kind switch
     {
         TouchButton.Fire => "FIRE",
         TouchButton.Afterburner => "AB",
@@ -281,7 +285,7 @@ public sealed partial class Game1
         TouchButton.TargetCycle => "TRG",
         TouchButton.Autopilot => "AP",
         TouchButton.ThrottleUp => "+",
-        TouchButton.ThrottleDown => "\u2212",
+        TouchButton.ThrottleDown => "-",   // the fonts hold ASCII only: U+2212 stopped the game on every touch screen
         TouchButton.DockOrMenu => "MENU",
         _ => "",
     };
