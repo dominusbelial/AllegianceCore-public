@@ -205,3 +205,8 @@ The page compiles the 1.0.2 work. It still starts in the original's look; `?look
 - Long pictures in the first minute did not come from the network. The 6,016 faint stars of a sky were placed in one step, 0.13 to 0.32 s for every
   sky that got ready; stars and rows now come in pieces of 64, with the same result. The graphics programs of a recorded match are prepared while the
   page loads (`tools/br1-shaders`, `shaders.json` beside `index.html`; without the file nothing changes).
+- The look through an aleph read the skies of two sectors at once, 8 MB files, and a page waits for every one: 6 s in one run, 41 s in another with a busy
+  line. It opens now when the sky behind it is ready (`AlephGlimpseRenderer.Here`, `.Shown`). Measured with a simulated 50 Mbit/s line: in the
+  battle no picture over 0.1 s, except one of 0.27 s, the first, under the start picture as it fades.
+- One start picture stays from the first moment until the director's first picture or a menu, with a line from the game (`Game1.LoadingLine`). The same picture
+  is the preview of a shared link; it needs the public address: `tools/br1-web-site.cjs --address https://HOST/play/`.

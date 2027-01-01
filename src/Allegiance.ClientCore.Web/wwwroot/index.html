@@ -4,6 +4,15 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Allegiance</title>
+    <meta name="description" content="Watch the battle, then take the controls. Team space combat in your browser, nothing to install.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Allegiance - in your browser">
+    <meta property="og:description" content="Watch the battle, then take the controls. Team space combat, nothing to install.">
+    <meta property="og:image" content="{page-address}preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="A fighter opens fire in front of a planet, in the middle of a battle">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" href="./favicon.ico">
     <link rel="stylesheet" href="./game.css">
 </head>
@@ -39,11 +48,12 @@
         <div id="page-viewer" hidden><span id="page-silent">Click for sound</span><button id="page-take" type="button">Take the controls</button></div>
         <div id="page-progress" hidden><i></i><span></span></div>
         <section id="monogame-loading" aria-label="Allegiance loading">
-            <div class="monogame-startup-panel">
-                <img class="monogame-brand-logo" src="./mglogo.svg" alt="MonoGame">
-                <p id="monogame-loading-message" role="status" aria-live="polite">Starting Allegiance...</p>
+            <div class="start-title">
+                <h1>Allegiance</h1>
+                <p id="monogame-loading-message" role="status" aria-live="polite">Loading the game...</p>
                 <div class="monogame-loading-indicator" aria-hidden="true"></div>
             </div>
+            <img class="monogame-brand-logo" src="./mglogo.svg" alt="Made with MonoGame">
         </section>
         <section id="monogame-error" hidden role="alert" aria-labelledby="monogame-error-title">
             <div class="monogame-startup-panel">

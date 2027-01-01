@@ -26,6 +26,7 @@ public sealed partial class Game1
         }
         if (_menuSky == _nativeSky && PreparePageSky(OriginalMenuSector)) return;
         if (_frame.Sky is { } here && PreparePageSky(here)) return;
+        if (_newSkyComing) return;   // the next sector's would hold up the new sky, which then needs none of them
         DataClusterIGC? next = null;
         lock (_session.Gate)
         {
@@ -48,6 +49,11 @@ public sealed partial class Game1
         }
         return false;
     }
+
+    /// <summary>Asks for nothing: only the next sector's pictures are fetched ahead, not those behind every aleph.</summary>
+    private bool GlimpseSkyHere(DataClusterIGC sector) => ProceduralSkyOn || !_newSkyComing && _nativeSky is not null
+        && _nativeSky.PicturesOf(sector).All(picture => picture.Item2.ContainsKey(picture.Item1) || !_assets.Exists(picture.Item1 + ".mdl"))
+        && (string.IsNullOrEmpty(sector.PosterName) || ContentFiles.ArtworkHere(sector.PosterName));
 
     /// <summary>The sector as far as it can be shown now. Elsewhere always the whole.</summary>
     private DataClusterIGC SkyToShow(DataClusterIGC sector, out bool whole)

@@ -74,11 +74,29 @@ public sealed partial class Game1
         ApplySoundPreferences(IntroPreferences.Load());   // the new mix needs the sounds
     }
 
+    private string FlightContentLine => _flightPack is { IsCompleted: true } ? $"Loading {_flightContentStep}..." : "Downloading the game...";
+
+    private double? _firstFlightAt;
+
+    /// <summary>For the page's start picture: what a visitor waits for. Empty when there is something to see or to decide: a menu, a failed
+    /// join, the battle. A watcher's battle begins with the director's picture, not with the cockpit before it.</summary>
+    internal string LoadingLine
+    {
+        get
+        {
+            if (_afterFlightContent is not null) return FlightContentLine;
+            if (_quickPlay is { State: QuickPlayRun.Outcome.Running } run) return run.StepText;
+            if (_state != ClientState.Flying || !_watchBattle || AiPilotFlies) return "";
+            _firstFlightAt ??= _nowSeconds;
+            return _nowSeconds - _firstFlightAt < 3 ? "Joining the battle..." : "";
+        }
+    }
+
     private bool DrawFlightContent()
     {
         if (_afterFlightContent is null) return false;
         var view = GraphicsDevice.Viewport;
-        string text = _flightPack is { IsCompleted: true } ? $"Loading {_flightContentStep}..." : "Downloading the game...";
+        string text = FlightContentLine;
         GraphicsDevice.Clear(Color.Black);
         _spriteBatch.Begin();
         _spriteBatch.DrawString(_hudBig, text, new Vector2((view.Width - _hudBig.MeasureString(text).X) / 2f, view.Height * .45f), Color.White);

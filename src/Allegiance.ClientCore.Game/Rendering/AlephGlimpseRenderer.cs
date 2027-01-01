@@ -295,13 +295,14 @@ public sealed class AlephGlimpseRenderer : IDisposable
         var sky = _sky?.Invoke();
         if (sky is null) return 0;
         if (_cache.TryGetValue(destSector, out var cached) && cached.Rendered && SameSky(cached.Cluster, dest)) return 0;
+        bool switched = true;
         try
         {
-            return EnsureTarget(sky, destSector, dest, lookDirection) ? 1 : 0;
+            return (switched = EnsureTarget(sky, destSector, dest, lookDirection)) ? 1 : 0;
         }
         finally
         {
-            sky.SetCluster(currentCluster);
+            if (switched) sky.SetCluster(Shown(currentCluster));   // nothing drawn: the sky is still on its sector
         }
     }
 
@@ -421,7 +422,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
             // put it back on the sector this frame draws (skipping this would leave
             // the main sky stuck on the last glimpsed sector — the sky latch in
             // DrawSkyP576 would not re-set it).
-            if (switched && sky is not null) sky.SetCluster(currentCluster);
+            if (switched && sky is not null) sky.SetCluster(Shown(currentCluster));
         }
 
         if (prepareOnly) return;
@@ -503,6 +504,10 @@ public sealed class AlephGlimpseRenderer : IDisposable
     /// <see cref="Warm"/>). Returns true when a target was rendered now.
     /// </summary>
     private int _visualSignature;
+    /// <summary>BR1 — for a page: are the pictures of this sector's sky ready? Drawing it before would read them all at once and stop the game.</summary>
+    public Func<DataClusterIGC, bool>? Here { get; set; }
+    /// <summary>BR1 — for a page: the current sector as far as its sky has come.</summary>
+    public Func<DataClusterIGC, DataClusterIGC> Shown { get; set; } = static cluster => cluster;
     private bool EnsureTarget(ISkyRenderer sky, short destSector, DataClusterIGC destCluster, Vector3 lookDirection)
     {
         int signature = (Visuals?.IsOn(VisualFlags.SimStarsKey) == true ? 1 : 0)
@@ -520,6 +525,7 @@ public sealed class AlephGlimpseRenderer : IDisposable
         }
 
         if (!sky.Ready(destCluster)) return false;   // SK1 — still being computed; the next frame asks again
+        if (Here?.Invoke(destCluster) == false) return false;   // BR1 — on a page: still on its way
 
         if (e is null)
         {

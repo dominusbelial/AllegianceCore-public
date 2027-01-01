@@ -69,6 +69,9 @@ export async function show() {
     setInterval(tellViewer, 500);
 }
 
+/** What the game is still loading or waiting for; empty when it has something to show. */
+export const loading = () => game.Loading();
+
 // A button pressed on the picture belongs to it until it is let go, also when that happens over a page button or outside the window;
 // else the game never hears of it and goes on firing.
 canvas.addEventListener("pointerdown", event => { try { canvas.setPointerCapture(event.pointerId); } catch { } });

@@ -31,6 +31,11 @@ internal static partial class PageKeys
     [JSExport]
     internal static bool IsWatching() => Watching();
 
+    public static Func<string> LoadingLine { get; set; } = () => "";
+
+    [JSExport]
+    internal static string Loading() => LoadingLine();
+
     [JSExport]
     internal static bool MayNotClose() => InBattle();
 }

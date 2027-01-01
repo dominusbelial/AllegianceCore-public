@@ -21,6 +21,18 @@ WebGL2RenderingContext.prototype.shaderSource = function (shader, source) {
     return shaderSource.call(this, shader, source.replace(/uniform sampler3D/g, "uniform highp sampler3D").replace(/\btexture3D\(/g, "texture("));
 };
 
+// Whoever comes for a battle sees one picture until it is there, not the menu, a black screen and the steps of the join. The game says what
+// it is doing, and nothing once there is something to look at or to decide.
+async function startIsOver(keys) {
+    const battle = /[?&](watch|play)=1/.test(location.search), began = performance.now();
+    for (let asked = false; ;) {
+        const doing = keys.loading();
+        if (doing) { asked = true; loadingMessage.textContent = doing + "   (Esc: menu)"; }
+        else if (asked || !battle || performance.now() - began > 2000) return;
+        await new Promise(next => setTimeout(next, 100));
+    }
+}
+
 // Preparing the graphics card's programs took up to 0.75 s in the middle of the first flight. shaders.json lists the programs of a recorded match
 // (tools/br1-shaders); they are prepared while the page loads, on a canvas of their own. The browser keeps the results, so the game finds them.
 // A program that is missing in the list, or no longer used, costs nothing but its own time.
@@ -55,13 +67,12 @@ try {
     start({
         root,
         canvas,
-        onStatus: ({ message }) => {
-            loadingMessage.textContent = message;
-        },
-        onFirstFrame: () => {
-            loadingScreen.remove();
-            void import("./keys.js").then(keys => keys.show());
-        },
+        onFirstFrame: () => void import("./keys.js").then(async keys => {
+            await keys.show();
+            await startIsOver(keys);
+            loadingScreen.classList.add("leaves");
+            setTimeout(() => loadingScreen.remove(), 600);
+        }),
         onError: ({ stage, code, message }) => {
             showError(`${stage}: ${code} - ${message}`);
         }

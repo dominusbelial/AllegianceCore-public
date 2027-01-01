@@ -550,6 +550,7 @@ public sealed partial class Game1
         // renderer the sector uses (shared art caches: the sector you just left is
         // already resident, so a glimpse costs one 256² pass and no decode).
         _alephGlimpseRenderer = new Rendering.AlephGlimpseRenderer(GraphicsDevice, ActiveSkyTier);
+        if (ContentFiles.ComesInPacks) (_alephGlimpseRenderer.Here, _alephGlimpseRenderer.Shown) = (GlimpseSkyHere, cluster => ProceduralSkyOn || _nativeSky is null ? cluster : SkyToShow(cluster, out _));
         // P577 — the in-game Credits/Licences screen shows the HD telescope
         // attribution ONLY when the HD tier's real data is actually in use;
         // otherwise (black/native, P588) it notes no external sky assets apply.

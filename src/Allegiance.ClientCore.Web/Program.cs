@@ -48,6 +48,7 @@ try
     PageKeys.InBattle = () => game.InBattle;
     PageKeys.WatchBattle = game.ToggleWatchBattle;
     PageKeys.Watching = () => game.WatchesBattle;
+    PageKeys.LoadingLine = () => game.LoadingLine;
     await BrowserGame.RunAsync(game);
 }
 catch (Exception e) { Console.Error.WriteLine(e); throw; }   // the host page shows only the message

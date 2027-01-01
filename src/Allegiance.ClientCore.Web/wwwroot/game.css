@@ -54,8 +54,25 @@ body {
     display: none;
 }
 
+/* The picture of the link's preview: it stays from the first moment until there is a battle or a menu to look at. */
 #monogame-loading {
+    z-index: 2;
+    place-items: end start;
+    padding: 3vmin 4.5vmin 5vmin;
+    background: linear-gradient(transparent 50%, #000c), url("./start.jpg") 70% center / cover #000;
+}
+
+#monogame-loading.leaves {
+    opacity: 0;
     pointer-events: none;
+    transition: opacity .5s;
+}
+
+.start-title h1 {
+    margin: 0;
+    font: 600 clamp(2rem, 9vmin, 11rem) / 1 "Noto Sans", "Segoe UI", system-ui, sans-serif;
+    letter-spacing: .16em;
+    text-transform: uppercase;
 }
 
 .monogame-startup-panel {
@@ -81,9 +98,12 @@ body {
 }
 
 .monogame-brand-logo {
-    display: block;
-    width: min(14rem, calc(100vw - 4rem));
+    position: absolute;
+    right: 4.5vmin;
+    bottom: 5vmin;
+    width: clamp(6rem, 16vmin, 16rem);
     height: auto;
+    opacity: .75;
 }
 
 #monogame-loading-message,
@@ -94,11 +114,12 @@ body {
 }
 
 #monogame-loading-message {
-    margin-top: 1.5rem;
+    margin-top: 1.2rem;
+    font-size: clamp(1rem, 2.4vmin, 2.6rem);
 }
 
 .monogame-loading-indicator {
-    width: min(100%, 16rem);
+    width: min(100%, max(16rem, 40vmin));
     height: 0.25rem;
     margin-top: 1rem;
     overflow: hidden;
