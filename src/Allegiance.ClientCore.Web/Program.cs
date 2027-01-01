@@ -38,7 +38,7 @@ try
         Intro = true, PlayerName = "pilot", LobbyUrl = origin, LobbyUrlExplicit = true,   // the page's own lobby, and no other
         OriginalLook = (location.GetPropertyAsString("search") ?? "").Contains("look=original"),
         BestLook = (location.GetPropertyAsString("search") ?? "") is var asked && (asked.Contains("look=best") || entry.Watch && !asked.Contains("look=")),   // who only watches sees the best
-        QuickPlay = entry.Play, WatchBattle = entry.Watch,
+        QuickPlay = entry.Play, WatchBattle = entry.Watch, QuickPlayServer = JSHost.GlobalThis.GetPropertyAsString("allegianceServer"),
     })
     {
         // The page asks for pictures at the screen's own rate: one update for each, as in VR. With a fixed step a

@@ -26,6 +26,7 @@ public sealed partial class Game1
     private bool _quickPlayFocused;
     /// <summary>The player came through a quick play link and the menu has not acted on it yet.</summary>
     private bool _quickPlayFromLink;
+    private string? _quickPlayServer;
     private int _quickPlayRow;
     private QuickPlayScreenModel.Command[]? _quickPlayRows;
     /// <summary>The command chosen while the last connection was still closing.</summary>
@@ -333,7 +334,7 @@ public sealed partial class Game1
             _termsStatus.Refresh();
             await _termsStatus.PrepareAsync(ServerListing.ExpandMissions(servers).Select(s => s.Terms).OfType<Allegiance.Core.Wire.GameTerms>()
                 .Take(32), cancellation).ConfigureAwait(false);
-            return servers;
+            return QuickPlayChoice.Only(servers, game._quickPlayServer);
         }
 
         public Task<DelPositionReq?> Join(ServerListing server)

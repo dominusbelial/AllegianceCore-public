@@ -2,6 +2,7 @@ const root = document.getElementById("monogame-host");
 const canvas = document.getElementById("canvas");
 const loadingScreen = document.getElementById("monogame-loading");
 const loadingMessage = document.getElementById("monogame-loading-message");
+globalThis.allegianceServer = document.querySelector('meta[name="allegiance-server"]')?.content ?? "";   // tools/br1-web-site.cjs --server
 const errorScreen = document.getElementById("monogame-error");
 const errorMessage = document.getElementById("monogame-error-message");
 const reloadButton = document.getElementById("monogame-reload");

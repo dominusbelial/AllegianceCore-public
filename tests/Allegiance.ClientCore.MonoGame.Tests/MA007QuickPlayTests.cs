@@ -196,4 +196,13 @@ public sealed class MA007QuickPlayTests
     [Fact]
     public void A_window_with_no_room_beside_the_column_has_no_entry()
         => Assert.Null(QuickPlayScreenModel.Entry(400, 480, IntroScreenModel.Entries(true, true)));
+
+    [Fact]
+    public void A_page_published_for_one_server_looks_at_no_other()
+    {
+        ServerListing big = Listing("big", players: 9) with { Name = "Perpetual 20v20" }, own = Listing("own") with { Name = "Ga'Taraan vs Gigacorp" };
+        Assert.Equal("own", Choose([.. QuickPlayChoice.Only([big, own], "ga'taraan vs")]).Server!.Id);
+        Assert.Empty(QuickPlayChoice.Only([big], "Ga'Taraan vs"));   // not open: say so instead of joining another
+        Assert.Equal(2, QuickPlayChoice.Only([big, own], "").Count);
+    }
 }

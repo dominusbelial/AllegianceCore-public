@@ -15,6 +15,8 @@ public sealed partial class Game1
         public bool BestLook;
         /// <summary>The quick play link (<c>?play=1</c>): the main menu presses its own QUICK PLAY once.</summary>
         public bool QuickPlay;
+        /// <summary>Quick play looks only among servers with this in their name. Empty: among all.</summary>
+        public string? QuickPlayServer;
     }
 
     private bool _originalLook, _bestLook;
@@ -24,6 +26,7 @@ public sealed partial class Game1
     {
         _quickPlayFromLink = options.QuickPlay || options.WatchBattle;
         _watchBattle = options.WatchBattle;
+        _quickPlayServer = options.QuickPlayServer;
         SkyWaits(ref _skyTier);
         if (options.BestLook)
         {

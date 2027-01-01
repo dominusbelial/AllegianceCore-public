@@ -40,6 +40,10 @@ public static class QuickPlayChoice
     /// the reason of the row that came closest.</summary>
     public readonly record struct Result(ServerListing? Server, Reject Why);
 
+    /// <summary>A page published for one server leads its visitors there and nowhere else, also when it is full.</summary>
+    public static IReadOnlyList<ServerListing> Only(IReadOnlyList<ServerListing> directory, string? name)
+        => string.IsNullOrWhiteSpace(name) ? directory : [.. directory.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
+
     public static Result Choose(IEnumerable<ServerListing> directory, string? installedVersion, bool signedIn,
         Func<ServerListing, int?>? delayMilliseconds = null, Func<ServerListing, bool>? lacksContent = null)
     {
