@@ -28,7 +28,7 @@ function register(path, node, reading, size, hash) {
 export async function stage(name) {
     const pack = index.packs[name];
     if (!pack) return false;
-    const bytes = new Uint8Array(await (await fetched("packs/" + pack.hash)).arrayBuffer());
+    const bytes = await carried("packs/" + pack.hash);
     let at = 0;
     for (const number of pack.files) {
         const [path, size] = index.files[number];
@@ -45,7 +45,7 @@ export function here(path) {
     if (!file) return true;
     if (!coming.has(path)) {
         coming.add(path);
-        fetched("packs/" + file.hash).then(async r => { put(path, new Uint8Array(await r.arrayBuffer())); })
+        carried("packs/" + file.hash).then(bytes => put(path, bytes))
             .catch(error => { console.warn(`[content] ${path}: ${error.message}`); setTimeout(() => coming.delete(path), 5000); });
     }
     return false;
@@ -88,7 +88,8 @@ function bring(path) {
     const file = nodes.get(path);
     if (!file) return;
     const began = performance.now(), request = new XMLHttpRequest();
-    request.open("GET", "packs/" + file.hash, false);
+    // ?now, an address of its own: the browser can make a second request for one address wait until the first has been stored.
+    request.open("GET", `packs/${file.hash}?now`, false);
     request.overrideMimeType("text/plain; charset=x-user-defined");   // the only way to read bytes in a waiting request
     request.send();
     if (request.status !== 200) throw Error(`${path}: HTTP ${request.status}`);
@@ -104,10 +105,27 @@ async function fetched(path) {
     return response;
 }
 
+// A second thread does the downloading. This one stands still while bring() waits for a file; downloads of its own would then
+// not be read, fill up the one connection to the server and keep that very file from arriving: both would wait for good.
+const carrier = new Worker("carrier.js"), waiting = new Map();
+let orders = 0;
+carrier.onmessage = ({ data: [order, bytes, error] }) => {
+    const { resolve, reject } = waiting.get(order);
+    waiting.delete(order);
+    bytes ? resolve(new Uint8Array(bytes)) : reject(Error(error));
+};
+carrier.onerror = event => { for (const { reject } of waiting.values()) reject(Error("carrier: " + event.message)); waiting.clear(); };
+
+/** The bytes of a file of the site. */
+const carried = path => new Promise((resolve, reject) => {
+    waiting.set(++orders, { resolve, reject });
+    carrier.postMessage([orders, path]);
+});
+
 /** Decodes an Ogg file of the site with the browser's own decoder: { rate, channels, samples } with 16-bit samples. */
 export async function decode(path) {
     const [, , hash] = index.files.find(file => file[0] === path);
-    const packed = await (await fetched("packs/" + hash)).arrayBuffer();
+    const packed = (await carried("packs/" + hash)).buffer;
     const sound = await new OfflineAudioContext(2, 1, 44100).decodeAudioData(packed);
     const channels = Math.min(2, sound.numberOfChannels), samples = new Int16Array(sound.length * channels);
     for (let c = 0; c < channels; c++) {

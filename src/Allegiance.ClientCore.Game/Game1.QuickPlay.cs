@@ -26,7 +26,7 @@ public sealed partial class Game1
     private bool _quickPlayFocused;
     /// <summary>The player came through a quick play link and the menu has not acted on it yet.</summary>
     private bool _quickPlayFromLink;
-    private string? _quickPlayServer;
+    private string? _quickPlayServer, _quickPlayRoute;
     private int _quickPlayRow;
     private QuickPlayScreenModel.Command[]? _quickPlayRows;
     /// <summary>The command chosen while the last connection was still closing.</summary>
@@ -106,6 +106,7 @@ public sealed partial class Game1
         _quickPlayRow = 0;
         _quickPlayRows = QuickPlayScreenModel.Progress;
         if (_pilotBuf is { Length: > 0 }) _playerName = _pilotBuf.ToString();
+        if (!HostPlatform.HasSockets) _playerName = QuickPlayChoice.VisitorName(_playerName);
         var prefs = IntroPreferences.Load();
         prefs.Pilot = _playerName;
         prefs.Save();
@@ -334,7 +335,7 @@ public sealed partial class Game1
             _termsStatus.Refresh();
             await _termsStatus.PrepareAsync(ServerListing.ExpandMissions(servers).Select(s => s.Terms).OfType<Allegiance.Core.Wire.GameTerms>()
                 .Take(32), cancellation).ConfigureAwait(false);
-            return QuickPlayChoice.Only(servers, game._quickPlayServer);
+            return QuickPlayChoice.Only(servers, game._quickPlayServer, game._quickPlayRoute);
         }
 
         public Task<DelPositionReq?> Join(ServerListing server)

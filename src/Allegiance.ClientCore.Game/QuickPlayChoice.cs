@@ -40,9 +40,18 @@ public static class QuickPlayChoice
     /// the reason of the row that came closest.</summary>
     public readonly record struct Result(ServerListing? Server, Reject Why);
 
-    /// <summary>A page published for one server leads its visitors there and nowhere else, also when it is full.</summary>
-    public static IReadOnlyList<ServerListing> Only(IReadOnlyList<ServerListing> directory, string? name)
-        => string.IsNullOrWhiteSpace(name) ? directory : [.. directory.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase))];
+    /// <summary>A match takes each name once, and everybody who opens a page starts as "pilot". So a visitor who chose no name gets
+    /// a new one each time; after a reload the one from before may still be in the match.</summary>
+    public static string VisitorName(string name)
+        => name == new IntroPreferences().Pilot || name.Length == 11 && name.StartsWith("Pilot-", StringComparison.Ordinal) && name.AsSpan(6).IndexOfAnyExceptInRange('0', '9') < 0
+            ? $"Pilot-{System.Security.Cryptography.RandomNumberGenerator.GetInt32(10000, 100000)}" : name;
+
+    /// <summary>A page published for one server leads its visitors there and nowhere else, also when it is full. The lobby lists a
+    /// WebSocket address only for a server approved by an account; the page's <paramref name="route"/> is its publisher's own word
+    /// and always wins, so another server with the same name cannot lead visitors away.</summary>
+    public static IReadOnlyList<ServerListing> Only(IReadOnlyList<ServerListing> directory, string? name, string? route = null)
+        => string.IsNullOrWhiteSpace(name) ? directory : [.. directory.Where(s => s.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
+            .Select(s => string.IsNullOrWhiteSpace(route) ? s : s with { WebSocketUrl = route })];
 
     public static Result Choose(IEnumerable<ServerListing> directory, string? installedVersion, bool signedIn,
         Func<ServerListing, int?>? delayMilliseconds = null, Func<ServerListing, bool>? lacksContent = null)

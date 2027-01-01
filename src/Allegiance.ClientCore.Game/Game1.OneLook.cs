@@ -17,6 +17,8 @@ public sealed partial class Game1
         public bool QuickPlay;
         /// <summary>Quick play looks only among servers with this in their name. Empty: among all.</summary>
         public string? QuickPlayServer;
+        /// <summary>The WebSocket address of <see cref="QuickPlayServer"/>, from the page's own publisher. Empty: the one the lobby lists.</summary>
+        public string? QuickPlayRoute;
     }
 
     private bool _originalLook, _bestLook;
@@ -27,6 +29,7 @@ public sealed partial class Game1
         _quickPlayFromLink = options.QuickPlay || options.WatchBattle;
         _watchBattle = options.WatchBattle;
         _quickPlayServer = options.QuickPlayServer;
+        _quickPlayRoute = options.QuickPlayRoute;
         SkyWaits(ref _skyTier);
         if (options.BestLook)
         {

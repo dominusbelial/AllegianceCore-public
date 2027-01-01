@@ -204,5 +204,19 @@ public sealed class MA007QuickPlayTests
         Assert.Equal("own", Choose([.. QuickPlayChoice.Only([big, own], "ga'taraan vs")]).Server!.Id);
         Assert.Empty(QuickPlayChoice.Only([big], "Ga'Taraan vs"));   // not open: say so instead of joining another
         Assert.Equal(2, QuickPlayChoice.Only([big, own], "").Count);
+        // The lobby lists no address for a server nobody approved: the page brings its own, and it also beats a listed one.
+        const string route = "wss://play.example/game-next";
+        Assert.Equal(route, QuickPlayChoice.Only([own], "Gigacorp", route)[0].WebSocketUrl);
+        Assert.Equal(route, QuickPlayChoice.Only([own with { WebSocketUrl = "wss://other.example/game" }], "Gigacorp", route)[0].WebSocketUrl);
+    }
+
+    [Fact]
+    public void Visitors_of_a_page_get_different_names_until_they_choose_one()
+    {
+        string first = QuickPlayChoice.VisitorName("pilot");
+        Assert.Matches("^Pilot-[0-9]{5}$", first);
+        Assert.True(Enumerable.Range(0, 20).Select(_ => QuickPlayChoice.VisitorName(first)).Distinct().Count() > 10);
+        Assert.Equal("Pilot-Ace", QuickPlayChoice.VisitorName("Pilot-Ace"));
+        Assert.Equal("Raptor", QuickPlayChoice.VisitorName("Raptor"));
     }
 }

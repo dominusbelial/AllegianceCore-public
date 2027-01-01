@@ -73,7 +73,7 @@ function effect(xnb) {
   write('client-version.json', { version: options.version });
   // A chat shows the picture of a link only from a whole address. Without --address https://HOST/play/ there is no picture.
   const page = path.join(options.site, 'index.html'), html = fs.readFileSync(page, 'utf8')
-    .replace(/^.*\{server-name\}.*\n/gm, line => options.server ? line.replace('{server-name}', () => options.server.replace(/[&"<>]/g, c => `&#${c.charCodeAt(0)};`)) : '');
+    .replace(/^.*\{server-(name|route)\}.*\n/gm, (line, what) => { const value = what === 'name' ? options.server : options.route; return value ? line.replace(`{server-${what}}`, () => value.replace(/[&"<>]/g, c => `&#${c.charCodeAt(0)};`)) : ''; });
   fs.writeFileSync(page, options.address ? html.replaceAll('{page-address}', options.address.replace(/\/*$/, '/')) : html.replace(/^.*\{page-address\}.*\n/gm, ''));
   for (const old of ['index.html.br', 'index.html.gz']) fs.rmSync(path.join(options.site, old), { force: true });
 })().catch(e => { console.error(e.message); process.exit(1); });
