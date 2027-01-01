@@ -88,7 +88,7 @@ public sealed class P944JoinLinkUiTests
         // of the application loads. The guard sits after the link take.
         int linkBranch = program.IndexOf("if (joinLaunch.IsLinkLaunch)", StringComparison.Ordinal);
         int recovery = program.IndexOf("UpdateApplier.ApplyPendingIfAny(AppContext.BaseDirectory", StringComparison.Ordinal);
-        int feedCheck = program.IndexOf("await ClientUpdateBootstrap.RunAsync(args);", StringComparison.Ordinal);
+        int feedCheck = program.IndexOf("ClientUpdateBootstrap.RunAsync(args).GetAwaiter().GetResult();", StringComparison.Ordinal);
         Assert.True(linkBranch > program.IndexOf("JoinLinkLaunch.Take", StringComparison.Ordinal));
         Assert.True(recovery > linkBranch, "the link branch must run the apply/recovery");
         Assert.True(feedCheck > recovery, "the feed check stays in the non-link branch");

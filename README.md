@@ -202,7 +202,7 @@ works offline. See the included `README-PLAYERS.txt` for installation, unsigned
 SmartScreen/Gatekeeper steps and multiplayer configuration. F1 shows help; F6
 rebinds keys. Verify downloads against the release's `SHA256SUMS.txt`.
 
-The latest release is **v1.0.2** (2027-01-01); each release's notes list what changed. To join a
+The latest release is **v1.0.3** (2027-01-01); each release's notes list what changed. To join a
 web-listed game, install the client first, then use the lobby page's **Join** link. For local
 packaging and the release checklist, see
 [`packaging/README.md`](packaging/README.md).
