@@ -60,6 +60,9 @@ it; **Options → Look** gives you the new things.
 - Windows x64 installer: `Allegiance-win-x64-complete-setup.exe`.
 - Linux x64 portable: `Allegiance-linux-x64-complete.tar.xz`.
 
+The complete edition is new. We could not try the Windows one on a computer with a graphics card before the release: if something does not work, please tell us, and
+take the normal installer meanwhile.
+
 Extract the entire archive and run `allegiance.sh` (Linux) or `play.bat`
 (Windows), or open `AllegianceCore.app` (macOS 14+). .NET, native FreeAllegiance artwork, the new sky and the planets are included.
 Read `README-PLAYERS.txt` for server/pilot configuration, system libraries and
