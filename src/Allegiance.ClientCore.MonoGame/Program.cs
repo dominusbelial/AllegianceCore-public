@@ -66,7 +66,8 @@ else if (Allegiance.SinglePlayer.ServeCommand.Wanted(args))
     return await Allegiance.SinglePlayer.ServeCommand.RunAsync(args);
 }
 else
-    await ClientUpdateBootstrap.RunAsync(args);
+    // Waited for, not awaited: after an await the rest of Main runs on a pool thread, and macOS ends a program that opens its window there.
+    ClientUpdateBootstrap.RunAsync(args).GetAwaiter().GetResult();
 
 PlayerConfig? savedPlayer = null;
 bool lobbyFromSavedPlayer = false;   // P947 — the no-args --lobby seed is a saved value
