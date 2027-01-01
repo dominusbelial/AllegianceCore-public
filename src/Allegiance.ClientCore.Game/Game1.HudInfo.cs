@@ -247,6 +247,11 @@ public sealed partial class Game1
         return (0, 0);
     }
 
+    /// <summary>How many pieces an entry of the hold is. Only ammunition, fuel and things to launch are counted; a gun, a shield or
+    /// a nanite is one piece, though its amount on the wire can be 32767 ("as many as fit").</summary>
+    internal static int Pieces(DataPartTypeIGC? part, int amount)
+        => part is not { } p || p.Type is DataPartTypeIGC.Pack or DataPartTypeIGC.ChaffLauncher
+            || p.Type.EquipmentType is EquipmentType.Magazine or EquipmentType.Dispenser ? amount : 1;
 
     /// <summary>P626 — draw the in-flight cargo/inventory readout: the selected
     /// part (the one NextCargo/NextPart/PrevPart highlight and DropCargo drops)
@@ -269,7 +274,7 @@ public sealed partial class Game1
         string Name(short part) => ResolveFlightPart(part)?.Name ?? $"Part #{part}";
         var sb = new System.Text.StringBuilder("CARGO:");
         var hold = cargo.Where(c => CargoSelector.IsCargoMount(c.MountId)).GroupBy(c => c.PartId)
-            .Select(g => $" {Name(g.Key)} x{g.Sum(c => c.Amount)}");
+            .Select(g => $" {Name(g.Key)} x{g.Sum(c => Pieces(ResolveFlightPart(g.Key), c.Amount))}");
         sb.Append(string.Join(",", hold));
         if (InfoOptions.CargoMount >= 0)
         {
@@ -278,7 +283,7 @@ public sealed partial class Game1
         else
         {
             var (pid, amt) = CargoAt(cargo, InfoOptions.CargoMount);
-            sb.Append($"  >> SELECTED {Name(pid)} x{amt} (Ctrl+, drop)");
+            sb.Append($"  >> SELECTED {Name(pid)} x{Pieces(ResolveFlightPart(pid), amt)} (Ctrl+, drop)");
         }
 
         string line = sb.ToString();
@@ -514,7 +519,7 @@ public sealed partial class Game1
             && ResolveFlightPart(p.PartId)?.EquipmentType == EquipmentType.Weapon))
             text += $"  [{p.MountId + 1}:{ResolveFlightPart(p.PartId)?.Name ?? $"#{p.PartId}"}]";
         if (InfoOptions.InventorySelection is { } selected && inventory.Contains(selected))
-            text += $"  PART: {ResolveFlightPart(selected.PartId)?.Name ?? $"#{selected.PartId}"} @{unchecked((sbyte)selected.MountId)} x{selected.Amount}";
+            text += $"  PART: {ResolveFlightPart(selected.PartId)?.Name ?? $"#{selected.PartId}"} @{unchecked((sbyte)selected.MountId)} x{Pieces(ResolveFlightPart(selected.PartId), selected.Amount)}";
         return _infoPartsText = text;
     }
 
