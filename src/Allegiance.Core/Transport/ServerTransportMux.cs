@@ -41,6 +41,7 @@ public class ServerTransportMux(ITransportSite site) : IServerTransport, ISendPo
     public bool IsConnected => _running && _listeners.All(l => l.Transport.IsConnected);
     public EgressAccounting? Egress => _listeners.FirstOrDefault()?.Transport.Egress;
     public ReliableTelemetry? Reliable => _listeners.FirstOrDefault()?.Transport.Reliable;
+    public long BytesToOthers => _listeners.Sum(l => l.Transport.BytesToOthers);
     public long TotalWrittenBytes => _listeners.Sum(l => l.Transport.TotalWrittenBytes);
     public long TotalEnqueuedBytes => _listeners.Sum(l => l.Transport.TotalEnqueuedBytes);
     public void Host(ushort port = 0) => Host(port, null);

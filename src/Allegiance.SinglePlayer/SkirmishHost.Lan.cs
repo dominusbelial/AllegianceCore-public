@@ -8,8 +8,10 @@ public sealed partial class SkirmishHost
     // Read-only local interface enumeration; no route probing, firewall detection, or NAT changes.
     public string[] JoinAddresses => NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-        .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork)
+        .Select(n => n.GetIPProperties())
+        .OrderBy(p => p.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork) ? 0 : 1)   // HO1: the home network before virtual ones
+        .SelectMany(p => p.UnicastAddresses)
+        .Where(a => a.Address.AddressFamily == AddressFamily.InterNetwork && !(a.Address.GetAddressBytes() is [169, 254, ..]))
         .Select(a => $"{a.Address}:{Port}").Distinct().ToArray();
 
     private long _lanStatusAt;

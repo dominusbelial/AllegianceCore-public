@@ -39,6 +39,7 @@ public sealed partial class Game1
     protected override void OnExiting(object sender, ExitingEventArgs args)
     {
         base.OnExiting(sender, args);
+        if (HostKeepsWindowOpen()) args.Cancel = true;   // HO1 — a question first
         _mouseCaptureExiting = !args.Cancel;
         _relativeMouse.SetOwner(MouseCaptureOwner.None);
         IsMouseVisible = true;

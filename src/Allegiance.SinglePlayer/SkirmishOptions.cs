@@ -24,6 +24,14 @@ public sealed record SkirmishOptions
     /// <summary>Explicit multiplayer exposure; ordinary skirmishes remain loopback only.</summary>
     public bool HostLan { get; init; }
     public bool HostInternet { get; init; }
+    /// <summary>HO1 — a hosted game nobody on this computer plays in: bots fill both sides, their commanders command, friends join beside them.</summary>
+    public bool HostOnly { get; init; }
+    /// <summary>One match, then the server waits with everybody in the lobby instead of starting the next.</summary>
+    public bool SingleMatch { get; init; }
+    /// <summary>HO1 — the fleets a hosted game may have. More than Medium depends on the computer: <see cref="HostAdvice"/> warns, nothing forbids.</summary>
+    public static readonly SkirmishSize[] HostSizes = [SkirmishSize.Small, SkirmishSize.Medium, SkirmishSize.Large, SkirmishSize.Epic];
+    /// <summary>Places on each side of a hosted game beyond its bots; the bots' commander and scout pilot take some of them.</summary>
+    public const int HostExtraSeats = 6;
     public string InternetLobbyUrl { get; init; } = "";
     public const int DefaultHostPort = 6073;
     public int HostPort { get; init; } = DefaultHostPort;
@@ -126,7 +134,7 @@ public sealed record SkirmishOptions
     /// watched, the others begin in the hangar. The player's own menu always asks (<see cref="SkirmishScreenModel"/>).</summary>
     public SkirmishStart Start
     {
-        get => _start ?? (Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand ? SkirmishStart.Watch : SkirmishStart.Hangar);
+        get => HostOnly ? SkirmishStart.Watch : _start ?? (Size is SkirmishSize.Large or SkirmishSize.Epic or SkirmishSize.Grand ? SkirmishStart.Watch : SkirmishStart.Hangar);
         init => _start = value;
     }
     /// <summary>The older yes/no form of <see cref="Start"/>, for benchmarks, tools and hosting.</summary>
@@ -286,10 +294,11 @@ public sealed record SkirmishOptions
             if (TechMode != "research" || Seed is not null || Sizing is not null || StartCountdownSeconds is not null
                 || ResearchSpeed != 1 || Speed != SkirmishSpeed.Normal || GoalRotation is not null)
                 throw new ArgumentException("LAN hosting requires research tech and normal speed; benchmark and test overrides are unavailable.");
-            if (StartAsSpectator || SpectatorDefault) throw new ArgumentException("The LAN host must join as a normal pilot.");
-            if (Size is not (SkirmishSize.Small or SkirmishSize.Medium))
-                throw new ArgumentException("LAN hosting supports Small or Medium fleets.");
+            if (StartAsSpectator && !HostOnly || SpectatorDefault) throw new ArgumentException("The LAN host must join as a normal pilot.");
+            if (HostOnly && Commander == SkirmishCommander.You) throw new ArgumentException("Nobody plays on this computer, so the AI commands.");
+            if (!HostSizes.Contains(Size)) throw new ArgumentException($"A hosted game can be {string.Join(", ", HostSizes)}.");
         }
+        else if (HostOnly) throw new ArgumentException("A game without a player here must be hosted for others.");
         var sizing = Sizing ?? new SkirmishSizing();
         return new()
         {
@@ -302,7 +311,9 @@ public sealed record SkirmishOptions
             // All owned pilots, commanders and probes originate from loopback.
             Transport = new()
             {
-                MaxConnections = HostLan ? 128 : Math.Max(1024, TeamSize * 2 + 32),
+                // HO1 — the bots of this computer need more places in a larger game; a guest's address never gets more than 64.
+                MaxConnections = HostLan ? Math.Max(128, TeamSize * 2 + 68) : Math.Max(1024, TeamSize * 2 + 32),
+                MaxConnectionsLoopback = HostLan ? Math.Max(64, TeamSize * 2 + 32) : null,
                 MaxConnectionsPerIp = HostLan ? 64 : Math.Max(64, TeamSize * 2 + 32),
                 Protocol = HostLan ? "udp" : "tcp",
                 Mode = sizing.TransportMode,
@@ -335,7 +346,7 @@ public sealed record SkirmishOptions
             {
                 TestUnlock = new() { Enabled = !HostLan && TechMode == "unlocked", Money = 1_000_000 },
                 AdminCheats = !HostLan && Seed is not null ? new() { Enabled = true, AllowNames = [Benchmark.BenchmarkCommand.PilotName] } : null,
-                TimeDilation = "auto", AutoNextMatch = new() { Enabled = true }, FinalExplosionSeconds = 6,
+                TimeDilation = "auto", AutoNextMatch = new() { Enabled = !SingleMatch, SingleMatch = SingleMatch }, FinalExplosionSeconds = 6,
                 TestHarness = new() { Enabled = !HostLan && TechMode == "unlocked", Money = 1_000_000, IgnoreTechGate = TechMode == "unlocked" }
             },
             Games = [new()
@@ -345,7 +356,7 @@ public sealed record SkirmishOptions
                 Name = HostLan ? GameName.Trim() : "Skirmish", Password = HostLan ? Password : "", Map = Map, MapSeed = Seed, MapGen = MapGen, Teams = 2, CivIds = PlayerSide == 0 ? [PlayerCiv, EnemyCiv] : [EnemyCiv, PlayerCiv],
                 SideNames = PlayerSide == 0 ? [playerRace, enemyRace] : [enemyRace, playerRace],
                 // Worker probes and the research commander may occupy additional seats.
-                MaxPlayersPerTeam = TeamSize + (HostLan ? 6 : 10), MaxTeamImbalance = HostLan ? 1 : 0x7fff,
+                MaxPlayersPerTeam = TeamSize + (HostLan ? HostExtraSeats : 10), MaxTeamImbalance = HostLan ? 1 : 0x7fff,
                 ResearchPlans = new() { [0] = "auto", [1] = "auto" },
                 // P798 — native fog on the rig scale: the bot scouts unveil the map
                 // and the clash forms around the resources they find.

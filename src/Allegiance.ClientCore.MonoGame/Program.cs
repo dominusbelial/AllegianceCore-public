@@ -59,6 +59,12 @@ if (args.Contains("--check-assets") || args.Contains("--asset-census"))
 // anything of the application loads.
 if (joinLaunch.IsLinkLaunch)
     Allegiance.Update.UpdateApplier.ApplyPendingIfAny(AppContext.BaseDirectory, Console.Out);
+else if (Allegiance.SinglePlayer.ServeCommand.Wanted(args))
+{
+    // HO1 — a server without a window. It too puts a waiting update in place, and asks nothing over the network.
+    Allegiance.Update.UpdateApplier.ApplyPendingIfAny(AppContext.BaseDirectory, Console.Out);
+    return await Allegiance.SinglePlayer.ServeCommand.RunAsync(args);
+}
 else
     await ClientUpdateBootstrap.RunAsync(args);
 

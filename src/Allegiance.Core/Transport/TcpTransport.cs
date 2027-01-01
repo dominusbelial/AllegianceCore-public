@@ -209,6 +209,13 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
     //                           phase (the pre-OnPeerJoined window).
     public static int MaxConnections { get; set; } = 1024;
     public static int MaxConnectionsPerIp { get; set; } = 64;
+    /// <summary>HO1 — this computer's own address when it differs; null = as every other.</summary>
+    public static int? MaxConnectionsLoopback { get; set; }
+    public static int MaxConnectionsFrom(IPAddress address) => MaxConnectionsLoopback is { } own
+        && IPAddress.IsLoopback(address) ? own : MaxConnectionsPerIp;
+
+    /// <summary>HO1 — bytes written to other computers since the start; this computer's bots do not count.</summary>
+    public long BytesToOthers => Interlocked.Read(ref _sendCounters.ToOthers);
     public static int MaxPendingHandshake { get; set; } = 256;
 
     // P312: the greeting body is just a player name (a few dozen bytes), so a
@@ -782,9 +789,9 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
                         {
                             LogCapRefusal(client, $"total connection cap {MaxConnections} reached");
                         }
-                        else if (perIp >= MaxConnectionsPerIp)
+                        else if (perIp >= MaxConnectionsFrom(remote))
                         {
-                            LogCapRefusal(client, $"per-IP cap {MaxConnectionsPerIp} reached for {remote}");
+                            LogCapRefusal(client, $"per-IP cap {MaxConnectionsFrom(remote)} reached for {remote}");
                         }
                         else if (_pendingGreets >= MaxPendingHandshake)
                         {
@@ -2510,7 +2517,11 @@ public sealed class TcpTransport : IServerTransport, ISendPoolDiagnostics
                 // no-progress liveness clock so a slow-but-flowing peer is never cut.
                 Interlocked.Exchange(ref _lastWriteProgressUtcTicks, DateTime.UtcNow.Ticks);
                 Interlocked.Add(ref _writtenBytes, n);
-                if (Counters is { } counters) Interlocked.Add(ref counters.Written, n);
+                if (Counters is { } counters)
+                {
+                    Interlocked.Add(ref counters.Written, n);
+                    if (!IsLoopback) Interlocked.Add(ref counters.ToOthers, n);   // HO1
+                }
                 Egress?.Record(_inflight!.AsSpan(0, _inflightLength), EgressHarness, _inflightStream, EgressEvent.Sent, _inflightOffset, n);
                 _inflightOffset += n;
                 if (_inflightOffset >= _inflightLength)

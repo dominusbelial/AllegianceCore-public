@@ -932,11 +932,51 @@ both archives and checks an extracted Linux and Windows bundle before uploading
 a release. Manual `workflow_dispatch` only builds artifacts. Codex leaves the
 working tree for Claude's review and never tags, pushes or publishes.
 
+## Host a game from the start window
+
+**Host a game** on the first page of the start window has everything in one place.
+
+- **Home network** or **Internet**: who can join. The internet needs a lobby that allows games of players; type
+  its address, there is none built in. See [below](#host-for-internet-friends-without-router-changes) for what it can do.
+- Name, password, size, how well the bots fly, both races, who commands your side, and the port. The game remembers
+  all of them except the password.
+- **Host and play** opens the game to others and starts it here, with you in it.
+- **Only host** runs the game for your friends while nobody plays on this computer. Bots fill both sides. The window
+  shows the addresses to give to your friends, who is there, the match time and how hard the computer works. After a
+  match the next one starts, unless "After a match" says Stop. **Stop**, or closing the window, ends the game
+  for everybody; the window asks first.
+
+Nothing listens on the network before you press one of the two buttons.
+
+### Without a window
+
+The same program hosts on a computer without a screen, for example over ssh:
+
+```bash
+./allegiance.sh --serve --name "Friday night" --size medium --password-file password.txt
+```
+
+On Windows use `play.bat --serve ...`. `--serve-help` lists every option. They can also stand in a file:
+
+```bash
+./allegiance.sh --serve-config friday.json
+```
+
+```json
+{ "name": "Friday night", "size": "medium", "difficulty": "hard", "enemyRace": "Bios", "passwordFile": "password.txt" }
+```
+
+It writes one line for each thing that happens: ready with its addresses, who joins and leaves, results, and every
+five minutes the load. Ctrl+C ends it cleanly, and so does the `TERM` signal of a service manager. The exit code says
+what went wrong: 1 the game broke, 2 a wrong option, 3 the port is taken, 4 the artwork is missing, 5 the lobby
+refused or did not answer.
+
+`--password` works too, but other users of the same computer can read it in the list of running programs.
+
 ## Host a LAN game
 
 The main menu's **Host LAN game** runs the server inside your client and supplies
-its bots. Choose a name, optional password and port; Small or Medium fleets are
-available. Your friends join beside the bots using **Play LAN / Find Server** or
+its bots. Choose a name, optional password, port and fleet size, from Small to Epic. Your friends join beside the bots using **Play LAN / Find Server** or
 **Direct Connect**. The host's status bar shows addresses, game port and current
 players (humans and bots). Guest password entry is **Tab** on either join screen.
 See [the hosting quickstart](../QUICKSTART.md#host-friends-from-the-client) for
@@ -979,7 +1019,7 @@ may start a second client; there is no forwarding to an existing process.
 
 Start the client with `--lobby https://lobby.example.org` (use your community's
 actual lobby), then choose **Host internet game**. Choose a name, optional
-password, game port and Small/Medium fleet, and start. The host joins as a normal
+password, game port and fleet size, and start. The host joins as a normal
 pilot; friends choose **Play Online** on that same lobby, select the
 **[player hosted]** listing and join. In the browser, **Tab** edits the optional
 game password; **Enter** finishes editing, then **Enter** joins. Classic and

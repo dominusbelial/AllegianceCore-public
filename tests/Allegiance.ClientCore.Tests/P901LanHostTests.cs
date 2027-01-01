@@ -137,7 +137,7 @@ public sealed class P901LanLiveTests(ITestOutputHelper output)
         using var tcp = kind == "tcp" ? new TcpListener(IPAddress.Any, port) : null;
         tcp?.Start();
         using var udp = kind == "tcp" ? null : new UdpClient(kind == "udp" ? port : port + 1);
-        var error = await Assert.ThrowsAsync<IOException>(() => SkirmishHost.StartAsync(new() { HostLan = true, HostPort = port }));
+        var error = await Assert.ThrowsAsync<HostPortException>(() => SkirmishHost.StartAsync(new() { HostLan = true, HostPort = port }));
         Assert.Contains("port", error.Message, StringComparison.OrdinalIgnoreCase);
         if (kind != "tcp") { using var retry = new TcpListener(IPAddress.Any, port); retry.Start(); }
     }
@@ -213,6 +213,38 @@ public sealed class P901LanLiveTests(ITestOutputHelper output)
         using var tcp = new TcpListener(IPAddress.Any, port); tcp.Start();
         using var udp = new UdpClient(port); using var discovery = new UdpClient(port + 1);
         output.WriteLine("Next match migrated all guests; shutdown reason delivered; all owned processes exited; TCP, UDP and discovery ports rebound.");
+    }
+
+    /// <summary>HO1 — a game nobody on the host's computer plays in: bots on both sides, a guest who comes and goes, the next match, a clean end.</summary>
+    [SkippableFact]
+    public async Task A_host_without_a_pilot_starts_tells_who_is_there_goes_on_after_a_result_and_ends_cleanly()
+    {
+        Require.Artwork();
+        int port = FreePort();
+        var options = new HostSetup().Create(hostOnly: true) with { HostPort = port, Password = "lan-test", Goals = new MissionGoals { GameLengthSeconds = 60 } };
+        var game = HostedGame.Start(options);
+        try
+        {
+            await Until(() => game.Completion.IsFaulted || game.Status.Match is { Stage: MissionStage.Started, Bots: >= 10 }, 150);
+            if (game.Completion.IsFaulted) await game.Completion;
+            Assert.Empty(game.Status.Match!.People);
+            using var guest = Guest.Start((ushort)port, "discovery", "udp", "HO1 friend", 1);
+            await guest.WaitSeated();
+            await Until(() => game.Status.Match!.People is [{ Name: "HO1 friend", Side: not null }], 10);
+            await Until(() => game.Status.Load is { StepMs: > 0, Cpu: > 0 }, 10);
+            await Until(() => game.Status.LastResult is { Match: 1, Seconds: > 0 }, 120);
+            await Until(() => game.Status.Match is { Stage: MissionStage.Started }, 120);
+            output.WriteLine($"{game.Status.LastResult}; {game.Status.Load!.Describe()}; step {game.Status.Load.StepMs:F1} ms");
+            game.Stop();
+            await game.Completion.WaitAsync(TimeSpan.FromSeconds(20));
+            await guest.Process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(15));
+            await guest.DrainOutput();
+            Assert.Contains("LOST ServerShutdown", guest.Lines);
+        }
+        finally { game.Stop(); await Task.WhenAny(game.Completion, Task.Delay(20000)); }
+        Assert.Equal(HostPhase.Ended, game.Status.Phase);
+        using var tcp = new TcpListener(IPAddress.Any, port); tcp.Start();
+        using var udp = new UdpClient(port); using var discovery = new UdpClient(port + 1);
     }
 
     static bool Exited(int pid)

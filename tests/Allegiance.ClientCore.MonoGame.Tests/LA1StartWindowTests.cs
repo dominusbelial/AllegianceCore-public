@@ -527,6 +527,26 @@ public sealed class LA1StartWindowTests : IDisposable
         Assert.Equal("yes", SystemLooks.Ask("echo", "yes")?.Trim());
     }
 
+    // ── the Host page (HO1) ─────────────────────────────────────────────
+
+    [Theory]
+    [InlineData(960, 540)] [InlineData(960, 600)] [InlineData(1180, 640)]
+    public void The_first_page_and_a_page_of_texts_fit_a_small_launcher(float width, float height)
+    {
+        StartRow Button(string name) => new(name, null, null, _ => { }, Button: true);
+        StartRow Text(string name) => new(name, "", null, _ => { }, Entry: true);
+        var first = LauncherLayout.Of(new([Button("Modern"), Button("Classic")], 0, Button("Play"), null, [Button("Host a game"), Button("Settings")], [], [], 0), width, height, 0);
+        Assert.All(first.Items, i => Assert.True(i.Place.Y >= first.Version.Bottom && i.Place.Bottom <= first.Note.Y));
+        var page = LauncherLayout.Of(new([Button("Home network"), Button("Internet")], 1, null, Button("Back"), [Button("Host and play"), Button("Only host")],
+            [new("The game", [Text("Game name"), Text("Password"), Text("Lobby address")]), new("The battle", [.. Enumerable.Range(0, 5).Select(i => Text("b" + i))]), new("More", [Text("Port"), Text("After")])], [], 0), width, height, 0);
+        Assert.All(page.Items, i => Assert.True(i.Place.Bottom <= page.Note.Y && i.Place.Right <= width));
+        foreach (var a in page.Items) foreach (var b in page.Items)
+            if (!ReferenceEquals(a, b)) Assert.False(a.Place.X < b.Place.Right && b.Place.X < a.Place.Right && a.Place.Y < b.Place.Bottom && b.Place.Y < a.Place.Bottom, a.Id + " lies over " + b.Id);
+        Assert.Equal(10, page.Items.Count(i => i.Kind == ItemKind.Entry));
+        // A text row is never taken for a switch, whatever was typed.
+        Assert.Null(Text("Password") with { Value = "on" } is var row ? row.On : true);
+    }
+
     // ── back to the defaults ────────────────────────────────────────────
 
     [Fact]
@@ -543,6 +563,7 @@ public sealed class LA1StartWindowTests : IDisposable
         SettingsReset.Reset(prefs, SettingsReset.KeptPreferences);
         Assert.Equal(("Keeps", "example.org", true, 100, true, true), (prefs.Pilot, prefs.Server, prefs.RecordMatches, prefs.RecordingLimitMb, prefs.FinishedTraining, prefs.Remodelled));
         Assert.Equal(["a"], prefs.Recent); Assert.Equal(["pack"], prefs.LookPacks);
+        prefs.Host = new(GameName: "Friday"); SettingsReset.Reset(prefs, SettingsReset.KeptPreferences); Assert.Equal("Friday", prefs.Host?.GameName);   // HO1
         Assert.Equal((new IntroPreferences().MouseSensitivity, false, null, null, null, true), (prefs.MouseSensitivity, prefs.SkipStartWindow, prefs.LauncherTheme, prefs.Window, prefs.Visuals, prefs.Music));
     }
 
@@ -585,13 +606,22 @@ public sealed class LA1StartWindowTests : IDisposable
     [Trait("Requires", "Artwork")]
     [Trait("Tier", "Live")] // Starts the real client; longer than the Fast tier allows.
     [SkippableFact]
-    public async Task The_start_window_works_in_the_real_client()
+    public Task The_start_window_works_in_the_real_client() => Proof("check");
+
+    /// <summary>HO1 — "Only host" and "Host and play" from the start window, with real games and their bots.</summary>
+    [Trait("Requires", "Gpu")]
+    [Trait("Requires", "Artwork")]
+    [Trait("Tier", "Live")]
+    [SkippableFact]
+    public Task Both_ways_to_host_work_in_the_real_client() => Proof("host-check");
+
+    private static async Task Proof(string what)
     {
         Require.Artwork();
         string repo = Repo();
         var start = new ProcessStartInfo("dotnet") { RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = repo };
         start.ArgumentList.Add(Path.Combine(repo, "tools/la1-start-proof/bin/Debug/net10.0/la1-start-proof.dll"));
-        start.ArgumentList.Add("check");
+        start.ArgumentList.Add(what);
         start.Environment["SDL_VIDEODRIVER"] = "offscreen"; start.Environment["ALSOFT_DRIVERS"] = "null"; start.Environment["SDL_AUDIODRIVER"] = "dummy";
         using var process = Process.Start(start)!;
         var stdout = process.StandardOutput.ReadToEndAsync(); var stderr = process.StandardError.ReadToEndAsync();

@@ -96,6 +96,9 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
     public ConnectionId LocalId => ConnectionId.Me;
     public ushort UdpPort => BoundPort;
     public ushort BoundPort => _host ? _boundPort : (ushort)0;
+    /// <summary>HO1 — of these, what went to other computers.</summary>
+    public long BytesToOthers => Interlocked.Read(ref _toOthers);
+    private long _toOthers;
     public long TotalWrittenBytes => Interlocked.Read(ref _written);
     public long TotalEnqueuedBytes => Interlocked.Read(ref _enqueued);
     public long TotalReceivedBytes => Interlocked.Read(ref _received);
@@ -363,7 +366,7 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
             if (!_endpoints.TryGetValue(ep, out var peer))
             {
                 if (_peers.Count >= TcpTransport.MaxConnections || _peers.Values.Count(p => !p.Published) >= TcpTransport.MaxPendingHandshake || _retired.Count >= 4096 ||
-                    _peers.Values.Count(p => p.Endpoint.Address.Equals(ep.Address)) >= TcpTransport.MaxConnectionsPerIp) return;
+                    _peers.Values.Count(p => p.Endpoint.Address.Equals(ep.Address)) >= TcpTransport.MaxConnectionsFrom(ep.Address)) return;
                 peer = new Peer(new ConnectionId(++_nextId), ep, token);
                 _peers.Add(peer.Id, peer);
                 _endpoints.Add(ep, peer);
@@ -731,6 +734,7 @@ public sealed partial class UdpTransport : IServerTransport, IUdpReceiveDiagnost
             int n = _socket!.SendTo(data, _socket.AddressFamily == AddressFamily.InterNetwork
                 ? new IPEndPoint(endpoint.Address.MapToIPv4(), endpoint.Port) : endpoint);
             Interlocked.Add(ref _written, n);
+            if (!IPAddress.IsLoopback(endpoint.Address)) Interlocked.Add(ref _toOthers, n);
             _packetCounts[data[4]]++;
             _packetBytes[data[4]] += n;
             if (data[4] > (byte)Kind.Accept)

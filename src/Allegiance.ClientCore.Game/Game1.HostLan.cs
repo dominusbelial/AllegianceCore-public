@@ -202,6 +202,7 @@ public sealed partial class Game1
                         var choices = _hostLanScreen.CreateOptions();
                         _skirmishError = "";
                         string pilot = _pilotBuf.Length > 0 ? _pilotBuf.ToString() : _playerName;
+                        KeepHostChoices();
                         BeginSkirmish(choices, pilot);
                     }
                     catch (ArgumentException ex) { _skirmishError = ex.Message; }

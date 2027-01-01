@@ -13,7 +13,7 @@ public static class SettingsReset
     public static readonly string[] KeptPreferences =
     [
         nameof(IntroPreferences.Server), nameof(IntroPreferences.Port), nameof(IntroPreferences.Pilot), nameof(IntroPreferences.Lobby), nameof(IntroPreferences.Benchmark),
-        nameof(IntroPreferences.Recent), nameof(IntroPreferences.Skirmish), nameof(IntroPreferences.QuickSkirmishSize), nameof(IntroPreferences.Challenges),
+        nameof(IntroPreferences.Recent), nameof(IntroPreferences.Skirmish), nameof(IntroPreferences.Host), nameof(IntroPreferences.QuickSkirmishSize), nameof(IntroPreferences.Challenges),
         nameof(IntroPreferences.ShowStartupTrainingSuggestion), nameof(IntroPreferences.FinishedTraining), nameof(IntroPreferences.PilotDescription),
         nameof(IntroPreferences.LookPacks), nameof(IntroPreferences.RemodelOfferDismissed), nameof(IntroPreferences.RecordMatches), nameof(IntroPreferences.RecordingLimitMb),
         nameof(IntroPreferences.PerfPanelShown), nameof(IntroPreferences.ChatFilterPlayersOnly),

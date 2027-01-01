@@ -1,3 +1,7 @@
+using Allegiance.Core.Identity;
+using Allegiance.Core.Model;
+using Allegiance.Core.Sim;
+using Allegiance.Core.Transport;
 using Allegiance.Core.Wire;
 
 namespace Allegiance.Server;
@@ -22,4 +26,34 @@ public sealed partial class Server
             AfterQueuedSends(() => _host.Transport!.ClosePeerAfterFlush(peer.Key));
         }
     }
+
+    /// <summary>HO1 — bytes sent to other computers since the start.</summary>
+    internal long BytesToOthers => _host?.Transport?.BytesToOthers ?? 0;
+
+    /// <summary>HO1 — how long this match has run; 0 before its start.</summary>
+    internal double MatchSeconds(Mission mission) => _gameStartedAt.TryGetValue(mission, out double start) ? _simNow - start : 0;
+
+    /// <summary>HO1 — for the person who hosts. Under the host's tick lock. A bot is one of this computer's own connections with a bot's name:
+    /// a guest who uses a bot's name is still a person.</summary>
+    internal HostedMatch DescribeHostedMatch()
+    {
+        var mission = Missions[0];
+        var people = new List<HostedPerson>();
+        int bots = 0;
+        void Count(ConnectionId peer, string name, string? side)
+        {
+            if (BotNameRules.IsBot(_config.PlayLog.BotNames, name) && _host.Transport?.IsPeerLoopback(peer) == true) bots++;
+            else people.Add(new(new string([.. name.Select(c => char.IsControl(c) ? '?' : c)]), side));
+        }
+        foreach (var (peer, live) in _peerShips) Count(peer, live.Ship.Name ?? "", mission.Sides.FirstOrDefault(s => s.Id == live.Ship.SideId)?.Name);
+        foreach (var (peer, waiting) in _pendingSideSelect) Count(peer, waiting.Request.CharacterName ?? "", null);
+        return new(mission.Stage, MatchSeconds(mission), bots, people, _timeScale);
+    }
 }
+
+/// <summary>HO1 — somebody in a hosted game. No side yet: still choosing one.</summary>
+public sealed record HostedPerson(string Name, string? Side);
+
+/// <summary>HO1 — a hosted game at one moment.</summary>
+/// <param name="Speed">1, or less while the server slows the game down to keep up.</param>
+public sealed record HostedMatch(MissionStage Stage, double Seconds, int Bots, IReadOnlyList<HostedPerson> People, double Speed);

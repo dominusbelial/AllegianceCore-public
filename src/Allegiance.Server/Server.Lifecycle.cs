@@ -2126,6 +2126,7 @@ public sealed partial class Server
         if (!string.IsNullOrEmpty(env) && int.TryParse(env, out var eplt) && eplt >= 0) preLogonTo = eplt;
         TcpTransport.MaxConnections = maxConn;
         TcpTransport.MaxConnectionsPerIp = perIp;
+        TcpTransport.MaxConnectionsLoopback = tc?.MaxConnectionsLoopback is { } own && own > 0 ? own : null;   // HO1
         TcpTransport.MaxPendingHandshake = pendHs;
         TcpTransport.ServerInboundMaxFrame = maxFrame;
         TcpTransport.DataFrameReadTimeout = TimeSpan.FromSeconds(dataFrameTo);

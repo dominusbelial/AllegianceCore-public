@@ -476,12 +476,14 @@ public sealed partial class Game1
         switch (IntroScreenModel.Activate(IntroEntries, _introIndex))
         {
             case IntroCommand.HostLan:
+                RememberHostChoices();   // HO1
                 _hostLanScreen.UseInternetLobby(null);
                 _introView = IntroView.HostLan;
                 _skirmishError = "";
                 break;
             case IntroCommand.HostInternet:
                 // P947 — the resolved _lobbyUrl + the built-in default fallback.
+                RememberHostChoices();
                 _hostLanScreen.UseInternetLobby(LobbyUrl.EffectiveUrl(_lobbyUrl));
                 _introView = IntroView.HostLan;
                 _skirmishError = "";

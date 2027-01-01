@@ -69,6 +69,9 @@ under Advanced everything else.
 start window off; --start-window shows it again. If the picture does not work
 after a change, start once with --safe-settings (1280x720 in a window).
 Single Player -> Skirmish runs entirely on your machine with the bundled host.
+"Host a game" in the start window opens a game to friends, with you in it or
+without. On a computer without a screen, start the game with --serve; the
+options are listed by --serve-help. Ctrl+C ends it.
 Server/Port remember a Direct Connect destination; Lobby sets the multiplayer
 directory URL supplied by your operator (the default is local). No public server
 is promised. Command-line overrides:

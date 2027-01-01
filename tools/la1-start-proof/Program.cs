@@ -7,6 +7,10 @@
 //       The first page, the settings and both questions, light and dark, on a monitor of that size with that desktop scaling.
 //   la1-start-proof controls OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
 //       The Controls tab (list, taking a key, a taken key, a search) and Normal with VR off and on.
+//   la1-start-proof host-check
+//       HO1: "Only host" and "Host and play" with real games and their bots. Run by LA1StartWindowTests in the Live tier.
+//   la1-start-proof host OUT_DIR WIDTHxHEIGHT@PERCENT[,...]
+//       HO1: the Host page, its question, and a running game with made-up numbers.
 //   la1-start-proof menus OUT_DIR WIDTHxHEIGHT[,...]
 //       Main menu, options, find server, skirmish setup and more, Modern and Classic.
 //   la1-start-proof sides OUT_DIR WIDTHxHEIGHT[,...]
@@ -40,6 +44,7 @@ try
     switch (args)
     {
         case ["check"]: Check.Run(work); break;
+        case ["host-check"]: Check.Hosting(); break;
         case ["pictures", var output, var sizes]:
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size);
@@ -47,6 +52,10 @@ try
         case ["controls", var output, var sizes]:
             Directory.CreateDirectory(output);
             foreach (string size in sizes.Split(',')) Pictures(output, size, controls: true);
+            break;
+        case ["host", var output, var sizes]:
+            Directory.CreateDirectory(output);
+            foreach (string size in sizes.Split(',')) Pictures(output, size, host: true);
             break;
         case ["version", var output, var sizes]:
             Directory.CreateDirectory(output);
@@ -66,7 +75,7 @@ try
 catch (Exception e) { Console.Error.WriteLine(e); return 1; }
 finally { Directory.Delete(work, true); }
 
-static void Pictures(string output, string screen, bool controls = false, bool version = false, bool noShip = false)
+static void Pictures(string output, string screen, bool controls = false, bool version = false, bool noShip = false, bool host = false)
 {
     int[] at = screen.Split('x', '@').Select(int.Parse).ToArray();
     Environment.SetEnvironmentVariable("ALLEGIANCE_HUD_DISPLAY_SCALE", (at[2] / 100f).ToString());
@@ -94,6 +103,7 @@ static void Pictures(string output, string screen, bool controls = false, bool v
         return;
     }
     client.PodReady();
+    if (host) { Host.Pictures(client, Both); return; }
     if (controls) { Controls.Pictures(client, Both); return; }
     if (version)
     {
@@ -266,6 +276,14 @@ internal static class Check
     private static Game1.LaunchOptions Start(WindowChoice? window = null, bool safe = false)
         => new() { Intro = true, StartWindow = true, DefaultWindow = !safe, PlayerName = "Pilot", Window = window, SafeSettings = safe, VrSoftware = Vr.Found };
 
+    public static void Hosting()
+    {
+        Client.FreshProfile();
+        using (var client = new Client(Start())) Host.Run(client);
+        using (var client = new Client(Start())) Host.Play(client);
+        Console.WriteLine($"LA1_PASS {_checks} checks");
+    }
+
     public static void Run(string work)
     {
         Client.FreshProfile();
@@ -277,7 +295,7 @@ internal static class Check
             desktop = client.Get<IReadOnlyList<MonitorInfo>>("_monitors")[0].Desktop;
             var device = client.Get<GraphicsDeviceManager>("_graphics");
             Is(!device.IsFullScreen && !client.Game.Window.IsBorderless && client.Size.Item1 < desktop.Width && client.Size.Item2 < desktop.Height, $"the launcher is a plain window, {client.Size}");
-            Is(client.Layout.Items.Select(i => i.Id).Order().SequenceEqual(new[] { "Button:Settings", "Play:Play", "Tab:Classic", "Tab:Modern" }), "the first page has Play, Settings, Modern and Classic");
+            Is(client.Layout.Items.Select(i => i.Id).Order().SequenceEqual(new[] { "Button:Host a game", "Button:Settings", "Play:Play", "Tab:Classic", "Tab:Modern" }), "the first page has Play, Host a game, Settings, Modern and Classic");
             Is((string)client.Call("StartSummary")! == $"Modern, Best, borderless {desktop}", "a new player's line: " + client.Call("StartSummary"));
             client.PodReady();
             ShipTurn(client);
@@ -302,6 +320,7 @@ internal static class Check
         using (var client = new Client(Start()))
         {
             Walk(client);
+            Host.Page(client);
             Normal(client);
             Windows(client, desktop);
         }
@@ -458,7 +477,7 @@ internal static class Check
             foreach (var item in client.Layout.Items.Where(i => i.Kind != ItemKind.Section)) Is(seen.Contains(item.Id), $"{name}: the keys reach {item.Id}, only {string.Join(", ", seen)}");
         }
         Page("first");
-        client.Choose("Play:Play"); client.Press(Keys.Down); client.Press(Keys.Enter);
+        client.Choose("Play:Play"); client.Press(Keys.Down); client.Press(Keys.Down); client.Press(Keys.Enter);
         Is(client.Model.Page == StartPage.Normal, "DOWN and ENTER open the settings, not " + client.Model.Page + " " + client.Model.Selected);
         Page("normal");
         client.Press(Keys.Tab);
@@ -486,7 +505,7 @@ internal static class Check
         client.Press(Keys.Escape);
         Is(client.Model.Page == StartPage.First, "ESC goes back to the first page");
         Version(client);
-        client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new()); client.Pad(new() { Accept = true }); client.Set("_iEnter", false); client.Pad(new());
+        client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new()); client.Pad(new() { Down = true }); client.Set("_iDown", false); client.Pad(new()); client.Pad(new() { Accept = true }); client.Set("_iEnter", false); client.Pad(new());
         Is(client.Model.Page == StartPage.Normal, "the pad opens the settings");
         client.Pad(new() { RightShoulder = true }); client.Pad(new());
         Is(client.Model.Page == StartPage.Controls, "the pad's shoulder buttons change the tab");

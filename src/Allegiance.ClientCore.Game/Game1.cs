@@ -2162,6 +2162,7 @@ public sealed partial class Game1 : Game
         ReleaseTraining();
         DisposeBenchmark();
         DisposeSkirmish();
+        EndHostedGame();   // HO1
         StopRemodelPacks();   // RP1
         _alephGlimpseRenderer?.Dispose(); // borrows the active tier for destination skies
         _proceduralSky?.Dispose();

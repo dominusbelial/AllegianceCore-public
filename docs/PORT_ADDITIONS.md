@@ -180,42 +180,42 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Weekly challenge | presentation | intro menu row (desktop); three shipped files, `player.json` folder `challenges` | available | `src/Allegiance.ClientCore.Game/IntroScreenModel.cs:194` | `docs/reports/WEEKLY_CHALLENGE_MA037.md` |
 | Challenge goals | presentation | `goal` in a challenge file; judges only, changes no rule | none outside a challenge | `src/Allegiance.SinglePlayer/Challenges/ChallengeGoals.cs:33` | `docs/reports/WEEKLY_CHALLENGE_MA037.md` |
 | Best challenge results | presentation | `player.json:challenges` | absent until a challenge was finished | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:40` | `docs/reports/WEEKLY_CHALLENGE_MA037.md` |
-| Fixed local start | infra | `SkirmishOptions.StartSeed`, `start_seed` in `spawn_scenario`, `--start-seed` for the skirmish driver | off (random as before) | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:103` | `docs/reports/WEEKLY_CHALLENGE_MA037.md` |
+| Fixed local start | infra | `SkirmishOptions.StartSeed`, `start_seed` in `spawn_scenario`, `--start-seed` for the skirmish driver | off (random as before) | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:109` | `docs/reports/WEEKLY_CHALLENGE_MA037.md` |
 | Mouse and gamepad on the main menu | presentation | click a row; D-pad, A and B on the main menu and the challenge pages | available | `src/Allegiance.ClientCore.Game/Game1.Challenges.cs:148` | `docs/reports/WEEKLY_CHALLENGE_MA037.md` |
 | Offline skirmish mode | ruleset | `SkirmishOptions` | local/offline | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:14` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
-| Expansion core in Skirmish | ruleset | `SkirmishOptions.Core`; Content row on the Skirmish screen; driver-private `ALLEGIANCE_BOT_STATIC_CORE` | stock core; no row unless an expansion core is installed | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `docs/reports/EXPANSION_CORE_SKIRMISH_P1160B.md` |
+| Expansion core in Skirmish | ruleset | `SkirmishOptions.Core`; Content row on the Skirmish screen; driver-private `ALLEGIANCE_BOT_STATIC_CORE` | stock core; no row unless an expansion core is installed | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:40` | `docs/reports/EXPANSION_CORE_SKIRMISH_P1160B.md` |
 | Bots prefer an expansion's own fighter and guns | ruleset | none; only on an installed expansion core | stock choices unchanged | `tools/allegiance-mcp/TechLoadoutSelector.cs:111` | `docs/reports/EXPANSION_CORE_SKIRMISH_P1160B.md` |
-| Skirmish fleet sizes | ruleset | `SkirmishOptions.Size` | Small; up to Grand 200v200 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:38` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
-| Panel fleet sizes | ruleset | `SkirmishSize.Duo`, `SkirmishSize.Squad` | 2v2 / 4v4 choices | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:133` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
+| Skirmish fleet sizes | ruleset | `SkirmishOptions.Size` | Small; up to Grand 200v200 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:44` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
+| Panel fleet sizes | ruleset | `SkirmishSize.Duo`, `SkirmishSize.Squad` | 2v2 / 4v4 choices | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:139` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
 | Skirmish LAN hosting | ruleset | `SkirmishOptions.HostLan` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:22` | `docs/reports/P901_REPORT.md` |
 | Skirmish internet hosting | ruleset | `SkirmishOptions.HostInternet` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:23` | `docs/reports/NAT_TRAVERSAL_P936.md` |
 | Skirmish internet lobby URL | ruleset | `SkirmishOptions.InternetLobbyUrl` | empty | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:24` | `docs/reports/NAT_TRAVERSAL_P936.md` |
 | Skirmish host port | ruleset | `SkirmishOptions.HostPort` | 6073 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:26` | `docs/reports/P901_REPORT.md` |
-| Skirmish game name | ruleset | `SkirmishOptions.GameName` | `LAN game` | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:27` | `docs/reports/P901_REPORT.md` |
-| Skirmish password | ruleset | `SkirmishOptions.Password` | empty | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:28` | `docs/reports/P901_REPORT.md` |
-| Skirmish map seed | ruleset | `SkirmishOptions.Seed` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:29` | `docs/reports/P811_DEV_TOOLING.md` |
-| Skirmish research speed | ruleset | `SkirmishOptions.ResearchSpeed` | 1 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:30` | `docs/reports/P733_TECH_FINALE_AND_SPEED.md` |
-| Skirmish spectator default | ruleset | `SkirmishOptions.SpectatorDefault` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:31` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
-| Skirmish civilizations | ruleset | `PlayerCiv`, `EnemyCiv` | 25 / 3 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:36` | `docs/reports/P702_TECH_TREE_PLANS.md` |
-| Skirmish difficulty | ruleset | `SkirmishOptions.Difficulty` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:39` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
-| Skirmish commander mode | ruleset | `SkirmishOptions.Commander` | AI | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:40` | `docs/reports/P728_SINGLE_PLAYER_COMMANDER.md` |
-| Skirmish speed preset | ruleset | `SkirmishOptions.Speed` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:41` | `docs/reports/SP6_GAME_SPEED.md` |
-| Skirmish goal rotation | ruleset | `SkirmishOptions.GoalRotation` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:49` | `docs/reports/P832G_GOAL_ROTATION.md` |
-| Skirmish deadline station rule | ruleset | `SkirmishOptions.StationKillsDecideDeadline` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:51` | `docs/reports/P914_REPORT.md` |
-| Skirmish lives budget | ruleset | `SkirmishOptions.Lives` | unlimited | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:61` | `docs/reports/P799_LIVES_LIMIT.md` |
-| Skirmish tech mode | ruleset | `SkirmishOptions.TechMode` | research | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:66` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
-| Skirmish bot gunners | ruleset | `SkirmishOptions.BotGunners` | true | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:71` | `docs/reports/P814_BOT_TURRET_GUNNERS.md` |
-| In-process skirmish bots | ruleset | `SkirmishOptions.InProcessBots`, `ALLEGIANCE_SKIRMISH_INPROC` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:76` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Skirmish game name | ruleset | `SkirmishOptions.GameName` | `LAN game` | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:33` | `docs/reports/P901_REPORT.md` |
+| Skirmish password | ruleset | `SkirmishOptions.Password` | empty | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:34` | `docs/reports/P901_REPORT.md` |
+| Skirmish map seed | ruleset | `SkirmishOptions.Seed` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:35` | `docs/reports/P811_DEV_TOOLING.md` |
+| Skirmish research speed | ruleset | `SkirmishOptions.ResearchSpeed` | 1 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:36` | `docs/reports/P733_TECH_FINALE_AND_SPEED.md` |
+| Skirmish spectator default | ruleset | `SkirmishOptions.SpectatorDefault` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:37` | `docs/reports/SP5_SPECTATE_DROPIN.md` |
+| Skirmish civilizations | ruleset | `PlayerCiv`, `EnemyCiv` | 25 / 3 | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:42` | `docs/reports/P702_TECH_TREE_PLANS.md` |
+| Skirmish difficulty | ruleset | `SkirmishOptions.Difficulty` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:45` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
+| Skirmish commander mode | ruleset | `SkirmishOptions.Commander` | AI | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:46` | `docs/reports/P728_SINGLE_PLAYER_COMMANDER.md` |
+| Skirmish speed preset | ruleset | `SkirmishOptions.Speed` | Normal | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:47` | `docs/reports/SP6_GAME_SPEED.md` |
+| Skirmish goal rotation | ruleset | `SkirmishOptions.GoalRotation` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:55` | `docs/reports/P832G_GOAL_ROTATION.md` |
+| Skirmish deadline station rule | ruleset | `SkirmishOptions.StationKillsDecideDeadline` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:57` | `docs/reports/P914_REPORT.md` |
+| Skirmish lives budget | ruleset | `SkirmishOptions.Lives` | unlimited | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:67` | `docs/reports/P799_LIVES_LIMIT.md` |
+| Skirmish tech mode | ruleset | `SkirmishOptions.TechMode` | research | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:72` | `docs/reports/P705_SHOWCASE_TECH_MODE.md` |
+| Skirmish bot gunners | ruleset | `SkirmishOptions.BotGunners` | true | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:77` | `docs/reports/P814_BOT_TURRET_GUNNERS.md` |
+| In-process skirmish bots | ruleset | `SkirmishOptions.InProcessBots`, `ALLEGIANCE_SKIRMISH_INPROC` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:82` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
 | Skirmish tells late bots from stopped bots | presentation | none; `SkirmishBotsHost.AnswerLimit` | silent bots reported after 60 s, a stopped worker at once | `tools/allegiance-mcp/SkirmishBotsHost.cs:38` | `docs/reports/BOT_WORKER_MESSAGE_SW1.md` |
-| Offline panel host | ruleset | `SkirmishOptions.OfflinePanel` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:82` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
-| Skirmish bot count override | ruleset | `SkirmishOptions.BotCounts` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:90` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
-| Pace home departures | ruleset | `SkirmishOptions.PaceHomeDepartures` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:92` | `docs/reports/HOME_SECTOR_SATURATION_P1106.md` |
-| Skirmish start: flying a scout, in the hangar or watching | ruleset | `SkirmishOptions.Start`; row "Start" on the Skirmish screen; `player.json:skirmish.Start` | Flying a scout, every size; code that sets nothing keeps the hangar, or the spectator view for Large/Epic/Grand | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:116` | owner, 2026-12-24; `docs/reports/SKIRMISH_START_SS2.md`; spectator view: `docs/reports/SP5_SPECTATE_DROPIN.md` |
-| Skirmish side drawn for each match | ruleset | `SkirmishOptions.OnDrawnSide`; `ALLEGIANCE_SKIRMISH_SIDE=0` or `1` fixes it | drawn for the player's own starts; side 0 for watching, LAN and internet hosting, weekly challenges, First Flight, training and benchmarks | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:135` | owner, 2026-12-24; `docs/reports/SKIRMISH_START_SS2.md` |
+| Offline panel host | ruleset | `SkirmishOptions.OfflinePanel` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:88` | `docs/reports/QUEST_Q4_OFFLINE_SKIRMISH_P1116.md` |
+| Skirmish bot count override | ruleset | `SkirmishOptions.BotCounts` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:96` | `docs/reports/SKIRMISH_INPROC_BOTS_P1114.md` |
+| Pace home departures | ruleset | `SkirmishOptions.PaceHomeDepartures` | false | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:98` | `docs/reports/HOME_SECTOR_SATURATION_P1106.md` |
+| Skirmish start: flying a scout, in the hangar or watching | ruleset | `SkirmishOptions.Start`; row "Start" on the Skirmish screen; `player.json:skirmish.Start` | Flying a scout, every size; code that sets nothing keeps the hangar, or the spectator view for Large/Epic/Grand | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:122` | owner, 2026-12-24; `docs/reports/SKIRMISH_START_SS2.md`; spectator view: `docs/reports/SP5_SPECTATE_DROPIN.md` |
+| Skirmish side drawn for each match | ruleset | `SkirmishOptions.OnDrawnSide`; `ALLEGIANCE_SKIRMISH_SIDE=0` or `1` fixes it | drawn for the player's own starts; side 0 for watching, LAN and internet hosting, weekly challenges, First Flight, training and benchmarks | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:141` | owner, 2026-12-24; `docs/reports/SKIRMISH_START_SS2.md` |
 | Quick Skirmish row | presentation | row on the main menu; `player.json:quickSkirmishSize` | offered where the offline skirmish is; Small 5v5 (Duo 2v2 on the headset) | `src/Allegiance.ClientCore.Game/Game1.SkirmishStart.cs:123` | owner, 2026-12-24; `docs/reports/SKIRMISH_START_SS2.md` |
-| Skirmish sizing override | ruleset | `SkirmishOptions.Sizing` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:101` | `docs/reports/P889_REPORT.md` |
-| Skirmish countdown override | ruleset | `SkirmishOptions.StartCountdownSeconds` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:107` | `docs/reports/P889_REPORT.md` |
-| Skirmish loopback update floor | ruleset | loopback `broadcast.minUpdateHz` | 20 Hz | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:170` | `docs/reports/P889_REPORT.md` |
+| Skirmish sizing override | ruleset | `SkirmishOptions.Sizing` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:107` | `docs/reports/P889_REPORT.md` |
+| Skirmish countdown override | ruleset | `SkirmishOptions.StartCountdownSeconds` | null | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:113` | `docs/reports/P889_REPORT.md` |
+| Skirmish loopback update floor | ruleset | loopback `broadcast.minUpdateHz` | 20 Hz | `src/Allegiance.SinglePlayer/SkirmishOptions.cs:176` | `docs/reports/P889_REPORT.md` |
 | Training and Skirmish chooser | ruleset | Single Player entry | Training / Skirmish | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:17` | `docs/reports/P727_SINGLE_PLAYER_HOST.md` |
 | Offline training mode | ruleset | `--training` | off; mission list | `src/Allegiance.ClientCore.Game/Game1.Session.cs:50` | `docs/reports/TR2_TRAINING_PLAYABLE.md` |
 | Basic Flight and native lessons | ruleset | Training mission list | Introduction, Basic Flight, Basic Weaponry, Enemy Engagement, Command View, Practice Arena, Nanite | `src/Allegiance.ClientCore.Game/TrainingScreenModels.cs:55` | `docs/reports/TR5_TRAINING_MISSIONS_8_10.md` |
@@ -240,7 +240,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Web page tools | tooling | `tools/br1-web-site.cjs` (packs), `tools/br1-web-run.cjs` (headless run against a local server) | none (run by hand) | `tools/br1-web-site.cjs:1` | `docs/reports/BROWSER_DESKTOP_GAME_BR1.md` |
 | Browser quick play waits for the pilot | presentation | `?play=1` only | on: after the launch the ship brakes and waits for the first flight input, then flies at the normal launch throttle | `src/Allegiance.ClientCore.Game.Browser/QuickPlayWait.cs:10` | `docs/BROWSER_HOSTING.md` |
 | Desktop quick play | presentation | "Quick play" on the main menu | offered; runs only when chosen | `src/Allegiance.ClientCore.Game/Game1.QuickPlay.cs:44` | `docs/reports/DESKTOP_QUICK_PLAY_MA007.md` |
-| Quick-play side balancing | ruleset | `server.quickPlayBalance` | false | `src/Allegiance.Server/ServerConfig.cs:1401` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
+| Quick-play side balancing | ruleset | `server.quickPlayBalance` | false | `src/Allegiance.Server/ServerConfig.cs:1405` | `docs/reports/BROWSER_QUICK_PLAY_P1132.md` |
 | Bot civilization strategy | ruleset | `server.bots.civStrategy` | false | `src/Allegiance.Server/BotsConfig.cs:6` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
 | Bot strategy coverage share | ruleset | `server.bots.civStrategyCoverageShare` | 0.15 | `src/Allegiance.Server/BotsConfig.cs:7` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
 | Bot strategy environment switch | ruleset | `ALLEGIANCE_BOTS_CIV_STRATEGY` | unset | `src/Allegiance.Server/BotsConfig.cs:8` | `docs/reports/CIV_STRATEGY_COMMANDER_P1001.md` |
@@ -326,15 +326,15 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Reliable one-shot park lane | infra | `server.transport.reliableOneShot` | null; false | `src/Allegiance.Server/ServerConfig.cs:1062` | `docs/reports/P813D_RELIABLE_TIER_AUDIT.md` |
 | Data-frame read timeout | infra | `server.transport.dataFrameReadTimeoutSeconds` | null; 30 | `src/Allegiance.Server/ServerConfig.cs:1071` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
 | Data-link idle timeout | infra | `server.transport.dataLinkIdleTimeoutSeconds` | null; 30 | `src/Allegiance.Server/ServerConfig.cs:1080` | `docs/reports/P671_KEEPALIVE.md` |
-| Pre-logon timeout | infra | `server.transport.preLogonTimeoutSeconds` | null; 60 | `src/Allegiance.Server/ServerConfig.cs:1092` | `docs/reports/R1_TRANSPORT_LIMITS_P1023.md` |
-| Chat budget profile | infra | `server.transport.chatBudgetProfile` | null; dedicated | `src/Allegiance.Server/ServerConfig.cs:1105` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
-| Chat budget maximum | infra | `server.transport.chatBudgetMax` | null; 1000 | `src/Allegiance.Server/ServerConfig.cs:1112` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
-| Chat budget cost | infra | `server.transport.chatBudgetCost` | null; 20 | `src/Allegiance.Server/ServerConfig.cs:1118` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
-| Chat budget refill | infra | `server.transport.chatBudgetRefill` | null; 5 | `src/Allegiance.Server/ServerConfig.cs:1125` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
-| Receive pipeline decoupling | infra | `server.receive.decouple` | false | `src/Allegiance.Server/ServerConfig.cs:1133` | `docs/reports/P673_RECEIVE_DECOUPLE.md` |
-| Receive measurement | tooling | `server.receive.measure` | false | `src/Allegiance.Server/ServerConfig.cs:1135` | `docs/reports/P673_RECEIVE_DECOUPLE.md` |
-| Tick-input journal | tooling | `server.journal.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1152` | `docs/reports/RS_H02_INPUT_JOURNAL.md` |
-| Tick-input journal path | tooling | `server.journal.path` | null | `src/Allegiance.Server/ServerConfig.cs:1154` | `docs/reports/RS_H02_INPUT_JOURNAL.md` |
+| Pre-logon timeout | infra | `server.transport.preLogonTimeoutSeconds` | null; 60 | `src/Allegiance.Server/ServerConfig.cs:1096` | `docs/reports/R1_TRANSPORT_LIMITS_P1023.md` |
+| Chat budget profile | infra | `server.transport.chatBudgetProfile` | null; dedicated | `src/Allegiance.Server/ServerConfig.cs:1109` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Chat budget maximum | infra | `server.transport.chatBudgetMax` | null; 1000 | `src/Allegiance.Server/ServerConfig.cs:1116` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Chat budget cost | infra | `server.transport.chatBudgetCost` | null; 20 | `src/Allegiance.Server/ServerConfig.cs:1122` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Chat budget refill | infra | `server.transport.chatBudgetRefill` | null; 5 | `src/Allegiance.Server/ServerConfig.cs:1129` | `docs/reports/P654_CONNECTION_TRAFFIC_LIMITS.md` |
+| Receive pipeline decoupling | infra | `server.receive.decouple` | false | `src/Allegiance.Server/ServerConfig.cs:1137` | `docs/reports/P673_RECEIVE_DECOUPLE.md` |
+| Receive measurement | tooling | `server.receive.measure` | false | `src/Allegiance.Server/ServerConfig.cs:1139` | `docs/reports/P673_RECEIVE_DECOUPLE.md` |
+| Tick-input journal | tooling | `server.journal.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1156` | `docs/reports/RS_H02_INPUT_JOURNAL.md` |
+| Tick-input journal path | tooling | `server.journal.path` | null | `src/Allegiance.Server/ServerConfig.cs:1158` | `docs/reports/RS_H02_INPUT_JOURNAL.md` |
 | WebSocket listener | infra | `server.webSocket.enabled` | false | `src/Allegiance.Server/Transport/WebSocketConfig.cs:14` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
 | WebSocket subprotocol | infra | `server.webSocket.subprotocol` | `allegiance-fed-v1` | `src/Allegiance.Server/Transport/WebSocketConfig.cs:12` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
 | WebSocket public URL | infra | `server.webSocket.publicUrl` | null | `src/Allegiance.Server/Transport/WebSocketConfig.cs:16` | `docs/reports/BROWSER_WS_TRANSPORT_P1048.md` |
@@ -349,18 +349,18 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | WebSocket deadlines | infra | `handshakeTimeoutSeconds`, `authenticationTimeoutSeconds`, `fragmentProgressTimeoutSeconds`, `messageTimeoutSeconds`, `idleTimeoutSeconds` | 10 / 60 / 5 / 30 / 30 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:33` | `docs/reports/WS_SECURITY_FIXES_P1052.md` |
 | WebSocket frame/queue caps | infra | `preLogonMaxMessageBytes`, `maxFragments`, `maxQueuedBytes`, `maxQueuedEntries` | 16384 / 256 / 32 MiB / 8192 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:38` | `docs/reports/RS_H31_WS_FRAMES_BACKPRESSURE.md` |
 | WebSocket guaranteed/send deadlines | infra | `maxGuaranteedAgeSeconds`, `sendTimeoutSeconds` | 60 / 30 | `src/Allegiance.Server/Transport/WebSocketConfig.cs:43` | `docs/reports/WS_SECURITY_FIXES_P1052.md` |
-| Lobby discovery responder | infra | `server.discovery.enabled` | true | `src/Allegiance.Server/ServerConfig.cs:1552` | `docs/reports/P731_INTRO_SCREEN.md` |
-| Lobby discovery port | infra | `server.discovery.port` | null; game port plus one | `src/Allegiance.Server/ServerConfig.cs:1557` | `docs/reports/P731_INTRO_SCREEN.md` |
-| Discovery rate limit | infra | `server.discovery.rateLimitPerSecond` | 20 | `src/Allegiance.Server/ServerConfig.cs:1562` | `docs/reports/P731_INTRO_SCREEN.md` |
-| Discovery multicast group | infra | `server.discovery.multicastGroup` | source default omitted | `src/Allegiance.Server/ServerConfig.cs:1567` | `docs/reports/P731_INTRO_SCREEN.md` |
-| Reconnect grace | infra | `server.reconnect.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1499` | `docs/reports/P813C_RECONNECT_GRACE.md` |
-| Reconnect grace length | infra | `server.reconnect.graceSeconds` | 5 | `src/Allegiance.Server/ServerConfig.cs:1504` | `docs/reports/P813C_RECONNECT_GRACE.md` |
+| Lobby discovery responder | infra | `server.discovery.enabled` | true | `src/Allegiance.Server/ServerConfig.cs:1556` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Lobby discovery port | infra | `server.discovery.port` | null; game port plus one | `src/Allegiance.Server/ServerConfig.cs:1561` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Discovery rate limit | infra | `server.discovery.rateLimitPerSecond` | 20 | `src/Allegiance.Server/ServerConfig.cs:1566` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Discovery multicast group | infra | `server.discovery.multicastGroup` | source default omitted | `src/Allegiance.Server/ServerConfig.cs:1571` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Reconnect grace | infra | `server.reconnect.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1503` | `docs/reports/P813C_RECONNECT_GRACE.md` |
+| Reconnect grace length | infra | `server.reconnect.graceSeconds` | 5 | `src/Allegiance.Server/ServerConfig.cs:1508` | `docs/reports/P813C_RECONNECT_GRACE.md` |
 | Lost connection message, tries and endings (Classic, Modern, Jet, browser page) | presentation | the server's offer (next row); `ALLEGIANCE_RECONNECT_GRACE_SECONDS` overrides it for tests, desktop only | off: a server with the default setting offers nothing | `src/Allegiance.ClientCore.Game/Game1.Reconnect.cs:32` | `docs/reports/RECONNECT_MA018.md`, `docs/reports/RECONNECT_OFFER_MA018B.md` |
 | Offer in the logon answer: how long a lost ship is held (`LOGONACK` block `MA18`); online joins send the resume token | infra | `server.reconnect.enabled`, `server.reconnect.graceSeconds` | no offer, same bytes; the token is always sent | `src/Allegiance.Core/Wire/LogonAck.cs:46` | `docs/reports/RECONNECT_OFFER_MA018B.md` |
-| A kick never holds the seat | infra | `server.reconnect.enabled` | off with the grace | `src/Allegiance.Server/Server.Lifecycle.cs:2580` | `docs/reports/RECONNECT_MA018.md` |
-| Server self-update | infra | `server.updates.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1520` | `docs/reports/P810_AUTO_UPDATE.md` |
-| Update feed URL | infra | `server.updates.feedUrl` | empty | `src/Allegiance.Server/ServerConfig.cs:1523` | `docs/reports/P810_AUTO_UPDATE.md` |
-| Update public key | infra | `server.updates.publicKeyPem` | empty | `src/Allegiance.Server/ServerConfig.cs:1528` | `docs/reports/P810_AUTO_UPDATE.md` |
+| A kick never holds the seat | infra | `server.reconnect.enabled` | off with the grace | `src/Allegiance.Server/Server.Lifecycle.cs:2581` | `docs/reports/RECONNECT_MA018.md` |
+| Server self-update | infra | `server.updates.enabled` | false | `src/Allegiance.Server/ServerConfig.cs:1524` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Update feed URL | infra | `server.updates.feedUrl` | empty | `src/Allegiance.Server/ServerConfig.cs:1527` | `docs/reports/P810_AUTO_UPDATE.md` |
+| Update public key | infra | `server.updates.publicKeyPem` | empty | `src/Allegiance.Server/ServerConfig.cs:1532` | `docs/reports/P810_AUTO_UPDATE.md` |
 | Credential-guess limiter | infra | `server.credentialGuessLimits.enabled` | true | `src/Allegiance.Server/CredentialGuessGuard.cs:21` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
 | Credential failures per connection | infra | `server.credentialGuessLimits.maxFailuresPerConnection` | 3 | `src/Allegiance.Server/CredentialGuessGuard.cs:27` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
 | Credential failures per window | infra | `server.credentialGuessLimits.failuresPerWindow` | 5 | `src/Allegiance.Server/CredentialGuessGuard.cs:31` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
@@ -368,7 +368,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Credential base lockout | infra | `server.credentialGuessLimits.baseLockoutSeconds` | 15 | `src/Allegiance.Server/CredentialGuessGuard.cs:38` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
 | Credential maximum lockout | infra | `server.credentialGuessLimits.maxLockoutSeconds` | 300 | `src/Allegiance.Server/CredentialGuessGuard.cs:42` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
 | Credential tracked-address cap | infra | `server.credentialGuessLimits.maxTrackedAddresses` | 4096 | `src/Allegiance.Server/CredentialGuessGuard.cs:47` | `docs/reports/R1_DISPATCH_LIMITS_P1022.md` |
-| Server identity config | infra | `server.identity` | null | `src/Allegiance.Server/ServerConfig.cs:1167` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
+| Server identity config | infra | `server.identity` | null | `src/Allegiance.Server/ServerConfig.cs:1171` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
 | Identity issuer | infra | `server.identity.issuer` | empty | `src/Allegiance.Server/Server.Identity.cs:13` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
 | Identity public key file | infra | `server.identity.publicKeyFile` | empty | `src/Allegiance.Server/Server.Identity.cs:14` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
 | Identity audience | infra | `server.identity.audience` | empty | `src/Allegiance.Server/Server.Identity.cs:15` | `docs/reports/P808A_ACCOUNTS_IDENTITY.md` |
@@ -378,19 +378,19 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Play log bot names | tooling | `server.playLog.botNames` | default bot-name rules | `src/Allegiance.Server/PlayLog.cs:11` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
 | Play log queue capacity | tooling | `server.playLog.queueCapacity` | 1024 | `src/Allegiance.Server/PlayLog.cs:12` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
 | Play log file cap | tooling | `server.playLog.maxFileBytes` | 64 MiB | `src/Allegiance.Server/PlayLog.cs:13` | `docs/reports/PERPETUAL_BATTLE_P1071.md` |
-| Require client file list | infra | `server.requireFileList` | false | `src/Allegiance.Server/ServerConfig.cs:1178` | `docs/reports/P871_REPORT.md` |
-| Expected file-list CRC | infra | `server.expectedFileListCrc` | null | `src/Allegiance.Server/ServerConfig.cs:1182` | `docs/reports/P871_REPORT.md` |
-| Refuse duplicate logons | infra | `server.alwaysRefuseDuplicateLogons` | false | `src/Allegiance.Server/ServerConfig.cs:1187` | `docs/reports/P894_REPORT.md` |
-| Minimum client version | infra | `server.minimumClientVersion` | null | `src/Allegiance.Server/ServerConfig.cs:1200` | `docs/reports/P894_REPORT.md` |
-| Moderator bearer secrets | infra | `server.moderatorAccounts` | empty | `src/Allegiance.Server/ServerConfig.cs:1246` | not found |
-| Host sizing profile | infra | `server.hostProfile` | null; dedicated | `src/Allegiance.Server/ServerConfig.cs:1262` | `docs/reports/P889_REPORT.md` |
-| Expected player count | infra | `server.expectedPlayers` | null | `src/Allegiance.Server/ServerConfig.cs:1272` | `docs/reports/P889_REPORT.md` |
-| Server capture stream | tooling | `server.capturePath`, `--capture` | null | `src/Allegiance.Server/ServerConfig.cs:1349` | not found |
-| Console verbosity | tooling | `server.consoleVerbose`, `--verbose` | false | `src/Allegiance.Server/ServerConfig.cs:1360` | `docs/reports/P318_CONSOLE_VERBOSITY.md` |
-| Hit-location log | tooling | `server.hitLocationLog` (a file path) | off | `src/Allegiance.Server/ServerConfig.cs:1172` | `docs/reports/HIT_LOCATION_LOG_MA043.md` |
-| Battle log | tooling | `server.battleLog` (`enabled`, `folder`, `maxFileMegabytes`), `ALLEGIANCE_BATTLE_LOG` | off; `battle-logs`, 2048 | `src/Allegiance.Server/ServerConfig.cs:1216` | `docs/reports/BATTLE_LOG_SB1.md` |
-| Movement report | tooling | `server.movementReport` | false | `src/Allegiance.Server/ServerConfig.cs:1186` | `docs/reports/MOVEMENT_REPORT_MA041.md` |
-| Server lobby heartbeat | infra | `server.lobby` | null | `src/Allegiance.Server/ServerConfig.cs:1365` | `docs/reports/P731_INTRO_SCREEN.md` |
+| Require client file list | infra | `server.requireFileList` | false | `src/Allegiance.Server/ServerConfig.cs:1182` | `docs/reports/P871_REPORT.md` |
+| Expected file-list CRC | infra | `server.expectedFileListCrc` | null | `src/Allegiance.Server/ServerConfig.cs:1186` | `docs/reports/P871_REPORT.md` |
+| Refuse duplicate logons | infra | `server.alwaysRefuseDuplicateLogons` | false | `src/Allegiance.Server/ServerConfig.cs:1191` | `docs/reports/P894_REPORT.md` |
+| Minimum client version | infra | `server.minimumClientVersion` | null | `src/Allegiance.Server/ServerConfig.cs:1204` | `docs/reports/P894_REPORT.md` |
+| Moderator bearer secrets | infra | `server.moderatorAccounts` | empty | `src/Allegiance.Server/ServerConfig.cs:1250` | not found |
+| Host sizing profile | infra | `server.hostProfile` | null; dedicated | `src/Allegiance.Server/ServerConfig.cs:1266` | `docs/reports/P889_REPORT.md` |
+| Expected player count | infra | `server.expectedPlayers` | null | `src/Allegiance.Server/ServerConfig.cs:1276` | `docs/reports/P889_REPORT.md` |
+| Server capture stream | tooling | `server.capturePath`, `--capture` | null | `src/Allegiance.Server/ServerConfig.cs:1353` | not found |
+| Console verbosity | tooling | `server.consoleVerbose`, `--verbose` | false | `src/Allegiance.Server/ServerConfig.cs:1364` | `docs/reports/P318_CONSOLE_VERBOSITY.md` |
+| Hit-location log | tooling | `server.hitLocationLog` (a file path) | off | `src/Allegiance.Server/ServerConfig.cs:1176` | `docs/reports/HIT_LOCATION_LOG_MA043.md` |
+| Battle log | tooling | `server.battleLog` (`enabled`, `folder`, `maxFileMegabytes`), `ALLEGIANCE_BATTLE_LOG` | off; `battle-logs`, 2048 | `src/Allegiance.Server/ServerConfig.cs:1220` | `docs/reports/BATTLE_LOG_SB1.md` |
+| Movement report | tooling | `server.movementReport` | false | `src/Allegiance.Server/ServerConfig.cs:1190` | `docs/reports/MOVEMENT_REPORT_MA041.md` |
+| Server lobby heartbeat | infra | `server.lobby` | null | `src/Allegiance.Server/ServerConfig.cs:1369` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Lobby enrollment file | infra | `server.lobby.enrollmentFile` | empty | `src/Allegiance.Server/ServerConfig.cs:426` | `docs/reports/P871_REPORT.md` |
 | Lobby directory URL | infra | `server.lobby.url` | empty | `src/Allegiance.Server/ServerConfig.cs:429` | `docs/reports/P731_INTRO_SCREEN.md` |
 | Lobby display name | infra | `server.lobby.displayName` | empty | `src/Allegiance.Server/ServerConfig.cs:432` | `docs/reports/P731_INTRO_SCREEN.md` |
@@ -399,8 +399,8 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Publish player names | infra | `server.lobby.publishPlayerNames` | false | `src/Allegiance.Server/ServerConfig.cs:448` | `docs/reports/P761_PARITY_WAVE_UI10.md` |
 | Lobby advertised minimum version | infra | `server.lobby.minimumClientVersion` | null | `src/Allegiance.Server/ServerConfig.cs:456` | `docs/reports/P810_AUTO_UPDATE.md` |
 | Lobby advertised location | infra | `server.lobby.location` | empty | `src/Allegiance.Server/ServerConfig.cs:463` | `docs/reports/P894_REPORT.md` |
-| Warp re-entry guard | ruleset | `server.warpReEntryGuard` | null; off | `src/Allegiance.Server/ServerConfig.cs:1378` | `docs/reports/P594_PLAYER_AUTOPILOT_POD_PICKUP.md` |
-| Side-select auto-seat | ruleset | `server.sideSelectAutoSeatSeconds` | null; off | `src/Allegiance.Server/ServerConfig.cs:1396` | `docs/reports/P763_SIDE_AUTOSEAT_FLAG.md` |
+| Warp re-entry guard | ruleset | `server.warpReEntryGuard` | null; off | `src/Allegiance.Server/ServerConfig.cs:1382` | `docs/reports/P594_PLAYER_AUTOPILOT_POD_PICKUP.md` |
+| Side-select auto-seat | ruleset | `server.sideSelectAutoSeatSeconds` | null; off | `src/Allegiance.Server/ServerConfig.cs:1400` | `docs/reports/P763_SIDE_AUTOSEAT_FLAG.md` |
 | Player-hosted lobby games | infra | `lobby.playerHostedGames` | false | `src/Allegiance.Lobby/LobbySettings.cs:11` | `docs/reports/NAT_TRAVERSAL_P936.md` |
 | Lobby STUN bind address | infra | `lobby.stunBindAddress` | wildcard; source default omitted | `src/Allegiance.Lobby/LobbySettings.cs:12` | `docs/reports/NAT_TRAVERSAL_P936.md` |
 | Lobby STUN ports | infra | `lobby.stunPrimaryPort`, `stunSecondaryPort` | 3478 / 3479 | `src/Allegiance.Lobby/LobbySettings.cs:13` | `docs/reports/NAT_TRAVERSAL_P936.md` |
@@ -446,7 +446,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Benchmark launch mode | tooling | `--benchmark` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:43` | `docs/reports/P729_BENCHMARK.md` |
 | Machine sizing calibration | tooling | `--calibrate` | none | `src/Allegiance.ClientCore.Game/Game1.Session.cs:47` | `docs/reports/P889_REPORT.md` |
 | Showcase performance panel | presentation | game-over `O` panel | Showcase shown; else hidden | `src/Allegiance.ClientCore.Game/IntroPreferences.cs:49` | `docs/reports/P789_SHOWCASE_BENCHMARK_MERGE.md` |
-| Crystal Parasite core (civ 150, Crystal Fighter 1500, Crystal Lance 1010, Cure Lance 1011) | content | `staticCore=PCrys001.igc` / `--staticcore`; built locally with `tools/build-crystal-core.sh` | off: `PCore001.igc` | `src/Allegiance.Server/ServerConfig.cs:1313`; `expansions/crystal/expansion.json:1` | `docs/reports/CRYSTAL_CORE_P1157.md`; approval pending |
+| Crystal Parasite core (civ 150, Crystal Fighter 1500, Crystal Lance 1010, Cure Lance 1011) | content | `staticCore=PCrys001.igc` / `--staticcore`; built locally with `tools/build-crystal-core.sh` | off: `PCore001.igc` | `src/Allegiance.Server/ServerConfig.cs:1317`; `expansions/crystal/expansion.json:1` | `docs/reports/CRYSTAL_CORE_P1157.md`; approval pending |
 | Crystal pack folder | content | `packs/crystal` beside `player.json`; `ALLEGIANCE_CRYSTAL_PACK_PATH` names another folder | not installed: no folder is read beyond this check, stock games unchanged | `src/Allegiance.Core/Content/ExpansionPack.cs:20`; `src/Allegiance.Core/ExternalPaths.cs:52` | `docs/reports/CRYSTAL_PACK_P1191.md`; decision 3 of 2026-12-23 |
 | Shock ring axes from the drawn pose | presentation | none (native ring behaviour; only the source of the axes is ours) | on | `src/Allegiance.ClientCore.Game/Rendering/EjectBlastCues.cs:88` | `docs/reports/SHOCK_RING_BB2.md` |
 | Shock ring around Volumetric fireballs | presentation | none (native ring on a port-made fireball; Volumetric effects only) | on | `src/Allegiance.ClientCore.Game/Rendering/ShockRingRenderer.cs:19` | `docs/reports/VOLUMETRIC_RING_BB3.md`; approved 2026-12-23 |
@@ -532,7 +532,7 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Bots and prizes proof tool | tooling | `tools/pz1-prizes-proof` | none (run by hand) | `tools/pz1-prizes-proof/Program.cs:1` | `docs/reports/PRIZES_PZ1.md` |
 | Your last base was destroyed | presentation | — | on | `src/Allegiance.ClientCore.Game/Game1.LastBaseNotice.cs:9` | asked for by the owner on 2026-12-26: a line over the picture when your side's last base falls, with the pilot who did it. Native has only the chat line that a base was destroyed (`WinTrek/trekigc.cpp:4339-4345`) and then the result |
 | Explosions: the largest in the picture are kept | presentation | none; only with `--fx volumetric` | always on: of more than 40 fireballs those that look largest are drawn, before they were the nearest; a ball beside the camera is no longer cut off with a straight edge | `src/Allegiance.ClientCore/State/VolumetricQuality.cs:234` | found on 2026-12-26 while the final shot was filmed. Native draws every sprite (`WinTrek/trekigc.cpp:95-177`) |
-| Final shot from a server | server, client | `server.finalTape`; message `FINAL_TAPE(227)`: after the match a client asks once for the last 12 seconds around the event that decided it; a client from before FS2 gets the old form, and only for a base that fell | false: the server keeps nothing and answers "none" | `src/Allegiance.Server/ServerConfig.cs:1260` | asked for by the owner on 2026-12-26, for pilots who are in another sector. Nothing is sent while a match runs. Native has no replay |
+| Final shot from a server | server, client | `server.finalTape`; message `FINAL_TAPE(227)`: after the match a client asks once for the last 12 seconds around the event that decided it; a client from before FS2 gets the old form, and only for a base that fell | false: the server keeps nothing and answers "none" | `src/Allegiance.Server/ServerConfig.cs:1264` | asked for by the owner on 2026-12-26, for pilots who are in another sector. Nothing is sent while a match runs. Native has no replay |
 | What ended the match | server, client | none; message `FINAL_EVENT(228)`, sent directly before the result: which kind of event, who did it, to what and where. Older clients skip it | always when something that can be seen decides the match | `src/Allegiance.Core/Wire/FinalEvent.cs:1` | `docs/reports/FINAL_SHOT_FS2.md`. Asked for by the owner on 2026-12-26. Native sends only the result |
 | Final shot proof tool | tooling | `tools/fs1-final-shot-proof` | none (run by hand) | `tools/fs1-final-shot-proof/Program.cs:1` | films the final shot from a recording or from a real skirmish |
 | Hybrid explosion cost tool | tooling | `tools/hx1-hybrid-cost` | none (run by hand) | `tools/hx1-hybrid-cost/Program.cs:1` | times explosions with and without the sparks and debris on the graphics card and takes pictures; `docs/reports/HYBRID_EXPLOSIONS_HX1.md` |
@@ -549,6 +549,11 @@ This register records behavior and configuration AllegianceCore adds beyond nati
 | Keys in the start window | client | start window, Settings, Controls; the key page's own actions and `keymap.json`, saved at once; search by name or key | none | `src/Allegiance.ClientCore.Game/StartWindow/ControlsPage.cs:9` | `docs/reports/START_WINDOW_LA1.md`; the game's key page (F6) keeps the original's OK and Cancel |
 | Look for VR software | client | the line below "VR headset"; starts nothing of VR | when the page is opened | `src/Allegiance.ClientCore.Vr/OpenXrProbe.cs:10` | `docs/reports/START_WINDOW_LA1.md` |
 | Plain names of options and of their choices | presentation | options menu, Ctrl+F6 panel and start window; keys and saved values are unchanged | always | `src/Allegiance.ClientCore.Game/Rendering/VisualFlags.cs:80` | `docs/VISUAL_OPTIONS.md` |
+| Host page of the start window | client | first page, "Host a game"; the choices of the two hosting menu entries, kept in `player.json:Host` without the password | home network; nothing listens before a button is pressed | `src/Allegiance.ClientCore.Game/Game1.StartHost.cs:10` | `docs/reports/HOST_TAB_HO1.md`; the page and the menu change the same `HostSetup` |
+| Hosting without a pilot here | ruleset | `SkirmishOptions.HostOnly`; "Only host" and `--serve` | false | `src/Allegiance.SinglePlayer/HostedGame.cs:28` | `docs/reports/HOST_TAB_HO1.md`; bots fill both sides, AI commanders, the next match starts by itself |
+| Hosting without a window | client, server | `--serve`, `--serve-config FILE`, `--serve-help` of the game program | off | `src/Allegiance.SinglePlayer/ServeCommand.cs:12` | `docs/reports/HOST_TAB_HO1.md`; no graphics, no sound device; exit codes 0 to 5 |
+| Large and Epic for hosted games | ruleset | `SkirmishOptions.HostSizes` | Small; Medium, Large, Epic with a warning where the computer is weak | `src/Allegiance.SinglePlayer/HostAdvice.cs:4` | `docs/reports/HOST_TAB_HO1.md` (measurements) |
+| Connection limit for this computer's own bots | server | `transport.maxConnectionsLoopback` | absent: `maxConnectionsPerIp` for every address | `src/Allegiance.Server/ServerConfig.cs:1094` | `docs/reports/HOST_TAB_HO1.md`; other addresses never get more |
 | Start window proof tool | tooling | `tools/la1-start-proof` | none (run by hand, `check` also by `LA1StartWindowTests`) | `tools/la1-start-proof/Program.cs:1` | `docs/reports/START_WINDOW_LA1.md` |
 | Complete edition: ships in the game | presentation | folder `remodel` beside the game (`--remodel-path` of `packaging/package.py`) | absent in the small download | `src/Allegiance.ClientCore.Game/Game1.ShipLook.cs:22` | the new ships without a download; a downloaded or named pack wins; `packaging/README.md`, "Complete edition" |
 | Remodel pack tool | tooling | `tools/remodel-pack` (`build`, `check`, `test-key`) | none (run by hand) | `tools/remodel-pack/Program.cs:1` | makes and checks the published parts; `packaging/README.md`, "Publishing a remodel pack" |
