@@ -96,7 +96,7 @@ public sealed class ShipLodProfile
     private static float Env(string name, float def)
     {
         var v = Environment.GetEnvironmentVariable(name);
-        return float.TryParse(v, out float f) ? f : def;
+        return float.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : def;
     }
 }
 

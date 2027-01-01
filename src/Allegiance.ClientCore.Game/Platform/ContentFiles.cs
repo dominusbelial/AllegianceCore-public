@@ -6,7 +6,8 @@ namespace Allegiance.ClientCore.MonoGame;
 /// A page sets another source, because its files come over the network before the game starts.</summary>
 public static class ContentFiles
 {
-    public static Func<string, Stream> Open { get; set; } = TitleContainer.OpenStream;
+    // Called only when a file is opened: programs without the game's library (the bots) use this class, too.
+    public static Func<string, Stream> Open { get; set; } = static path => TitleContainer.OpenStream(path);
 
     /// <summary>Brings a named pack of files; false when there is none of that name. A page sets it: its files come in
     /// packs, the menu's before the game starts.</summary>

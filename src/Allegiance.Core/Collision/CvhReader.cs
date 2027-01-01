@@ -1,3 +1,4 @@
+using System.Globalization;
 namespace Allegiance.Core.Collision;
 
 /// <summary>
@@ -172,11 +173,11 @@ public static class CvhReader
     }
 
     private static float ParseFloat(string s, int line) =>
-        float.TryParse(s, out var v) && !float.IsNaN(v) && !float.IsInfinity(v)
+        float.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var v) && !float.IsNaN(v) && !float.IsInfinity(v)
             ? v : throw At(line, $"non-finite float token '{s}'");
 
     private static int ParseUInt(string s, int line) =>
-        int.TryParse(s, out var v) && v >= 0 ? v : throw At(line, $"expected a non-negative integer, got '{s}'");
+        int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : throw At(line, $"expected a non-negative integer, got '{s}'");
 
     private static InvalidDataException At(int line0Based, string msg) =>
         new($"line {line0Based + 1}: {msg}.");
