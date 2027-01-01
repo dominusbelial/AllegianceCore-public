@@ -3,6 +3,7 @@ using Allegiance.Core.Sim;
 using Allegiance.Core.Wire;
 using Allegiance.ClientCore.Flight;
 using Allegiance.Core.Collision;
+using Allegiance.TestInfra;
 using Allegiance.Tools.McpSpawner;
 using Xunit;
 
@@ -57,9 +58,10 @@ public sealed class BotPodPickupTests
     }
 
     /// <summary>A pod reaches a rescue probe of 6 m from every side; with full speed all the way some circled it for good.</summary>
-    [Fact]
+    [SkippableFact, Trait("Requires", "Artwork")]
     public void A_pod_does_not_circle_a_rescue_probe()
     {
+        Require.Artwork();
         var pod = Catalog.RepresentativeCore().HullTypes.Values.First(h => h.HasCapability(DataHullTypeIGC.HabmLifepod) && h.Speed == 60);
         var random = new Random(5);
         Vector3 Any() => new Vector3((float)random.NextDouble() - .5f, (float)random.NextDouble() - .5f, (float)random.NextDouble() - .5f).Normalize();
@@ -89,12 +91,13 @@ public sealed class BotPodPickupTests
     }
 
     /// <summary>Pilot and pod come together in one pass from the usual distances, without circling (Domingo 2026-12-29).</summary>
-    [Theory]
+    [SkippableTheory, Trait("Requires", "Artwork")]
     [InlineData(34)]     // scout
     [InlineData(291)]    // corvette
     [InlineData(222)]    // bomber
     public void A_pilot_takes_a_pod_aboard_in_one_pass(short hullId)
     {
+        Require.Artwork();
         var hulls = Catalog.RepresentativeCore().HullTypes;
         var podHull = hulls.Values.First(h => h.HasCapability(DataHullTypeIGC.HabmLifepod) && h.Speed == 60);
         var hull = hulls[hullId];
