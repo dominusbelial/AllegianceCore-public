@@ -259,7 +259,9 @@ body {
     position: absolute;
     z-index: 1;
     left: 50%;
-    bottom: 28px;
+    /* above the director's chat line, which begins 74 of 1080 parts over the lower edge */
+    bottom: calc(6.9% + 10px);
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 14px;
