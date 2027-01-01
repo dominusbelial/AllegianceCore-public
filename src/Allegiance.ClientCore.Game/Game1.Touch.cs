@@ -273,7 +273,7 @@ public sealed partial class Game1
             down ? Color.White : HudInk.Of(new Color(0.90f, 0.93f, 0.97f, 0.9f)));
     }
 
-    private static string TouchButtonLabel(TouchButton kind) => kind switch
+    internal static string TouchButtonLabel(TouchButton kind) => kind switch
     {
         TouchButton.Fire => "FIRE",
         TouchButton.Afterburner => "AB",
@@ -281,7 +281,7 @@ public sealed partial class Game1
         TouchButton.TargetCycle => "TRG",
         TouchButton.Autopilot => "AP",
         TouchButton.ThrottleUp => "+",
-        TouchButton.ThrottleDown => "\u2212",
+        TouchButton.ThrottleDown => "-",   // the fonts hold ASCII only: U+2212 stopped the game on every touch screen
         TouchButton.DockOrMenu => "MENU",
         _ => "",
     };

@@ -176,4 +176,16 @@ public sealed class DH1DirectorHudTests
         Assert.Equal("850 m", DirectorHud.Distance(847f));
         Assert.Equal("1.2 km", DirectorHud.Distance(1234f));
     }
+
+    /// <summary>A phone held upright is narrower than the shortest line: cutting a tenth and adding three dots never got shorter, and
+    /// the page stood still.</summary>
+    [Theory, InlineData(0), InlineData(6), InlineData(12), InlineData(27), InlineData(200)]
+    public async Task A_line_is_shortened_on_any_width(int room)
+    {
+        const string line = "through the first aleph, then on to the enemy base";
+        string cut = await Task.Run(() => DirectorHudView.Shortened(line, t => t.Length <= room)).WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.True(cut.Length <= Math.Max(room, 8), cut);
+        Assert.Equal(room >= line.Length, cut == line);
+        Assert.StartsWith(cut.TrimEnd('.'), line);
+    }
 }

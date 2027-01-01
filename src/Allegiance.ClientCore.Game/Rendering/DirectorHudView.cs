@@ -161,13 +161,26 @@ public sealed class DirectorHudView(GraphicsDevice _gd, SpriteBatch _batch, Mode
         const float size = Said;
         string sender = line.Sender.Length > 0 ? line.Sender + ":  " : "", text = line.Text;
         float room = vp.Width * 0.5f, name = SharpWidth(sender, size, unit);
-        while (text.Length > 8 && name + SharpWidth(text, size, unit) > room) text = text[..(text.Length * 9 / 10)].TrimEnd(' ', '.') + "...";
+        text = Shortened(text, t => name + SharpWidth(t, size, unit) <= room);
         var at = new Vector2((vp.Width - name - SharpWidth(text, size, unit)) * 0.5f, vp.Height - 74f * unit);
         SharpText(sender, at, size, 0f, line.Ink, alpha, unit);
         SharpText(text, at + new Vector2(name, 0f), size, 0f, Color.White, alpha * 0.95f, unit);
     }
 
     // ---- text ----
+
+    /// <summary>The text, or as much of its beginning as fits, with dots behind it. On a picture too narrow for anything the shortest
+    /// piece comes back: it always ends, whatever fits.</summary>
+    internal static string Shortened(string text, Func<string, bool> fits)
+    {
+        string cut = text;
+        for (int length = text.Length; length > 5 && !fits(cut);)
+        {
+            length = Math.Min(length - 1, length * 9 / 10);
+            cut = text[..length].TrimEnd(' ', '.') + "...";
+        }
+        return cut;
+    }
 
     private float SharpWidth(string text, float size, float unit) => _text.MeasureSharp(text, size * unit);
 
