@@ -16,6 +16,7 @@ public sealed partial class HdCompressedUpload
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void UploadPart(uint target, int level, int x, int y, int w, int h, uint format, int size, IntPtr data);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate void Parameter(uint target, uint name, int value);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate IntPtr StringAt(uint name, uint index);
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate IntPtr StringOf(uint name);
     [UnmanagedFunctionPointer(CallingConvention.Winapi)] private delegate uint Error();
     private readonly Proc? _proc;
     private readonly Integer _integer;
@@ -30,6 +31,10 @@ public sealed partial class HdCompressedUpload
     // its ownership contract. Reflection is confined to the JIT graphics client.
     private static readonly FieldInfo? TextureId = typeof(Texture2D).BaseType?.GetField("glTexture", BindingFlags.Instance | BindingFlags.NonPublic);
     public bool Bptc { get; }
+    /// <summary>BC7 maps can be shown: the card reads them, or they become BC3 while they are read (<see cref="Bc7ToBc3"/>). Not on a web page,
+    /// which has one thread for everything.</summary>
+    public bool ReadsBc7 => Bptc || Converts;
+    private bool Converts => !Bptc && _proc is not null;
     private HdCompressedUpload(Proc proc)
     {
         T Load<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(proc(name));
@@ -41,7 +46,14 @@ public sealed partial class HdCompressedUpload
         _integer(0x821D, out int count);
         for (uint i = 0; i < count; i++) _extensions.Add(Marshal.PtrToStringAnsi(at(0x1F03, i)) ?? "");
         _integer(0x821B, out int major); _integer(0x821C, out int minor);
-        if (major < 3 || TextureId is null) throw new NotSupportedException("DesktopGL BC bridge unavailable");
+        bool old = major < 3;
+        if (old)
+        {
+            // The Mac's OpenGL 2.1, which MonoGame asks for, knows none of those three questions. It names everything in one line.
+            for (int i = 0; i < 8 && _error() != 0; i++) { }
+            _extensions.UnionWith((Marshal.PtrToStringAnsi(Load<StringOf>("glGetString")(0x1F03)) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        }
+        if (old && !(_extensions.Contains("GL_ARB_texture_compression_rgtc") && _extensions.Contains("GL_EXT_texture_sRGB") && _extensions.Contains("GL_ARB_texture_rg")) || TextureId is null) throw new NotSupportedException("DesktopGL BC bridge unavailable");
         if (!_extensions.Contains("GL_EXT_texture_compression_s3tc")) throw new NotSupportedException("S3TC unavailable");
         _swizzle = major > 3 || minor >= 3 || _extensions.Contains("GL_ARB_texture_swizzle") || _extensions.Contains("GL_EXT_texture_swizzle");
         Bptc = major > 4 || major == 4 && minor >= 2 || _extensions.Contains("GL_ARB_texture_compression_bptc");
@@ -59,7 +71,7 @@ public sealed partial class HdCompressedUpload
     public static HdCompressedUpload? TryCreate()
     {
         if (!HostPlatform.HasDesktopLibraries) return OnPage?.Invoke();   // BR1
-        foreach (string lib in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
+        foreach (string lib in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2-2.0.0.dylib", "libSDL2.dylib" })
         {
             if (!NativeLibrary.TryLoad(lib, out var handle)) continue;
             try
@@ -77,8 +89,17 @@ public sealed partial class HdCompressedUpload
     /// material is refused, so the caller keeps its native texture.</summary>
     private void MakeOpaque()
     {
+        if (!_swizzle && Converts) return;   // Prepare has written the alpha itself
         if (!_swizzle) throw new NotSupportedException("texture swizzle unavailable for a masked colour map");
         _parameter(0x0DE1, 0x8E45, 1); // GL_TEXTURE_SWIZZLE_A = GL_ONE
+    }
+
+    /// <summary>Blocks as the card can read them. Any thread.</summary>
+    internal void Prepare(Span<byte> blocks, int bc, bool opaque)
+    {
+        if (!Converts) return;
+        if (bc == 7) Bc7ToBc3.Convert(blocks, opaque && !_swizzle);
+        else if (bc == 3 && opaque && !_swizzle) Bc7ToBc3.MakeOpaque(blocks);
     }
 
     public Texture2D Load(GraphicsDevice gd, string path, HdDds dds, int first, bool colorSrgb = true, bool opaque = false)
@@ -99,6 +120,7 @@ public sealed partial class HdCompressedUpload
             for (int i = first; i < dds.Levels; i++)
             {
                 byte[] bytes = new byte[dds.LevelBytes(i)]; stream.ReadExactly(bytes);
+                Prepare(bytes, dds.Bc, opaque);
                 var pinned = GCHandle.Alloc(bytes, GCHandleType.Pinned);
                 try
                 {
@@ -129,7 +151,7 @@ public sealed partial class HdCompressedUpload
         finally { block.Free(); _bind(0x0DE1, previous); }
     }
 
-    private static uint Format(int bc, bool colorSrgb) => bc switch
+    private uint Format(int bc, bool colorSrgb) => (bc == 7 && !Bptc ? 3 : bc) switch
     {
         7 => colorSrgb ? 0x8E8Du : 0x8E8Cu, 5 => 0x8DBD, 4 => 0x8DBB, 3 => colorSrgb ? 0x8C4Fu : 0x83F3u,
         _ => throw new InvalidDataException("BC format"),
@@ -154,12 +176,14 @@ public sealed partial class HdCompressedUpload
             {
                 int first = firstLevels[map];
                 for (int level = first; level < dds.Levels; level++)
-                    gl._upload(0x0DE1, level - first, Format(dds.Bc, colorSrgb), Math.Max(1, dds.Width >> level),
+                    gl._upload(0x0DE1, level - first, gl.Format(dds.Bc, colorSrgb), Math.Max(1, dds.Width >> level),
                         Math.Max(1, dds.Height >> level), 0, dds.LevelBytes(level), IntPtr.Zero);
                 gl._parameter(0x0DE1, 0x813C, dds.Levels - 1 - first);
                 if (opaque) gl.MakeOpaque();
             });
         }
+
+        public void Prepare(in HdSlice slice, byte[] data) => gl.Prepare(data.AsSpan(0, slice.Bytes), maps[slice.Map].Bc, opaque);
 
         public void Upload(in HdSlice slice, byte[] data)
         {
@@ -168,7 +192,7 @@ public sealed partial class HdCompressedUpload
             try
             {
                 Bound(Textures[s.Map], () => gl._uploadPart(0x0DE1, s.Level - firstLevels[s.Map], 0, s.Y, s.Width, s.Height,
-                    Format(maps[s.Map].Bc, colorSrgb), s.Bytes, pinned.AddrOfPinnedObject()));
+                    gl.Format(maps[s.Map].Bc, colorSrgb), s.Bytes, pinned.AddrOfPinnedObject()));
             }
             finally { pinned.Free(); }
         }

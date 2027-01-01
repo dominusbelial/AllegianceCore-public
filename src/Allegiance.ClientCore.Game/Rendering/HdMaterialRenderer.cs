@@ -474,7 +474,7 @@ public sealed partial class HdMaterialRenderer : IDisposable
     private HdDds[] ReadHeaders(HdPack.Material material, string[] names)
     {
         var headers = names.Select(name => material.Sizes is { } sizes ? HdDds.Of(sizes[name].Width, sizes[name].Height, sizes[name].Bc) : HdDds.Read(MapPath(material, name), name)).ToArray();
-        if (!_compressed!.Bptc && headers.Any(h => h.Bc == 7))
+        if (!_compressed!.ReadsBc7 && headers.Any(h => h.Bc == 7))
             throw new InvalidDataException("BC7 unavailable; install the BC3 release zip");
         return headers;
     }

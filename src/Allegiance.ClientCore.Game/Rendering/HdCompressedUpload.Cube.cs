@@ -83,7 +83,7 @@ public sealed partial class HdCompressedUpload
                     if (gl._storage is { } storage)
                     {
                         // All faces and levels in one piece. Level by level the driver makes the whole texture anew each time.
-                        storage(Flat ? 0x0DE1u : CubeMap, map.Levels, map.Bc == 0 ? 0x822Au : Format(map.Bc, true), map.Width, map.Height);
+                        storage(Flat ? 0x0DE1u : CubeMap, map.Levels, map.Bc == 0 ? 0x822Au : gl.Format(map.Bc, true), map.Width, map.Height);
                         if (gl._error() == 0) return;
                     }
                     for (_face = 0; _face < map.Faces; _face++)
@@ -92,7 +92,7 @@ public sealed partial class HdCompressedUpload
                             var (width, height) = Side(level);
                             var (row, rows) = map.Shape(level);
                             if (map.Bc == 0) gl._plain!(Target, level, 0x822A, width, height, 0, Red, UShort, IntPtr.Zero);
-                            else gl._upload(Target, level, Format(map.Bc, true), width, height, 0, row * rows, IntPtr.Zero);
+                            else gl._upload(Target, level, gl.Format(map.Bc, true), width, height, 0, row * rows, IntPtr.Zero);
                         }
                     _face = 0;
                 });
@@ -140,7 +140,7 @@ public sealed partial class HdCompressedUpload
                             _gl._bind(0x0DE1u, flat);
                             _gl._copyImage!(_blocks, 0x0DE1u, 0, 0, _row, 0, (uint)_id, Flat ? 0x0DE1u : CubeMap, _level, 0, _row * 4, _face, (width + 3) / 4, count, 1);
                         }
-                        else _gl._uploadPart(Target, _level, 0, _row * texels, width, height, Format(_map.Bc, true), row * count, from);
+                        else _gl._uploadPart(Target, _level, 0, _row * texels, width, height, _gl.Format(_map.Bc, true), row * count, from);
                         (_at, _row, sent) = (_at + row * count, _row + count, sent + row * count);
                         if (_row < rows) continue;
                         _row = 0;

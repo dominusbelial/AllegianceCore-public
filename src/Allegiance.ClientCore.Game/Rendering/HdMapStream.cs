@@ -9,6 +9,8 @@ public interface IHdMapTarget : IDisposable
 {
     /// <summary>Create the storage of one map; no texel data.</summary>
     void Allocate(int map);
+    /// <summary>Change the data of a slice before it waits for its upload. On the reading thread.</summary>
+    void Prepare(in HdSlice slice, byte[] data) { }
     void Upload(in HdSlice slice, byte[] data);
     /// <summary>Levels from <paramref name="level"/> down to the smallest are complete:
     /// sample only those.</summary>
@@ -19,7 +21,7 @@ public interface IHdMapTarget : IDisposable
 /// thread pool, so the graphics thread never waits for the disk.</summary>
 public sealed class HdMapStream(IReadOnlyList<string> paths, HdSlicePlan plan, IHdMapTarget target) : IDisposable
 {
-    private readonly SliceReader _reader = new(paths, plan.Slices);
+    private readonly SliceReader _reader = new(paths, plan.Slices, target);
     private int _allocated, _uploaded;
 
     public bool Drawable => _uploaded >= plan.DrawableAfter && _uploaded > 0;
@@ -47,7 +49,7 @@ public sealed class HdMapStream(IReadOnlyList<string> paths, HdSlicePlan plan, I
     /// <summary>Stops reading. The target belongs to the caller.</summary>
     public void Dispose() => _reader.Dispose();
 
-    private sealed class SliceReader(IReadOnlyList<string> paths, IReadOnlyList<HdSlice> slices) : IDisposable
+    private sealed class SliceReader(IReadOnlyList<string> paths, IReadOnlyList<HdSlice> slices, IHdMapTarget target) : IDisposable
     {
         private const long ReadAheadBytes = 2 * 1024 * 1024;
         private readonly ConcurrentQueue<(byte[] Data, int Bytes)> _ready = new();
@@ -79,6 +81,7 @@ public sealed class HdMapStream(IReadOnlyList<string> paths, HdSlicePlan plan, I
                     if (read == 0) throw new EndOfStreamException("HD map is shorter than its header says");
                     done += read;
                 }
+                target.Prepare(slice, data);
                 Interlocked.Add(ref _buffered, slice.Bytes);
                 _ready.Enqueue((data, slice.Bytes));
                 _next++;

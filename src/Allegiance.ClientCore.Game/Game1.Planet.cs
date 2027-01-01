@@ -144,7 +144,7 @@ public sealed partial class Game1
     {
         string? why = null;
         if (PlanetPack.Find(AssetSources.RemodelPackRoot, ContentFiles.ComesInPacks ? "/Content" : AppContext.BaseDirectory) is not { } pack) why = "no planets (folder planets beside the game or in the remodel pack)";
-        else if (HdCompressedUpload.TryCreate() is not { Bptc: true } upload) why = "this graphics card cannot read the planet pack";
+        else if (HdCompressedUpload.TryCreate() is not { ReadsBc7: true } upload) why = "this graphics card cannot read the planet pack";
         else if (_shaders is not { } shaders) why = "the planet shader is unavailable";
         else
             try { return new PlanetRenderer(GraphicsDevice, shaders.Load, upload, pack); }

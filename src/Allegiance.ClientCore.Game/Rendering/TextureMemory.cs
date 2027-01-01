@@ -57,7 +57,7 @@ public static class TextureMemory
     private static long? FromDriver()
     {
         if (OperatingSystem.IsAndroid() || OperatingSystem.IsBrowser()) return null;
-        foreach (string lib in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
+        foreach (string lib in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2-2.0.0.dylib", "libSDL2.dylib" })
         {
             if (!NativeLibrary.TryLoad(lib, out var handle)) continue;
             try

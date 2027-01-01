@@ -86,7 +86,7 @@ internal sealed unsafe class GlBlitter : IDisposable
     {
         get
         {
-            foreach (string lib in new[] { "SDL2.dll", "libSDL2-2.0.so.0", "libSDL2.dylib" })
+            foreach (string lib in new[] { "SDL2.dll", "libSDL2-2.0.so.0", "libSDL2-2.0.0.dylib", "libSDL2.dylib" })
             {
                 if (!NativeLibrary.TryLoad(lib, out var handle)) continue;
                 try

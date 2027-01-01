@@ -174,7 +174,7 @@ public static class Monitors
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate IntPtr NameOf(int display);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int DisplayOf(IntPtr window);
     [UnmanagedFunctionPointer(CallingConvention.Cdecl)] private delegate int HintOf([MarshalAs(UnmanagedType.LPUTF8Str)] string name, [MarshalAs(UnmanagedType.LPUTF8Str)] string value);
-    private static readonly string[] Libraries = ["libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib"];
+    private static readonly string[] Libraries = ["libSDL2-2.0.so.0", "SDL2.dll", "libSDL2-2.0.0.dylib", "libSDL2.dylib"];
 
     /// <summary>Whether a full screen disappears when another program gets the keys. Only where the monitor's mode was switched for it: a
     /// borderless game stays in sight on its monitor while the player works on another one.</summary>

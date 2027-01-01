@@ -162,10 +162,11 @@ public sealed class PlanetRenderer : IDisposable
             _began = Stopwatch.GetTimestamp();
             if (ContentFiles.ComesInPacks) { _coming = new PlanetMap?[PlanetPack.Maps.Length]; return; }   // BR1
             _stop = new CancellationTokenSource();
-            var (pack, stop) = (_pack, _stop.Token);
+            var (pack, stop, gl) = (_pack, _stop.Token, _gl);
             _reading = Task.Run(() =>
             {
                 var maps = PlanetPack.Read(pack, next, stop);
+                foreach (var map in maps) if (map is not null) gl.Prepare(map.Data.AsSpan(PlanetMap.Header), map.Bc, opaque: false);
                 return (maps, next == PlanetWorld.Shatter ? ShatterMesh.Corners(maps[1]!, PlanetNumbers.Of(next).Shape.X) : null);
             }, stop);
         }

@@ -11,7 +11,7 @@ public static class GlSampleCount
     public static int? Current()
     {
         if (!HostPlatform.HasDesktopLibraries) return null;
-        foreach (string library in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2.dylib" })
+        foreach (string library in new[] { "libSDL2-2.0.so.0", "SDL2.dll", "libSDL2-2.0.0.dylib", "libSDL2.dylib" })
         {
             if (!NativeLibrary.TryLoad(library, out var handle)) continue;
             try
