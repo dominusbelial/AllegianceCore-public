@@ -180,11 +180,11 @@ Task reports are in [`docs/reports/`](docs/reports/).
 
 **Which download?**
 
-| | Normal edition (about 0.5 GiB) | Complete edition 1.0.2 (about 1.8 GiB) |
+| | Normal edition (about 0.5 GiB) | Complete edition (about 1.8 GiB) |
 | --- | --- | --- |
-| Windows x64 | [Installer](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-win-x64-setup.exe) | [Installer](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.2/Allegiance-win-x64-complete-setup.exe) |
-| Linux x64 | [AppImage](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-linux-x64.AppImage) | [Portable `.tar.xz`](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.2/Allegiance-linux-x64-complete.tar.xz) |
-| macOS Apple silicon | [Portable `.zip`](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-osx-arm64.zip) | not available |
+| Windows x64 | [Installer](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-win-x64-setup.exe) | [Installer](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.2/Allegiance-win-x64-complete-setup.exe) (1.0.2) |
+| Linux x64 | [AppImage](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-linux-x64.AppImage) | [Portable `.tar.xz`](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.2/Allegiance-linux-x64-complete.tar.xz) (1.0.2) |
+| macOS Apple silicon | [Portable `.zip`](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-osx-arm64.zip) | [Disk image `.dmg`](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.3/Allegiance-osx-arm64-complete.dmg) (1.0.3) |
 
 It is the same game. The **normal edition** is the one to take if you are not sure; it fetches the remodelled
 ships later, in the game. The **complete edition** has all new ships and the sharpest textures inside, loads
@@ -196,6 +196,8 @@ Windows setup installs per-user by default; Linux users can make the AppImage
 executable and run it. Portable `.tar.xz` (Linux) and `.zip` (Windows) downloads
 remain available: extract the whole folder and run `allegiance.sh` or `play.bat`.
 On macOS Apple silicon (macOS 14+), open the ZIP and drag the `.app` to Applications.
+For the complete edition, open the `.dmg` and drag the app to Applications before you start it;
+the copy can take about five minutes.
 Every format includes .NET, native artwork and sky; no SDK, git or `local.env`
 is needed. Start without arguments for the intro screen; Single Player → Skirmish
 works offline. See the included `README-PLAYERS.txt` for installation, unsigned
