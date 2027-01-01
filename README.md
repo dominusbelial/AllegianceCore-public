@@ -178,6 +178,18 @@ Task reports are in [`docs/reports/`](docs/reports/).
 
 ## Download and play
 
+**Which download?**
+
+| | Normal edition (about 0.5 GiB) | Complete edition 1.0.2 (about 1.8 GiB) |
+| --- | --- | --- |
+| Windows x64 | [Installer](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-win-x64-setup.exe) | [Installer](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.2/Allegiance-win-x64-complete-setup.exe) |
+| Linux x64 | [AppImage](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-linux-x64.AppImage) | [Portable `.tar.xz`](https://github.com/dominusbelial/AllegianceCore-public/releases/download/v1.0.2/Allegiance-linux-x64-complete.tar.xz) |
+| macOS Apple silicon | [Portable `.zip`](https://github.com/dominusbelial/AllegianceCore-public/releases/latest/download/Allegiance-osx-arm64.zip) | not available |
+
+It is the same game. The **normal edition** is the one to take if you are not sure; it fetches the remodelled
+ships later, in the game. The **complete edition** has all new ships and the sharpest textures inside, loads
+nothing later, and is best with a graphics card of 6 GB or more.
+
 Download the Windows x64 setup `.exe`, Linux x64 AppImage, or a portable bundle from
 [GitHub Releases](https://github.com/dominusbelial/AllegianceCore-public/releases).
 Windows setup installs per-user by default; Linux users can make the AppImage
@@ -190,7 +202,7 @@ works offline. See the included `README-PLAYERS.txt` for installation, unsigned
 SmartScreen/Gatekeeper steps and multiplayer configuration. F1 shows help; F6
 rebinds keys. Verify downloads against the release's `SHA256SUMS.txt`.
 
-The latest release is **v0.1.7** (2026-11-16); each release's notes list what changed. To join a
+The latest release is **v1.0.2** (2027-01-01); each release's notes list what changed. To join a
 web-listed game, install the client first, then use the lobby page's **Join** link. For local
 packaging and the release checklist, see
 [`packaging/README.md`](packaging/README.md).
